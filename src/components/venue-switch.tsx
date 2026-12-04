@@ -7,10 +7,7 @@ import { venueIds, venues } from '@/venue/venues';
 
 import { ThemedText } from './themed-text';
 
-/**
- * A temporary switch between the venues, to compare their themes on a phone. It moves into the
- * dev panel in plan step 3.
- */
+/** A dev switch between the venues, to compare their themes on a phone. In the dev panel. */
 export function VenueSwitch() {
   const theme = useTheme();
   const selectedId = useVenueStore((state) => state.venueId);

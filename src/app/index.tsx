@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ground } from '@/components/ground';
 import { ThemedText } from '@/components/themed-text';
 import { VenueLogo } from '@/components/venue-logo';
-import { VenueSwitch } from '@/components/venue-switch';
 import { useTheme } from '@/theme/theme-provider';
 
 /** Placeholder home: shows the venue's ground, logo and type. Replaced by Join in plan step 4. */
@@ -41,11 +40,10 @@ export default function HomeScreen() {
         </View>
         <View style={{ gap: theme.spacing.sm }}>
           {__DEV__ ? (
-            <Link href="/dev/ball" style={[theme.text.caps, styles.center, styles.devLink]}>
-              Ball spike (dev)
+            <Link href="/dev/panel" style={[theme.text.caps, styles.center, styles.devLink]}>
+              Dev panel
             </Link>
           ) : null}
-          <VenueSwitch />
         </View>
       </View>
     </View>

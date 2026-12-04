@@ -1,0 +1,269 @@
+import type { Round, RoundEvent } from '@/domain';
+
+import type { RoundListener, RoundService, RoundSession } from './round-service';
+import { JOIN_CODE_KEY, PHONE_ID_KEY, createRoundStore } from './round-store';
+import { SimulatorRoundService } from './simulator';
+import { memoryStorage, type KeyValueStorage } from './storage';
+import { createManualScheduler } from './testing/manual-scheduler';
+
+const rules = { strokeCap: 9 };
+
+function setup(options: { storage?: KeyValueStorage & { data: Map<string, string> } } = {}) {
+  const scheduler = createManualScheduler();
+  const simulator = new SimulatorRoundService({ scheduler });
+  const round = simulator.startRound({ seed: 5, ballCount: 4 });
+  const storage = options.storage ?? memoryStorage();
+  let phones = 0;
+  const store = createRoundStore({
+    service: simulator,
+    storage,
+    rules,
+    newPhoneId: () => `phone-${++phones}`,
+  });
+  return { scheduler, simulator, round, storage, store };
+}
+
+/** A service with one round whose events the test pushes by hand. */
+function fakeService(round: Round) {
+  const listeners = new Set<RoundListener>();
+  const service: RoundService = {
+    join: async (code) =>
+      code === round.joinCode
+        ? { ok: true, session: fakeSession(), claimedBall: null }
+        : { ok: false, reason: 'wrongCode' },
+  };
+  const fakeSession = (): RoundSession => ({
+    round,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    claimBall: async () => ({ ok: true }),
+    nameBall: async () => ({ ok: true }),
+    fixScore: async () => ({ ok: true }),
+    close: () => listeners.clear(),
+  });
+  const push = (...events: RoundEvent[]) => listeners.forEach((l) => l.onEvents(events));
+  return { service, push, listeners };
+}
+
+const fakeRound: Round = {
+  joinCode: '4321',
+  course: {
+    holes: [
+      { number: 1, par: 2 },
+      { number: 2, par: 3 },
+    ],
+  },
+  balls: [
+    { id: 'red', colorName: 'Red' },
+    { id: 'blue', colorName: 'Blue' },
+  ],
+};
+
+describe('the round store', () => {
+  it('starts with no round', () => {
+    const { store } = setup();
+    expect(store.getState()).toMatchObject({
+      joinStatus: 'idle',
+      connection: 'offline',
+      joinCode: null,
+      round: null,
+      events: [],
+      game: null,
+      claimedBall: null,
+    });
+  });
+
+  describe('joining', () => {
+    it('turns down a wrong join code and saves nothing', async () => {
+      const { store, storage, round } = setup();
+      const wrong = round.joinCode === '0000' ? '0001' : '0000';
+      await expect(store.getState().join(wrong)).resolves.toBe('wrongCode');
+      expect(store.getState()).toMatchObject({ joinStatus: 'wrongCode', round: null });
+      expect(storage.data.get(JOIN_CODE_KEY)).toBeUndefined();
+    });
+
+    it('joins, saves the join code and derives the game state', async () => {
+      const { store, storage, round } = setup();
+      const joining = store.getState().join(round.joinCode);
+      expect(store.getState().joinStatus).toBe('joining');
+      await expect(joining).resolves.toBe('joined');
+      expect(store.getState()).toMatchObject({
+        joinStatus: 'joined',
+        connection: 'connected',
+        joinCode: round.joinCode,
+        round,
+      });
+      expect(store.getState().game?.status).toBe('notStarted');
+      expect(storage.data.get(JOIN_CODE_KEY)).toBe(round.joinCode);
+    });
+
+    it('follows the round as it autoplays, to the end', async () => {
+      const { store, simulator, scheduler, round } = setup();
+      await store.getState().join(round.joinCode);
+      simulator.play(20);
+      scheduler.advance(60_000);
+      const { game, events } = store.getState();
+      expect(events.length).toBeGreaterThan(0);
+      expect(game?.status).toBe('playing');
+      expect(game?.activeBall).not.toBeNull();
+
+      scheduler.runAll();
+      expect(store.getState().game?.status).toBe('ended');
+      expect(store.getState().events.at(-1)?.type).toBe('roundEnded');
+    });
+
+    it('keeps one phone id across joins and relaunches', async () => {
+      const { store, storage, round } = setup();
+      await store.getState().join(round.joinCode);
+      const phone = storage.data.get(PHONE_ID_KEY);
+      expect(phone).toBe('phone-1');
+      await store.getState().leave();
+      await store.getState().join(round.joinCode);
+      expect(storage.data.get(PHONE_ID_KEY)).toBe(phone);
+    });
+
+    it('says when the service cannot be reached', async () => {
+      const service: RoundService = { join: async () => ({ ok: false, reason: 'unreachable' }) };
+      const store = createRoundStore({ service, storage: memoryStorage(), rules });
+      await expect(store.getState().join('1234')).resolves.toBe('unreachable');
+      expect(store.getState()).toMatchObject({ joinStatus: 'unreachable', round: null });
+    });
+  });
+
+  describe('events', () => {
+    it('orders events by seq and drops a repeated one', async () => {
+      const { service, push } = fakeService(fakeRound);
+      const store = createRoundStore({ service, storage: memoryStorage(), rules });
+      await store.getState().join('4321');
+      push(
+        { type: 'stroke', hole: 1, ball: 'red', seq: 2 },
+        { type: 'ballAtTee', hole: 1, ball: 'red', seq: 1 },
+      );
+      push({ type: 'stroke', hole: 1, ball: 'red', seq: 2 });
+      push({ type: 'stroke', hole: 1, ball: 'red', seq: 3 });
+      expect(store.getState().events.map((e) => e.seq)).toEqual([1, 2, 3]);
+      expect(store.getState().game?.scores[0].holes[0].strokes).toBe(2);
+    });
+
+    it('derives the game state with the current venue rules', async () => {
+      const { service, push } = fakeService(fakeRound);
+      const store = createRoundStore({ service, storage: memoryStorage(), rules });
+      await store.getState().join('4321');
+      push(
+        ...Array.from(
+          { length: 5 },
+          (_, i) => ({ type: 'stroke', hole: 1, ball: 'red', seq: i + 1 }) as const,
+        ),
+      );
+      expect(store.getState().game?.scores[0].holes[0]).toMatchObject({ strokes: 5, finish: null });
+
+      store.getState().setRules({ strokeCap: 3 });
+      expect(store.getState().game?.scores[0].holes[0]).toMatchObject({
+        strokes: 3,
+        finish: 'capped',
+      });
+    });
+
+    it('stops following the round after leaving', async () => {
+      const { service, push, listeners } = fakeService(fakeRound);
+      const storage = memoryStorage();
+      const store = createRoundStore({ service, storage, rules });
+      await store.getState().join('4321');
+      await store.getState().leave();
+      expect(listeners.size).toBe(0);
+      push({ type: 'ballAtTee', hole: 1, ball: 'red', seq: 1 });
+      expect(store.getState()).toMatchObject({
+        joinStatus: 'idle',
+        connection: 'offline',
+        joinCode: null,
+        round: null,
+        events: [],
+        game: null,
+      });
+      expect(storage.data.get(JOIN_CODE_KEY)).toBeUndefined();
+    });
+
+    it('ignores a join that finishes after leaving', async () => {
+      const { store, round } = setup();
+      const joining = store.getState().join(round.joinCode);
+      await store.getState().leave();
+      await joining;
+      expect(store.getState()).toMatchObject({ joinStatus: 'idle', round: null });
+    });
+  });
+
+  describe('sending', () => {
+    it('claims a ball for this phone', async () => {
+      const { store, round } = setup();
+      await store.getState().join(round.joinCode);
+      await expect(store.getState().claimBall(round.balls[1].id)).resolves.toEqual({ ok: true });
+      expect(store.getState().claimedBall).toBe(round.balls[1].id);
+      expect(store.getState().game?.players[1].claimed).toBe(true);
+
+      await expect(store.getState().claimBall(round.balls[2].id)).resolves.toEqual({
+        ok: false,
+        reason: 'alreadyClaimed',
+      });
+      expect(store.getState().claimedBall).toBe(round.balls[1].id);
+    });
+
+    it('names a ball and fixes a score', async () => {
+      const { store, round } = setup();
+      await store.getState().join(round.joinCode);
+      const ball = round.balls[0].id;
+      await store.getState().nameBall(ball, 'Mees');
+      expect(store.getState().game?.players[0]).toMatchObject({ name: 'Mees', named: true });
+      await expect(store.getState().fixScore(1, ball, 3)).resolves.toEqual({ ok: true });
+      expect(store.getState().events.at(-1)).toMatchObject({ type: 'scoreFixed', strokes: 3 });
+    });
+
+    it('cannot send without a round', async () => {
+      const { store } = setup();
+      await expect(store.getState().nameBall('red', 'Mees')).resolves.toEqual({
+        ok: false,
+        reason: 'unreachable',
+      });
+    });
+  });
+
+  describe('resuming after a relaunch', () => {
+    it('does nothing without a saved join code', async () => {
+      const { store } = setup();
+      await expect(store.getState().resume()).resolves.toBe('idle');
+      expect(store.getState().joinStatus).toBe('idle');
+    });
+
+    it('joins the saved round again, with the ball this phone claimed', async () => {
+      const first = setup();
+      await first.store.getState().join(first.round.joinCode);
+      await first.store.getState().claimBall(first.round.balls[3].id);
+      await first.store.getState().nameBall(first.round.balls[3].id, 'Mees');
+
+      // The app relaunches: a new store on the same storage and the same (device-held) round.
+      const store = createRoundStore({
+        service: first.simulator,
+        storage: first.storage,
+        rules,
+        newPhoneId: () => 'a-new-phone',
+      });
+      const resuming = store.getState().resume();
+      expect(store.getState().joinStatus).toBe('resuming');
+      await expect(resuming).resolves.toBe('joined');
+      expect(store.getState()).toMatchObject({
+        joinCode: first.round.joinCode,
+        claimedBall: first.round.balls[3].id,
+      });
+      expect(store.getState().game?.players[3].name).toBe('Mees');
+    });
+
+    it('forgets a saved code whose round is gone', async () => {
+      const storage = memoryStorage({ [JOIN_CODE_KEY]: '9999', [PHONE_ID_KEY]: 'me' });
+      const { store } = setup({ storage });
+      await expect(store.getState().resume()).resolves.toBe('idle');
+      expect(store.getState().joinStatus).toBe('idle');
+      expect(storage.data.get(JOIN_CODE_KEY)).toBeUndefined();
+    });
+  });
+});

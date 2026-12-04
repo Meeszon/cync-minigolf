@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { roundStore } from '@/round/app-round';
 import { useLoadedVenue } from '@/theme/fonts/use-loaded-venue';
 import { ThemeProvider } from '@/theme/theme-provider';
 import { useVenueStore } from '@/venue/venue-store';
@@ -16,6 +17,11 @@ export default function RootLayout() {
   useEffect(() => {
     if (venue) void SplashScreen.hideAsync();
   }, [venue]);
+
+  // Back into the saved round after a relaunch.
+  useEffect(() => {
+    void roundStore.getState().resume();
+  }, []);
 
   if (!venue) return null;
 
