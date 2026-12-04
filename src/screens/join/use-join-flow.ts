@@ -2,7 +2,7 @@ import { useCallback, useReducer, useRef } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
-import { useTimeline } from '@/components/motion';
+import { shakeHaptic, useTimeline } from '@/components/motion';
 import type { JoinStatus } from '@/round';
 
 import { joinCodeFromQr } from './join-code';
@@ -65,7 +65,7 @@ export function useJoinFlow({ join, onJoined, reduceMotion }: UseJoinFlowOptions
           later(JOIN_TIMING.next, onJoined);
           return;
         }
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        shakeHaptic();
         onWrong?.();
         later(JOIN_TIMING.clear, () => send({ type: 'reset' }));
       });

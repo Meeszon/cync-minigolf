@@ -44,7 +44,9 @@ interface ScanWindowProps {
 
 /**
  * The camera window of Join a round. Off: a dark window with "Enable camera". On: the camera
- * picture with the corner marks, which close in when a QR is found.
+ * picture with the corner marks, which close in when a QR is found. A phone that said no to the
+ * camera sees the same "Enable camera" window; tapping it then opens Settings, as iOS does not
+ * ask twice.
  */
 export function ScanWindow({
   size,
@@ -118,30 +120,15 @@ export function ScanWindow({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={denied ? 'Camera is off. Open Settings to allow it' : 'Enable camera'}
+          accessibilityLabel="Enable camera"
+          accessibilityHint={denied ? 'Opens Settings, where the camera can be allowed' : undefined}
           onPress={onEnable}
           style={[StyleSheet.absoluteFill, styles.off, { gap: theme.spacing.md }]}
         >
           <View style={{ opacity: 0.85 }}>
             <Icon name="camera" size={32} color={theme.colors.text} />
           </View>
-          {denied ? (
-            // OPEN: Camera permission. Denied is not designed: the window stays and says where to fix it.
-            <View style={[styles.deniedText, { gap: theme.spacing.xxs }]}>
-              <ThemedText variant="buttonSmall" style={styles.centre}>
-                Camera is off
-              </ThemedText>
-              <ThemedText
-                variant="bodySmall"
-                color={theme.colors.textSecondary}
-                style={styles.centre}
-              >
-                Allow it in Settings, or tap the boxes to type the code.
-              </ThemedText>
-            </View>
-          ) : (
-            <ThemedText variant="buttonSmall">Enable camera</ThemedText>
-          )}
+          <ThemedText variant="buttonSmall">Enable camera</ThemedText>
           <Svg
             width={size}
             height={size}
@@ -221,13 +208,6 @@ const styles = StyleSheet.create({
   off: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  deniedText: {
-    maxWidth: 220,
-    alignItems: 'center',
-  },
-  centre: {
-    textAlign: 'center',
   },
   // The corners' drop shadow on the camera picture (0 1px 3px, 30% black).
   cornerShadow: {

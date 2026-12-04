@@ -1,0 +1,171 @@
+import { act, renderHook } from '@testing-library/react-native';
+
+import type { Ball, Player } from '@/domain';
+import type { SendResult } from '@/round';
+
+import { MESSAGES, seatsFor } from './pick-flow';
+import { PICK_TIMING, usePickFlow } from './use-pick-flow';
+
+const balls: Ball[] = [
+  { id: 'blue', colorName: 'Blue' },
+  { id: 'red', colorName: 'Red' },
+];
+
+function players(over: Record<string, Partial<Player>> = {}): Player[] {
+  return balls.map((b) => ({
+    ball: b.id,
+    name: b.colorName,
+    named: false,
+    claimed: false,
+    ...over[b.id],
+  }));
+}
+
+async function setup(options: {
+  claim?: SendResult;
+  name?: SendResult;
+  players?: Player[];
+  claimedBall?: string | null;
+}) {
+  const ps = options.players ?? players();
+  const props = {
+    seats: seatsFor(balls, ps, options.claimedBall ?? null),
+    players: ps,
+    claimBall: jest.fn(async () => options.claim ?? ({ ok: true } as const)),
+    releaseBall: jest.fn(async () => ({ ok: true }) as const),
+    nameBall: jest.fn(async () => options.name ?? ({ ok: true } as const)),
+    hero: { rise: jest.fn(), back: jest.fn() },
+    toast: { show: jest.fn(), hide: jest.fn() },
+    onLeave: jest.fn(),
+    onNamed: jest.fn(),
+    reduceMotion: false,
+  };
+  const hook = await renderHook((p: typeof props) => usePickFlow(p), { initialProps: props });
+  return { ...hook, props };
+}
+
+async function wait(ms: number) {
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(ms);
+  });
+}
+
+describe('usePickFlow', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('asks for a ball when none is picked', async () => {
+    const { result, props } = await setup({});
+    await act(() => result.current.confirm());
+    expect(props.toast.show).toHaveBeenCalledWith(MESSAGES.noPick);
+    expect(props.claimBall).not.toHaveBeenCalled();
+  });
+
+  it('claims the picked ball, rises, and lands on Your name', async () => {
+    const { result, props } = await setup({});
+    await act(() => result.current.tapSeat('red'));
+    expect(result.current.picked).toBe('red');
+    await act(() => result.current.confirm());
+    expect(props.claimBall).toHaveBeenCalledWith('red');
+    expect(props.hero.rise).toHaveBeenCalledWith('red');
+    expect(result.current.state.phase).toBe('rising');
+    await wait(PICK_TIMING.landed);
+    expect(result.current.state.phase).toBe('name');
+  });
+
+  it('stays on Pick your ball and says so when another phone got the ball first', async () => {
+    const { result, props } = await setup({ claim: { ok: false, reason: 'ballTaken' } });
+    await act(() => result.current.tapSeat('red'));
+    await act(() => result.current.confirm());
+    expect(props.hero.rise).not.toHaveBeenCalled();
+    expect(result.current.state).toMatchObject({ phase: 'pick', selected: null });
+    expect(props.toast.show).toHaveBeenCalledWith(
+      'Someone just took the red ball. Check the logo color on yours.',
+    );
+  });
+
+  it('does not pick a ball another phone has', async () => {
+    const { result, props } = await setup({
+      players: players({ red: { claimed: true, named: true, name: 'Mike' } }),
+    });
+    await act(() => result.current.tapSeat('red'));
+    expect(props.toast.show).toHaveBeenCalledWith(
+      'Mike has the red ball. Ask them to swap if it is yours.',
+    );
+    // The only free ball is picked for you.
+    expect(result.current.picked).toBe('blue');
+  });
+
+  it('rises without claiming again when this phone already has the ball', async () => {
+    const ps = players({ red: { claimed: true, named: true, name: 'Robin' } });
+    const { result, props } = await setup({ players: ps, claimedBall: 'red' });
+    expect(result.current.picked).toBe('red');
+    await act(() => result.current.confirm());
+    expect(props.claimBall).not.toHaveBeenCalled();
+    // The field starts with the name typed before.
+    expect(result.current.state.name).toBe('Robin');
+  });
+
+  it('lets go of the ball it holds when another one is picked', async () => {
+    const ps = players({ red: { claimed: true } });
+    const { result, props } = await setup({ players: ps, claimedBall: 'red' });
+    await act(() => result.current.tapSeat('blue'));
+    expect(result.current.picked).toBe('blue');
+    await act(() => result.current.confirm());
+    expect(props.releaseBall).toHaveBeenCalledWith('red');
+    expect(props.claimBall).toHaveBeenCalledWith('blue');
+  });
+
+  it('does not go on without a name, and points at the field', async () => {
+    const { result, props } = await setup({});
+    await act(() => result.current.tapSeat('blue'));
+    await act(() => result.current.confirm());
+    await wait(PICK_TIMING.landed);
+    await act(() => result.current.typeName('   '));
+    await act(() => result.current.continueOn());
+    expect(props.nameBall).not.toHaveBeenCalled();
+    expect(props.onNamed).not.toHaveBeenCalled();
+    expect(result.current.state).toMatchObject({ phase: 'name', nameError: true, shakeCount: 1 });
+  });
+
+  it('sends a typed name trimmed', async () => {
+    const { result, props } = await setup({});
+    await act(() => result.current.tapSeat('blue'));
+    await act(() => result.current.confirm());
+    await wait(PICK_TIMING.landed);
+    await act(() => result.current.typeName(' Sam '));
+    await act(() => result.current.continueOn());
+    expect(props.nameBall).toHaveBeenCalledWith('blue', 'Sam');
+  });
+
+  it('stays on Your name when the name does not go through', async () => {
+    const { result, props } = await setup({ name: { ok: false, reason: 'unreachable' } });
+    await act(() => result.current.tapSeat('blue'));
+    await act(() => result.current.confirm());
+    await wait(PICK_TIMING.landed);
+    await act(() => result.current.typeName('Sam'));
+    await act(() => result.current.continueOn());
+    expect(props.onNamed).not.toHaveBeenCalled();
+    expect(result.current.state.phase).toBe('name');
+    expect(props.toast.show).toHaveBeenCalledWith(MESSAGES.unreachable);
+  });
+
+  it('rewinds to Pick your ball on Back, releasing the ball, and leaves from there', async () => {
+    const { result, props } = await setup({});
+    await act(() => result.current.tapSeat('blue'));
+    await act(() => result.current.confirm());
+    await wait(PICK_TIMING.landed);
+    await act(() => result.current.back());
+    expect(props.hero.back).toHaveBeenCalledWith('blue');
+    expect(props.releaseBall).toHaveBeenCalledWith('blue');
+    expect(props.onLeave).not.toHaveBeenCalled();
+    await wait(PICK_TIMING.returned);
+    expect(result.current.state.phase).toBe('pick');
+    // Still picked (the ring closes round it), but free to pick another.
+    expect(result.current.picked).toBe('blue');
+    await act(() => result.current.tapSeat('red'));
+    expect(result.current.picked).toBe('red');
+    await act(() => result.current.back());
+    expect(props.onLeave).toHaveBeenCalledTimes(1);
+  });
+});

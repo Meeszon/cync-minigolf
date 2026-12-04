@@ -36,6 +36,8 @@ export interface SimulatorStatus {
   /** Nothing more will happen: the round ended or autoplay ran out of steps. */
   finished: boolean;
   endedBy: RoundEnding | null;
+  /** The next ball a phone tries to claim goes to a simulated phone first (stealNextClaim). */
+  stealArmed: boolean;
 }
 
 export interface SimulatorOptions {
@@ -92,6 +94,8 @@ export class SimulatorRoundService implements RoundService {
   private pausedRemaining: number | null = null;
   private saving: Promise<void> = Promise.resolve();
   private status: SimulatorStatus | null = null;
+  /** See stealNextClaim. */
+  private stealArmed = false;
   private readonly statusListeners = new Set<() => void>();
 
   constructor(options: SimulatorOptions = {}) {
@@ -157,13 +161,15 @@ export class SimulatorRoundService implements RoundService {
   }
 
   /**
-   * Another phone joins: it claims the first open seat and names its player. Returns the ball,
-   * or null when every ball is claimed.
+   * Another phone joins: it claims the first open seat (or `ball`, if that one is open) and
+   * names its player. Returns the ball, or null when there is no open seat for it.
    */
-  simulatePhoneJoin(name?: string): BallId | null {
+  simulatePhoneJoin(name?: string, ball?: BallId): BallId | null {
     const sim = this.sim;
     if (!sim) return null;
-    const seat = sim.round.balls.find((ball) => !sim.claims.has(ball.id));
+    const seat = sim.round.balls.find(
+      (b) => !sim.claims.has(b.id) && (ball === undefined || b.id === ball),
+    );
     if (!seat) return null;
     const used = new Set(sim.events.flatMap((e) => (e.type === 'playerNamed' ? [e.name] : [])));
     const phoneName = name ?? PLAYER_NAMES.find((n) => !used.has(n)) ?? seat.colorName;
@@ -171,6 +177,15 @@ export class SimulatorRoundService implements RoundService {
     this.emit(sim, { type: 'playerJoined', ball: seat.id });
     this.emit(sim, { type: 'playerNamed', ball: seat.id, name: phoneName });
     return seat.id;
+  }
+
+  /**
+   * Arms a race: the next time a phone claims an open ball, a simulated phone gets it first and
+   * the claim is turned down (`ballTaken`), as when two phones pick the same ball at once.
+   */
+  stealNextClaim(armed = true) {
+    this.stealArmed = armed;
+    this.changed();
   }
 
   /** The balls are returned, or the desk ends the round by hand. */
@@ -259,8 +274,23 @@ export class SimulatorRoundService implements RoundService {
           if ([...sim.claims.values()].includes(phone)) {
             return { ok: false, reason: 'alreadyClaimed' };
           }
+          if (this.stealArmed) {
+            this.stealArmed = false;
+            this.simulatePhoneJoin(undefined, ball);
+            return { ok: false, reason: 'ballTaken' };
+          }
           sim.claims.set(ball, phone);
           this.emit(sim, { type: 'playerJoined', ball });
+          return { ok: true };
+        }),
+      releaseBall: (ball) =>
+        send(() => {
+          if (!hasBall(ball)) return { ok: false, reason: 'invalid' };
+          const by = sim.claims.get(ball);
+          if (by === undefined) return { ok: true };
+          if (by !== phone) return { ok: false, reason: 'notYourBall' };
+          sim.claims.delete(ball);
+          this.emit(sim, { type: 'playerReleased', ball });
           return { ok: true };
         }),
       nameBall: (ball, name) =>
@@ -350,6 +380,7 @@ export class SimulatorRoundService implements RoundService {
           eventCount: sim.events.length,
           finished: this.isFinished(sim),
           endedBy: sim.endedBy,
+          stealArmed: this.stealArmed,
         }
       : null;
     for (const listener of [...this.statusListeners]) listener();

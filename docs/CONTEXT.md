@@ -14,7 +14,7 @@ The words the code, the contract and the designs share. When code names somethin
 
 **Phone**: a device that has joined the round. Phones are optional: one phone can run the whole group, or every player can join on their own, and anything in between works.
 
-**Claimed ball**: a ball that a phone took for its player when joining (Pick your ball). Only that player edits the name of a claimed ball.
+**Claimed ball**: a ball that a phone took for its player when joining (Pick your ball). Only that player edits the name of a claimed ball. Until the player goes on from Your name the phone can let go of it again (**released**: an open seat once more).
 
 **Open seat**: a ball no phone has claimed. Any phone in the round can name it.
 

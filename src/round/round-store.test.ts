@@ -39,6 +39,7 @@ function fakeService(round: Round) {
       return () => listeners.delete(listener);
     },
     claimBall: async () => ({ ok: true }),
+    releaseBall: async () => ({ ok: true }),
     nameBall: async () => ({ ok: true }),
     fixScore: async () => ({ ok: true }),
     close: () => listeners.clear(),
@@ -207,6 +208,18 @@ describe('the round store', () => {
         reason: 'alreadyClaimed',
       });
       expect(store.getState().claimedBall).toBe(round.balls[1].id);
+    });
+
+    it('releases this phone’s ball, so it can claim another', async () => {
+      const { store, round } = setup();
+      await store.getState().join(round.joinCode);
+      const [a, b] = round.balls.map((ball) => ball.id);
+      await store.getState().claimBall(a);
+      await expect(store.getState().releaseBall(a)).resolves.toEqual({ ok: true });
+      expect(store.getState().claimedBall).toBeNull();
+      expect(store.getState().game?.players[0].claimed).toBe(false);
+      await expect(store.getState().claimBall(b)).resolves.toEqual({ ok: true });
+      expect(store.getState().claimedBall).toBe(b);
     });
 
     it('names a ball and fixes a score', async () => {

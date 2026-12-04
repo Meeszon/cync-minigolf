@@ -1,23 +1,25 @@
-import { Canvas, LinearGradient, Rect, vec } from '@shopify/react-native-skia';
-import { StyleSheet, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import type { Gradient } from '@/venue/types';
 import { useTheme } from '@/theme/theme-provider';
 
-/** The venue's background gradient, filling the screen behind the content. */
+/** A top-to-bottom gradient as a CSS `linear-gradient`, for a view's `backgroundImage`. */
+export function cssGradient({ colors, positions }: Gradient): string {
+  const stops = colors.map((color, i) => `${color} ${Math.round(positions[i] * 1000) / 10}%`);
+  return `linear-gradient(180deg, ${stops.join(', ')})`;
+}
+
+/**
+ * The venue's background gradient, filling the screen behind the content. A plain view with a
+ * native gradient: it is drawn in the same frame as the screen appears (a Skia canvas takes a
+ * frame or more, and the stack's dark backdrop showed through meanwhile, dimming the ground).
+ */
 export function Ground() {
   const { gradients } = useTheme();
-  const { width, height } = useWindowDimensions();
-
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Rect x={0} y={0} width={width} height={height}>
-        <LinearGradient
-          start={vec(0, 0)}
-          end={vec(0, height)}
-          colors={[...gradients.ground.colors]}
-          positions={[...gradients.ground.positions]}
-        />
-      </Rect>
-    </Canvas>
+    <View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { backgroundImage: cssGradient(gradients.ground) }]}
+    />
   );
 }

@@ -14,6 +14,12 @@ export const sharedColors = {
   /** The resting ring of a field or code box, and the ring of the one being typed in. */
   fieldRing: 'rgba(255,255,255,0.2)',
   fieldRingActive: '#FFFFFF',
+  /** The inset ring of a focused text field (the name field). */
+  fieldRingFocused: 'rgba(255,255,255,0.6)',
+  /** Placeholder text in a field. */
+  placeholder: 'rgba(255,255,255,0.5)',
+  /** The selection ring round a seat ball (Pick your ball). */
+  seatRing: '#FFFFFF',
   /** The dot in an empty code box. */
   placeholderDot: 'rgba(255,255,255,0.3)',
   /** A key of the number pad while pressed. */
@@ -24,6 +30,12 @@ export const sharedColors = {
   /** Drop shadows. */
   shadow: '#000000',
 } as const;
+
+/**
+ * Opacities that mark a state: a ball another phone has (taken), and the primary button before
+ * it can do its job (dimmed: no ball picked yet, no name typed yet).
+ */
+export const fade = { taken: 0.35, dimmed: 0.45 } as const;
 
 /** Opacity of a tab in the bottom nav that is not the current one. */
 export const inactiveTabOpacity = 0.45;
@@ -75,7 +87,22 @@ export const layout = {
   /** The number pad. */
   keyHeight: 64,
   keyGap: 8,
+  /** The primary button sits this far above the safe area (50 on the artboards, 34 of it home bar). */
+  buttonBottom: 16,
+  /** The seat ball's selection ring: this far outside the ball, this thick. */
+  seatRingGap: 8,
+  seatRingWidth: 2.5,
+  /** Where the colour ring lands on a picked ball as it turns 3D: ball + 4 (on its outline). */
+  seatRingHug: 4,
+  /** With the keyboard up, a field (or its error line) sits this far above the keyboard. */
+  keyboardGap: 6,
+  /** A toast sits this far above the primary button. */
+  toastGap: 18,
+  toastMaxWidth: 300,
 } as const;
+
+/** A toast's drop shadow. */
+export const toastShadow = '0 8px 24px rgba(0,0,0,0.25)';
 
 /** The primary button's drop shadow. */
 export const buttonShadow = '0 6px 16px rgba(0,0,0,0.2)';
@@ -112,6 +139,12 @@ export const motion = {
    * Titles go half as far.
    */
   glide: { out: 140, in: 260, gap: 80, away: 12, from: 24, title: 0.5 },
+  /** Glide under reduced motion: opacity only, out 120 ms, in 180 ms from 60 ms. */
+  glideReduced: { out: 120, in: 180, gap: 60 },
+  /** The primary button's label swap: the old one fades (100 ms), the new one 160 ms from 80. */
+  labelSwap: { out: 100, in: 160, gap: 80 },
+  /** A toast: in 280 ms (from 8 px below), stays 2.6 s, out 200 ms. */
+  toast: { in: 280, hold: 2600, out: 200, from: 8 },
 } as const;
 
 export type Bezier = readonly [number, number, number, number];

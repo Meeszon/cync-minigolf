@@ -38,6 +38,7 @@ const fix = (hole: number, ball: BallId, strokes: number): Unsequenced => ({
 });
 const joined = (ball: BallId): Unsequenced => ({ type: 'playerJoined', ball });
 const named = (ball: BallId, name: string): Unsequenced => ({ type: 'playerNamed', ball, name });
+const released = (ball: BallId): Unsequenced => ({ type: 'playerReleased', ball });
 const ended = (): Unsequenced => ({ type: 'roundEnded' });
 
 /** `strokes` strokes, then the ball goes in. */
@@ -159,6 +160,12 @@ describe('gameState', () => {
       const state = play([joined('A')]);
       expect(playerOf(state, 'A').claimed).toBe(true);
       expect(playerOf(state, 'B').claimed).toBe(false);
+    });
+
+    it('makes a released ball an open seat again, called by its colour', () => {
+      const state = play([joined('B'), named('B', 'Sam'), released('B')]);
+      expect(playerOf(state, 'B')).toMatchObject({ claimed: false, named: false, name: 'Blue' });
+      expect(playerOf(play([joined('B'), released('B'), joined('B')]), 'B').claimed).toBe(true);
     });
 
     it('lets a player join and be named mid-round without touching scores or the turn', () => {

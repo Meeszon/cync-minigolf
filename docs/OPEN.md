@@ -13,5 +13,5 @@ Each item is either a decision for the designer or something missing. Code that 
 - **Features per venue**: Order, the coupon and Stats are on for all three venues. Does any venue go without one?
 - **Venue app names**: assumed "CYNC Minigolf", "PAR Minigolf" and "Tap Ins at the Greenhouse" (from the walkthrough's share text). Confirm for the store listings.
 - **Numbers on the ball**: on the In round dial the live ball shows its putt count, and the others the player's initial, printed on the ball in the display font. Skia needs the font file for that; for Tap Ins that is New Kansas, which is licensed and gitignored (see Licensed fonts in EAS builds).
-- **Help and Profile**: Join a round has a Help and a Profile button in the header. Where they go still needs to be designed. For now they do nothing.
+- **Help and Profile**: Join a round has a Help and a Profile button in the header, and Pick your ball / Your name a Help button. Where they go still needs to be designed. For now they do nothing.
 - **QR contents**: what the receipt's QR holds is not decided. For now the app takes the last run of exactly 4 digits in it, so a bare code and a link with the code both work. Confirm once the receipts are designed.

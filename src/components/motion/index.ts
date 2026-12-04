@@ -1,4 +1,13 @@
 export { bezier } from './easing';
-export { glideIn } from './glide';
+export { glideIn, glideInY, glideOutY, type GlideDirection } from './glide';
+export {
+  GlideProvider,
+  GlideView,
+  useGlide,
+  glideStackOptions,
+  useGlideScreen,
+  type GlideScreen,
+} from './glide-screen';
 export { reducedDelay, useTimeline } from './timeline';
-export { useShake } from './use-shake';
+export { useGlideSwap } from './use-glide-swap';
+export { shakeHaptic, useShake } from './use-shake';

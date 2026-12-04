@@ -126,6 +126,13 @@ export function gameState(
       player.claimed = true;
       continue;
     }
+    if (event.type === 'playerReleased') {
+      // An open seat again, by its colour.
+      player.claimed = false;
+      player.named = false;
+      player.name = round.balls.find((b) => b.id === event.ball)!.colorName;
+      continue;
+    }
     if (event.type === 'playerNamed') {
       // Who may name which ball (claimed ball vs open seat) is for the round service to check.
       const name = event.name.trim();

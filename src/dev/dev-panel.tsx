@@ -145,6 +145,12 @@ export function DevPanel() {
               disabled={!sim}
               onPress={() => simulator.simulatePhoneJoin()}
             />
+            <DevButton
+              label="Next pick is taken first"
+              selected={!!sim?.stealArmed}
+              disabled={!sim}
+              onPress={() => simulator.stealNextClaim(!sim?.stealArmed)}
+            />
           </View>
           <View style={styles.row}>
             <DevButton

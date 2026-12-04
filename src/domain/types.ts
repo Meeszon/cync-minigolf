@@ -86,6 +86,15 @@ export interface PlayerJoinedEvent extends EventBase {
   ball: BallId;
 }
 
+/**
+ * The phone that claimed the ball let go of it (Back from Your name, before the player went on):
+ * it is an open seat again, called by its colour.
+ */
+export interface PlayerReleasedEvent extends EventBase {
+  type: 'playerReleased';
+  ball: BallId;
+}
+
 /** A phone named the ball's player. An empty name goes back to the ball's colour. */
 export interface PlayerNamedEvent extends EventBase {
   type: 'playerNamed';
@@ -104,6 +113,7 @@ export type RoundEvent =
   | BallHoledEvent
   | ScoreFixedEvent
   | PlayerJoinedEvent
+  | PlayerReleasedEvent
   | PlayerNamedEvent
   | RoundEndedEvent;
 

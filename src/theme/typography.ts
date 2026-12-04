@@ -28,6 +28,11 @@ export const textVariants = {
   bodySmall: { role: 'body', weight: 400, size: 14, lineHeight: 20 },
   /** Short status lines, e.g. a wrong code: Lexend 500, 14/20. */
   status: { role: 'body', weight: 500, size: 14, lineHeight: 20 },
+  /** Typed text in a field, e.g. the name on Your name: Lexend 600, 20. */
+  field: { role: 'body', weight: 600, size: 20, lineHeight: 24 },
+  /** The colour or player name under a seat ball: Lexend 400, 14/18 (600 when it is picked). */
+  seatLabel: { role: 'body', weight: 400, size: 14, lineHeight: 18 },
+  seatLabelPicked: { role: 'body', weight: 600, size: 14, lineHeight: 18 },
   /** Small uppercase labels: Unbounded 700, 12px, 0.06em. */
   caps: { role: 'label', weight: 700, size: 12, lineHeight: 16, caps: true },
   /** A player's initial on a ball dot: Unbounded 700, 12/12. */

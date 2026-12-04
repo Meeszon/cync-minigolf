@@ -54,6 +54,8 @@ export interface RoundState {
   /** Leaves the round and forgets its join code. */
   leave(): Promise<void>;
   claimBall(ball: BallId): Promise<SendResult>;
+  /** Lets go of this phone's ball (Back from Your name): an open seat again. */
+  releaseBall(ball: BallId): Promise<SendResult>;
   nameBall(ball: BallId, name: string): Promise<SendResult>;
   fixScore(hole: number, ball: BallId, strokes: number): Promise<SendResult>;
   /** The venue's rules changed (the dev venue switch). */
@@ -181,6 +183,12 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
         send(async (s) => {
           const result = await s.claimBall(ball);
           if (result.ok && s === session) set({ claimedBall: ball });
+          return result;
+        }),
+      releaseBall: (ball) =>
+        send(async (s) => {
+          const result = await s.releaseBall(ball);
+          if (result.ok && s === session && get().claimedBall === ball) set({ claimedBall: null });
           return result;
         }),
       nameBall: (ball, name) => send((s) => s.nameBall(ball, name)),

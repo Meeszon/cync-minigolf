@@ -257,6 +257,42 @@ describe('SimulatorRoundService', () => {
       expect(events).toEqual([{ type: 'playerJoined', ball: a, seq: 1 }]);
     });
 
+    it('releases a ball only for the phone that holds it', async () => {
+      const { simulator, round } = setup();
+      const [a, b] = round.balls.map((ball) => ball.id);
+      const me = (await joinAs(simulator, round.joinCode, 'me')).session;
+      const other = (await joinAs(simulator, round.joinCode, 'other')).session;
+      const { events } = collect(me);
+
+      await me.claimBall(a);
+      await expect(other.releaseBall(a)).resolves.toEqual({ ok: false, reason: 'notYourBall' });
+      await expect(me.releaseBall(b)).resolves.toEqual({ ok: true });
+      await expect(me.releaseBall('nope')).resolves.toEqual({ ok: false, reason: 'invalid' });
+      await expect(me.releaseBall(a)).resolves.toEqual({ ok: true });
+      expect(events.map((e) => e.type)).toEqual(['playerJoined', 'playerReleased']);
+
+      // Free again: another phone can take it, and this phone can take another.
+      await expect(other.claimBall(a)).resolves.toEqual({ ok: true });
+      await expect(me.claimBall(b)).resolves.toEqual({ ok: true });
+      await expect(simulator.join(round.joinCode, 'me')).resolves.toMatchObject({ claimedBall: b });
+    });
+
+    it('lets a simulated phone take the next claimed ball first, once', async () => {
+      const { simulator, round } = setup();
+      const [a, b] = round.balls.map((ball) => ball.id);
+      const me = (await joinAs(simulator, round.joinCode, 'me')).session;
+      const { events } = collect(me);
+
+      simulator.stealNextClaim();
+      expect(simulator.getStatus()?.stealArmed).toBe(true);
+      await expect(me.claimBall(b)).resolves.toEqual({ ok: false, reason: 'ballTaken' });
+      expect(events.map((e) => e.type)).toEqual(['playerJoined', 'playerNamed']);
+      expect(events[0]).toMatchObject({ ball: b });
+      expect(simulator.getStatus()?.stealArmed).toBe(false);
+
+      await expect(me.claimBall(a)).resolves.toEqual({ ok: true });
+    });
+
     it('remembers the claimed ball when the phone joins again', async () => {
       const { simulator, round } = setup();
       const { session } = await joinAs(simulator, round.joinCode);

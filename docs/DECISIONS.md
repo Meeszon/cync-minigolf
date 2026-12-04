@@ -16,7 +16,7 @@ Joining a round: scan the QR on the receipt (4-digit code as fallback). No Bluet
 
 No backend exists yet. The app talks to a typed round-service interface, and we write the event contract ourselves. Until the real system exists, a local **simulator** sits behind that interface and fires realistic events (joins, strokes, turn passes, hole in one, round end), so a full round can be played on the phone with no hardware. Later the real backend replaces the simulator behind the same interface, and the contract becomes the spec handed to whoever builds it.
 
-**Event contract (draft):** `ballAtTee(hole, ball)`, `stroke(hole, ball)`, `ballHoled(hole, ball)`, `scoreFixed(hole, ball, strokes)`, `playerJoined(ball)`, `playerNamed(ball, name)`, `roundEnded`. Raw events plus the course, nothing derived: the app computes the turn, scores and rankings with pure functions, so one set of rules runs on the simulator and on the real backend.
+**Event contract (draft):** `ballAtTee(hole, ball)`, `stroke(hole, ball)`, `ballHoled(hole, ball)`, `scoreFixed(hole, ball, strokes)`, `playerJoined(ball)`, `playerReleased(ball)`, `playerNamed(ball, name)`, `roundEnded`. Raw events plus the course, nothing derived: the app computes the turn, scores and rankings with pure functions, so one set of rules runs on the simulator and on the real backend.
 
 **Simulator controls:** the simulator plays a believable round by itself (gaps between strokes, an occasional hole in one or cap) at 1×, 5× or 20× speed. A hidden dev panel lets you step in: stroke or hole a ball, put a ball on a tee, jump to a hole, force a hole in one, end the round. The dev panel is left out of production builds.
 
@@ -67,7 +67,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **Ball in the cup with no stroke counted:** it counts as 1 stroke, and so as a hole in one.
 - **Skipped hole:** it stays at 0 and doesn't count towards the total or vs par until someone fixes it, which players will usually do later.
 - **Round start:** any sensor event starts the round.
-- **One ball per phone:** a phone claims one ball and can't switch to another in M1. Switching balls is a later feature (not designed yet).
+- **One ball per phone:** a phone claims one ball. Until the player goes on from Your name the choice is not locked in: Back from Your name releases the ball (an open seat again), so the player can pick another. Switching balls during the round is a later feature (not designed yet).
 - **Phone identity:** the app makes up a phone id once, keeps it, and sends it when joining. The round service uses it to check claims and names, and to give a relaunched phone its ball back. The real backend takes this into its contract.
 - **Round end:** when every ball has finished the last hole, or when the round service sends `roundEnded`. It sends that when the balls are returned, or when the desk ends the round by hand.
 

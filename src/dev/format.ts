@@ -45,6 +45,8 @@ export function formatEvent(event: RoundEvent, game: GameState | null): string {
       return `#${event.seq} ${who} fixed to ${event.strokes} on ${event.hole}`;
     case 'playerJoined':
       return `#${event.seq} ${event.ball} claimed`;
+    case 'playerReleased':
+      return `#${event.seq} ${event.ball} released`;
     case 'playerNamed':
       return `#${event.seq} ${event.ball} named "${event.name}"`;
     case 'roundEnded':

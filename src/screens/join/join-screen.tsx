@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { CodeBoxes } from '@/components/code/code-boxes';
 import { Keypad } from '@/components/code/keypad';
-import { bezier } from '@/components/motion';
+import { bezier, GlideView } from '@/components/motion';
 import { BottomNav } from '@/components/nav/bottom-nav';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
@@ -34,6 +34,8 @@ interface JoinScreenProps {
   join: (code: string) => Promise<JoinStatus>;
   /** The code was right: on to Pick your ball. */
   onJoined: () => void;
+  /** False while the screen is covered (or still gliding in): the camera pauses. */
+  cameraLive?: boolean;
 }
 
 /**
@@ -41,7 +43,7 @@ interface JoinScreenProps {
  * code boxes under it. Tap the window to turn the camera on and scan the receipt's QR, or tap the
  * boxes to type its 4-digit code on the number pad.
  */
-export function JoinScreen({ join, onJoined }: JoinScreenProps) {
+export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -51,6 +53,7 @@ export function JoinScreen({ join, onJoined }: JoinScreenProps) {
   const access = useCameraAccess(flow.cameraOn);
 
   const enableCamera = async () => {
+    // Said no before: iOS won't ask again, so the same window takes you to Settings.
     if (access.state === 'denied') {
       void Linking.openSettings();
       return;
@@ -91,90 +94,96 @@ export function JoinScreen({ join, onJoined }: JoinScreenProps) {
         right={<RoundIconButton icon="profile" label="Profile" />}
       />
 
-      <Animated.View
-        style={[styles.absolute, { top: windowTop, left: (width - windowSize) / 2 }, motion.window]}
-        pointerEvents={typing ? 'none' : 'auto'}
-      >
-        <ScanWindow
-          size={windowSize}
-          cameraOn={state.cameraOn}
-          access={access.state}
-          locked={state.locked}
-          scanning={!typing && !state.busy && !state.accepted}
-          active={!typing && !state.accepted}
-          onEnable={() => void enableCamera()}
-          onScanned={flow.scanned}
-        />
-      </Animated.View>
-
-      <Animated.View
-        style={[styles.absolute, styles.line, { top: lineTop, height: 44 }, motion.line]}
-        pointerEvents="none"
-      >
-        <Animated.View style={[StyleSheet.absoluteFill, motion.lineA]}>
-          <ThemedText variant="body" color={theme.colors.textSecondary} style={styles.centre}>
-            Scan the QR on your receipt, or tap the boxes to type its code.
-          </ThemedText>
-        </Animated.View>
-        <Animated.View style={[StyleSheet.absoluteFill, motion.lineB]}>
-          <ThemedText variant="body" color={theme.colors.textSecondary} style={styles.centre}>
-            Type the 4-digit code on your receipt.
-          </ThemedText>
-        </Animated.View>
-      </Animated.View>
-
-      <Animated.View style={[styles.absolute, styles.boxes, { top: boxesTop }, motion.boxes]}>
-        <CodeBoxes
-          value={state.value}
-          typing={typing && !state.busy}
-          shakeCount={state.shakeCount}
-          accepted={state.accepted}
-          onPress={typing ? undefined : flow.openCode}
-          accessibilityLabel={typing ? 'Round code' : 'Round code. Tap to type it.'}
-        />
-      </Animated.View>
-
-      <Animated.View
-        style={[styles.absolute, styles.error, { top: errorTop }, motion.error]}
-        pointerEvents="none"
-      >
-        <ThemedText
-          variant="status"
-          color={theme.colors.textSecondary}
-          accessibilityLiveRegion="polite"
-          style={styles.centre}
+      <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
+        <Animated.View
+          style={[
+            styles.absolute,
+            { top: windowTop, left: (width - windowSize) / 2 },
+            motion.window,
+          ]}
+          pointerEvents={typing ? 'none' : 'auto'}
         >
-          {state.error ? ERRORS[state.error] : ''}
-        </ThemedText>
-      </Animated.View>
+          <ScanWindow
+            size={windowSize}
+            cameraOn={state.cameraOn}
+            access={access.state}
+            locked={state.locked}
+            scanning={!typing && !state.busy && !state.accepted}
+            active={cameraLive && !typing && !state.accepted}
+            onEnable={() => void enableCamera()}
+            onScanned={flow.scanned}
+          />
+        </Animated.View>
 
-      <BottomNav
-        centre={{ kind: 'join' }}
-        // Order and Stats come in M2.
-        style={motion.nav}
-        inert={typing}
-      />
+        <Animated.View
+          style={[styles.absolute, styles.line, { top: lineTop, height: 44 }, motion.line]}
+          pointerEvents="none"
+        >
+          <Animated.View style={[StyleSheet.absoluteFill, motion.lineA]}>
+            <ThemedText variant="body" color={theme.colors.textSecondary} style={styles.centre}>
+              Scan the QR on your receipt, or tap the boxes to type its code.
+            </ThemedText>
+          </Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, motion.lineB]}>
+            <ThemedText variant="body" color={theme.colors.textSecondary} style={styles.centre}>
+              Type the 4-digit code on your receipt.
+            </ThemedText>
+          </Animated.View>
+        </Animated.View>
 
-      <Animated.View
-        style={[
-          styles.absolute,
-          {
-            left: theme.layout.screenInset,
-            right: theme.layout.screenInset,
-            bottom: Math.max(insets.bottom, theme.spacing.md),
-          },
-          motion.pad,
-        ]}
-        pointerEvents={padShown ? 'auto' : 'none'}
-        accessibilityElementsHidden={!padShown}
-        importantForAccessibility={padShown ? 'auto' : 'no-hide-descendants'}
-      >
-        <Keypad
-          onDigit={flow.digit}
-          onDelete={flow.deleteDigit}
-          leftKey={{ icon: 'scanQr', label: 'Scan the QR instead', onPress: flow.closeCode }}
+        <Animated.View style={[styles.absolute, styles.boxes, { top: boxesTop }, motion.boxes]}>
+          <CodeBoxes
+            value={state.value}
+            typing={typing && !state.busy}
+            shakeCount={state.shakeCount}
+            accepted={state.accepted}
+            onPress={typing ? undefined : flow.openCode}
+            accessibilityLabel={typing ? 'Round code' : 'Round code. Tap to type it.'}
+          />
+        </Animated.View>
+
+        <Animated.View
+          style={[styles.absolute, styles.error, { top: errorTop }, motion.error]}
+          pointerEvents="none"
+        >
+          <ThemedText
+            variant="status"
+            color={theme.colors.textSecondary}
+            accessibilityLiveRegion="polite"
+            style={styles.centre}
+          >
+            {state.error ? ERRORS[state.error] : ''}
+          </ThemedText>
+        </Animated.View>
+
+        <BottomNav
+          centre={{ kind: 'join' }}
+          // Order and Stats come in M2.
+          style={motion.nav}
+          inert={typing}
         />
-      </Animated.View>
+
+        <Animated.View
+          style={[
+            styles.absolute,
+            {
+              left: theme.layout.screenInset,
+              right: theme.layout.screenInset,
+              bottom: Math.max(insets.bottom, theme.spacing.md),
+            },
+            motion.pad,
+          ]}
+          pointerEvents={padShown ? 'auto' : 'none'}
+          accessibilityElementsHidden={!padShown}
+          importantForAccessibility={padShown ? 'auto' : 'no-hide-descendants'}
+        >
+          <Keypad
+            onDigit={flow.digit}
+            onDelete={flow.deleteDigit}
+            leftKey={{ icon: 'scanQr', label: 'Scan the QR instead', onPress: flow.closeCode }}
+          />
+        </Animated.View>
+      </GlideView>
     </Screen>
   );
 }
@@ -184,8 +193,7 @@ function useCameraAccess(onGranted: () => void) {
   const [permission, request, check] = useCameraPermissions();
   const granted = permission?.granted ?? false;
 
-  // Allowed before: the camera is on from the start; the phone only asks once.
-  // OPEN: Camera permission
+  // Allowed before (or just now, in Settings): the camera is on by itself; the phone only asks once.
   useEffect(() => {
     if (granted) onGranted();
   }, [granted, onGranted]);

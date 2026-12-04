@@ -1,73 +1,72 @@
-import { Redirect, router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { router } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import { RoundIconButton } from '@/components/buttons/round-icon-button';
-import { glideIn } from '@/components/motion';
+import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
-import { ScreenHeader } from '@/components/screen/screen-header';
-import { ThemedText } from '@/components/themed-text';
 import { DevLink } from '@/dev/dev-link';
+import type { BallId } from '@/domain';
 import { roundStore, useRound } from '@/round/app-round';
-import { useTheme } from '@/theme/theme-provider';
+import { seatsFor } from '@/screens/pick-ball/pick-flow';
+import { BackToJoin } from '@/screens/back-to-join';
+import { PickBallScreen } from '@/screens/pick-ball/pick-ball-screen';
 
 /**
- * PLACEHOLDER for Pick your ball (plan step 4.2, not built yet): shows that the round was joined.
- * Back leaves the round, so Join a round can be tried again.
+ * Pick your ball → Your name. Back from Pick your ball leaves the round (Join a round again);
+ * Continue on Your name goes on to Your group.
  */
-export default function PickBallPlaceholder() {
-  const theme = useTheme();
+export default function PickBallRoute() {
+  const glide = useGlideScreen();
   const status = useRound((s) => s.joinStatus);
-  const joinCode = useRound((s) => s.joinCode);
-  const balls = useRound((s) => s.round?.balls.length ?? 0);
+  const round = useRound((s) => s.round);
+  const players = useRound((s) => s.game?.players);
+  const claimedBall = useRound((s) => s.claimedBall);
 
-  if (status === 'idle' || status === 'wrongCode') return <Redirect href="/" />;
+  const seats = useMemo(
+    () => (round && players ? seatsFor(round.balls, players, claimedBall) : []),
+    [claimedBall, players, round],
+  );
 
-  const leave = async () => {
-    await roundStore.getState().leave();
-    router.replace('/');
-  };
+  const claimBall = useCallback((ball: BallId) => roundStore.getState().claimBall(ball), []);
+  const releaseBall = useCallback((ball: BallId) => roundStore.getState().releaseBall(ball), []);
+  const nameBall = useCallback(
+    (ball: BallId, name: string) => roundStore.getState().nameBall(ball, name),
+    [],
+  );
+  // Back leaves the round. Join a round is still mounted under this screen, so going back to it
+  // is instant: its content glides in at once. The round is left once this screen has gone (so
+  // it does not first change into an empty screen on the way out).
+  const leaving = useRef(false);
+  const onLeave = useCallback(
+    () =>
+      glide.go(-1, () => {
+        leaving.current = true;
+        router.dismissTo('/');
+      }),
+    [glide],
+  );
+  useEffect(
+    () => () => {
+      if (leaving.current) void roundStore.getState().leave();
+    },
+    [],
+  );
+  const onNamed = useCallback(() => glide.go(1, () => router.push('/your-group')), [glide]);
+
+  if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
+  if (!round || !players) return <Screen>{null}</Screen>;
 
   return (
-    <Screen>
-      <ScreenHeader
-        left={<RoundIconButton icon="back" label="Leave the round" onPress={() => void leave()} />}
-        title="Your ball"
-        right={<RoundIconButton icon="help" label="Help" />}
+    <GlideProvider value={glide}>
+      <PickBallScreen
+        seats={seats}
+        players={players}
+        claimBall={claimBall}
+        releaseBall={releaseBall}
+        nameBall={nameBall}
+        onLeave={onLeave}
+        onNamed={onNamed}
       />
-      <Animated.View
-        entering={glideIn()}
-        style={[
-          styles.content,
-          { paddingHorizontal: theme.layout.screenInset, gap: theme.spacing.sm },
-        ]}
-      >
-        <ThemedText variant="caps" color={theme.colors.textTertiary}>
-          Placeholder
-        </ThemedText>
-        <ThemedText variant="title" accessibilityRole="header" style={styles.centre}>
-          Pick your ball
-        </ThemedText>
-        <ThemedText variant="body" color={theme.colors.textSecondary} style={styles.centre}>
-          {`Joined round ${joinCode ?? ''} with ${balls} balls. This screen comes in the next step.`}
-        </ThemedText>
-        <View style={{ height: theme.spacing.xl }} />
-        <ThemedText variant="bodySmall" color={theme.colors.textTertiary} style={styles.centre}>
-          Back leaves the round, to try Join a round again.
-        </ThemedText>
-      </Animated.View>
       <DevLink />
-    </Screen>
+    </GlideProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  centre: {
-    textAlign: 'center',
-  },
-});
