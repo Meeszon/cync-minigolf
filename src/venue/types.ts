@@ -88,7 +88,7 @@ export interface VenueBrand {
   ball: VenueBall;
 }
 
-/** The venue's game rules. The course and par join here with the domain core (plan step 2). */
+/** The venue's game rules. The course and par come with the round from the round service. */
 export interface VenueRules {
   /** Strokes after which a ball counts as finished on a hole. */
   strokeCap: number;

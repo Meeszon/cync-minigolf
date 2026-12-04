@@ -2,8 +2,8 @@
 
 Each item is either a decision for the designer or something missing. Code that rests on an assumption is marked `// OPEN:` with the item's name.
 
-- **Cap reached**: the assumption is that a ball at 9 strokes counts as finished on the hole and the turn moves on. What does the screen show?
-- **Turn order across holes**: the assumption is the same group order on every hole. Or does the best score on the last hole go first (the "honour")?
+- **Cap reached**: not designed yet. For now that a ball at 9 strokes counts as finished on the hole and the turn moves on. Strokes past 9 are not counted, and a fix is held to 9. What does the screen show?
+- **Event order and duplicates**: the contract adds a `seq` to every event, its place in the round's log, set by the round service. The app orders events by it and ignores a repeated `seq`. Confirm with whoever builds the backend.
 - **Area font licence**: the files we have are a Blaze Type *trial* (for trials and client presentations only). Buy a professional licence that covers app embedding before any store release.
 - **New Kansas licence**: confirm that it allows embedding in an app.
 - **Tap Ins logo**: no clean source file. For now the artwork is taken from the App walkthrough.

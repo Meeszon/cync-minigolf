@@ -1,0 +1,190 @@
+// The domain core: the words from docs/CONTEXT.md as types. Pure TypeScript, no React.
+
+/** Identifies one physical ball. Stable for the whole round. */
+export type BallId = string;
+
+/** One hole of the course. `number` is what players see (1, 2, …). */
+export interface Hole {
+  number: number;
+  par: number;
+}
+
+/** The holes of the venue, in the order they are played. */
+export interface Course {
+  holes: readonly Hole[];
+}
+
+/** One physical, coloured ball. Strokes are counted per ball. */
+export interface Ball {
+  id: BallId;
+  /** The colour's name, e.g. "Red". It is the player's name until somebody types one. */
+  colorName: string;
+}
+
+/** One game: one group, one receipt, one course. */
+export interface Round {
+  /** The 4-digit join code from the receipt. */
+  joinCode: string;
+  course: Course;
+  /**
+   * The round's 2–6 balls in group order. Hole 1 goes round in this order; later holes keep the
+   * order the balls first played hole 1 in.
+   */
+  balls: readonly Ball[];
+}
+
+/** The rules the game needs from the venue. `VenueRules` satisfies this. */
+export interface GameRules {
+  /** Strokes after which a ball counts as finished on a hole. */
+  strokeCap: number;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Events: the contract in docs/DECISIONS.md. Raw sensor and phone events, nothing derived.
+
+/**
+ * Every event carries `seq`: its place in the round's log, given by the round service. The app
+ * orders events by it and drops a second event with the same `seq`.
+ * OPEN: Event order and duplicates
+ */
+interface EventBase {
+  seq: number;
+}
+
+/** The tee sensor saw a ball arrive: the ball is now on this hole. */
+export interface BallAtTeeEvent extends EventBase {
+  type: 'ballAtTee';
+  hole: number;
+  ball: BallId;
+}
+
+/** The ball sensor counted a stroke. */
+export interface StrokeEvent extends EventBase {
+  type: 'stroke';
+  hole: number;
+  ball: BallId;
+}
+
+/** The cup sensor saw the ball go in. */
+export interface BallHoledEvent extends EventBase {
+  type: 'ballHoled';
+  hole: number;
+  ball: BallId;
+}
+
+/** A phone fixed a score (Fix a score): the ball's strokes on the hole are now `strokes`. */
+export interface ScoreFixedEvent extends EventBase {
+  type: 'scoreFixed';
+  hole: number;
+  ball: BallId;
+  strokes: number;
+}
+
+/** A phone claimed the ball for its player (Pick your ball). */
+export interface PlayerJoinedEvent extends EventBase {
+  type: 'playerJoined';
+  ball: BallId;
+}
+
+/** A phone named the ball's player. An empty name goes back to the ball's colour. */
+export interface PlayerNamedEvent extends EventBase {
+  type: 'playerNamed';
+  ball: BallId;
+  name: string;
+}
+
+/** The round service ended the round. */
+export interface RoundEndedEvent extends EventBase {
+  type: 'roundEnded';
+}
+
+export type RoundEvent =
+  | BallAtTeeEvent
+  | StrokeEvent
+  | BallHoledEvent
+  | ScoreFixedEvent
+  | PlayerJoinedEvent
+  | PlayerNamedEvent
+  | RoundEndedEvent;
+
+// ---------------------------------------------------------------------------------------------
+// Game state: what every phone derives from the events.
+
+/** The person playing a ball. One per ball. */
+export interface Player {
+  ball: BallId;
+  /** The typed name, or the ball's colour name if nobody typed one. */
+  name: string;
+  /** Somebody typed a name. */
+  named: boolean;
+  /** A phone claimed this ball. Otherwise it is an open seat. */
+  claimed: boolean;
+}
+
+/**
+ * How a ball is done with a hole:
+ * - holed: in the cup.
+ * - capped: reached the stroke cap without holing.
+ * - left: turned up at a later tee without holing (an unfinished hole).
+ * `null` while the ball is still playing the hole or has not reached it.
+ */
+export type HoleFinish = 'holed' | 'capped' | 'left';
+
+export interface HoleScore {
+  hole: number;
+  par: number;
+  strokes: number;
+  finish: HoleFinish | null;
+  /** Counts in the total and vs par: the hole is done and has strokes. */
+  counted: boolean;
+  holeInOne: boolean;
+  /** A phone fixed this score. */
+  fixed: boolean;
+}
+
+export interface BallScore {
+  ball: BallId;
+  /** One per course hole, in course order. */
+  holes: HoleScore[];
+  /** Strokes over the counted holes. */
+  total: number;
+  /** Strokes minus par over the counted holes. */
+  vsPar: number;
+  /** How many holes count. */
+  holesPlayed: number;
+}
+
+export interface RankEntry {
+  ball: BallId;
+  /** 1 is best. Tied balls share a rank (1, 1, 3). */
+  rank: number;
+  total: number;
+  vsPar: number;
+}
+
+export interface HoleInOne {
+  ball: BallId;
+  hole: number;
+}
+
+export type RoundStatus = 'notStarted' | 'playing' | 'ended';
+
+export interface GameState {
+  status: RoundStatus;
+  /** In the group's turn order. */
+  players: Player[];
+  /** The hole the active ball is on. `null` unless the round is playing. */
+  currentHole: number | null;
+  /** Whose turn it is. `null` unless the round is playing. */
+  activeBall: BallId | null;
+  /** The balls still to play the current hole after the active ball, in turn order. */
+  upNext: BallId[];
+  /** In the group's turn order. */
+  scores: BallScore[];
+  /** Best first. */
+  ranking: RankEntry[];
+  /** In the order they happened. */
+  holesInOne: HoleInOne[];
+  /** The first hole in one of the round: it earns the coupon. */
+  firstHoleInOne: HoleInOne | null;
+}

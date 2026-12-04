@@ -28,7 +28,7 @@ No backend exists yet. The app talks to a typed round-service interface, and we 
 
 One codebase. No forks. Everything that differs between venues lives in a **venue config** (see `CONTEXT.md`):
 - **Brand:** colours and gradients, display and body fonts with their letter-spacing, logo marks, app name and icon.
-- **Rules:** stroke cap, course and par.
+- **Rules:** the stroke cap. The course and its par come with the round from the round service, so a venue can run more than one course.
 - **Features:** Order, the coupon and Stats, each on or off.
 
 Screens never hard-code a colour, font or rule; they read them from the current venue. A real layout difference becomes a feature flag or a small component per venue, never a copied screen. All three designed venues (CYNC, PAR, Tap Ins) are built from M1 on, and the dev panel switches between them.
@@ -58,6 +58,16 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 **Motion reference:** the App walkthrough's own code. Durations, easings and sequencing are read from it and rebuilt in Reanimated; the prototype code itself is not ported.
 
 **When a design changes:** the user says which screen changed, and that artboard is read again and the code updated. There is no automatic syncing.
+
+## Game rules (decided 2026-12-04)
+
+- **Turn order:** hole 1 goes round in group order. The order the balls first played hole 1 in is kept on every later hole. A ball that never played hole 1 goes after the others.
+- **Ties** are just ties: tied players share a place (1, 1, 3), with no tie-break.
+- **Hole in one:** only the sensors make one. A fix to 1 doesn't create one, and a fix away from 1 takes it back. A coupon already given stays given.
+- **Ball in the cup with no stroke counted:** it counts as 1 stroke, and so as a hole in one.
+- **Skipped hole:** it stays at 0 and doesn't count towards the total or vs par until someone fixes it, which players will usually do later.
+- **Round start:** any sensor event starts the round.
+- **Round end:** when every ball has finished the last hole, or when the round service sends `roundEnded`. It sends that when the balls are returned, or when the desk ends the round by hand.
 
 ## Stack
 
