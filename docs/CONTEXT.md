@@ -1,0 +1,52 @@
+# CYNC Minigolf: domain language
+
+The words the code, the contract and the designs share. When code names something, it uses these names.
+
+## Glossary
+
+**Round**: one game of minigolf, played by one group from the first tee to the last hole. One round belongs to one receipt.
+
+**Join code**: the QR on the receipt, with a 4-digit code as fallback. It identifies one round. Scanning it or typing it joins that round.
+
+**Ball**: one physical, coloured ball, tracked by the course system. A ball is the scoring identity: strokes are counted per ball, not per person or phone. A round has 2–6 balls.
+
+**Player**: the person playing a ball. One player per ball, one ball per player. A player has a name. If nobody types a name, the ball's colour is the name.
+
+**Phone**: a device that has joined the round. Phones are optional: one phone can run the whole group, or every player can join on their own, and anything in between works.
+
+**Claimed ball**: a ball that a phone took for its player when joining (Pick your ball). Only that player edits the name of a claimed ball.
+
+**Open seat**: a ball no phone has claimed. Any phone in the round can name it.
+
+**Game state**: every phone sees the same round: the same turn, scores and events. The app does not need to mark which player is "you".
+
+**Hole in one**: a ball sinking on its first stroke on a hole. It plays a moment on the hole view; anywhere else (Scores, Order, Stats, app in the background) it is skipped, and only the flag next to the score shows it.
+
+**Coupon**: the first hole in one of a round earns one coupon for a free drink. It belongs to the round, not to a phone: any phone in the round can redeem it, once.
+
+**Venue**: a minigolf business the app is branded for (CYNC, PAR, Tap Ins). A venue has a brand (colours, fonts, logo), rules (stroke cap, course) and features (Order, coupon, Stats, each on or off). Each venue ships as its own app.
+
+**Course**: the holes of the venue, in order, each with a number and a par. It comes from the round service. Until the real course exists, a made-up 18-hole course stands in.
+
+## Hardware
+
+- **Ball sensor**: each ball detects each of its own strokes.
+- **Tee sensor**: each hole's tee detects a ball arriving, which tells us which hole a ball is on. A ball on the first tee starts the round.
+- **Cup sensor**: each hole's cup detects a ball going in.
+
+The app works out the turn, totals, vs par and rankings from these events. The backend does not compute them.
+
+## Rules
+
+- **Scores**: any phone can fix any player's score ("Fix a score"). The fix shows up live on every phone.
+- **Names**: a phone can edit its own player's name and the names of open seats.
+- There is no host or owner role.
+
+## Game rules
+
+- **Play the hole out**: each player plays a hole until their ball is in the cup, then the next player starts.
+- **Turn order**: the order of the group. When a ball is holed, the app suggests the next unholed ball in that order as the **active ball**.
+- **The sensor decides**: if a different ball strokes first, that ball becomes the active ball. The order is a suggestion and is never enforced. Players don't pass the turn by hand (the tap and swipe in the designs were only for testing the visuals).
+- **Stroke cap**: a setting, 9 for now. A ball that reaches the cap counts as finished on that hole and the turn moves on *(assumed, not yet confirmed)*.
+- **Unfinished hole**: a ball that turns up at the next tee without holing keeps the strokes it had. Fix a score can correct it.
+- **Round end**: the round ends when every ball has finished the last hole.

@@ -1,0 +1,8 @@
+node_modules/
+.expo/
+dist/
+coverage/
+assets/
+package-lock.json
+src/theme/fonts/licensed-fonts.generated.ts
+*.md

@@ -1,0 +1,15 @@
+# Open questions
+
+Each item is either a decision for the designer or something missing. Code that rests on an assumption is marked `// OPEN:` with the item's name.
+
+- **Cap reached**: the assumption is that a ball at 9 strokes counts as finished on the hole and the turn moves on. What does the screen show?
+- **Turn order across holes**: the assumption is the same group order on every hole. Or does the best score on the last hole go first (the "honour")?
+- **Area font licence**: the files we have are a Blaze Type *trial* (for trials and client presentations only). Buy a professional licence that covers app embedding before any store release.
+- **New Kansas licence**: confirm that it allows embedding in an app.
+- **Tap Ins logo**: no clean source file. For now the artwork is taken from the App walkthrough.
+- **Licensed fonts in EAS builds**: the fonts are gitignored, so cloud builds won't get them. Solve this before the first EAS build (an `.easignore`, or files kept in a private location).
+- **Apple Developer account**: needed for TestFlight. Is there one (personal or OWOW)?
+- **Area trial glyphs**: the trial files have 87 glyphs and lack `$`, the comma, `’`, `–` and `×`. iOS draws those in a system font until the licensed files are in.
+- **Features per venue**: Order, the coupon and Stats are on for all three venues. Does any venue go without one?
+- **Venue app names**: assumed "CYNC Minigolf", "PAR Minigolf" and "Tap Ins at the Greenhouse" (from the walkthrough's share text). Confirm for the store listings.
+- **Numbers on the ball**: on the In round dial the live ball shows its putt count, and the others the player's initial, printed on the ball in the display font. Skia needs the font file for that; for Tap Ins that is New Kansas, which is licensed and gitignored (see Licensed fonts in EAS builds).

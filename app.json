@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "CYNC Minigolf",
+    "slug": "cync-minigolf",
+    "version": "1.0.0",
+    "platforms": ["ios"],
+    "orientation": "portrait",
+    "scheme": "cyncminigolf",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
