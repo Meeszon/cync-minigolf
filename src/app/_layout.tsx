@@ -54,7 +54,7 @@ export default function RootLayout() {
         */}
         <Stack.Screen name="index" options={glide} />
         <Stack.Screen name="pick-ball" options={glide} />
-        <Stack.Screen name="your-group" options={glide} />
+        <Stack.Screen name="round" options={glide} />
       </Stack>
     </ThemeProvider>
   );

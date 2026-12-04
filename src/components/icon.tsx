@@ -72,6 +72,16 @@ const icons = {
       </>
     ),
   },
+  /** An open seat on Your group: type a name here. */
+  pen: {
+    stroke: 2,
+    body: (
+      <>
+        <Path d="M12 20h9" />
+        <Path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      </>
+    ),
+  },
   stats: {
     stroke: 2,
     body: (

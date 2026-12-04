@@ -17,6 +17,8 @@ interface GlideSwapOptions {
   k?: number;
   /** When it comes in, in ms (default: the Glide's 80 ms). */
   inDelay?: number;
+  /** How long it takes to come in, in ms (default: the Glide's 260 ms). */
+  inDuration?: number;
 }
 
 /**
@@ -30,7 +32,7 @@ export function useGlideSwap(
   dir: GlideDirection,
   options: GlideSwapOptions = {},
 ) {
-  const { k = 1, inDelay } = options;
+  const { k = 1, inDelay, inDuration } = options;
   const reduceMotion = useReducedMotion();
   const shown = useSharedValue(visible ? 1 : 0);
   const y = useSharedValue(0);
@@ -41,7 +43,7 @@ export function useGlideSwap(
     const travel = reduceMotion ? 0 : k;
     if (visible) {
       const delay = reduceMotion ? glideReduced.gap : (inDelay ?? glide.gap);
-      const duration = reduceMotion ? glideReduced.in : glide.in;
+      const duration = reduceMotion ? glideReduced.in : (inDuration ?? glide.in);
       if (shown.get() === 1) return;
       y.set(glide.from * travel * dir);
       y.set(withDelay(delay, withTiming(0, { duration, easing })));

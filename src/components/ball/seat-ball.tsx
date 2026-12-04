@@ -1,4 +1,3 @@
-import { Canvas } from '@shopify/react-native-skia';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -13,11 +12,8 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { ThemedText } from '../themed-text';
 import type { BallArt } from './ball-art';
-import { Ball } from './ball';
-import { restingPose } from './pose';
+import { FlatBall } from './flat-ball';
 
-/** Room round the ball on its canvas for its drop shadow (size / 30 down, size / 9 blur). */
-const SHADOW_ROOM = 0.2;
 /** The selection ring opens to this as it goes. */
 const RING_OPEN = 1.08;
 const RING_EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
@@ -48,10 +44,9 @@ interface SeatBallProps {
 }
 
 /**
- * A ball in its seat (Pick your ball; later Your group and Return balls): the flat white ball
- * with the venue's mark in the ball's colour, drawn by the same `Ball` at rest, so a 3D ball can
- * land on it without a jump. Each seat has its own small canvas, which never redraws while the
- * ball is still. The selection ring fades in while closing from a touch larger (200 / 300 ms) and
+ * A ball in its seat on Pick your ball (later Return balls), with its label: a `FlatBall` (the
+ * same `Ball` at rest, so a 3D ball can land on it without a jump; its small canvas never redraws
+ * while the ball is still). Player rows (Your group) hold a `FlatBall` of their own. The selection ring fades in while closing from a touch larger (200 / 300 ms) and
  * leaves quicker than it came (120 ms).
  */
 export function SeatBall({
@@ -70,14 +65,6 @@ export function SeatBall({
 }: SeatBallProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
-  const room = Math.ceil(size * SHADOW_ROOM);
-  const canvasSize = size + 2 * room;
-  const pose = useSharedValue(restingPose(canvasSize / 2, canvasSize / 2, size, { flat: 1 }));
-
-  useEffect(() => {
-    pose.set(restingPose(canvasSize / 2, canvasSize / 2, size, { flat: 1 }));
-  }, [canvasSize, pose, size]);
-
   const ring = useSharedValue(picked ? 1 : 0);
   const ringScale = useSharedValue(picked ? 1 : RING_OPEN);
   useEffect(() => {
@@ -111,23 +98,7 @@ export function SeatBall({
       style={[styles.seat, { width, gap: labelGap, opacity: taken ? theme.fade.taken : 1 }]}
     >
       <View style={{ width: size, height: size }}>
-        {art ? (
-          // Hidden rather than removed, so it is back on the very next frame.
-          <Canvas
-            colorSpace="srgb"
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              left: -room,
-              top: -room,
-              width: canvasSize,
-              height: canvasSize,
-              opacity: ballHidden ? 0 : 1,
-            }}
-          >
-            <Ball art={art} color={color} pose={pose} />
-          </Canvas>
-        ) : null}
+        <FlatBall art={art} color={color} size={size} hidden={ballHidden} />
         <Animated.View
           pointerEvents="none"
           style={[

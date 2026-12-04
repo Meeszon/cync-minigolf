@@ -161,15 +161,19 @@ export class SimulatorRoundService implements RoundService {
   }
 
   /**
-   * Another phone joins: it claims the first open seat (or `ball`, if that one is open) and
-   * names its player. Returns the ball, or null when there is no open seat for it.
+   * Another phone joins: it claims the first open seat nobody has typed a name for (else the
+   * first open seat; or `ball`, if that one is open) and names its player. Returns the ball, or
+   * null when there is no open seat for it.
    */
   simulatePhoneJoin(name?: string, ball?: BallId): BallId | null {
     const sim = this.sim;
     if (!sim) return null;
-    const seat = sim.round.balls.find(
+    const named = new Map<BallId, string>();
+    for (const e of sim.events) if (e.type === 'playerNamed') named.set(e.ball, e.name);
+    const open = sim.round.balls.filter(
       (b) => !sim.claims.has(b.id) && (ball === undefined || b.id === ball),
     );
+    const seat = open.find((b) => !named.get(b.id)) ?? open[0];
     if (!seat) return null;
     const used = new Set(sim.events.flatMap((e) => (e.type === 'playerNamed' ? [e.name] : [])));
     const phoneName = name ?? PLAYER_NAMES.find((n) => !used.has(n)) ?? seat.colorName;

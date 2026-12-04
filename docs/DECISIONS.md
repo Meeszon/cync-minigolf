@@ -68,6 +68,8 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **Skipped hole:** it stays at 0 and doesn't count towards the total or vs par until someone fixes it, which players will usually do later.
 - **Round start:** any sensor event starts the round.
 - **One ball per phone:** a phone claims one ball. Until the player goes on from Your name the choice is not locked in: Back from Your name releases the ball (an open seat again), so the player can pick another. Switching balls during the round is a later feature (not designed yet).
+- **Joining late:** a phone may join a round that has already started. It goes through every step (Join, Pick your ball, Your name, Your group) like any other; nothing skips them.
+- **Same names:** two players may have the same name. The app does not check names against each other.
 - **Phone identity:** the app makes up a phone id once, keeps it, and sends it when joining. The round service uses it to check claims and names, and to give a relaunched phone its ball back. The real backend takes this into its contract.
 - **Round end:** when every ball has finished the last hole, or when the round service sends `roundEnded`. It sends that when the balls are returned, or when the desk ends the round by hand.
 

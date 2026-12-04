@@ -4,11 +4,14 @@ import {
   claimRefusedMessage,
   cleanName,
   initialPickFlow,
+  isNaming,
   nameForField,
+  pageTitle,
   pickedBall,
   pickFlow,
   printFor,
   seatsFor,
+  startingFlow,
   takenMessage,
   type PickFlowAction,
   type PickFlowState,
@@ -135,6 +138,34 @@ describe('messages', () => {
 });
 
 describe('pickFlow', () => {
+  it('goes on to Your group and back to Your name', () => {
+    const named = run([
+      { type: 'select', ball: 'red' },
+      { type: 'rise', name: '' },
+      { type: 'landed' },
+      { type: 'typed', name: 'Sam' },
+      { type: 'save' },
+    ]);
+    let s = run([{ type: 'seat' }], named);
+    expect(s.phase).toBe('seating');
+    expect(pageTitle(s.phase)).toBe('Your group');
+    s = run([{ type: 'seated' }], s);
+    expect(s.phase).toBe('group');
+    expect(run([{ type: 'join' }], s).phase).toBe('joining');
+    expect(run([{ type: 'join' }, { type: 'joinDone' }], s).phase).toBe('group');
+    s = run([{ type: 'back' }], s);
+    expect(s.phase).toBe('unseating');
+    expect(isNaming(s.phase)).toBe(true);
+    expect(run([{ type: 'unseated' }], s)).toMatchObject({ phase: 'name', name: 'Sam' });
+  });
+
+  it('starts on Your group when this phone’s ball already has a name', () => {
+    const mine = { ball: 'red', name: 'Sam', named: true, claimed: true };
+    expect(startingFlow(mine)).toMatchObject({ phase: 'group', selected: 'red', name: 'Sam' });
+    expect(startingFlow({ ...mine, named: false }).phase).toBe('pick');
+    expect(startingFlow(undefined).phase).toBe('pick');
+  });
+
   it('claims, rises, lands on Your name and saves the name', () => {
     let s = run([{ type: 'select', ball: 'red' }, { type: 'claim' }]);
     expect(s).toMatchObject({ phase: 'claiming', selected: 'red' });

@@ -1,7 +1,14 @@
-import { useCallback, useRef, useState } from 'react';
-import { useSharedValue, withTiming, Easing } from 'react-native-reanimated';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+  Easing,
+  type SharedValue,
+} from 'react-native-reanimated';
 
 import { restingPose, useBallMotion, type BallSpot, type Wobble } from '@/components/ball';
+import { SEAT } from '@/components/ball/motions';
 import type { BallId } from '@/domain';
 
 import { RING } from './color-ring';
@@ -18,15 +25,33 @@ function randomWobble(): Wobble {
   };
 }
 
+/** Your seat on Your group: where it is now, and how its mark prints (BallPose.seatMark). */
+export interface GroupSeat extends BallSpot {
+  seatMark: number;
+}
+
+/**
+ * The walkthrough's hand-over in the seat: the 3D ball, already identical to the flat seat ball,
+ * stays on top of it this long after the seat ball shows, then goes.
+ */
+const SEAT_HANDOVER_MS = 160;
+
 /**
  * Your ball as the 3D hero: it takes over from the flat seat ball, rises and spins up to Your
  * name, sways there, and on Back rewinds into its seat (then the seat ball takes over again).
- * One shader ball moves at a time; the seat balls stay still on their own canvases.
+ * From Your name it rolls on into your seat on Your group, and back out again. One shader ball
+ * moves at a time; the seat balls stay still on their own canvases.
+ *
+ * `lift` is how far the keyboard has lifted the hero's layer (Your name): a ball placed at a spot
+ * on screen is placed that much lower in the layer.
  */
 export function useHeroBall(spots: {
   seat: (ball: BallId) => BallSpot | undefined;
   name: BallSpot;
+  groupSeat: () => GroupSeat | null;
+  lift: SharedValue<number>;
 }) {
+  const reduceMotion = useReducedMotion();
   const [pose, motion] = useBallMotion(restingPose(0, 0, 0, { opacity: 0 }));
   /** The ball shown as the hero, or null while the seat ball shows. */
   const [ball, setBall] = useState<BallId | null>(null);
@@ -69,5 +94,58 @@ export function useHeroBall(spots: {
     [motion, ring, spots],
   );
 
-  return { pose, ball, ring, rise, back };
+  const handover = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelHandover = () => {
+    if (handover.current) clearTimeout(handover.current);
+    handover.current = null;
+  };
+  useEffect(() => cancelHandover, []);
+
+  const toSeat = useCallback(
+    (id: BallId) => {
+      const seat = spots.groupSeat();
+      if (!seat) return;
+      trip.current += 1;
+      const mine = trip.current;
+      cancelHandover();
+      setBall(id);
+      ring.set(-1);
+      const gone = () => {
+        if (trip.current === mine) motion.place({ ...pose.get(), opacity: 0 });
+      };
+      // Reduced motion: no travel; the ball goes and the seat ball shows with the list.
+      if (reduceMotion) {
+        gone();
+        return;
+      }
+      motion.play({ type: 'toSeat', to: seat, seatMark: seat.seatMark });
+      // The seat ball shows as it lands (the flow's `seated`); this one goes just after.
+      handover.current = setTimeout(gone, SEAT.to * 1000 + SEAT_HANDOVER_MS);
+    },
+    // `pose` is a shared value: read when the time comes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [motion, reduceMotion, ring, spots],
+  );
+
+  const fromSeat = useCallback(
+    (id: BallId) => {
+      const seat = spots.groupSeat();
+      if (!seat) return;
+      trip.current += 1;
+      cancelHandover();
+      setBall(id);
+      ring.set(-1);
+      // Exactly over the flat seat ball (wherever it is now), so the swap does not show.
+      motion.place(
+        restingPose(seat.x, seat.y + spots.lift.get(), seat.size, {
+          flat: 1,
+          seatMark: seat.seatMark,
+        }),
+      );
+      motion.play({ type: 'fromSeat', to: spots.name }, () => motion.play({ type: 'sway' }));
+    },
+    [motion, ring, spots],
+  );
+
+  return { pose, ball, ring, rise, back, toSeat, fromSeat };
 }

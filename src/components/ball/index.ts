@@ -3,6 +3,7 @@ export { preloadBallArt, useBallArt, type BallArt } from './ball-art';
 export { ballColors, type BallColor } from './ball-colors';
 export { BallDot } from './ball-dot';
 export { BallWarmup } from './ball-warmup';
+export { FlatBall } from './flat-ball';
 export type { BallMotion, BallSpot, Wobble } from './motions';
 export { restingPose, type BallPose } from './pose';
 export { SeatBall } from './seat-ball';

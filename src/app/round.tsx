@@ -12,17 +12,19 @@ import { BackToJoin } from '@/screens/back-to-join';
 import { useTheme } from '@/theme/theme-provider';
 
 /**
- * PLACEHOLDER for Your group (plan step 4.3, not built yet): shows that the name went in. Back
- * goes to Your name, with the ball still claimed.
+ * PLACEHOLDER for the round (plan steps 4.4 and 4.5, not built yet): Round not started until the
+ * first sensor event, then In round. Back goes to Your group.
  */
-export default function YourGroupPlaceholder() {
+export default function RoundPlaceholder() {
   const theme = useTheme();
   const glide = useGlideScreen();
   const status = useRound((s) => s.joinStatus);
-  const me = useRound((s) => s.game?.players.find((p) => p.ball === s.claimedBall));
-  const color = useRound((s) => s.round?.balls.find((b) => b.id === s.claimedBall)?.colorName);
+  const started = useRound((s) => s.game?.status !== 'notStarted');
+  const players = useRound((s) => s.game?.players.length ?? 0);
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
+
+  const title = started ? 'In round' : 'Round not started';
 
   return (
     <GlideProvider value={glide}>
@@ -35,7 +37,7 @@ export default function YourGroupPlaceholder() {
               onPress={() => glide.go(-1, () => router.back())}
             />
           }
-          title="Your group"
+          title="Hole 1"
           right={<RoundIconButton icon="help" label="Help" />}
         />
         <GlideView
@@ -48,16 +50,14 @@ export default function YourGroupPlaceholder() {
             Placeholder
           </ThemedText>
           <ThemedText variant="title" accessibilityRole="header" style={styles.centre}>
-            Your group
+            {title}
           </ThemedText>
           <ThemedText variant="body" color={theme.colors.textSecondary} style={styles.centre}>
-            {me
-              ? `You're ${me.name}, on the ${color?.toLowerCase() ?? ''} ball. This screen comes in the next step.`
-              : 'This screen comes in the next step.'}
+            {`${players} players in this round. This screen comes in a later step.`}
           </ThemedText>
           <View style={{ height: theme.spacing.xl }} />
           <ThemedText variant="bodySmall" color={theme.colors.textTertiary} style={styles.centre}>
-            Back goes to Your name.
+            Back goes to Your group.
           </ThemedText>
         </GlideView>
         <DevLink />

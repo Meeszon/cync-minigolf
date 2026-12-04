@@ -6,13 +6,14 @@ import { Screen } from '@/components/screen/screen';
 import { DevLink } from '@/dev/dev-link';
 import type { BallId } from '@/domain';
 import { roundStore, useRound } from '@/round/app-round';
-import { seatsFor } from '@/screens/pick-ball/pick-flow';
 import { BackToJoin } from '@/screens/back-to-join';
+import { seatsFor } from '@/screens/pick-ball/pick-flow';
 import { PickBallScreen } from '@/screens/pick-ball/pick-ball-screen';
+import { groupRows } from '@/screens/your-group/group-flow';
 
 /**
- * Pick your ball → Your name. Back from Pick your ball leaves the round (Join a round again);
- * Continue on Your name goes on to Your group.
+ * Pick your ball → Your name → Your group, one screen. Back from Pick your ball leaves the round
+ * (Join a round again); Join the round on Your group goes on to the round.
  */
 export default function PickBallRoute() {
   const glide = useGlideScreen();
@@ -23,6 +24,10 @@ export default function PickBallRoute() {
 
   const seats = useMemo(
     () => (round && players ? seatsFor(round.balls, players, claimedBall) : []),
+    [claimedBall, players, round],
+  );
+  const group = useMemo(
+    () => (round && players ? groupRows(round.balls, players, claimedBall) : []),
     [claimedBall, players, round],
   );
 
@@ -50,7 +55,9 @@ export default function PickBallRoute() {
     },
     [],
   );
-  const onNamed = useCallback(() => glide.go(1, () => router.push('/your-group')), [glide]);
+  // A round may already be on (joining late is fine): every step still comes first, and Join the
+  // round then goes to the round as it is.
+  const onJoin = useCallback(() => glide.go(1, () => router.push('/round')), [glide]);
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
   if (!round || !players) return <Screen>{null}</Screen>;
@@ -60,11 +67,12 @@ export default function PickBallRoute() {
       <PickBallScreen
         seats={seats}
         players={players}
+        group={group}
         claimBall={claimBall}
         releaseBall={releaseBall}
         nameBall={nameBall}
         onLeave={onLeave}
-        onNamed={onNamed}
+        onJoin={onJoin}
       />
       <DevLink />
     </GlideProvider>

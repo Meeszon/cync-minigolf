@@ -134,6 +134,25 @@ describe('SimulatorRoundService', () => {
       expect(events).toEqual(expected);
     });
 
+    it('lets a phone join late, mid-round, and still pick and name a ball', async () => {
+      const { simulator, scheduler, round } = setup({ seed: 3, ballCount: 4 });
+      const first = collect((await joinAs(simulator, round.joinCode)).session);
+      simulator.play(5);
+      scheduler.advance(60_000);
+      expect(gameState(round, first.events, rules).status).toBe('playing');
+
+      const { session, claimedBall } = await joinAs(simulator, round.joinCode, 'late');
+      expect(claimedBall).toBeNull();
+      const { events } = collect(session);
+      const claimed = new Set(events.flatMap((e) => (e.type === 'playerJoined' ? [e.ball] : [])));
+      const free = round.balls.find((b) => !claimed.has(b.id));
+      expect(free).toBeDefined();
+      await expect(session.claimBall(free!.id)).resolves.toEqual({ ok: true });
+      await expect(session.nameBall(free!.id, 'Jess')).resolves.toEqual({ ok: true });
+      const player = gameState(round, events, rules).players.find((p) => p.ball === free!.id);
+      expect(player).toMatchObject({ claimed: true, named: true, name: 'Jess' });
+    });
+
     it('steps one event at a time while paused', async () => {
       const { simulator, round } = setup();
       const { events } = collect((await joinAs(simulator, round.joinCode)).session);
@@ -200,6 +219,16 @@ describe('SimulatorRoundService', () => {
         { type: 'playerNamed', ball: round.balls[1].id, name: expect.any(String), seq: 3 },
       ]);
       expect(simulator.simulatePhoneJoin()).toBeNull();
+    });
+
+    it('simulates a phone joining on an open seat nobody has named, if there is one', async () => {
+      const { simulator, round } = setup({ ballCount: 3 });
+      const { session } = await joinAs(simulator, round.joinCode);
+      await session.claimBall(round.balls[0].id);
+      await session.nameBall(round.balls[1].id, 'Tyler');
+      expect(simulator.simulatePhoneJoin()).toBe(round.balls[2].id);
+      // Only a named seat is left: it takes that one.
+      expect(simulator.simulatePhoneJoin()).toBe(round.balls[1].id);
     });
 
     it.each(['ballsReturned', 'desk'] as const)(

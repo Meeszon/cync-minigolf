@@ -33,6 +33,10 @@ export const textVariants = {
   /** The colour or player name under a seat ball: Lexend 400, 14/18 (600 when it is picked). */
   seatLabel: { role: 'body', weight: 400, size: 14, lineHeight: 18 },
   seatLabelPicked: { role: 'body', weight: 600, size: 14, lineHeight: 18 },
+  /** A name in a player row (Your group), typed or shown: Lexend 600, 18/22. */
+  rowName: { role: 'body', weight: 600, size: 18, lineHeight: 22 },
+  /** The tag at the end of a player row ("You", "Joined"): Lexend 500, 14/20. */
+  rowTag: { role: 'body', weight: 500, size: 14, lineHeight: 20 },
   /** Small uppercase labels: Unbounded 700, 12px, 0.06em. */
   caps: { role: 'label', weight: 700, size: 12, lineHeight: 16, caps: true },
   /** A player's initial on a ball dot: Unbounded 700, 12/12. */

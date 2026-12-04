@@ -3,12 +3,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   useAnimatedKeyboard,
+  useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withDelay,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -25,8 +27,21 @@ import type { BallId, Player } from '@/domain';
 import type { SendResult } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
+import { GROUP_COPY, type GroupRow } from '../your-group/group-flow';
+import { GroupList, useGroupGeometry, yourSeatSpot } from '../your-group/group-list';
+import { useGroupNames } from '../your-group/use-group-names';
 import { ColorRing } from './color-ring';
-import { cleanName, isAway, isNaming, MESSAGES, NAME_MAX_LENGTH, type Seat } from './pick-flow';
+import {
+  cleanName,
+  isAway,
+  isGrouping,
+  isNaming,
+  MESSAGES,
+  NAME_MAX_LENGTH,
+  pageTitle,
+  startingFlow,
+  type Seat,
+} from './pick-flow';
 import { nameSpot, PICK_LAYOUT, seatLayout } from './seat-layout';
 import { useHeroBall } from './use-hero-ball';
 import { usePickFlow } from './use-pick-flow';
@@ -34,29 +49,33 @@ import { usePickFlow } from './use-pick-flow';
 interface PickBallScreenProps {
   seats: readonly Seat[];
   players: readonly Player[];
+  /** Your group's rows (groupRows). */
+  group: readonly GroupRow[];
   claimBall: (ball: BallId) => Promise<SendResult>;
   releaseBall: (ball: BallId) => Promise<SendResult>;
   nameBall: (ball: BallId, name: string) => Promise<SendResult>;
   /** Back from Pick your ball: leave the round. */
   onLeave: () => void;
-  /** The name is in: on to Your group. */
-  onNamed: () => void;
+  /** Join the round, on Your group: on to the round. */
+  onJoin: () => void;
 }
 
 /**
- * Pick your ball and Your name (PickBall and YourName on All screens; transition B on the App
- * walkthrough), one screen on one ground: the round's balls in their seats; the one you pick
- * turns 3D and rises and spins up into Your name, where it floats and sways while you type your
- * name. Back rewinds it into its seat.
+ * Pick your ball, Your name and Your group (PickBall, YourName and Group-Start on All screens;
+ * transition B and Scr_name on the App walkthrough), one screen on one ground: the round's balls
+ * in their seats; the one you pick turns 3D and rises and spins up into Your name, where it floats
+ * and sways while you type your name. Continue rolls it into your seat on Your group, where
+ * friends drop in live and open seats get names. Back rewinds each step.
  */
 export function PickBallScreen({
   seats,
   players,
+  group,
   claimBall,
   releaseBall,
   nameBall,
   onLeave,
-  onNamed,
+  onJoin,
 }: PickBallScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -79,15 +98,25 @@ export function PickBallScreen({
       }),
     [buttonTop, headerBottom, seats.length, width],
   );
+  const geometry = useGroupGeometry();
+  // How far the keyboard has lifted the ball's layer on Your name (useKeyboardLift writes it).
+  const heroLift = useSharedValue(0);
   const heroSpots = useMemo(
     () => ({
       seat: (ball: BallId) => spots[seats.findIndex((s) => s.ball === ball)],
       name: nameSpot(width, headerBottom),
+      groupSeat: () => yourSeatSpot(geometry, theme.layout),
+      lift: heroLift,
     }),
-    [headerBottom, seats, spots, width],
+    [geometry, headerBottom, heroLift, seats, spots, theme.layout, width],
   );
   const hero = useHeroBall(heroSpots);
+  const names = useGroupNames({ rows: group, nameBall, toast });
 
+  // Back after a relaunch with a name given: straight to Your group.
+  const [initial] = useState(() =>
+    startingFlow(players.find((p) => seats.some((s) => s.mine && s.ball === p.ball))),
+  );
   const flow = usePickFlow({
     seats,
     players,
@@ -96,21 +125,31 @@ export function PickBallScreen({
     nameBall,
     hero,
     toast,
+    initial,
+    flushNames: names.flush,
     onLeave,
-    onNamed,
+    onJoin,
     reduceMotion,
   });
   const { phase, name } = flow.state;
   const away = isAway(phase);
   const naming = isNaming(phase);
+  const grouping = isGrouping(phase);
   const picking = phase === 'pick';
+  // Back from Your group or to Pick your ball: things swap downwards.
+  const backwards = phase === 'unseating' || phase === 'returning';
+  // The seat ball in your row shows once the ball has landed on it (at once under reduced motion).
+  const landed = phase === 'group' || phase === 'joining' || (grouping && reduceMotion);
   // The selection ring stays on while the claim is out.
   const selecting = picking || phase === 'claiming';
   const heroSeat = seats.find((s) => s.ball === hero.ball);
 
   // Around the ball (Glide, vertical): up when it rises, down on Back.
   const pickStyle = useGlideSwap(!away, away ? 1 : -1);
-  const nameStyle = useGlideSwap(naming, naming ? 1 : -1);
+  // Back from Your group, Your name comes in from above once the ball has passed it (400 ms).
+  const nameStyle = useGlideSwap(naming, backwards || (!naming && !grouping) ? -1 : 1, {
+    inDelay: phase === 'unseating' ? NAME_BACK_IN_MS : undefined,
+  });
   const seatsStyle = useSeatsAway(away);
   const nameTop = headerBottom + PICK_LAYOUT.nameTop;
   const keyboard = useKeyboardLift({
@@ -118,6 +157,7 @@ export function PickBallScreen({
     // The ball may rise until it is just under the header.
     ballRoom: heroSpots.name.y - heroSpots.name.size / 2 - headerBottom - theme.spacing.xs,
     errorShown: flow.state.nameError,
+    heroLift,
   });
   const typed = cleanName(name);
 
@@ -125,8 +165,8 @@ export function PickBallScreen({
     <Screen testID="pick-ball-screen">
       <ScreenHeader
         left={<RoundIconButton icon="back" label="Back" onPress={flow.back} />}
-        title={away ? 'Your name' : 'Your ball'}
-        titleDir={away ? 1 : -1}
+        title={pageTitle(phase)}
+        titleDir={backwards ? -1 : 1}
         // OPEN: Help and Profile. Where Help goes is not designed yet.
         right={<RoundIconButton icon="help" label="Help" />}
       />
@@ -185,6 +225,19 @@ export function PickBallScreen({
             );
           })}
         </Animated.View>
+
+        <GroupList
+          art={art}
+          rows={group}
+          names={names}
+          visible={grouping}
+          editable={phase === 'group'}
+          dir={grouping ? 1 : -1}
+          landed={landed}
+          top={headerBottom}
+          bottom={buttonTop - theme.layout.listBottom}
+          geometry={geometry}
+        />
 
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, keyboard.ball]}>
           {/* Always there (empty until a ball rises), so the hero draws on its first frame. */}
@@ -256,11 +309,17 @@ export function PickBallScreen({
         />
 
         <PrimaryButton
-          label={away ? 'Continue' : 'This is my ball'}
-          onPress={away ? () => void flow.continueOn() : () => void flow.confirm()}
+          label={grouping ? GROUP_COPY.button : away ? 'Continue' : 'This is my ball'}
+          onPress={
+            grouping
+              ? () => void flow.join()
+              : away
+                ? () => void flow.continueOn()
+                : () => void flow.confirm()
+          }
           // Dimmed until there is a name; a tap then points at the field.
-          dimmed={away ? typed === '' : !flow.picked}
-          accessibilityHint={away && typed === '' ? MESSAGES.noName : undefined}
+          dimmed={grouping ? false : away ? typed === '' : !flow.picked}
+          accessibilityHint={away && !grouping && typed === '' ? MESSAGES.noName : undefined}
           testID="pick-ball-button"
           style={[
             styles.absolute,
@@ -275,6 +334,9 @@ export function PickBallScreen({
     </Screen>
   );
 }
+
+/** Back from Your group: Your name's words come in this long after the tap. */
+const NAME_BACK_IN_MS = 400;
 
 function seatLabel(seat: Seat, picked: boolean): string {
   const ball = `${seat.colorName} ball`;
@@ -338,10 +400,13 @@ function useKeyboardLift({
   nameTop,
   ballRoom,
   errorShown,
+  heroLift,
 }: {
   nameTop: number;
   ballRoom: number;
   errorShown: boolean;
+  /** Written with how far the ball's layer is lifted. */
+  heroLift: SharedValue<number>;
 }) {
   const { height } = useWindowDimensions();
   const theme = useTheme();
@@ -363,11 +428,15 @@ function useKeyboardLift({
     return Math.max(0, bottom + gap - (height - kb));
   });
 
+  const ballLift = useDerivedValue(() => Math.min(lift.get(), Math.max(0, ballRoom)));
+  useAnimatedReaction(
+    () => ballLift.get(),
+    (now) => heroLift.set(now),
+  );
+
   return {
     block: useAnimatedStyle(() => ({ transform: [{ translateY: -lift.get() }] })),
-    ball: useAnimatedStyle(() => ({
-      transform: [{ translateY: -Math.min(lift.get(), Math.max(0, ballRoom)) }],
-    })),
+    ball: useAnimatedStyle(() => ({ transform: [{ translateY: -ballLift.get() }] })),
     onBlockLayout: (event: LayoutChangeEvent) => blockHeight.set(event.nativeEvent.layout.height),
   };
 }

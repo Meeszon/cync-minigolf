@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import type { Ball, Player } from '@/domain';
 import type { SendResult } from '@/round';
 
-import { MESSAGES, seatsFor } from './pick-flow';
+import { initialPickFlow, MESSAGES, seatsFor, type PickFlowState } from './pick-flow';
 import { PICK_TIMING, usePickFlow } from './use-pick-flow';
 
 const balls: Ball[] = [
@@ -26,6 +26,8 @@ async function setup(options: {
   name?: SendResult;
   players?: Player[];
   claimedBall?: string | null;
+  initial?: PickFlowState;
+  flush?: boolean;
 }) {
   const ps = options.players ?? players();
   const props = {
@@ -34,10 +36,12 @@ async function setup(options: {
     claimBall: jest.fn(async () => options.claim ?? ({ ok: true } as const)),
     releaseBall: jest.fn(async () => ({ ok: true }) as const),
     nameBall: jest.fn(async () => options.name ?? ({ ok: true } as const)),
-    hero: { rise: jest.fn(), back: jest.fn() },
+    hero: { rise: jest.fn(), back: jest.fn(), toSeat: jest.fn(), fromSeat: jest.fn() },
     toast: { show: jest.fn(), hide: jest.fn() },
+    initial: options.initial ?? initialPickFlow,
+    flushNames: jest.fn(async () => options.flush ?? true),
     onLeave: jest.fn(),
-    onNamed: jest.fn(),
+    onJoin: jest.fn(),
     reduceMotion: false,
   };
   const hook = await renderHook((p: typeof props) => usePickFlow(p), { initialProps: props });
@@ -124,7 +128,7 @@ describe('usePickFlow', () => {
     await act(() => result.current.typeName('   '));
     await act(() => result.current.continueOn());
     expect(props.nameBall).not.toHaveBeenCalled();
-    expect(props.onNamed).not.toHaveBeenCalled();
+    expect(props.hero.toSeat).not.toHaveBeenCalled();
     expect(result.current.state).toMatchObject({ phase: 'name', nameError: true, shakeCount: 1 });
   });
 
@@ -145,7 +149,7 @@ describe('usePickFlow', () => {
     await wait(PICK_TIMING.landed);
     await act(() => result.current.typeName('Sam'));
     await act(() => result.current.continueOn());
-    expect(props.onNamed).not.toHaveBeenCalled();
+    expect(props.hero.toSeat).not.toHaveBeenCalled();
     expect(result.current.state.phase).toBe('name');
     expect(props.toast.show).toHaveBeenCalledWith(MESSAGES.unreachable);
   });
@@ -167,5 +171,54 @@ describe('usePickFlow', () => {
     expect(result.current.picked).toBe('red');
     await act(() => result.current.back());
     expect(props.onLeave).toHaveBeenCalledTimes(1);
+  });
+
+  it('rolls the ball into your seat on Your group once the name is in', async () => {
+    const { result, props } = await setup({});
+    await act(() => result.current.tapSeat('blue'));
+    await act(() => result.current.confirm());
+    await wait(PICK_TIMING.landed);
+    await act(() => result.current.typeName('Sam'));
+    await act(() => result.current.continueOn());
+    expect(props.hero.toSeat).toHaveBeenCalledWith('blue');
+    expect(result.current.state.phase).toBe('seating');
+    await wait(PICK_TIMING.seated);
+    expect(result.current.state.phase).toBe('group');
+  });
+
+  it('goes back up to Your name from Your group, keeping the ball', async () => {
+    const ps = players({ blue: { claimed: true, named: true, name: 'Sam' } });
+    const initial = { ...initialPickFlow, phase: 'group' as const, selected: 'blue', name: 'Sam' };
+    const { result, props } = await setup({ players: ps, claimedBall: 'blue', initial });
+    await act(() => result.current.back());
+    expect(props.hero.fromSeat).toHaveBeenCalledWith('blue');
+    expect(props.releaseBall).not.toHaveBeenCalled();
+    expect(result.current.state.phase).toBe('unseating');
+    await wait(PICK_TIMING.unseated);
+    expect(result.current.state).toMatchObject({ phase: 'name', name: 'Sam' });
+  });
+
+  it('joins the round once the names typed on Your group are sent', async () => {
+    const ps = players({ blue: { claimed: true, named: true, name: 'Sam' } });
+    const initial = { ...initialPickFlow, phase: 'group' as const, selected: 'blue', name: 'Sam' };
+    const { result, props } = await setup({ players: ps, claimedBall: 'blue', initial });
+    await act(() => result.current.join());
+    expect(props.flushNames).toHaveBeenCalled();
+    expect(props.onJoin).toHaveBeenCalledTimes(1);
+    expect(result.current.state.phase).toBe('group');
+  });
+
+  it('stays on Your group when a typed name is turned down', async () => {
+    const ps = players({ blue: { claimed: true, named: true, name: 'Sam' } });
+    const initial = { ...initialPickFlow, phase: 'group' as const, selected: 'blue', name: 'Sam' };
+    const { result, props } = await setup({
+      players: ps,
+      claimedBall: 'blue',
+      initial,
+      flush: false,
+    });
+    await act(() => result.current.join());
+    expect(props.onJoin).not.toHaveBeenCalled();
+    expect(result.current.state.phase).toBe('group');
   });
 });

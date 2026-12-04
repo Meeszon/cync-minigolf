@@ -8,6 +8,7 @@ export {
   useGlideScreen,
   type GlideScreen,
 } from './glide-screen';
+export { GlideSwapView } from './glide-swap-view';
 export { reducedDelay, useTimeline } from './timeline';
 export { useGlideSwap } from './use-glide-swap';
 export { shakeHaptic, useShake } from './use-shake';

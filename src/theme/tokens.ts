@@ -18,6 +18,8 @@ export const sharedColors = {
   fieldRingFocused: 'rgba(255,255,255,0.6)',
   /** Placeholder text in a field. */
   placeholder: 'rgba(255,255,255,0.5)',
+  /** A player row of someone in the round (Your group): white 10% on the ground. */
+  rowJoined: 'rgba(255,255,255,0.10)',
   /** The selection ring round a seat ball (Pick your ball). */
   seatRing: '#FFFFFF',
   /** The dot in an empty code box. */
@@ -32,10 +34,11 @@ export const sharedColors = {
 } as const;
 
 /**
- * Opacities that mark a state: a ball another phone has (taken), and the primary button before
- * it can do its job (dimmed: no ball picked yet, no name typed yet).
+ * Opacities that mark a state: a ball another phone has (taken), the primary button before it
+ * can do its job (dimmed: no ball picked yet, no name typed yet), and the ball of an open seat
+ * nobody has named yet (Your group).
  */
-export const fade = { taken: 0.35, dimmed: 0.45 } as const;
+export const fade = { taken: 0.35, dimmed: 0.45, openSeat: 0.45 } as const;
 
 /** Opacity of a tab in the bottom nav that is not the current one. */
 export const inactiveTabOpacity = 0.45;
@@ -94,6 +97,20 @@ export const layout = {
   seatRingWidth: 2.5,
   /** Where the colour ring lands on a picked ball as it turns 3D: ball + 4 (on its outline). */
   seatRingHug: 4,
+  /**
+   * A player row (Your group): 64 tall, 8 apart, radius 20; the seat ball (40, its mark 21 across)
+   * 12 from the left edge, the name 14 after it, 20 from the right edge. The list starts 28 under
+   * the heading and ends 16 above the primary button.
+   */
+  rowHeight: 64,
+  rowGap: 8,
+  rowBall: 40,
+  rowBallMark: 21,
+  rowPadLeft: 12,
+  rowPadRight: 20,
+  rowInnerGap: 14,
+  listTop: 28,
+  listBottom: 16,
   /** With the keyboard up, a field (or its error line) sits this far above the keyboard. */
   keyboardGap: 6,
   /** A toast sits this far above the primary button. */
@@ -143,6 +160,11 @@ export const motion = {
   glideReduced: { out: 120, in: 180, gap: 60 },
   /** The primary button's label swap: the old one fades (100 ms), the new one 160 ms from 80. */
   labelSwap: { out: 100, in: 160, gap: 80 },
+  /**
+   * A friend dropping in on Your group: their name and tag fade in from 4 px below (450 ms), and
+   * their ball comes up from the open seat's 45% (300 ms).
+   */
+  arrival: { duration: 450, easing: [0.2, 0.8, 0.2, 1], from: 4, ball: 300 },
   /** A toast: in 280 ms (from 8 px below), stays 2.6 s, out 200 ms. */
   toast: { in: 280, hold: 2600, out: 200, from: 8 },
 } as const;

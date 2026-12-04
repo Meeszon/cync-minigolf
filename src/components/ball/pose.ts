@@ -23,6 +23,11 @@ export interface BallPose {
   turnAngle: number;
   /** 0 = the 3D ball, 1 = the flat seat ball it turns into. */
   flat: number;
+  /**
+   * The flat ball's mark against a Pick your ball seat's (46% of the ball): a player row's seat
+   * ball prints it 21 across on 40, 1.14. It counts as far as the ball is flat.
+   */
+  seatMark: number;
   opacity: number;
   /** Opacity of the soft shadow on the ground under the ball. */
   shadow: number;
@@ -53,6 +58,7 @@ export function restingPose(
     turnZ: 0,
     turnAngle: 0,
     flat: 0,
+    seatMark: 1,
     opacity: 1,
     shadow: 1,
     sink: 1,
@@ -77,6 +83,7 @@ export function copyPose(from: BallPose, to: BallPose): BallPose {
   to.turnZ = from.turnZ;
   to.turnAngle = from.turnAngle;
   to.flat = from.flat;
+  to.seatMark = from.seatMark;
   to.opacity = from.opacity;
   to.shadow = from.shadow;
   to.sink = from.sink;

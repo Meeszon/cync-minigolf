@@ -41,8 +41,11 @@ export type BallMotion =
   | { type: 'riseAndSpin'; to: BallSpot; wobble: Wobble }
   /** Back on Your name: glides down to its grid spot, the spin unwinds, it turns flat again. */
   | { type: 'riseBack'; to: BallSpot; wobble: Wobble }
-  /** Your name → Your group: one roll, logo first, into its seat, turning into the flat ball. */
-  | { type: 'toSeat'; to: BallSpot }
+  /**
+   * Your name → Your group: one roll, logo first, into its seat, turning into the flat ball. The
+   * flat ball's mark prints at `seatMark` (see BallPose).
+   */
+  | { type: 'toSeat'; to: BallSpot; seatMark?: number }
   /** Your group → Your name: rolls back out of its seat, 3D again. */
   | { type: 'fromSeat'; to: BallSpot }
   /** In round: a putt. The ball tumbles over one or two whole turns about a slightly random axis. */
@@ -187,6 +190,7 @@ export function applyMotion(m: BallMotion, t: number, s: BallPose, p: BallPose):
       p.flat = toSeat
         ? lerp(s.flat, 1, smoothstep(0.1, 0.9, u))
         : s.flat * (1 - smoothstep(0.1, 0.9, u));
+      if (m.type === 'toSeat') p.seatMark = m.seatMark ?? 1;
       break;
     }
     case 'spin': {

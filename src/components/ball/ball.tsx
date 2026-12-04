@@ -79,7 +79,8 @@ export function Ball({ art, color, pose, printScale = 1 }: BallProps) {
       pixelRadius: r * pixelRatio,
       ballFromView: m,
       printColor,
-      printScale,
+      // The flat mark may print at another size than the 3D ball's (a player row's seat ball).
+      printScale: printScale * (1 + (p.seatMark - 1) * p.flat),
       flatness: p.flat,
       opacity: p.opacity,
       sink: p.sink,

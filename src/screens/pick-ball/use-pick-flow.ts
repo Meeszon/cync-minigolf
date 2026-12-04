@@ -9,7 +9,6 @@ import type { SendResult } from '@/round';
 import {
   claimRefusedMessage,
   cleanName,
-  initialPickFlow,
   MESSAGES,
   nameForField,
   pickedBall,
@@ -20,12 +19,16 @@ import {
   type Seat,
 } from './pick-flow';
 
-/** Timing from the walkthrough (PK_TL, PK_BK), in ms after the tap. */
+/** Timing from the walkthrough (PK_TL, PK_BK; Scr_name's go and back), in ms after the tap. */
 export const PICK_TIMING = {
   /** Up: Your name's words come in while the ball is landing. */
   landed: 840,
   /** Back: Pick your ball is back and the selection ring closes round the ball. */
   returned: 580,
+  /** Continue: the ball has rolled into its seat on Your group (SEAT.to). */
+  seated: 1000,
+  /** Back from Your group: the ball is back up on Your name's spot (SEAT.from). */
+  unseated: 800,
 } as const;
 
 /** What the screen does with the ball; the flow says when. */
@@ -34,6 +37,10 @@ export interface HeroControls {
   rise: (ball: BallId) => void;
   /** It rewinds down into its seat and turns flat again. */
   back: (ball: BallId) => void;
+  /** Your name → Your group: it rolls into its seat in your row and turns flat. */
+  toSeat: (ball: BallId) => void;
+  /** Your group → Your name: it rolls out of its seat, 3D again, and sways. */
+  fromSeat: (ball: BallId) => void;
 }
 
 interface UsePickFlowOptions {
@@ -44,10 +51,14 @@ interface UsePickFlowOptions {
   nameBall: (ball: BallId, name: string) => Promise<SendResult>;
   hero: HeroControls;
   toast: { show: (message: string) => void; hide: () => void };
+  /** Where the screen starts (startingFlow). */
+  initial: PickFlowState;
+  /** Join the round: sends the names still being typed on Your group. False if one was turned down. */
+  flushNames: () => Promise<boolean>;
   /** Back from Pick your ball: leave the round. */
   onLeave: () => void;
-  /** The name is in: on to Your group. */
-  onNamed: () => void;
+  /** Join the round: on to the round. */
+  onJoin: () => void;
   reduceMotion: boolean;
 }
 
@@ -59,14 +70,16 @@ export function usePickFlow({
   nameBall,
   hero,
   toast,
+  initial,
+  flushNames,
   onLeave,
-  onNamed,
+  onJoin,
   reduceMotion,
 }: UsePickFlowOptions) {
-  const [state, dispatch] = useReducer(pickFlow, initialPickFlow);
+  const [state, dispatch] = useReducer(pickFlow, initial);
   const { later, clear } = useTimeline(reduceMotion);
   // The latest state and round, readable in callbacks (see use-join-flow.ts).
-  const current = useRef<PickFlowState>(initialPickFlow);
+  const current = useRef<PickFlowState>(initial);
   const round = useRef({ seats, players });
   useEffect(() => {
     round.current = { seats, players };
@@ -144,7 +157,18 @@ export function usePickFlow({
       return;
     }
     const ball = pickedBall(round.current.seats, current.current.selected);
-    if (!ball || !send({ type: 'back' })) return;
+    if (!ball) return;
+    if (phase === 'seating' || phase === 'group') {
+      // Back to Your name: the ball stays yours (it was locked in when you went on).
+      if (!send({ type: 'back' })) return;
+      clear();
+      Keyboard.dismiss();
+      toast.hide();
+      hero.fromSeat(ball);
+      later(PICK_TIMING.unseated, () => send({ type: 'unseated' }));
+      return;
+    }
+    if (!send({ type: 'back' })) return;
     clear();
     Keyboard.dismiss();
     toast.hide();
@@ -171,13 +195,25 @@ export function usePickFlow({
     if (!send({ type: 'save' })) return;
     Keyboard.dismiss();
     const result = await nameBall(ball, cleanName(current.current.name));
-    send({ type: 'saved' });
-    if (result.ok) {
-      onNamed();
+    if (!result.ok) {
+      send({ type: 'saved' });
+      toast.show(MESSAGES.unreachable);
       return;
     }
-    toast.show(MESSAGES.unreachable);
-  }, [nameBall, onNamed, send, toast]);
+    // On to Your group: the ball rolls into your seat.
+    if (!send({ type: 'seat' })) return;
+    clear();
+    hero.toSeat(ball);
+    later(PICK_TIMING.seated, () => send({ type: 'seated' }));
+  }, [clear, hero, later, nameBall, send, toast]);
 
-  return { state, picked, tapSeat, confirm, back, typeName, continueOn };
+  const join = useCallback(async () => {
+    if (!send({ type: 'join' })) return;
+    Keyboard.dismiss();
+    const ok = await flushNames();
+    send({ type: 'joinDone' });
+    if (ok) onJoin();
+  }, [flushNames, onJoin, send]);
+
+  return { state, picked, tapSeat, confirm, back, typeName, continueOn, join };
 }

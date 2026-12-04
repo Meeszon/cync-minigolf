@@ -6,12 +6,13 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/theme-provider';
 
 import { useShake } from '../motion';
 import { ThemedText } from '../themed-text';
+import { useFieldFocus } from './use-field-focus';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style' | 'placeholderTextColor'> {
   /**
@@ -41,11 +42,10 @@ export function TextField({
 }: TextFieldProps) {
   const theme = useTheme();
   const shake = useShake(shakeCount);
+  const hasError = error !== null;
   // Focus shows as a layer over the fill, switched on the UI thread: focusing the field (as the
   // keyboard comes up or goes away) re-renders nothing and changes no layout.
-  const focused = useSharedValue(0);
-  const hasError = error !== null;
-  const focusLayer = useAnimatedStyle(() => ({ opacity: hasError ? 0 : focused.get() }));
+  const { focused, layer: focusLayer } = useFieldFocus(!hasError);
   const shape = { borderRadius: theme.radii.lg };
   return (
     <View style={style}>
