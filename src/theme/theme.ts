@@ -4,7 +4,7 @@ import type { Venue, VenueColors } from '@/venue/types';
 
 import { resolveFontFace } from './fonts/font-faces';
 import type { LicensedFontAssets } from './fonts/licensed-fonts';
-import { buttonShadow, layout, radii, sharedColors, spacing } from './tokens';
+import { buttonShadow, layout, motion, radii, sharedColors, spacing } from './tokens';
 import { textVariants, type TextVariant, type TextVariantSpec } from './typography';
 
 export interface Theme {
@@ -16,6 +16,7 @@ export interface Theme {
   radii: typeof radii;
   layout: typeof layout;
   buttonShadow: string;
+  motion: typeof motion;
 }
 
 function textStyle(venue: Venue, spec: TextVariantSpec, licensed: LicensedFontAssets): TextStyle {
@@ -49,6 +50,7 @@ export function createTheme(venue: Venue, licensed: LicensedFontAssets): Theme {
     radii,
     layout,
     buttonShadow,
+    motion,
   };
 }
 

@@ -52,6 +52,9 @@ For each screen: build it against the All screens artboard, take the motion from
 - The share scorecards (image capture and the share sheet).
 - Save my round: Apple, Google, and email with a code, against a stubbed auth service.
 
+## Later features (not designed yet)
+- Switching balls: a player moves to another ball after picking one.
+
 ## Before the first store release: one app per venue
 - An EAS build profile for each venue, with its own name, bundle id, icon and splash screen, and the venue fixed.
 

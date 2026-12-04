@@ -67,6 +67,8 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **Ball in the cup with no stroke counted:** it counts as 1 stroke, and so as a hole in one.
 - **Skipped hole:** it stays at 0 and doesn't count towards the total or vs par until someone fixes it, which players will usually do later.
 - **Round start:** any sensor event starts the round.
+- **One ball per phone:** a phone claims one ball and can't switch to another in M1. Switching balls is a later feature (not designed yet).
+- **Phone identity:** the app makes up a phone id once, keeps it, and sends it when joining. The round service uses it to check claims and names, and to give a relaunched phone its ball back. The real backend takes this into its contract.
 - **Round end:** when every ball has finished the last hole, or when the round service sends `roundEnded`. It sends that when the balls are returned, or when the desk ends the round by hand.
 
 ## Stack

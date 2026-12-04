@@ -34,6 +34,11 @@ export function DevPanel() {
     const round = simulator.startRound({ ballCount });
     await store().join(round.joinCode);
   };
+  // A round to join from Join a round: its code shows above, the app stays out of it.
+  const startOnly = async () => {
+    await store().leave();
+    simulator.startRound({ ballCount });
+  };
   const reset = async () => {
     await store().leave();
     simulator.reset();
@@ -82,6 +87,9 @@ export function DevPanel() {
           </View>
           <View style={styles.row}>
             <DevButton label="Join a new simulated round" onPress={() => void newRound()} />
+          </View>
+          <View style={styles.row}>
+            <DevButton label="New round, join it on Join" onPress={() => void startOnly()} />
           </View>
           <View style={styles.row}>
             <TextInput

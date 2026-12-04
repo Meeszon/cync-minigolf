@@ -1,0 +1,114 @@
+import type { ReactNode } from 'react';
+import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
+
+// Stroke icons as drawn on the canvas (24-unit box, round caps and joins). Add one here when a
+// screen needs it, with the stroke width the canvas gives it.
+const icons = {
+  back: { stroke: 2.2, body: <Path d="M15 6l-6 6 6 6" /> },
+  help: {
+    stroke: 2,
+    body: (
+      <>
+        <Circle cx={12} cy={12} r={10} />
+        <Path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+        <Path d="M12 17h.01" />
+      </>
+    ),
+  },
+  profile: {
+    stroke: 2,
+    body: (
+      <>
+        <Circle cx={12} cy={8} r={5} />
+        <Path d="M20 21a8 8 0 0 0-16 0" />
+      </>
+    ),
+  },
+  camera: {
+    stroke: 1.75,
+    body: (
+      <>
+        <Path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+        <Circle cx={12} cy={13} r={3} />
+      </>
+    ),
+  },
+  scanQr: {
+    stroke: 1.75,
+    body: (
+      <>
+        <Path d="M17 12v4a1 1 0 0 1-1 1h-4" />
+        <Path d="M17 3h2a2 2 0 0 1 2 2v2" />
+        <Path d="M17 8V7" />
+        <Path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+        <Path d="M3 7V5a2 2 0 0 1 2-2h2" />
+        <Path d="M7 17h.01" />
+        <Path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+        <Rect x={7} y={7} width={5} height={5} rx={1} />
+      </>
+    ),
+  },
+  delete: {
+    stroke: 1.75,
+    body: (
+      <>
+        <Path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" />
+        <Path d="m12 9 6 6" />
+        <Path d="m18 9-6 6" />
+      </>
+    ),
+  },
+  order: {
+    stroke: 2,
+    body: (
+      <>
+        <Path d="m15 11-1 9" />
+        <Path d="m19 11-4-7" />
+        <Path d="M2 11h20" />
+        <Path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" />
+        <Path d="M4.5 15.5h15" />
+        <Path d="m5 11 4-7" />
+        <Path d="m9 11 1 9" />
+      </>
+    ),
+  },
+  stats: {
+    stroke: 2,
+    body: (
+      <>
+        <Line x1={18} x2={18} y1={20} y2={10} />
+        <Line x1={12} x2={12} y1={20} y2={4} />
+        <Line x1={6} x2={6} y1={20} y2={14} />
+      </>
+    ),
+  },
+} satisfies Record<string, { stroke: number; body: ReactNode }>;
+
+export type IconName = keyof typeof icons;
+
+interface IconProps {
+  name: IconName;
+  size: number;
+  color: string;
+}
+
+/** A stroke icon from the canvas. Decorative: the button around it carries the label. */
+export function Icon({ name, size, color }: IconProps) {
+  const icon = icons[name];
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={icon.stroke}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessible={false}
+      pointerEvents="none"
+    >
+      {icon.body}
+    </Svg>
+  );
+}

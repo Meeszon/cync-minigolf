@@ -14,10 +14,20 @@ export const textVariants = {
   title: { role: 'display', weight: 700, size: 32, lineHeight: 36 },
   /** The primary button: Unbounded 400, 18/22. */
   button: { role: 'label', weight: 400, size: 18, lineHeight: 22 },
+  /** The title in the header row, e.g. "Join a round": Unbounded 400, 18/22. */
+  header: { role: 'label', weight: 400, size: 18, lineHeight: 22 },
+  /** A small label button, e.g. "Enable camera": Unbounded 400, 15/20. */
+  buttonSmall: { role: 'label', weight: 400, size: 15, lineHeight: 20 },
+  /** A digit in a code box: Unbounded 400, 32/36. */
+  codeDigit: { role: 'display', weight: 400, size: 32, lineHeight: 36 },
+  /** A key of the number pad: Unbounded 400, 26/30. */
+  keyDigit: { role: 'display', weight: 400, size: 26, lineHeight: 30 },
   /** Subtitles and running text: Lexend 400, 16/22. */
   body: { role: 'body', weight: 400, size: 16, lineHeight: 22 },
   /** Toasts and secondary text: Lexend 400, 14/20. */
   bodySmall: { role: 'body', weight: 400, size: 14, lineHeight: 20 },
+  /** Short status lines, e.g. a wrong code: Lexend 500, 14/20. */
+  status: { role: 'body', weight: 500, size: 14, lineHeight: 20 },
   /** Small uppercase labels: Unbounded 700, 12px, 0.06em. */
   caps: { role: 'label', weight: 700, size: 12, lineHeight: 16, caps: true },
   /** A player's initial on a ball dot: Unbounded 700, 12/12. */

@@ -1,73 +1,35 @@
-import { Link } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Redirect, router } from 'expo-router';
+import { useCallback, useState } from 'react';
 
-import { Ground } from '@/components/ground';
-import { ThemedText } from '@/components/themed-text';
-import { VenueLogo } from '@/components/venue-logo';
-import { useTheme } from '@/theme/theme-provider';
+import { Screen } from '@/components/screen/screen';
+import { DevLink } from '@/dev/dev-link';
+import { roundStore, useRound } from '@/round/app-round';
+import { JoinScreen } from '@/screens/join/join-screen';
 
-/** Placeholder home: shows the venue's ground, logo and type. Replaced by Join in plan step 4. */
-export default function HomeScreen() {
-  const theme = useTheme();
-  const insets = useSafeAreaInsets();
-  const { venue } = theme;
+/**
+ * The app's entry: Join a round. With a round already joined (resumed after a relaunch, or joined
+ * from the dev panel) it goes straight on to the round.
+ */
+export default function JoinRoute() {
+  const status = useRound((s) => s.joinStatus);
+  // A join started here plays its own accepted sequence before it moves on.
+  const [joiningHere, setJoiningHere] = useState(false);
+
+  const join = useCallback(async (code: string) => {
+    setJoiningHere(true);
+    const result = await roundStore.getState().join(code);
+    if (result !== 'joined') setJoiningHere(false);
+    return result;
+  }, []);
+  const onJoined = useCallback(() => router.replace('/pick-ball'), []);
+
+  if (status === 'resuming') return <Screen>{null}</Screen>;
+  if (status === 'joined' && !joiningHere) return <Redirect href="/pick-ball" />;
 
   return (
-    <View style={styles.screen}>
-      <Ground />
-      <View
-        style={[
-          styles.content,
-          {
-            paddingTop: insets.top + theme.spacing.xl,
-            paddingBottom: insets.bottom + theme.spacing.md,
-            paddingHorizontal: theme.layout.screenInset,
-          },
-        ]}
-      >
-        <View style={[styles.hero, { gap: theme.spacing.sm }]}>
-          <VenueLogo width={120} />
-          <ThemedText variant="caps" color={theme.colors.textSecondary} style={styles.center}>
-            {venue.brand.appName}
-          </ThemedText>
-          <ThemedText variant="title" accessibilityRole="header" style={styles.center}>
-            Ready to play?
-          </ThemedText>
-          <ThemedText variant="body" color={theme.colors.textSecondary} style={styles.center}>
-            Scan the QR code on your receipt to join your group. Strokes count themselves.
-          </ThemedText>
-        </View>
-        <View style={{ gap: theme.spacing.sm }}>
-          {__DEV__ ? (
-            <Link href="/dev/panel" style={[theme.text.caps, styles.center, styles.devLink]}>
-              Dev panel
-            </Link>
-          ) : null}
-        </View>
-      </View>
-    </View>
+    <>
+      <JoinScreen join={join} onJoined={onJoined} />
+      <DevLink />
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-  hero: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  center: {
-    textAlign: 'center',
-  },
-  devLink: {
-    color: '#FFFFFF',
-    paddingVertical: 12,
-  },
-});

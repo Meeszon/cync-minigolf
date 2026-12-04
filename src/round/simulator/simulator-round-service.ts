@@ -255,7 +255,7 @@ export class SimulatorRoundService implements RoundService {
           const by = sim.claims.get(ball);
           if (by === phone) return { ok: true };
           if (by !== undefined) return { ok: false, reason: 'ballTaken' };
-          // OPEN: One ball per phone
+          // One ball per phone. Switching balls is a later feature.
           if ([...sim.claims.values()].includes(phone)) {
             return { ok: false, reason: 'alreadyClaimed' };
           }

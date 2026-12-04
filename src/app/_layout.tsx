@@ -30,7 +30,14 @@ export default function RootLayout() {
   return (
     <ThemeProvider venue={venue}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: groundEnd } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: groundEnd } }}>
+        {/*
+          Join a round and the round's screens share the ground, so a fade between them reads as
+          only the content changing (a stand-in for the Glide, see docs/COMPONENTS.md).
+        */}
+        <Stack.Screen name="index" options={{ animation: 'fade' }} />
+        <Stack.Screen name="pick-ball" options={{ animation: 'fade' }} />
+      </Stack>
     </ThemeProvider>
   );
 }

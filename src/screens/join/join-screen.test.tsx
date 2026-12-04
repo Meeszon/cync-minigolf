@@ -1,0 +1,114 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import type { JoinStatus } from '@/round';
+import { ThemeProvider } from '@/theme/theme-provider';
+import { venues } from '@/venue/venues';
+
+import { JoinScreen } from './join-screen';
+import { JOIN_TIMING } from './use-join-flow';
+
+// Skia (the ground) and the camera are native; the screen's logic is what is tested here.
+jest.mock('@/components/ground', () => ({ Ground: () => null }));
+jest.mock('expo-camera', () => ({
+  CameraView: () => null,
+  useCameraPermissions: () => [
+    { granted: false, canAskAgain: true },
+    jest.fn(async () => ({ granted: false, canAskAgain: false })),
+    jest.fn(async () => ({ granted: false, canAskAgain: true })),
+  ],
+}));
+
+const metrics = {
+  frame: { x: 0, y: 0, width: 375, height: 812 },
+  insets: { top: 50, left: 0, right: 0, bottom: 34 },
+};
+
+function Providers({ children }: { children: ReactNode }) {
+  return (
+    <SafeAreaProvider initialMetrics={metrics}>
+      <ThemeProvider venue={venues.cync}>{children}</ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
+async function renderJoin(join: (code: string) => Promise<JoinStatus>) {
+  const onJoined = jest.fn();
+  await render(<JoinScreen join={join} onJoined={onJoined} />, { wrapper: Providers });
+  return { onJoined };
+}
+
+async function type(code: string) {
+  for (const digit of code) {
+    await fireEvent.press(screen.getByRole('button', { name: digit }));
+  }
+}
+
+async function wait(ms: number) {
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(ms);
+  });
+}
+
+describe('JoinScreen', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('opens the number pad from the boxes and joins with the typed code', async () => {
+    const join = jest.fn(async () => 'joined' as const);
+    const { onJoined } = await renderJoin(join);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Round code. Tap to type it.' }));
+    await type('4821');
+    expect(join).toHaveBeenCalledWith('4821');
+
+    // The verdict, then the accepted sequence, then on to Pick your ball.
+    await wait(JOIN_TIMING.verdict);
+    expect(onJoined).not.toHaveBeenCalled();
+    await wait(JOIN_TIMING.next);
+    expect(onJoined).toHaveBeenCalledTimes(1);
+  });
+
+  it('says so on a wrong code, empties the boxes and takes a new code', async () => {
+    const join = jest.fn(
+      async (code: string) => (code === '4821' ? 'joined' : 'wrongCode') as JoinStatus,
+    );
+    const { onJoined } = await renderJoin(join);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Round code. Tap to type it.' }));
+    await type('1234');
+    await wait(JOIN_TIMING.verdict);
+    expect(screen.getByText("That code doesn't match a round. Check your receipt.")).toBeTruthy();
+
+    await wait(JOIN_TIMING.clear);
+    const boxes = screen.getByRole('button', { name: 'Round code' });
+    expect(boxes.props.accessibilityValue).toEqual({ text: 'empty' });
+
+    await type('4821');
+    await wait(JOIN_TIMING.verdict + JOIN_TIMING.next);
+    expect(join).toHaveBeenLastCalledWith('4821');
+    expect(onJoined).toHaveBeenCalledTimes(1);
+  });
+
+  it('deletes a digit and goes back to the camera', async () => {
+    const join = jest.fn(async () => 'joined' as const);
+    await renderJoin(join);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Round code. Tap to type it.' }));
+    await type('48');
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.getByRole('button', { name: 'Round code' }).props.accessibilityValue).toEqual({
+      text: '4',
+    });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Scan the QR instead' }));
+    expect(screen.getByRole('button', { name: 'Round code. Tap to type it.' })).toBeTruthy();
+    expect(join).not.toHaveBeenCalled();
+  });
+
+  it('shows the camera as off until it is enabled', async () => {
+    await renderJoin(jest.fn());
+    expect(screen.getByRole('button', { name: 'Enable camera' })).toBeTruthy();
+  });
+});

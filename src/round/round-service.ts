@@ -8,7 +8,6 @@ import type { BallId, Round, RoundEvent } from '@/domain';
 
 /**
  * Identifies one phone across relaunches. The app makes one up once and keeps it.
- * OPEN: Phone identity
  */
 export type PhoneId = string;
 

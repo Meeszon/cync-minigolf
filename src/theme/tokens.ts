@@ -11,7 +11,22 @@ export const sharedColors = {
   /** Text fields on the ground (name fields), and when focused. */
   field: 'rgba(0,0,0,0.16)',
   fieldFocused: 'rgba(0,0,0,0.24)',
+  /** The resting ring of a field or code box, and the ring of the one being typed in. */
+  fieldRing: 'rgba(255,255,255,0.2)',
+  fieldRingActive: '#FFFFFF',
+  /** The dot in an empty code box. */
+  placeholderDot: 'rgba(255,255,255,0.3)',
+  /** A key of the number pad while pressed. */
+  keyPressed: 'rgba(255,255,255,0.12)',
+  /** The camera window on the ground, and the grey behind the camera picture. */
+  cameraWindow: 'rgba(0,0,0,0.2)',
+  cameraBackdrop: '#2A2A2A',
+  /** Drop shadows. */
+  shadow: '#000000',
 } as const;
+
+/** Opacity of a tab in the bottom nav that is not the current one. */
+export const inactiveTabOpacity = 0.45;
 
 /** Spacing steps that recur in the walkthrough (gaps, paddings, margins). */
 export const spacing = {
@@ -30,6 +45,8 @@ export const radii = {
   /** Text fields and cards. */
   lg: 20,
   xl: 24,
+  /** The camera window on Join a round. */
+  window: 36,
   /** Buttons, pills and round icon buttons. */
   pill: 999,
 } as const;
@@ -42,7 +59,59 @@ export const layout = {
   /** Round icon buttons (help, back). */
   iconButtonSize: 44,
   fieldHeight: 64,
+  /**
+   * The header row sits this far below the safe area (54 on the 390×844 artboards, whose status
+   * bar is 47).
+   */
+  headerOffset: 7,
+  /** The bottom nav: its height, and its centre button. */
+  navHeight: 76,
+  navCentreSize: 76,
+  navTabSize: 64,
+  /** The 4-digit code boxes (Join a round). */
+  codeBoxWidth: 64,
+  codeBoxHeight: 76,
+  codeBoxGap: 14,
+  /** The number pad. */
+  keyHeight: 64,
+  keyGap: 8,
 } as const;
 
 /** The primary button's drop shadow. */
 export const buttonShadow = '0 6px 16px rgba(0,0,0,0.2)';
+
+/**
+ * Motion tokens, from the walkthrough's motion plan (19 Nov): easings as cubic-bezier control
+ * points, durations in ms. Rebuilt with Reanimated (src/components/motion/).
+ */
+export const motion = {
+  easing: {
+    /** Things arriving or answering a touch. */
+    out: [0.23, 1, 0.32, 1],
+    /** Things moving from one place to another. */
+    move: [0.45, 0, 0.2, 1],
+    sheet: [0.32, 0.72, 0, 1],
+    /** A small overshoot. */
+    pop: [0.34, 1.56, 0.64, 1],
+  },
+  duration: {
+    fast: 160,
+    exit: 200,
+    base: 280,
+    enter: 380,
+    swap: 460,
+    sheetIn: 500,
+    sheetOut: 340,
+    travel: 760,
+  },
+  /** Press feedback: pills scale to .97, round buttons and keys to .95. */
+  press: { pill: 0.97, round: 0.95 },
+  /**
+   * Glide, every view swap: the old content fades out moving `away` px against the way you go
+   * (`out` ms); the new fades in from `from` px on the side you go to (`in` ms, from `gap` ms).
+   * Titles go half as far.
+   */
+  glide: { out: 140, in: 260, gap: 80, away: 12, from: 24, title: 0.5 },
+} as const;
+
+export type Bezier = readonly [number, number, number, number];
