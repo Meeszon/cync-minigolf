@@ -72,7 +72,10 @@ export interface BallHoledEvent extends EventBase {
   ball: BallId;
 }
 
-/** A phone fixed a score (Fix a score): the ball's strokes on the hole are now `strokes`. */
+/**
+ * A phone fixed a score (Fix a score): the ball's strokes on the hole are now `strokes`. At least 1
+ * on a hole the ball is done with; 0 is allowed while it is still playing the hole.
+ */
 export interface ScoreFixedEvent extends EventBase {
   type: 'scoreFixed';
   hole: number;

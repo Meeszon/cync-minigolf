@@ -45,6 +45,8 @@ export const sharedColors = {
   sheetEdge: 'rgba(255,255,255,0.16)',
   /** Behind a picture or video in a sheet. */
   mediaBackdrop: 'rgba(0,0,0,0.16)',
+  /** The circle of a − or + on Fix a score. */
+  stepperFill: 'rgba(255,255,255,0.12)',
 } as const;
 
 /**
@@ -186,8 +188,9 @@ export const roundLayout = {
   boxPad: 8,
   boxRadius: 20,
   dot: 28,
-  /** The list's heading row: its inset, and its gap to the box. */
+  /** The list's heading row: its inset, its height (one line of 14/20), and its gap to the box. */
   headingInset: 4,
+  headingHeight: 20,
   headingGap: 12,
   /** The strokes column, and the vs par column left of it (pulled into the row's padding). */
   valueWidth: 44,
@@ -289,6 +292,44 @@ export const scoresColors = {
   box: 'rgba(0,0,0,0.16)',
   /** A player's totals while they are still to play the current hole. */
   totalsDim: 0.45,
+} as const;
+
+/**
+ * Fix a score (the walkthrough's edVals / edRow and its markup in Scr_ns): the header's hole
+ * stepper, a stepper per row, the intro above the list. Artboard points.
+ */
+export const fixLayout = {
+  /** ‹ and › beside the title: 36 × 44, 2 from it; the title keeps at least 84. */
+  stepButton: 36,
+  stepGap: 2,
+  stepTitleMin: 84,
+  stepIcon: 18,
+  /** ‹ › and − + that cannot be used. */
+  disabled: 0.3,
+  /** A row's stepper: − and + 44 (a 36 circle, a 16 icon), the count 30 wide between them. */
+  stepperButton: 44,
+  stepperCircle: 36,
+  stepperIcon: 16,
+  stepperValue: 30,
+  /** The stepper reaches this far into the row's right padding. */
+  stepperPull: 8,
+  /** A dash for no strokes, drawn (no font has it on centre). */
+  dashWidth: 9,
+  dashHeight: 2.5,
+  /** The changed dot under the count: 5 px, its centre 14.5 under the count's middle. */
+  dot: 5,
+  dotBelow: 14.5,
+  /** The dot by a fixed count in the reading list: 5 px, 85%, just left of the vs par. */
+  markOpacity: 0.85,
+  markGap: 6,
+  /** The intro: 32 in from the sides, ending 24 above the list; its line at most 300 wide. */
+  introInset: 32,
+  introGap: 24,
+  introTextMax: 300,
+  introLineGap: 12,
+  introActionGap: 8,
+  introActionHeight: 44,
+  introActionPadX: 8,
 } as const;
 
 /** A sheet: the floating card over a scrim (the instruction video, later Save my round). */
@@ -405,6 +446,12 @@ export const motion = {
   info: { delay: 200, fade: 320, slide: 420, from: 8, scale: 0.98, out: 140 },
   /** The round ended: on to Results this long after. */
   roundEnd: 900,
+  /**
+   * Fix a score opening and closing (edVals): what goes fades out in 200 ms (CSS ease-out); what
+   * comes fades in over 280 ms (`out`), the editor's parts 60 ms after the hole's start to go, and
+   * the intro also rises 8 px (and drops 8 as it goes).
+   */
+  fix: { out: 200, in: 280, delay: 60, lift: 8 },
 } as const;
 
 export type Bezier = readonly [number, number, number, number];

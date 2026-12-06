@@ -115,6 +115,30 @@ const icons = {
   },
   /** The chevron beside a title that switches views (Hole N, Scores). */
   chevronDown: { stroke: 2.4, body: <Path d="M6 9l6 6 6-6" /> },
+  /** Fix a score's hole stepper. */
+  chevronLeft: { stroke: 2.4, body: <Path d="m15 18-6-6 6-6" /> },
+  chevronRight: { stroke: 2.4, body: <Path d="m9 18 6-6-6-6" /> },
+  /** Fix a score: cancel (put the scores back), done (keep them), one stroke less or more. */
+  close: {
+    stroke: 2,
+    body: (
+      <>
+        <Path d="M18 6 6 18" />
+        <Path d="m6 6 12 12" />
+      </>
+    ),
+  },
+  check: { stroke: 2.4, body: <Path d="M20 6 9 17l-5-5" /> },
+  minus: { stroke: 2.4, body: <Path d="M5 12h14" /> },
+  plus: {
+    stroke: 2.4,
+    body: (
+      <>
+        <Path d="M12 5v14" />
+        <Path d="M5 12h14" />
+      </>
+    ),
+  },
   /** The (i) in the tee circle: watch how it works. */
   info: {
     stroke: 1.5,

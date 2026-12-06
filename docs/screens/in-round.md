@@ -263,7 +263,7 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
   now it glides back to the onboarding Your group (as the placeholder's Back did), and Join the
   round brings you back.
 - The title and the nav ring swap to Scores once the round is on (docs/screens/scores.md).
-- Pen (Fix a score, 4.7), Order and Stats (M2): not built; they do nothing yet.
+- The pen opens Fix a score on this screen (docs/screens/fix-score.md). Order and Stats (M2): not built; they do nothing yet.
 - The round ending → Results (placeholder) → Join a round.
 - There is no swipe back (as on every Glide screen).
 

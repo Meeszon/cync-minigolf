@@ -7,6 +7,7 @@ import { memoryStorage } from '@/round/storage';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
 import { providersFor } from '@/testing/providers';
 
+import { FIX_COPY } from './fix-intro';
 import { INSTRUCTION_COPY } from './instruction-sheet';
 import { ROUND_COPY, RoundScreen } from './round-screen';
 
@@ -56,7 +57,15 @@ function Connected({ store }: { store: RoundStore }) {
   const game = useStore(store, (s) => s.game);
   const round = useStore(store, (s) => s.round);
   if (!game || !round) return null;
-  return <RoundScreen game={game} round={round} onGroup={() => undefined} />;
+  return (
+    <RoundScreen
+      game={game}
+      round={round}
+      onGroup={() => undefined}
+      strokeCap={rules.strokeCap}
+      onFix={(fix) => store.getState().fixScore(fix.hole, fix.ball, fix.strokes)}
+    />
+  );
 }
 
 /** Runs the simulator's next step and lets the screen's own time catch up with it. */
@@ -199,6 +208,82 @@ describe('RoundScreen', () => {
     await wait(400);
     expect(screen.queryByLabelText('Scorecard, hole 1 of 18')).toBeNull();
     expect(screen.getByLabelText('Players on hole 1')).toBeOnTheScreen();
+  });
+
+  describe('Fix a score', () => {
+    /** The round on, Blue (first) on hole 1 with two strokes. */
+    async function live() {
+      const ctx = await setup({ ballCount: 3 });
+      await render(<Connected store={ctx.store} />, { wrapper: providersFor() });
+      const first = ctx.store.getState().round!.balls[0].id;
+      await act(async () => ctx.simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
+      await act(async () => ctx.simulator.sense({ type: 'stroke', hole: 1, ball: first }));
+      await act(async () => ctx.simulator.sense({ type: 'stroke', hole: 1, ball: first }));
+      await wait(2000);
+      return { ...ctx, first };
+    }
+    const strokesOf = (store: RoundStore, ball: string, hole: number) =>
+      store
+        .getState()
+        .game!.scores.find((s) => s.ball === ball)!
+        .holes.find((h) => h.hole === hole)!;
+    const decrement = (label: RegExp) =>
+      fireEvent(screen.getByLabelText(label), 'accessibilityAction', {
+        nativeEvent: { actionName: 'decrement' },
+      });
+
+    it('opens from the pen, steps a score, and Done sends it back as a fix', async () => {
+      const { store, first } = await live();
+      await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+      await wait(400);
+      expect(screen.getByText(FIX_COPY.title)).toBeOnTheScreen();
+      // Blue's stepper; the others are still to play hole 1.
+      expect(screen.getByLabelText('Blue, hole 1: 2 strokes')).toBeOnTheScreen();
+      expect(screen.getAllByLabelText(/hole 1: still to play$/)).toHaveLength(2);
+      // On hole 1 there is no earlier hole.
+      expect(screen.getByRole('button', { name: FIX_COPY.previous })).toBeDisabled();
+
+      await decrement(/^Blue, hole 1/);
+      expect(screen.getByLabelText('Blue, hole 1: 1 stroke, changed')).toBeOnTheScreen();
+      expect(screen.getByText(FIX_COPY.undo(1))).toBeOnTheScreen();
+      // Nothing is sent until Done.
+      expect(strokesOf(store, first, 1)).toMatchObject({ strokes: 2, fixed: false });
+
+      await fireEvent.press(screen.getByRole('button', { name: FIX_COPY.done }));
+      await wait(400);
+      expect(strokesOf(store, first, 1)).toMatchObject({ strokes: 1, fixed: true });
+      expect(screen.queryByText(FIX_COPY.title)).toBeNull();
+      expect(screen.getByLabelText('Players on hole 1')).toBeOnTheScreen();
+    });
+
+    it('cancel puts everything back and sends nothing', async () => {
+      const { store, first } = await live();
+      await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+      await decrement(/^Blue, hole 1/);
+      await decrement(/^Blue, hole 1/);
+      expect(screen.getByLabelText('Blue, hole 1: 0 strokes, changed')).toBeOnTheScreen();
+      await fireEvent.press(screen.getByRole('button', { name: FIX_COPY.cancel }));
+      await wait(400);
+      expect(strokesOf(store, first, 1)).toMatchObject({ strokes: 2, fixed: false });
+    });
+
+    it('from Scores, the pen goes back to the hole with the editor open', async () => {
+      await live();
+      await fireEvent.press(screen.getByRole('button', { name: 'Hole 1, show scores' }));
+      await wait(400);
+      await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+      await wait(400);
+      expect(screen.queryByLabelText('Scorecard, hole 1 of 18')).toBeNull();
+      expect(screen.getByText(FIX_COPY.title)).toBeOnTheScreen();
+      expect(screen.getByLabelText('Blue, hole 1: 2 strokes')).toBeOnTheScreen();
+    });
+
+    it('follows the game while open: a new stroke shows on a stepper nobody touched', async () => {
+      const { simulator, first } = await live();
+      await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+      await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
+      expect(screen.getByLabelText('Blue, hole 1: 3 strokes')).toBeOnTheScreen();
+    });
   });
 
   it('comes in live for a round that is already on (joined late, relaunched)', async () => {

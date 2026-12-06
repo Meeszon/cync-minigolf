@@ -100,6 +100,8 @@ export function roundView(game: GameState, round: Round): RoundView {
       note: done && score && strokes > 0 ? formatVsPar(strokes - score.par) : null,
       done,
       bold: isLive,
+      // A score a phone fixed: the small dot by the count (the walkthrough's dotOp).
+      marked: shows && (score?.fixed ?? false),
     };
   });
 
@@ -133,7 +135,7 @@ export function roundView(game: GameState, round: Round): RoundView {
 }
 
 /** The furthest hole any ball has strokes on. */
-function lastHolePlayed(game: GameState): number | null {
+export function lastHolePlayed(game: GameState): number | null {
   let last: number | null = null;
   for (const score of game.scores) {
     for (const h of score.holes)

@@ -11,15 +11,25 @@ interface RoundIconButtonProps {
   label: string;
   onPress?: () => void;
   disabled?: boolean;
+  /** tinted: the venue's fill and edge, a white icon. white: white, the icon in the venue ink (Done). */
+  variant?: 'tinted' | 'white';
 }
 
 /**
  * The round icon button of the header row (Help, Profile, Back, Your group, Fix a score): 44 px,
- * the venue's tinted fill and edge, a 20 px white icon. Shrinks to .95 under the finger.
+ * the venue's tinted fill and edge, a 20 px white icon; or white with the icon in the venue ink
+ * (Fix a score's Done). Shrinks to .95 under the finger.
  */
-export function RoundIconButton({ icon, label, onPress, disabled = false }: RoundIconButtonProps) {
+export function RoundIconButton({
+  icon,
+  label,
+  onPress,
+  disabled = false,
+  variant = 'tinted',
+}: RoundIconButtonProps) {
   const theme = useTheme();
   const size = theme.layout.iconButtonSize;
+  const white = variant === 'white';
   return (
     <PressableScale
       press="round"
@@ -35,13 +45,13 @@ export function RoundIconButton({ icon, label, onPress, disabled = false }: Roun
           width: size,
           height: size,
           borderRadius: theme.radii.pill,
-          borderColor: theme.colors.buttonEdge,
-          backgroundColor: theme.colors.buttonFill,
+          borderColor: white ? theme.colors.primaryFill : theme.colors.buttonEdge,
+          backgroundColor: white ? theme.colors.primaryFill : theme.colors.buttonFill,
           opacity: disabled ? 0.4 : 1,
         },
       ]}
     >
-      <Icon name={icon} size={20} color={theme.colors.text} />
+      <Icon name={icon} size={20} color={white ? theme.colors.ink : theme.colors.text} />
     </PressableScale>
   );
 }

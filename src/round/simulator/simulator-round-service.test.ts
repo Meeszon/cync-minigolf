@@ -356,8 +356,10 @@ describe('SimulatorRoundService', () => {
       const { events } = collect(session);
 
       await expect(session.fixScore(3, ball, 4)).resolves.toEqual({ ok: true });
+      // 0 goes out: whether it holds (only while the ball plays the hole) is the game's rule.
+      await expect(session.fixScore(3, ball, 0)).resolves.toEqual({ ok: true });
       for (const [hole, strokes] of [
-        [3, 0],
+        [3, -1],
         [3, 2.5],
         [99, 3],
       ]) {
@@ -366,7 +368,10 @@ describe('SimulatorRoundService', () => {
           reason: 'invalid',
         });
       }
-      expect(events).toEqual([{ type: 'scoreFixed', hole: 3, ball, strokes: 4, seq: 1 }]);
+      expect(events).toEqual([
+        { type: 'scoreFixed', hole: 3, ball, strokes: 4, seq: 1 },
+        { type: 'scoreFixed', hole: 3, ball, strokes: 0, seq: 2 },
+      ]);
     });
   });
 

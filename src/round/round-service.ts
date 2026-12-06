@@ -32,7 +32,7 @@ export type JoinResult =
  * - ballTaken: another phone claimed that ball.
  * - alreadyClaimed: this phone already claimed another ball (one player per phone).
  * - notYourBall: the ball is claimed by another phone, so only that player names or releases it.
- * - invalid: an unknown ball or hole, or a score that is not a whole number of at least 1.
+ * - invalid: an unknown ball or hole, or a score that is not a whole number of at least 0.
  * - unreachable: the service could not be reached; try again.
  */
 export type SendRejection =
@@ -75,7 +75,10 @@ export interface RoundSession {
   releaseBall(ball: BallId): Promise<SendResult>;
   /** Names a ball's player: this phone's own ball or an open seat. Becomes `playerNamed`. */
   nameBall(ball: BallId, name: string): Promise<SendResult>;
-  /** Fix a score: any phone, any ball. Becomes `scoreFixed`. */
+  /**
+   * Fix a score: any phone, any ball. Becomes `scoreFixed`. 0 goes out too; the game takes it
+   * only while the ball is still playing that hole (`gameState`), so the service need not know.
+   */
   fixScore(hole: number, ball: BallId, strokes: number): Promise<SendResult>;
   /** Stops listening. The phone stays in the round and can join again. */
   close(): void;

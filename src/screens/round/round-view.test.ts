@@ -18,13 +18,17 @@ const round: Round = {
 };
 
 type Step =
-  ['tee' | 'stroke' | 'holed', number, BallId] | ['named', BallId, string] | ['joined', BallId];
+  | ['tee' | 'stroke' | 'holed', number, BallId]
+  | ['fix', number, BallId, number]
+  | ['named', BallId, string]
+  | ['joined', BallId];
 
 function play(...steps: Step[]) {
   const events: RoundEvent[] = steps.map((s, i) => {
     const seq = i + 1;
     if (s[0] === 'named') return { type: 'playerNamed', ball: s[1], name: s[2], seq };
     if (s[0] === 'joined') return { type: 'playerJoined', ball: s[1], seq };
+    if (s[0] === 'fix') return { type: 'scoreFixed', hole: s[1], ball: s[2], strokes: s[3], seq };
     const type = s[0] === 'tee' ? 'ballAtTee' : s[0] === 'holed' ? 'ballHoled' : 'stroke';
     return { type, hole: s[1], ball: s[2], seq } as RoundEvent;
   });
@@ -32,6 +36,12 @@ function play(...steps: Step[]) {
 }
 
 describe('roundView', () => {
+  it('marks a fixed score on this hole with the dot, and only a count that shows', () => {
+    const view = play(['tee', 1, 'blue'], ['stroke', 1, 'blue'], ['fix', 1, 'blue', 2]);
+    expect(view.rows[0]).toMatchObject({ value: '2', marked: true });
+    expect(view.rows[1]).toMatchObject({ value: '–', marked: false });
+  });
+
   it('before the round: hole 1, nobody live, every row "–", every ball showing the logo', () => {
     const view = play(['named', 'red', 'Sam']);
     expect(view).toMatchObject({ status: 'notStarted', hole: 1, holes: 2, live: null });

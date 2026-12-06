@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -11,6 +11,7 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { BallDot } from '../ball/ball-dot';
 import { bezier, evenWhenReduced } from '../motion/easing';
+import { FadeSwapView, useFadeSwap } from '../motion/use-fade-swap';
 import { ThemedText } from '../themed-text';
 
 export interface RankRow {
@@ -30,6 +31,10 @@ export interface RankRow {
   done: boolean;
   /** The name in bold (whoever's turn it is). */
   bold: boolean;
+  /** A score a phone fixed: a small dot left of the note (vs par). */
+  marked?: boolean;
+  /** What takes the note and count's place while the list is `editing` (Fix a score's stepper). */
+  editor?: ReactNode;
 }
 
 interface RankListProps {
@@ -42,6 +47,13 @@ interface RankListProps {
   active: number | null;
   /** What the list is, for VoiceOver ("Players on hole 3"). */
   accessibilityLabel: string;
+  /**
+   * Fix a score: each row's `editor` takes the place of its note and count, and the highlight
+   * goes; both cross-fade (out 200 ms, in 280 ms from 60, `useFadeSwap`).
+   */
+  editing?: boolean;
+  /** Read when `editing` changes: swap without motion (the list is out of sight). */
+  editInstant?: boolean;
 }
 
 /** How long the highlight takes to glide `rows` rows: 380 ms, 50 more per extra row, at most 620. */
@@ -64,6 +76,8 @@ export const RankList = memo(function RankList({
   rows,
   active,
   accessibilityLabel,
+  editing = false,
+  editInstant = false,
 }: RankListProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -106,6 +120,8 @@ export const RankList = memo(function RankList({
     opacity: shown.get(),
     transform: [{ translateY: y.get() }],
   }));
+  // While editing nobody is to putt here: the highlight fades with the counts.
+  const reading = useFadeSwap(!editing, { instant: editInstant });
 
   return (
     <View accessibilityLabel={accessibilityLabel} style={{ gap: round.headingGap }}>
@@ -135,21 +151,28 @@ export const RankList = memo(function RankList({
         }}
       >
         <View style={{ height: boxHeight }}>
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.highlight,
-              {
-                height: round.rowHeight,
-                borderRadius: round.rowRadius,
-                backgroundColor: theme.colors.highlight,
-              },
-              highlight,
-            ]}
-          />
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, reading]}>
+            <Animated.View
+              style={[
+                styles.highlight,
+                {
+                  height: round.rowHeight,
+                  borderRadius: round.rowRadius,
+                  backgroundColor: theme.colors.highlight,
+                },
+                highlight,
+              ]}
+            />
+          </Animated.View>
           <View style={{ gap: round.rowGap }}>
             {rows.map(({ key, ...row }, i) => (
-              <Row key={key} {...row} current={i === active} />
+              <Row
+                key={key}
+                {...row}
+                current={i === active}
+                editing={editing}
+                editInstant={editInstant}
+              />
             ))}
           </View>
         </View>
@@ -158,7 +181,11 @@ export const RankList = memo(function RankList({
   );
 });
 
-type RowProps = Omit<RankRow, 'key'> & { current: boolean };
+type RowProps = Omit<RankRow, 'key'> & {
+  current: boolean;
+  editing: boolean;
+  editInstant: boolean;
+};
 
 const Row = memo(function Row({
   name,
@@ -169,7 +196,11 @@ const Row = memo(function Row({
   note,
   done,
   bold,
+  marked = false,
+  editor,
   current,
+  editing,
+  editInstant,
 }: RowProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -189,9 +220,17 @@ const Row = memo(function Row({
 
   const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }));
 
+  const { fix } = theme;
+  // The note and count, and the editor in their place, share one box at the row's right: as wide
+  // as whichever shows (the name gives way), each right-aligned, so neither moves as they swap.
+  const readingWidth = round.noteWidth - round.rowPad + round.rowInnerGap + round.valueWidth;
+  const editorWidth = fix.stepperButton * 2 + fix.stepperValue - fix.stepperPull;
+  const swaps = editor !== undefined;
+
   return (
     <Animated.View
-      accessible
+      // While editing the stepper is the control VoiceOver reaches; the row only groups it.
+      accessible={!editing}
       accessibilityLabel={`${name}, ${valueLabel}${note ? `, ${note} on this hole` : ''}`}
       accessibilityState={{ selected: current }}
       style={[
@@ -213,17 +252,54 @@ const Row = memo(function Row({
       >
         {name}
       </ThemedText>
-      <View style={[styles.note, { width: round.noteWidth, marginRight: -round.rowPad }]}>
-        {note ? (
-          <ThemedText variant="listNote" color={theme.colors.textSecondary} style={styles.tabular}>
-            {note}
-          </ThemedText>
+      <View style={[styles.trailing, { width: swaps && editing ? editorWidth : readingWidth }]}>
+        <FadeSwapView
+          shown={!(swaps && editing)}
+          instant={editInstant}
+          style={[styles.reading, { gap: round.rowInnerGap }]}
+        >
+          <View
+            style={[
+              styles.note,
+              { width: round.noteWidth, marginRight: -round.rowPad, gap: fix.markGap },
+            ]}
+          >
+            <View
+              pointerEvents="none"
+              style={{
+                width: fix.dot,
+                height: fix.dot,
+                borderRadius: fix.dot / 2,
+                backgroundColor: theme.colors.text,
+                opacity: marked ? fix.markOpacity : 0,
+              }}
+            />
+            {note ? (
+              <ThemedText
+                variant="listNote"
+                color={theme.colors.textSecondary}
+                style={styles.tabular}
+              >
+                {note}
+              </ThemedText>
+            ) : null}
+          </View>
+          <View style={[styles.value, { width: round.valueWidth }]}>
+            <ThemedText variant="listValue" style={styles.tabular}>
+              {value}
+            </ThemedText>
+          </View>
+        </FadeSwapView>
+        {swaps ? (
+          <FadeSwapView
+            shown={editing}
+            late
+            instant={editInstant}
+            style={[styles.editor, { right: -fix.stepperPull }]}
+          >
+            {editor}
+          </FadeSwapView>
         ) : null}
-      </View>
-      <View style={{ width: round.valueWidth, alignItems: 'center' }}>
-        <ThemedText variant="listValue" style={styles.tabular}>
-          {value}
-        </ThemedText>
       </View>
     </Animated.View>
   );
@@ -257,8 +333,33 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
+  // The fixed dot sits just left of the vs par (or where it would end), the note right-aligned.
   note: {
-    alignItems: 'flex-end',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  trailing: {
+    alignSelf: 'stretch',
+  },
+  reading: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  value: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  editor: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
   },
   tabular: {
     fontVariant: ['tabular-nums'],

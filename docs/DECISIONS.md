@@ -115,3 +115,13 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **Rows close up on shorter phones.** On the 13 mini the 18-hole card is 35 too tall; its rows go from 23 to 21 (tiles stay 18). Never closer than 2 over a tile; past that the card scrolls up and down.
 - **Tiles:** a skipped hole (left with no strokes) is an empty tile until fixed; a ball the sensor counts out of turn shows a playing (dashed) tile; a fixed score keeps its dot (from `fixed` in the game state).
 - **A hole in one while Scores shows** skips the step 4.9 placeholder note (CONTEXT: the moment plays only on the hole view).
+
+**Fix a score (step 4.7, 2026-12-06):**
+
+- **On the hole view, as the walkthrough.** The pen opens an edit view in place (× · ‹ Hole N › · ✓, the intro where the dial was, − count + per row). From Scores the pen glides back to the hole. Scores' `renderCell` stays unused.
+- **A draft until Done.** − and + change a draft on this phone; ✓ sends each changed score as its own `scoreFixed` through the round service, and the screen shows it once the event comes back. × sends nothing. The draft is kept per hole while open.
+- **A fix to 0 while the ball is playing the hole.** The walkthrough lets the live ball go down to 0 (a stroke counted by mistake). The domain now takes a fix to 0 only while the ball is still on that hole and not done; a finished hole keeps at least 1. The service sends 0 on and the game decides, so the backend need not know.
+- **Limits:** done holes 1 to the cap (a skipped hole from a dash to 1); the hole being played 0 to the cap; holes not played yet cannot be fixed; ‹ › reach the first hole to the one being played. Done holds every draft to the limits as they are when it is tapped.
+- **The game goes on underneath.** Steppers nobody touched follow the game; a stepper changed here keeps its number. A hole in one while open skips the placeholder moment (as on Scores).
+- **Results waits for an open fix.** When the round ends with Fix a score open, Results comes 900 ms after it closes, so a fix to the last hole is not lost.
+- **One fade rule for the swap** (`useFadeSwap`): out 200 ms CSS ease-out, in 280 ms on `out`, the editor's parts 60 ms later; the walkthrough's instant header and row swaps cross-fade the same way.

@@ -51,6 +51,10 @@ export const textVariants = {
   initial: { role: 'display', weight: 700, size: 12, lineHeight: 12, letterSpacing: 0 },
   /** A line that says what to do, e.g. under the tee: Lexend 400, 18/28. */
   lead: { role: 'body', weight: 400, size: 18, lineHeight: 28 },
+  /** A heading in the middle of a screen, e.g. "Fix a score": Unbounded 700, 24/28 (-0.5 px). */
+  heading: { role: 'display', weight: 700, size: 24, lineHeight: 28, letterSpacing: -0.5 },
+  /** A text link, e.g. "Undo changes on hole 3": Lexend 500, 14/20, underlined where used. */
+  link: { role: 'body', weight: 500, size: 14, lineHeight: 20 },
   /** A small caps cue under a name, e.g. "To putt": Lexend 600, 12/16, 1.8 px. */
   cue: { role: 'body', weight: 600, size: 12, lineHeight: 16, caps: true, letterSpacing: 1.8 },
   /** A name in the round's list: Lexend 500, 16/22 (700 for whoever's turn it is). */

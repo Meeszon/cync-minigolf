@@ -441,11 +441,25 @@ describe('gameState', () => {
       expect(playing.activeBall).toBe('B');
     });
 
-    it('ignores a fix that is not a whole number of at least 1', () => {
+    it('ignores a fix that is not a whole number of at least 1 on a finished hole', () => {
       for (const strokes of [0, -1, 2.5, NaN]) {
         const state = play([firstHole, fix(1, 'A', strokes)]);
         expect(holeOf(state, 'A', 1)).toMatchObject({ strokes: 2, fixed: false });
       }
+    });
+
+    it('takes a fix to 0 while the ball is still playing the hole', () => {
+      // A stroke the sensor counted by mistake, before the ball was really played.
+      const state = play([allAtTee(1), stroke(1, 'A'), fix(1, 'A', 0)]);
+      expect(holeOf(state, 'A', 1)).toMatchObject({ strokes: 0, fixed: true, finish: null });
+      expect(state.activeBall).toBe('A');
+    });
+
+    it('ignores a fix to 0 on a hole the ball is done with, or a negative one while playing', () => {
+      const left = play([allAtTee(1), stroke(1, 'A'), tee(2, 'A'), fix(1, 'A', 0)]);
+      expect(holeOf(left, 'A', 1)).toMatchObject({ strokes: 1, fixed: false });
+      const playing = play([allAtTee(1), stroke(1, 'A'), fix(1, 'A', -1)]);
+      expect(holeOf(playing, 'A', 1)).toMatchObject({ strokes: 1, fixed: false });
     });
 
     it('ignores a fix on a hole the ball has not reached', () => {

@@ -146,7 +146,10 @@ export function gameState(
     const hole = track.holes[i];
 
     if (event.type === 'scoreFixed') {
-      const valid = Number.isInteger(event.strokes) && event.strokes >= 1;
+      // 0 only while the ball is still playing the hole (a stroke counted by mistake); a hole it
+      // is done with keeps at least 1.
+      const playing = i === track.furthest && finishOf(track, i) === null;
+      const valid = Number.isInteger(event.strokes) && event.strokes >= (playing ? 0 : 1);
       if (!valid || i > track.furthest) continue;
       // OPEN: Cap reached (a fix is held to the cap)
       hole.strokes = Math.min(event.strokes, rules.strokeCap);

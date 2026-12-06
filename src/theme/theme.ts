@@ -7,6 +7,7 @@ import type { LicensedFontAssets } from './fonts/licensed-fonts';
 import {
   buttonShadow,
   fade,
+  fixLayout,
   layout,
   motion,
   radii,
@@ -38,6 +39,7 @@ export interface Theme {
   scores: typeof scoresLayout;
   scoresColors: typeof scoresColors;
   sheet: typeof sheetLayout;
+  fix: typeof fixLayout;
 }
 
 function textStyle(venue: Venue, spec: TextVariantSpec, licensed: LicensedFontAssets): TextStyle {
@@ -80,6 +82,7 @@ export function createTheme(venue: Venue, licensed: LicensedFontAssets): Theme {
     scores: scoresLayout,
     scoresColors,
     sheet: sheetLayout,
+    fix: fixLayout,
   };
 }
 

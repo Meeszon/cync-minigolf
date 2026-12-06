@@ -11,13 +11,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/theme-provider';
 
+import { PressableScale } from '../buttons/pressable-scale';
 import { Icon } from '../icon';
 import {
   bezier,
   evenWhenReduced,
+  FadeSwapView,
   glideInY,
   glideOutY,
   GlideView,
+  useFadeSwap,
   useGlideSwap,
   type GlideDirection,
 } from '../motion';
@@ -49,7 +52,25 @@ interface ScreenHeaderProps {
   onTitlePress?: () => void;
   /** What tapping the title does, for VoiceOver. */
   titleAccessibilityLabel?: string;
+  /**
+   * The hole stepper (Fix a score): ‹ and › either side of the title. As it shows they fade in
+   * and the switch's chevron fades out (`useFadeSwap`), the title staying where it is; the title
+   * takes no tap meanwhile.
+   */
+  stepper?: HeaderStepper;
   right?: ReactNode;
+}
+
+export interface HeaderStepper {
+  shown: boolean;
+  /** Read when `shown` changes: swap without motion. */
+  instant?: boolean;
+  canPrevious: boolean;
+  canNext: boolean;
+  onPrevious: () => void;
+  onNext: () => void;
+  previousLabel: string;
+  nextLabel: string;
 }
 
 /** The space a missing side button keeps, so the title stays centred. */
@@ -73,6 +94,7 @@ export function ScreenHeader({
   showAlt = false,
   onTitlePress,
   titleAccessibilityLabel,
+  stepper,
   right,
 }: ScreenHeaderProps) {
   const theme = useTheme();
@@ -89,9 +111,16 @@ export function ScreenHeader({
           {title}
         </ThemedText>
       )}
-      {chevron ? <Chevron over={altTitle !== undefined && showAlt} /> : null}
+      {chevron ? (
+        <Chevron
+          over={altTitle !== undefined && showAlt}
+          hidden={stepper?.shown ?? false}
+          instant={stepper?.instant ?? false}
+        />
+      ) : null}
     </>
   );
+  const stepping = stepper?.shown ?? false;
   return (
     <View
       style={[
@@ -117,8 +146,9 @@ export function ScreenHeader({
             {onTitlePress ? (
               <Pressable
                 onPress={onTitlePress}
-                accessibilityRole="button"
-                accessibilityLabel={titleAccessibilityLabel ?? title}
+                disabled={stepping}
+                accessibilityRole={stepping ? 'header' : 'button'}
+                accessibilityLabel={stepping ? title : (titleAccessibilityLabel ?? title)}
                 style={[styles.titleButton, styles.switchPad, { height: titleHeight }]}
               >
                 {titleText}
@@ -135,6 +165,7 @@ export function ScreenHeader({
             )}
           </Animated.View>
         </LayoutAnimationConfig>
+        {stepper ? <Stepper stepper={stepper} title={title} /> : null}
       </GlideView>
       <Slot>{right}</Slot>
     </View>
@@ -197,8 +228,89 @@ function TitlePair({
   );
 }
 
-/** The switch's chevron: turns over (180°, 460 ms) while the other title shows. */
-function Chevron({ over }: { over: boolean }) {
+/**
+ * ‹ and › either side of the title (the walkthrough's hole stepper: 36 × 44 each, 2 from a title
+ * at least 84 wide). The title itself stays the header's own; between the arrows sits an unseen
+ * copy of it, so they keep their distance from a title of any width. A hole that cannot be
+ * reached fades its arrow to 30%.
+ */
+function Stepper({ stepper, title }: { stepper: HeaderStepper; title: string }) {
+  const theme = useTheme();
+  const fix = theme.fix;
+  return (
+    <FadeSwapView
+      shown={stepper.shown}
+      late
+      instant={stepper.instant}
+      pointerEvents="box-none"
+      style={[styles.stepper, { gap: fix.stepGap }]}
+    >
+      <StepArrow
+        icon="chevronLeft"
+        label={stepper.previousLabel}
+        on={stepper.canPrevious}
+        onPress={stepper.onPrevious}
+      />
+      <ThemedText
+        variant="header"
+        numberOfLines={1}
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[styles.title, styles.ghost, { minWidth: fix.stepTitleMin }]}
+      >
+        {title}
+      </ThemedText>
+      <StepArrow
+        icon="chevronRight"
+        label={stepper.nextLabel}
+        on={stepper.canNext}
+        onPress={stepper.onNext}
+      />
+    </FadeSwapView>
+  );
+}
+
+function StepArrow({
+  icon,
+  label,
+  on,
+  onPress,
+}: {
+  icon: 'chevronLeft' | 'chevronRight';
+  label: string;
+  on: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  const fix = theme.fix;
+  return (
+    <PressableScale
+      press="round"
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !on }}
+      disabled={!on}
+      onPress={onPress}
+      style={[
+        styles.arrow,
+        {
+          width: fix.stepButton,
+          height: theme.layout.iconButtonSize,
+          opacity: on ? 1 : fix.disabled,
+        },
+      ]}
+    >
+      <Icon name={icon} size={fix.stepIcon} color={theme.colors.text} />
+    </PressableScale>
+  );
+}
+
+/**
+ * The switch's chevron: turns over (180°, 460 ms) while the other title shows; fades out while
+ * the hole stepper is up.
+ */
+function Chevron({ over, hidden, instant }: { over: boolean; hidden: boolean; instant: boolean }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const turn = useSharedValue(over ? 180 : 0);
@@ -216,12 +328,12 @@ function Chevron({ over }: { over: boolean }) {
     );
   }, [over, reduceMotion, theme.motion, turn]);
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get()}deg` }] }));
+  const fade = useFadeSwap(!hidden, { instant });
   return (
-    <Animated.View
-      style={[styles.chevron, { opacity: theme.roundFade.chevron }, style]}
-      pointerEvents="none"
-    >
-      <Icon name="chevronDown" size={theme.round.chevron} color={theme.colors.text} />
+    <Animated.View style={[styles.chevron, fade]} pointerEvents="none">
+      <Animated.View style={[{ opacity: theme.roundFade.chevron }, style]}>
+        <Icon name="chevronDown" size={theme.round.chevron} color={theme.colors.text} />
+      </Animated.View>
     </Animated.View>
   );
 }
@@ -266,6 +378,19 @@ const styles = StyleSheet.create({
   },
   pair: {
     alignItems: 'center',
+  },
+  stepper: {
+    ...StyleSheet.absoluteFill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ghost: {
+    opacity: 0,
+  },
+  arrow: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   alt: {
     position: 'absolute',

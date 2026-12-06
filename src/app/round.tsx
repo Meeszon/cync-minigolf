@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
@@ -31,7 +31,15 @@ export default function RoundRoute() {
   const status = useRound((s) => s.joinStatus);
   const round = useRound((s) => s.round);
   const game = useRound((s) => s.game);
+  const strokeCap = useRound((s) => s.rules.strokeCap);
   const ended = game?.status === 'ended';
+  // Fix a score open: Results waits until it is closed (a fix to the last hole is likely then).
+  const [fixing, setFixing] = useState(false);
+  const onFix = useCallback(
+    (fix: { hole: number; ball: string; strokes: number }) =>
+      roundStore.getState().fixScore(fix.hole, fix.ball, fix.strokes),
+    [],
+  );
 
   // OPEN: Your group during the round (plan step 4.8) is not built: for now the group button goes
   // back to Your group, as the placeholder's Back did; Join the round comes back here.
@@ -45,11 +53,12 @@ export default function RoundRoute() {
   );
 
   // The round is over: Results, 900 ms after the last ball finished (the walkthrough's endT); at
-  // once when it was already over as the screen came in (a relaunch).
+  // once when it was already over as the screen came in (a relaunch). With Fix a score open it
+  // waits, and goes 900 ms after it closes.
   const leaving = useRef(false);
   const endedOnArrival = useRef(ended);
   useEffect(() => {
-    if (!ended || leaving.current) return;
+    if (!ended || fixing || leaving.current) return;
     const timer = setTimeout(
       () => {
         leaving.current = true;
@@ -58,14 +67,22 @@ export default function RoundRoute() {
       endedOnArrival.current ? 0 : motion.roundEnd,
     );
     return () => clearTimeout(timer);
-  }, [ended, glide]);
+  }, [ended, fixing, glide]);
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
   if (!round || !game) return <Screen>{null}</Screen>;
 
   return (
     <GlideProvider value={glide}>
-      <RoundScreen key={keyOf(round)} game={game} round={round} onGroup={onGroup} />
+      <RoundScreen
+        key={keyOf(round)}
+        game={game}
+        round={round}
+        onGroup={onGroup}
+        strokeCap={strokeCap}
+        onFix={onFix}
+        onFixingChange={setFixing}
+      />
       <DevLink />
     </GlideProvider>
   );

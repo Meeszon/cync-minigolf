@@ -17,10 +17,17 @@ import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { BallDial, type BallDialHandle, type DialBall } from '@/components/dial/ball-dial';
 import { DialCircle } from '@/components/dial/dial-circle';
 import { Icon } from '@/components/icon';
-import { bezier, evenWhenReduced, GlideView, useGlideSwap } from '@/components/motion';
+import {
+  bezier,
+  evenWhenReduced,
+  FadeSwapView,
+  GlideView,
+  useGlideSwap,
+} from '@/components/motion';
 import { BottomNav } from '@/components/nav/bottom-nav';
 import { RankList } from '@/components/ranking/rank-list';
 import { ScoreGrid } from '@/components/scores/score-grid';
+import { ScoreStepper } from '@/components/scores/score-stepper';
 import { scoreGridMetrics } from '@/components/scores/score-grid-layout';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
@@ -30,11 +37,14 @@ import type { GameState, HoleInOne, Round } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
 import { motion } from '@/theme/tokens';
 
+import { FIX_COPY, FixIntro } from './fix-intro';
+import type { FixCell, ScoreFix } from './fix-view';
 import { InstructionSheet } from './instruction-sheet';
 import { roundGeometry } from './round-layout';
 import { colorsOf, navLabel, newHolesInOne, roundView, type RoundView } from './round-view';
 import { scoresView } from './scores-view';
 import { TeeCircle } from './tee-circle';
+import { useFixScore } from './use-fix-score';
 import { useRoundDial } from './use-round-dial';
 import { useRoundPhase } from './use-round-phase';
 
@@ -56,7 +66,15 @@ interface RoundScreenProps {
   onGroup: () => void;
   /** A new hole in one (the Hole in one moment, plan step 4.9, takes it over later). */
   onHoleInOne?: (holeInOne: HoleInOne, first: boolean) => void;
+  /** The venue's stroke cap: a fixed score goes no higher. */
+  strokeCap: number;
+  /** Fix a score's Done: sends one fixed score through the round service. */
+  onFix?: (fix: ScoreFix) => Promise<{ ok: boolean }>;
+  /** Fix a score opened or closed (Results waits while it is open). */
+  onFixingChange?: (open: boolean) => void;
 }
+
+const sendNothing = () => Promise.resolve({ ok: true });
 
 /**
  * Round not started and In round: one screen on one ground (the walkthrough's Scr_ns). Before the
@@ -66,7 +84,15 @@ interface RoundScreenProps {
  * sight; when the turn passes they all roll one place on, and the highlight in the list glides to
  * the next player. Everything shown comes from the game state (see docs/screens/in-round.md).
  */
-export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenProps) {
+export function RoundScreen({
+  game,
+  round,
+  onGroup,
+  onHoleInOne,
+  strokeCap,
+  onFix = sendNothing,
+  onFixingChange,
+}: RoundScreenProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
@@ -92,6 +118,18 @@ export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenPr
   const showScores = scoresOn && started;
   const toggleScores = useCallback(() => setScoresOn((on) => !on), []);
 
+  // Fix a score: on the hole view (the walkthrough's edit view). From Scores the pen glides back to
+  // the hole, which comes in already showing the editor.
+  const onFixFailed = useCallback(() => showToast(FIX_COPY.failed), [showToast]);
+  const fix = useFixScore({ game, round, cap: strokeCap, onFix, onFailed: onFixFailed });
+  const editing = fix.open;
+  const startFix = fix.start;
+  const openFix = useCallback(() => {
+    startFix(showScores);
+    setScoresOn(false);
+  }, [showScores, startFix]);
+  useEffect(() => onFixingChange?.(editing), [editing, onFixingChange]);
+
   const geometry = useMemo(
     () =>
       roundGeometry({
@@ -101,8 +139,9 @@ export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenPr
         navTop: height - insets.bottom - theme.round.navHeight,
         players: round.balls.length,
         layout: theme.round,
+        fix: theme.fix,
       }),
-    [headerBottom, height, insets.bottom, round.balls.length, theme.round, width],
+    [headerBottom, height, insets.bottom, round.balls.length, theme.fix, theme.round, width],
   );
 
   // The dial: its balls, and what it is to do as the game goes on (dial-plan.ts).
@@ -125,12 +164,14 @@ export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenPr
   // A hole in one: a placeholder note until the moment is built (plan step 4.9). On Scores the
   // moment is skipped (CONTEXT: only the white tile shows it there).
   const holesInOne = useRef(game.holesInOne);
+  // Like Scores, Fix a score skips the moment (the walkthrough holds it while editing).
+  const momentSkipped = showScores || editing;
   useEffect(() => {
     const fresh = newHolesInOne(holesInOne.current, game.holesInOne);
     holesInOne.current = game.holesInOne;
     for (const hio of fresh) {
       const first = game.firstHoleInOne?.ball === hio.ball && game.firstHoleInOne.hole === hio.hole;
-      if (showScores) continue;
+      if (momentSkipped) continue;
       onHoleInOne?.(hio, first);
       const name = game.players.find((p) => p.ball === hio.ball)?.name ?? '';
       // OPEN: Hole in one on In round. A labelled placeholder until the moment (step 4.9) is built.
@@ -138,7 +179,7 @@ export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenPr
         `Hole in one: ${name} on hole ${hio.hole}${first ? ', the first one (coupon)' : ''}. Placeholder for step 4.9.`,
       );
     }
-  }, [game.firstHoleInOne, game.holesInOne, game.players, onHoleInOne, showScores, showToast]);
+  }, [game.firstHoleInOne, game.holesInOne, game.players, onHoleInOne, momentSkipped, showToast]);
 
   const navTop = height - insets.bottom - theme.round.navHeight;
 
@@ -163,8 +204,14 @@ export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenPr
     <Screen testID="round-screen">
       {/* OPEN: Not started header. The walkthrough's buttons: Your group, and Fix a score. */}
       <ScreenHeader
-        left={<RoundIconButton icon="group" label={ROUND_COPY.group} onPress={onGroup} />}
-        title={`Hole ${view.hole}`}
+        left={
+          <HeaderSwap
+            editing={editing}
+            reading={<RoundIconButton icon="group" label={ROUND_COPY.group} onPress={onGroup} />}
+            editor={<RoundIconButton icon="close" label={FIX_COPY.cancel} onPress={fix.cancel} />}
+          />
+        }
+        title={`Hole ${editing ? fix.view.hole : view.hole}`}
         titleKey="hole"
         // The chevron shows once the round is on; then the title swaps Hole N ⇄ Scores.
         chevron={started}
@@ -172,44 +219,102 @@ export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenPr
         showAlt={showScores}
         onTitlePress={started ? toggleScores : undefined}
         titleAccessibilityLabel={switchLabel}
-        // The pen shows once the ball is on the tee (the walkthrough's edReady). Fix a score: 4.7.
+        stepper={{
+          shown: editing,
+          canPrevious: fix.view.canPrevious,
+          canNext: fix.view.canNext,
+          onPrevious: () => fix.step(-1),
+          onNext: () => fix.step(1),
+          previousLabel: FIX_COPY.previous,
+          nextLabel: FIX_COPY.next,
+        }}
+        // The pen shows once the ball is on the tee (the walkthrough's edReady).
         right={
-          <View style={{ opacity: live ? 1 : 0 }} pointerEvents={live ? 'auto' : 'none'}>
-            <RoundIconButton icon="fixScore" label={ROUND_COPY.fixScore} disabled={!live} />
-          </View>
+          <HeaderSwap
+            editing={editing}
+            reading={
+              <View style={{ opacity: live ? 1 : 0 }} pointerEvents={live ? 'auto' : 'none'}>
+                <RoundIconButton
+                  icon="fixScore"
+                  label={ROUND_COPY.fixScore}
+                  disabled={!live}
+                  onPress={openFix}
+                />
+              </View>
+            }
+            editor={
+              <RoundIconButton
+                icon="check"
+                variant="white"
+                label={FIX_COPY.done}
+                onPress={fix.done}
+              />
+            }
+          />
         }
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
         <HoleView shown={!showScores}>
-          <DialCircle
-            cx={geometry.cx}
-            cy={geometry.cy}
-            radius={geometry.radius}
-            gap={phase === 'live' ? 0 : theme.round.dialGap}
-          />
-          <BallDial
-            ref={dial}
-            art={art}
-            balls={dialBalls}
-            geometry={dialGeometry}
-            // Balls only ever show above the list; the canvas stops at the hole block's bottom.
-            style={{ bottom: height - geometry.blockBottom }}
-          />
-          {phase !== 'live' ? (
-            <TeeCircle x={geometry.cx} y={geometry.spotY} scale={geometry.scale} landing={flash} />
-          ) : null}
-          <LiveBall view={view} geometry={geometry} />
-          <LiveLabel
-            name={view.liveName}
-            live={view.live}
-            top={geometry.labelTop}
-            firstDelay={theme.motion.start.label}
-            landing={phase === 'landing'}
-          />
+          {/* The dial and its label fade out while Fix a score is open (and keep up meanwhile). */}
+          <FadeSwapView
+            shown={!editing}
+            instant={fix.instant}
+            pointerEvents="box-none"
+            style={StyleSheet.absoluteFill}
+          >
+            <DialCircle
+              cx={geometry.cx}
+              cy={geometry.cy}
+              radius={geometry.radius}
+              gap={phase === 'live' ? 0 : theme.round.dialGap}
+            />
+            <BallDial
+              ref={dial}
+              art={art}
+              balls={dialBalls}
+              geometry={dialGeometry}
+              // Balls only ever show above the list; the canvas stops at the hole block's bottom.
+              style={{ bottom: height - geometry.blockBottom }}
+            />
+            {phase !== 'live' ? (
+              <TeeCircle
+                x={geometry.cx}
+                y={geometry.spotY}
+                scale={geometry.scale}
+                landing={flash}
+              />
+            ) : null}
+            <LiveBall view={view} geometry={geometry} />
+            <LiveLabel
+              name={view.liveName}
+              live={view.live}
+              top={geometry.labelTop}
+              firstDelay={theme.motion.start.label}
+              landing={phase === 'landing'}
+            />
+          </FadeSwapView>
           <WaitText waiting={waiting} top={geometry.waitTextTop} />
           <InfoButton shown={infoShown} x={geometry.cx} y={geometry.spotY} onPress={openSheet} />
-          <PlayerList view={view} phase={phase} bottom={height - geometry.listBottom} />
+          <FixIntro
+            shown={editing}
+            instant={fix.instant}
+            top={geometry.introTop}
+            bottom={geometry.introBottom}
+            hole={fix.view.hole}
+            canUndo={fix.view.canUndo}
+            hint={fix.view.hint}
+            onUndo={fix.undo}
+          />
+          <PlayerList
+            view={view}
+            phase={phase}
+            bottom={height - geometry.listBottom}
+            editing={editing}
+            editInstant={fix.instant}
+            cells={fix.view.cells}
+            onStep={fix.bump}
+          />
         </HoleView>
         <ScoresLayer shown={showScores} top={scoresTop}>
           <ScoreGrid
@@ -231,12 +336,37 @@ export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenPr
           started,
           label: started ? switchLabel : navLabel(view),
           filled: showScores,
-          onPress: started ? toggleScores : undefined,
+          // While a score is being fixed the ring is not a switch (the walkthrough's toggle).
+          onPress: started && !editing ? toggleScores : undefined,
         }}
       />
 
       <InstructionSheet open={sheetOpen} onClose={closeSheet} />
     </Screen>
+  );
+}
+
+/**
+ * A header button and the one Fix a score puts in its place (Your group ⇄ ×, the pen ⇄ ✓), in one
+ * spot: the one going fades out (200 ms), the other in (280 ms from 60), so the spot is never
+ * empty and nothing moves.
+ */
+function HeaderSwap({
+  editing,
+  reading,
+  editor,
+}: {
+  editing: boolean;
+  reading: ReactNode;
+  editor: ReactNode;
+}) {
+  return (
+    <View>
+      <FadeSwapView shown={!editing}>{reading}</FadeSwapView>
+      <FadeSwapView shown={editing} late style={StyleSheet.absoluteFill}>
+        {editor}
+      </FadeSwapView>
+    </View>
   );
 }
 
@@ -506,10 +636,19 @@ const PlayerList = memo(function PlayerList({
   view,
   phase,
   bottom,
+  editing,
+  editInstant,
+  cells,
+  onStep,
 }: {
   view: RoundView;
   phase: 'wait' | 'landing' | 'live';
   bottom: number;
+  /** Fix a score: each row's stepper in place of its count. */
+  editing: boolean;
+  editInstant: boolean;
+  cells: readonly FixCell[];
+  onStep: (ball: string, delta: -1 | 1) => void;
 }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -553,6 +692,29 @@ const PlayerList = memo(function PlayerList({
     opacity: opacity.get(),
     transform: [{ translateY: rise.get() }],
   }));
+  // The steppers stay in the rows (hidden) once the round is on, so they can fade both ways.
+  // While fixing, nobody is to putt here: no bold name, no dimmed row (the walkthrough's edRow).
+  const rows = useMemo(() => {
+    if (phase === 'wait') return view.rows;
+    const byBall = new Map(cells.map((cell) => [cell.ball, cell]));
+    return view.rows.map((row) => {
+      const cell = byBall.get(row.key);
+      const editor = cell ? (
+        <ScoreStepper
+          strokes={cell.strokes}
+          value={cell.value}
+          min={cell.limits.min}
+          max={cell.limits.max}
+          editable={cell.limits.editable}
+          changed={cell.changed}
+          onStep={(delta) => onStep(cell.ball, delta)}
+          accessibilityLabel={cell.accessibilityLabel}
+          name={cell.name}
+        />
+      ) : undefined;
+      return editing ? { ...row, done: false, bold: false, editor } : { ...row, editor };
+    });
+  }, [cells, editing, onStep, phase, view.rows]);
   return (
     <Animated.View
       pointerEvents={visible ? 'auto' : 'none'}
@@ -567,8 +729,10 @@ const PlayerList = memo(function PlayerList({
       <RankList
         title={ROUND_COPY.players}
         column={ROUND_COPY.strokes}
-        rows={view.rows}
+        rows={rows}
         active={visible ? view.activeRow : null}
+        editing={editing}
+        editInstant={editInstant}
         accessibilityLabel={
           view.status === 'notStarted'
             ? 'Players, round not started'

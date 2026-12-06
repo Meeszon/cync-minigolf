@@ -20,6 +20,25 @@ describe('roundGeometry', () => {
     // The line under the tee: 72 + 83 under the spot.
     expect(g.waitTextTop).toBe(401);
     expect(g.listBottom).toBe(698);
+    // The list: heading 20 + 12, box 8 + 4 × 44 + 3 × 4 + 8 = 236 tall, so its top at 462.
+    expect(g.listTop).toBe(462);
+  });
+
+  it('gives the Fix a score intro the room above the list (24 clear of it)', () => {
+    const four = roundGeometry({ ...artboard, players: 4 });
+    expect(four.introTop).toBe(114);
+    expect(four.introBottom).toBe(462 - 24);
+    // Six players on the 13 mini: the tightest, and still room for the intro's 28 + 12 + 44 + 8
+    // + two lines of 22.
+    const six = roundGeometry({
+      ...artboard,
+      width: 375,
+      height: 812,
+      headerBottom: 101,
+      navTop: 706,
+      players: 6,
+    });
+    expect(six.introBottom - six.introTop).toBeGreaterThan(28 + 12 + 44 + 44 + 8);
   });
 
   it('makes the ball smaller and sits it higher with six players', () => {
