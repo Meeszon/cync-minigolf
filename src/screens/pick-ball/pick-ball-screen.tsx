@@ -269,6 +269,10 @@ export function PickBallScreen({
           ) : null}
         </Animated.View>
 
+        {/*
+          Two views, one transform each: the outer one rides up with the keyboard, the inner one
+          glides in and out (two animated styles setting the same transform on one view fight).
+        */}
         <Animated.View
           pointerEvents={naming ? 'box-none' : 'none'}
           accessibilityElementsHidden={!naming}
@@ -276,31 +280,32 @@ export function PickBallScreen({
           style={[
             styles.absolute,
             { top: nameTop, left: theme.layout.screenInset, right: theme.layout.screenInset },
-            nameStyle,
             keyboard.block,
           ]}
           onLayout={keyboard.onBlockLayout}
         >
-          <TitleBlock title="What’s your name?" line="Your group sees it on the scoreboard." />
-          <TextField
-            value={name}
-            onChangeText={flow.typeName}
-            placeholder="Your name"
-            accessibilityLabel="What’s your name?"
-            accessibilityHint="Your group sees it on the scoreboard."
-            autoComplete="given-name"
-            textContentType="givenName"
-            autoCapitalize="words"
-            autoCorrect={false}
-            spellCheck={false}
-            maxLength={NAME_MAX_LENGTH}
-            // Return puts the keyboard away; Continue goes on.
-            returnKeyType="done"
-            editable={naming}
-            error={flow.state.nameError ? MESSAGES.noName : null}
-            shakeCount={flow.state.shakeCount}
-            style={{ marginTop: theme.spacing.xxl }}
-          />
+          <Animated.View pointerEvents="box-none" style={nameStyle}>
+            <TitleBlock title="What’s your name?" line="Your group sees it on the scoreboard." />
+            <TextField
+              value={name}
+              onChangeText={flow.typeName}
+              placeholder="Your name"
+              accessibilityLabel="What’s your name?"
+              accessibilityHint="Your group sees it on the scoreboard."
+              autoComplete="given-name"
+              textContentType="givenName"
+              autoCapitalize="words"
+              autoCorrect={false}
+              spellCheck={false}
+              maxLength={NAME_MAX_LENGTH}
+              // Return puts the keyboard away; Continue goes on.
+              returnKeyType="done"
+              editable={naming}
+              error={flow.state.nameError ? MESSAGES.noName : null}
+              shakeCount={flow.state.shakeCount}
+              style={{ marginTop: theme.spacing.xxl }}
+            />
+          </Animated.View>
         </Animated.View>
 
         <Toast

@@ -43,7 +43,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { motion } from '@/theme/tokens';
 
-import { bezier } from './easing';
+import { bezier, evenWhenReduced } from './easing';
 import type { GlideDirection } from './glide';
 
 /** The way the next screen to arrive comes in, set by the screen that leaves. */
@@ -108,6 +108,7 @@ export function useGlideScreen(): GlideScreen {
     shown.set(0);
     shown.set(
       withTiming(1, {
+        ...evenWhenReduced,
         duration: reduceMotion ? glideReduced.in : glide.in,
         easing: bezier(motion.easing.out),
       }),
@@ -169,6 +170,7 @@ export function useGlideScreen(): GlideScreen {
       leaveNow = () =>
         gone.set(
           withTiming(1, {
+            ...evenWhenReduced,
             duration: reduceMotion ? glideReduced.out : glide.out,
             easing: bezier(motion.easing.out),
           }),

@@ -4,13 +4,14 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { preloadBallArt } from '@/components/ball';
+import { loadGlyphFont, preloadBallArt } from '@/components/ball';
 import { cssGradient } from '@/components/ground';
 import { glideStackOptions } from '@/components/motion';
 import { roundStore } from '@/round/app-round';
 import { useLoadedVenue } from '@/theme/fonts/use-loaded-venue';
 import { ThemeProvider } from '@/theme/theme-provider';
 import { useVenueStore } from '@/venue/venue-store';
+import { venues } from '@/venue/venues';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -30,6 +31,12 @@ export default function RootLayout() {
     const timer = setTimeout(() => void preloadBallArt(venue), 400);
     return () => clearTimeout(timer);
   }, [venue]);
+
+  // The font for the counts and initials on the In round dial (the venue's display font): fetched
+  // at once, as a relaunch can go straight back to the round; again for a newly picked venue.
+  useEffect(() => {
+    void loadGlyphFont(venues[venueId]);
+  }, [venueId]);
 
   // Back into the saved round after a relaunch.
   useEffect(() => {
@@ -55,6 +62,7 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={glide} />
         <Stack.Screen name="pick-ball" options={glide} />
         <Stack.Screen name="round" options={glide} />
+        <Stack.Screen name="results" options={glide} />
       </Stack>
     </ThemeProvider>
   );

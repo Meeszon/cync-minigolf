@@ -14,7 +14,10 @@ export interface BallPose {
   yaw: number;
   pitch: number;
   roll: number;
-  /** The pitch it is seen at when it rests logo forward: 0 face-on, 0.35 on the In round dial. */
+  /**
+   * The pitch it is seen at when it rests logo forward: 0 face-on, 0.35 on the In round dial. The
+   * logo faces you only while `pitch` equals it (sphere.ts); `restingPose` sets both.
+   */
   restPitch: number;
   /** One extra turn about a view-space axis: a putt's tumble, looking into the hole. */
   turnX: number;
@@ -37,7 +40,10 @@ export interface BallPose {
   hole: number;
 }
 
-/** A ball resting logo forward at (x, y). */
+/**
+ * A ball resting logo forward at (x, y). Its pitch is its rest pitch unless overridden: a ball
+ * seen from above (restPitch) is tipped back by as much, so its print still faces you squarely.
+ */
 export function restingPose(
   x: number,
   y: number,
@@ -50,7 +56,7 @@ export function restingPose(
     size,
     lift: 0,
     yaw: 0,
-    pitch: 0,
+    pitch: overrides.restPitch ?? 0,
     roll: 0,
     restPitch: 0,
     turnX: 1,

@@ -31,6 +31,20 @@ export const sharedColors = {
   cameraBackdrop: '#2A2A2A',
   /** Drop shadows. */
   shadow: '#000000',
+  /** Whose turn it is: the light box on their row in the round's list. */
+  highlight: 'rgba(255,255,255,0.16)',
+  /** The box behind a list of players on the ground (In round, Results). */
+  listBox: 'rgba(0,0,0,0.16)',
+  /** The dashed dial line the balls roll along (In round). */
+  dialLine: 'rgba(255,255,255,0.2)',
+  /** The soft shadow under a ball on the dial. */
+  ballShadow: 'rgba(0,0,0,0.32)',
+  /** The dimmed screen behind a sheet. */
+  scrim: 'rgba(0,0,0,0.5)',
+  /** A sheet's lit top edge. */
+  sheetEdge: 'rgba(255,255,255,0.16)',
+  /** Behind a picture or video in a sheet. */
+  mediaBackdrop: 'rgba(0,0,0,0.16)',
 } as const;
 
 /**
@@ -42,6 +56,9 @@ export const fade = { taken: 0.35, dimmed: 0.45, openSeat: 0.45 } as const;
 
 /** Opacity of a tab in the bottom nav that is not the current one. */
 export const inactiveTabOpacity = 0.45;
+
+/** Opacities on the round's screen: the Order and Stats tabs, a row done with the hole, the tee. */
+export const roundFade = { tab: 0.7, done: 0.6, tee: 0.5, chevron: 0.8 } as const;
 
 /** Spacing steps that recur in the walkthrough (gaps, paddings, margins). */
 export const spacing = {
@@ -118,6 +135,91 @@ export const layout = {
   toastMaxWidth: 300,
 } as const;
 
+/**
+ * The round's screen (Round not started, In round), from the In round board and the walkthrough
+ * (Scr_ns). Points on the 390 x 844 artboard.
+ */
+export const roundLayout = {
+  /** The hole block starts this far under the header row, and ends this far above the nav. */
+  blockTop: 16,
+  blockBottom: 8,
+  /** The hole block's height on the artboard (844 - 54 - 44 - 16 - 114). */
+  artboardBlock: 616,
+  /** The dial's origin from the block's top, with 6 players. */
+  dialTop: -50,
+  dialRadius: 380,
+  /** The dial's centre and the live spot, below the origin. */
+  dialCentre: 530,
+  spot: 150,
+  /** The dial line's stroke, and the gap round the tee before the round starts. */
+  dialLineWidth: 1.5,
+  dialGap: 82,
+  /** Each player fewer than six frees this much room (one row and its gap). */
+  freeRoomPerPlayer: 48,
+  /** The ball on the dial, and its size with 5 and 6 players. */
+  ball: 144,
+  ballScale: { 5: 0.97, 6: 0.93 } as Readonly<Record<number, number>>,
+  /** Its shadow: the ball's circle moved right and down, blurred. */
+  shadowX: 8,
+  shadowY: 12,
+  shadowBlur: 7,
+  /** The tee circle: radius in a 144 box, stroke and dashes. */
+  teeRadius: 70,
+  teeStroke: 2.5,
+  teeStrokeLanded: 4,
+  teeDash: [4.62, 6.38] as readonly [number, number],
+  /** The label under the live ball: its top from the origin, the name's margin, the cue's. */
+  labelTop: 240,
+  labelNameGap: 12,
+  labelCueGap: 8,
+  /** "Place your golf ball...": this far under the tee circle's edge. */
+  waitTextGap: 83,
+  /** The (i) in the tee circle, and its icon. */
+  infoButton: 80,
+  infoIcon: 38,
+  /** The list: rows, their gap and radius, the box padding and radius, the dot. */
+  rowHeight: 44,
+  rowGap: 4,
+  rowRadius: 12,
+  rowPad: 12,
+  rowInnerGap: 16,
+  boxPad: 8,
+  boxRadius: 20,
+  dot: 28,
+  /** The list's heading row: its inset, and its gap to the box. */
+  headingInset: 4,
+  headingGap: 12,
+  /** The strokes column, and the vs par column left of it (pulled into the row's padding). */
+  valueWidth: 44,
+  valuePadRight: 16,
+  noteWidth: 36,
+  /** The round's nav: its height, centre column and button, the ring, the side tabs. */
+  navHeight: 72,
+  navCentreColumn: 140,
+  navCentre: 72,
+  navRing: 50,
+  navRingRadius: 24,
+  navRingStroke: 2,
+  navTab: 56,
+  /** The header title's chevron. */
+  chevron: 18,
+} as const;
+
+/** A sheet: the floating card over a scrim (the instruction video, later Save my round). */
+export const sheetLayout = {
+  inset: 10,
+  radius: 36,
+  padTop: 28,
+  padX: 20,
+  padBottom: 20,
+  /** It starts this far below its own height. */
+  hiddenExtra: 60,
+  shadow: '0 18px 50px rgba(0,0,0,0.35)',
+  /** The instruction video's frame. */
+  videoHeight: 220,
+  videoRadius: 24,
+} as const;
+
 /** A toast's drop shadow. */
 export const toastShadow = '0 8px 24px rgba(0,0,0,0.25)';
 
@@ -167,6 +269,56 @@ export const motion = {
   arrival: { duration: 450, easing: [0.2, 0.8, 0.2, 1], from: 4, ball: 300 },
   /** A toast: in 280 ms (from 8 px below), stays 2.6 s, out 200 ms. */
   toast: { in: 280, hold: 2600, out: 200, from: 8 },
+  /** CSS `ease` and `ease-out`, which the walkthrough uses for fades. */
+  cssEase: [0.25, 0.1, 0.25, 1],
+  cssEaseOut: [0, 0, 0.58, 1],
+  /** Reduced motion: what still changes fades over this long (the motion plan). */
+  reducedFade: 200,
+  /**
+   * The round's screen (Scr_ns). The dial: a ball travels 760 ms (`move`), rolling as far as it
+   * goes; with two players the ball that just played is parked at next up after 820 ms.
+   */
+  dial: { travel: 760, park: 820 },
+  /** A putt's tumble: one turn (70%) in 760 ms, two in 980 ms; its nudge. */
+  putt: { oneTurn: 760, twoTurns: 980, twoTurnChance: 0.3, nudge: 0.03 },
+  /** The name under the live ball: on each turn in from 4 px, 360 ms after 240 ms. */
+  turnLabel: { duration: 360, delay: 240, from: 4 },
+  /** The highlight gliding to the next row: 380 ms plus 50 a row further, at most 620. */
+  highlight: { base: 380, perRow: 50, max: 620 },
+  /** A row dimming once it is done with the hole, or coming back for a new one. */
+  rowFade: 320,
+  /**
+   * The round starting (teeGo, wVals): the ball is placed, then rolls in 40 ms later, as the tee
+   * ring starts its 1226 ms flash. The label comes in 820 ms after the ball was placed; from when
+   * it starts rolling, the list comes in at 840 (opacity 420, up from 24 over 560) and at 1660 the
+   * tee is gone. The words under the tee fade 260 ms and drop 8 over 360.
+   */
+  start: {
+    roll: 40,
+    ring: 1226,
+    label: 820,
+    labelDuration: 420,
+    list: 840,
+    listFade: 420,
+    listSlide: 560,
+    listFrom: 24,
+    settled: 1660,
+    textFade: 260,
+    textSlide: 360,
+    textDrop: 8,
+    /** With the sheet up, the ball waits this long after the sheet starts down. */
+    afterSheet: 280,
+  },
+  /** The nav's Number ring: the dashes closing 420 ms, the number rolling 460 ms. */
+  navRing: { dashes: 420, number: 460 },
+  /** A sheet: up 500 ms, down 340 ms (the sheet curve); the scrim in 400 ms, out 340 ms. */
+  sheet: { in: 500, out: 340, scrimIn: 400, scrimOut: 340 },
+  /** The instruction sheet comes up this long after Round not started comes in. */
+  instructionAuto: 420,
+  /** The (i) once the sheet is down: in after 200 ms (opacity 320, up from 8 / .98 over 420). */
+  info: { delay: 200, fade: 320, slide: 420, from: 8, scale: 0.98, out: 140 },
+  /** The round ended: on to Results this long after. */
+  roundEnd: 900,
 } as const;
 
 export type Bezier = readonly [number, number, number, number];

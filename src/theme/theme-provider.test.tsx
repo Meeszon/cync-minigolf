@@ -68,4 +68,18 @@ describe('createTheme', () => {
     expect(tapins.title.letterSpacing).toBe(1.12);
     expect(tapins.caps).toMatchObject({ letterSpacing: 1.2, textTransform: 'uppercase' });
   });
+
+  it('takes a style’s own spacing from the board, unless the venue fixes its tracking', () => {
+    const cync = createTheme(venues.cync, {}).text;
+    expect(cync.cue.letterSpacing).toBe(1.8);
+    expect(cync.navNumber.letterSpacing).toBe(-0.5);
+    expect(cync.sheetTitle.letterSpacing).toBe(0.9);
+    expect(cync.listValue.letterSpacing).toBe(0);
+    expect(cync.initial.letterSpacing).toBe(0);
+    const tapins = createTheme(venues.tapins, {}).text;
+    // Tap Ins' display type keeps its own tracking (0.035em; caps 0.1em); its body takes the board's.
+    expect(tapins.navNumber.letterSpacing).toBe(0.7);
+    expect(tapins.sheetTitle.letterSpacing).toBe(1.4);
+    expect(tapins.cue.letterSpacing).toBe(1.8);
+  });
 });

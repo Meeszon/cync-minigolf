@@ -37,11 +37,13 @@ export default function JoinRoute() {
   }, []);
   const onJoined = useCallback(() => glide.go(1, () => router.push('/pick-ball')), [glide]);
 
-  // Joined, but not here (a resumed round, or the dev panel): on to the round.
+  // Joined, but not here (a resumed round, or the dev panel): on to the round. A phone that had
+  // gone on to the round goes straight back to it, with Your group under it for the group button.
   useEffect(() => {
     if (status === 'idle') joiningHere.current = false;
     if (status === 'joined' && !joiningHere.current && navigation.isFocused()) {
       router.push('/pick-ball');
+      if (roundStore.getState().enteredRound) router.push('/round');
     }
   }, [navigation, status]);
 

@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/theme-provider';
 
-import { ThemedText } from '../themed-text';
+import { CentredGlyph } from '../centred-glyph';
 
 interface BallDotProps {
   /** The ball's fill colour (BallColor.fill). */
@@ -41,9 +41,9 @@ export function BallDot({ color, size = 28, initial, ring = false, raised = fals
       ]}
     >
       {initial ? (
-        <ThemedText variant="initial" color={theme.colors.ink} allowFontScaling={false}>
+        <CentredGlyph variant="initial" color={theme.colors.ink}>
           {initial}
-        </ThemedText>
+        </CentredGlyph>
       ) : null}
     </View>
   );

@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/theme-provider';
 
+import { Icon } from '../icon';
 import { glideInY, glideOutY, GlideView, type GlideDirection } from '../motion';
 import { ThemedText } from '../themed-text';
 
@@ -17,6 +18,16 @@ interface ScreenHeaderProps {
    * one in, upwards (1) or downwards (-1), half as far as content.
    */
   titleDir?: GlideDirection;
+  /**
+   * A title with the same key changes in place without the swap (the round's "Hole 1" → "Hole 2").
+   * Defaults to the title itself.
+   */
+  titleKey?: string;
+  /** The title is a switch (Hole N ⇄ Scores): a chevron shows beside it and it takes a tap. */
+  chevron?: boolean;
+  onTitlePress?: () => void;
+  /** What tapping the title does, for VoiceOver. */
+  titleAccessibilityLabel?: string;
   right?: ReactNode;
 }
 
@@ -31,10 +42,33 @@ function Slot({ children }: { children?: ReactNode }) {
  * (18/22), 44 px tall, just under the status bar. In a screen Glide the title glides half as far
  * as the content and the buttons stay put.
  */
-export function ScreenHeader({ left, title, titleDir = 1, right }: ScreenHeaderProps) {
+export function ScreenHeader({
+  left,
+  title,
+  titleDir = 1,
+  titleKey,
+  chevron = false,
+  onTitlePress,
+  titleAccessibilityLabel,
+  right,
+}: ScreenHeaderProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
+  const titleHeight = theme.layout.iconButtonSize;
+  // The walkthrough's switch: 30 each side, the chevron 8 from its right edge.
+  const titleText = (
+    <>
+      <ThemedText variant="header" numberOfLines={1} style={styles.title}>
+        {title}
+      </ThemedText>
+      {chevron ? (
+        <View style={[styles.chevron, { opacity: theme.roundFade.chevron }]} pointerEvents="none">
+          <Icon name="chevronDown" size={theme.round.chevron} color={theme.colors.text} />
+        </View>
+      ) : null}
+    </>
+  );
   return (
     <View
       style={[
@@ -52,19 +86,30 @@ export function ScreenHeader({ left, title, titleDir = 1, right }: ScreenHeaderP
         {/* The first title just shows; a later one swaps in. */}
         <LayoutAnimationConfig skipEntering>
           <Animated.View
-            key={title}
+            key={titleKey ?? title}
             style={styles.titleSlot}
             entering={glideInY(titleDir, theme.motion.glide.title, reduceMotion)}
             exiting={glideOutY(titleDir, theme.motion.glide.title, reduceMotion)}
           >
-            <ThemedText
-              variant="header"
-              accessibilityRole="header"
-              numberOfLines={1}
-              style={styles.title}
-            >
-              {title}
-            </ThemedText>
+            {onTitlePress ? (
+              <Pressable
+                onPress={onTitlePress}
+                accessibilityRole="button"
+                accessibilityLabel={titleAccessibilityLabel ?? title}
+                style={[styles.titleButton, styles.switchPad, { height: titleHeight }]}
+              >
+                {titleText}
+              </Pressable>
+            ) : (
+              <View
+                accessible
+                accessibilityRole="header"
+                accessibilityLabel={title}
+                style={[styles.titleButton, chevron && styles.switchPad, { height: titleHeight }]}
+              >
+                {titleText}
+              </View>
+            )}
           </Animated.View>
         </LayoutAnimationConfig>
       </GlideView>
@@ -99,5 +144,16 @@ const styles = StyleSheet.create({
   },
   title: {
     textAlign: 'center',
+  },
+  titleButton: {
+    justifyContent: 'center',
+  },
+  switchPad: {
+    paddingHorizontal: 30,
+  },
+  chevron: {
+    position: 'absolute',
+    right: 8,
+    top: 13,
   },
 });

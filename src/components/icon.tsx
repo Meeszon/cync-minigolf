@@ -92,6 +92,40 @@ const icons = {
       </>
     ),
   },
+  /** Your group, on the round's screens. */
+  group: {
+    stroke: 2,
+    body: (
+      <>
+        <Path d="M18 21a8 8 0 0 0-16 0" />
+        <Circle cx={10} cy={8} r={5} />
+        <Path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
+      </>
+    ),
+  },
+  /** Fix a score: the square pen. */
+  fixScore: {
+    stroke: 2,
+    body: (
+      <>
+        <Path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+        <Path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
+      </>
+    ),
+  },
+  /** The chevron beside a title that switches views (Hole N, Scores). */
+  chevronDown: { stroke: 2.4, body: <Path d="M6 9l6 6 6-6" /> },
+  /** The (i) in the tee circle: watch how it works. */
+  info: {
+    stroke: 1.5,
+    body: (
+      <>
+        <Circle cx={12} cy={12} r={9.2} />
+        <Path d="M12 11v5.5" />
+        <Circle cx={12} cy={7.6} r={0.4} fill="currentColor" strokeWidth={1.6} />
+      </>
+    ),
+  },
 } satisfies Record<string, { stroke: number; body: ReactNode }>;
 
 export type IconName = keyof typeof icons;
@@ -111,6 +145,7 @@ export function Icon({ name, size, color }: IconProps) {
       height={size}
       viewBox="0 0 24 24"
       fill="none"
+      color={color}
       stroke={color}
       strokeWidth={icon.stroke}
       strokeLinecap="round"

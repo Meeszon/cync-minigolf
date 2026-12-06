@@ -11,7 +11,7 @@ import Animated, {
 
 import { useTheme } from '@/theme/theme-provider';
 
-import { bezier } from '../motion/easing';
+import { bezier, evenWhenReduced } from '../motion/easing';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -58,12 +58,13 @@ export function PressableScale({
       {...props}
       disabled={disabled}
       onPressIn={(event) => {
-        pressed.set(withTiming(1, { duration: motion.duration.fast, easing }));
+        pressed.set(withTiming(1, { ...evenWhenReduced, duration: motion.duration.fast, easing }));
         onPressIn?.(event);
       }}
       onPressOut={(event) => {
         pressed.set(
           withTiming(0, {
+            ...evenWhenReduced,
             duration: motion.duration.fast,
             easing: Easing.out(Easing.ease),
           }),

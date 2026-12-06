@@ -1,0 +1,513 @@
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import Animated, {
+  LayoutAnimationConfig,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withTiming,
+  type EntryAnimationsValues,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useBallArt } from '@/components/ball';
+import { PressableScale } from '@/components/buttons/pressable-scale';
+import { RoundIconButton } from '@/components/buttons/round-icon-button';
+import { BallDial, type BallDialHandle, type DialBall } from '@/components/dial/ball-dial';
+import { DialCircle } from '@/components/dial/dial-circle';
+import { Icon } from '@/components/icon';
+import { bezier, evenWhenReduced, GlideView } from '@/components/motion';
+import { BottomNav } from '@/components/nav/bottom-nav';
+import { RankList } from '@/components/ranking/rank-list';
+import { Screen } from '@/components/screen/screen';
+import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
+import { ThemedText } from '@/components/themed-text';
+import { Toast, useToast } from '@/components/toast';
+import type { GameState, HoleInOne, Round } from '@/domain';
+import { useTheme } from '@/theme/theme-provider';
+import { motion } from '@/theme/tokens';
+
+import { InstructionSheet } from './instruction-sheet';
+import { roundGeometry } from './round-layout';
+import { colorsOf, navLabel, newHolesInOne, roundView, type RoundView } from './round-view';
+import { TeeCircle } from './tee-circle';
+import { useRoundDial } from './use-round-dial';
+import { useRoundPhase } from './use-round-phase';
+
+export const ROUND_COPY = {
+  wait: 'Place your golf ball in the\nwhite circle to start the round.',
+  cue: 'To putt',
+  players: 'Players',
+  strokes: 'Strokes',
+  group: 'Your group',
+  fixScore: 'Fix a score',
+  info: 'Watch how it works',
+} as const;
+
+interface RoundScreenProps {
+  game: GameState;
+  round: Round;
+  /** The Your group button. */
+  onGroup: () => void;
+  /** A new hole in one (the Hole in one moment, plan step 4.9, takes it over later). */
+  onHoleInOne?: (holeInOne: HoleInOne, first: boolean) => void;
+}
+
+/**
+ * Round not started and In round: one screen on one ground (the walkthrough's Scr_ns). Before the
+ * round the tee circle waits on the dial, with a line under it and the instruction sheet; when the
+ * round starts the first ball rolls onto the tee and the list comes in. In the round the live ball
+ * sits at twelve o'clock with its putt count printed on it, the others wait round the dial out of
+ * sight; when the turn passes they all roll one place on, and the highlight in the list glides to
+ * the next player. Everything shown comes from the game state (see docs/screens/in-round.md).
+ */
+export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenProps) {
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const headerBottom = useHeaderBottom();
+  const art = useBallArt();
+  const toast = useToast();
+  const showToast = toast.show;
+
+  const view = useMemo(() => roundView(game, round), [game, round]);
+
+  const { phase, flash, sheetOpen, openSheet, closeSheet, infoShown } = useRoundPhase(
+    game.status,
+    reduceMotion,
+    theme.motion,
+  );
+  const waiting = phase === 'wait';
+  const started = !waiting;
+  const live = phase === 'live';
+
+  const geometry = useMemo(
+    () =>
+      roundGeometry({
+        width,
+        height,
+        headerBottom,
+        navTop: height - insets.bottom - theme.round.navHeight,
+        players: round.balls.length,
+        layout: theme.round,
+      }),
+    [headerBottom, height, insets.bottom, round.balls.length, theme.round, width],
+  );
+
+  // The dial: its balls, and what it is to do as the game goes on (dial-plan.ts).
+  const dial = useRef<BallDialHandle>(null);
+  useRoundDial(
+    dial,
+    { phase, hole: view.hole, live: view.live, next: view.next, balls: view.balls },
+    theme.motion,
+  );
+  // The seats and colours are fixed for a round.
+  const dialBalls = useMemo<DialBall[]>(
+    () => round.balls.map((b, seat) => ({ seat, color: colorsOf(b.colorName).print })),
+    [round],
+  );
+  const dialGeometry = useMemo(
+    () => ({ cx: geometry.cx, cy: geometry.cy, radius: geometry.radius, size: geometry.ballSize }),
+    [geometry],
+  );
+
+  // A hole in one: a placeholder note until the moment is built (plan step 4.9).
+  const holesInOne = useRef(game.holesInOne);
+  useEffect(() => {
+    const fresh = newHolesInOne(holesInOne.current, game.holesInOne);
+    holesInOne.current = game.holesInOne;
+    for (const hio of fresh) {
+      const first = game.firstHoleInOne?.ball === hio.ball && game.firstHoleInOne.hole === hio.hole;
+      onHoleInOne?.(hio, first);
+      const name = game.players.find((p) => p.ball === hio.ball)?.name ?? '';
+      // OPEN: Hole in one on In round. A labelled placeholder until the moment (step 4.9) is built.
+      showToast(
+        `Hole in one: ${name} on hole ${hio.hole}${first ? ', the first one (coupon)' : ''}. Placeholder for step 4.9.`,
+      );
+    }
+  }, [game.firstHoleInOne, game.holesInOne, game.players, onHoleInOne, showToast]);
+
+  const navTop = height - insets.bottom - theme.round.navHeight;
+
+  return (
+    <Screen testID="round-screen">
+      {/* OPEN: Not started header. The walkthrough's buttons: Your group, and Fix a score. */}
+      <ScreenHeader
+        left={<RoundIconButton icon="group" label={ROUND_COPY.group} onPress={onGroup} />}
+        title={`Hole ${view.hole}`}
+        titleKey="hole"
+        // The chevron shows once the round is on. Hole ⇄ Scores (tapping it) is plan step 4.6.
+        chevron={started}
+        // The pen shows once the ball is on the tee (the walkthrough's edReady). Fix a score: 4.7.
+        right={
+          <View style={{ opacity: live ? 1 : 0 }} pointerEvents={live ? 'auto' : 'none'}>
+            <RoundIconButton icon="fixScore" label={ROUND_COPY.fixScore} disabled={!live} />
+          </View>
+        }
+      />
+
+      <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
+        <DialCircle
+          cx={geometry.cx}
+          cy={geometry.cy}
+          radius={geometry.radius}
+          gap={phase === 'live' ? 0 : theme.round.dialGap}
+        />
+        <BallDial
+          ref={dial}
+          art={art}
+          balls={dialBalls}
+          geometry={dialGeometry}
+          // Balls only ever show above the list; the canvas stops at the hole block's bottom.
+          style={{ bottom: height - geometry.blockBottom }}
+        />
+        {phase !== 'live' ? (
+          <TeeCircle x={geometry.cx} y={geometry.spotY} scale={geometry.scale} landing={flash} />
+        ) : null}
+        <LiveBall view={view} geometry={geometry} />
+        <LiveLabel
+          name={view.liveName}
+          live={view.live}
+          top={geometry.labelTop}
+          firstDelay={theme.motion.start.label}
+          landing={phase === 'landing'}
+        />
+        <WaitText waiting={waiting} top={geometry.waitTextTop} />
+        <InfoButton shown={infoShown} x={geometry.cx} y={geometry.spotY} onPress={openSheet} />
+        <PlayerList view={view} phase={phase} bottom={height - geometry.listBottom} />
+      </GlideView>
+
+      <Toast message={toast.message} bottom={height - navTop + theme.spacing.md} />
+
+      <BottomNav
+        centre={{
+          kind: 'round',
+          hole: view.hole,
+          holes: view.holes,
+          started,
+          label: navLabel(view),
+          // Hole ⇄ Scores (tapping the ring) is plan step 4.6.
+        }}
+      />
+
+      <InstructionSheet open={sheetOpen} onClose={closeSheet} />
+    </Screen>
+  );
+}
+
+/** What VoiceOver reads for the ball on the tee. */
+const LiveBall = memo(function LiveBall({
+  view,
+  geometry,
+}: {
+  view: RoundView;
+  geometry: ReturnType<typeof roundGeometry>;
+}) {
+  if (!view.live || !view.liveName) return null;
+  const size = geometry.ballSize;
+  const strokes = `${view.liveStrokes} ${view.liveStrokes === 1 ? 'stroke' : 'strokes'}`;
+  return (
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={`${view.liveName} to putt, ${strokes} on hole ${view.hole}`}
+      style={[
+        styles.absolute,
+        { left: geometry.cx - size / 2, top: geometry.spotY - size / 2, width: size, height: size },
+      ]}
+    />
+  );
+});
+
+/** In from 4 px below, after `delay`, ease-out (the walkthrough's lblA / lblB / lblL). */
+function labelIn(delay: number, duration: number, from: number) {
+  const easing = bezier(motion.cssEaseOut);
+  return (_values: EntryAnimationsValues) => {
+    'worklet';
+    return {
+      initialValues: { opacity: 0, transform: [{ translateY: from }] },
+      animations: {
+        opacity: withDelay(delay, withTiming(1, { duration, easing })),
+        transform: [{ translateY: withDelay(delay, withTiming(0, { duration, easing })) }],
+      },
+    };
+  };
+}
+
+/**
+ * The live player's name and "TO PUTT" under the ball. On each turn the old name goes at once and
+ * the new one comes in from 4 px below (360 ms after 240 ms); the first one, as the round starts,
+ * at 820 ms over 420 ms. A screen that comes in with the round on shows it at once.
+ */
+const LiveLabel = memo(function LiveLabel({
+  name,
+  live,
+  top,
+  firstDelay,
+  landing,
+}: {
+  name: string | null;
+  live: string | null;
+  top: number;
+  firstDelay: number;
+  landing: boolean;
+}) {
+  const theme = useTheme();
+  const { turnLabel, start } = theme.motion;
+  // How many players have had the turn while this screen is up.
+  const [turns, setTurns] = useState({ live, count: live ? 1 : 0 });
+  if (turns.live !== live) setTurns({ live, count: turns.count + (live ? 1 : 0) });
+  const [mountedLive] = useState(live !== null);
+  const entering =
+    landing && turns.count <= 1
+      ? labelIn(firstDelay, start.labelDuration, turnLabel.from)
+      : labelIn(turnLabel.delay, turnLabel.duration, turnLabel.from);
+  if (!live || name === null) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={[styles.absolute, styles.label, { top, paddingHorizontal: theme.layout.screenInset }]}
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+    >
+      <LayoutAnimationConfig skipEntering={mountedLive}>
+        <Animated.View key={live} entering={entering} style={styles.labelInner}>
+          <ThemedText variant="title" numberOfLines={1} style={styles.centre}>
+            {name}
+          </ThemedText>
+          <ThemedText variant="cue" style={[styles.centre, { marginTop: theme.round.labelCueGap }]}>
+            {ROUND_COPY.cue}
+          </ThemedText>
+        </Animated.View>
+      </LayoutAnimationConfig>
+    </View>
+  );
+});
+
+/** "Place your golf ball in the white circle…": fades out (260 ms) and drops 8 (360 ms). */
+const WaitText = memo(function WaitText({ waiting, top }: { waiting: boolean; top: number }) {
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const shown = useSharedValue(waiting ? 1 : 0);
+  const drop = useSharedValue(waiting ? 0 : 1);
+  useEffect(() => {
+    const { start, reducedFade, cssEase, easing } = theme.motion;
+    shown.set(
+      withTiming(waiting ? 1 : 0, {
+        ...evenWhenReduced,
+        duration: reduceMotion ? reducedFade : start.textFade,
+        easing: bezier(cssEase),
+      }),
+    );
+    if (reduceMotion) drop.set(0);
+    else
+      drop.set(
+        withTiming(waiting ? 0 : 1, {
+          ...evenWhenReduced,
+          duration: start.textSlide,
+          easing: bezier(easing.out),
+        }),
+      );
+  }, [drop, reduceMotion, shown, theme.motion, waiting]);
+  const style = useAnimatedStyle(() => ({
+    opacity: shown.get(),
+    transform: [{ translateY: drop.get() * theme.motion.start.textDrop }],
+  }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      accessibilityElementsHidden={!waiting}
+      importantForAccessibility={waiting ? 'auto' : 'no-hide-descendants'}
+      style={[styles.absolute, styles.label, { top }, style]}
+    >
+      <ThemedText variant="lead" accessibilityRole="text" style={styles.centre}>
+        {ROUND_COPY.wait}
+      </ThemedText>
+    </Animated.View>
+  );
+});
+
+/** The (i) in the tee circle: brings the instruction video back. */
+const InfoButton = memo(function InfoButton({
+  shown,
+  x,
+  y,
+  onPress,
+}: {
+  shown: boolean;
+  x: number;
+  y: number;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const { info, easing, cssEaseOut, reducedFade } = theme.motion;
+  const opacity = useSharedValue(0);
+  const lift = useSharedValue(0);
+  useEffect(() => {
+    if (shown) {
+      opacity.set(
+        withDelay(
+          reduceMotion ? 0 : info.delay,
+          withTiming(1, {
+            ...evenWhenReduced,
+            duration: reduceMotion ? reducedFade : info.fade,
+            easing: bezier(cssEaseOut),
+          }),
+        ),
+      );
+      lift.set(
+        reduceMotion
+          ? 1
+          : withDelay(
+              info.delay,
+              withTiming(1, {
+                ...evenWhenReduced,
+                duration: info.slide,
+                easing: bezier(easing.sheet),
+              }),
+            ),
+      );
+    } else {
+      opacity.set(
+        withTiming(0, { ...evenWhenReduced, duration: info.out, easing: bezier(cssEaseOut) }),
+      );
+      lift.set(
+        reduceMotion
+          ? 1
+          : withTiming(0, { ...evenWhenReduced, duration: info.out, easing: bezier(cssEaseOut) }),
+      );
+    }
+  }, [cssEaseOut, easing.sheet, info, lift, opacity, reduceMotion, reducedFade, shown]);
+  const style = useAnimatedStyle(() => ({
+    opacity: opacity.get(),
+    transform: [
+      { translateY: (1 - lift.get()) * info.from },
+      { scale: info.scale + (1 - info.scale) * lift.get() },
+    ],
+  }));
+  const size = theme.round.infoButton;
+  return (
+    <Animated.View
+      pointerEvents={shown ? 'auto' : 'none'}
+      accessibilityElementsHidden={!shown}
+      importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
+      style={[styles.absolute, { left: x - size / 2, top: y - size / 2 }, style]}
+    >
+      <PressableScale
+        press="round"
+        accessibilityRole="button"
+        accessibilityLabel={ROUND_COPY.info}
+        onPress={onPress}
+        style={[styles.info, { width: size, height: size, borderRadius: size / 2 }]}
+      >
+        <Icon name="info" size={theme.round.infoIcon} color={theme.colors.text} />
+      </PressableScale>
+    </Animated.View>
+  );
+});
+
+/**
+ * The players in turn order, with the highlight on whoever's turn it is. Hidden before the round;
+ * as it starts it comes in at 840 ms (opacity 420 ms, up from 24 over 560 ms).
+ */
+const PlayerList = memo(function PlayerList({
+  view,
+  phase,
+  bottom,
+}: {
+  view: RoundView;
+  phase: 'wait' | 'landing' | 'live';
+  bottom: number;
+}) {
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const { start, reducedFade, cssEase, easing } = theme.motion;
+  const visible = phase !== 'wait';
+  const opacity = useSharedValue(visible ? 1 : 0);
+  const rise = useSharedValue(visible ? 0 : start.listFrom);
+  useEffect(() => {
+    if (!visible) {
+      opacity.set(0);
+      rise.set(start.listFrom);
+      return;
+    }
+    if (opacity.get() === 1) return;
+    // From the moment the ball starts rolling (the walkthrough's `land`, 40 ms after the tee).
+    const delay = reduceMotion ? 0 : start.roll + start.list;
+    opacity.set(
+      withDelay(
+        delay,
+        withTiming(1, {
+          ...evenWhenReduced,
+          duration: reduceMotion ? reducedFade : start.listFade,
+          easing: bezier(cssEase),
+        }),
+      ),
+    );
+    rise.set(
+      reduceMotion
+        ? 0
+        : withDelay(
+            delay,
+            withTiming(0, {
+              ...evenWhenReduced,
+              duration: start.listSlide,
+              easing: bezier(easing.out),
+            }),
+          ),
+    );
+  }, [cssEase, easing.out, opacity, reduceMotion, reducedFade, rise, start, visible]);
+  const style = useAnimatedStyle(() => ({
+    opacity: opacity.get(),
+    transform: [{ translateY: rise.get() }],
+  }));
+  return (
+    <Animated.View
+      pointerEvents={visible ? 'auto' : 'none'}
+      accessibilityElementsHidden={!visible}
+      importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
+      style={[
+        styles.absolute,
+        { left: theme.layout.screenInset, right: theme.layout.screenInset, bottom },
+        style,
+      ]}
+    >
+      <RankList
+        title={ROUND_COPY.players}
+        column={ROUND_COPY.strokes}
+        rows={view.rows}
+        active={visible ? view.activeRow : null}
+        accessibilityLabel={
+          view.status === 'notStarted'
+            ? 'Players, round not started'
+            : `Players on hole ${view.hole}`
+        }
+      />
+    </Animated.View>
+  );
+});
+
+const styles = StyleSheet.create({
+  absolute: {
+    position: 'absolute',
+  },
+  label: {
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  labelInner: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+  },
+  centre: {
+    textAlign: 'center',
+  },
+  info: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

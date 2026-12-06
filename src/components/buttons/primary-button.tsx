@@ -5,6 +5,7 @@ import Animated, {
   FadeIn,
   FadeOut,
   LayoutAnimationConfig,
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -12,6 +13,7 @@ import Animated, {
 
 import { useTheme } from '@/theme/theme-provider';
 
+import { evenWhenReduced } from '../motion/easing';
 import { ThemedText } from '../themed-text';
 import { PressableScale } from './pressable-scale';
 
@@ -46,7 +48,13 @@ export function PrimaryButton({
   const opacity = useSharedValue(dimmed ? theme.fade.dimmed : 1);
 
   useEffect(() => {
-    opacity.set(withTiming(dimmed ? theme.fade.dimmed : 1, { duration: 300, easing: Easing.ease }));
+    opacity.set(
+      withTiming(dimmed ? theme.fade.dimmed : 1, {
+        ...evenWhenReduced,
+        duration: 300,
+        easing: Easing.ease,
+      }),
+    );
   }, [dimmed, opacity, theme.fade.dimmed]);
 
   const fadeStyle = useAnimatedStyle(() => ({ opacity: opacity.get() }));
@@ -76,8 +84,10 @@ export function PrimaryButton({
             <Animated.View
               key={label}
               style={styles.label}
-              entering={FadeIn.duration(labelSwap.in).delay(labelSwap.gap)}
-              exiting={FadeOut.duration(labelSwap.out)}
+              entering={FadeIn.duration(labelSwap.in)
+                .delay(labelSwap.gap)
+                .reduceMotion(ReduceMotion.Never)}
+              exiting={FadeOut.duration(labelSwap.out).reduceMotion(ReduceMotion.Never)}
             >
               <ThemedText variant="button" color={theme.colors.ink} numberOfLines={1}>
                 {label}

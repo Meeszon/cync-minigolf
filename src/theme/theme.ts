@@ -10,7 +10,10 @@ import {
   layout,
   motion,
   radii,
+  roundFade,
+  roundLayout,
   sharedColors,
+  sheetLayout,
   spacing,
   toastShadow,
 } from './tokens';
@@ -28,17 +31,21 @@ export interface Theme {
   toastShadow: string;
   fade: typeof fade;
   motion: typeof motion;
+  round: typeof roundLayout;
+  roundFade: typeof roundFade;
+  sheet: typeof sheetLayout;
 }
 
 function textStyle(venue: Venue, spec: TextVariantSpec, licensed: LicensedFontAssets): TextStyle {
   const typeface = venue.brand.type[spec.role];
   const { family } = resolveFontFace(typeface.faces[spec.weight], licensed);
   const tracking = spec.caps ? typeface.capsTracking : typeface.tracking;
+  const own = typeface.fixedTracking ? undefined : spec.letterSpacing;
   return {
     fontFamily: family,
     fontSize: spec.size,
     lineHeight: spec.lineHeight,
-    letterSpacing: Math.round(spec.size * tracking * 100) / 100,
+    letterSpacing: own ?? Math.round(spec.size * tracking * 100) / 100,
     ...(spec.caps && { textTransform: 'uppercase' }),
   };
 }
@@ -64,6 +71,9 @@ export function createTheme(venue: Venue, licensed: LicensedFontAssets): Theme {
     toastShadow,
     fade,
     motion,
+    round: roundLayout,
+    roundFade,
+    sheet: sheetLayout,
   };
 }
 

@@ -7,11 +7,15 @@ Each item is either a decision for the designer or something missing. Code that 
 - **Area font licence**: the files we have are a Blaze Type *trial* (for trials and client presentations only). Buy a professional licence that covers app embedding before any store release.
 - **New Kansas licence**: confirm that it allows embedding in an app.
 - **Tap Ins logo**: no clean source file. For now the artwork is taken from the App walkthrough.
-- **Licensed fonts in EAS builds**: the fonts are gitignored, so cloud builds won't get them. Solve this before the first EAS build (an `.easignore`, or files kept in a private location).
+- **Licensed fonts in EAS builds**: the fonts are gitignored, so cloud builds won't get them. Solve this before the first EAS build (an `.easignore`, or files kept in a private location). Until then a cloud build also prints Tap Ins' ball numbers in the Fraunces stand-in instead of New Kansas.
 - **Apple Developer account**: needed for TestFlight. Is there one (personal or OWOW)?
 - **Area trial glyphs**: the trial files have 87 glyphs and lack `$`, the comma, `’`, `–` and `×`. iOS draws those in a system font until the licensed files are in.
 - **Features per venue**: Order, the coupon and Stats are on for all three venues. Does any venue go without one?
 - **Venue app names**: assumed "CYNC Minigolf", "PAR Minigolf" and "Tap Ins at the Greenhouse" (from the walkthrough's share text). Confirm for the store listings.
-- **Numbers on the ball**: on the In round dial the live ball shows its putt count, and the others the player's initial, printed on the ball in the display font. Skia needs the font file for that; for Tap Ins that is New Kansas, which is licensed and gitignored (see Licensed fonts in EAS builds).
 - **Help and Profile**: Join a round has a Help and a Profile button in the header, and Pick your ball / Your name a Help button. Where they go still needs to be designed. For now they do nothing.
 - **QR contents**: what the receipt's QR holds is not decided. For now the app takes the last run of exactly 4 digits in it, so a bare code and a link with the code both work. Confirm once the receipts are designed.
+- **Instruction video**: the Round not started sheet plays a clip (a hand placing a ball in the white circle, 1.3× speed, looping). It is only on the design canvas; there is no video file in the repo. A labelled stand-in holds its place. Supply the file (and add expo-video to play it).
+- **Not started header**: the All screens Round not started boards show a Minimise chevron and a More options button; the walkthrough and the In round board show the Your group button and Fix a score (hidden until the round starts). Built as the walkthrough. Which is right?
+- **In round vs par**: the walkthrough shows a finished player's vs par for the hole (strokes minus that hole's par) beside their strokes. Built so. Is it meant to be the round's vs par so far?
+- **Hole in one on In round**: the moment (the hole opens, "Hole in one!", the coupon) is plan step 4.9. Until then a labelled note says it happened, and the turn passes as usual.
+- **Your group during the round**: plan step 4.8. Until then the group button on Round not started and In round goes back to the onboarding Your group.

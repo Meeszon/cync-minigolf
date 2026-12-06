@@ -23,6 +23,8 @@ import type { KeyValueStorage } from './storage';
 
 export const JOIN_CODE_KEY = 'round.joinCode';
 export const PHONE_ID_KEY = 'round.phoneId';
+/** The join code of the round this phone went on to (Join the round on Your group). */
+export const ENTERED_KEY = 'round.entered';
 
 /**
  * - idle: no round.
@@ -46,6 +48,11 @@ export interface RoundState {
   game: GameState | null;
   /** The ball this phone claimed (Pick your ball). */
   claimedBall: BallId | null;
+  /**
+   * This phone went on to the round (Join the round on Your group) and has not gone back. Saved,
+   * so a relaunch goes back to the round screen rather than to Your group.
+   */
+  enteredRound: boolean;
   rules: GameRules;
 
   join(code: string): Promise<JoinStatus>;
@@ -58,6 +65,8 @@ export interface RoundState {
   releaseBall(ball: BallId): Promise<SendResult>;
   nameBall(ball: BallId, name: string): Promise<SendResult>;
   fixScore(hole: number, ball: BallId, strokes: number): Promise<SendResult>;
+  /** On to the round screen (true), or back to Your group from it (false). */
+  setEnteredRound(entered: boolean): Promise<void>;
   /** The venue's rules changed (the dev venue switch). */
   setRules(rules: GameRules): void;
 }
@@ -78,6 +87,7 @@ const noRound = {
   events: [],
   game: null,
   claimedBall: null,
+  enteredRound: false,
 } satisfies Partial<RoundState>;
 
 export function createRoundStore(options: RoundStoreOptions): RoundStore {
@@ -129,9 +139,15 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
         return result.reason;
       }
 
+      const entered = (await storage.getItem(ENTERED_KEY)) === result.session.round.joinCode;
+      if (mine !== attempt) {
+        result.session.close();
+        return get().joinStatus;
+      }
       session = result.session;
       const round = session.round;
       set({
+        enteredRound: entered,
         joinStatus: 'joined',
         joinCode: round.joinCode,
         round,
@@ -177,6 +193,15 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
         disconnect();
         set({ ...noRound, joinStatus: 'idle', connection: 'offline' });
         await storage.removeItem(JOIN_CODE_KEY);
+        await storage.removeItem(ENTERED_KEY);
+      },
+
+      async setEnteredRound(entered) {
+        const code = get().joinCode;
+        if (!code) return;
+        set({ enteredRound: entered });
+        if (entered) await storage.setItem(ENTERED_KEY, code);
+        else await storage.removeItem(ENTERED_KEY);
       },
 
       claimBall: (ball) =>

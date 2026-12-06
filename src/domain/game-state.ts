@@ -216,6 +216,20 @@ export function gameState(
   let currentHole: number | null = null;
   let activeBall: BallId | null = null;
   let upNext: BallId[] = [];
+  /**
+   * Hole 1 goes round in group order. Every later hole keeps the order the balls first played
+   * hole 1 in; balls that never played it follow, in group order.
+   */
+  const laterOrder = [
+    ...fold.firstHoleOrder,
+    ...order.filter((ball) => !fold.firstHoleOrder.includes(ball)),
+  ];
+  let turnOrder: BallId[] = [...order];
+  if (status === 'ended') {
+    // The order of the last hole played, so a list in turn order stays as it was.
+    const furthest = Math.max(...order.map((ball) => fold.balls.get(ball)!.furthest));
+    if (furthest > 0) turnOrder = laterOrder;
+  }
   if (status === 'playing') {
     /** The hole index each ball plays next. */
     const nextHole = (ball: BallId) => {
@@ -223,14 +237,6 @@ export function gameState(
       if (furthest < 0) return 0;
       return isDone(ball, furthest) ? furthest + 1 : furthest;
     };
-    /**
-     * Hole 1 goes round in group order. Every later hole keeps the order the balls first played
-     * hole 1 in; balls that never played it follow, in group order.
-     */
-    const laterOrder = [
-      ...fold.firstHoleOrder,
-      ...order.filter((ball) => !fold.firstHoleOrder.includes(ball)),
-    ];
     /** The balls still to play hole `i`, in turn order, starting after `after`. */
     const toPlay = (i: number, after: BallId | null) => {
       const turnOrder = i === 0 ? order : laterOrder;
@@ -252,6 +258,7 @@ export function gameState(
     }
     if (activeBall !== null && activeIndex <= lastIndex) {
       currentHole = holes[activeIndex].number;
+      turnOrder = activeIndex === 0 ? [...order] : laterOrder;
       upNext = toPlay(activeIndex, activeBall).filter((ball) => ball !== activeBall);
     } else {
       activeBall = null;
@@ -264,6 +271,7 @@ export function gameState(
     currentHole,
     activeBall,
     upNext,
+    turnOrder,
     scores,
     ranking: rank(scores),
     holesInOne,

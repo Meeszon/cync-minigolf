@@ -1,78 +1,72 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef } from 'react';
 
-import { RoundIconButton } from '@/components/buttons/round-icon-button';
-import { GlideProvider, GlideView, useGlideScreen } from '@/components/motion';
+import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
-import { ScreenHeader } from '@/components/screen/screen-header';
-import { ThemedText } from '@/components/themed-text';
 import { DevLink } from '@/dev/dev-link';
-import { useRound } from '@/round/app-round';
+import { roundStore, useRound } from '@/round/app-round';
 import { BackToJoin } from '@/screens/back-to-join';
-import { useTheme } from '@/theme/theme-provider';
+import { RoundScreen } from '@/screens/round/round-screen';
+import { motion } from '@/theme/tokens';
+import type { Round } from '@/domain';
+
+/** A number per round joined, so a new round (the dev panel) gets a fresh screen. */
+const roundKeys = new WeakMap<Round, number>();
+let lastKey = 0;
+function keyOf(round: Round): number {
+  let key = roundKeys.get(round);
+  if (key === undefined) {
+    key = ++lastKey;
+    roundKeys.set(round, key);
+  }
+  return key;
+}
 
 /**
- * PLACEHOLDER for the round (plan steps 4.4 and 4.5, not built yet): Round not started until the
- * first sensor event, then In round. Back goes to Your group.
+ * Round not started and In round: one screen (docs/screens/in-round.md). It comes after Your
+ * group (Join the round), or straight from a relaunch. When the round ends it goes on to Results.
  */
-export default function RoundPlaceholder() {
-  const theme = useTheme();
+export default function RoundRoute() {
   const glide = useGlideScreen();
   const status = useRound((s) => s.joinStatus);
-  const started = useRound((s) => s.game?.status !== 'notStarted');
-  const players = useRound((s) => s.game?.players.length ?? 0);
+  const round = useRound((s) => s.round);
+  const game = useRound((s) => s.game);
+  const ended = game?.status === 'ended';
+
+  // OPEN: Your group during the round (plan step 4.8) is not built: for now the group button goes
+  // back to Your group, as the placeholder's Back did; Join the round comes back here.
+  const onGroup = useCallback(
+    () =>
+      glide.go(-1, () => {
+        void roundStore.getState().setEnteredRound(false);
+        router.back();
+      }),
+    [glide],
+  );
+
+  // The round is over: Results, 900 ms after the last ball finished (the walkthrough's endT); at
+  // once when it was already over as the screen came in (a relaunch).
+  const leaving = useRef(false);
+  const endedOnArrival = useRef(ended);
+  useEffect(() => {
+    if (!ended || leaving.current) return;
+    const timer = setTimeout(
+      () => {
+        leaving.current = true;
+        glide.go(1, () => router.replace('/results'));
+      },
+      endedOnArrival.current ? 0 : motion.roundEnd,
+    );
+    return () => clearTimeout(timer);
+  }, [ended, glide]);
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
-
-  const title = started ? 'In round' : 'Round not started';
+  if (!round || !game) return <Screen>{null}</Screen>;
 
   return (
     <GlideProvider value={glide}>
-      <Screen>
-        <ScreenHeader
-          left={
-            <RoundIconButton
-              icon="back"
-              label="Back"
-              onPress={() => glide.go(-1, () => router.back())}
-            />
-          }
-          title="Hole 1"
-          right={<RoundIconButton icon="help" label="Help" />}
-        />
-        <GlideView
-          style={[
-            styles.content,
-            { paddingHorizontal: theme.layout.screenInset, gap: theme.spacing.sm },
-          ]}
-        >
-          <ThemedText variant="caps" color={theme.colors.textTertiary}>
-            Placeholder
-          </ThemedText>
-          <ThemedText variant="title" accessibilityRole="header" style={styles.centre}>
-            {title}
-          </ThemedText>
-          <ThemedText variant="body" color={theme.colors.textSecondary} style={styles.centre}>
-            {`${players} players in this round. This screen comes in a later step.`}
-          </ThemedText>
-          <View style={{ height: theme.spacing.xl }} />
-          <ThemedText variant="bodySmall" color={theme.colors.textTertiary} style={styles.centre}>
-            Back goes to Your group.
-          </ThemedText>
-        </GlideView>
-        <DevLink />
-      </Screen>
+      <RoundScreen key={keyOf(round)} game={game} round={round} onGroup={onGroup} />
+      <DevLink />
     </GlideProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  centre: {
-    textAlign: 'center',
-  },
-});

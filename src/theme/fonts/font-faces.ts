@@ -12,6 +12,7 @@ import { Unbounded_400Regular } from '@expo-google-fonts/unbounded/400Regular';
 import { Unbounded_500Medium } from '@expo-google-fonts/unbounded/500Medium';
 import { Unbounded_600SemiBold } from '@expo-google-fonts/unbounded/600SemiBold';
 import { Unbounded_700Bold } from '@expo-google-fonts/unbounded/700Bold';
+import { Unbounded_800ExtraBold } from '@expo-google-fonts/unbounded/800ExtraBold';
 
 import type { LicensedFontAssets } from './licensed-fonts';
 
@@ -79,4 +80,26 @@ export function resolveFontFace(face: FontFace, licensed: LicensedFontAssets): R
   }
   const fallback = licensedFontFaces[face];
   return { family: fallback, asset: googleFontFaces[fallback] };
+}
+
+/**
+ * Faces only the numbers on the ball use (Typeface.ballFace): drawn by Skia from the file, never
+ * registered for text.
+ */
+export const ballOnlyFontFaces = { Unbounded_800ExtraBold } as const;
+
+/** A face a ball's putt count or initial can be printed in. */
+export type BallFontFace = FontFace | keyof typeof ballOnlyFontFaces;
+
+function isBallOnlyFontFace(face: BallFontFace): face is keyof typeof ballOnlyFontFaces {
+  return face in ballOnlyFontFaces;
+}
+
+/** Picks the file for a ball print's face, as resolveFontFace does for text. */
+export function resolveBallFontFace(
+  face: BallFontFace,
+  licensed: LicensedFontAssets,
+): ResolvedFontFace {
+  if (isBallOnlyFontFace(face)) return { family: face, asset: ballOnlyFontFaces[face] };
+  return resolveFontFace(face, licensed);
 }

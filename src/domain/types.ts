@@ -189,6 +189,12 @@ export interface GameState {
   activeBall: BallId | null;
   /** The balls still to play the current hole after the active ball, in turn order. */
   upNext: BallId[];
+  /**
+   * Every ball in the order it plays the current hole: hole 1 in group order, later holes in the
+   * order the balls first played hole 1 (those that never did after them, in group order). Once
+   * the round has ended, the order of the last hole played. Group order before the round.
+   */
+  turnOrder: BallId[];
   /** In the group's turn order. */
   scores: BallScore[];
   /** Best first. */

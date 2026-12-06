@@ -10,6 +10,7 @@ import {
   Rect,
   Shader,
   vec,
+  type SkImage,
 } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 import { PixelRatio } from 'react-native';
@@ -34,6 +35,8 @@ interface BallProps {
    * dial prints 0.671: 1.082.
    */
   printScale?: number;
+  /** What is printed on the 3D ball instead of the venue's mark: a putt count or an initial. */
+  print?: SkImage | null;
 }
 
 function rgb(hex: string): [number, number, number] {
@@ -55,7 +58,7 @@ const CUP_DARK = '#121714';
  * not be colour managed). Everything follows `pose` on the UI thread: a ball that is not moving
  * does no work at all, and React never re-renders per frame.
  */
-export function Ball({ art, color, pose, printScale = 1 }: BallProps) {
+export function Ball({ art, color, pose, printScale = 1, print }: BallProps) {
   const printColor = useMemo(() => rgb(color), [color]);
   const pixelRatio = PixelRatio.get();
 
@@ -182,7 +185,7 @@ export function Ball({ art, color, pose, printScale = 1 }: BallProps) {
       <Rect rect={ballRect}>
         <Shader source={art.effect} uniforms={uniforms}>
           <ImageShader image={art.dimples} tx="clamp" ty="clamp" sampling={dimpleSampling} />
-          <ImageShader image={art.print} tx="clamp" ty="clamp" sampling={printSampling} />
+          <ImageShader image={print ?? art.print} tx="clamp" ty="clamp" sampling={printSampling} />
           <ImageShader image={art.seatPrint} tx="clamp" ty="clamp" sampling={printSampling} />
         </Shader>
       </Rect>

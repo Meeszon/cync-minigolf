@@ -6,6 +6,11 @@ export interface TextVariantSpec {
   size: number;
   lineHeight: number;
   caps?: boolean;
+  /**
+   * The board's own letter-spacing for this style, in points, where it differs from the
+   * typeface's (a venue with fixed tracking keeps its own).
+   */
+  letterSpacing?: number;
 }
 
 // The type scale, from recurring styles in the App walkthrough (in CYNC's fonts).
@@ -39,8 +44,33 @@ export const textVariants = {
   rowTag: { role: 'body', weight: 500, size: 14, lineHeight: 20 },
   /** Small uppercase labels: Unbounded 700, 12px, 0.06em. */
   caps: { role: 'label', weight: 700, size: 12, lineHeight: 16, caps: true },
-  /** A player's initial on a ball dot: Unbounded 700, 12/12. */
-  initial: { role: 'display', weight: 700, size: 12, lineHeight: 12 },
+  /**
+   * A player's initial on a ball dot: Unbounded 700, 12/12. Drawn with `CentredGlyph`, which keeps
+   * the font and size but drops the line height and spacing to centre the capital in every font.
+   */
+  initial: { role: 'display', weight: 700, size: 12, lineHeight: 12, letterSpacing: 0 },
+  /** A line that says what to do, e.g. under the tee: Lexend 400, 18/28. */
+  lead: { role: 'body', weight: 400, size: 18, lineHeight: 28 },
+  /** A small caps cue under a name, e.g. "To putt": Lexend 600, 12/16, 1.8 px. */
+  cue: { role: 'body', weight: 600, size: 12, lineHeight: 16, caps: true, letterSpacing: 1.8 },
+  /** A name in the round's list: Lexend 500, 16/22 (700 for whoever's turn it is). */
+  listName: { role: 'body', weight: 500, size: 16, lineHeight: 22 },
+  listNameLive: { role: 'body', weight: 700, size: 16, lineHeight: 22 },
+  /** A count in a list (strokes): Unbounded 700, 16/20. */
+  listValue: { role: 'display', weight: 700, size: 16, lineHeight: 20, letterSpacing: 0 },
+  /** A note before the count (vs par): Lexend 500, 16/20. */
+  listNote: { role: 'body', weight: 500, size: 16, lineHeight: 20 },
+  /** A sheet's heading: Unbounded 700, 14/18, caps. */
+  sheetTitle: {
+    role: 'display',
+    weight: 700,
+    size: 14,
+    lineHeight: 18,
+    caps: true,
+    letterSpacing: 0.9,
+  },
+  /** The hole number in the nav's ring: Unbounded 500, 20 (-0.5 px). */
+  navNumber: { role: 'display', weight: 500, size: 20, lineHeight: 20, letterSpacing: -0.5 },
 } as const satisfies Record<string, TextVariantSpec>;
 
 export type TextVariant = keyof typeof textVariants;

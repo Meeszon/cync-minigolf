@@ -9,7 +9,7 @@ import {
 
 import { motion } from '@/theme/tokens';
 
-import { bezier } from './easing';
+import { bezier, evenWhenReduced } from './easing';
 import type { GlideDirection } from './glide';
 
 interface GlideSwapOptions {
@@ -46,12 +46,12 @@ export function useGlideSwap(
       const duration = reduceMotion ? glideReduced.in : (inDuration ?? glide.in);
       if (shown.get() === 1) return;
       y.set(glide.from * travel * dir);
-      y.set(withDelay(delay, withTiming(0, { duration, easing })));
-      shown.set(withDelay(delay, withTiming(1, { duration, easing })));
+      y.set(withDelay(delay, withTiming(0, { ...evenWhenReduced, duration, easing })));
+      shown.set(withDelay(delay, withTiming(1, { ...evenWhenReduced, duration, easing })));
     } else {
       const duration = reduceMotion ? glideReduced.out : glide.out;
-      shown.set(withTiming(0, { duration, easing }));
-      y.set(withTiming(-glide.away * travel * dir, { duration, easing }));
+      shown.set(withTiming(0, { ...evenWhenReduced, duration, easing }));
+      y.set(withTiming(-glide.away * travel * dir, { ...evenWhenReduced, duration, easing }));
     }
     // `dir` is read when `visible` changes; it does not start a swap by itself.
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -169,6 +169,10 @@ export function DevPanel() {
           </View>
         </Section>
 
+        <Section title="Sensors · the live ball (pause autoplay first)">
+          <SensorButtons disabled={!sim || ended} />
+        </Section>
+
         <Section title="Game state">
           <RoundReadout />
         </Section>
@@ -179,6 +183,56 @@ export function DevPanel() {
           </Link>
         </Section>
       </ScrollView>
+    </View>
+  );
+}
+
+/**
+ * Sensor events by hand, for the ball whose turn it is: start the round, a stroke, holed, a hole
+ * in one (holed before any stroke), strokes up to the cap.
+ */
+function SensorButtons({ disabled }: { disabled: boolean }) {
+  const game = useRound((s) => s.game);
+  const round = useRound((s) => s.round);
+  const cap = useRound((s) => s.rules.strokeCap);
+  if (!game || !round) return null;
+  const started = game.status !== 'notStarted';
+  const ball = game.activeBall;
+  const hole = game.currentHole;
+  const strokes =
+    ball && hole !== null
+      ? (game.scores.find((s) => s.ball === ball)?.holes.find((h) => h.hole === hole)?.strokes ?? 0)
+      : 0;
+  const live = !disabled && started && ball !== null && hole !== null;
+  const sense = (type: 'stroke' | 'ballHoled', times = 1) => {
+    if (!ball || hole === null) return;
+    for (let i = 0; i < times; i++) simulator.sense({ type, hole, ball });
+  };
+  return (
+    <View style={styles.row}>
+      <DevButton
+        label="Ball on tee 1"
+        disabled={disabled || started}
+        onPress={() =>
+          simulator.sense({
+            type: 'ballAtTee',
+            hole: round.course.holes[0].number,
+            ball: round.balls[0].id,
+          })
+        }
+      />
+      <DevButton label="Stroke" disabled={!live} onPress={() => sense('stroke')} />
+      <DevButton label="Holed" disabled={!live} onPress={() => sense('ballHoled')} />
+      <DevButton
+        label="Hole in one"
+        disabled={!live || strokes > 0}
+        onPress={() => sense('ballHoled')}
+      />
+      <DevButton
+        label="Strokes to the cap"
+        disabled={!live}
+        onPress={() => sense('stroke', Math.max(1, cap - strokes))}
+      />
     </View>
   );
 }

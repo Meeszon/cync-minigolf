@@ -20,7 +20,7 @@ No backend exists yet. The app talks to a typed round-service interface, and we 
 
 **Simulator controls:** the simulator plays a believable round by itself (gaps between strokes, an occasional hole in one or cap) at 1×, 5× or 20× speed. A hidden dev panel lets you step in: stroke or hole a ball, put a ball on a tee, jump to a hole, force a hole in one, end the round. The dev panel is left out of production builds.
 
-**Resume:** the round service holds the round. The app saves the join code, and on relaunch it reconnects and returns straight to the current state. In the simulator the round lives on the device.
+**Resume:** the round service holds the round. The app saves the join code, and on relaunch it reconnects and returns straight to the current state: the round's screen if this phone had gone on to the round (Join the round on Your group; saved too), otherwise Your group. In the simulator the round lives on the device.
 
 **One phone in M1:** other players' phones joining are simulated. A real multi-phone relay is the first piece of the real backend and comes after M1.
 
@@ -82,7 +82,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 | Animation | Reanimated 4 |
 | Ball + effects | React Native Skia (ball is a 2D shader sphere) |
 | Gestures | React Native Gesture Handler |
-| Sheets | @gorhom/bottom-sheet |
+| Sheets | Our own `Sheet` on Reanimated (decided 2026-12-04, step 4.4): the designed sheets are floating cards with fixed timings and no drag, so @gorhom/bottom-sheet would only add weight. Revisit if a sheet needs dragging. |
 | QR scan | expo-camera |
 | Styling | A venue theme (shared tokens plus each venue's brand, read from the designs) provided through context, with StyleSheet |
 | White label | Venue config, plus one EAS build profile per venue (`app.config.ts`) |
@@ -98,3 +98,9 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **In round dial:** every ball on the dial is a 3D shader `Ball`, and they all roll together when the turn passes (3 to 4 at once), as designed.
 - **Drag to spin on Your name:** this is not a player feature. In the walkthrough it only stands in for the sensors, so the animations can be tried without them. The app does not ship it.
 - **Seat balls** (Pick your ball, Your group, Return balls): drawn with the same `Ball` at rest, so the 3D ball lands in its seat without a jump.
+
+**Ball fixes after the In round phone test (2026-12-05):**
+
+- **The print faces you when a dial ball rests.** The dial sees its balls a little from above (pitch 0.35, the walkthrough's dial pitch), but its poses only set the rest pitch and left the pitch at 0, so the two never cancelled and every ball rested with its print 0.35 rad (20°) above the middle, turned up and away. The dial's poses now carry the same pitch as their rest pitch (`restingPose` does it by default), so a resting ball shows its count or logo straight on. The view from above stays: a ball still spins about an axis leaning towards you, so a rolling print curves up towards the sides. Durations, easings and the roll are unchanged.
+- **Numbers on the ball in the venue's display font.** The putt count or initial on a ball is set in the venue's display font: Unbounded 800 for CYNC and PAR (as the walkthrough draws it), New Kansas Bold for Tap Ins (its Fraunces stand-in when the licensed file is not linked). The walkthrough printed Unbounded for every venue only because its Tap Ins font swap did not reach the canvas. The face is the display typeface's `ballFace`, or else its 700 face. One size (380 on the 512 print) fits all three: measured, their digits stand 273 to 309 tall and Unbounded's are the widest; a glyph whose ink is wider than 90% of the print (Unbounded's W) is drawn smaller. Each face is loaded once and kept, so a venue switch only loads a new face; if a face fails to load, the balls show the venue's logo.
+- **Initials centred in every venue's font (`CentredGlyph`).** The initial on a ball dot was set 12/12, but every display face's natural line is taller (ascender − descender: Unbounded 1.24 em, New Kansas 1.228, Fraunces 1.233, i.e. ~14.8 pt at 12). With a lineHeight below that, React Native on iOS skips its centring baseline offset (`RCTApplyBaselineOffset` bails out) and TextKit squeezes the line, so the letter lands where that font's ascender and descender put it, not in the middle. Tap Ins' fixed tracking also added 0.42 pt after the letter, pushing it left. `CentredGlyph` keeps the style's font and size but sets no lineHeight (the font's own line box), no letter-spacing, and moves the capital's ink onto the box's centre by (−descender − ascender + capHeight) / 2 em, from each face's hhea and OS/2 metrics (`src/theme/fonts/font-metrics.ts`, checked against the font files by a test). At 12 pt: Unbounded 0, New Kansas Bold +0.10, Fraunces −0.14, Lexend −0.30, Hanken Grotesk 0, Area Normal +0.48. Advance-centred horizontally (no per-letter ink nudge).

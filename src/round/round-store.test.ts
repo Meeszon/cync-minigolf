@@ -1,7 +1,7 @@
 import type { Round, RoundEvent } from '@/domain';
 
 import type { RoundListener, RoundService, RoundSession } from './round-service';
-import { JOIN_CODE_KEY, PHONE_ID_KEY, createRoundStore } from './round-store';
+import { ENTERED_KEY, JOIN_CODE_KEY, PHONE_ID_KEY, createRoundStore } from './round-store';
 import { SimulatorRoundService } from './simulator';
 import { memoryStorage, type KeyValueStorage } from './storage';
 import { createManualScheduler } from './testing/manual-scheduler';
@@ -269,6 +269,37 @@ describe('the round store', () => {
         claimedBall: first.round.balls[3].id,
       });
       expect(store.getState().game?.players[3].name).toBe('Mees');
+    });
+
+    it('remembers that this phone went on to the round, until it goes back or leaves', async () => {
+      const first = setup();
+      await first.store.getState().join(first.round.joinCode);
+      expect(first.store.getState().enteredRound).toBe(false);
+      await first.store.getState().setEnteredRound(true);
+      expect(first.storage.data.get(ENTERED_KEY)).toBe(first.round.joinCode);
+
+      const relaunch = () =>
+        createRoundStore({ service: first.simulator, storage: first.storage, rules });
+      const store = relaunch();
+      await store.getState().resume();
+      expect(store.getState().enteredRound).toBe(true);
+
+      await store.getState().setEnteredRound(false);
+      const again = relaunch();
+      await again.getState().resume();
+      expect(again.getState().enteredRound).toBe(false);
+
+      await again.getState().setEnteredRound(true);
+      await again.getState().leave();
+      expect(again.getState().enteredRound).toBe(false);
+      expect(first.storage.data.get(ENTERED_KEY)).toBeUndefined();
+    });
+
+    it('does not carry going on to the round over to another round', async () => {
+      const storage = memoryStorage({ [ENTERED_KEY]: '0000' });
+      const { store, round } = setup({ storage });
+      await store.getState().join(round.joinCode);
+      expect(store.getState().enteredRound).toBe(false);
     });
 
     it('forgets a saved code whose round is gone', async () => {

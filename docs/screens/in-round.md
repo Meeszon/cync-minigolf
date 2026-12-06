@@ -1,0 +1,306 @@
+# Round not started and In round (plan steps 4.4 and 4.5)
+
+One screen, one route (`/round`), on one ground: the walkthrough builds Round not started and In
+round as one screen (`Scr_ns`, "not started → in round ↔ scores"), so the first ball can roll onto
+the tee and the round go on without a screen change. Scores (4.6) and Fix a score (4.7) live on
+this screen later too.
+
+Sources: All screens › `NotStarted`, `NotStarted-Instruction`, `Ranking` (In round); App
+walkthrough › `Scr_ns` (its markup, `wVals`, `ivVals`, `rkVals`, `dialSpot`, `drawBalls`,
+`hitPlan`, `teeGo`, `advance`). Numbers below are artboard points (390 × 844) unless they say
+otherwise.
+
+Where the All screens boards and the walkthrough differ, this screen follows the walkthrough,
+because the motion needs it (see "Differences" at the end).
+
+## Where every value comes from
+
+Every number on the screen comes from `gameState` (`src/domain`). The screen counts nothing.
+
+| On screen | From |
+|---|---|
+| Not started / In round / ended | `game.status` |
+| "Hole N", the nav number | `game.currentHole` (1 before the round starts) |
+| Whose turn (the live ball, the highlight, "Name / TO PUTT") | `game.activeBall` |
+| The ball after it on the dial (next up) | `game.upNext[0]` |
+| Row order | `game.turnOrder` (new: hole 1 in group order, later holes in the order the balls first played hole 1, see DECISIONS › Turn order) |
+| A row's strokes, the live ball's count | `game.scores[ball].holes[currentHole].strokes` |
+| A row is done with the hole (dimmed, vs par shown) | that hole's `finish !== null` |
+| A row's vs par | that hole's `strokes − par` (the walkthrough's `vpRow`; OPEN: In round vs par) |
+| Names and initials | `game.players` |
+| Holes in one | `game.holesInOne` (a new entry plays the moment, see below) |
+| Ball colours | `round.balls[].colorName` → `ballColors` |
+
+## Layout
+
+Header (the shared `ScreenHeader`): the Your group button (left), "Hole N" with a chevron
+(centre), the Fix a score pen (right). The pen is hidden (its place kept) until the round is
+live, the chevron likewise (opacity 0, then 0.8).
+
+Below the header, 16 under it, the hole block runs down to 8 above the nav. In it, from the
+bottom up:
+
+- **Players list** (`RankList`), at the block's bottom with a bottom margin of
+  `round((6 − n) × 48 / 3)` (Balanced: the room fewer players leave is shared out in three).
+  "Players" (Lexend 500 14/20, 85%) and "Strokes" (same, centred over the strokes column) on a
+  row 4 in from each side, 12 above the box. The box: black 16%, radius 20, padding 8. Rows: 44
+  tall, 4 apart, radius 12, padding 0 12, gap 16: the ball dot (28, the ball's fill colour, the
+  initial in the venue ink, display 700 12), the name (Lexend 16/22, 700 for the live ball, 500
+  for the others, one line), the vs par (36 wide, Lexend 500 16/20 85%, right-aligned, pulled 12
+  into the strokes column's padding), the strokes (44 wide, centred, display 700 16/20). A row
+  done with the hole is at 60%.
+- **The dial**: a dashed circle (radius 380, 1.5 px, white 20%) whose centre is far below the
+  screen; the live ball sits on it at twelve o'clock. Its origin is `−50 + round((6 − n) × 48 /
+  3)` from the block's top; the circle's centre is 530 below the origin, the live spot 150 below
+  it. Balls are 144 across, 0.97 of that for 5 players and 0.93 for 6. Under each ball a soft
+  shadow: the same circle, 8 right and 12 down, blur 7, black 32%.
+- **Label** under the live ball: the name (display 700 32/36, −0.5 tracking) 12 below
+  `240 − (1 − scale) × 72` from the origin, then "TO PUTT" 8 under it (Lexend 600 12/16 caps,
+  1.8 tracking).
+
+The 13 mini is 35 points shorter here than the artboard. The list keeps its place at the bottom;
+the dial moves up by two thirds of what is missing, so the gaps above the ball and between the
+label and the list shrink about evenly (a layout choice for the smaller phone; on the artboard's
+size everything is where the walkthrough puts it).
+
+Bottom nav, the round's version: 72 tall at the safe area's bottom, columns `1fr 140 1fr`,
+Order and Stats 56 square at 70%, and the **Number ring** in the centre (72 square button, a
+50 px ring of 2 px white, the hole number inside in display 500 20, −0.5 tracking, each number
+nudged to its optical centre with the walkthrough's `NB_OPTICAL` table).
+
+## States
+
+### 1. Not started (`status: 'notStarted'`)
+
+- Header: "Hole 1", no chevron, the title is not a button. Pen hidden.
+- The tee circle on the live spot: radius 70 (× the ball scale), 2.5 px white at 50%, dashes
+  4.62 / 6.38 with round caps.
+- The dial circle has a gap round the tee: nothing within 82 of the circle's top point.
+- "Place your golf ball in the / white circle to start the round." (Lexend 400 18/28), 83 below
+  the tee circle's edge (`spot + 72 × scale + 83`), centred.
+- The (i) button (80 square, a 38 px info icon, stroke 1.5) in the middle of the tee circle,
+  shown once the instruction sheet has been put away.
+- No label, no list (the list is laid out but hidden: opacity 0, 24 lower). All balls wait out of
+  sight under the screen (at 180°), showing the venue logo.
+- Nav ring: dashed (16 dashes, half dash, half gap: 4.71 / 4.71), number 1. Not a button yet
+  (it will swap to Scores once the round is on).
+
+### 2. The instruction video sheet (Not started only)
+
+- Comes up 420 ms after the screen comes in (every time it does, while the round has not
+  started): the card rises from below its own height + 60, 500 ms `cubic-bezier(.32,.72,0,1)`;
+  the scrim (black 50%) fades in over 400 ms ease-out.
+- The card: 10 from the left, right and bottom, radius 36, padding 28 20 20, the venue's sheet
+  gradient, an inset 1 px white 16% top edge and a 0 18 50 black 35% shadow.
+- "PLACE YOUR BALL" (display 700 14/18 caps, 0.9 tracking, centred); the video, 220 tall,
+  radius 24, black 16% behind it, 24 below (1.3× speed, full length, looping, muted); "Place your
+  golf ball in the white circle to start the round. Then just play." (Lexend 16/22, 85%,
+  centred) 20 below; Got it (`PrimaryButton`) 24 below.
+- Got it or a tap on the scrim puts it away: 340 ms, same curve; scrim out 340 ms ease-out.
+  Then the (i) comes in: opacity 320 ms ease-out after 200 ms, and up from 8 px and 0.98 scale
+  over 420 ms on the sheet curve after 200 ms. Tapping it brings the sheet back (the video from
+  the start); the (i) goes in 140 ms ease-out.
+- OPEN: Instruction video. There is no video file in the repo (the canvas has it as a blob). A
+  labelled stand-in shows in its place.
+
+### 3. The round starting (`notStarted` → `playing`)
+
+Any sensor event starts the round (DECISIONS). On this screen, in the walkthrough's order
+(`tee`, `teeGo`, `wVals`), from the moment it starts:
+
+- With the sheet up, it goes down first (340 ms) and nothing else changes for 280 ms (the
+  walkthrough's `tee` waits, then calls `teeGo`): the words under the tee, the nav ring and the
+  chevron stay as they are until then. The times below count from `teeGo`.
+- 0 ms: the first live ball is placed, without motion, at the next-up spot (54°); the next-up ball
+  just under the right edge (180°); the others where they go. The text fades out (260 ms
+  ease) and drops 8 px (360 ms `cubic-bezier(.23,1,.32,1)`). The (i) goes. The nav ring's dashes
+  close into a solid ring (420 ms, same curve). The chevron shows.
+- 40 ms: the live ball rolls onto the tee: 760 ms along the dial on `cubic-bezier(.45,0,.2,1)`,
+  turning as far as it travels (an ease-in-out cubic over the same 760 ms).
+- The tee ring flashes as the ball lands: over 1226 ms ease-out it holds (50%, 2.5 px) until 55%,
+  is fully white and 4 px at 70%, and has faded out by 100%.
+- 820 ms: the label comes in (420 ms ease-out, from 4 px below).
+- 880 ms (840 after the roll starts): the list comes in (opacity 420 ms ease, up from 24 px over
+  560 ms on `cubic-bezier(.23,1,.32,1)`), the highlight already on the live ball.
+- 1700 ms (1660 after the roll starts): the tee ring is gone, the dial circle closes its gap and
+  the Fix a score pen shows.
+
+### 4. Your turn, someone else's turn
+
+There is no "you" on this screen (CONTEXT: game state is the same on every phone; the app does
+not need to mark which player is you). The live ball is whoever's turn it is.
+
+- The live ball at twelve o'clock shows its putt count printed on it, or the venue logo at 0.
+  Every other ball shows the player's initial. Only the live ball is ever on screen; next up waits
+  just past the right edge (54°), the ball that just played just past the left edge (−54°), the
+  rest under the screen (180°).
+- The label: the live player's name and TO PUTT.
+- The highlight (white 16%, radius 12) on the live player's row; that row's name is 700, its
+  strokes show the count so far.
+- Rows that are still to play the hole show "–"; rows done with it show their strokes at 60%
+  with the hole's vs par ("−1", "E", "+2"; a real minus sign).
+
+### 5. A stroke counted
+
+The live ball's count goes up by one. The ball tumbles over (`hitPlan` / `hitPose`): one whole
+turn (70% of the time, 760 ms) or two (30%, 980 ms), ease-out cubic, about an axis whose way of
+travel is left or right (0 or π) ± 0.5 rad and tilted ± 0.25; it nudges 3% of its size along the
+way it goes (`0.03 · sin(πu) · (1 − u)`). The new count swaps in while the print is round the
+back (the walkthrough's `flip`): the dial watches the ball on the UI thread and shows a new print
+only once the print's centre faces away (more than 120° round), so a count never changes in
+view. A stroke mid-tumble carries on from where it is, about the same axis. The row's strokes
+change at once.
+
+The same holds for every change of print: a ball out of sight changes at once; a still ball in
+view whose print changes for another reason (a fixed score, or the same ball starting the next
+hole, below) tumbles once so the print can change round the back.
+
+### 6. A ball holed, the turn passing
+
+`activeBall` changes. Every ball rolls one place round the dial, all the same way
+(counter-clockwise on screen: up the right, over the top, down the left, under), 760 ms each, at
+once (3 to 4 3D balls rolling together):
+
+- the holed ball rolls off to the left (0 → −54°); its count turns into its initial when its
+  print is round the back (or once it is out of sight);
+- next up rolls in from the right (54° → 0); its initial turns into its count (0: the logo);
+- the ball under the screen that is now next up rolls round to 54° (out of sight);
+- the one that was at −54° goes under (out of sight).
+
+Angles only ever go down, so a ball never rolls back across the screen. A ball that is both the
+one that just played and next up (2 players, or the sensor taking a different ball first) rolls
+off to the left like the others, then 820 ms after the pass it is parked, out of sight and without
+motion, at the next-up spot.
+
+The sensor decides (CONTEXT): if a ball other than next up strokes, it becomes the live ball and
+rolls in the same way from wherever it is.
+
+When the ball's last stroke comes in the same update as the pass (the cap, or at 5× and 20× a
+stroke and the cup at once), the ball tumbles as it rolls off: first its final count shows round
+the back, then its initial.
+
+The label: the old name goes at once; the new one fades in from 4 px below, 360 ms ease-out after
+240 ms. The highlight glides to the new row: `min(620, 380 + 50 × (rows moved − 1))` ms on
+`cubic-bezier(.32,.72,0,1)`. The holed row dims to 60% (320 ms ease) and its vs par shows.
+
+### 7. The cap reached
+
+At 9 strokes (`strokeCap`) the ball counts as finished (`finish: 'capped'`) and the turn passes as
+for a holed ball. The 9th stroke and the pass come in one update, so the ball tumbles to 9 as it
+rolls off (state 6), and the row shows 9. OPEN: Cap reached (already listed): not designed; for
+now it looks like any finished hole.
+
+### 8. Moving to the next hole
+
+When the last ball is done with a hole, `currentHole` goes up and the first ball in turn order
+becomes live. "Hole N" changes in place; the nav number rolls up to the new hole (the column of
+numbers slides 50 per hole, 460 ms `cubic-bezier(.23,1,.32,1)`). The rows go back to "–" (the
+new live ball shows 0) at full opacity (320 ms), and the highlight glides back up to the first
+row (the longer glide, up to 620 ms). The dial does what it does for any turn.
+
+If the ball that finished the hole is also first on the next one (the sensor took balls out of
+turn on hole 1), nothing rolls: it tumbles once, and its count starts again (the logo) round the
+back.
+
+### 9. A ranking change
+
+In round does not reorder anything: the rows stay in turn order and never move (`Ranking` board:
+"nothing scrolls, the highlight glides to the next player"). A change in the standings shows only
+as the vs par numbers. The ranking itself (`game.ranking`) is for Results and Scores.
+
+### 10. A hole in one
+
+A new entry in `game.holesInOne` while this screen is showing the hole. The moment itself (the
+hole opens under the ball, "Hole in one!", the coupon for the first of the round) is plan step
+4.9. For now a hook (`useHoleInOne`) sees it and shows a labelled placeholder note
+("Hole in one: <name> on hole N. Placeholder for plan step 4.9"); the turn passes as usual. A
+relaunch does not replay old ones.
+
+### 11. The round ending
+
+`status` becomes `ended` (every ball has finished the last hole, or `roundEnded`). As in the
+walkthrough (`advance` on the last hole, then `endT`), the turn passes as on any hole: the last
+ball rolls off to the left and its name goes; the list keeps the last hole's strokes and vs par
+(in its turn order) and the highlight fades, as nobody is to putt. 900 ms later the screen moves
+to Results with the Glide. (The walkthrough also rolls the first player in on a new hole 1: the
+prototype wraps round to hole 1, which a real round does not.) Results is plan step 4.10: a labelled placeholder screen for now, with a
+way back to Join a round (it leaves the round).
+
+### 12. A late joiner
+
+- This phone joining a round that is under way: it goes through Join, Pick your ball, Your name
+  and Your group like anyone (DECISIONS › Joining late), and Join the round brings it straight to
+  In round as it is: no Not started, no landing, no sheet; the balls in their places, the list
+  shown.
+- Another phone joining mid-round: its ball's row and initial change to the typed name as the
+  events come in (the dot's initial and the dial ball's print follow). Nothing else moves.
+
+### 13. A relaunch mid-round
+
+The store saves the join code and whether this phone had gone on to the round. On relaunch it
+joins again and the app goes Join → Your group → the round without the Glide (the screens are
+just there), and the round screen shows the state as it is (as for a late joiner). A phone that
+had not pressed Join the round lands on Your group.
+
+### 14. Reduce Motion
+
+The walkthrough's rule: nothing moves, scales or spins; opacity and colour still fade (200 ms).
+The fades are played even though Reanimated skips timings under Reduce Motion by default
+(`evenWhenReduced`, the shared motion helpers).
+
+- The balls jump to their new places and turns; no tumble. The count or initial changes at once.
+- The highlight jumps; the label appears at once.
+- The sheet fades in and out (200 ms) instead of rising; the scrim fades.
+- The round starting: the text fades; the list fades in (200 ms, no slide); the ring flash is cut.
+- The nav ring and its number change at once.
+- The Glide is opacity only (as everywhere).
+
+## Navigation
+
+- Your group → Join the round → this screen (Glide forward). Not started or In round, whichever
+  the round is in.
+- The Your group button (top left): Your group during the round (plan step 4.8) is not built; for
+  now it glides back to the onboarding Your group (as the placeholder's Back did), and Join the
+  round brings you back.
+- Pen (Fix a score, 4.7), the title chevron and the nav ring (Scores, 4.6), Order and Stats (M2):
+  not built; they do nothing yet.
+- The round ending → Results (placeholder) → Join a round.
+- There is no swipe back (as on every Glide screen).
+
+## Shared components
+
+| Component | API | Used later by |
+|---|---|---|
+| `Sheet` (`components/sheet/sheet.tsx`) | `open`, `onClose`, `labelledBy`, children; `SheetTitle`. Scrim + floating card, the venue's sheet gradient; rises 500 ms / falls 340 ms on the sheet curve; reduced: fades. | Your group during the round, Results' Save my round, the close warning, Order's sheets |
+| `TeeCircle` (`screens/round/tee-circle.tsx`) | `size`, `landing` (plays the flash), `visible` | Not started only |
+| `DialCircle` (`components/dial/dial-circle.tsx`) | `radius`, `gap` (the cut round the tee) | Round, (Hole in one dims it) |
+| `BallDial` (`components/dial/ball-dial.tsx`) | `balls` (id, colour, glyph), `live`, `next`, `previous`, `phase`, geometry; a `spin(ball)` handle for a putt. 3D `Ball`s on one Skia canvas, moved by one UI-thread frame callback that does nothing at rest. | Round; the Hole in one moment takes the live ball from it |
+| `RankList` (`components/ranking/rank-list.tsx`) | `title`, `column`, `rows` (name, initial, colour, value, note, done, bold), `active` (highlight row or null), `visible` | Results' leaderboard (value = total, note = vs par), Your group during the round (rows only) |
+| `BallDot` | (existing) | Scores header, Results |
+| `BottomNav` centre `{ kind: 'round', hole, holes, started }` | The Number ring: dashed before the round, solid in play, the number rolling | Scores (filled white), Hole in one, Return balls |
+| `ScreenHeader` | new: `titleKey` (a title that changes without the swap, "Hole 2"), `onTitlePress` + `chevron` | Scores (the Hole N ⇄ Scores roll), Fix (the stepper) |
+| Ball glyph prints (`components/ball/glyphs.ts`) | `glyphPrint(venue, text)`: a digit or initial in the venue's display font (Unbounded 800, New Kansas Bold for Tap Ins), cached per face | Results' podium balls, Return balls |
+
+## Reaching each state (dev panel)
+
+- Not started: Dev panel › Join a new simulated round, then Pick your ball, Your name, Your group,
+  Join the round. Autoplay is paused, so the round waits.
+- The round starting: Sensors › Ball on tee 1 (or Autoplay 1×; the first tee comes after the
+  simulated phones join).
+- A stroke, holed, a hole in one, the cap: Sensors › Stroke, Holed, Hole in one (holed before any
+  stroke), Strokes to the cap, for the live ball. Pause autoplay first.
+- Turns passing, new holes, the end: Autoplay 1×, 5× or 20×; End: balls returned / desk.
+- A late joiner: Autoplay until the round is on, then Leave and join the code again from Join a
+  round (or "New round, join it on Join"), through every step to Join the round.
+- Another phone joining mid-round: Phone joins (while there is an open seat).
+- A relaunch: close the app from the app switcher and open it again.
+
+## Differences between the boards (built as the walkthrough)
+
+- **Not started header**: the All screens boards show a Minimise chevron and a More options
+  button; the walkthrough (and the In round board) show the Your group button and the pen.
+  Built as the walkthrough. OPEN: Not started header.
+- **Not started zoom**: the All screens Not started boards draw the tee and the dial 1.1× larger
+  (tee centre 244); the walkthrough uses the round's own dial (centre 246, scale 1), so the first
+  ball lands in the tee circle with no jump. Built as the walkthrough.
+- **List header gap**: 12 on the In round board, 16 in the walkthrough. Built as the board (12).

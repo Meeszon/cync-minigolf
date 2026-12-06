@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   FadeOut,
+  ReduceMotion,
   useReducedMotion,
   withTiming,
   type EntryAnimationsValues,
@@ -10,7 +11,7 @@ import Animated, {
 import { useTheme } from '@/theme/theme-provider';
 import { motion } from '@/theme/tokens';
 
-import { bezier } from './motion';
+import { bezier, evenWhenReduced } from './motion';
 import { ThemedText } from './themed-text';
 
 /**
@@ -56,8 +57,10 @@ function toastIn(reduceMotion: boolean) {
     return {
       initialValues: { opacity: 0, transform: [{ translateY: from }] },
       animations: {
-        opacity: withTiming(1, { duration: motion.toast.in, easing }),
-        transform: [{ translateY: withTiming(0, { duration: motion.toast.in, easing }) }],
+        opacity: withTiming(1, { ...evenWhenReduced, duration: motion.toast.in, easing }),
+        transform: [
+          { translateY: withTiming(0, { ...evenWhenReduced, duration: motion.toast.in, easing }) },
+        ],
       },
     };
   };
@@ -90,7 +93,7 @@ export function Toast({ message, bottom, style }: ToastProps) {
         <Animated.View
           key={message}
           entering={toastIn(reduceMotion)}
-          exiting={FadeOut.duration(theme.motion.toast.out)}
+          exiting={FadeOut.duration(theme.motion.toast.out).reduceMotion(ReduceMotion.Never)}
           accessibilityRole="alert"
           style={[
             styles.card,

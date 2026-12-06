@@ -13,6 +13,7 @@ export const unboundedDisplay: Typeface = {
   },
   tracking: -0.5 / 32,
   capsTracking: 0.06,
+  ballFace: 'Unbounded_800ExtraBold',
 };
 
 export const unboundedLabel: Typeface = {

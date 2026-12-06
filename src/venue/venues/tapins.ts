@@ -39,6 +39,7 @@ export const tapins: Venue = {
         },
         tracking: 0.035,
         capsTracking: 0.1,
+        fixedTracking: true,
       },
       label: {
         faces: {
@@ -49,6 +50,7 @@ export const tapins: Venue = {
         },
         tracking: 0.025,
         capsTracking: 0.1,
+        fixedTracking: true,
       },
       body: {
         faces: {

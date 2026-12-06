@@ -285,6 +285,38 @@ describe('gameState', () => {
       expect(state.upNext).toEqual(['A', 'B']);
     });
 
+    it('gives the turn order of the hole being played: group order on hole 1, then the hole 1 order', () => {
+      expect(play([]).turnOrder).toEqual(['A', 'B', 'C']);
+      const hole1 = [allAtTee(1), holeOut(1, 'C', 2), holeOut(1, 'A', 3)];
+      // The sensor decided C went first, but hole 1 keeps group order.
+      expect(play([hole1]).turnOrder).toEqual(['A', 'B', 'C']);
+      const done = play([hole1, holeOut(1, 'B', 2)]);
+      expect(done.currentHole).toBe(2);
+      expect(done.turnOrder).toEqual(['C', 'A', 'B']);
+    });
+
+    it('keeps the turn order of the last hole played once the round has ended', () => {
+      const hole1 = [allAtTee(1), holeOut(1, 'C', 2), holeOut(1, 'A', 3), holeOut(1, 'B', 2)];
+      const hole2 = [allAtTee(2), holeOut(2, 'C', 2), holeOut(2, 'A', 2)];
+      const ended = play([hole1, hole2, { type: 'roundEnded' }]);
+      expect(ended.status).toBe('ended');
+      expect(ended.turnOrder).toEqual(['C', 'A', 'B']);
+      // Ended during hole 1: hole 1's group order.
+      const early = play([allAtTee(1), holeOut(1, 'C', 2), { type: 'roundEnded' }]);
+      expect(early.turnOrder).toEqual(['A', 'B', 'C']);
+    });
+
+    it('puts a ball that never played hole 1 last in the turn order of later holes', () => {
+      const state = play([
+        tee(1, 'A'),
+        tee(1, 'C'),
+        holeOut(1, 'C', 2),
+        holeOut(1, 'A', 2),
+        allAtTee(2),
+      ]);
+      expect(state.turnOrder).toEqual(['C', 'A', 'B']);
+    });
+
     it('keeps the group on a hole while a ball still plays it, even if others wait at the next tee', () => {
       const state = play([
         allAtTee(1),

@@ -1,4 +1,4 @@
-import type { FontFace } from '@/theme/fonts/font-faces';
+import type { BallFontFace, FontFace } from '@/theme/fonts/font-faces';
 
 export type VenueId = 'cync' | 'par' | 'tapins';
 
@@ -20,6 +20,17 @@ export interface Typeface {
   tracking: number;
   /** Letter-spacing in em for uppercase text. */
   capsTracking: number;
+  /**
+   * The venue's tracking wins over a text style's own (Tap Ins sets its display and label type
+   * with `!important` tracking in the walkthrough). Otherwise a style's own spacing from the
+   * board wins (TextVariantSpec.letterSpacing).
+   */
+  fixedTracking?: boolean;
+  /**
+   * The face a putt count or initial is printed on a ball in (display only), when it is not the
+   * 700 face: Unbounded prints at 800, as the walkthrough's glyphArt does.
+   */
+  ballFace?: BallFontFace;
 }
 
 /** A top-to-bottom gradient. `positions` run from 0 to 1, one per colour. */

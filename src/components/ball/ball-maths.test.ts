@@ -75,6 +75,23 @@ describe('sphere', () => {
     expectIdentity(rotation(TAU, 0, 0, 0, [0, 1, 0], TAU));
   });
 
+  it('a resting pose seen from above still shows its print straight on', () => {
+    const p = restingPose(0, 0, 100, { restPitch: 0.35 });
+    expect(p.pitch).toBe(0.35);
+    for (const yaw of [0, TAU, -2 * TAU]) {
+      const m = rotation(yaw, p.pitch, p.roll, p.restPitch);
+      const c = markCentre(m);
+      expect(c.x).toBeCloseTo(0, 6);
+      expect(c.y).toBeCloseTo(0, 6);
+      // The print's up stays straight up: not turned away towards the top.
+      const up = ballToView(m, [0, 1, 0]);
+      expect(up[0]).toBeCloseTo(0, 6);
+      expect(up[1]).toBeCloseTo(1, 6);
+    }
+    // Seen a little from above: as it rolls, the print rises towards the sides (a smile).
+    expect(markCentre(rotation(Math.PI / 2, p.pitch, 0, p.restPitch)).y).toBeGreaterThan(0.3);
+  });
+
   it('is a rotation: orthonormal, determinant 1', () => {
     const m = rotation(0.7, -0.3, 0.2, 0.35, [0.3, -1, 0.4], 1.1);
     const v = ballToView(m, [0.2, -0.5, 0.84]);

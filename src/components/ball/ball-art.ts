@@ -8,6 +8,7 @@ import type { Venue, VenueBall } from '@/venue/types';
 
 import { ballShaderSource } from './ball-shader';
 import { DIMPLE_MAP_HEIGHT, DIMPLE_MAP_WIDTH, dimpleCentres, dimpleRadius } from './dimples';
+import { glyphFontSettled, loadGlyphFont } from './glyphs';
 import { makePrintImage } from './prints';
 
 /** What every ball on a canvas shares: the shader, the dimple map and the venue's prints. */
@@ -80,30 +81,48 @@ function loadDimples(): Promise<SkImage> {
 export function preloadBallArt(venue: Venue): Promise<void> {
   ballEffect();
   venuePrints(venue.brand.ball);
-  return loadDimples().then(() => undefined);
+  return Promise.all([loadDimples(), loadGlyphFont(venue)]).then(() => undefined);
+}
+
+/**
+ * The dimple map and the venue's glyph font (counts and initials on the dial's balls), both
+ * loaded. A font that fails still settles: the balls then show logos.
+ */
+function loadArt(venue: Venue): Promise<SkImage> {
+  return Promise.all([loadDimples(), loadGlyphFont(venue)]).then(([image]) => image);
 }
 
 /**
  * The art for the current venue's balls. Ready at once when it was preloaded; otherwise null
- * until the dimple map has loaded. Call it outside the Skia canvas and pass it to each `Ball`:
- * React context does not reach inside a canvas.
+ * until the dimple map and the venue's glyph font have loaded (so a ball never shows its logo for
+ * want of the font, e.g. right after a relaunch into the round, or just after a venue switch).
+ * Call it outside the Skia canvas and pass it to each `Ball`: React context does not reach inside
+ * a canvas.
  */
 export function useBallArt(): BallArt | null {
   const venue = useVenue();
-  const [map, setMap] = useState<SkImage | null>(dimples);
+  const ready = () => (dimples && glyphFontSettled(venue) ? venue : null);
+  // The venue whose dimples and glyph font are loaded.
+  const [loaded, setLoaded] = useState<Venue | null>(ready);
+  const current = loaded === venue || ready() === venue;
   useEffect(() => {
-    if (map) return;
+    if (current) return;
     let live = true;
-    void loadDimples().then((image) => {
-      if (live) setMap(image);
+    void loadArt(venue).then(() => {
+      if (live) setLoaded(venue);
     });
     return () => {
       live = false;
     };
-  }, [map]);
+  }, [current, venue]);
   const prints = useMemo(() => venuePrints(venue.brand.ball), [venue]);
   return useMemo(() => {
-    if (!map) return null;
-    return { effect: ballEffect(), dimples: map, ...prints, cupEdge: venue.brand.colors.cupEdge };
-  }, [map, prints, venue]);
+    if (!current || !dimples) return null;
+    return {
+      effect: ballEffect(),
+      dimples,
+      ...prints,
+      cupEdge: venue.brand.colors.cupEdge,
+    };
+  }, [current, prints, venue]);
 }

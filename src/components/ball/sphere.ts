@@ -10,8 +10,10 @@
 // - pitch tips it about the screen's x axis (positive: the logo moves down, the top comes to you),
 // - roll turns it in the screen plane (positive: counter-clockwise),
 // - restPitch is the pitch the ball is seen at when it rests logo forward: 0 face-on (Pick your
-//   ball, Your name), 0.35 on the In round dial, seen a little from above. Yaw then spins it
-//   about that tipped axis, like the walkthrough's dial balls.
+//   ball, Your name), 0.35 on the In round dial, seen a little from above. With pitch equal to
+//   restPitch the two cancel at yaw 0 (logo straight at you), and yaw spins the ball about an
+//   axis tipped towards you, like the walkthrough's dial balls. With pitch 0 instead, the logo
+//   rests restPitch above the middle, turned up and away (the dial's bug until 2026-12-05).
 // - T is one extra turn about any view-space axis: a putt's tumble, a roll in any direction, the
 //   ball looking down into the hole. Any rotation is one axis and angle, so a trackball fits too.
 //

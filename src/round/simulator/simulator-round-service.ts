@@ -14,7 +14,13 @@ import type {
 } from '../round-service';
 import { systemScheduler, type Scheduler } from '../scheduler';
 import type { KeyValueStorage } from '../storage';
-import { PLAYER_NAMES, autoplayScript, simulatedRound, type AutoplayStep } from './autoplay';
+import {
+  PLAYER_NAMES,
+  autoplayScript,
+  simulatedRound,
+  type AutoplayStep,
+  type SensorEvent,
+} from './autoplay';
 
 export type AutoplaySpeed = 1 | 5 | 20;
 export const AUTOPLAY_SPEEDS: readonly AutoplaySpeed[] = [1, 5, 20];
@@ -190,6 +196,16 @@ export class SimulatorRoundService implements RoundService {
   stealNextClaim(armed = true) {
     this.stealArmed = armed;
     this.changed();
+  }
+
+  /**
+   * A sensor event now, outside autoplay: stroke or hole a ball, put a ball on a tee (the dev
+   * panel). Autoplay carries on with its own script; pause it first to play by hand.
+   */
+  sense(event: SensorEvent) {
+    const sim = this.sim;
+    if (!sim || sim.endedBy) return;
+    this.emit(sim, event);
   }
 
   /** The balls are returned, or the desk ends the round by hand. */

@@ -57,7 +57,14 @@ export default function PickBallRoute() {
   );
   // A round may already be on (joining late is fine): every step still comes first, and Join the
   // round then goes to the round as it is.
-  const onJoin = useCallback(() => glide.go(1, () => router.push('/round')), [glide]);
+  const onJoin = useCallback(
+    () =>
+      glide.go(1, () => {
+        void roundStore.getState().setEnteredRound(true);
+        router.push('/round');
+      }),
+    [glide],
+  );
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
   if (!round || !players) return <Screen>{null}</Screen>;

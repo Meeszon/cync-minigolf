@@ -8,11 +8,25 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { PressableScale } from '../buttons/pressable-scale';
 import { Icon } from '../icon';
+import { NumberRing } from './number-ring';
 
-/** The centre of the nav, the round's place in the app. */
-export type NavCentre = { kind: 'join' };
-// Later: { kind: 'round', hole, started, onScorecard } for the Number ring (Round not started,
-// In round, Scores).
+/**
+ * The centre of the nav, the round's place in the app:
+ * - join: no round yet, a dashed ring with a plus (Join a round).
+ * - round: the Number ring with the hole (Round not started, In round; later Scores).
+ */
+export type NavCentre =
+  | { kind: 'join' }
+  | {
+      kind: 'round';
+      hole: number;
+      holes: number;
+      started: boolean;
+      /** For VoiceOver, e.g. "Round not started, hole 1 of 18". */
+      label: string;
+      /** Hole ⇄ Scores (plan step 4.6). Not a button before the round starts. */
+      onPress?: () => void;
+    };
 
 interface BottomNavProps {
   centre: NavCentre;
@@ -32,7 +46,11 @@ export function BottomNav({ centre, onOrder, onStats, style, inert = false }: Bo
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { features } = theme.venue;
-  const tab = theme.layout.navTabSize;
+  // The round's nav (Scr_ns) is a little smaller than Join's, its side tabs brighter.
+  const inRound = centre.kind === 'round';
+  const tab = inRound ? theme.round.navTab : theme.layout.navTabSize;
+  const tabOpacity = inRound ? theme.roundFade.tab : inactiveTabOpacity;
+  const centreColumn = inRound ? { width: theme.round.navCentreColumn, flex: 0 } : null;
 
   return (
     <Animated.View
@@ -44,9 +62,9 @@ export function BottomNav({ centre, onOrder, onStats, style, inert = false }: Bo
         {
           left: theme.layout.screenInset,
           right: theme.layout.screenInset,
-          // 30 px from the bottom of the artboard, whose home indicator area is 34.
-          bottom: Math.max(insets.bottom - 4, theme.spacing.md),
-          height: theme.layout.navHeight,
+          // Join: 30 from the artboard's bottom, whose home indicator area is 34. The round: 34.
+          bottom: inRound ? insets.bottom : Math.max(insets.bottom - 4, theme.spacing.md),
+          height: inRound ? theme.round.navHeight : theme.layout.navHeight,
         },
         style,
       ]}
@@ -58,13 +76,15 @@ export function BottomNav({ centre, onOrder, onStats, style, inert = false }: Bo
             accessibilityRole="tab"
             accessibilityLabel="Order food and drinks"
             onPress={onOrder}
-            style={[styles.tab, { width: tab, height: tab, opacity: inactiveTabOpacity }]}
+            style={[styles.tab, { width: tab, height: tab, opacity: tabOpacity }]}
           >
             <Icon name="order" size={24} color={theme.colors.text} />
           </PressableScale>
         ) : null}
       </View>
-      <View style={styles.cell}>{centre.kind === 'join' ? <JoinRing /> : null}</View>
+      <View style={[styles.cell, centreColumn]}>
+        {centre.kind === 'join' ? <JoinRing /> : <RoundRing {...centre} />}
+      </View>
       <View style={styles.cell}>
         {features.stats ? (
           <PressableScale
@@ -72,13 +92,38 @@ export function BottomNav({ centre, onOrder, onStats, style, inert = false }: Bo
             accessibilityRole="tab"
             accessibilityLabel="Stats"
             onPress={onStats}
-            style={[styles.tab, { width: tab, height: tab, opacity: inactiveTabOpacity }]}
+            style={[styles.tab, { width: tab, height: tab, opacity: tabOpacity }]}
           >
             <Icon name="stats" size={24} color={theme.colors.text} />
           </PressableScale>
         ) : null}
       </View>
     </Animated.View>
+  );
+}
+
+/** In a round: the Number ring, the current tab. */
+function RoundRing({
+  hole,
+  holes,
+  started,
+  label,
+  onPress,
+}: Extract<NavCentre, { kind: 'round' }>) {
+  const theme = useTheme();
+  const size = theme.round.navCentre;
+  return (
+    <PressableScale
+      press={started ? 'round' : 'none'}
+      accessibilityRole="tab"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: true }}
+      disabled={!started || !onPress}
+      onPress={onPress}
+      style={[styles.tab, { width: size, height: size }]}
+    >
+      <NumberRing hole={hole} holes={holes} started={started} />
+    </PressableScale>
   );
 }
 
