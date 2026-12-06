@@ -1,12 +1,26 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
+import Animated, {
+  LayoutAnimationConfig,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/theme-provider';
 
 import { Icon } from '../icon';
-import { glideInY, glideOutY, GlideView, type GlideDirection } from '../motion';
+import {
+  bezier,
+  evenWhenReduced,
+  glideInY,
+  glideOutY,
+  GlideView,
+  useGlideSwap,
+  type GlideDirection,
+} from '../motion';
 import { ThemedText } from '../themed-text';
 
 interface ScreenHeaderProps {
@@ -25,6 +39,13 @@ interface ScreenHeaderProps {
   titleKey?: string;
   /** The title is a switch (Hole N ⇄ Scores): a chevron shows beside it and it takes a tap. */
   chevron?: boolean;
+  /**
+   * The switch's other title ("Scores"), stacked on the title: `showAlt` swaps them in place with
+   * the vertical Glide, half as far as content (to the other title upwards, back downwards), and
+   * turns the chevron over (460 ms).
+   */
+  altTitle?: string;
+  showAlt?: boolean;
   onTitlePress?: () => void;
   /** What tapping the title does, for VoiceOver. */
   titleAccessibilityLabel?: string;
@@ -48,6 +69,8 @@ export function ScreenHeader({
   titleDir = 1,
   titleKey,
   chevron = false,
+  altTitle,
+  showAlt = false,
   onTitlePress,
   titleAccessibilityLabel,
   right,
@@ -59,14 +82,14 @@ export function ScreenHeader({
   // The walkthrough's switch: 30 each side, the chevron 8 from its right edge.
   const titleText = (
     <>
-      <ThemedText variant="header" numberOfLines={1} style={styles.title}>
-        {title}
-      </ThemedText>
-      {chevron ? (
-        <View style={[styles.chevron, { opacity: theme.roundFade.chevron }]} pointerEvents="none">
-          <Icon name="chevronDown" size={theme.round.chevron} color={theme.colors.text} />
-        </View>
-      ) : null}
+      {altTitle !== undefined ? (
+        <TitlePair title={title} altTitle={altTitle} showAlt={showAlt} />
+      ) : (
+        <ThemedText variant="header" numberOfLines={1} style={styles.title}>
+          {title}
+        </ThemedText>
+      )}
+      {chevron ? <Chevron over={altTitle !== undefined && showAlt} /> : null}
     </>
   );
   return (
@@ -118,6 +141,91 @@ export function ScreenHeader({
   );
 }
 
+/**
+ * Two titles in one place (the walkthrough's tA / tB): the one showing glides out half as far as
+ * content, the other in. The box is as wide as the wider of the two (measured), as the
+ * walkthrough's grid stacks them, so the chevron keeps its place and its gap to either.
+ */
+function TitlePair({
+  title,
+  altTitle,
+  showAlt,
+}: {
+  title: string;
+  altTitle: string;
+  showAlt: boolean;
+}) {
+  const theme = useTheme();
+  const dir: GlideDirection = showAlt ? 1 : -1;
+  const k = theme.motion.glide.title;
+  const main = useGlideSwap(!showAlt, dir, { k });
+  const alt = useGlideSwap(showAlt, dir, { k });
+  const [widths, setWidths] = useState({ main: 0, alt: 0 });
+  const measure = (key: 'main' | 'alt') => (w: number) =>
+    setWidths((was) => (Math.abs(was[key] - w) < 0.5 ? was : { ...was, [key]: w }));
+  return (
+    <View style={[styles.pair, { minWidth: Math.max(widths.main, widths.alt) }]}>
+      <Animated.View
+        style={main}
+        accessibilityElementsHidden={showAlt}
+        importantForAccessibility={showAlt ? 'no-hide-descendants' : 'auto'}
+      >
+        <ThemedText
+          variant="header"
+          numberOfLines={1}
+          style={styles.title}
+          onLayout={(e) => measure('main')(e.nativeEvent.layout.width)}
+        >
+          {title}
+        </ThemedText>
+      </Animated.View>
+      <Animated.View
+        style={[styles.alt, alt]}
+        accessibilityElementsHidden={!showAlt}
+        importantForAccessibility={showAlt ? 'auto' : 'no-hide-descendants'}
+      >
+        <ThemedText
+          variant="header"
+          numberOfLines={1}
+          style={styles.title}
+          onLayout={(e) => measure('alt')(e.nativeEvent.layout.width)}
+        >
+          {altTitle}
+        </ThemedText>
+      </Animated.View>
+    </View>
+  );
+}
+
+/** The switch's chevron: turns over (180°, 460 ms) while the other title shows. */
+function Chevron({ over }: { over: boolean }) {
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const turn = useSharedValue(over ? 180 : 0);
+  useEffect(() => {
+    const to = over ? 180 : 0;
+    // Reduced motion: nothing spins; it just turns.
+    turn.set(
+      reduceMotion
+        ? to
+        : withTiming(to, {
+            ...evenWhenReduced,
+            duration: theme.motion.duration.swap,
+            easing: bezier(theme.motion.easing.out),
+          }),
+    );
+  }, [over, reduceMotion, theme.motion, turn]);
+  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get()}deg` }] }));
+  return (
+    <Animated.View
+      style={[styles.chevron, { opacity: theme.roundFade.chevron }, style]}
+      pointerEvents="none"
+    >
+      <Icon name="chevronDown" size={theme.round.chevron} color={theme.colors.text} />
+    </Animated.View>
+  );
+}
+
 /** Where the header row ends, for content placed under it. */
 export function useHeaderBottom(): number {
   const theme = useTheme();
@@ -155,5 +263,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 8,
     top: 13,
+  },
+  pair: {
+    alignItems: 'center',
+  },
+  alt: {
+    position: 'absolute',
+    top: 0,
+    left: -40,
+    right: -40,
+    alignItems: 'center',
   },
 });

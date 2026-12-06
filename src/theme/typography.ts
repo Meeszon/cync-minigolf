@@ -69,6 +69,13 @@ export const textVariants = {
     caps: true,
     letterSpacing: 0.9,
   },
+  /** Scores: a player's name over their column and the hole numbers: Lexend 500, 12/16. */
+  gridLabel: { role: 'body', weight: 500, size: 12, lineHeight: 16 },
+  /** The same for whoever's turn it is, and the current hole: Lexend 700. */
+  gridLabelBold: { role: 'body', weight: 700, size: 12, lineHeight: 16 },
+  /** Strokes on a Scores tile: Unbounded 700, 12 (13 on a 9-hole card). Drawn centred. */
+  tileValue: { role: 'display', weight: 700, size: 12, lineHeight: 12, letterSpacing: 0 },
+  tileValueLarge: { role: 'display', weight: 700, size: 13, lineHeight: 13, letterSpacing: 0 },
   /** The hole number in the nav's ring: Unbounded 500, 20 (-0.5 px). */
   navNumber: { role: 'display', weight: 500, size: 20, lineHeight: 20, letterSpacing: -0.5 },
 } as const satisfies Record<string, TextVariantSpec>;

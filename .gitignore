@@ -39,3 +39,6 @@ npm-debug.*
 
 # typescript
 *.tsbuildinfo
+
+# Claude Code local settings and agent worktrees
+.claude/

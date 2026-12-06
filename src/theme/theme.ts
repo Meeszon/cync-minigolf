@@ -12,6 +12,8 @@ import {
   radii,
   roundFade,
   roundLayout,
+  scoresColors,
+  scoresLayout,
   sharedColors,
   sheetLayout,
   spacing,
@@ -33,6 +35,8 @@ export interface Theme {
   motion: typeof motion;
   round: typeof roundLayout;
   roundFade: typeof roundFade;
+  scores: typeof scoresLayout;
+  scoresColors: typeof scoresColors;
   sheet: typeof sheetLayout;
 }
 
@@ -73,6 +77,8 @@ export function createTheme(venue: Venue, licensed: LicensedFontAssets): Theme {
     motion,
     round: roundLayout,
     roundFade,
+    scores: scoresLayout,
+    scoresColors,
     sheet: sheetLayout,
   };
 }

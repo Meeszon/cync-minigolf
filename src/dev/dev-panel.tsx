@@ -189,7 +189,7 @@ export function DevPanel() {
 
 /**
  * Sensor events by hand, for the ball whose turn it is: start the round, a stroke, holed, a hole
- * in one (holed before any stroke), strokes up to the cap.
+ * in one (holed before any stroke), strokes up to the cap; and a score fix on its last hole.
  */
 function SensorButtons({ disabled }: { disabled: boolean }) {
   const game = useRound((s) => s.game);
@@ -204,6 +204,14 @@ function SensorButtons({ disabled }: { disabled: boolean }) {
       ? (game.scores.find((s) => s.ball === ball)?.holes.find((h) => h.hole === hole)?.strokes ?? 0)
       : 0;
   const live = !disabled && started && ball !== null && hole !== null;
+  // The live ball's hole before this one, for a score fix (Scores shows a fixed score's dot).
+  const previous =
+    ball && hole !== null
+      ? (game.scores
+          .find((s) => s.ball === ball)
+          ?.holes.filter((h) => h.hole < hole && h.strokes > 0)
+          .at(-1) ?? null)
+      : null;
   const sense = (type: 'stroke' | 'ballHoled', times = 1) => {
     if (!ball || hole === null) return;
     for (let i = 0; i < times; i++) simulator.sense({ type, hole, ball });
@@ -232,6 +240,16 @@ function SensorButtons({ disabled }: { disabled: boolean }) {
         label="Strokes to the cap"
         disabled={!live}
         onPress={() => sense('stroke', Math.max(1, cap - strokes))}
+      />
+      <DevButton
+        label="Fix last hole +1"
+        disabled={!live || previous === null}
+        onPress={() => {
+          if (!ball || previous === null) return;
+          void roundStore
+            .getState()
+            .fixScore(previous.hole, ball, Math.min(cap, previous.strokes + 1));
+        }}
       />
     </View>
   );

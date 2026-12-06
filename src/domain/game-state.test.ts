@@ -553,6 +553,43 @@ describe('gameState', () => {
     });
   });
 
+  describe('settled ranking (Scores’ places)', () => {
+    it('ranks only on the holes every ball is done with', () => {
+      // Hole 1 done by all: A level, B +1, C +2. On hole 2 C holes in one (−2), A and B still to play.
+      const state = play([firstHole, allAtTee(2), holeOut(2, 'C', 0)]);
+      expect(state.ranking.map((r) => [r.ball, r.rank])).toEqual([
+        ['A', 1],
+        ['C', 1],
+        ['B', 3],
+      ]);
+      expect(state.settledRanking.map((r) => [r.ball, r.rank, r.vsPar])).toEqual([
+        ['A', 1, 0],
+        ['B', 2, 1],
+        ['C', 3, 2],
+      ]);
+    });
+
+    it('takes the hole in once the last ball is done with it', () => {
+      const state = play([
+        firstHole,
+        allAtTee(2),
+        holeOut(2, 'C', 0),
+        holeOut(2, 'A', 3),
+        holeOut(2, 'B', 3),
+      ]);
+      expect(state.settledRanking.map((r) => [r.ball, r.rank, r.vsPar])).toEqual([
+        ['A', 1, 0],
+        ['C', 1, 0],
+        ['B', 3, 1],
+      ]);
+    });
+
+    it('ties everyone before any hole is done', () => {
+      const state = play([allAtTee(1), holeOut(1, 'A', 2)]);
+      expect(state.settledRanking.map((r) => r.rank)).toEqual([1, 1, 1]);
+    });
+  });
+
   describe('round end', () => {
     const fullRound = [
       firstHole,

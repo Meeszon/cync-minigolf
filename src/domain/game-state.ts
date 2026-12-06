@@ -274,9 +274,24 @@ export function gameState(
     turnOrder,
     scores,
     ranking: rank(scores),
+    settledRanking: rank(settledScores(scores)),
     holesInOne,
     firstHoleInOne: holesInOne[0] ?? null,
   };
+}
+
+/**
+ * The scores over the holes every ball is done with only. A ball still to play a hole has not got
+ * its strokes there yet, so going last on a hole never puts anyone ahead.
+ */
+function settledScores(scores: readonly BallScore[]): BallScore[] {
+  const settled = (i: number) => scores.every((score) => score.holes[i]?.finish != null);
+  return scores.map((score) => {
+    const counted = score.holes.filter((h, i) => h.counted && settled(i));
+    const total = counted.reduce((sum, h) => sum + h.strokes, 0);
+    const par = counted.reduce((sum, h) => sum + h.par, 0);
+    return { ...score, total, vsPar: total - par, holesPlayed: counted.length };
+  });
 }
 
 /** Sorted by `seq`, each `seq` once (the first copy wins). */

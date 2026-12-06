@@ -12,6 +12,12 @@ module.exports = defineConfig([
     languageOptions: { globals: { __dirname: 'readonly' } },
   },
   {
-    ignores: ['dist/*', '.expo/*', 'coverage/*', 'src/theme/fonts/licensed-fonts.generated.ts'],
+    ignores: [
+      'dist/*',
+      '.expo/*',
+      '.claude/**',
+      'coverage/*',
+      'src/theme/fonts/licensed-fonts.generated.ts',
+    ],
   },
 ]);

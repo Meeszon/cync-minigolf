@@ -96,3 +96,35 @@ export function centredGlyphStyle(base: TextStyle): TextStyle {
     ...(offset !== 0 && { transform: [{ translateY: offset }] }),
   };
 }
+
+/**
+ * A text style that puts a number (one or two lining digits, e.g. the hole in the nav's ring) on
+ * the exact centre of whatever centres it, in any venue's font, keeping the style's tracking:
+ * - no lineHeight: the font's own line box (see centredGlyphStyle; a lineHeight under it, as the
+ *   board's 20/20, made iOS drop the centring and the digits sat low).
+ * - the digits' ink moved onto the line box's centre. Every display face's digits are lining and
+ *   stand as tall as its capitals (measured: their flat tops are within 0.15 pt of the cap height
+ *   at 20 pt in Unbounded, New Kansas and Fraunces), so the capital's offset is the digits' too.
+ * - the tracking kept between digits, and the space iOS adds after the last one made up for
+ *   (the digits moved half of it towards it), so the ink sits on the middle of its advance.
+ */
+export function centredNumberStyle(base: TextStyle): TextStyle {
+  const { fontFamily, fontSize = 14, fontWeight, letterSpacing = 0 } = base;
+  const metrics = metricsOf(fontFamily);
+  const offset = metrics ? Math.round(capCentreOffset(metrics) * fontSize * 100) / 100 : 0;
+  const trailing = Math.round((letterSpacing / 2) * 100) / 100;
+  const transform = [
+    ...(trailing !== 0 ? [{ translateX: trailing }] : []),
+    ...(offset !== 0 ? [{ translateY: offset }] : []),
+  ];
+  return {
+    fontFamily,
+    fontSize,
+    fontWeight,
+    letterSpacing,
+    textAlign: 'center',
+    includeFontPadding: false,
+    fontVariant: ['tabular-nums'],
+    ...(transform.length > 0 && { transform }),
+  };
+}

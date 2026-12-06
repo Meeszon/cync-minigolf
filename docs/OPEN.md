@@ -19,3 +19,8 @@ Each item is either a decision for the designer or something missing. Code that 
 - **In round vs par**: the walkthrough shows a finished player's vs par for the hole (strokes minus that hole's par) beside their strokes. Built so. Is it meant to be the round's vs par so far?
 - **Hole in one on In round**: the moment (the hole opens, "Hole in one!", the coupon) is plan step 4.9. Until then a labelled note says it happened, and the turn passes as usual.
 - **Your group during the round**: plan step 4.8. Until then the group button on Round not started and In round goes back to the onboarding Your group.
+- **Scores on hole 1**: places count only holes everyone has finished, so until the first hole is done everyone is "1st" with a filled pill (as the walkthrough draws it). Is that wanted, or should no place show until a hole is settled?
+- **Hole in one on Scores**: CONTEXT says a flag next to the score shows it; the walkthrough's Scores shows it only as the solid white tile. Built as the walkthrough. Is there meant to be a flag?
+- **Skipped hole on Scores**: a hole a ball left with no strokes shows as an empty tile (like a hole not reached). Should it look different (e.g. a dash) so players know to fix it?
+- **Fixed-score dot**: Scores shows the walkthrough's small dot on any score a phone fixed, for the rest of the round. Should it stay, or only show while fixing?
+- **9-hole courses on Scores**: the taller 9-hole rows are built but the simulator only has the 18-hole course, so they have not been seen on the phone.

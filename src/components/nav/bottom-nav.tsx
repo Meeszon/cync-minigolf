@@ -13,7 +13,7 @@ import { NumberRing } from './number-ring';
 /**
  * The centre of the nav, the round's place in the app:
  * - join: no round yet, a dashed ring with a plus (Join a round).
- * - round: the Number ring with the hole (Round not started, In round; later Scores).
+ * - round: the Number ring with the hole (Round not started, In round, Scores).
  */
 export type NavCentre =
   | { kind: 'join' }
@@ -24,7 +24,9 @@ export type NavCentre =
       started: boolean;
       /** For VoiceOver, e.g. "Round not started, hole 1 of 18". */
       label: string;
-      /** Hole ⇄ Scores (plan step 4.6). Not a button before the round starts. */
+      /** Filled white (Scores is showing). */
+      filled?: boolean;
+      /** Hole ⇄ Scores. Not a button before the round starts. */
       onPress?: () => void;
     };
 
@@ -107,6 +109,7 @@ function RoundRing({
   hole,
   holes,
   started,
+  filled = false,
   label,
   onPress,
 }: Extract<NavCentre, { kind: 'round' }>) {
@@ -122,7 +125,7 @@ function RoundRing({
       onPress={onPress}
       style={[styles.tab, { width: size, height: size }]}
     >
-      <NumberRing hole={hole} holes={holes} started={started} />
+      <NumberRing hole={hole} holes={holes} started={started} filled={filled} />
     </PressableScale>
   );
 }

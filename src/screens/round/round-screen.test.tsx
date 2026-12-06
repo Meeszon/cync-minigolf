@@ -175,6 +175,32 @@ describe('RoundScreen', () => {
     errors.mockRestore();
   }, 120_000);
 
+  it('swaps Hole ⇄ Scores from the title or the nav ring once the round is on', async () => {
+    const { simulator, store } = await setup({ ballCount: 4 });
+    await render(<Connected store={store} />, { wrapper: providersFor() });
+    // Before the round neither is a switch.
+    expect(screen.queryByRole('button', { name: 'Hole 1, show scores' })).toBeNull();
+
+    const first = store.getState().round!.balls[0].id;
+    await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
+    await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
+    await wait(2000);
+    expect(screen.queryByLabelText('Scorecard, hole 1 of 18')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Hole 1, show scores' }));
+    await wait(400);
+    expect(screen.getByLabelText('Scorecard, hole 1 of 18')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Hole 1, being played: Blue 1 so far/)).toBeOnTheScreen();
+    // The hole's list is hidden from VoiceOver while Scores shows.
+    expect(screen.queryByLabelText('Players on hole 1')).toBeNull();
+
+    // The ring takes you back.
+    await fireEvent.press(screen.getByRole('tab', { name: 'Scores, show hole 1' }));
+    await wait(400);
+    expect(screen.queryByLabelText('Scorecard, hole 1 of 18')).toBeNull();
+    expect(screen.getByLabelText('Players on hole 1')).toBeOnTheScreen();
+  });
+
   it('comes in live for a round that is already on (joined late, relaunched)', async () => {
     const { scheduler, simulator, store } = await setup({ ballCount: 3, seed: 5 });
     await act(async () => simulator.play(20));

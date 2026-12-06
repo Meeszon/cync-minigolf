@@ -1,6 +1,11 @@
 import { googleFontFile, licensedFontFile, readFontMetrics } from '../../../scripts/font-metrics';
 import { googleFontFaces, licensedFontFaces } from './font-faces';
-import { capCentreOffset, centredGlyphStyle, fontMetrics } from './font-metrics';
+import {
+  capCentreOffset,
+  centredGlyphStyle,
+  centredNumberStyle,
+  fontMetrics,
+} from './font-metrics';
 
 describe('fontMetrics', () => {
   it('covers every face the app can use', () => {
@@ -54,5 +59,31 @@ describe('centredGlyphStyle', () => {
     const style = centredGlyphStyle({ fontFamily: 'System', fontSize: 12, lineHeight: 12 });
     expect(style.lineHeight).toBeUndefined();
     expect(style.transform).toBeUndefined();
+  });
+});
+
+describe('centredNumberStyle', () => {
+  it('drops the line height and keeps the tracking (the nav ring, 20/20 in Unbounded)', () => {
+    const style = centredNumberStyle({
+      fontFamily: 'Unbounded_500Medium',
+      fontSize: 20,
+      lineHeight: 20,
+      letterSpacing: -0.5,
+    });
+    expect(style.lineHeight).toBeUndefined();
+    expect(style.letterSpacing).toBe(-0.5);
+    // Unbounded's digits sit mid-line; only the space after the last digit is made up for.
+    expect(style.transform).toEqual([{ translateX: -0.25 }]);
+  });
+
+  it('moves the digits onto the centre in Tap Ins’ faces, and makes up for their tracking', () => {
+    expect(
+      centredNumberStyle({ fontFamily: 'NewKansas-Medium', fontSize: 20, letterSpacing: 0.7 })
+        .transform,
+    ).toEqual([{ translateX: 0.35 }, { translateY: 0.09 }]);
+    expect(
+      centredNumberStyle({ fontFamily: 'Fraunces_500Medium', fontSize: 20, letterSpacing: 0.7 })
+        .transform,
+    ).toEqual([{ translateX: 0.35 }, { translateY: -0.23 }]);
   });
 });

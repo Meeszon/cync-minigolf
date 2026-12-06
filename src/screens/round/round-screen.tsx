@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   LayoutAnimationConfig,
@@ -17,9 +17,11 @@ import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { BallDial, type BallDialHandle, type DialBall } from '@/components/dial/ball-dial';
 import { DialCircle } from '@/components/dial/dial-circle';
 import { Icon } from '@/components/icon';
-import { bezier, evenWhenReduced, GlideView } from '@/components/motion';
+import { bezier, evenWhenReduced, GlideView, useGlideSwap } from '@/components/motion';
 import { BottomNav } from '@/components/nav/bottom-nav';
 import { RankList } from '@/components/ranking/rank-list';
+import { ScoreGrid } from '@/components/scores/score-grid';
+import { scoreGridMetrics } from '@/components/scores/score-grid-layout';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { ThemedText } from '@/components/themed-text';
@@ -31,6 +33,7 @@ import { motion } from '@/theme/tokens';
 import { InstructionSheet } from './instruction-sheet';
 import { roundGeometry } from './round-layout';
 import { colorsOf, navLabel, newHolesInOne, roundView, type RoundView } from './round-view';
+import { scoresView } from './scores-view';
 import { TeeCircle } from './tee-circle';
 import { useRoundDial } from './use-round-dial';
 import { useRoundPhase } from './use-round-phase';
@@ -43,6 +46,7 @@ export const ROUND_COPY = {
   group: 'Your group',
   fixScore: 'Fix a score',
   info: 'Watch how it works',
+  scores: 'Scores',
 } as const;
 
 interface RoundScreenProps {
@@ -83,6 +87,11 @@ export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenPr
   const started = !waiting;
   const live = phase === 'live';
 
+  // Hole ⇄ Scores: the header title and the nav ring swap them once the round is on.
+  const [scoresOn, setScoresOn] = useState(false);
+  const showScores = scoresOn && started;
+  const toggleScores = useCallback(() => setScoresOn((on) => !on), []);
+
   const geometry = useMemo(
     () =>
       roundGeometry({
@@ -113,13 +122,15 @@ export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenPr
     [geometry],
   );
 
-  // A hole in one: a placeholder note until the moment is built (plan step 4.9).
+  // A hole in one: a placeholder note until the moment is built (plan step 4.9). On Scores the
+  // moment is skipped (CONTEXT: only the white tile shows it there).
   const holesInOne = useRef(game.holesInOne);
   useEffect(() => {
     const fresh = newHolesInOne(holesInOne.current, game.holesInOne);
     holesInOne.current = game.holesInOne;
     for (const hio of fresh) {
       const first = game.firstHoleInOne?.ball === hio.ball && game.firstHoleInOne.hole === hio.hole;
+      if (showScores) continue;
       onHoleInOne?.(hio, first);
       const name = game.players.find((p) => p.ball === hio.ball)?.name ?? '';
       // OPEN: Hole in one on In round. A labelled placeholder until the moment (step 4.9) is built.
@@ -127,9 +138,26 @@ export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenPr
         `Hole in one: ${name} on hole ${hio.hole}${first ? ', the first one (coupon)' : ''}. Placeholder for step 4.9.`,
       );
     }
-  }, [game.firstHoleInOne, game.holesInOne, game.players, onHoleInOne, showToast]);
+  }, [game.firstHoleInOne, game.holesInOne, game.players, onHoleInOne, showScores, showToast]);
 
   const navTop = height - insets.bottom - theme.round.navHeight;
+
+  const scores = useMemo(() => scoresView(game, round), [game, round]);
+  const scoresTop = headerBottom + theme.scores.top;
+  const gridMetrics = useMemo(
+    () =>
+      scoreGridMetrics({
+        width: width - theme.scores.inset * 2,
+        height: Math.min(height, navTop) - theme.scores.bottom - scoresTop,
+        holes: scores.holes,
+        players: scores.columns.length,
+        layout: theme.scores,
+      }),
+    [height, navTop, scores.columns.length, scores.holes, scoresTop, theme.scores, width],
+  );
+  const switchLabel = showScores
+    ? `Scores, show hole ${view.hole}`
+    : `Hole ${view.hole}, show scores`;
 
   return (
     <Screen testID="round-screen">
@@ -138,8 +166,12 @@ export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenPr
         left={<RoundIconButton icon="group" label={ROUND_COPY.group} onPress={onGroup} />}
         title={`Hole ${view.hole}`}
         titleKey="hole"
-        // The chevron shows once the round is on. Hole ⇄ Scores (tapping it) is plan step 4.6.
+        // The chevron shows once the round is on; then the title swaps Hole N ⇄ Scores.
         chevron={started}
+        altTitle={ROUND_COPY.scores}
+        showAlt={showScores}
+        onTitlePress={started ? toggleScores : undefined}
+        titleAccessibilityLabel={switchLabel}
         // The pen shows once the ball is on the tee (the walkthrough's edReady). Fix a score: 4.7.
         right={
           <View style={{ opacity: live ? 1 : 0 }} pointerEvents={live ? 'auto' : 'none'}>
@@ -149,34 +181,44 @@ export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenPr
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <DialCircle
-          cx={geometry.cx}
-          cy={geometry.cy}
-          radius={geometry.radius}
-          gap={phase === 'live' ? 0 : theme.round.dialGap}
-        />
-        <BallDial
-          ref={dial}
-          art={art}
-          balls={dialBalls}
-          geometry={dialGeometry}
-          // Balls only ever show above the list; the canvas stops at the hole block's bottom.
-          style={{ bottom: height - geometry.blockBottom }}
-        />
-        {phase !== 'live' ? (
-          <TeeCircle x={geometry.cx} y={geometry.spotY} scale={geometry.scale} landing={flash} />
-        ) : null}
-        <LiveBall view={view} geometry={geometry} />
-        <LiveLabel
-          name={view.liveName}
-          live={view.live}
-          top={geometry.labelTop}
-          firstDelay={theme.motion.start.label}
-          landing={phase === 'landing'}
-        />
-        <WaitText waiting={waiting} top={geometry.waitTextTop} />
-        <InfoButton shown={infoShown} x={geometry.cx} y={geometry.spotY} onPress={openSheet} />
-        <PlayerList view={view} phase={phase} bottom={height - geometry.listBottom} />
+        <HoleView shown={!showScores}>
+          <DialCircle
+            cx={geometry.cx}
+            cy={geometry.cy}
+            radius={geometry.radius}
+            gap={phase === 'live' ? 0 : theme.round.dialGap}
+          />
+          <BallDial
+            ref={dial}
+            art={art}
+            balls={dialBalls}
+            geometry={dialGeometry}
+            // Balls only ever show above the list; the canvas stops at the hole block's bottom.
+            style={{ bottom: height - geometry.blockBottom }}
+          />
+          {phase !== 'live' ? (
+            <TeeCircle x={geometry.cx} y={geometry.spotY} scale={geometry.scale} landing={flash} />
+          ) : null}
+          <LiveBall view={view} geometry={geometry} />
+          <LiveLabel
+            name={view.liveName}
+            live={view.live}
+            top={geometry.labelTop}
+            firstDelay={theme.motion.start.label}
+            landing={phase === 'landing'}
+          />
+          <WaitText waiting={waiting} top={geometry.waitTextTop} />
+          <InfoButton shown={infoShown} x={geometry.cx} y={geometry.spotY} onPress={openSheet} />
+          <PlayerList view={view} phase={phase} bottom={height - geometry.listBottom} />
+        </HoleView>
+        <ScoresLayer shown={showScores} top={scoresTop}>
+          <ScoreGrid
+            columns={scores.columns}
+            rows={scores.rows}
+            metrics={gridMetrics}
+            accessibilityLabel={scores.accessibilityLabel}
+          />
+        </ScoresLayer>
       </GlideView>
 
       <Toast message={toast.message} bottom={height - navTop + theme.spacing.md} />
@@ -187,13 +229,60 @@ export function RoundScreen({ game, round, onGroup, onHoleInOne }: RoundScreenPr
           hole: view.hole,
           holes: view.holes,
           started,
-          label: navLabel(view),
-          // Hole ⇄ Scores (tapping the ring) is plan step 4.6.
+          label: started ? switchLabel : navLabel(view),
+          filled: showScores,
+          onPress: started ? toggleScores : undefined,
         }}
       />
 
       <InstructionSheet open={sheetOpen} onClose={closeSheet} />
     </Screen>
+  );
+}
+
+/**
+ * The hole (the dial, the label, the list): glides out 12 up as Scores comes in, and back in from
+ * 24 above as it goes (the walkthrough's glideView, the Glide's own timings). It stays mounted and
+ * keeps up with the game while hidden, so it is there the moment it comes back.
+ */
+function HoleView({ shown, children }: { shown: boolean; children: ReactNode }) {
+  const style = useGlideSwap(shown, shown ? -1 : 1);
+  return (
+    <Animated.View
+      pointerEvents={shown ? 'box-none' : 'none'}
+      accessibilityElementsHidden={!shown}
+      importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
+      style={[StyleSheet.absoluteFill, style]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+/**
+ * Scores' card under the header: in from 24 below (260 ms from 80) as the hole goes, out 12 down
+ * going back. Mounted from the start (hidden), so the first swap has nothing to build.
+ */
+function ScoresLayer({
+  shown,
+  top,
+  children,
+}: {
+  shown: boolean;
+  top: number;
+  children: ReactNode;
+}) {
+  const theme = useTheme();
+  const style = useGlideSwap(shown, shown ? 1 : -1);
+  return (
+    <Animated.View
+      pointerEvents={shown ? 'auto' : 'none'}
+      accessibilityElementsHidden={!shown}
+      importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
+      style={[styles.absolute, { top, left: theme.scores.inset, right: theme.scores.inset }, style]}
+    >
+      {children}
+    </Animated.View>
   );
 }
 

@@ -199,6 +199,11 @@ export interface GameState {
   scores: BallScore[];
   /** Best first. */
   ranking: RankEntry[];
+  /**
+   * Best first, over only the holes every ball is done with (Scores' places): a ball that has
+   * played the current hole is not ranked on it until the others have too.
+   */
+  settledRanking: RankEntry[];
   /** In the order they happened. */
   holesInOne: HoleInOne[];
   /** The first hole in one of the round: it earns the coupon. */
