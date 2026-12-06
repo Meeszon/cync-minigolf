@@ -88,7 +88,8 @@ nudged to its optical centre with the walkthrough's `NB_OPTICAL` table).
 ### 2. The instruction video sheet (Not started only)
 
 - Comes up 420 ms after the screen comes in (every time it does, while the round has not
-  started): the card rises from below its own height + 60, 500 ms `cubic-bezier(.32,.72,0,1)`;
+  started; not again on coming back from Your group or the dev panel once it has been put away,
+  as the (i) is there for that): the card rises from below its own height + 60, 500 ms `cubic-bezier(.32,.72,0,1)`;
   the scrim (black 50%) fades in over 400 ms ease-out.
 - The card: 10 from the left, right and bottom, radius 36, padding 28 20 20, the venue's sheet
   gradient, an inset 1 px white 16% top edge and a 0 18 50 black 35% shadow.
@@ -259,9 +260,9 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 
 - Your group → Join the round → this screen (Glide forward). Not started or In round, whichever
   the round is in.
-- The Your group button (top left): Your group during the round (plan step 4.8) is not built; for
-  now it glides back to the onboarding Your group (as the placeholder's Back did), and Join the
-  round brings you back.
+- The Your group button (top left): Your group during the round, a page pushed over this screen
+  with the Glide (docs/screens/group-in-round.md); × or Back to the round glides back. The round
+  goes on underneath; a hole in one meanwhile skips its moment, and Results waits for it to close.
 - The title and the nav ring swap to Scores once the round is on (docs/screens/scores.md).
 - The pen opens Fix a score on this screen (docs/screens/fix-score.md). Order and Stats (M2): not built; they do nothing yet.
 - The round ending → Results (placeholder) → Join a round.
@@ -271,11 +272,11 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 
 | Component | API | Used later by |
 |---|---|---|
-| `Sheet` (`components/sheet/sheet.tsx`) | `open`, `onClose`, `labelledBy`, children; `SheetTitle`. Scrim + floating card, the venue's sheet gradient; rises 500 ms / falls 340 ms on the sheet curve; reduced: fades. | Your group during the round, Results' Save my round, the close warning, Order's sheets |
+| `Sheet` (`components/sheet/sheet.tsx`) | `open`, `onClose`, `labelledBy`, children; `SheetTitle`. Scrim + floating card, the venue's sheet gradient; rises 500 ms / falls 340 ms on the sheet curve; reduced: fades. | Your group during the round's help, Results' Save my round, the close warning, Order's sheets |
 | `TeeCircle` (`screens/round/tee-circle.tsx`) | `size`, `landing` (plays the flash), `visible` | Not started only |
 | `DialCircle` (`components/dial/dial-circle.tsx`) | `radius`, `gap` (the cut round the tee) | Round, (Hole in one dims it) |
 | `BallDial` (`components/dial/ball-dial.tsx`) | `balls` (id, colour, glyph), `live`, `next`, `previous`, `phase`, geometry; a `spin(ball)` handle for a putt. 3D `Ball`s on one Skia canvas, moved by one UI-thread frame callback that does nothing at rest. | Round; the Hole in one moment takes the live ball from it |
-| `RankList` (`components/ranking/rank-list.tsx`) | `title`, `column`, `rows` (name, initial, colour, value, note, done, bold), `active` (highlight row or null), `visible` | Results' leaderboard (value = total, note = vs par), Your group during the round (rows only) |
+| `RankList` (`components/ranking/rank-list.tsx`) | `title`, `column`, `rows` (name, initial, colour, value, note, done, bold), `active` (highlight row or null), `visible` | Results' leaderboard (value = total, note = vs par) |
 | `BallDot` | (existing) | Scores header, Results |
 | `BottomNav` centre `{ kind: 'round', hole, holes, started }` | The Number ring: dashed before the round, solid in play, the number rolling | Scores (filled white), Hole in one, Return balls |
 | `ScreenHeader` | new: `titleKey` (a title that changes without the swap, "Hole 2"), `onTitlePress` + `chevron` | Scores (the Hole N ⇄ Scores roll), Fix (the stepper) |

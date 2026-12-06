@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
@@ -28,6 +28,8 @@ function keyOf(round: Round): number {
  */
 export default function RoundRoute() {
   const glide = useGlideScreen();
+  // Your group during the round is a page pushed over this screen: the round goes on underneath.
+  const focused = useIsFocused();
   const status = useRound((s) => s.joinStatus);
   const round = useRound((s) => s.round);
   const game = useRound((s) => s.game);
@@ -41,24 +43,17 @@ export default function RoundRoute() {
     [],
   );
 
-  // OPEN: Your group during the round (plan step 4.8) is not built: for now the group button goes
-  // back to Your group, as the placeholder's Back did; Join the round comes back here.
-  const onGroup = useCallback(
-    () =>
-      glide.go(-1, () => {
-        void roundStore.getState().setEnteredRound(false);
-        router.back();
-      }),
-    [glide],
-  );
+  // Your group during the round (docs/screens/group-in-round.md): a page over the round, pushed
+  // with the Glide; its × and Back to the round glide back here.
+  const onGroup = useCallback(() => glide.go(1, () => router.push('/group')), [glide]);
 
   // The round is over: Results, 900 ms after the last ball finished (the walkthrough's endT); at
-  // once when it was already over as the screen came in (a relaunch). With Fix a score open it
-  // waits, and goes 900 ms after it closes.
+  // once when it was already over as the screen came in (a relaunch). With Fix a score or Your group
+  // open it waits, and goes 900 ms after it closes (a name or fix being made is not lost).
   const leaving = useRef(false);
   const endedOnArrival = useRef(ended);
   useEffect(() => {
-    if (!ended || fixing || leaving.current) return;
+    if (!ended || fixing || !focused || leaving.current) return;
     const timer = setTimeout(
       () => {
         leaving.current = true;
@@ -67,7 +62,7 @@ export default function RoundRoute() {
       endedOnArrival.current ? 0 : motion.roundEnd,
     );
     return () => clearTimeout(timer);
-  }, [ended, fixing, glide]);
+  }, [ended, fixing, focused, glide]);
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
   if (!round || !game) return <Screen>{null}</Screen>;
@@ -82,6 +77,7 @@ export default function RoundRoute() {
         strokeCap={strokeCap}
         onFix={onFix}
         onFixingChange={setFixing}
+        covered={!focused}
       />
       <DevLink />
     </GlideProvider>

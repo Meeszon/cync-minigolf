@@ -128,6 +128,18 @@ const icons = {
       </>
     ),
   },
+  /** Your group during the round: back to the round (an ×, drawn a little heavier than Fix's). */
+  dismiss: { stroke: 2.2, body: <Path d="M6 6l12 12M18 6L6 18" /> },
+  /** Your group during the round: adding or removing a player (a bare question mark). */
+  question: {
+    stroke: 2.2,
+    body: (
+      <>
+        <Path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.9" />
+        <Circle cx={12} cy={17.4} r={0.6} fill="currentColor" />
+      </>
+    ),
+  },
   check: { stroke: 2.4, body: <Path d="M20 6 9 17l-5-5" /> },
   minus: { stroke: 2.4, body: <Path d="M5 12h14" /> },
   plus: {

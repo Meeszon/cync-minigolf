@@ -73,6 +73,15 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **Phone identity:** the app makes up a phone id once, keeps it, and sends it when joining. The round service uses it to check claims and names, and to give a relaunched phone its ball back. The real backend takes this into its contract.
 - **Round end:** when every ball has finished the last hole, or when the round service sends `roundEnded`. It sends that when the balls are returned, or when the desk ends the round by hand.
 
+**Your group during the round (step 4.8, 2026-12-06):**
+
+- **A page, not a sheet.** The walkthrough opens it as a page over the round that glides in like a push and back out on close, with the round underneath. Built as its own route (`/group`) pushed over `/round` with the app's Glide, so the round screen stays mounted and keeps up with the game, and the motion is the one every screen change already uses (the stack's 260 ms cross-fade carries the header icons and the nav; the walkthrough's in-circle icon swap is not rebuilt).
+- **Your own name is a field mid-round** (CONTEXT › Names: a phone edits its own player's name and the open seats'). A friend who joined on their own phone stays locked.
+- **An emptied field keeps its old name** during the round (the walkthrough's rule), unlike the onboarding Your group, where an emptied open seat gets its colour back (OPEN: Emptied names). Same names stay allowed, so there is no "Taken".
+- **The round goes on underneath.** A hole in one while the page is up skips its moment (as on Scores), and Results waits until the page is closed (as with Fix a score open; OPEN: Your group open at the round's end).
+- **Round not started's instruction sheet** no longer comes back each time the screen regains focus once it has been put away (coming back from Your group or the dev panel); the (i) brings it back. Before it has been seen it still comes up 420 ms after the screen is back.
+- **One row component for every seat** (`SeatRow` in `GroupList`): a seat claimed live keeps its `PlayerRow`, so the arrival (name and tag up from 4 px, the ball to full) plays. Before, the open seat and the joined row were different components, so the row was remade and the arrival never showed (onboarding Your group too).
+
 ## Stack
 
 | Concern | Choice |

@@ -55,34 +55,62 @@ export function fieldValue(row: GroupRow): string {
 }
 
 /**
- * What leaving an open seat's field does with what was typed:
- * - keep: nothing changed (or the seat is no longer open).
- * - send: name the ball (an empty name gives it its color back). Two players may have the same
- *   name.
+ * Which rows take a name, and what an emptied field does:
+ * - onboarding (Your group before the round): open seats only (your own name was given on Your
+ *   name); an emptied seat gets its colour back.
+ * - during the round (Your group during the round, the walkthrough's Scr_grp): your own row is a
+ *   field too; a field left empty keeps its old name, so a slip mid-round never renames a player
+ *   to a colour on everyone's scoreboard.
+ */
+export interface NamingRules {
+  you: boolean;
+  keepOnEmpty: boolean;
+}
+
+export const ONBOARDING_NAMING: NamingRules = { you: false, keepOnEmpty: false };
+export const ROUND_NAMING: NamingRules = { you: true, keepOnEmpty: true };
+
+/** The row is a name field on this phone. */
+export function isNameField(row: GroupRow, rules: NamingRules = ONBOARDING_NAMING): boolean {
+  return row.kind === 'open' || (rules.you && row.kind === 'you');
+}
+
+/**
+ * What leaving a name field does with what was typed:
+ * - keep: nothing changed (or the row is no longer a field here).
+ * - send: name the ball (an empty name gives it its color back, before the round). Two players
+ *   may have the same name.
  */
 export type NameCommit = { type: 'keep' } | { type: 'send'; name: string };
 
-export function commitName(typed: string, ball: BallId, rows: readonly GroupRow[]): NameCommit {
+export function commitName(
+  typed: string,
+  ball: BallId,
+  rows: readonly GroupRow[],
+  rules: NamingRules = ONBOARDING_NAMING,
+): NameCommit {
   const row = rows.find((r) => r.ball === ball);
-  if (!row || row.kind !== 'open') return { type: 'keep' };
+  if (!row || !isNameField(row, rules)) return { type: 'keep' };
   const name = cleanName(typed);
   if (name === fieldValue(row)) return { type: 'keep' };
+  if (name === '' && rules.keepOnEmpty) return { type: 'keep' };
   return { type: 'send', name };
 }
 
 /**
- * Return in a field jumps to the next open seat after it that is still empty, or to none (the
+ * Return in a field jumps to the next name field after it that is still empty, or to none (the
  * keyboard goes away). `typed` holds what is in the fields being typed in.
  */
 export function nextEmptySeat(
   rows: readonly GroupRow[],
   after: BallId,
   typed: Readonly<Record<BallId, string>>,
+  rules: NamingRules = ONBOARDING_NAMING,
 ): BallId | null {
   const from = rows.findIndex((r) => r.ball === after);
   const next = rows
     .slice(from + 1)
-    .find((r) => r.kind === 'open' && cleanName(typed[r.ball] ?? fieldValue(r)) === '');
+    .find((r) => isNameField(r, rules) && cleanName(typed[r.ball] ?? fieldValue(r)) === '');
   return next?.ball ?? null;
 }
 
@@ -111,3 +139,23 @@ export function joinedTag(row: GroupRow): string {
 export function openSeatLabel(row: GroupRow): string {
   return `${row.colorName} ball, name (left empty, this player is called ${row.colorName})`;
 }
+
+/** VoiceOver: a name field, your own (during the round) or an open seat's. */
+export function seatFieldLabel(row: GroupRow): string {
+  if (row.kind !== 'you') return openSeatLabel(row);
+  return `${row.colorName} ball, your name (left empty, this player is called ${row.colorName})`;
+}
+
+/** Your group during the round (YourGroup-Round on All screens; Scr_grp on the walkthrough). */
+export const GROUP_ROUND_COPY = {
+  header: 'Your group',
+  title: 'Who’s playing?',
+  line: 'Tap a name to change it.',
+  button: 'Back to the round',
+  close: 'Back to the round',
+  help: 'Adding or removing a player',
+  helpTitle: 'Adding or removing a player?',
+  helpBody:
+    'Ask at the front desk. They add players to your round or take them out. Here you can change your own name and the names you added.',
+  gotIt: 'Got it',
+} as const;

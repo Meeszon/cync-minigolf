@@ -39,12 +39,13 @@ interface PlayerRowProps {
   kind: 'joined' | 'field';
   /** joined: the name shown. */
   name?: string;
-  /** joined: the tag at the end of the row. */
+  /** The tag at the end of the row ("You", "Joined"); a field shows it after the pen. */
   tag?: string;
   /**
    * The row's fill when it is not being typed in: the light fill of a player in the round, or the
    * dark fill of a field. Defaults to light for joined, dark for a field (during the round a field
-   * with a name in it looks like a joined row).
+   * with a name in it looks like a joined row). Either way a field being typed in has the dark
+   * focused fill and ring, and nothing of the light fill shows through it.
    */
   filled?: boolean;
   /** The ball of a seat nobody has named yet: at 45%. */
@@ -119,6 +120,8 @@ export function PlayerRow({
   const arrival = useArrival(joined, reduceMotion);
   const ballStyle = useBallDim(ballDimmed);
   const light = filled ?? joined;
+  // A light field hides its light fill while it is typed in, so it focuses exactly as a dark one.
+  const lightFill = useAnimatedStyle(() => ({ opacity: joined ? 1 : 1 - focused.get() }));
 
   return (
     <Animated.View
@@ -131,13 +134,19 @@ export function PlayerRow({
         pointerEvents="none"
         style={[
           StyleSheet.absoluteFill,
-          {
-            borderRadius: theme.radii.lg,
-            backgroundColor: light ? colors.rowJoined : colors.field,
-          },
+          { borderRadius: theme.radii.lg, backgroundColor: light ? undefined : colors.field },
           cardStyle,
         ]}
       >
+        {light ? (
+          <Animated.View
+            style={[
+              StyleSheet.absoluteFill,
+              { borderRadius: theme.radii.lg, backgroundColor: colors.rowJoined },
+              lightFill,
+            ]}
+          />
+        ) : null}
         {joined ? null : (
           <>
             <Animated.View
@@ -228,6 +237,16 @@ export function PlayerRow({
             <Animated.View pointerEvents="none" style={pen}>
               <Icon name="pen" size={18} color={colors.textTertiary} />
             </Animated.View>
+            {tag ? (
+              <ThemedText
+                variant="rowTag"
+                color={colors.textSecondary}
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+              >
+                {tag}
+              </ThemedText>
+            ) : null}
           </>
         )}
       </View>

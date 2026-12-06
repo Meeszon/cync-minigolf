@@ -342,6 +342,10 @@ export const sheetLayout = {
   /** It starts this far below its own height. */
   hiddenExtra: 60,
   shadow: '0 18px 50px rgba(0,0,0,0.35)',
+  /** A large heading (`SheetTitle size="large"`) and the line under it: widest, and their gap. */
+  headingMaxWidth: 320,
+  lineMaxWidth: 300,
+  lineGap: 10,
   /** The instruction video's frame. */
   videoHeight: 220,
   videoRadius: 24,

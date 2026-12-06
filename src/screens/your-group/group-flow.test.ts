@@ -7,6 +7,8 @@ import {
   joinedTag,
   nextEmptySeat,
   openSeatLabel,
+  ROUND_NAMING,
+  seatFieldLabel,
 } from './group-flow';
 
 const balls: Ball[] = [
@@ -116,5 +118,53 @@ describe('naming an open seat', () => {
     expect(nextEmptySeat(open, 'red', { pink: 'Jo' })).toBe('orange');
     expect(nextEmptySeat(open, 'orange', {})).toBeNull();
     expect(nextEmptySeat(rows, 'pink', {})).toBe('orange');
+  });
+});
+
+describe('naming during the round (Your group during the round)', () => {
+  const rows = groupRows(
+    balls,
+    players({
+      blue: { claimed: true, named: true, name: 'Sam' },
+      red: { claimed: true, named: true, name: 'Mike' },
+      pink: { named: true, name: 'Jess' },
+    }),
+    'blue',
+  );
+
+  it('lets this phone rename its own player', () => {
+    expect(commitName(' Samantha ', 'blue', rows, ROUND_NAMING)).toEqual({
+      type: 'send',
+      name: 'Samantha',
+    });
+  });
+
+  it('still leaves a friend’s name to their own phone', () => {
+    expect(commitName('Bob', 'red', rows, ROUND_NAMING)).toEqual({ type: 'keep' });
+  });
+
+  it('keeps the old name when a field is left empty (the walkthrough’s rule mid-round)', () => {
+    expect(commitName('  ', 'pink', rows, ROUND_NAMING)).toEqual({ type: 'keep' });
+    expect(commitName('', 'blue', rows, ROUND_NAMING)).toEqual({ type: 'keep' });
+  });
+
+  it('names an open seat as before', () => {
+    expect(commitName('Tyler', 'orange', rows, ROUND_NAMING)).toEqual({
+      type: 'send',
+      name: 'Tyler',
+    });
+  });
+
+  it('counts your own empty field for Return, as the first row', () => {
+    const open = groupRows(balls, players({ blue: { claimed: true } }), 'blue');
+    expect(nextEmptySeat(open, 'blue', {}, ROUND_NAMING)).toBe('red');
+    expect(nextEmptySeat(open, 'orange', { blue: '' }, ROUND_NAMING)).toBeNull();
+  });
+
+  it('labels your own field and an open seat for VoiceOver', () => {
+    expect(seatFieldLabel(rows[0])).toBe(
+      'Blue ball, your name (left empty, this player is called Blue)',
+    );
+    expect(seatFieldLabel(rows[3])).toBe(openSeatLabel(rows[3]));
   });
 });

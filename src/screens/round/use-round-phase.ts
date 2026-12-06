@@ -75,14 +75,20 @@ export function useRoundPhase(
     return () => timers.forEach(clearTimeout);
   }, [motion, phase, reduceMotion]);
 
-  // Every time the screen comes in while the round waits, the sheet comes up 420 ms later.
+  // Every time the screen comes in while the round waits, the sheet comes up 420 ms later; but not
+  // when it comes back from a page over it (Your group during the round) after the sheet was put
+  // away: the (i) is there for that.
   const waiting = useRef(phase === 'wait' && !starting);
+  const seen = useRef(sheetDone);
   useEffect(() => {
     waiting.current = phase === 'wait' && !starting;
   }, [phase, starting]);
+  useEffect(() => {
+    if (sheetDone) seen.current = true;
+  }, [sheetDone]);
   useFocusEffect(
     useCallback(() => {
-      if (!waiting.current) return;
+      if (!waiting.current || seen.current) return;
       const timer = setTimeout(() => {
         if (!waiting.current) return;
         setSheetDone(false);

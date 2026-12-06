@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type ComponentProps } from 'react';
 import { StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   useAnimatedKeyboard,
@@ -22,7 +22,16 @@ import { useTheme } from '@/theme/theme-provider';
 import { NAME_MAX_LENGTH } from '../pick-ball/pick-flow';
 import { PICK_LAYOUT } from '../pick-ball/seat-layout';
 import type { GroupSeat } from '../pick-ball/use-hero-ball';
-import { GROUP_COPY, joinedTag, openSeatLabel, type GroupRow } from './group-flow';
+import {
+  GROUP_COPY,
+  GROUP_ROUND_COPY,
+  isNameField,
+  joinedTag,
+  ONBOARDING_NAMING,
+  ROUND_NAMING,
+  seatFieldLabel,
+  type GroupRow,
+} from './group-flow';
 import type { useGroupNames } from './use-group-names';
 
 /**
@@ -83,6 +92,12 @@ interface GroupListProps {
   top: number;
   bottom: number;
   geometry: GroupGeometry;
+  /**
+   * Your group during the round (YourGroup-Round): your own row is a field too (tag "You"), a
+   * field with a name in it looks like a joined row, and the line says "Tap a name to change it."
+   * The page glides in as a whole, so nothing in the list has an entrance of its own.
+   */
+  round?: boolean;
 }
 
 /**
@@ -102,6 +117,7 @@ export function GroupList({
   top,
   bottom,
   geometry,
+  round = false,
 }: GroupListProps) {
   const theme = useTheme();
   const { layout } = theme;
@@ -149,7 +165,10 @@ export function GroupList({
             would win (the fade's 1 showed the heading behind Your name). */}
           <Animated.View pointerEvents="none" style={heading}>
             <Animated.View style={headingFade}>
-              <TitleBlock title={GROUP_COPY.title} line={GROUP_COPY.line} />
+              <TitleBlock
+                title={round ? GROUP_ROUND_COPY.title : GROUP_COPY.title}
+                line={round ? GROUP_ROUND_COPY.line : GROUP_COPY.line}
+              />
             </Animated.View>
           </Animated.View>
           <Animated.ScrollView
@@ -165,18 +184,17 @@ export function GroupList({
             {rows.map((row) => {
               if (row.kind === 'you') {
                 return (
-                  <PlayerRow
+                  <SeatRow
                     key={row.ball}
+                    row={row}
                     art={art}
-                    color={row.print}
-                    kind="joined"
-                    name={row.name}
-                    tag="You"
+                    names={names}
+                    editable={editable}
+                    round={round}
                     ballHidden={!landed}
                     cardStyle={card}
                     nameStyle={name}
                     tagStyle={tag}
-                    testID={`group-row-${row.ball}`}
                   />
                 );
               }
@@ -185,18 +203,7 @@ export function GroupList({
                 GROUP_IN.rows + GROUP_IN.stagger[Math.min(k, GROUP_IN.stagger.length - 1)];
               return (
                 <GlideSwapView key={row.ball} visible={visible} dir={dir} inDelay={delay}>
-                  {row.kind === 'joined' ? (
-                    <PlayerRow
-                      art={art}
-                      color={row.print}
-                      kind="joined"
-                      name={row.name}
-                      tag={joinedTag(row)}
-                      testID={`group-row-${row.ball}`}
-                    />
-                  ) : (
-                    <OpenSeat row={row} art={art} names={names} editable={editable} />
-                  )}
+                  <SeatRow row={row} art={art} names={names} editable={editable} round={round} />
                 </GlideSwapView>
               );
             })}
@@ -227,26 +234,63 @@ function useGate(visible: boolean) {
   return useAnimatedStyle(() => ({ opacity: open.get() }));
 }
 
-function OpenSeat({
+/**
+ * One row of the list, whatever it is: a joined player, or a name field (an open seat; during
+ * the round your own row too). Always the same PlayerRow, so a seat a friend claims live stays
+ * mounted and plays its arrival (the name and tag rise in, the ball comes up to full).
+ */
+function SeatRow({
   row,
   art,
   names,
   editable,
+  round,
+  ballHidden,
+  cardStyle,
+  nameStyle,
+  tagStyle,
 }: {
   row: GroupRow;
   art: BallArt | null;
   names: ReturnType<typeof useGroupNames>;
   editable: boolean;
+  round: boolean;
+  ballHidden?: boolean;
+  cardStyle?: AnimatedViewStyle;
+  nameStyle?: AnimatedViewStyle;
+  tagStyle?: AnimatedViewStyle;
 }) {
+  const shared = {
+    art,
+    color: row.print,
+    ballHidden,
+    cardStyle,
+    nameStyle,
+    tagStyle,
+    testID: `group-row-${row.ball}`,
+  };
+  if (!isNameField(row, round ? ROUND_NAMING : ONBOARDING_NAMING)) {
+    return (
+      <PlayerRow
+        {...shared}
+        kind="joined"
+        name={row.name}
+        tag={row.kind === 'you' ? 'You' : joinedTag(row)}
+      />
+    );
+  }
   const value = names.valueOf(row);
+  const empty = value.trim() === '';
   return (
     <PlayerRow
-      art={art}
-      color={row.print}
+      {...shared}
       kind="field"
       value={value}
       placeholder={row.colorName}
-      ballDimmed={value.trim() === ''}
+      tag={row.kind === 'you' ? 'You' : undefined}
+      // During the round a field with a name in it looks like a joined row (the walkthrough's aFill).
+      filled={round && !empty}
+      ballDimmed={empty}
       onChangeText={(text) => names.type(row.ball, text)}
       onFocus={() => names.focus(row.ball)}
       onBlur={() => names.blur(row.ball)}
@@ -256,11 +300,12 @@ function OpenSeat({
       maxLength={NAME_MAX_LENGTH}
       editable={editable}
       inputRef={names.inputRef(row.ball)}
-      accessibilityLabel={openSeatLabel(row)}
-      testID={`group-row-${row.ball}`}
+      accessibilityLabel={seatFieldLabel(row)}
     />
   );
 }
+
+type AnimatedViewStyle = ComponentProps<typeof PlayerRow>['cardStyle'];
 
 /** The heading sits this far under the header row (as Pick your ball's). */
 const PICK_TITLE_TOP = PICK_LAYOUT.titleTop;

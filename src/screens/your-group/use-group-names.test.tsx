@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import type { Ball, Player } from '@/domain';
 import type { SendResult } from '@/round';
 
-import { groupRows, GROUP_MESSAGES } from './group-flow';
+import { groupRows, GROUP_MESSAGES, ROUND_NAMING, type NamingRules } from './group-flow';
 import { useGroupNames } from './use-group-names';
 
 const balls: Ball[] = [
@@ -28,6 +28,7 @@ async function setup(result: SendResult = { ok: true }) {
     rows: rowsWith({ blue: { claimed: true, named: true, name: 'Sam' } }),
     nameBall: jest.fn(async () => result),
     toast: { show: jest.fn(), hide: jest.fn() },
+    rules: undefined as NamingRules | undefined,
   };
   const hook = await renderHook((p: typeof props) => useGroupNames(p), { initialProps: props });
   return { ...hook, props };
@@ -90,5 +91,18 @@ describe('useGroupNames', () => {
     const { result } = await setup();
     expect(result.current.returnKey('red')).toBe('next');
     expect(result.current.returnKey('pink')).toBe('done');
+  });
+
+  it('during the round: renames your own player, and puts an emptied name back', async () => {
+    const { result, props, rerender } = await setup();
+    await rerender({ ...props, rules: ROUND_NAMING });
+    await act(() => result.current.type('blue', 'Samantha'));
+    await act(async () => result.current.blur('blue'));
+    expect(props.nameBall).toHaveBeenCalledWith('blue', 'Samantha');
+    await act(() => result.current.type('blue', ''));
+    expect(result.current.valueOf(props.rows[0])).toBe('');
+    await act(async () => result.current.blur('blue'));
+    expect(props.nameBall).toHaveBeenCalledTimes(1);
+    expect(result.current.valueOf(props.rows[0])).toBe('Sam');
   });
 });

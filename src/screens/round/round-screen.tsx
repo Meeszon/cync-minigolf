@@ -72,6 +72,11 @@ interface RoundScreenProps {
   onFix?: (fix: ScoreFix) => Promise<{ ok: boolean }>;
   /** Fix a score opened or closed (Results waits while it is open). */
   onFixingChange?: (open: boolean) => void;
+  /**
+   * A page is over this screen (Your group during the round): the round goes on underneath, and
+   * a hole in one's moment is skipped, as on Scores (CONTEXT: it plays only on the hole view).
+   */
+  covered?: boolean;
 }
 
 const sendNothing = () => Promise.resolve({ ok: true });
@@ -92,6 +97,7 @@ export function RoundScreen({
   strokeCap,
   onFix = sendNothing,
   onFixingChange,
+  covered = false,
 }: RoundScreenProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -164,8 +170,9 @@ export function RoundScreen({
   // A hole in one: a placeholder note until the moment is built (plan step 4.9). On Scores the
   // moment is skipped (CONTEXT: only the white tile shows it there).
   const holesInOne = useRef(game.holesInOne);
-  // Like Scores, Fix a score skips the moment (the walkthrough holds it while editing).
-  const momentSkipped = showScores || editing;
+  // Like Scores, Fix a score skips the moment (the walkthrough holds it while editing), and so does
+  // Your group over the round.
+  const momentSkipped = showScores || editing || covered;
   useEffect(() => {
     const fresh = newHolesInOne(holesInOne.current, game.holesInOne);
     holesInOne.current = game.holesInOne;

@@ -6,7 +6,16 @@ import type { BallId } from '@/domain';
 import type { SendResult } from '@/round';
 
 import { NAME_MAX_LENGTH } from '../pick-ball/pick-flow';
-import { commitName, fieldValue, GROUP_MESSAGES, nextEmptySeat, type GroupRow } from './group-flow';
+import {
+  commitName,
+  fieldValue,
+  GROUP_MESSAGES,
+  isNameField,
+  nextEmptySeat,
+  ONBOARDING_NAMING,
+  type GroupRow,
+  type NamingRules,
+} from './group-flow';
 
 type Input = ComponentRef<typeof TextInput>;
 
@@ -14,26 +23,34 @@ interface UseGroupNamesOptions {
   rows: readonly GroupRow[];
   nameBall: (ball: BallId, name: string) => Promise<SendResult>;
   toast: { show: (message: string) => void; hide: () => void };
+  /** Which rows take a name (default: the open seats, as before the round). */
+  rules?: NamingRules;
 }
 
 /**
- * Naming the open seats on Your group. What is typed stays on this phone until the field is left
+ * Naming the open seats on Your group (and, during the round, your own player: `rules`). What is typed stays on this phone until the field is left
  * (Return, another field, or the keyboard going away), then it is sent as the ball's name, so
  * every phone sees it. Two players may have the same name. Return jumps to the next empty open
  * seat, or puts the keyboard away after the last. A seat a friend claims on their own phone while
  * a name is being typed there drops what was typed.
  */
-export function useGroupNames({ rows, nameBall, toast }: UseGroupNamesOptions) {
+export function useGroupNames({
+  rows,
+  nameBall,
+  toast,
+  rules = ONBOARDING_NAMING,
+}: UseGroupNamesOptions) {
   /** What is in the fields being typed in, by ball (a field not in here shows its name). */
   const [typed, setTyped] = useState<Record<BallId, string>>({});
-  const current = useRef({ rows, typed });
+  const current = useRef({ rows, typed, rules });
   const inputs = useRef(new Map<BallId, Input>());
   /** The row being typed in, by its place in the list (for the keyboard lift); -1 for none. */
   const focusedRow = useSharedValue(-1);
 
   useEffect(() => {
     current.current.rows = rows;
-  }, [rows]);
+    current.current.rules = rules;
+  }, [rows, rules]);
 
   const setDraft = useCallback((ball: BallId, text: string | undefined) => {
     const next = { ...current.current.typed };
@@ -43,12 +60,12 @@ export function useGroupNames({ rows, nameBall, toast }: UseGroupNamesOptions) {
     setTyped(next);
   }, []);
 
-  // A seat that is no longer open (a friend claimed it on their phone) drops what was typed there.
+  // A seat that is no longer a field (a friend claimed it on their phone) drops what was typed there.
   useEffect(() => {
-    const open = new Set(rows.filter((r) => r.kind === 'open').map((r) => r.ball));
+    const open = new Set(rows.filter((r) => isNameField(r, rules)).map((r) => r.ball));
     const gone = Object.keys(current.current.typed).filter((ball) => !open.has(ball));
     gone.forEach((ball) => setDraft(ball, undefined));
-  }, [rows, setDraft]);
+  }, [rows, rules, setDraft]);
 
   /**
    * Sends what was typed in a field, once: the draft is taken out first, so a second commit (the
@@ -58,7 +75,7 @@ export function useGroupNames({ rows, nameBall, toast }: UseGroupNamesOptions) {
     async (ball: BallId): Promise<boolean> => {
       const text = current.current.typed[ball];
       if (text === undefined) return true;
-      const decision = commitName(text, ball, current.current.rows);
+      const decision = commitName(text, ball, current.current.rows, current.current.rules);
       setDraft(ball, undefined);
       if (decision.type === 'keep') return true;
       const result = await nameBall(ball, decision.name);
@@ -82,7 +99,8 @@ export function useGroupNames({ rows, nameBall, toast }: UseGroupNamesOptions) {
   const blur = useCallback((ball: BallId) => void commit(ball), [commit]);
 
   const submit = useCallback((ball: BallId) => {
-    const next = nextEmptySeat(current.current.rows, ball, current.current.typed);
+    const { rows: now, typed: drafts, rules: naming } = current.current;
+    const next = nextEmptySeat(now, ball, drafts, naming);
     // Focusing the next field blurs this one, which sends its name.
     if (next) inputs.current.get(next)?.focus();
     else inputs.current.get(ball)?.blur();
@@ -117,6 +135,6 @@ export function useGroupNames({ rows, nameBall, toast }: UseGroupNamesOptions) {
     inputRef,
     /** Return's key: next while another empty open seat follows, done on the last. */
     returnKey: (ball: BallId): 'next' | 'done' =>
-      nextEmptySeat(rows, ball, typed) ? 'next' : 'done',
+      nextEmptySeat(rows, ball, typed, rules) ? 'next' : 'done',
   };
 }

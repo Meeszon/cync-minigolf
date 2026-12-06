@@ -64,6 +64,8 @@ export const textVariants = {
   listValue: { role: 'display', weight: 700, size: 16, lineHeight: 20, letterSpacing: 0 },
   /** A note before the count (vs par): Lexend 500, 16/20. */
   listNote: { role: 'body', weight: 500, size: 16, lineHeight: 20 },
+  /** A sheet's question or statement, e.g. "Adding or removing a player?": Unbounded 700, 24/30. */
+  sheetHeading: { role: 'display', weight: 700, size: 24, lineHeight: 30, letterSpacing: 0 },
   /** A sheet's heading: Unbounded 700, 14/18, caps. */
   sheetTitle: {
     role: 'display',

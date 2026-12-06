@@ -53,7 +53,7 @@ async function setup({ ballCount = 4, seed = 11 } = {}) {
   return { scheduler, simulator, store };
 }
 
-function Connected({ store }: { store: RoundStore }) {
+function Connected({ store, covered }: { store: RoundStore; covered?: boolean }) {
   const game = useStore(store, (s) => s.game);
   const round = useStore(store, (s) => s.round);
   if (!game || !round) return null;
@@ -64,6 +64,7 @@ function Connected({ store }: { store: RoundStore }) {
       onGroup={() => undefined}
       strokeCap={rules.strokeCap}
       onFix={(fix) => store.getState().fixScore(fix.hole, fix.ball, fix.strokes)}
+      covered={covered}
     />
   );
 }
@@ -303,4 +304,21 @@ describe('RoundScreen', () => {
     const game = store.getState().game!;
     expect(screen.getByText(`Hole ${game.currentHole}`)).toBeOnTheScreen();
   });
+
+  it.each([
+    [false, 1],
+    [true, 0],
+  ])(
+    'a hole in one with Your group over the screen (%s) skips the moment',
+    async (covered, notes) => {
+      const { simulator, store } = await setup({ ballCount: 3 });
+      await render(<Connected store={store} covered={covered} />, { wrapper: providersFor() });
+      const first = store.getState().round!.balls[0].id;
+      await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
+      await wait(2000);
+      await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: first }));
+      expect(store.getState().game!.holesInOne).toHaveLength(1);
+      expect(screen.queryAllByText(/Placeholder for step 4\.9/)).toHaveLength(notes);
+    },
+  );
 });

@@ -116,10 +116,39 @@ export function Sheet({ open, onClose, accessibilityLabel, children }: SheetProp
   );
 }
 
-/** A sheet's heading: display 700 14/18 caps, centred. */
-export function SheetTitle({ children }: { children: string }) {
+/**
+ * A sheet's heading, centred: display 700 14/18 caps (the instruction video's "PLACE YOUR BALL"),
+ * or `large`, display 700 24/30 at most 320 wide (a question, e.g. "Adding or removing a player?").
+ */
+export function SheetTitle({
+  children,
+  size = 'small',
+}: {
+  children: string;
+  size?: 'small' | 'large';
+}) {
+  const { sheet } = useTheme();
+  const large = size === 'large';
   return (
-    <ThemedText variant="sheetTitle" accessibilityRole="header" style={styles.title}>
+    <ThemedText
+      variant={large ? 'sheetHeading' : 'sheetTitle'}
+      accessibilityRole="header"
+      style={[styles.title, large && { maxWidth: sheet.headingMaxWidth }]}
+    >
+      {children}
+    </ThemedText>
+  );
+}
+
+/** A line of running text under a sheet's large heading: 16/22, 85% white, at most 300 wide. */
+export function SheetLine({ children }: { children: string }) {
+  const theme = useTheme();
+  return (
+    <ThemedText
+      variant="body"
+      color={theme.colors.textSecondary}
+      style={[styles.title, { maxWidth: theme.sheet.lineMaxWidth, marginTop: theme.sheet.lineGap }]}
+    >
       {children}
     </ThemedText>
   );
@@ -131,5 +160,6 @@ const styles = StyleSheet.create({
   },
   title: {
     textAlign: 'center',
+    alignSelf: 'center',
   },
 });
