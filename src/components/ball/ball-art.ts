@@ -2,7 +2,6 @@ import { Skia, type SkImage, type SkRuntimeEffect } from '@shopify/react-native-
 import { useEffect, useMemo, useState } from 'react';
 import { Image } from 'react-native';
 
-import { devTime } from '@/dev/timing';
 import { useVenue } from '@/theme/theme-provider';
 import type { Venue, VenueBall } from '@/venue/types';
 
@@ -30,9 +29,7 @@ let effect: SkRuntimeEffect | null = null;
 /** The ball's runtime effect, compiled once. */
 export function ballEffect(): SkRuntimeEffect {
   if (!effect) {
-    effect = devTime('ball shader compiled', () =>
-      Skia.RuntimeEffect.Make(ballShaderSource(dimpleRadius(dimpleCentres().length))),
-    );
+    effect = Skia.RuntimeEffect.Make(ballShaderSource(dimpleRadius(dimpleCentres().length)));
     if (!effect) throw new Error('The ball shader did not compile.');
   }
   return effect;
@@ -43,7 +40,7 @@ let cup: SkRuntimeEffect | null = null;
 /** The cup's runtime effect, compiled once. */
 export function cupEffect(): SkRuntimeEffect {
   if (!cup) {
-    cup = devTime('cup shader compiled', () => Skia.RuntimeEffect.Make(cupShaderSource()));
+    cup = Skia.RuntimeEffect.Make(cupShaderSource());
     if (!cup) throw new Error('The cup shader did not compile.');
   }
   return cup;
@@ -54,10 +51,7 @@ const printCache = new WeakMap<VenueBall, { print: SkImage; seatPrint: SkImage }
 function venuePrints(ball: VenueBall) {
   let prints = printCache.get(ball);
   if (!prints) {
-    prints = devTime('ball prints drawn', () => ({
-      print: makePrintImage(ball.mark),
-      seatPrint: makePrintImage(ball.seatMark),
-    }));
+    prints = { print: makePrintImage(ball.mark), seatPrint: makePrintImage(ball.seatMark) };
     printCache.set(ball, prints);
   }
   return prints;
@@ -71,7 +65,6 @@ let dimplesLoading: Promise<SkImage> | null = null;
 
 function loadDimples(): Promise<SkImage> {
   if (!dimplesLoading) {
-    const started = Date.now();
     const source = Image.resolveAssetSource(DIMPLES);
     if (!source) throw new Error('assets/ball/dimples.png is missing.');
     dimplesLoading = Skia.Data.fromURI(source.uri).then((data) => {
@@ -80,7 +73,6 @@ function loadDimples(): Promise<SkImage> {
       if (image.width() !== 2 * DIMPLE_MAP_WIDTH || image.height() !== DIMPLE_MAP_HEIGHT) {
         throw new Error('assets/ball/dimples.png is out of date: run `npm run ball:dimples`.');
       }
-      if (__DEV__) console.log(`[timing] ball dimples loaded: ${Date.now() - started} ms`);
       dimples = image;
       return image;
     });

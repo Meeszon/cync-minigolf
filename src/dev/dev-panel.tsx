@@ -7,7 +7,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { roundStore, simulator, useRound } from '@/round/app-round';
+import { roundStore, simulatorControls, useRound } from '@/round/app-round';
 import { AUTOPLAY_SPEEDS, type AutoplaySpeed } from '@/round/simulator';
 import { useVenueStore } from '@/venue/venue-store';
 import { venueIds, venues } from '@/venue/venues';
@@ -48,7 +48,7 @@ const VENUES = venueIds.map((id) => ({ value: id, label: venues[id].name }));
 
 export function DevPanel() {
   const insets = useSafeAreaInsets();
-  const sim = useSyncExternalStore(simulator.subscribeStatus, simulator.getStatus);
+  const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);
   const joinStatus = useRound((s) => s.joinStatus);
   const joinCode = useRound((s) => s.joinCode);
   const connection = useRound((s) => s.connection);
@@ -149,8 +149,8 @@ export function DevPanel() {
               value={play}
               disabled={!sim}
               onChange={(value) => {
-                if (value === 'pause') simulator.pause();
-                else if (!sim?.finished) simulator.play(value);
+                if (value === 'pause') simulatorControls.pause();
+                else if (!sim?.finished) simulatorControls.play(value);
               }}
             />
           </DevRow>
@@ -158,7 +158,7 @@ export function DevPanel() {
             <DevAction
               label="Step"
               disabled={!sim || sim.finished}
-              onPress={() => simulator.step()}
+              onPress={() => simulatorControls.step()}
             />
           </DevRow>
         </DevSection>
@@ -192,12 +192,12 @@ export function DevPanel() {
             <DevAction
               label="Next hole"
               disabled={!sim || ended || game?.status === 'ended'}
-              onPress={() => simulator.playToNextHole()}
+              onPress={() => simulatorControls.playToNextHole()}
             />
             <DevAction
               label="To the last turn"
               disabled={!turn.canToLastTurn}
-              onPress={() => simulator.playToLastTurn()}
+              onPress={() => simulatorControls.playToLastTurn()}
             />
             <DevAction
               label="Fix last hole +1"
@@ -249,7 +249,7 @@ export function DevPanel() {
             <DevAction
               label="Redeem"
               disabled={sim?.coupon !== 'waiting'}
-              onPress={() => simulator.redeemCouponElsewhere()}
+              onPress={() => simulatorControls.redeemCouponElsewhere()}
             />
           </DevRow>
         </DevSection>
@@ -271,7 +271,7 @@ export function DevPanel() {
               label="Join"
               accessibilityLabel="Phone joins"
               disabled={!sim}
-              onPress={() => simulator.simulatePhoneJoin()}
+              onPress={() => simulatorControls.simulatePhoneJoin()}
             />
           </DevRow>
           <DevRow label="Next pick is taken first" detail="Another phone wins the race">
@@ -279,7 +279,7 @@ export function DevPanel() {
               accessibilityLabel="Next pick is taken first"
               value={!!sim?.stealArmed}
               onChange={(armed) => {
-                if (sim) simulator.stealNextClaim(armed);
+                if (sim) simulatorControls.stealNextClaim(armed);
               }}
             />
           </DevRow>
@@ -290,12 +290,12 @@ export function DevPanel() {
             <DevAction
               label="End: balls returned"
               disabled={!sim || ended}
-              onPress={() => simulator.endRound('ballsReturned')}
+              onPress={() => simulatorControls.endRound('ballsReturned')}
             />
             <DevAction
               label="End: desk"
               disabled={!sim || ended}
-              onPress={() => simulator.endRound('desk')}
+              onPress={() => simulatorControls.endRound('desk')}
             />
           </DevActions>
         </DevSection>
@@ -313,7 +313,7 @@ export function DevPanel() {
 /** One line at the top: hole, live ball, status, coupon, autoplay. */
 function Summary() {
   const game = useRound((s) => s.game);
-  const sim = useSyncExternalStore(simulator.subscribeStatus, simulator.getStatus);
+  const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);
   const cells: [string, string][] = [
     ['hole', game?.currentHole != null ? String(game.currentHole) : '–'],
     ['live', game?.activeBall ? `${nameOf(game, game.activeBall)} (${liveStrokes(game)})` : '–'],

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useStore } from 'zustand';
 
 import { createRoundStore, type RoundStore } from '@/round/round-store';
-import { SimulatorRoundService } from '@/round/simulator';
+import { createSimulator } from '@/round/simulator';
 import { memoryStorage } from '@/round/storage';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
 import { providersFor } from '@/testing/providers';
@@ -72,9 +72,12 @@ const rules = { strokeCap: 9 };
 
 async function setup({ ballCount = 4, seed = 11 } = {}) {
   const scheduler = createManualScheduler();
-  const simulator = new SimulatorRoundService({ scheduler, strokeCap: rules.strokeCap });
+  const { service, controls: simulator } = createSimulator({
+    scheduler,
+    strokeCap: rules.strokeCap,
+  });
   const round = simulator.startRound({ seed, ballCount });
-  const store = createRoundStore({ service: simulator, storage: memoryStorage(), rules });
+  const store = createRoundStore({ service, storage: memoryStorage(), rules });
   await store.getState().join(round.joinCode);
   await store.getState().claimBall(round.balls[0].id);
   return { scheduler, simulator, store };

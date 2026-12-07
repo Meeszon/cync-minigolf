@@ -80,7 +80,6 @@ export function PickBallScreen({
   const { width, height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const art = useBallArt();
-  useDevTiming(art !== null);
   const toast = useToast();
 
   // Where things sit (seat-layout.ts).
@@ -374,19 +373,6 @@ function useSeatsAway(away: boolean) {
     opacity: shown.get(),
     transform: [{ scale: reduceMotion ? 1 : 0.94 + 0.06 * shown.get() }],
   }));
-}
-
-/** DEV: logs how long the screen took to mount, and to have its ball art. */
-function useDevTiming(artReady: boolean) {
-  const [started] = useState(() => Date.now());
-  useEffect(() => {
-    if (__DEV__) console.log(`[timing] Pick your ball mounted: ${Date.now() - started} ms`);
-  }, [started]);
-  useEffect(() => {
-    if (__DEV__ && artReady) {
-      console.log(`[timing] Pick your ball has its ball art: ${Date.now() - started} ms`);
-    }
-  }, [artReady, started]);
 }
 
 /**

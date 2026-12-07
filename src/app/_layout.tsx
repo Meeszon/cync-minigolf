@@ -7,7 +7,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { loadGlyphFont, preloadBallArt } from '@/components/ball';
 import { cssGradient } from '@/components/ground';
 import { glideStackOptions } from '@/components/motion';
-import { DevStrip } from '@/dev/dev-strip';
+import { DevTools } from '@/dev/dev-tools';
 import { roundStore } from '@/round/app-round';
 import { useLoadedVenue } from '@/theme/fonts/use-loaded-venue';
 import { ThemeProvider } from '@/theme/theme-provider';
@@ -67,7 +67,7 @@ export default function RootLayout() {
         <Stack.Screen name="results" options={glide} />
       </Stack>
       {/* DEV TOOL: the dev strip over every screen (nothing in production; not a page). */}
-      <DevStrip />
+      <DevTools />
     </ThemeProvider>
   );
 }

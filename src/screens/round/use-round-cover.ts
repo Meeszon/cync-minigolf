@@ -1,8 +1,7 @@
-import { router, useIsFocused } from 'expo-router';
+import { router, useIsFocused, usePathname } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import type { GlideScreen } from '@/components/motion';
-import { useDevPanelOnTop } from '@/dev/use-dev-panel-on-top';
 
 /**
  * Whether a page is over the round, and the Your group button that pushes one. Your group during
@@ -18,11 +17,10 @@ export function useRoundCover(glide: GlideScreen) {
     setWasFocused(focused);
     if (focused) setGroupOpen(false);
   }
-  // DEV TOOL: the dev panel straight over the round is not a page of the app. A hole in one made
-  // from it is not skipped: the turn is held at once, and the moment starts as the panel closes
-  // (the dial lends its ball only on screen).
-  const devPanelOnTop = useDevPanelOnTop();
-  const covered = !focused && (groupOpen || !devPanelOnTop);
+  // Routes under /dev (the dev panel) are tools, not pages of the app: a hole in one made from one
+  // is not skipped; the turn is held at once and the moment starts as it closes.
+  const devRouteOnTop = usePathname().startsWith('/dev');
+  const covered = !focused && (groupOpen || !devRouteOnTop);
 
   const openGroup = useCallback(() => {
     setGroupOpen(true);

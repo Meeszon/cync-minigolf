@@ -8,17 +8,17 @@ import { useVenueStore } from '@/venue/venue-store';
 import { venues } from '@/venue/venues';
 
 import { createRoundStore, type RoundState } from './round-store';
-import { SimulatorRoundService } from './simulator';
+import { createSimulator } from './simulator';
 
 const venueRules = () => venues[useVenueStore.getState().venueId].rules;
 
-export const simulator = new SimulatorRoundService({
-  storage: AsyncStorage,
-  strokeCap: venueRules().strokeCap,
-});
+const simulator = createSimulator({ storage: AsyncStorage, strokeCap: venueRules().strokeCap });
+
+/** DEV TOOL: the dev panel's and strip's hold on the simulated round. */
+export const simulatorControls = simulator.controls;
 
 export const roundStore = createRoundStore({
-  service: simulator,
+  service: simulator.service,
   storage: AsyncStorage,
   rules: venueRules(),
 });

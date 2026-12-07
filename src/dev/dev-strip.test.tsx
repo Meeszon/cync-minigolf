@@ -30,20 +30,20 @@ jest.mock('@/components/screen/screen-header', () => ({ useHeaderBottom: () => 1
 // The app's simulator and round store, on a manual clock and in memory.
 jest.mock('@/round/app-round', () => {
   const { createRoundStore } = jest.requireActual('@/round/round-store');
-  const { SimulatorRoundService } = jest.requireActual('@/round/simulator');
+  const { createSimulator } = jest.requireActual('@/round/simulator');
   const { memoryStorage } = jest.requireActual('@/round/storage');
   const { createManualScheduler } = jest.requireActual('@/round/testing/manual-scheduler');
   const { useStore } = jest.requireActual('zustand');
   const scheduler = createManualScheduler();
-  const simulator = new SimulatorRoundService({ scheduler });
+  const { service, controls } = createSimulator({ scheduler });
   const roundStore = createRoundStore({
-    service: simulator,
+    service,
     storage: memoryStorage(),
     rules: { strokeCap: 9 },
   });
   return {
     scheduler,
-    simulator,
+    simulatorControls: controls,
     roundStore,
     useRound: (selector: (state: unknown) => unknown) => useStore(roundStore, selector),
   };
@@ -52,7 +52,7 @@ jest.mock('@/round/app-round', () => {
 const app = jest.requireMock('@/round/app-round');
 
 async function joinedRound() {
-  const round = app.simulator.startRound({ seed: 3, ballCount: 3 });
+  const round = app.simulatorControls.startRound({ seed: 3, ballCount: 3 });
   await act(() => app.roundStore.getState().join(round.joinCode));
   return round;
 }
@@ -66,14 +66,14 @@ describe('DevStrip', () => {
     await joinedRound();
     // Played ahead by hand first: autoplay must carry on from there.
     await act(async () => {
-      app.simulator.playToNextHole();
+      app.simulatorControls.playToNextHole();
     });
     await render(<DevStrip />, { wrapper });
     const before = app.roundStore.getState().events.length;
 
     await fireEvent.press(screen.getByLabelText('Autoplay: 20×'));
-    expect(app.simulator.getStatus().playing).toBe(true);
-    expect(app.simulator.getStatus().speed).toBe(20);
+    expect(app.simulatorControls.getStatus().playing).toBe(true);
+    expect(app.simulatorControls.getStatus().speed).toBe(20);
     expect(screen.getByText(/▶20×/)).toBeTruthy();
 
     // Two minutes of the round (6 s at 20×): the hole now being played moves on.
@@ -87,7 +87,7 @@ describe('DevStrip', () => {
     expect(strokesOnHole2()).toBeGreaterThan(0);
 
     await fireEvent.press(screen.getByLabelText('Autoplay: ❚❚'));
-    expect(app.simulator.getStatus().playing).toBe(false);
+    expect(app.simulatorControls.getStatus().playing).toBe(false);
   });
 
   it('shows the round’s actions on the round, without Two', async () => {

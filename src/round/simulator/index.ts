@@ -1,10 +1,12 @@
 export { simulatedCourse } from './course';
+export { createSimulator } from './create-simulator';
 export {
   AUTOPLAY_SPEEDS,
-  SimulatorRoundService,
   type AutoplaySpeed,
   type RoundEnding,
   type SimulatorOptions,
   type SimulatorStatus,
-} from './simulator-round-service';
+} from './simulator';
+export type { SimulatorControls } from './simulator-controls';
+export type { SimulatorRoundService } from './simulator-round-service';
 export type { SensorEvent } from './autoplay';

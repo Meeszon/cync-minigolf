@@ -2,7 +2,7 @@ import type { Round, RoundEvent } from '@/domain';
 
 import type { RoundListener, RoundService, RoundSession } from './round-service';
 import { ENTERED_KEY, JOIN_CODE_KEY, PHONE_ID_KEY, createRoundStore } from './round-store';
-import { SimulatorRoundService } from './simulator';
+import { createSimulator } from './simulator';
 import { memoryStorage, type KeyValueStorage } from './storage';
 import { createManualScheduler } from './testing/manual-scheduler';
 
@@ -10,17 +10,17 @@ const rules = { strokeCap: 9 };
 
 function setup(options: { storage?: KeyValueStorage & { data: Map<string, string> } } = {}) {
   const scheduler = createManualScheduler();
-  const simulator = new SimulatorRoundService({ scheduler });
+  const { service, controls: simulator } = createSimulator({ scheduler });
   const round = simulator.startRound({ seed: 5, ballCount: 4 });
   const storage = options.storage ?? memoryStorage();
   let phones = 0;
   const store = createRoundStore({
-    service: simulator,
+    service,
     storage,
     rules,
     newPhoneId: () => `phone-${++phones}`,
   });
-  return { scheduler, simulator, round, storage, store };
+  return { scheduler, service, simulator, round, storage, store };
 }
 
 /** A service with one round whose events the test pushes by hand. */
@@ -279,7 +279,7 @@ describe('the round store', () => {
 
       // The app relaunches: a new store on the same storage and the same (device-held) round.
       const store = createRoundStore({
-        service: first.simulator,
+        service: first.service,
         storage: first.storage,
         rules,
         newPhoneId: () => 'a-new-phone',
@@ -302,7 +302,7 @@ describe('the round store', () => {
       expect(first.storage.data.get(ENTERED_KEY)).toBe(first.round.joinCode);
 
       const relaunch = () =>
-        createRoundStore({ service: first.simulator, storage: first.storage, rules });
+        createRoundStore({ service: first.service, storage: first.storage, rules });
       const store = relaunch();
       await store.getState().resume();
       expect(store.getState().enteredRound).toBe(true);

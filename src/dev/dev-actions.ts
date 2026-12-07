@@ -3,7 +3,7 @@
 
 import { router } from 'expo-router';
 
-import { roundStore, simulator } from '@/round/app-round';
+import { roundStore, simulatorControls } from '@/round/app-round';
 import type { SensorEvent } from '@/round/simulator';
 import { useVenueStore } from '@/venue/venue-store';
 
@@ -21,26 +21,26 @@ const store = () => roundStore.getState();
 
 /** Sensor events by hand, in order. */
 export function sense(events: readonly SensorEvent[]) {
-  for (const event of events) simulator.sense(event);
+  for (const event of events) simulatorControls.sense(event);
 }
 
 /** A fresh simulated round with this many balls, and this phone joins it. */
 export async function joinNewRound(ballCount: number) {
   await store().leave();
-  const round = simulator.startRound({ ballCount });
+  const round = simulatorControls.startRound({ ballCount });
   await store().join(round.joinCode);
 }
 
 /** A round to join from Join a round: its code shows in the panel, the app stays out of it. */
 export async function startRoundOnly(ballCount: number) {
   await store().leave();
-  simulator.startRound({ ballCount });
+  simulatorControls.startRound({ ballCount });
 }
 
 /** Leaves the round and forgets the simulated one. */
 export async function resetRound() {
   await store().leave();
-  simulator.reset();
+  simulatorControls.reset();
 }
 
 /** One more stroke on the live ball's last earlier hole (up to the cap). */
@@ -66,15 +66,15 @@ let replaying: ReturnType<typeof setTimeout> | null = null;
  */
 export async function replayLastHoleInOne(): Promise<boolean> {
   if (replaying) return false;
-  const holing = simulator.rewindLastHoleInOne();
-  const code = simulator.getStatus()?.joinCode;
+  const holing = simulatorControls.rewindLastHoleInOne();
+  const code = simulatorControls.getStatus()?.joinCode;
   if (!holing || !code) return false;
   const wasIn = store().joinStatus === 'joined';
   if (wasIn) await store().join(code);
   replaying = setTimeout(
     () => {
       replaying = null;
-      simulator.sense(holing);
+      simulatorControls.sense(holing);
     },
     wasIn ? REPLAY_DELAY_MS : 0,
   );
@@ -101,10 +101,10 @@ export async function couponHoleInOne(): Promise<boolean> {
   couponBusy = true;
   try {
     setCouponFeature(true);
-    const code = simulator.getStatus()?.joinCode;
+    const code = simulatorControls.getStatus()?.joinCode;
     if (!code) return false;
     let wait = 0;
-    if (simulator.takeBackCoupon() && store().joinStatus === 'joined') {
+    if (simulatorControls.takeBackCoupon() && store().joinStatus === 'joined') {
       await store().join(code);
       wait = REPLAY_DELAY_MS;
     }
@@ -119,7 +119,7 @@ export async function couponHoleInOne(): Promise<boolean> {
     const hole = now?.currentHole;
     if (!now || !ball || hole == null || now.status !== 'playing') return false;
     if (liveStrokes(now) > 0) await store().fixScore(hole, ball, 0);
-    simulator.sense({ type: 'ballHoled', hole, ball });
+    simulatorControls.sense({ type: 'ballHoled', hole, ball });
     return true;
   } finally {
     couponBusy = false;
@@ -191,12 +191,12 @@ export async function finishedRound(here: StripScreen, ballCount: number) {
   await joinNewRound(ballCount);
   await new Promise((resolve) => setTimeout(resolve, PICK_MS));
   if (!(await skipToRound())) return;
-  setTimeout(() => simulator.playToEnd(), ON_ROUND_MS);
+  setTimeout(() => simulatorControls.playToEnd(), ON_ROUND_MS);
 }
 
 /** Joins the simulated round again by its code (from Join a round). */
 export async function rejoinRound(): Promise<boolean> {
-  const code = simulator.getStatus()?.joinCode;
+  const code = simulatorControls.getStatus()?.joinCode;
   if (!code) return false;
   return (await store().join(code)) === 'joined';
 }

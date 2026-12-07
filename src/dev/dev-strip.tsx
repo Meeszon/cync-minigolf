@@ -1,7 +1,7 @@
-// DEV TOOL: the dev strip, floating over every screen (mounted once, in the root layout). Its
+// DEV TOOL: the dev strip, floating over every screen (mounted once, by DevTools). Its
 // actions follow the screen you are on, to move through the app quickly: a new round from Join,
 // straight to the round from Pick your ball, the round's moments while you watch them, and so on.
-// Panel, the venue and Reset are always there. Renders nothing in production.
+// Panel, the venue and Reset are always there.
 //
 // It is a plain view over the navigator, not a page: no screen loses focus, so the round is not
 // covered and a hole in one made from here plays at once. Drag it by its bar (or the folded tab);
@@ -23,7 +23,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useHeaderBottom } from '@/components/screen/screen-header';
-import { simulator, useRound } from '@/round/app-round';
+import { simulatorControls, useRound } from '@/round/app-round';
 import { AUTOPLAY_SPEEDS, type AutoplaySpeed } from '@/round/simulator';
 import { useVenueStore } from '@/venue/venue-store';
 import { venueIds, venues } from '@/venue/venues';
@@ -61,12 +61,6 @@ const PLAY_OPTIONS: DevOption<Play>[] = [
 const BALL_COUNTS: DevOption<number>[] = [2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n}` }));
 const VENUES = venueIds.map((id) => ({ value: id, label: venues[id].name }));
 
-/** The dev strip, in development builds only. */
-export function DevStrip() {
-  if (!__DEV__) return null;
-  return <Strip />;
-}
-
 /** The keyboard's height while it is up, else 0. */
 function useKeyboardHeight(): number {
   const [height, setHeight] = useState(0);
@@ -84,7 +78,8 @@ function useKeyboardHeight(): number {
   return height;
 }
 
-function Strip() {
+/** The dev strip, over the navigator. */
+export function DevStrip() {
   const pathname = usePathname();
   const screen = stripScreen(pathname);
   const insets = useSafeAreaInsets();
@@ -207,7 +202,7 @@ const SCREEN_NAMES: Record<StripScreen, string> = {
 /** The bar: the screen and the round at a glance (drag here), and fold. */
 function StripBar({ screen, onFold }: { screen: StripScreen; onFold: () => void }) {
   const game = useRound((s) => s.game);
-  const sim = useSyncExternalStore(simulator.subscribeStatus, simulator.getStatus);
+  const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);
   const turn = !game
     ? 'no round'
     : game.status !== 'playing'
@@ -250,7 +245,7 @@ function BallCount() {
 
 function JoinActions() {
   const ballCount = useStripStore((s) => s.ballCount);
-  const sim = useSyncExternalStore(simulator.subscribeStatus, simulator.getStatus);
+  const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);
   return (
     <>
       <BallCount />
@@ -283,7 +278,7 @@ function JoinActions() {
 }
 
 function PickActions() {
-  const sim = useSyncExternalStore(simulator.subscribeStatus, simulator.getStatus);
+  const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);
   return (
     <>
       <DevAction
@@ -306,7 +301,7 @@ function PickActions() {
           grow
           label="Phone joins"
           disabled={!sim}
-          onPress={() => simulator.simulatePhoneJoin()}
+          onPress={() => simulatorControls.simulatePhoneJoin()}
         />
       </Pair>
     </>
@@ -317,7 +312,7 @@ function RoundActions() {
   const game = useRound((s) => s.game);
   const round = useRound((s) => s.round);
   const strokeCap = useRound((s) => s.rules.strokeCap);
-  const sim = useSyncExternalStore(simulator.subscribeStatus, simulator.getStatus);
+  const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);
   const ended = sim?.endedBy != null;
   const turn = turnControls(game, round, { simulated: !!sim, ended, strokeCap });
   const play: Play | null = !sim ? null : sim.playing ? sim.speed : 'pause';
@@ -378,7 +373,7 @@ function RoundActions() {
           label="End"
           accessibilityLabel="End the round (desk)"
           disabled={!sim || ended}
-          onPress={() => simulator.endRound('desk')}
+          onPress={() => simulatorControls.endRound('desk')}
         />
         <DevAction
           compact
@@ -387,7 +382,7 @@ function RoundActions() {
           label="Finish"
           accessibilityLabel="Play the rest of the round at once"
           disabled={!playing}
-          onPress={() => simulator.playToEnd()}
+          onPress={() => simulatorControls.playToEnd()}
         />
       </Pair>
       <DevSegmented
@@ -397,8 +392,8 @@ function RoundActions() {
         value={play}
         disabled={!sim}
         onChange={(value) => {
-          if (value === 'pause') simulator.pause();
-          else simulator.play(value);
+          if (value === 'pause') simulatorControls.pause();
+          else simulatorControls.play(value);
         }}
       />
     </>
@@ -406,7 +401,7 @@ function RoundActions() {
 }
 
 function GroupActions() {
-  const sim = useSyncExternalStore(simulator.subscribeStatus, simulator.getStatus);
+  const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);
   return (
     <Pair>
       <DevAction
@@ -414,7 +409,7 @@ function GroupActions() {
         grow
         label="Phone joins"
         disabled={!sim}
-        onPress={() => simulator.simulatePhoneJoin()}
+        onPress={() => simulatorControls.simulatePhoneJoin()}
       />
       <DevAction
         compact

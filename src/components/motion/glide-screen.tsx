@@ -24,7 +24,6 @@ import {
   createContext,
   use,
   useCallback,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -32,14 +31,12 @@ import {
 } from 'react';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 import Animated, {
-  useAnimatedReaction,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
 
 import { motion } from '@/theme/tokens';
 
@@ -115,7 +112,6 @@ export function useGlideScreen(): GlideScreen {
     );
     // The old content leaves on the same frame as this comes in.
     leave?.();
-    if (__DEV__) glideTrace.arrived();
     return true;
   }, [gone, inDir, reduceMotion, shown]);
 
@@ -139,27 +135,6 @@ export function useGlideScreen(): GlideScreen {
     }, [arrive, gone, shown]),
   );
 
-  // The dev timing log: the first frame the new content shows, and the last the old one does.
-  useAnimatedReaction(
-    () => shown.get() > 0,
-    (now, before) => {
-      if (__DEV__ && now && before === false) scheduleOnRN(glideTrace.firstNewFrame, Date.now());
-    },
-  );
-  useAnimatedReaction(
-    () => gone.get() >= 1,
-    (now, before) => {
-      if (__DEV__ && now && before === false) scheduleOnRN(glideTrace.oldGone, Date.now());
-    },
-  );
-  useEffect(
-    () => () => {
-      // Taken away while leaving: the stack holds it as a still picture under the fade.
-      if (__DEV__ && leaving.current) glideTrace.oldTakenAway();
-    },
-    [],
-  );
-
   const go = useCallback(
     (dir: GlideDirection, navigate: () => void) => {
       if (leaving.current) return;
@@ -175,7 +150,6 @@ export function useGlideScreen(): GlideScreen {
             easing: bezier(motion.easing.out),
           }),
         );
-      if (__DEV__) glideTrace.tapped(reduceMotion);
       navigate();
     },
     [gone, outDir, reduceMotion],
@@ -186,62 +160,6 @@ export function useGlideScreen(): GlideScreen {
     [go, gone, inDir, outDir, reduceMotion, shown],
   );
 }
-
-/**
- * Dev-only `[timing]` log of one Glide, measured from the tap: when the next screen mounted, the
- * new content's first visible frame, the old content's last, and the gap between those two
- * (negative: they overlapped by that much, so the ground never showed on its own).
- */
-const glideTrace = (() => {
-  let tapAt = 0;
-  let fade = 0;
-  let newAt: number | null = null;
-  let oldLastAt: number | null = null;
-  let done = true;
-
-  const report = () => {
-    if (done || newAt === null || oldLastAt === null) return;
-    done = true;
-    const gap = newAt - oldLastAt;
-    console.log(
-      `[timing] glide: new content first frame ${newAt - tapAt} ms, old content last frame ` +
-        `${oldLastAt - tapAt} ms after the tap; gap ${gap} ms` +
-        (gap < 0 ? ` (overlap of ${-gap} ms)` : ''),
-    );
-  };
-
-  return {
-    tapped(reduceMotion: boolean) {
-      tapAt = Date.now();
-      fade = reduceMotion ? motion.glideReduced.in : motion.glide.in;
-      newAt = null;
-      oldLastAt = null;
-      done = false;
-    },
-    arrived() {
-      if (done) return;
-      console.log(
-        `[timing] glide: next screen mounted or in focus ${Date.now() - tapAt} ms after the tap`,
-      );
-    },
-    firstNewFrame(at: number) {
-      if (done || newAt !== null) return;
-      newAt = at;
-      report();
-    },
-    oldGone(at: number) {
-      if (done || oldLastAt !== null) return;
-      oldLastAt = at;
-      report();
-    },
-    oldTakenAway() {
-      if (done || oldLastAt !== null) return;
-      // Held as a still picture until the stack's fade is over.
-      oldLastAt = Date.now() + fade;
-      report();
-    },
-  };
-})();
 
 export function GlideProvider({ value, children }: { value: GlideScreen; children: ReactNode }) {
   return <GlideContext value={value}>{children}</GlideContext>;

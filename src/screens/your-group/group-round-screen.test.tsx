@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useStore } from 'zustand';
 
 import { createRoundStore, type RoundStore } from '@/round/round-store';
-import { SimulatorRoundService } from '@/round/simulator';
+import { createSimulator } from '@/round/simulator';
 import { memoryStorage } from '@/round/storage';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
 import { providersFor } from '@/testing/providers';
@@ -15,10 +15,10 @@ jest.mock('@/components/ball', () => ({ useBallArt: () => null, FlatBall: () => 
 
 async function setup() {
   const scheduler = createManualScheduler();
-  const simulator = new SimulatorRoundService({ scheduler, strokeCap: 9 });
+  const { service, controls: simulator } = createSimulator({ scheduler, strokeCap: 9 });
   const round = simulator.startRound({ seed: 3, ballCount: 4 });
   const store = createRoundStore({
-    service: simulator,
+    service,
     storage: memoryStorage(),
     rules: { strokeCap: 9 },
   });

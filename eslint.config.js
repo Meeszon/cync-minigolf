@@ -19,6 +19,41 @@ module.exports = defineConfig([
     },
   },
   {
+    // The dev tools stay out of the product: only they and their routes import them.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/dev/**', 'src/app/dev/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/dev', '@/dev/*'],
+              message: 'Product code does not import the dev tools (src/dev).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The root layout mounts the dev tools through their one entry point.
+    files: ['src/app/_layout.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/dev/*', '!@/dev/dev-tools'],
+              message: 'The root layout mounts the dev tools through @/dev/dev-tools only.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Node scripts (CommonJS)
     files: ['scripts/**/*.js'],
     languageOptions: { globals: { __dirname: 'readonly' } },
