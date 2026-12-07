@@ -1,6 +1,5 @@
-import { useCameraPermissions } from 'expo-camera';
 import { useEffect } from 'react';
-import { AppState, Linking, StyleSheet, useWindowDimensions } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -15,6 +14,7 @@ import { CodeBoxes } from '@/components/code/code-boxes';
 import { Keypad } from '@/components/code/keypad';
 import { bezier, GlideView } from '@/components/motion';
 import { BottomNav } from '@/components/nav/bottom-nav';
+import { HeaderSwap } from '@/components/screen/header-swap';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { HELP_BUTTON_LABEL, HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
@@ -23,7 +23,8 @@ import type { JoinStatus } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
 import { HELP_COPY } from '../help-copy';
-import { ScanWindow, type CameraAccess } from './scan-window';
+import { ScanWindow } from './scan-window';
+import { useCamera } from './use-camera';
 import { useJoinFlow } from './use-join-flow';
 
 const ERRORS = {
@@ -34,7 +35,7 @@ const ERRORS = {
 interface JoinScreenProps {
   join: (code: string) => Promise<JoinStatus>;
   onJoined: () => void;
-  /** False while the screen is covered (or still gliding in): the camera pauses. */
+  /** False while the screen is covered (or still gliding in): the camera goes off. */
   cameraLive?: boolean;
 }
 
@@ -46,17 +47,13 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
   const reduceMotion = useReducedMotion();
   const flow = useJoinFlow({ join, onJoined, reduceMotion });
   const { state } = flow;
-  const access = useCameraAccess(flow.cameraOn);
+  const camera = useCamera(flow.cameraOn, flow.cameraOff);
   const help = useHelpSheet();
+  const { cameraOff } = flow;
 
-  const enableCamera = async () => {
-    // Said no before: iOS won't ask again, so the same window takes you to Settings.
-    if (access.state === 'denied') {
-      void Linking.openSettings();
-      return;
-    }
-    if ((await access.request()).granted) flow.cameraOn();
-  };
+  useEffect(() => {
+    if (!cameraLive) cameraOff();
+  }, [cameraLive, cameraOff]);
 
   // Artboard points, measured from the header and the window.
   const headerBottom = useHeaderBottom();
@@ -84,10 +81,22 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
   return (
     <Screen testID="join-screen">
       <ScreenHeader
-        left={<RoundIconButton icon="help" label={HELP_BUTTON_LABEL} onPress={help.show} />}
+        left={
+          <HeaderSwap
+            swapped={typing}
+            before={<RoundIconButton icon="help" label={HELP_BUTTON_LABEL} onPress={help.show} />}
+            after={<RoundIconButton icon="back" label="Back" onPress={flow.closeCode} />}
+          />
+        }
         title="Join a round"
-        // OPEN: Profile.
-        right={<RoundIconButton icon="profile" label="Profile" />}
+        right={
+          <HeaderSwap
+            swapped={typing}
+            // OPEN: Profile.
+            before={<RoundIconButton icon="profile" label="Profile" />}
+            after={<RoundIconButton icon="help" label={HELP_BUTTON_LABEL} onPress={help.show} />}
+          />
+        }
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
@@ -102,11 +111,11 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
           <ScanWindow
             size={windowSize}
             cameraOn={state.cameraOn}
-            access={access.state}
+            access={camera.access}
             locked={state.locked}
             scanning={!typing && !state.busy && !state.accepted && !help.open}
             active={cameraLive && !typing && !state.accepted}
-            onEnable={() => void enableCamera()}
+            onEnable={() => void camera.enable()}
             onScanned={flow.scanned}
           />
         </Animated.View>
@@ -120,8 +129,15 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
               Scan the QR on your receipt, or tap the boxes to type its code.
             </ThemedText>
           </Animated.View>
-          <Animated.View style={[StyleSheet.absoluteFill, motion.lineB]}>
-            <ThemedText variant="body" color={theme.colors.textSecondary} style={styles.centre}>
+          <Animated.View style={[styles.lineWide, motion.lineB]}>
+            <ThemedText
+              variant="body"
+              color={theme.colors.textSecondary}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+              style={styles.centre}
+            >
               Type the 4-digit code on your receipt.
             </ThemedText>
           </Animated.View>
@@ -180,33 +196,6 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
       <HelpSheet copy={HELP_COPY.join} open={help.open} onClose={help.hide} />
     </Screen>
   );
-}
-
-/** Camera permission, checked again when the app comes back (e.g. from Settings). */
-function useCameraAccess(onGranted: () => void) {
-  const [permission, request, check] = useCameraPermissions();
-  const granted = permission?.granted ?? false;
-
-  // Allowed before (or just now, in Settings): the camera comes on by itself.
-  useEffect(() => {
-    if (granted) onGranted();
-  }, [granted, onGranted]);
-
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (next) => {
-      if (next === 'active') void check();
-    });
-    return () => sub.remove();
-  }, [check]);
-
-  const state: CameraAccess = !permission
-    ? 'unknown'
-    : permission.granted
-      ? 'granted'
-      : permission.canAskAgain
-        ? 'ask'
-        : 'denied';
-  return { state, request };
 }
 
 interface JoinMotionInput {
@@ -308,6 +297,13 @@ const styles = StyleSheet.create({
   line: {
     left: 40,
     right: 40,
+  },
+  // Out to the screen's inset, so the typing line stays on one line in every venue's font.
+  lineWide: {
+    position: 'absolute',
+    top: 0,
+    left: -16,
+    right: -16,
   },
   boxes: {
     left: 0,

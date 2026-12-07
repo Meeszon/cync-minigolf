@@ -1,0 +1,132 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+
+import { gameState, type Round, type RoundEvent } from '@/domain';
+import { providersFor } from '@/testing/providers';
+import { venues } from '@/venue/venues';
+
+import { CLOSE_RESULTS_COPY } from './close-results-sheet';
+import { RESULTS_HEADER_COPY } from './results-header';
+import { ResultsScreen } from './results-screen';
+
+// Skia is native; the screen's header and close warning are what is tested here.
+jest.mock('@/components/ground', () => ({
+  ...jest.requireActual('@/components/ground'),
+  Ground: () => null,
+}));
+jest.mock('./podium-card', () => ({ PodiumCard: () => null }));
+jest.mock('./race-card', () => ({ RaceCard: () => null }));
+jest.mock('./leaderboard-card', () => ({ LeaderboardCard: () => null }));
+jest.mock('./fireworks', () => ({ Fireworks: () => null }));
+jest.mock('./carry', () => ({ FlyLayer: () => null, measureView: async () => null }));
+
+const round: Round = {
+  joinCode: '1234',
+  course: { holes: [{ number: 1, par: 3 }] },
+  balls: [
+    { id: 'blue', colorName: 'Blue' },
+    { id: 'red', colorName: 'Red' },
+  ],
+};
+
+function gameOf(returned: boolean) {
+  const events: RoundEvent[] = [];
+  for (const ball of round.balls) {
+    events.push({ type: 'ballHoled', hole: 1, ball: ball.id, seq: events.length + 1 });
+  }
+  if (returned) events.push({ type: 'roundEnded', seq: events.length + 1 });
+  return gameState(round, events, { strokeCap: 9 });
+}
+
+async function setup(returned = false, venue = venues.cync) {
+  const onHome = jest.fn();
+  await render(
+    <ResultsScreen game={gameOf(returned)} round={round} you="blue" field={null} onHome={onHome} />,
+    { wrapper: providersFor(venue) },
+  );
+  return { onHome };
+}
+
+/** Lets a step change land, so the next one is taken. */
+async function settle() {
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(1000);
+  });
+}
+
+const press = async (label: string) => {
+  await act(async () => fireEvent.press(screen.getByLabelText(label)));
+  await settle();
+};
+
+const { close, back } = RESULTS_HEADER_COPY;
+
+describe('Results', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  describe('the header', () => {
+    it('has × on the podium and Back on the later steps', async () => {
+      await setup();
+      expect(screen.getByLabelText(close)).toBeTruthy();
+      expect(screen.queryByLabelText(back)).toBeNull();
+
+      await press('Next: against par');
+      expect(screen.getByLabelText(back)).toBeTruthy();
+      expect(screen.queryByLabelText(close)).toBeNull();
+
+      await press('Next: the leaderboard');
+      expect(screen.getByLabelText(back)).toBeTruthy();
+    });
+
+    it('goes back a step at a time to the podium', async () => {
+      await setup();
+      await press('Next: against par');
+      await press('Next: the leaderboard');
+      await press(back);
+      expect(screen.getByLabelText('Next: the leaderboard')).toBeTruthy();
+      await press(back);
+      expect(screen.getByLabelText('Next: against par')).toBeTruthy();
+      expect(screen.getByLabelText(close)).toBeTruthy();
+    });
+  });
+
+  describe('closing', () => {
+    it.each(Object.values(venues))('× asks first, and Stay stays ($id)', async (venue) => {
+      const { onHome } = await setup(false, venue);
+      expect(screen.queryByText(CLOSE_RESULTS_COPY.gone)).toBeNull();
+
+      await press(close);
+      expect(screen.getByText(CLOSE_RESULTS_COPY.gone)).toBeTruthy();
+      expect(screen.getByText(CLOSE_RESULTS_COPY.ballsNext)).toBeTruthy();
+      expect(onHome).not.toHaveBeenCalled();
+
+      await press(CLOSE_RESULTS_COPY.stay);
+      expect(screen.queryByText(CLOSE_RESULTS_COPY.gone)).toBeNull();
+      expect(screen.getByLabelText(close)).toBeTruthy();
+      expect(onHome).not.toHaveBeenCalled();
+    });
+
+    it('goes on once confirmed', async () => {
+      const { onHome } = await setup();
+      await press(close);
+      await press(CLOSE_RESULTS_COPY.close);
+      expect(onHome).toHaveBeenCalledTimes(1);
+    });
+
+    it('says nothing about the balls once they are in', async () => {
+      await setup(true);
+      await press(close);
+      expect(screen.getByText(CLOSE_RESULTS_COPY.gone)).toBeTruthy();
+      expect(screen.queryByText(CLOSE_RESULTS_COPY.ballsNext)).toBeNull();
+    });
+
+    it('Home on the leaderboard does not ask', async () => {
+      const { onHome } = await setup();
+      await press('Next: against par');
+      await press('Next: the leaderboard');
+      await press('Home');
+      expect(onHome).toHaveBeenCalledTimes(1);
+      expect(screen.queryByText(CLOSE_RESULTS_COPY.gone)).toBeNull();
+    });
+  });
+});

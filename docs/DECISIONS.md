@@ -202,6 +202,13 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **Reduce Motion.** Dragging, the fling and the settle stay, as in the walkthrough (it is the player's own motion); the ball's moves away jump as before, so the spin is simply cleared.
 - **Code.** The spin is the pose's extra turn (`turnX`…`turnAngle`), stepped on the UI thread (`spin.ts`, `use-ball-spin.ts`); the turns compose as quaternions in `sphere.ts`. Gesture Handler is now set up (`GestureHandlerRootView` in the root layout, its Jest mocks in `src/testing/jest-setup.ts`).
 
+**Results: back and the close warning (step 4.13.4, 2026-12-07):**
+
+- **Back on the later steps.** On against par and the leaderboard the header's × becomes a chevron back ("Back") to the step before, the owner's ask (the walkthrough keeps × on every step). It is the same step change as a swipe back or a tap on the bar, so the flyers and the cross-fade are the same. The icons cross-fade with the header's own swap (`HeaderSwap`, now shared in `components/screen/header-swap.tsx`).
+- **× asks first.** The walkthrough's × opens "Close without saving?" while the round is not saved. Saving is M3, so ours is the same idea without it: the help sheets' style (caps label, lines, no separate title), "Close results" to go on as × did, "Stay" to close the sheet. The line about the balls shows only while they are out (with them in, closing leaves for Join a round). The words are ours (OPEN: Help copy).
+- **Home does not ask.** The leaderboard's Home is the plain way on; only × (from the podium, before the other steps are seen) asks. In the walkthrough Home is Save my round, which opens the save sheet instead.
+- **"You won’t be able to open these results again"** holds in the app: Return balls has no way back, and leaving for Join lets go of the round. The one exception is a relaunch on Return balls, which comes back on Results (OPEN: Return balls after a relaunch).
+
 **Help sheets and the top-right gap (step 4.13.1 and 4.13.2, 2026-12-07):**
 
 - **One help sheet.** Every header ? opens a `HelpSheet`: the shared `Sheet` with a caps label on top (the instruction sheet's `SheetTitle`), then a few `SheetLine`s that explain themselves, and Got it. No separate title under the label (owner, 7 Dec). The words for every screen are data in `src/screens/help-copy.ts` (OPEN: Help copy). Your group during the round uses it too, with its walkthrough words and the label added, so every ? looks the same.
@@ -209,3 +216,10 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **Not started has Help top right.** The walkthrough hides Fix a score until the round is live, which left the corner empty from Your group (which has a ?) to the round's first putt. Help now holds the place and cross-fades to the pen when the round goes live, using the header's own swap; it stays through the first ball's landing.
 - **Sheets cover the header.** The header sits over the content (z 3); the sheet's scrim now goes over it too, as on the boards, so the header's buttons can't be tapped under an open sheet.
 - **Opening a help sheet puts the keyboard away** (which sends a name being typed), and Join's camera stops scanning while it is up.
+
+**Join: the camera on request, Back while typing (step 4.13.3, 2026-12-07):**
+
+- **The camera is off on arrival**, also once it is allowed (owner, 7 Dec): the window shows the camera-off state ("Enable camera") until it is tapped. The walkthrough always arrives on Camera off and its only way on is that tap; what it does not show is the off state after permission is given. Ours is the same window and words either way; a tap turns the camera on at once when allowed, asks iOS the first time, and opens Settings after a no (coming back allowed then turns it on, as that tap asked for it).
+- **It goes off again** when typing starts, when Join is covered (`cameraLive`), and when the app goes to the background (not on "inactive", which iOS's own prompt causes). Back on the window it stays off until tapped again; the walkthrough's board turns it back on after typing, the owner asked for off. The picture fades out over the same 300 ms as it fades in, instead of cutting.
+- **Back while typing.** The typing state's top left is the chevron back ("Back", the app's `back` icon, as on Pick your ball), not in the walkthrough, whose way back is the number pad's left key (kept too). Both run the same scan ⇄ type glide. Help moves to the top right while typing, in Profile's place (Profile does nothing until M3 and has no use mid-code); both corners cross-fade with `HeaderSwap`.
+- **"Type the 4-digit code on your receipt." on one line.** At the board's 16 pt with the scan line's 40 pt sides it needs about 292 pt in Lexend and 303 pt in Area (Tap Ins) but has 295 on the 13 mini, so it wrapped. It now runs out to the screen's 24 pt sides (327 pt) on one line, and shrinks to at most 85% should a font still not fit.

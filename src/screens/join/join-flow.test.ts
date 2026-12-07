@@ -63,6 +63,17 @@ describe('joinFlow', () => {
     expect(joinFlow(accepted, { type: 'closeCode' })).toBe(accepted);
   });
 
+  it('turns the camera off for typing, and it stays off back on the window', () => {
+    const typing = run({ type: 'cameraOn' }, { type: 'openCode' });
+    expect(typing.cameraOn).toBe(false);
+    expect(joinFlow(typing, { type: 'closeCode' }).cameraOn).toBe(false);
+  });
+
+  it('turns the camera off when asked', () => {
+    expect(run({ type: 'cameraOn' }, { type: 'cameraOff' }).cameraOn).toBe(false);
+    expect(joinFlow(initialJoinFlow, { type: 'cameraOff' })).toBe(initialJoinFlow);
+  });
+
   it('closes the pad back to the camera and empties the boxes', () => {
     const state = run({ type: 'openCode' }, ...digits('48'), { type: 'closeCode' });
     expect(state).toMatchObject({ mode: 'scan', value: '' });

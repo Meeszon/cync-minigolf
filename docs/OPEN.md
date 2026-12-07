@@ -31,7 +31,10 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 - **Spec pages for the onboarding screens** (owner): Join, Pick your ball, Your name and Your group have no page in `docs/screens/`, so their motion lives only as values in the code. Write them (from the walkthrough) or accept the code as their spec. Your name's spin the ball is written up in DECISIONS (Spin the ball) for now.
 - **Help copy** (designer/venue): written by us, to confirm. Every ? opens a `HelpSheet` (caps label, a few lines, Got it); the words are in `src/screens/help-copy.ts`:
   - The words for every screen are in that file; read them there or on the phone.
+  - Results' close warning (`screens/results/close-results-sheet.tsx`): "Close results?", "You won’t be able to open these results again.", "Next, bring your balls back to the front desk." (while the balls are out), Close results / Stay. The walkthrough's version offers Save my round (M3).
 - **Profile** (designer): Join a round and Return balls have a Profile button; it waits for Save my round (M3) and does nothing.
+- **Join's header while typing** (designer): not designed. Built: the top left is a chevron back (owner, 7 Dec) and Help moves top right, in Profile's place, until you are back on the camera window. Confirm, or say where Help and Profile go.
+- **Join's camera after typing** (designer): the walkthrough turns the camera back on when you leave typing. Built: it stays off until the window is tapped again, as the owner asked for the camera on arrival.
 - **QR contents** (designer of the receipt, backend): not decided. The app takes the last run of exactly 4 digits in the QR, so a bare code and a link with the code both work.
 
 ## Round not started

@@ -1,5 +1,5 @@
 import { CameraView } from 'expo-camera';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
@@ -24,6 +24,7 @@ const CORNERS = [
   { d: 'M68 296 H42 A20 20 0 0 1 22 276 V250', x: 1, y: -1 },
 ] as const;
 const LOCK = 71;
+const FADE = 300;
 
 export type CameraAccess = 'unknown' | 'ask' | 'granted' | 'denied';
 
@@ -54,9 +55,10 @@ export function ScanWindow({
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const on = useSharedValue(cameraOn ? 1 : 0);
+  const feedMounted = useFadingOut(cameraOn, FADE);
 
   useEffect(() => {
-    on.set(withTiming(cameraOn ? 1 : 0, { duration: 300, easing: Easing.out(Easing.ease) }));
+    on.set(withTiming(cameraOn ? 1 : 0, { duration: FADE, easing: Easing.out(Easing.ease) }));
   }, [cameraOn, on]);
 
   const feedStyle = useAnimatedStyle(() => ({ opacity: on.get() }));
@@ -85,13 +87,13 @@ export function ScanWindow({
         accessibilityRole="image"
         accessibilityLabel="Camera picture, looking for a QR code"
       >
-        {cameraOn ? (
+        {feedMounted ? (
           <CameraView
             style={StyleSheet.absoluteFill}
             facing="back"
             active={active}
             barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-            onBarcodeScanned={scanning ? (result) => onScanned(result.data) : undefined}
+            onBarcodeScanned={scanning && cameraOn ? (result) => onScanned(result.data) : undefined}
           />
         ) : null}
         {CORNERS.map((corner) => (
@@ -144,6 +146,22 @@ export function ScanWindow({
       </Animated.View>
     </View>
   );
+}
+
+/** True while `shown`, and for `ms` after, so the picture fades out instead of cutting. */
+function useFadingOut(shown: boolean, ms: number) {
+  const [wasShown, setWasShown] = useState(shown);
+  const [fading, setFading] = useState(false);
+  if (wasShown !== shown) {
+    setWasShown(shown);
+    setFading(!shown);
+  }
+  useEffect(() => {
+    if (!fading) return;
+    const done = setTimeout(() => setFading(false), ms);
+    return () => clearTimeout(done);
+  }, [fading, ms]);
+  return shown || fading;
 }
 
 interface CornerProps {

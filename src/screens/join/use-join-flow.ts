@@ -109,6 +109,7 @@ export function useJoinFlow({ join, onJoined, reduceMotion }: UseJoinFlowOptions
   return {
     state,
     cameraOn: useCallback(() => send({ type: 'cameraOn' }), [send]),
+    cameraOff: useCallback(() => send({ type: 'cameraOff' }), [send]),
     openCode: useCallback(() => send({ type: 'openCode' }), [send]),
     closeCode: useCallback(() => send({ type: 'closeCode' }), [send]),
     deleteDigit: useCallback(() => send({ type: 'delete' }), [send]),

@@ -6,7 +6,7 @@ export type JoinError = 'wrongCode' | 'unreachable';
 
 export interface JoinFlowState {
   mode: 'scan' | 'code';
-  /** The player turned the camera on and the phone allows it. */
+  /** The player turned the camera on (it is off on arrival, while typing and in the background). */
   cameraOn: boolean;
   value: string;
   /** A code is being checked, or the boxes are clearing after a wrong one: no input. */
@@ -20,6 +20,7 @@ export interface JoinFlowState {
 
 export type JoinFlowAction =
   | { type: 'cameraOn' }
+  | { type: 'cameraOff' }
   | { type: 'openCode' }
   | { type: 'closeCode' }
   | { type: 'digit'; digit: string }
@@ -46,9 +47,12 @@ export function joinFlow(state: JoinFlowState, action: JoinFlowAction): JoinFlow
     case 'cameraOn':
       return state.cameraOn ? state : { ...state, cameraOn: true };
 
+    case 'cameraOff':
+      return state.cameraOn ? { ...state, cameraOn: false } : state;
+
     case 'openCode':
       if (state.mode === 'code' || state.locked || state.busy || state.accepted) return state;
-      return { ...state, mode: 'code', value: '', error: null };
+      return { ...state, mode: 'code', cameraOn: false, value: '', error: null };
 
     case 'closeCode':
       if (state.mode === 'scan' || state.busy || state.accepted) return state;

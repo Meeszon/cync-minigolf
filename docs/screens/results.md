@@ -30,7 +30,18 @@ number comes from `gameState` and `fieldPlace` (`src/domain`).
 
 ## Layout
 
-- **Header**: `ScreenHeader` "Results", × on the left (does what Home does), Share on the right.
+- **Header** (`results-header.tsx`): `ScreenHeader` "Results", Share on the right. On the left:
+  on the podium the × ("Close"), which opens the close warning; on against par and the
+  leaderboard a chevron back ("Back"), which goes to the step before (as a swipe back or a tap on
+  that step's bar: the same step change, flyers and all). The two cross-fade in place
+  (`HeaderSwap`) as the step changes.
+- **Close warning** (`close-results-sheet.tsx`): the shared `Sheet` in the help sheets' style:
+  caps label "Close results?", the line "You won’t be able to open these results again.", and
+  while the balls are still out "Next, bring your balls back to the front desk."; then "Close
+  results" (`PrimaryButton`, 24 under the lines), which does what Home does, and "Stay" (a 44
+  tall `TextButton`, 10 under it), which only closes the sheet (as a tap on the scrim does). The
+  sheet goes over everything, the header included; it starts down and the screen glides on 120 ms
+  later.
 - **Step track**: 44 tall under the header, three bars 3 tall (radius 2), 6 apart. Steps done and
   current are white, the rest 24% white; the colour fades in 200 ms. Each bar is a button: another
   step goes there, the current one replays.
@@ -114,9 +125,15 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
 ## Differences
 
 - The walkthrough's last button is "Save my round" (M3); the board's post-save label "Home" is
-  used. Home and × glide on to Return balls, or straight to Join a round (leaving the round) when
+  used. Home and × (once confirmed) glide on to Return balls, or straight to Join a round (leaving the round) when
   the balls are already in (`return-balls.md`).
 - Share is shown and does nothing (M3).
+- The walkthrough's close warning ("Close without saving?": "You won't be able to open these
+  results again. Save your round to keep them.", Save my round / Close without saving) offers
+  saving, which is M3. Ours keeps its first line, drops saving, and says what comes next; Home
+  does not ask (see DECISIONS).
+- The walkthrough's Results header keeps the × on every step; the chevron back on the later
+  steps is the owner's (7 Dec).
 - The leaderboard's tooltips (a tap on a bar) are not built.
 - Ties are not designed: tied players share the place number, the block height and the crown
   (OPEN: Ties on the podium).

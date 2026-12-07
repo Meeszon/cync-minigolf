@@ -35,11 +35,13 @@ import { scoresView } from '@/screens/round/scores-view';
 import { useTheme } from '@/theme/theme-provider';
 
 import { FlyLayer, measureView, type DiscSpots, type FlyLayerHandle } from './carry';
+import { CloseResultsSheet } from './close-results-sheet';
 import { Fireworks, type FireworkHole } from './fireworks';
 import { planFireworks, type FireworksPlan } from './fireworks-plan';
 import { LeaderboardCard, type LeaderboardCardHandle } from './leaderboard-card';
 import { PodiumCard, type PodiumCardHandle } from './podium-card';
 import { RaceCard, type RaceCardHandle } from './race-card';
+import { ResultsHeader } from './results-header';
 import { RESULTS, stageHeightIn } from './results-layout';
 import { fitFor, resultsPlayers, resultsView } from './results-view';
 
@@ -223,6 +225,7 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
 
   const onSegment = (s: Step) => (s === step ? replayStep(s) : void go(s));
   const onNext = () => (step === 2 ? onHome() : void go(step + 1));
+  const onBack = () => void go(step - 1);
 
   const goRef = useRef(go);
   useLayoutEffect(() => {
@@ -244,6 +247,8 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
       }),
     [],
   );
+
+  const { asking, askToClose, stay, closeResults } = useCloseWarning(onHome);
 
   const [coverOpen, setCoverOpen] = useState(false);
   const cover = useSharedValue(0);
@@ -277,11 +282,7 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
   return (
     <Screen testID="results-screen">
       <Fireworks plan={fireworks} holes={holes} />
-      <ScreenHeader
-        title="Results"
-        left={<RoundIconButton icon="dismiss" label="Close" onPress={onHome} />}
-        right={<RoundIconButton icon="share" label="Share" />}
-      />
+      <ResultsHeader firstStep={step === 0} onClose={askToClose} onBack={onBack} />
       <GlideView
         style={[
           styles.body,
@@ -344,8 +345,32 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
       {coverOpen ? (
         <Scorecard game={game} round={round} progress={cover} onClose={closeCover} />
       ) : null}
+      <CloseResultsSheet
+        open={asking}
+        ballsOut={!game.ballsReturned}
+        onStay={stay}
+        onClose={closeResults}
+      />
     </Screen>
   );
+}
+
+/** × asks first; going on lets the sheet start down before the screen glides away. */
+function useCloseWarning(onClose: () => void) {
+  const [asking, setAsking] = useState(false);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => clearTimeout(leaveTimer.current ?? undefined), []);
+  const askToClose = useCallback(() => setAsking(true), []);
+  const stay = useCallback(() => setAsking(false), []);
+  const closeResults = useCallback(() => {
+    if (leaveTimer.current) return;
+    setAsking(false);
+    leaveTimer.current = setTimeout(() => {
+      leaveTimer.current = null;
+      onClose();
+    }, RESULTS.closeSheet.leaveAfter);
+  }, [onClose]);
+  return { asking, askToClose, stay, closeResults };
 }
 
 function Card({

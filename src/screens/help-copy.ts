@@ -5,7 +5,7 @@ export const HELP_COPY = {
   join: {
     label: 'Join a round',
     lines: [
-      'Scan the QR code on your receipt, or tap Type the 4 digits and enter the code from it.',
+      'Tap the camera window to scan the QR code on your receipt, or tap the boxes and type its 4-digit code.',
       'Everyone can join on their own phone, or one phone can keep score for the whole group.',
     ],
   },

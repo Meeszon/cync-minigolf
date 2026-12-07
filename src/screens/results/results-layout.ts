@@ -80,6 +80,7 @@ export const RESULTS = {
     line: 2.5,
   },
   cover: { from: 24, fadeIn: 300, riseIn: 380, out: 200 },
+  closeSheet: { buttonGap: 10, leaveAfter: 120 },
 } as const;
 
 /** The stage's height before it is measured: the body less the track and the buttons under it. */
