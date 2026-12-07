@@ -24,6 +24,7 @@ export const tapins: Venue = {
       buttonFill: 'rgba(25,255,200,0.14)',
       buttonEdge: 'rgba(25,255,200,0.38)',
       cupEdge: '#0A533D',
+      cupLip: 'rgba(255,255,255,0.12)',
     },
     gradients: {
       ground: { colors: ['#00664F', '#005342', '#00332A'], positions: [0, 0.45, 1] },

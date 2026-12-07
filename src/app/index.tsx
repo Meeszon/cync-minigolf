@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BallWarmup } from '@/components/ball';
 import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
-import { DevLink } from '@/dev/dev-link';
 import { roundStore, useRound } from '@/round/app-round';
 import { JoinScreen } from '@/screens/join/join-screen';
 
@@ -88,7 +87,6 @@ export default function JoinRoute() {
       <JoinScreen key={fresh} join={join} onJoined={onJoined} cameraLive={live} />
       {/* The balls of Pick your ball, made ready while the code is scanned. */}
       <BallWarmup />
-      <DevLink />
     </GlideProvider>
   );
 }

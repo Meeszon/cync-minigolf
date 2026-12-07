@@ -211,11 +211,11 @@ as the vs par numbers. The ranking itself (`game.ranking`) is for Results and Sc
 
 ### 10. A hole in one
 
-A new entry in `game.holesInOne` while this screen is showing the hole. The moment itself (the
-hole opens under the ball, "Hole in one!", the coupon for the first of the round) is plan step
-4.9. For now a hook (`useHoleInOne`) sees it and shows a labelled placeholder note
-("Hole in one: <name> on hole N. Placeholder for plan step 4.9"); the turn passes as usual. A
-relaunch does not replay old ones.
+A new entry in `game.holesInOne` while this screen is showing the hole plays the Hole in one
+moment over the screen (docs/screens/hole-in-one.md). The hole opens under the ball and the ball
+drops in. The round's first one also gets the coupon; a later one gets "Hole in one!" in the
+venue's text colour. The screen holds the turn on that ball until the moment passes it on, and then
+the dial rolls as on any turn. A relaunch does not replay old ones.
 
 ### 11. The round ending
 
@@ -274,8 +274,8 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 |---|---|---|
 | `Sheet` (`components/sheet/sheet.tsx`) | `open`, `onClose`, `labelledBy`, children; `SheetTitle`. Scrim + floating card, the venue's sheet gradient; rises 500 ms / falls 340 ms on the sheet curve; reduced: fades. | Your group during the round's help, Results' Save my round, the close warning, Order's sheets |
 | `TeeCircle` (`screens/round/tee-circle.tsx`) | `size`, `landing` (plays the flash), `visible` | Not started only |
-| `DialCircle` (`components/dial/dial-circle.tsx`) | `radius`, `gap` (the cut round the tee) | Round, (Hole in one dims it) |
-| `BallDial` (`components/dial/ball-dial.tsx`) | `balls` (id, colour, glyph), `live`, `next`, `previous`, `phase`, geometry; a `spin(ball)` handle for a putt. 3D `Ball`s on one Skia canvas, moved by one UI-thread frame callback that does nothing at rest. | Round; the Hole in one moment takes the live ball from it |
+| `DialCircle` (`components/dial/dial-circle.tsx`) | `radius`, `gap` (the cut round the tee), `hidden` (Hole in one fades it) | Round, Hole in one |
+| `BallDial` (`components/dial/ball-dial.tsx`) | `balls` (id, colour, glyph), `live`, `next`, `previous`, `phase`, geometry; a `spin(ball)` handle for a putt. 3D `Ball`s on one Skia canvas, moved by one UI-thread frame callback that does nothing at rest. | Round; the Hole in one moment takes the live ball from it (`lend`, `giveBack`) |
 | `RankList` (`components/ranking/rank-list.tsx`) | `title`, `column`, `rows` (name, initial, colour, value, note, done, bold), `active` (highlight row or null), `visible` | Results' leaderboard (value = total, note = vs par) |
 | `BallDot` | (existing) | Scores header, Results |
 | `BottomNav` centre `{ kind: 'round', hole, holes, started }` | The Number ring: dashed before the round, solid in play, the number rolling | Scores (filled white), Hole in one, Return balls |
@@ -285,15 +285,19 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 ## Reaching each state (dev panel)
 
 - Not started: Dev panel › Join a new simulated round, then Pick your ball, Your name, Your group,
-  Join the round. Autoplay is paused, so the round waits.
+  Join the round. Autoplay is paused, so the round waits. Quicker: the dev strip (DEV, on every
+  screen) on Join › → Round, or on Pick your ball › Skip to the round.
 - The round starting: Sensors › Ball on tee 1 (or Autoplay 1×; the first tee comes after the
   simulated phones join).
-- A stroke, holed, a hole in one, the cap: Sensors › Stroke, Holed, Hole in one (holed before any
-  stroke), Strokes to the cap, for the live ball. Pause autoplay first.
+- A stroke, holed, a hole in one, the cap: Sensors · turn › Stroke, Holed, Strokes to the cap, and
+  Hole in one · coupon › Hole in one (holed before any stroke), for the live ball. Pause autoplay
+  first. Or, to watch it happen, the dev strip on the round: Tee 1 / Stroke, Holed, Hole in one,
+  Coupon HIO (the coupon moment, whatever the round has had), Next hole, Last turn, Replay, End,
+  and autoplay's ❚❚ / 1× / 5× / 20×.
 - Turns passing, new holes, the end: Autoplay 1×, 5× or 20×; End: balls returned / desk.
 - A late joiner: Autoplay until the round is on, then Leave and join the code again from Join a
   round (or "New round, join it on Join"), through every step to Join the round.
-- Another phone joining mid-round: Phone joins (while there is an open seat).
+- Another phone joining mid-round: Phones joining › Phone joins (while there is an open seat).
 - A relaunch: close the app from the app switcher and open it again.
 
 ## Differences between the boards (built as the walkthrough)

@@ -134,8 +134,8 @@ A 4 px dot in the tile's top right corner (3 in), in the tile's text colour.
 
 ### 8. A hole in one
 
-The tile is solid white. On Scores the moment is skipped (CONTEXT › Hole in one): the step 4.9
-placeholder note does not show; it shows only for one that happens while the hole is showing.
+The tile is solid white. On Scores the moment is skipped (CONTEXT › Hole in one): the Hole in one
+moment does not play; it plays only for one that happens while the hole is showing.
 
 ### 9. The round ending
 
@@ -170,9 +170,9 @@ touch), so a swap never waits for anything to be built and there is no empty fra
 - Two to six players: Dev panel › Round › pick 2, 3, 4, 5 or 6, then Join a new simulated round,
   and go through Pick your ball, Your name, Your group, Join the round.
 - The round on: Sensors › Ball on tee 1 (or Autoplay 1×). Then tap "Hole 1" or the ring.
-- Finished holes and heat: Autoplay 5× or 20× for a while (Pause to hold), or Sensors › Stroke /
-  Holed / Hole in one / Strokes to the cap.
-- A fixed score: Sensors › Fix last hole +1 (the live ball's last hole with strokes, one more).
+- Finished holes and heat: Autoplay 5× or 20× for a while (Pause to hold), or Sensors · turn ›
+  Stroke / Holed / Strokes to the cap, and Hole in one · coupon › Hole in one.
+- A fixed score: Sensors · turn › Fix last hole +1 (the live ball's last hole with strokes, one more).
 - The round ending on Scores: Autoplay 20× with Scores open, or End: desk.
 - Each venue: Dev panel › Venue.
 - Reduce Motion: iOS Settings › Accessibility › Motion › Reduce Motion.

@@ -1,0 +1,225 @@
+import { gameState, type BallId, type GameState, type Round, type RoundEvent } from '@/domain';
+import { roundView } from '@/screens/round/round-view';
+
+import {
+  couponWaiting,
+  emptyMoments,
+  firstUnseen,
+  heldHoleInOne,
+  holdTurn,
+  momentContent,
+  momentKind,
+  moments,
+  momentsBusy,
+  unseenHolesInOne,
+} from './hole-in-one-view';
+
+const round: Round = {
+  joinCode: '1234',
+  course: {
+    holes: [
+      { number: 1, par: 2 },
+      { number: 2, par: 3 },
+    ],
+  },
+  balls: [
+    { id: 'A', colorName: 'Blue' },
+    { id: 'B', colorName: 'Red' },
+    { id: 'C', colorName: 'Green' },
+  ],
+};
+
+type Step = Omit<RoundEvent, 'seq'> | Step[];
+function play(steps: Step[]): GameState {
+  const flat = (s: Step): Omit<RoundEvent, 'seq'>[] => (Array.isArray(s) ? s.flatMap(flat) : [s]);
+  const events = steps.flatMap(flat).map((e, i) => ({ ...e, seq: i + 1 }) as RoundEvent);
+  return gameState(round, events, { strokeCap: 9 });
+}
+const tee = (hole: number, ball: BallId) => ({ type: 'ballAtTee', hole, ball }) as const;
+const stroke = (hole: number, ball: BallId) => ({ type: 'stroke', hole, ball }) as const;
+const holed = (hole: number, ball: BallId) => ({ type: 'ballHoled', hole, ball }) as const;
+const named = (ball: BallId, name: string) => ({ type: 'playerNamed', ball, name }) as const;
+const allAtTee = (hole: number) => round.balls.map((b) => tee(hole, b.id));
+const holeOut = (hole: number, ball: BallId, n: number) => [
+  ...Array.from({ length: n }, () => stroke(hole, ball)),
+  holed(hole, ball),
+];
+const features = { order: true, coupon: true, stats: true };
+
+describe('momentKind', () => {
+  it('plays the coupon for the hole in one that earned it, while the venue has coupons', () => {
+    const game = play([allAtTee(1), holeOut(1, 'A', 1), holeOut(1, 'B', 1)]);
+    expect(momentKind(game, { ball: 'A', hole: 1 }, features)).toBe('coupon');
+    expect(momentKind(game, { ball: 'B', hole: 1 }, features)).toBe('later');
+  });
+
+  it('plays the first one as a later one where the venue has the coupon off', () => {
+    const game = play([allAtTee(1), holeOut(1, 'A', 1)]);
+    expect(momentKind(game, { ball: 'A', hole: 1 }, { ...features, coupon: false })).toBe('later');
+  });
+
+  it('plays no coupon once another phone has used it', () => {
+    const game = play([allAtTee(1), holeOut(1, 'A', 1), { type: 'couponRedeemed' }]);
+    expect(momentKind(game, { ball: 'A', hole: 1 }, features)).toBe('later');
+  });
+});
+
+describe('couponWaiting', () => {
+  it('waits in the Order tab from the first hole in one until a phone uses it', () => {
+    expect(couponWaiting(play([allAtTee(1)]), features)).toBe(false);
+    const aced = play([allAtTee(1), holeOut(1, 'A', 1)]);
+    expect(couponWaiting(aced, features)).toBe(true);
+    expect(couponWaiting(aced, { ...features, coupon: false })).toBe(false);
+    // The Order tab is where it waits: without Order there is no dot to show.
+    expect(couponWaiting(aced, { ...features, order: false })).toBe(false);
+    const used = play([allAtTee(1), holeOut(1, 'A', 1), { type: 'couponRedeemed' }]);
+    expect(couponWaiting(used, features)).toBe(false);
+  });
+});
+
+describe('holdTurn', () => {
+  it('keeps the turn on the ball that holed in one until its moment lets it go', () => {
+    const game = play([allAtTee(1), holeOut(1, 'A', 1)]);
+    expect(game.activeBall).toBe('B');
+    const held = holdTurn(game, round, { ball: 'A', hole: 1 });
+    expect(held.activeBall).toBe('A');
+    expect(held.currentHole).toBe(1);
+    expect(held.upNext).toEqual(['B', 'C']);
+    const view = roundView(held, round);
+    expect(view.live).toBe('A');
+    expect(view.next).toBe('B');
+    // The ball shows its 1, its row is still the live one.
+    expect(view.balls[0].glyph).toBe('1');
+    expect(view.rows[0]).toMatchObject({ value: '1', bold: true, done: false });
+    expect(view.activeRow).toBe(0);
+  });
+
+  it('keeps the hole on screen when the hole in one finished it', () => {
+    const game = play([allAtTee(1), holeOut(1, 'A', 2), holeOut(1, 'B', 3), holeOut(1, 'C', 1)]);
+    expect(game.currentHole).toBe(2);
+    const held = holdTurn(game, round, { ball: 'C', hole: 1 });
+    expect(held.currentHole).toBe(1);
+    expect(held.activeBall).toBe('C');
+    expect(held.upNext).toEqual([]);
+    // Hole 1 goes round in group order.
+    expect(held.turnOrder).toEqual(['A', 'B', 'C']);
+    const view = roundView(held, round);
+    expect(view.rows.map((r) => r.done)).toEqual([true, true, false]);
+  });
+
+  it('keeps the round going on screen when the hole in one ended it', () => {
+    const game = play([
+      allAtTee(1),
+      holeOut(1, 'A', 2),
+      holeOut(1, 'B', 2),
+      holeOut(1, 'C', 2),
+      allAtTee(2),
+      holeOut(2, 'A', 2),
+      holeOut(2, 'B', 2),
+      holeOut(2, 'C', 1),
+    ]);
+    expect(game.status).toBe('ended');
+    const held = holdTurn(game, round, { ball: 'C', hole: 2 });
+    expect(held.status).toBe('playing');
+    expect(held.activeBall).toBe('C');
+    expect(roundView(held, round).hole).toBe(2);
+  });
+
+  it('lets the rest of the game go on meanwhile (a name typed on another phone)', () => {
+    const game = play([allAtTee(1), holeOut(1, 'A', 1), named('B', 'Robin')]);
+    const held = holdTurn(game, round, { ball: 'A', hole: 1 });
+    expect(held.players.find((p) => p.ball === 'B')?.name).toBe('Robin');
+  });
+});
+
+describe('momentContent', () => {
+  it('says who aced which hole, in their ball’s colours', () => {
+    const game = play([named('A', 'Alex'), allAtTee(1), holeOut(1, 'A', 1)]);
+    expect(momentContent(game, round, { ball: 'A', hole: 1 }, 'later')).toEqual({
+      ball: 'A',
+      hole: 1,
+      seat: 0,
+      name: 'Alex',
+      glyph: '1',
+      print: '#0B6FD8',
+      fill: '#6EB0F5',
+      aceLine: 'Alex aced hole 1',
+      announcement: 'Hole in one! Alex aced hole 1',
+    });
+    expect(momentContent(game, round, { ball: 'A', hole: 1 }, 'coupon').announcement).toBe(
+      'Hole in one! Alex aced hole 1. A free drink, on the house.',
+    );
+  });
+});
+
+describe('unseenHolesInOne', () => {
+  it('finds each hole in one once, even when a fix takes it away and gives it back', () => {
+    const seen = new Set<string>();
+    expect(unseenHolesInOne(seen, [{ ball: 'A', hole: 1 }])).toEqual([{ ball: 'A', hole: 1 }]);
+    expect(unseenHolesInOne(seen, [{ ball: 'A', hole: 1 }])).toEqual([]);
+    expect(unseenHolesInOne(seen, [])).toEqual([]);
+    expect(unseenHolesInOne(seen, [{ ball: 'A', hole: 1 }])).toEqual([]);
+    expect(
+      unseenHolesInOne(seen, [
+        { ball: 'A', hole: 1 },
+        { ball: 'B', hole: 1 },
+      ]),
+    ).toEqual([{ ball: 'B', hole: 1 }]);
+  });
+});
+
+describe('firstUnseen', () => {
+  it('finds the next hole in one not seen yet, without marking it', () => {
+    const seen = new Set<string>(['A@1']);
+    const list = [
+      { ball: 'A', hole: 1 },
+      { ball: 'B', hole: 1 },
+    ];
+    expect(firstUnseen(seen, list)).toEqual({ ball: 'B', hole: 1 });
+    expect(firstUnseen(seen, list)).toEqual({ ball: 'B', hole: 1 });
+    unseenHolesInOne(seen, list);
+    expect(firstUnseen(seen, list)).toBeNull();
+  });
+});
+
+describe('moments (the queue)', () => {
+  const a = { hio: { ball: 'A', hole: 1 }, kind: 'coupon' as const };
+  const b = { hio: { ball: 'B', hole: 1 }, kind: 'later' as const };
+
+  it('plays one at a time: the turn is held on it until it passes', () => {
+    let state = moments(emptyMoments(), { type: 'found', found: [a] });
+    expect(state.current).toMatchObject({ hio: a.hio, kind: 'coupon', stage: 'waiting' });
+    expect(heldHoleInOne(state)).toEqual(a.hio);
+    expect(momentsBusy(state)).toBe(true);
+    const id = state.current!.id;
+    state = moments(state, { type: 'started', id });
+    expect(state.current?.stage).toBe('playing');
+    state = moments(state, { type: 'passed', id });
+    expect(state.current?.stage).toBe('passed');
+    expect(heldHoleInOne(state)).toBeNull();
+    // Still busy until it is over (Results waits).
+    expect(momentsBusy(state)).toBe(true);
+    state = moments(state, { type: 'ended', id });
+    expect(state.current).toBeNull();
+    expect(momentsBusy(state)).toBe(false);
+  });
+
+  it('holds the turn for the next one as soon as the first has passed', () => {
+    let state = moments(emptyMoments(), { type: 'found', found: [a] });
+    const first = state.current!.id;
+    state = moments(state, { type: 'started', id: first });
+    state = moments(state, { type: 'found', found: [b] });
+    expect(heldHoleInOne(state)).toEqual(a.hio);
+    state = moments(state, { type: 'passed', id: first });
+    // The second ball rolls in as the live ball, showing its 1.
+    expect(heldHoleInOne(state)).toEqual(b.hio);
+    state = moments(state, { type: 'ended', id: first });
+    expect(state.current).toMatchObject({ hio: b.hio, stage: 'waiting' });
+    expect(heldHoleInOne(state)).toEqual(b.hio);
+  });
+
+  it('ignores a step for a moment that is not the current one', () => {
+    const state = moments(emptyMoments(), { type: 'found', found: [a] });
+    expect(moments(state, { type: 'passed', id: 99 })).toBe(state);
+  });
+});

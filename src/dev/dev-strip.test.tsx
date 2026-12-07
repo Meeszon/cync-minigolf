@@ -1,0 +1,115 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+
+import type { ReactNode } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { DevStrip } from './dev-strip';
+
+const metrics = {
+  frame: { x: 0, y: 0, width: 375, height: 812 },
+  insets: { top: 50, left: 0, right: 0, bottom: 34 },
+};
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <SafeAreaProvider initialMetrics={metrics}>{children}</SafeAreaProvider>
+);
+
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn(() => Promise.resolve(null)),
+  setItem: jest.fn(() => Promise.resolve()),
+  removeItem: jest.fn(() => Promise.resolve()),
+}));
+
+let mockPath = '/round';
+jest.mock('expo-router', () => ({
+  usePathname: () => mockPath,
+  router: { push: jest.fn(), dismissTo: jest.fn(), back: jest.fn() },
+}));
+
+jest.mock('@/components/screen/screen-header', () => ({ useHeaderBottom: () => 100 }));
+
+// The app's simulator and round store, on a manual clock and in memory.
+jest.mock('@/round/app-round', () => {
+  const { createRoundStore } = jest.requireActual('@/round/round-store');
+  const { SimulatorRoundService } = jest.requireActual('@/round/simulator');
+  const { memoryStorage } = jest.requireActual('@/round/storage');
+  const { createManualScheduler } = jest.requireActual('@/round/testing/manual-scheduler');
+  const { useStore } = jest.requireActual('zustand');
+  const scheduler = createManualScheduler();
+  const simulator = new SimulatorRoundService({ scheduler });
+  const roundStore = createRoundStore({
+    service: simulator,
+    storage: memoryStorage(),
+    rules: { strokeCap: 9 },
+  });
+  return {
+    scheduler,
+    simulator,
+    roundStore,
+    useRound: (selector: (state: unknown) => unknown) => useStore(roundStore, selector),
+  };
+});
+
+const app = jest.requireMock('@/round/app-round');
+
+async function joinedRound() {
+  const round = app.simulator.startRound({ seed: 3, ballCount: 3 });
+  await act(() => app.roundStore.getState().join(round.joinCode));
+  return round;
+}
+
+describe('DevStrip', () => {
+  beforeEach(() => {
+    mockPath = '/round';
+  });
+
+  it('drives autoplay from the round screen, and the round moves on', async () => {
+    await joinedRound();
+    // Played ahead by hand first: autoplay must carry on from there.
+    await act(async () => {
+      app.simulator.playToNextHole();
+    });
+    await render(<DevStrip />, { wrapper });
+    const before = app.roundStore.getState().events.length;
+
+    await fireEvent.press(screen.getByLabelText('Autoplay: 20×'));
+    expect(app.simulator.getStatus().playing).toBe(true);
+    expect(app.simulator.getStatus().speed).toBe(20);
+    expect(screen.getByText(/▶20×/)).toBeTruthy();
+
+    // Two minutes of the round (6 s at 20×): the hole now being played moves on.
+    const live = app.roundStore.getState().game.activeBall;
+    const strokesOnHole2 = () =>
+      app.roundStore.getState().game.scores.find((sc: { ball: string }) => sc.ball === live)
+        .holes[1].strokes;
+    expect(strokesOnHole2()).toBe(0);
+    await act(async () => app.scheduler.advance(6_000));
+    expect(app.roundStore.getState().events.length).toBeGreaterThan(before);
+    expect(strokesOnHole2()).toBeGreaterThan(0);
+
+    await fireEvent.press(screen.getByLabelText('Autoplay: ❚❚'));
+    expect(app.simulator.getStatus().playing).toBe(false);
+  });
+
+  it('shows the round’s actions on the round, without Two', async () => {
+    await joinedRound();
+    await render(<DevStrip />, { wrapper });
+    expect(screen.getByLabelText('Coupon hole in one')).toBeTruthy();
+    expect(screen.getByLabelText('Hole in one')).toBeTruthy();
+    expect(screen.queryByLabelText('Next hole')).toBeNull();
+    expect(screen.queryByLabelText('Redeem the coupon on another phone')).toBeNull();
+    expect(screen.queryByLabelText('Two holes in one')).toBeNull();
+    expect(screen.getByLabelText('Open the dev panel')).toBeTruthy();
+  });
+
+  it('shows each screen’s own actions, and stays away from the dev panel', async () => {
+    mockPath = '/';
+    const view = await render(<DevStrip />, { wrapper });
+    expect(screen.getByLabelText('Join a new simulated round')).toBeTruthy();
+    mockPath = '/pick-ball';
+    await view.rerender(<DevStrip />);
+    expect(screen.getByLabelText('Take a ball, name it and go on to the round')).toBeTruthy();
+    mockPath = '/dev/panel';
+    await view.rerender(<DevStrip />);
+    expect(screen.queryByLabelText('Open the dev panel')).toBeNull();
+  });
+});

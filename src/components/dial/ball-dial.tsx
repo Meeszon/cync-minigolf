@@ -40,13 +40,14 @@ import {
 export const DIAL_SEATS = 6;
 
 /** The print on the dial's balls is 0.671 of the radius each side (data-gs), the logo's 0.62. */
-const PRINT_SCALE = 0.671 / 0.62;
+export const DIAL_PRINT_SCALE = 0.671 / 0.62;
+const PRINT_SCALE = DIAL_PRINT_SCALE;
 /**
  * Seen a little from above (the walkthrough's dial pitch): the balls spin about an axis tipped
  * towards you. Every pose has pitch = restPitch = DIAL_PITCH, so a ball at rest (yaw a whole turn)
  * shows its print straight on.
  */
-const DIAL_PITCH = 0.35;
+export const DIAL_PITCH = 0.35;
 /** The walkthrough rolls every ball as a 72 radius ball, whatever its drawn size. */
 const ROLL_RADIUS = 72;
 /** A tumble the dial starts by itself, to change the print on a still ball in view. */
@@ -81,6 +82,14 @@ export interface BallDialHandle {
    * ball in view tumbles to change. A count never changes while it faces you.
    */
   glyphs: (seat: number, queue: readonly string[]) => void;
+  /**
+   * Hole in one: calls `onStill` with the seat's pose once its ball is still (no roll, tumble or
+   * print waiting), so another canvas can take the ball over from exactly where it is. The taker
+   * hides it here (the pose's opacity) once it draws it itself.
+   */
+  lend: (seat: number, onStill: (pose: SharedValue<BallPose>) => void) => void;
+  /** Shows a lent ball again (by then rolled out of sight). */
+  giveBack: (seat: number) => void;
 }
 
 interface BallDialProps {
@@ -175,6 +184,17 @@ export const BallDial = memo(
     }, []);
     const seenGeneration = useSharedValue(0);
     const rotation = useSharedValue<number[]>(Array(9).fill(0));
+    // A ball to lend once it is still (see `lend`): its seat, or -1.
+    const lending = useSharedValue(-1);
+    const lendCallbacks = useRef(new Map<number, (pose: SharedValue<BallPose>) => void>());
+    const lent = useCallback(
+      (seat: number) => {
+        const onStill = lendCallbacks.current.get(seat);
+        lendCallbacks.current.delete(seat);
+        onStill?.(poses[seat]);
+      },
+      [poses],
+    );
 
     const frame = useFrameCallback((info) => {
       'worklet';
@@ -215,6 +235,14 @@ export const BallDial = memo(
           startSpin(t, TUMBLE.turns, heading, tilt, TUMBLE.duration, nudge);
         }
         if (t.rolling || t.spinning || t.pending > 0) busy = true;
+      }
+      const lend = lending.get();
+      if (lend >= 0) {
+        const t = all[lend];
+        if (!t.rolling && !t.spinning && t.pending <= 0) {
+          lending.set(-1);
+          scheduleOnRN(lent, lend);
+        } else busy = true;
       }
       if (!busy) scheduleOnRN(idle, seenGeneration.get());
     }, false);
@@ -337,8 +365,23 @@ export const BallDial = memo(
           );
           wake();
         },
+        lend(seat, onStill) {
+          lendCallbacks.current.set(seat, onStill);
+          scheduleOnUI((s: number) => {
+            'worklet';
+            lending.set(s);
+          }, seat);
+          wake();
+        },
+        giveBack(seat) {
+          scheduleOnUI((s: number) => {
+            'worklet';
+            poses[s].get().opacity = 1;
+            poses[s].modify();
+          }, seat);
+        },
       }),
-      [nudge, perDegree, place, reduceMotion, show, tracks, wake],
+      [lending, nudge, perDegree, place, poses, reduceMotion, show, tracks, wake],
     );
 
     return (
@@ -404,9 +447,11 @@ const DialSeat = memo(function DialSeat({
   const cy = useDerivedValue(() => centre.get().y);
   const r = useDerivedValue(() => geo.get().size / 2);
   const blur = useDerivedValue(() => (shadow.shadowBlur * geo.get().size) / shadow.ball);
+  // A ball lent to the Hole in one moment is hidden here, its shadow with it.
+  const opacity = useDerivedValue(() => pose.get().opacity);
   return (
     <Group>
-      <Circle cx={cx} cy={cy} r={r} color={shadowColor}>
+      <Circle cx={cx} cy={cy} r={r} color={shadowColor} opacity={opacity}>
         <BlurMask blur={blur} style="normal" />
       </Circle>
       <Ball art={art} color={color} pose={pose} printScale={PRINT_SCALE} print={print} />

@@ -1,6 +1,13 @@
+import { useEffect } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import Animated, { type AnimatedStyle } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+  type AnimatedStyle,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { inactiveTabOpacity } from '@/theme/tokens';
@@ -8,6 +15,7 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { PressableScale } from '../buttons/pressable-scale';
 import { Icon } from '../icon';
+import { bezier, evenWhenReduced } from '../motion/easing';
 import { NumberRing } from './number-ring';
 
 /**
@@ -38,13 +46,22 @@ interface BottomNavProps {
   style?: AnimatedStyle<ViewStyle>;
   /** Not tappable (while it is faded away). */
   inert?: boolean;
+  /** The round's coupon waits in Order: a white dot on its icon (Hole in one). */
+  orderBadge?: boolean;
 }
 
 /**
  * The main nav at the bottom: Order on the left, the round in the centre, Stats on the right.
  * Order and Stats show only when the venue has them.
  */
-export function BottomNav({ centre, onOrder, onStats, style, inert = false }: BottomNavProps) {
+export function BottomNav({
+  centre,
+  onOrder,
+  onStats,
+  style,
+  inert = false,
+  orderBadge = false,
+}: BottomNavProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { features } = theme.venue;
@@ -76,11 +93,14 @@ export function BottomNav({ centre, onOrder, onStats, style, inert = false }: Bo
           <PressableScale
             press="round"
             accessibilityRole="tab"
-            accessibilityLabel="Order food and drinks"
+            accessibilityLabel={
+              orderBadge ? 'Order food and drinks, free coupon waiting' : 'Order food and drinks'
+            }
             onPress={onOrder}
             style={[styles.tab, { width: tab, height: tab, opacity: tabOpacity }]}
           >
             <Icon name="order" size={24} color={theme.colors.text} />
+            <OrderBadge shown={orderBadge} />
           </PressableScale>
         ) : null}
       </View>
@@ -101,6 +121,49 @@ export function BottomNav({ centre, onOrder, onStats, style, inert = false }: Bo
         ) : null}
       </View>
     </Animated.View>
+  );
+}
+
+/**
+ * The coupon's dot on the Order tab: 8 across, 10 in from the tab's top right, popping in (320 ms
+ * on the pop curve) as the coupon drops into the tab; under Reduce Motion it fades (200 ms).
+ */
+function OrderBadge({ shown }: { shown: boolean }) {
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const progress = useSharedValue(shown ? 1 : 0);
+  useEffect(() => {
+    const { easing, holeInOne, reducedFade } = theme.motion;
+    progress.set(
+      withTiming(shown ? 1 : 0, {
+        ...evenWhenReduced,
+        duration: reduceMotion ? reducedFade : holeInOne.badge,
+        easing: bezier(easing.pop),
+      }),
+    );
+  }, [progress, reduceMotion, shown, theme.motion]);
+  const style = useAnimatedStyle(() =>
+    reduceMotion
+      ? { opacity: Math.min(1, Math.max(0, progress.get())) }
+      : { transform: [{ scale: Math.max(0, progress.get()) }] },
+  );
+  const { badge, badgeInset } = theme.holeInOne;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.badge,
+        {
+          top: badgeInset,
+          right: badgeInset,
+          width: badge,
+          height: badge,
+          borderRadius: badge,
+          backgroundColor: theme.colors.text,
+        },
+        style,
+      ]}
+    />
   );
 }
 
@@ -166,6 +229,9 @@ function JoinRing() {
 }
 
 const styles = StyleSheet.create({
+  badge: {
+    position: 'absolute',
+  },
   nav: {
     position: 'absolute',
     flexDirection: 'row',

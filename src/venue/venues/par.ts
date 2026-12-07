@@ -17,6 +17,7 @@ export const par: Venue = {
       buttonFill: 'rgba(105,175,135,0.14)',
       buttonEdge: 'rgba(105,175,135,0.38)',
       cupEdge: '#294232',
+      cupLip: 'rgba(167,203,177,0.3)',
     },
     gradients: {
       ground: { colors: ['#2A4C39', '#213F2F', '#14271D'], positions: [0, 0.45, 1] },

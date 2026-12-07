@@ -1,18 +1,22 @@
 // A plain debug readout of the game state, to watch a round autoplay on the phone.
 
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
 import { useRound } from '@/round/app-round';
-import { useTheme } from '@/theme/theme-provider';
 
 import { DevButton } from './dev-button';
+import { DevText, devColors, devMono } from './dev-ui';
 import { formatEvent, formatHole, formatVsPar, nameOf } from './format';
 
-const mono = Platform.select({ ios: 'Menlo', default: 'monospace' });
+function Caption({ children }: { children: string }) {
+  return (
+    <DevText size={11} weight="600" color={devColors.secondary} style={styles.caps}>
+      {children}
+    </DevText>
+  );
+}
 
 export function RoundReadout() {
-  const theme = useTheme();
   const game = useRound((s) => s.game);
   const round = useRound((s) => s.round);
   const events = useRound((s) => s.events);
@@ -21,21 +25,21 @@ export function RoundReadout() {
 
   if (!game || !round) {
     return (
-      <ThemedText variant="bodySmall" color={theme.colors.textSecondary}>
+      <DevText size={13} color={devColors.secondary}>
         No round. Join a simulated round above.
-      </ThemedText>
+      </DevText>
     );
   }
 
   const hole = round.course.holes.find((h) => h.number === game.currentHole);
   const line = (text: string, key?: string) => (
-    <Text key={key} style={[styles.mono, { color: theme.colors.text }]}>
+    <Text key={key} style={[styles.mono, { color: devColors.text }]}>
       {text}
     </Text>
   );
 
   return (
-    <View style={{ gap: theme.spacing.sm }}>
+    <View style={styles.blocks}>
       <View>
         {line(`status    ${game.status}`)}
         {line(`hole      ${hole ? `${hole.number} (par ${hole.par})` : '–'}`)}
@@ -44,12 +48,13 @@ export function RoundReadout() {
         {line(
           `h-in-one  ${game.holesInOne.map((h) => `${nameOf(game, h.ball)} on ${h.hole}`).join(', ') || '–'}`,
         )}
+        {line(
+          `coupon    ${game.coupon ? `${nameOf(game, game.coupon.ball)} on ${game.coupon.hole}${game.coupon.redeemed ? ', redeemed' : ', waiting'}` : '–'}`,
+        )}
       </View>
 
-      <View style={{ gap: theme.spacing.xs }}>
-        <ThemedText variant="caps" color={theme.colors.textTertiary}>
-          Players and scores
-        </ThemedText>
+      <View style={styles.player}>
+        <Caption>Players and scores</Caption>
         {game.scores.map((score) => {
           const player = game.players.find((p) => p.ball === score.ball)!;
           const active = game.activeBall === score.ball;
@@ -81,9 +86,7 @@ export function RoundReadout() {
       </View>
 
       <View>
-        <ThemedText variant="caps" color={theme.colors.textTertiary}>
-          Ranking
-        </ThemedText>
+        <Caption>Ranking</Caption>
         {game.ranking.map((r) =>
           line(
             `${String(r.rank).padStart(2)}. ${nameOf(game, r.ball)}  ${formatVsPar(r.vsPar)} (${r.total})`,
@@ -93,9 +96,7 @@ export function RoundReadout() {
       </View>
 
       <View>
-        <ThemedText variant="caps" color={theme.colors.textTertiary}>
-          Last events ({events.length})
-        </ThemedText>
+        <Caption>{`Last events (${events.length})`}</Caption>
         {events
           .slice(-8)
           .reverse()
@@ -107,7 +108,7 @@ export function RoundReadout() {
 
 const styles = StyleSheet.create({
   mono: {
-    fontFamily: mono,
+    fontFamily: devMono,
     fontSize: 11,
     lineHeight: 16,
   },
@@ -120,5 +121,11 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+  },
+  caps: {
+    textTransform: 'uppercase',
+  },
+  blocks: {
+    gap: 8,
   },
 });

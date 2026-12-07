@@ -1,0 +1,290 @@
+# Hole in one (plan step 4.9)
+
+Hole in one is not a screen of its own. It is a moment that plays over In round
+(`/round`, the hole view) when a ball holes in one. The hole opens under the live ball, and the
+ball looks down into it, looks back at you and drops in. Then one of two things happens:
+
+- **The round's first hole in one (the coupon).** The screen dims and a free-drink ticket rises
+  out of the hole, which shuts under it. "Hole in one!" bounces up over it. "Order your drink" or
+  "Keep playing" drops the ticket into the Order tab, and the turn passes.
+- **Any later one.** "Hole in one!" bounces up in the venue's text colour where the ball was, with
+  "Alex aced hole 7" under it. 2.2 s later it goes, and the turn passes.
+
+Sources: the App walkthrough, `Scr_ns` (its markup at `data-hiottl`, the coupon, the buttons
+and the nav, and `hioStart`, `hioFrame`, `hioText`, `hioCard`, `hioVals`, `hioLook`, `hioBack`,
+`hioPutt`'s `cup('flat', band 0.6)`; the Ticket and Tint picks of 27 Nov). All screens has no Hole
+in one board: its Order › Coupon boards are M2. The "Hole in one" ideas page is not the spec.
+Numbers are artboard points (390 × 844) unless they say otherwise.
+
+## Where every value comes from
+
+The screen counts nothing. Every value comes from `gameState` (`src/domain`); the view is
+`src/screens/hole-in-one/hole-in-one-view.ts` (pure, tested).
+
+| On screen | From |
+|---|---|
+| That a hole in one happened | a new entry in `game.holesInOne` (ball and hole), seen once (`unseenHolesInOne`). A fix that takes one away and gives it back does not play it again. Those already there as the screen comes in (a relaunch) are never played. |
+| First (coupon) or later | `momentKind`. The coupon plays for the hole in one that earned `game.coupon` (the round's first), while the venue has the coupon (`features.coupon`, with any dev override) and no phone has used it. Anything else is a later one. |
+| The ball, its colours | its seat in `round.balls`; `colorsOf(colorName)`: `print` (the logo colour: the ball and the ticket's stub), `fill` (lighter: the ripples). No text takes the player's colour. |
+| The name, "<name> aced hole N" | `game.players` (the colour name if none), the hole in one's hole |
+| The print on the ball | "1" (a hole in one is one stroke) |
+| The Order tab's dot | `couponWaiting`: `game.coupon` is there and not redeemed, and the venue has the coupon and Order. Not while the ticket is still on its way to the tab. |
+| The turn while it plays | `holdTurn`. The screen shows the game with the turn held on the ball that holed, on that hole: its 1 on the ball, its row the live one, the hole number and the list as they were. It lets go when the moment passes the turn. Everything else goes on underneath (other balls' strokes, names, fixes). |
+
+**The coupon in the domain.** `game.coupon` (`{ ball, hole, redeemed }`) is given by the round's
+first hole in one and stays given, even when a fix later takes that hole in one away (the drink
+is not taken back). A `couponRedeemed` event uses it. The round service sends one with
+`redeemCoupon()`, and it is turned down with `noCoupon` (none earned) or `alreadyRedeemed`.
+**Once per round** means once across every phone in the round: the event goes into the round's
+log, so every phone sees the coupon used and hides its dot. In the simulator the dev panel's
+"Redeem it (another phone)" sends the event as another phone. Redeeming happens in Order's
+checkout (M2), so M1 has no button for it.
+
+## Layout
+
+The moment is one full-screen layer over the round's screen, header and nav included
+(`HoleInOneLayer`). It has a Skia canvas with the dim, the ball, its shadow, the cup and the
+ripples, and React Native views above it for the ticket, the letters, the line and the buttons.
+Positions that hang from the top are artboard minus 47 under the safe area. The buttons hang from
+the bottom. On the 13 mini (35 shorter) the gap between the line and the buttons closes up.
+
+**Both kinds**
+- The ball: the live ball, exactly where the dial has it (the live spot, `geometry.spotY`).
+- The cup: centred 0.87 radii (cos 30°) under the ball's centre, radius 1.8 ball radii, seen at
+  the camera's tilt (half as tall as wide). It is the walkthrough's flat cup: a turf lip, a white
+  band to 0.6 radii, then dark. The near rim's shadow falls on the white, there is a soft halo
+  round the hole, and a thin dark lip runs along its near edge with a line of light under it
+  (`cup-shader.ts`). Every edge in it (the rim, the lip lines, the band, the rim's shadow) fades
+  over 1.5 screen pixels at whatever size it is drawn, as soft as the walkthrough's supersampled
+  image; a 1 px edge read hard on the 3× screen.
+- The ripples: two ellipses round the hole in `fill`.
+
+**A later one**
+- "Hole in one!": display 700 32/36, −0.5 tracking, in the venue's text colour, no shadow,
+  centred. Its box's top is 50 above the ball's centre, the letters 12 into it.
+- "Alex aced hole 7": Lexend 500 14/16, 85% white, 8 under the title.
+- Nothing dims. The dial line and the label under the ball fade (below).
+
+**The coupon** (top positions under the safe area; artboard values in brackets)
+- The dim: `rgb(7,22,12)` at 80% over the whole screen. The ball, the cup and the ripples are
+  drawn over it.
+- The ticket: 290 × 150, radius 18, white, with a `0 8 11 rgba(0,0,0,0.16)` shadow. It is
+  centred on the ball's x, 283 (330) from the top. Its stub is 80 wide in the ball's `print`,
+  with a half-round notch (10) top and bottom and 13 perforation dots (1.6, 55% white, 10 apart
+  from 18, at x 74). The glass on the stub is white, at 0.3 of its 24-unit art, centred on
+  (37, 75). From 100 to 16 from the right: "ON THE HOUSE" (Lexend 600 11, caps, `#5C6B61`), 8
+  under it "Free drink" (display 700 26/30, `#16201A`), 6 under that "Use it today" (Lexend 13/18,
+  `#5C6B61`).
+- "Hole in one!": white, no shadow, its box 123 (170) from the top, the letters 12 into it.
+- The line: "On the house. Order it now, or later from the Order tab." Lexend 15/21, 85% white,
+  centred, 405 (452) from the top, 40 in from each side.
+- "Order your drink": the primary button (`PrimaryButton`, 60 tall), 24 in from each side, 12
+  above "Keep playing".
+- "Keep playing": `TextButton` (white 18/22, 48 tall), its bottom 16 above the safe area (the
+  artboard's 746 + 48).
+- The list dims to 30%. The nav goes down 48 and fades.
+- The Order tab's dot: 8, white, 10 in from the tab's top right (`BottomNav` `orderBadge`).
+
+## States
+
+### 1. The first hole in one, with the coupon
+
+The coupon kind plays as described above. The buttons take a tap once the ticket has landed.
+Either one drops the ticket into the Order tab (whose dot pops), and the turn passes.
+"Order your drink" would open Order, which is M2, so for now it does what "Keep playing" does
+(OPEN: Order your drink). The prize is always the free drink (OPEN: Coupon prize).
+
+### 2. A later one
+
+"Hole in one!" in the venue's text colour. There is no takeover and nothing to tap. The turn passes
+2.2 s after the letters land.
+
+### 3. The coupon feature off
+
+With the venue's coupon off (`features.coupon`, or the dev panel's "Coupon feature off"), the
+first hole in one plays as a later one: the title in the venue's text colour, no ticket, no dot. The
+domain still records `game.coupon`, so switching the feature back on mid-round shows the dot.
+
+### 4. Two in quick succession
+
+The moments queue (`moments` in `hole-in-one-view.ts`) and play one at a time. While the first
+plays, the second ball's hole in one is already in the game. The screen holds the turn on the
+first ball. As the first passes the turn, the hold moves to the second ball, which rolls onto the
+tee as the live ball with its 1 on it. Its moment starts once the first is over and the dial has
+the second ball still. Only the hole in one that earned the coupon plays it, so a second one is
+always a later one.
+
+### 5. On the last hole, or as the round ends
+
+`holdTurn` keeps the round on screen: the status shows as playing, the hole stays, and the ball
+is live. The moment plays out in full. Results waits for it (`onMomentChange`, as with Fix a score
+open) and comes 900 ms after it is over. A hole in one that finishes a hole (not the round) keeps
+that hole on screen until the moment passes the turn; then the next hole comes in as usual. At
+the round's end the ball is not given back on the tee.
+
+### 6. One arriving while Scores, Fix a score or Your group is open: skipped
+
+A moment plays only on the hole view, and only while the round is live and the app is in front.
+A hole in one that comes in on Scores (CONTEXT: there the solid white tile shows it), with Fix a
+score open, under Your group during the round, before the first ball has landed, or with the app
+in the background is **skipped**. It is marked as seen and never played later. A skipped first
+one still gives the coupon (the domain has it), so the Order tab's dot shows. VoiceOver still
+hears it in the row: "hole in one, 1 stroke this hole".
+
+### 7. Redeeming the coupon
+
+Redeeming happens in Order's checkout (M2). Here, the dot goes as soon as any phone has used the
+coupon (the `couponRedeemed` event). If the coupon was already used when the hole in one comes in
+(possible only with a slow connection), it plays as a later one. Once per round across phones: see "The coupon in
+the domain".
+
+### 8. Reduce Motion
+
+Nothing moves, scales or spins; what changes fades (200 ms). The ball fades out where it is
+(no hole, no drop, no ripples), and the dim, the ticket, the title, the line and the buttons fade
+in place. A later one is held 2.2 s as usual. After a tap, everything fades out in 200 ms and the
+turn passes. The nav and the label only fade.
+
+## Motion
+
+One clock on the UI thread (`useFrameCallback`, a frame's step capped at 50 ms) drives every part.
+The plan says where each part is at time t (`moment-plan.ts`, pure worklets, tested).
+React renders only as the moment starts and at each step it reports: coupon, wait, back, passed,
+dropped, ended. Times in seconds from the hole starting to open.
+
+**The handoff (no jump).** When a moment is due, the dial is asked to lend the ball
+(`BallDial.lend`). It answers once that ball is still: not rolling, not tumbling, and no print
+waiting. On the layer's first frame its ball copies the dial's pose exactly. On the second frame
+the dial hides its own ball and shadow (the pose's opacity), and the layer shows the same
+shadow. Both happen in one UI frame, so no frame is empty and none shows the ball twice with
+two shadows. The layer's shadow is the dial's (same size, blur and strength, never stronger); it
+fades as the rim shows and is gone with the ball. The dial's own shadow comes back only with its
+ball, when the moment gives it back.
+
+**The hold starts at once.** The turn is held in the very render the hole in one arrives in
+(`firstUnseen`), so the dial never starts rolling the balls on and back.
+
+**The drop (both kinds; the walkthrough's `hioFrame`).**
+- 0.06–0.30: the hole pops open under the ball with a little overshoot (back-out 0.7). The
+  ball's shadow goes as the rim shows.
+- 0.30–1.04: the ball hangs on the lip. It looks down into the hole (0.6 rad), then back up at
+  you (−0.75).
+- 1.04: it lets go and falls (110 radii/s²).
+- 1.29: it is in. The first ripple goes out from the hole's own size: 110 wider over 0.55 s, out-
+  cubic, fading, its line from 4.4 to 1.
+- 1.385 (`closeAt`): the hole starts to close.
+- From 0: the label under the ball fades out (220 ms ease-out) and drops 6 (360 ms on `out`).
+  The dial line fades out (300 ms ease-out). Both stay out until the turn passes.
+
+**A later one**
+- 1.385–1.625: the hole shuts (ease-in cubic). The second ripple, a 40 × 20 puff, goes out at
+  1.605 over 0.45 s.
+- 1.485: the letters bounce up from the hole's middle (20 under it). Each takes 0.5 s on the pop
+  curve, 35 ms after the one before, from 30% of its size and turned −14°.
+- 1.985: "Alex aced hole 7" comes in over 0.3 s, up from 8.
+- 3.685: everything goes. The letters rise 14 more and fade over 0.22 s, 12 ms apart, and the
+  line goes with them.
+- 3.905: the turn passes.
+
+**The coupon**
+- 1.385: the dim comes in over 0.35 s (ease-in-out cubic).
+- 1.485: the ticket rises from 82 under the hole's middle to 10 above the ball's spot (0.5 s,
+  back-out 0.5), at 80% of its size. Until the hole has shut under it, only the part above the
+  hole's middle, or inside the hole, shows (clipped by plain views, not a MaskedView: see DECISIONS). At the same moment the list dims to 30%
+  (300 ms ease-out), and the nav goes down 48 (420 ms on `out`) and fades (240 ms ease-out).
+- 2.005–2.225: the hole shuts under the ticket. The puff ripple goes out at 2.225. The mask lets
+  go.
+- 2.085–2.505: the ticket settles onto its spot (0.42 s, `cubic-bezier(.3,0,.2,1.12)`), growing
+  to full size.
+- 2.245: "Hole in one!" bounces up from 36 below, as above.
+- 2.505 (`waitAt`): the ticket has landed. A sheen crosses its right part once (0.7 s on `move`).
+  The line comes in over 0.22 s, up from 10. "Order your drink" follows at +60 ms and "Keep
+  playing" at +120 ms (opacity 240 ms ease-out, up from 14 over 360 ms on `out`). They now take a
+  tap.
+- A tap, at time b:
+  - The buttons and the line go the same way they came. The letters rise and fade.
+  - The dim lifts over 0.6 s from b + 0.05.
+  - The ticket drops into the Order tab over 0.7 s (ease-in-out cubic): across on f, down on f²,
+    shrinking to 9%, fading over its last 15%.
+  - The list and the nav come back.
+  - b + 0.5: the turn passes.
+  - b + 0.7: the ticket is in, and the dot pops in (320 ms on the pop curve).
+
+**How the round resumes (the pass).** At the pass the hold lets go. The view shows the game as
+it is, and the dial runs its normal plan: every ball rolls one place on (760 ms on `move`), the
+next player's ball rolls onto the tee, and the hidden ball rolls away out of sight. The label
+comes back with the next name (in from 4 below, 240 ms on, as on any turn), and the dial line
+fades back. The list's highlight glides to the next player. 0.86 s after the pass the moment is
+over and the dial has its ball back. If that ball is still on the tee (it has the next turn too),
+it fades back in over 0.3 s instead of popping up, and the label comes in again.
+
+Touches stop at the layer from the start until the turn passes; the coupon's buttons take them
+once the ticket has landed. VoiceOver hears "Hole in one! Alex aced hole 7" (for the coupon,
+"… A free drink, on the house."). While the coupon is up, its view is modal for VoiceOver. No
+haptics: the walkthrough implies none.
+
+## Reaching each state (dev panel and dev strip)
+
+The dev strip (on every screen) has Hole in one, Coupon HIO (forces the coupon version, taking back an earlier coupon), Last turn, Coupon and Redeem on the round and does not cover the round, so a moment plays while you watch; its Replay rewinds to just before the last hole in one and plays it again (anything after it is lost).
+
+Start a round: Dev panel › Round › 2–6 › Join a new simulated round, then go through Pick your
+ball, Your name, Your group and Join the round. Then use Sensors · turn › Ball on tee 1, and pause
+autoplay.
+
+- **First, with the coupon:** Hole in one · coupon › Hole in one, on a live ball with no strokes. It is the
+  round's first, so it plays the coupon. Tap either button.
+- **A later one:** after the first, Hole in one · coupon › Hole in one again on a later turn.
+- **The coupon feature off:** Hole in one · coupon › Coupon feature (switch off), then a new round, then Hole in one · coupon › Hole
+  in one.
+- **Two in quick succession:** Hole in one · coupon › Two holes in one. The live ball and the next ball both
+  hole in one.
+- **As the round ends:** Hole in one · coupon › To the last turn (it plays every turn but the round's last, two
+  strokes each), then Hole in one · coupon › Hole in one. Results comes after the moment.
+- **On the last ball of a hole:** Autoplay until the last ball of a hole is live with no strokes,
+  Pause, then Hole in one · coupon › Hole in one.
+- **Skipped:** open Scores (tap "Hole N" or the ring), Fix a score (the pen) or Your group (top
+  left), then open the full panel from the dev strip, use Hole in one · coupon › Hole in one, and go back (and
+  close Your group). No moment plays, and the dot shows if it was the first.
+- **The dev panel itself does not skip.** A hole in one made from the panel holds the turn at
+  once, and its moment starts as you go back to the round (the dial lends its ball only on
+  screen).
+- **Redeemed on another phone:** after the first, Hole in one · coupon › Redeem it (another phone). The dot
+  goes. `Coupon · …` in the panel shows none, waiting or redeemed.
+- **Each venue:** Dev panel › Venue. **Reduce Motion:** iOS Settings › Accessibility › Motion.
+
+## Differences from the walkthrough (built as the walkthrough unless listed)
+
+- **The prize is always the free drink.** The walkthrough draws a drink (65%) or a snack (35%)
+  at random. CONTEXT speaks of a free drink, and a prize must be the same on every phone, so it
+  belongs in the round's data, not a random draw on one phone. OPEN: Coupon prize.
+- **"Order your drink" keeps playing.** The walkthrough opens Order, which is M2. OPEN: Order
+  your drink.
+- **The turn is held in the view, not the game.** The walkthrough passes the turn itself only
+  after the moment. Here the game passes it at once (the sensors go on), and the screen shows the
+  turn held (`holdTurn`), so nothing that happens meanwhile is lost.
+- **Skipped, not queued, when the hole view is not showing.** The walkthrough holds a moment
+  while editing. CONTEXT says the moment plays only on the hole view, so here one that cannot play
+  now never plays.
+- **Reduce Motion** follows the app's rule (fades only). The walkthrough's `calm` keeps the
+  letters' timings without their movement but still drops the ball.
+- **No text in the player's colour (after the phone check, 6 Dec).** The walkthrough's Tint pick
+  sets a later one's "Hole in one!" in the player's colour on a 2 px shadow. On the phone it read
+  badly, so every title is white over the coupon's dim and the venue's text colour otherwise, with
+  no shadow. Only the ripples keep the player's colour.
+- **The colours of the dim and the ticket** are the walkthrough's in every venue. OPEN: Hole in
+  one colours per venue.
+
+## Shared components
+
+| Component | API | Used later by |
+|---|---|---|
+| `BallDial` (`components/dial/ball-dial.tsx`) | new: `lend(seat, onStill(pose))`, `giveBack(seat)`. The seat's shadow follows its pose's opacity. `DIAL_PITCH`, `DIAL_PRINT_SCALE` exported. | |
+| `DialCircle` | new: `hidden` (fades out, 300 ms ease-out; reduced 200 ms) | |
+| `Ball` | the cup is now the walkthrough's flat cup, a Skia runtime shader (`cup-shader.ts`), sized with the hole. `cupLip` per venue. | the ball spike |
+| `hole-in-one.ts` (`components/ball/`) | the drop's worklets (`holeOpening`, `holeClosing`, `holeLook`, `holeSink`, `holeShadow`, `HOLE_CLOSE_AT`), shared with the ball spike | |
+| `PrimaryButton` | new: `height` (60 here) | |
+| `TextButton` (`components/buttons/text-button.tsx`) | `label`, `onPress`, `height` (48) | Results |
+| `BottomNav` | new: `orderBadge` (the dot, popping in; Order's label says "free coupon waiting") | Order (M2) |
+| `Coupon` (`screens/hole-in-one/coupon.tsx`) | `print`, `sheenStyle` | Order's coupon (M2) |
+| `HoleInOneLayer`, `useHoleInOne` | the moment, and its queue and hold | |
+| Text variants | new: `momentTitle`, `aceLine`, `momentLine`, `couponCaps`, `couponPrize`, `couponLine` | |

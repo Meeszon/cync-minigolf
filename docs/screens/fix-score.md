@@ -139,8 +139,8 @@ other.
 The game keeps going underneath (the dial keeps up while hidden, so it is right the moment it
 fades back). The hole being fixed stays put; when the round reaches the next hole, › can go one
 further. A new stroke on the hole shows on its stepper (state 8). A ball that finishes the hole
-meanwhile goes from 0–cap to 1–cap. A hole in one while open skips the placeholder moment, as on
-Scores (the walkthrough holds it while editing).
+meanwhile goes from 0–cap to 1–cap. A hole in one while open skips its moment, as on Scores (the
+walkthrough holds it while editing; docs/screens/hole-in-one.md).
 
 ### 10. The round ending while open
 

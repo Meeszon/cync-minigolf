@@ -105,6 +105,8 @@ export function claimRefusedMessage(reason: SendRejection, seat: Seat | undefine
       return 'This phone already has a ball.';
     case 'notYourBall':
     case 'invalid':
+    case 'noCoupon':
+    case 'alreadyRedeemed':
     case 'unreachable':
       return MESSAGES.unreachable;
   }

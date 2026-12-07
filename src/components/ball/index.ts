@@ -7,6 +7,6 @@ export { FlatBall } from './flat-ball';
 export { glyphPrint, glyphsReady, loadGlyphFont } from './glyphs';
 export { initialOf } from './initial';
 export type { BallMotion, BallSpot, Wobble } from './motions';
-export { restingPose, type BallPose } from './pose';
+export { copyPose, restingPose, type BallPose } from './pose';
 export { SeatBall } from './seat-ball';
 export { useBallMotion, type BallMotionControls } from './use-ball-motion';

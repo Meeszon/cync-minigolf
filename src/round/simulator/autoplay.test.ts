@@ -159,7 +159,7 @@ describe('a whole autoplayed round through gameState', () => {
   });
 
   it('has a hole in one in some rounds', () => {
-    const withOne = seeds.filter((seed) => playOut(seed, 4).state.firstHoleInOne !== null);
+    const withOne = seeds.filter((seed) => playOut(seed, 4).state.coupon !== null);
     expect(withOne.length).toBeGreaterThan(5);
     expect(withOne.length).toBeLessThan(seeds.length);
   });

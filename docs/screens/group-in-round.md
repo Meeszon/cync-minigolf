@@ -174,12 +174,12 @@ sheet curve; scrim in 400, out 340 ms ease-out).
 - From Scores: tap "Hole N" or the ring, then the group button.
 - A phone joining live: a round with open seats (Join a new simulated round leaves the others
   open), on Round not started: Dev › Autoplay 1× › Back, open Your group; simulated phones join
-  3–10 s apart before the first tee. (Dev › Phone joins also works, but the arrival plays under
-  the dev panel.)
+  3–10 s apart before the first tee. (The dev strip's Phone joins on the page also works,
+  and the arrival plays in view.)
 - Renaming yourself / an open seat, Return to the next empty seat, the keyboard: tap the fields.
 - An emptied name kept: clear a field with a name and tap elsewhere.
-- The turn passing and a hole in one while open: Autoplay 5× with the page open, or Dev › Sensors
-  › Hole in one, then Back to the page; close: no placeholder note.
+- The turn passing and a hole in one while open: Autoplay 5× with the page open, or Dev › Hole in
+  one · coupon › Hole in one, then Back to the page; close: no Hole in one moment plays.
 - The round ending while open: Autoplay 20× near the end, open the page (or Dev › End: desk, then
   Back to the page); Results comes 900 ms after × or Back to the round.
 - The help sheet: ?.

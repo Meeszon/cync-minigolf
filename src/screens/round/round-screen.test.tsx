@@ -29,6 +29,32 @@ jest.mock('@/components/dial/ball-dial', () => {
   };
 });
 jest.mock('@/components/ball', () => ({ glyphPrint: () => null, useBallArt: () => null }));
+// The Hole in one layer draws with Skia too: a stand-in that shows which moment it was given, and
+// plays it through at once (started, the turn passes, over) so the round goes on.
+jest.mock('@/screens/hole-in-one/hole-in-one-layer', () => {
+  const React = jest.requireActual<typeof import('react')>('react');
+  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
+  function FakeLayer({
+    moment,
+    onStep,
+  }: {
+    moment: { id: number; kind: string; content: { ball: string } } | null;
+    onStep: (id: number, step: string) => void;
+  }) {
+    const id = moment?.id;
+    React.useEffect(() => {
+      if (id === undefined) return;
+      onStep(id, 'started');
+      const timer = setTimeout(() => {
+        onStep(id, 'passed');
+        onStep(id, 'ended');
+      }, 100);
+      return () => clearTimeout(timer);
+    }, [id, onStep]);
+    return moment ? <Text>{`Moment: ${moment.kind} for ${moment.content.ball}`}</Text> : null;
+  }
+  return { HoleInOneLayer: FakeLayer };
+});
 jest.mock('@/components/ground', () => ({
   ...jest.requireActual('@/components/ground'),
   Ground: () => null,
@@ -310,7 +336,7 @@ describe('RoundScreen', () => {
     [true, 0],
   ])(
     'a hole in one with Your group over the screen (%s) skips the moment',
-    async (covered, notes) => {
+    async (covered, moments) => {
       const { simulator, store } = await setup({ ballCount: 3 });
       await render(<Connected store={store} covered={covered} />, { wrapper: providersFor() });
       const first = store.getState().round!.balls[0].id;
@@ -318,7 +344,8 @@ describe('RoundScreen', () => {
       await wait(2000);
       await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: first }));
       expect(store.getState().game!.holesInOne).toHaveLength(1);
-      expect(screen.queryAllByText(/Placeholder for step 4\.9/)).toHaveLength(notes);
+      // The round's first: the coupon moment (skipped under Your group, never played later).
+      expect(screen.queryAllByText(`Moment: coupon for ${first}`)).toHaveLength(moments);
     },
   );
 });

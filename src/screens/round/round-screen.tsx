@@ -33,15 +33,19 @@ import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { Toast, useToast } from '@/components/toast';
-import type { GameState, HoleInOne, Round } from '@/domain';
+import type { GameState, Round } from '@/domain';
+import { HoleInOneLayer } from '@/screens/hole-in-one/hole-in-one-layer';
+import type { MomentLayout } from '@/screens/hole-in-one/moment-plan';
+import { useHoleInOne, type MomentStep } from '@/screens/hole-in-one/use-hole-in-one';
 import { useTheme } from '@/theme/theme-provider';
 import { motion } from '@/theme/tokens';
+import { useVenueFeatures } from '@/venue/venue-store';
 
 import { FIX_COPY, FixIntro } from './fix-intro';
 import type { FixCell, ScoreFix } from './fix-view';
 import { InstructionSheet } from './instruction-sheet';
 import { roundGeometry } from './round-layout';
-import { colorsOf, navLabel, newHolesInOne, roundView, type RoundView } from './round-view';
+import { colorsOf, navLabel, roundView, type RoundView } from './round-view';
 import { scoresView } from './scores-view';
 import { TeeCircle } from './tee-circle';
 import { useFixScore } from './use-fix-score';
@@ -64,14 +68,14 @@ interface RoundScreenProps {
   round: Round;
   /** The Your group button. */
   onGroup: () => void;
-  /** A new hole in one (the Hole in one moment, plan step 4.9, takes it over later). */
-  onHoleInOne?: (holeInOne: HoleInOne, first: boolean) => void;
   /** The venue's stroke cap: a fixed score goes no higher. */
   strokeCap: number;
   /** Fix a score's Done: sends one fixed score through the round service. */
   onFix?: (fix: ScoreFix) => Promise<{ ok: boolean }>;
   /** Fix a score opened or closed (Results waits while it is open). */
   onFixingChange?: (open: boolean) => void;
+  /** A hole in one's moment started or ended (Results waits for it). */
+  onMomentChange?: (busy: boolean) => void;
   /**
    * A page is over this screen (Your group during the round): the round goes on underneath, and
    * a hole in one's moment is skipped, as on Scores (CONTEXT: it plays only on the hole view).
@@ -93,10 +97,10 @@ export function RoundScreen({
   game,
   round,
   onGroup,
-  onHoleInOne,
   strokeCap,
   onFix = sendNothing,
   onFixingChange,
+  onMomentChange,
   covered = false,
 }: RoundScreenProps) {
   const theme = useTheme();
@@ -107,8 +111,7 @@ export function RoundScreen({
   const art = useBallArt();
   const toast = useToast();
   const showToast = toast.show;
-
-  const view = useMemo(() => roundView(game, round), [game, round]);
+  const features = useVenueFeatures();
 
   const { phase, flash, sheetOpen, openSheet, closeSheet, infoShown } = useRoundPhase(
     game.status,
@@ -135,6 +138,25 @@ export function RoundScreen({
     setScoresOn(false);
   }, [showScores, startFix]);
   useEffect(() => onFixingChange?.(editing), [editing, onFixingChange]);
+
+  // Hole in one (docs/screens/hole-in-one.md): plays on the hole view only. Scores, Fix a score
+  // and Your group over the round skip it (CONTEXT: on Scores only the white tile shows it).
+  const hio = useHoleInOne({
+    game,
+    round,
+    features,
+    skipped: showScores || editing || covered || phase !== 'live',
+  });
+  useEffect(() => onMomentChange?.(hio.busy), [hio.busy, onMomentChange]);
+  // The name and the dial line make room until the turn passes; the coupon dims the list and
+  // sends the nav down while it is up.
+  const quiet = hio.step !== null && hio.step !== 'passed';
+  const takeover = hio.step === 'coupon' || hio.step === 'wait';
+  // Each pass brings the label back in, even for the same player.
+  const passes = usePasses(hio.step);
+
+  // Everything the hole view shows comes from the game as the moment holds it.
+  const view = useMemo(() => roundView(hio.shownGame, round), [hio.shownGame, round]);
 
   const geometry = useMemo(
     () =>
@@ -167,28 +189,31 @@ export function RoundScreen({
     [geometry],
   );
 
-  // A hole in one: a placeholder note until the moment is built (plan step 4.9). On Scores the
-  // moment is skipped (CONTEXT: only the white tile shows it there).
-  const holesInOne = useRef(game.holesInOne);
-  // Like Scores, Fix a score skips the moment (the walkthrough holds it while editing), and so does
-  // Your group over the round.
-  const momentSkipped = showScores || editing || covered;
-  useEffect(() => {
-    const fresh = newHolesInOne(holesInOne.current, game.holesInOne);
-    holesInOne.current = game.holesInOne;
-    for (const hio of fresh) {
-      const first = game.firstHoleInOne?.ball === hio.ball && game.firstHoleInOne.hole === hio.hole;
-      if (momentSkipped) continue;
-      onHoleInOne?.(hio, first);
-      const name = game.players.find((p) => p.ball === hio.ball)?.name ?? '';
-      // OPEN: Hole in one on In round. A labelled placeholder until the moment (step 4.9) is built.
-      showToast(
-        `Hole in one: ${name} on hole ${hio.hole}${first ? ', the first one (coupon)' : ''}. Placeholder for step 4.9.`,
-      );
-    }
-  }, [game.firstHoleInOne, game.holesInOne, game.players, onHoleInOne, momentSkipped, showToast]);
-
   const navTop = height - insets.bottom - theme.round.navHeight;
+
+  const momentLayout = useMemo<MomentLayout>(() => {
+    const inset = theme.layout.screenInset;
+    // The Order tab's middle (the coupon drops into it); without Order, the ring's.
+    const side = (width - inset * 2 - theme.round.navCentreColumn) / 2;
+    return {
+      ballX: geometry.cx,
+      ballY: geometry.spotY,
+      radius: geometry.ballSize / 2,
+      couponY: insets.top + theme.holeInOne.couponCentre,
+      orderX: features.order ? inset + side / 2 : width / 2,
+      orderY: height - insets.bottom - theme.round.navHeight / 2,
+    };
+  }, [
+    features.order,
+    geometry,
+    height,
+    insets.bottom,
+    insets.top,
+    theme.holeInOne.couponCentre,
+    theme.layout.screenInset,
+    theme.round,
+    width,
+  ]);
 
   const scores = useMemo(() => scoresView(game, round), [game, round]);
   const scoresTop = headerBottom + theme.scores.top;
@@ -203,6 +228,7 @@ export function RoundScreen({
       }),
     [height, navTop, scores.columns.length, scores.holes, scoresTop, theme.scores, width],
   );
+  const navAway = useNavAway(takeover);
   const switchLabel = showScores
     ? `Scores, show hole ${view.hole}`
     : `Hole ${view.hole}, show scores`;
@@ -275,6 +301,7 @@ export function RoundScreen({
               cy={geometry.cy}
               radius={geometry.radius}
               gap={phase === 'live' ? 0 : theme.round.dialGap}
+              hidden={quiet}
             />
             <BallDial
               ref={dial}
@@ -299,6 +326,8 @@ export function RoundScreen({
               top={geometry.labelTop}
               firstDelay={theme.motion.start.label}
               landing={phase === 'landing'}
+              quiet={quiet}
+              passes={passes}
             />
           </FadeSwapView>
           <WaitText waiting={waiting} top={geometry.waitTextTop} />
@@ -313,15 +342,17 @@ export function RoundScreen({
             hint={fix.view.hint}
             onUndo={fix.undo}
           />
-          <PlayerList
-            view={view}
-            phase={phase}
-            bottom={height - geometry.listBottom}
-            editing={editing}
-            editInstant={fix.instant}
-            cells={fix.view.cells}
-            onStep={fix.bump}
-          />
+          <Dimmed dimmed={takeover}>
+            <PlayerList
+              view={view}
+              phase={phase}
+              bottom={height - geometry.listBottom}
+              editing={editing}
+              editInstant={fix.instant}
+              cells={fix.view.cells}
+              onStep={fix.bump}
+            />
+          </Dimmed>
         </HoleView>
         <ScoresLayer shown={showScores} top={scoresTop}>
           <ScoreGrid
@@ -336,6 +367,9 @@ export function RoundScreen({
       <Toast message={toast.message} bottom={height - navTop + theme.spacing.md} />
 
       <BottomNav
+        style={navAway}
+        inert={takeover}
+        orderBadge={hio.badge}
         centre={{
           kind: 'round',
           hole: view.hole,
@@ -346,6 +380,15 @@ export function RoundScreen({
           // While a score is being fixed the ring is not a switch (the walkthrough's toggle).
           onPress: started && !editing ? toggleScores : undefined,
         }}
+      />
+
+      <HoleInOneLayer
+        moment={hio.moment}
+        dial={dial}
+        art={art}
+        layout={momentLayout}
+        roundOver={game.status === 'ended'}
+        onStep={hio.onStep}
       />
 
       <InstructionSheet open={sheetOpen} onClose={closeSheet} />
@@ -473,15 +516,22 @@ const LiveLabel = memo(function LiveLabel({
   top,
   firstDelay,
   landing,
+  quiet,
+  passes,
 }: {
   name: string | null;
   live: string | null;
   top: number;
   firstDelay: number;
   landing: boolean;
+  /** A hole in one plays: the label fades and drops 6 until the turn passes. */
+  quiet: boolean;
+  /** Hole in one moments passed: the label comes in again after each, even for the same player. */
+  passes: number;
 }) {
   const theme = useTheme();
   const { turnLabel, start } = theme.motion;
+  const awayStyle = useQuiet(quiet);
   // How many players have had the turn while this screen is up.
   const [turns, setTurns] = useState({ live, count: live ? 1 : 0 });
   if (turns.live !== live) setTurns({ live, count: turns.count + (live ? 1 : 0) });
@@ -492,14 +542,19 @@ const LiveLabel = memo(function LiveLabel({
       : labelIn(turnLabel.delay, turnLabel.duration, turnLabel.from);
   if (!live || name === null) return null;
   return (
-    <View
+    <Animated.View
       pointerEvents="none"
-      style={[styles.absolute, styles.label, { top, paddingHorizontal: theme.layout.screenInset }]}
+      style={[
+        styles.absolute,
+        styles.label,
+        { top, paddingHorizontal: theme.layout.screenInset },
+        awayStyle,
+      ]}
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
     >
-      <LayoutAnimationConfig skipEntering={mountedLive}>
-        <Animated.View key={live} entering={entering} style={styles.labelInner}>
+      <LayoutAnimationConfig skipEntering={mountedLive && passes === 0}>
+        <Animated.View key={`${live}:${passes}`} entering={entering} style={styles.labelInner}>
           <ThemedText variant="title" numberOfLines={1} style={styles.centre}>
             {name}
           </ThemedText>
@@ -508,9 +563,115 @@ const LiveLabel = memo(function LiveLabel({
           </ThemedText>
         </Animated.View>
       </LayoutAnimationConfig>
-    </View>
+    </Animated.View>
   );
 });
+
+/**
+ * The label making room for a hole in one: out over 220 ms ease-out, down 6 over 360 ms on `out`
+ * (Reduce Motion: only the fade). It is back at once as the turn passes, when the next name comes
+ * in on its own (from 4 below, 240 ms on).
+ */
+function useQuiet(quiet: boolean) {
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const away = useSharedValue(quiet ? 1 : 0);
+  const drop = useSharedValue(quiet ? 1 : 0);
+  useEffect(() => {
+    const { holeInOne, cssEaseOut, easing, reducedFade } = theme.motion;
+    if (!quiet) {
+      away.set(0);
+      drop.set(0);
+      return;
+    }
+    away.set(
+      withTiming(1, {
+        ...evenWhenReduced,
+        duration: reduceMotion ? reducedFade : holeInOne.labelFade,
+        easing: bezier(cssEaseOut),
+      }),
+    );
+    drop.set(
+      reduceMotion
+        ? 0
+        : withTiming(1, {
+            ...evenWhenReduced,
+            duration: holeInOne.labelSlide,
+            easing: bezier(easing.out),
+          }),
+    );
+  }, [away, drop, quiet, reduceMotion, theme.motion]);
+  return useAnimatedStyle(() => ({
+    opacity: 1 - away.get(),
+    transform: [{ translateY: drop.get() * theme.motion.holeInOne.labelDrop }],
+  }));
+}
+
+/** How many hole in one moments have passed the turn on while this screen is up. */
+function usePasses(step: MomentStep | null): number {
+  const [passes, setPasses] = useState({ step, count: 0 });
+  if (passes.step !== step) {
+    setPasses({ step, count: passes.count + (step === 'passed' ? 1 : 0) });
+  }
+  return passes.count;
+}
+
+/**
+ * The coupon's takeover sends the nav down 48 and fades it (420 ms on `out`, 240 ms ease-out), and
+ * brings it back the same way; under Reduce Motion it only fades.
+ */
+function useNavAway(away: boolean) {
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const fade = useSharedValue(away ? 1 : 0);
+  const slide = useSharedValue(away ? 1 : 0);
+  useEffect(() => {
+    const { holeInOne, cssEaseOut, easing, reducedFade } = theme.motion;
+    fade.set(
+      withTiming(away ? 1 : 0, {
+        ...evenWhenReduced,
+        duration: reduceMotion ? reducedFade : holeInOne.navFade,
+        easing: bezier(cssEaseOut),
+      }),
+    );
+    slide.set(
+      reduceMotion
+        ? 0
+        : withTiming(away ? 1 : 0, {
+            ...evenWhenReduced,
+            duration: holeInOne.navSlide,
+            easing: bezier(easing.out),
+          }),
+    );
+  }, [away, fade, reduceMotion, slide, theme.motion]);
+  return useAnimatedStyle(() => ({
+    opacity: 1 - fade.get(),
+    transform: [{ translateY: slide.get() * theme.motion.holeInOne.navAway }],
+  }));
+}
+
+/** The list dims to 30% under the coupon (300 ms ease-out), and back. */
+function Dimmed({ dimmed, children }: { dimmed: boolean; children: ReactNode }) {
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const opacity = useSharedValue(dimmed ? theme.motion.holeInOne.listDim : 1);
+  useEffect(() => {
+    const { holeInOne, cssEaseOut, reducedFade } = theme.motion;
+    opacity.set(
+      withTiming(dimmed ? holeInOne.listDim : 1, {
+        ...evenWhenReduced,
+        duration: reduceMotion ? reducedFade : holeInOne.listFade,
+        easing: bezier(cssEaseOut),
+      }),
+    );
+  }, [dimmed, opacity, reduceMotion, theme.motion]);
+  const style = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+  return (
+    <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, style]}>
+      {children}
+    </Animated.View>
+  );
+}
 
 /** "Place your golf ball in the white circle…": fades out (260 ms) and drops 8 (360 ms). */
 const WaitText = memo(function WaitText({ waiting, top }: { waiting: boolean; top: number }) {

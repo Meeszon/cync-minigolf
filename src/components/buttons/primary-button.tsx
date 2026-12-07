@@ -26,6 +26,8 @@ interface PrimaryButtonProps {
    */
   dimmed?: boolean;
   accessibilityHint?: string;
+  /** Its height: 56, or 60 for Hole in one's Order your drink. */
+  height?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -40,6 +42,7 @@ export function PrimaryButton({
   onPress,
   dimmed = false,
   accessibilityHint,
+  height,
   style,
   testID,
 }: PrimaryButtonProps) {
@@ -72,7 +75,7 @@ export function PrimaryButton({
         style={[
           styles.button,
           {
-            height: theme.layout.buttonHeight,
+            height: height ?? theme.layout.buttonHeight,
             borderRadius: theme.radii.pill,
             backgroundColor: theme.colors.primaryFill,
             boxShadow: theme.buttonShadow,

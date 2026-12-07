@@ -184,5 +184,3 @@ half4 main(float2 xy) {
 export const CUP_DROP = CAM_C;
 /** The cup's ellipse is this squashed (seen at the camera's tilt). */
 export const CUP_SQUASH = CAM_S;
-/** How deep the cup's white band reaches, in ball radii. */
-export const CUP_BAND = 0.6;

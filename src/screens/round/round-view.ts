@@ -4,7 +4,7 @@
 import { ballColors } from '@/components/ball/ball-colors';
 import { initialOf } from '@/components/ball/initial';
 import type { RankRow } from '@/components/ranking/rank-list';
-import type { BallId, GameState, HoleInOne, HoleScore, Round } from '@/domain';
+import type { BallId, GameState, HoleScore, Round } from '@/domain';
 
 /** One ball on the dial: its seat (its place in the group, fixed for the round), colour, glyph. */
 export interface DialBallView {
@@ -73,6 +73,8 @@ export function roundView(game: GameState, round: Round): RoundView {
   const colorOf = (ball: BallId) =>
     colorsOf(round.balls.find((b) => b.id === ball)?.colorName ?? '');
 
+  // A hole in one on this hole: VoiceOver says so in its row (the walkthrough's holeAria).
+  const aced = (ball: BallId) => game.holesInOne.some((h) => h.ball === ball && h.hole === hole);
   const rows: RankRow[] = order.map((ball) => {
     const name = playerOf(ball)?.name ?? '';
     const score = scoreOn(ball);
@@ -87,7 +89,7 @@ export function roundView(game: GameState, round: Round): RoundView {
       : isLive
         ? `putting now, ${strokesLabel(strokes)}`
         : shows
-          ? `${strokesLabel(strokes)} this hole`
+          ? `${aced(ball) ? 'hole in one, ' : ''}${strokesLabel(strokes)} this hole`
           : 'still to play this hole';
     return {
       key: ball,
@@ -142,15 +144,6 @@ export function lastHolePlayed(game: GameState): number | null {
       if (h.strokes > 0 && (last === null || h.hole > last)) last = h.hole;
   }
   return last;
-}
-
-/** Holes in one in `after` that were not in `before` (each is one ball on one hole). */
-export function newHolesInOne(
-  before: readonly HoleInOne[],
-  after: readonly HoleInOne[],
-): HoleInOne[] {
-  const seen = new Set(before.map((h) => `${h.ball}@${h.hole}`));
-  return after.filter((h) => !seen.has(`${h.ball}@${h.hole}`));
 }
 
 /** The nav ring's label, for VoiceOver. */

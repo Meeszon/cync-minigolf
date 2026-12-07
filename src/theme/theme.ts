@@ -8,6 +8,8 @@ import {
   buttonShadow,
   fade,
   fixLayout,
+  holeInOneColors,
+  holeInOneLayout,
   layout,
   motion,
   radii,
@@ -40,6 +42,8 @@ export interface Theme {
   scoresColors: typeof scoresColors;
   sheet: typeof sheetLayout;
   fix: typeof fixLayout;
+  holeInOne: typeof holeInOneLayout;
+  holeInOneColors: typeof holeInOneColors;
 }
 
 function textStyle(venue: Venue, spec: TextVariantSpec, licensed: LicensedFontAssets): TextStyle {
@@ -83,6 +87,8 @@ export function createTheme(venue: Venue, licensed: LicensedFontAssets): Theme {
     scoresColors,
     sheet: sheetLayout,
     fix: fixLayout,
+    holeInOne: holeInOneLayout,
+    holeInOneColors,
   };
 }
 

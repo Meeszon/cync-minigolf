@@ -1,0 +1,106 @@
+import { gameState, type RoundEvent } from '@/domain';
+import type { SensorEvent } from '@/round/simulator';
+import { simulatedRound } from '@/round/simulator/autoplay';
+
+import { liveStrokes, turnControls } from './turn-controls';
+
+const rules = { strokeCap: 9 };
+const round = simulatedRound(1, 3);
+const [a, b, c] = round.balls.map((ball) => ball.id);
+const on = { simulated: true, ended: false, strokeCap: 9 };
+
+function game(events: SensorEvent[]) {
+  return gameState(
+    round,
+    events.map((e, i) => ({ ...e, seq: i + 1 }) as RoundEvent),
+    rules,
+  );
+}
+
+describe('turnControls', () => {
+  it('offers only Ball on tee 1 before the round', () => {
+    const turn = turnControls(game([]), round, on);
+    expect(turn.canTee).toBe(true);
+    expect(turn.events.tee).toEqual([{ type: 'ballAtTee', hole: 1, ball: a }]);
+    expect(turn.canSense).toBe(false);
+    expect(turn.canHoleInOne).toBe(false);
+    expect(turn.canToLastTurn).toBe(true);
+  });
+
+  it('offers a hole in one, and two in a row, on a live ball with no strokes', () => {
+    const turn = turnControls(game([{ type: 'ballAtTee', hole: 1, ball: a }]), round, on);
+    expect(turn.ball).toBe(a);
+    expect(turn.canHoleInOne).toBe(true);
+    expect(turn.nextUp).toBe(b);
+    expect(turn.events.twoHolesInOne).toEqual([
+      { type: 'ballHoled', hole: 1, ball: a },
+      { type: 'ballHoled', hole: 1, ball: b },
+    ]);
+    // Both count as holes in one, in that order.
+    const after = game([{ type: 'ballAtTee', hole: 1, ball: a }, ...turn.events.twoHolesInOne]);
+    expect(after.holesInOne).toEqual([
+      { ball: a, hole: 1 },
+      { ball: b, hole: 1 },
+    ]);
+  });
+
+  it('has no hole in one after a stroke, and strokes up to the cap', () => {
+    const g = game([
+      { type: 'ballAtTee', hole: 1, ball: a },
+      { type: 'stroke', hole: 1, ball: a },
+      { type: 'stroke', hole: 1, ball: a },
+    ]);
+    const turn = turnControls(g, round, on);
+    expect(liveStrokes(g)).toBe(2);
+    expect(turn.canSense).toBe(true);
+    expect(turn.canHoleInOne).toBe(false);
+    expect(turn.events.twoHolesInOne).toEqual([]);
+    expect(turn.events.toCap).toHaveLength(7);
+  });
+
+  it('has no second hole in one for the last ball of a hole', () => {
+    const g = game([
+      { type: 'ballAtTee', hole: 1, ball: a },
+      { type: 'ballHoled', hole: 1, ball: a },
+      { type: 'stroke', hole: 1, ball: b },
+      { type: 'ballHoled', hole: 1, ball: b },
+    ]);
+    const turn = turnControls(g, round, on);
+    expect(turn.ball).toBe(c);
+    expect(turn.canHoleInOne).toBe(true);
+    // Up next is the first ball on hole 2, which has not played hole 1 again.
+    expect(turn.nextUp).toBeNull();
+  });
+
+  it('finds the live ball’s last earlier hole, for a fix', () => {
+    const turn = turnControls(
+      game([
+        { type: 'ballAtTee', hole: 1, ball: a },
+        { type: 'stroke', hole: 1, ball: a },
+        { type: 'ballHoled', hole: 1, ball: a },
+        { type: 'ballHoled', hole: 1, ball: b },
+        { type: 'ballHoled', hole: 1, ball: c },
+      ]),
+      round,
+      on,
+    );
+    expect(turn.ball).toBe(a);
+    expect(turn.hole).toBe(2);
+    expect(turn.previous).toEqual({ hole: 1, strokes: 1 });
+  });
+
+  it('offers nothing without a simulated round, or once it has ended', () => {
+    const g = game([{ type: 'ballAtTee', hole: 1, ball: a }]);
+    for (const options of [
+      { ...on, simulated: false },
+      { ...on, ended: true },
+    ]) {
+      const turn = turnControls(g, round, options);
+      expect(turn.canSense).toBe(false);
+      expect(turn.canHoleInOne).toBe(false);
+      expect(turn.canToLastTurn).toBe(false);
+      expect(turn.events.holed).toEqual([]);
+    }
+    expect(turnControls(null, null, on).canTee).toBe(false);
+  });
+});

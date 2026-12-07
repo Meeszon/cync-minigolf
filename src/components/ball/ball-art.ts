@@ -7,6 +7,7 @@ import { useVenue } from '@/theme/theme-provider';
 import type { Venue, VenueBall } from '@/venue/types';
 
 import { ballShaderSource } from './ball-shader';
+import { cupShaderSource } from './cup-shader';
 import { DIMPLE_MAP_HEIGHT, DIMPLE_MAP_WIDTH, dimpleCentres, dimpleRadius } from './dimples';
 import { glyphFontSettled, loadGlyphFont } from './glyphs';
 import { makePrintImage } from './prints';
@@ -17,8 +18,11 @@ export interface BallArt {
   dimples: SkImage;
   print: SkImage;
   seatPrint: SkImage;
-  /** The turf edge round an open cup. */
+  /** The cup a ball drops into on a hole in one, and its venue colours. */
+  cupEffect: SkRuntimeEffect;
+  /** The turf edge round an open cup, and the line of light along its near lip. */
   cupEdge: string;
+  cupLip: string;
 }
 
 let effect: SkRuntimeEffect | null = null;
@@ -32,6 +36,17 @@ export function ballEffect(): SkRuntimeEffect {
     if (!effect) throw new Error('The ball shader did not compile.');
   }
   return effect;
+}
+
+let cup: SkRuntimeEffect | null = null;
+
+/** The cup's runtime effect, compiled once. */
+export function cupEffect(): SkRuntimeEffect {
+  if (!cup) {
+    cup = devTime('cup shader compiled', () => Skia.RuntimeEffect.Make(cupShaderSource()));
+    if (!cup) throw new Error('The cup shader did not compile.');
+  }
+  return cup;
 }
 
 const printCache = new WeakMap<VenueBall, { print: SkImage; seatPrint: SkImage }>();
@@ -80,6 +95,7 @@ function loadDimples(): Promise<SkImage> {
  */
 export function preloadBallArt(venue: Venue): Promise<void> {
   ballEffect();
+  cupEffect();
   venuePrints(venue.brand.ball);
   return Promise.all([loadDimples(), loadGlyphFont(venue)]).then(() => undefined);
 }
@@ -122,7 +138,9 @@ export function useBallArt(): BallArt | null {
       effect: ballEffect(),
       dimples,
       ...prints,
+      cupEffect: cupEffect(),
       cupEdge: venue.brand.colors.cupEdge,
+      cupLip: venue.brand.colors.cupLip,
     };
   }, [current, prints, venue]);
 }

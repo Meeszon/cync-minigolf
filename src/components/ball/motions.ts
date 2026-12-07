@@ -5,16 +5,23 @@
 import {
   clamp01,
   easeGlide,
-  easeInCubic,
   easeInOutCubic,
   easeOut,
-  easeOutBack,
   easeOutCubic,
   easeSpin,
   lerp,
   progress,
   smoothstep,
 } from './easing';
+import {
+  HOLE_CLOSE_AT,
+  HOLE_IN_ONE,
+  holeClosing,
+  holeLook,
+  holeOpening,
+  holeShadow,
+  holeSink,
+} from './hole-in-one';
 import type { BallPose } from './pose';
 
 const TAU = 2 * Math.PI;
@@ -66,30 +73,10 @@ export const ROLL = { duration: 0.76 } as const;
 /** Your name's resting pitch: the logo tipped a touch towards you. */
 export const NAME_PITCH = 0.06;
 
-/** Hole in one, "the hole opens" (hioFrame). Lengths in ball radii, times in seconds. */
-export const HOLE_IN_ONE = {
-  /** Cup radius and depth. */
-  radius: 1.8,
-  depth: 3.8,
-  /** The hole pops open, with a little overshoot. */
-  openAt: 0.06,
-  open: 0.24,
-  overshoot: 0.7,
-  /** It hangs on the lip: looks down, back up at you, then lets go. */
-  hangAt: 0.3,
-  hang: 0.74,
-  gravity: 110,
-  /** Below this the ball is out of sight. */
-  goneAt: -2.4,
-  /** The hole closes this long after the ball is in, over `close`. */
-  closeDelay: 0.1,
-  close: 0.24,
-} as const;
+export { HOLE_IN_ONE };
 
-const RELEASE = HOLE_IN_ONE.hangAt + HOLE_IN_ONE.hang;
-/** When the ball is in (its centre 2.3 radii down), measured from the start. */
-const HOLE_IN = RELEASE + Math.sqrt((2 * 3.3) / HOLE_IN_ONE.gravity);
-const HOLE_SHUT = HOLE_IN + HOLE_IN_ONE.closeDelay;
+/** The spike's hole in one ends once the hole has shut (any later hole in one's close). */
+const HOLE_SHUT = HOLE_CLOSE_AT;
 
 /** How long a motion runs, in seconds. Infinity for one that runs until replaced. */
 export function motionDuration(m: BallMotion): number {
@@ -224,25 +211,17 @@ export function applyMotion(m: BallMotion, t: number, s: BallPose, p: BallPose):
       break;
     }
     case 'holeInOne': {
-      const H = HOLE_IN_ONE;
-      const R = H.radius;
-      let hole = R * easeOutBack((e - H.openAt) / H.open, H.overshoot);
-      if (e >= HOLE_SHUT) hole = R * (1 - easeInCubic((e - HOLE_SHUT) / H.close));
-      if (e <= H.openAt) hole = 0;
-      const u = e - H.hangAt;
-      const look =
-        u > 0 && u < H.hang ? 0.6 * smoothstep(0.04, 0.2, u) - 0.75 * smoothstep(0.36, 0.52, u) : 0;
-      const fall = Math.max(0, e - RELEASE);
-      const sink = Math.max(-H.depth + 1, 1 - 0.5 * H.gravity * fall * fall);
+      // The same drop as the Hole in one moment (hole-in-one.ts); the hole shuts as for a later one.
+      const hole = e >= HOLE_SHUT ? holeClosing(e - HOLE_SHUT, HOLE_IN_ONE.close) : holeOpening(e);
+      const sink = holeSink(e);
       p.hole = Math.max(0, hole);
       p.sink = sink;
       p.turnX = 1;
       p.turnY = 0;
       p.turnZ = 0;
-      p.turnAngle = look;
-      p.opacity = sink > H.goneAt ? s.opacity : 0;
-      // The shadow stays while the hole is hidden under the ball, and goes as its rim shows.
-      p.shadow = s.shadow * (1 - clamp01((p.hole - 0.5) / 0.7)) * clamp01((sink - 0.6) / 0.4);
+      p.turnAngle = holeLook(e);
+      p.opacity = sink > HOLE_IN_ONE.gone ? s.opacity : 0;
+      p.shadow = s.shadow * holeShadow(p.hole, sink);
       if (e >= end) {
         p.hole = 0;
         p.sink = 1;

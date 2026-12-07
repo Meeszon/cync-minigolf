@@ -5,7 +5,6 @@ import {
   Group,
   ImageShader,
   MipmapMode,
-  Oval,
   RadialGradient,
   Rect,
   Shader,
@@ -17,7 +16,9 @@ import { PixelRatio } from 'react-native';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import type { BallArt } from './ball-art';
-import { CUP_BAND, CUP_DROP, CUP_SQUASH } from './ball-shader';
+import { CUP_DROP, CUP_SQUASH } from './ball-shader';
+import { CUP_MARGIN } from './cup-shader';
+import { HOLE_IN_ONE } from './hole-in-one';
 import { DIMPLE_MAP_HEIGHT, DIMPLE_MAP_WIDTH } from './dimples';
 import type { BallPose } from './pose';
 import { PRINT_PIXELS } from './print-layout';
@@ -44,13 +45,17 @@ function rgb(hex: string): [number, number, number] {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
+/** An `rgba(r,g,b,a)` colour as four 0–1 numbers. */
+function rgba(css: string): [number, number, number, number] {
+  const [r = 0, g = 0, b = 0, a = 1] = (css.match(/[\d.]+/g) ?? []).map(Number);
+  return [r / 255, g / 255, b / 255, a];
+}
+
 const dimpleSampling = { filter: FilterMode.Nearest, mipmap: MipmapMode.None };
 const printSampling = { filter: FilterMode.Linear, mipmap: MipmapMode.Linear };
 
 const SHADOW_COLORS = ['rgba(0,0,0,0.42)', 'rgba(0,0,0,0.16)', 'rgba(0,0,0,0)'];
 const SHADOW_POSITIONS = [0, 0.45, 0.72];
-const CUP_WHITE = '#F2F5F0';
-const CUP_DARK = '#121714';
 
 /**
  * The golf ball: a 2D shader sphere in Skia, with its soft shadow and, on Hole in one, the cup it
@@ -125,48 +130,36 @@ export function Ball({ art, color, pose, printScale = 1, print }: BallProps) {
   });
   const seatOpacity = useDerivedValue(() => 0.14 * pose.get().flat * pose.get().opacity);
 
-  // The cup: an ellipse on the ground under the ball, seen at the camera's tilt.
-  const cupTransform = useDerivedValue(() => {
+  // The cup: under the ball, seen at the camera's tilt (cup-shader.ts). It scales with the hole as
+  // it opens and shuts; with no hole it is an empty rect and costs nothing.
+  const cupColors = useMemo(() => ({ turf: rgb(art.cupEdge), lip: rgba(art.cupLip) }), [art]);
+  const cupUniforms = useDerivedValue(() => {
     const p = pose.get();
     const r = p.size / 2;
-    return [
-      { translateX: p.x },
-      { translateY: p.y + CUP_DROP * r },
-      { scaleX: p.hole * r },
-      { scaleY: p.hole * r * CUP_SQUASH },
-    ];
+    return {
+      center: vec(p.x, p.y + CUP_DROP * r),
+      radius: r,
+      scale: p.hole / HOLE_IN_ONE.radius,
+      pixelRatio,
+      turf: cupColors.turf,
+      lip: cupColors.lip,
+    };
   });
-  const cupOpacity = useDerivedValue(() => (pose.get().hole > 0.01 ? 1 : 0));
-  // In the cup's unit space: how far down the white band and the dark show.
-  const cupBand = useDerivedValue(() => {
+  const cupRect = useDerivedValue(() => {
     const p = pose.get();
-    const k = p.hole > 0.01 ? CUP_DROP / (p.hole * CUP_SQUASH) : 0;
-    return { lip: 0.08 * k, band: CUP_BAND * k };
+    if (p.hole <= 0.01) return { x: 0, y: 0, width: 0, height: 0 };
+    const r = p.size / 2;
+    const k = (r * p.hole) / HOLE_IN_ONE.radius;
+    const hw = (HOLE_IN_ONE.radius + CUP_MARGIN) * k;
+    const hh = hw * CUP_SQUASH;
+    return { x: p.x - hw, y: p.y + CUP_DROP * r - hh, width: 2 * hw, height: 2 * hh };
   });
-  const whiteRect = useDerivedValue(() => ({
-    x: -1,
-    y: -1 + cupBand.get().lip,
-    width: 2,
-    height: 2,
-  }));
-  const darkRect = useDerivedValue(() => ({
-    x: -1,
-    y: -1 + cupBand.get().band,
-    width: 2,
-    height: 2,
-  }));
 
   return (
     <Group>
-      <Group
-        transform={cupTransform}
-        opacity={cupOpacity}
-        clip={{ rect: { x: -1, y: -1, width: 2, height: 2 }, rx: 1, ry: 1 }}
-      >
-        <Oval rect={{ x: -1, y: -1, width: 2, height: 2 }} color={art.cupEdge} />
-        <Oval rect={whiteRect} color={CUP_WHITE} />
-        <Oval rect={darkRect} color={CUP_DARK} />
-      </Group>
+      <Rect rect={cupRect}>
+        <Shader source={art.cupEffect} uniforms={cupUniforms} />
+      </Rect>
       <Group transform={shadowTransform} opacity={shadowOpacity}>
         <Rect x={-1} y={-1} width={2} height={2}>
           <RadialGradient

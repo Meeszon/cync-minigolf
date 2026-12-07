@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
-import { DevLink } from '@/dev/dev-link';
 import type { BallId } from '@/domain';
 import { roundStore, useRound } from '@/round/app-round';
 import { BackToJoin } from '@/screens/back-to-join';
@@ -81,7 +80,6 @@ export default function PickBallRoute() {
         onLeave={onLeave}
         onJoin={onJoin}
       />
-      <DevLink />
     </GlideProvider>
   );
 }

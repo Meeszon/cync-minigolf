@@ -49,6 +49,8 @@ export interface VenueColors {
   buttonEdge: string;
   /** The thin turf edge round the cup when a hole opens under a ball (Hole in one). */
   cupEdge: string;
+  /** The line of light along the cup's near lip (Hole in one). */
+  cupLip: string;
 }
 
 export interface VenueLogo {

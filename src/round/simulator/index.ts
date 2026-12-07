@@ -7,3 +7,4 @@ export {
   type SimulatorOptions,
   type SimulatorStatus,
 } from './simulator-round-service';
+export type { SensorEvent } from './autoplay';

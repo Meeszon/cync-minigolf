@@ -1,6 +1,6 @@
 import { gameState, type BallId, type Round, type RoundEvent } from '@/domain';
 
-import { formatVsPar, navLabel, newHolesInOne, roundView } from './round-view';
+import { formatVsPar, navLabel, roundView } from './round-view';
 
 const round: Round = {
   joinCode: '1234',
@@ -36,6 +36,12 @@ function play(...steps: Step[]) {
 }
 
 describe('roundView', () => {
+  it('says a hole in one on this hole in its row (the walkthrough reads it out)', () => {
+    const view = play(['tee', 1, 'blue'], ['holed', 1, 'blue'], ['stroke', 1, 'red']);
+    expect(view.rows[0].valueLabel).toBe('hole in one, 1 stroke this hole');
+    expect(view.rows[1].valueLabel).toBe('putting now, 1 stroke');
+  });
+
   it('marks a fixed score on this hole with the dot, and only a count that shows', () => {
     const view = play(['tee', 1, 'blue'], ['stroke', 1, 'blue'], ['fix', 1, 'blue', 2]);
     expect(view.rows[0]).toMatchObject({ value: '2', marked: true });
@@ -100,12 +106,5 @@ describe('roundView', () => {
     expect(formatVsPar(-2)).toBe('−2');
     expect(formatVsPar(0)).toBe('E');
     expect(formatVsPar(3)).toBe('+3');
-  });
-
-  it('finds the holes in one that are new', () => {
-    const a = { ball: 'red', hole: 1 };
-    const b = { ball: 'blue', hole: 2 };
-    expect(newHolesInOne([a], [a, b])).toEqual([b]);
-    expect(newHolesInOne([a, b], [a, b])).toEqual([]);
   });
 });
