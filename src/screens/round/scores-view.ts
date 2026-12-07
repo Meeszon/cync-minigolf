@@ -3,9 +3,9 @@
 
 import { initialOf } from '@/components/ball/initial';
 import type { ScoreCell, ScoreColumn, ScoreRow } from '@/components/scores/score-grid';
-import type { BallId, GameState, HoleScore, Round } from '@/domain';
+import { colorsOf, type BallId, type GameState, type HoleScore, type Round } from '@/domain';
 
-import { colorsOf, formatVsPar } from './round-view';
+import { formatVsPar } from './round-view';
 
 export interface ScoresView {
   /** In turn order: whoever plays first on the left, as the hole's list. */

@@ -3,12 +3,11 @@ import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { AccessibilityInfo, Keyboard } from 'react-native';
 
 import { shakeHaptic, useTimeline } from '@/components/motion';
-import type { BallId, Player } from '@/domain';
+import { cleanName, type BallId, type Player } from '@/domain';
 import type { SendResult } from '@/round';
 
 import {
   claimRefusedMessage,
-  cleanName,
   MESSAGES,
   nameForField,
   pickedBall,

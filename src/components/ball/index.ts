@@ -1,12 +1,11 @@
 export { Ball } from './ball';
 export { preloadBallArt, useBallArt, type BallArt } from './ball-art';
-export { ballColors, type BallColor } from './ball-colors';
 export { BallDot } from './ball-dot';
 export { BallWarmup } from './ball-warmup';
 export { FlatBall } from './flat-ball';
-export { glyphPrint, glyphsReady, loadGlyphFont } from './glyphs';
+export { glyphPrint, loadGlyphFont } from './glyphs';
 export { initialOf } from './initial';
 export type { BallMotion, BallSpot, Wobble } from './motions';
 export { copyPose, restingPose, type BallPose } from './pose';
 export { SeatBall } from './seat-ball';
-export { useBallMotion, type BallMotionControls } from './use-ball-motion';
+export { useBallMotion } from './use-ball-motion';

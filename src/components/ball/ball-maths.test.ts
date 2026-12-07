@@ -9,7 +9,7 @@ import {
   easeOutCubic,
   smoothstep,
 } from './easing';
-import { applyMotion, HOLE_IN_ONE, motionDuration, NAME_PITCH, type BallMotion } from './motions';
+import { applyMotion, motionDuration, NAME_PITCH, type BallMotion } from './motions';
 import { copyPose, restingPose } from './pose';
 import { PRINT_PIXELS, printLayout } from './print-layout';
 import {
@@ -262,48 +262,6 @@ describe('motions', () => {
       expect(Math.abs(pose.yaw)).toBeLessThanOrEqual(0.2 + 1e-9);
       expect(markCentre(rotation(pose.yaw, pose.pitch, pose.roll)).facing).toBe(true);
     }
-  });
-
-  it('a putt tumbles whole turns and ends logo forward', () => {
-    const putt: BallMotion = { type: 'spin', turns: 1, heading: 0.2, tilt: 0.1 };
-    expect(motionDuration(putt)).toBeCloseTo(0.76);
-    expect(motionDuration({ ...putt, turns: 2 })).toBeCloseTo(0.98);
-    const mid = run(putt, 0.2).pose;
-    expect(mid.turnAngle).toBeGreaterThan(0);
-    const end = run(putt, 0.76);
-    expect(end.done).toBe(true);
-    expect(end.pose.turnAngle).toBe(0);
-    expect(end.pose.x).toBeCloseTo(100);
-  });
-
-  it('a putt mid-tumble carries on about the same axis to a whole turn', () => {
-    const start = restingPose(100, 200, 80, { turnX: 0, turnY: 1, turnZ: 0, turnAngle: 2 });
-    const putt: BallMotion = { type: 'spin', turns: 1, heading: 2, tilt: 0 };
-    const early = run(putt, 0.001, start).pose;
-    expect(early.turnAngle).toBeCloseTo(2, 1);
-    expect(early.turnY).toBe(1);
-    expect(run(putt, 0.75, start).pose.turnAngle).toBeCloseTo(TAU, 1);
-  });
-
-  it('a roll turns as far as it travels', () => {
-    const { pose } = run({ type: 'roll', distance: 60 }, 0.76);
-    expect(pose.x).toBeCloseTo(160);
-    expect(pose.yaw).toBeCloseTo(60 / 40);
-  });
-
-  it('hole in one: the hole opens, the ball looks down then up, drops, and the hole shuts', () => {
-    const m: BallMotion = { type: 'holeInOne' };
-    const at = (t: number) => run(m, t).pose;
-    expect(at(0).hole).toBe(0);
-    expect(at(0.3).hole).toBeCloseTo(HOLE_IN_ONE.radius, 1);
-    expect(at(0.5).turnAngle).toBeGreaterThan(0.3); // looking down into it
-    expect(at(0.95).turnAngle).toBeLessThan(0); // back up at you
-    expect(at(1).sink).toBe(1); // still hanging on the lip
-    expect(at(1.2).sink).toBeLessThan(1); // dropping
-    expect(at(1.32).opacity).toBe(0); // gone
-    const end = run(m, motionDuration(m));
-    expect(end.done).toBe(true);
-    expect(end.pose).toMatchObject({ hole: 0, sink: 1, opacity: 0 });
   });
 });
 

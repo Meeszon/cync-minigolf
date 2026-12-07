@@ -5,8 +5,7 @@
 // drop in and open seats get names; Join the round goes on. The claim and the names go through
 // the round store; another phone can take a ball first.
 
-import { ballColors } from '@/components/ball/ball-colors';
-import type { Ball, BallId, Player } from '@/domain';
+import { colorsOf, NAME_MAX_LENGTH, type Ball, type BallId, type Player } from '@/domain';
 import type { SendRejection } from '@/round';
 
 /** One ball of the round, as Pick your ball shows it. */
@@ -39,19 +38,13 @@ export function seatsFor(
     return {
       ball: ball.id,
       colorName: ball.colorName,
-      print: printFor(ball.colorName),
+      print: colorsOf(ball.colorName).print,
       taken,
       mine,
       label: holder ?? ball.colorName,
       holder,
     };
   });
-}
-
-/** The logo color of a ball, by its color name. */
-export function printFor(colorName: string): string {
-  const color = ballColors.find((c) => c.name.toLowerCase() === colorName.toLowerCase());
-  return (color ?? ballColors[0]).print;
 }
 
 /**
@@ -66,13 +59,6 @@ export function pickedBall(seats: readonly Seat[], selected: BallId | null): Bal
   const free = seats.filter((s) => !s.taken);
   return free.length === 1 ? free[0].ball : null;
 }
-
-/** A name as it is sent: trimmed, at most 12 characters. */
-export function cleanName(typed: string, maxLength = NAME_MAX_LENGTH): string {
-  return typed.trim().slice(0, maxLength).trim();
-}
-
-export const NAME_MAX_LENGTH = 12;
 
 /** What the name field starts with: the name typed before, or nothing. */
 export function nameForField(player: Player | undefined): string {

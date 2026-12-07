@@ -1,5 +1,5 @@
 import MaskedViewClass from '@react-native-masked-view/masked-view';
-import { memo, type ComponentType, type ReactElement, type ReactNode } from 'react';
+import { memo, type ComponentType, type ReactElement } from 'react';
 import { ScrollView, StyleSheet, View, type ViewProps } from 'react-native';
 import Animated, {
   useAnimatedScrollHandler,
@@ -68,18 +68,10 @@ export interface ScoreRow {
   signature: string;
 }
 
-/**
- * What Fix a score (plan step 4.7) puts in a tile instead of the reading tile, e.g. a stepper;
- * return null to keep the tile.
- */
-export type RenderScoreCell = (cell: ScoreCell, row: ScoreRow, column: ScoreColumn) => ReactNode;
-
 interface ScoreGridProps {
   columns: readonly ScoreColumn[];
   rows: readonly ScoreRow[];
   metrics: ScoreGridMetrics;
-  /** The fixing hook: a tile's content in place of the reading tile. */
-  renderCell?: RenderScoreCell;
   accessibilityLabel: string;
 }
 
@@ -93,7 +85,6 @@ export const ScoreGrid = memo(function ScoreGrid({
   columns,
   rows,
   metrics,
-  renderCell,
   accessibilityLabel,
 }: ScoreGridProps) {
   const theme = useTheme();
@@ -117,15 +108,7 @@ export const ScoreGrid = memo(function ScoreGrid({
         }}
       >
         {rows.map((row) => (
-          <GridRow
-            key={row.hole}
-            row={row}
-            signature={row.signature}
-            columns={columns}
-            metrics={metrics}
-            renderCell={renderCell}
-            x={x}
-          />
+          <GridRow key={row.hole} row={row} signature={row.signature} metrics={metrics} x={x} />
         ))}
       </View>
       <Totals columns={columns} metrics={metrics} />
@@ -370,16 +353,12 @@ const Heads = memo(function Heads({
 const GridRow = memo(
   function GridRow({
     row,
-    columns,
     metrics,
-    renderCell,
     x,
   }: {
     row: ScoreRow;
     signature: string;
-    columns: readonly ScoreColumn[];
     metrics: ScoreGridMetrics;
-    renderCell?: RenderScoreCell;
     x: SharedValue<number>;
   }) {
     const theme = useTheme();
@@ -399,23 +378,15 @@ const GridRow = memo(
         ]}
       >
         {row.current ? <RowBand x={x} /> : null}
-        {row.cells.map((cell, i) => {
-          const custom = renderCell && columns[i] ? renderCell(cell, row, columns[i]) : null;
-          return (
-            <View key={cell.key} style={[styles.centre, { width: metrics.columnWidth }]}>
-              {custom ?? <Tile cell={cell} current={row.current} metrics={metrics} />}
-            </View>
-          );
-        })}
+        {row.cells.map((cell) => (
+          <View key={cell.key} style={[styles.centre, { width: metrics.columnWidth }]}>
+            <Tile cell={cell} current={row.current} metrics={metrics} />
+          </View>
+        ))}
       </View>
     );
   },
-  (a, b) =>
-    a.signature === b.signature &&
-    a.x === b.x &&
-    a.metrics === b.metrics &&
-    a.renderCell === b.renderCell &&
-    a.columns.length === b.columns.length,
+  (a, b) => a.signature === b.signature && a.x === b.x && a.metrics === b.metrics,
 );
 
 /**

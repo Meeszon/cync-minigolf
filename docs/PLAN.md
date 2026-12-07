@@ -39,7 +39,7 @@ For each screen: build it against the All screens artboard, take the motion from
 10. Results: podium → against par → leaderboard
 11. Cleanup pass, before Return balls. The app must look and behave the same; check on the phone after each step.
     1. Delete dead code: `app/dev/ball.tsx` and its dev-panel link, `ScoreGrid`'s unused `renderCell`.
-    2. Shared helpers in one home: `colorsOf`, `printFor`, `cleanName` next to the ball colours; the simulator no longer imports from `components/`.
+    2. Shared helpers in one home: `ballColors` and `colorsOf` in `domain/ball-colors.ts`, `cleanName` and `NAME_MAX_LENGTH` in `domain/player-name.ts`; screens no longer import these from each other, and the simulator no longer imports from `components/`.
     3. Comments: name the *what*; comment only a non-obvious *why*, in a line or two. No spec values, artboard names, dates or history in code; spec prose goes to `docs/screens/`. Keep `OPEN:` markers. Target under 8% comment lines.
     4. Split `screens/round/round-screen.tsx` (header, hole view, player list, scores layer, geometry hook); `RoundScreen` under 150 lines.
     5. Simplify `screens/hole-in-one/hole-in-one-layer.tsx`: named steps instead of bit flags, parts in their own files.

@@ -2,14 +2,12 @@ import type { Ball, Player } from '@/domain';
 
 import {
   claimRefusedMessage,
-  cleanName,
   initialPickFlow,
   isNaming,
   nameForField,
   pageTitle,
   pickedBall,
   pickFlow,
-  printFor,
   seatsFor,
   startingFlow,
   takenMessage,
@@ -63,13 +61,6 @@ describe('seatsFor', () => {
   });
 });
 
-describe('printFor', () => {
-  it('finds the logo colour by name, whatever the case', () => {
-    expect(printFor('orange')).toBe('#EE6A00');
-    expect(printFor('Purple')).toBe('#4B2496');
-  });
-});
-
 describe('pickedBall', () => {
   it('is nothing until a ball is tapped', () => {
     expect(pickedBall(seatsFor(balls, open, null), null)).toBeNull();
@@ -102,11 +93,6 @@ describe('pickedBall', () => {
 });
 
 describe('names', () => {
-  it('trims a typed name and keeps it to 12 characters', () => {
-    expect(cleanName('  Alex  ')).toBe('Alex');
-    expect(cleanName('Bartholomew the Great')).toBe('Bartholomew');
-  });
-
   it('starts the field with the typed name, never with the colour', () => {
     expect(nameForField(player('blue'))).toBe('');
     expect(nameForField(player('blue', { named: true, name: 'Robin' }))).toBe('Robin');

@@ -1,8 +1,14 @@
 // The simulator's autoplay: a believable round, worked out in advance from a seed. The same seed
 // gives the same round, so tests are stable and a round can be rebuilt after a relaunch.
 
-import { ballColors } from '@/components/ball/ball-colors';
-import type { BallAtTeeEvent, BallHoledEvent, BallId, Round, StrokeEvent } from '@/domain';
+import {
+  ballColors,
+  type BallAtTeeEvent,
+  type BallHoledEvent,
+  type BallId,
+  type Round,
+  type StrokeEvent,
+} from '@/domain';
 
 import { simulatedCourse } from './course';
 import { createRandom, type Random } from './random';

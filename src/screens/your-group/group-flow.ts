@@ -4,9 +4,7 @@
 // the round can type a name into (a friend without the app). An open seat left empty plays as its
 // colour, which its field says.
 
-import type { Ball, BallId, Player } from '@/domain';
-
-import { cleanName, printFor } from '../pick-ball/pick-flow';
+import { cleanName, colorsOf, type Ball, type BallId, type Player } from '@/domain';
 
 /**
  * - you: this phone's player.
@@ -39,7 +37,7 @@ export function groupRows(
     return {
       ball: ball.id,
       colorName: ball.colorName,
-      print: printFor(ball.colorName),
+      print: colorsOf(ball.colorName).print,
       kind,
       name: player?.name ?? ball.colorName,
       named: player?.named ?? false,

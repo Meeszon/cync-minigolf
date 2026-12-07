@@ -21,10 +21,6 @@
 
 export type Mat3 = number[];
 
-export function identity(): Mat3 {
-  return [1, 0, 0, 0, 1, 0, 0, 0, 1];
-}
-
 /** Left-multiplies `out` in place by the row-major matrix r. */
 function leftMultiply(
   out: Mat3,

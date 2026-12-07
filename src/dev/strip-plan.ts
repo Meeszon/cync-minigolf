@@ -8,7 +8,7 @@ import type { BallId, Player } from '@/domain';
  * - round: Round not started, In round, Scores, Fix a score (one screen).
  * - group: Your group during the round.
  * - results: Results.
- * - dev: the dev panel and the ball spike (the strip stays away).
+ * - dev: the dev panel (the strip stays away).
  * - other: anything else (only the actions every screen gets).
  */
 export type StripScreen = 'join' | 'pick' | 'round' | 'group' | 'results' | 'dev' | 'other';

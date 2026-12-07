@@ -1,7 +1,7 @@
 // The ball going into the cup on a hole in one, as the App walkthrough's hioFrame draws it ("the
 // hole opens", 27 Nov): a hole pops open under the ball, the ball looks down into it, looks back up
-// at you, lets go and drops in. Pure worklets on plain numbers, shared by the Hole in one moment
-// (src/screens/hole-in-one) and the ball spike's `holeInOne` motion, so both move the same way.
+// at you, lets go and drops in. Pure worklets on plain numbers, for the Hole in one moment
+// (src/screens/hole-in-one).
 //
 // Lengths are in ball radii, times in seconds from the moment the hole starts to open.
 

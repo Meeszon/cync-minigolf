@@ -19,3 +19,8 @@ export const ballColors: readonly BallColor[] = [
   { name: 'Orange', print: '#EE6A00', fill: '#F5A66B' },
   { name: 'Green', print: '#00875A', fill: '#6FCFA3' },
 ];
+
+/** A ball's colours, by its colour name (any case); the first ball's for an unknown name. */
+export function colorsOf(colorName: string): BallColor {
+  return ballColors.find((c) => c.name.toLowerCase() === colorName.toLowerCase()) ?? ballColors[0];
+}

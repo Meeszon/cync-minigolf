@@ -1,5 +1,6 @@
 import { initialOf } from '@/components/ball/initial';
 import {
+  colorsOf,
   fieldPlace,
   fieldSize,
   type BallId,
@@ -7,7 +8,6 @@ import {
   type Round,
   type ScoreField,
 } from '@/domain';
-import { colorsOf } from '@/screens/round/round-view';
 
 export interface ResultsPlayer {
   ball: BallId;
@@ -38,7 +38,10 @@ export interface PodiumView {
   crownWidth: number;
 }
 
-const PODIUM_SIZES: Record<number, { f1: number; f2: number; h1: number; w1: number; w2: number; row: number }> = {
+const PODIUM_SIZES: Record<
+  number,
+  { f1: number; f2: number; h1: number; w1: number; w2: number; row: number }
+> = {
   2: { f1: 104, f2: 84, h1: 176, w1: 132, w2: 124, row: 48 },
   3: { f1: 92, f2: 72, h1: 168, w1: 112, w2: 104, row: 48 },
   4: { f1: 88, f2: 68, h1: 156, w1: 112, w2: 104, row: 48 },
@@ -123,11 +126,7 @@ function strokes(n: number): string {
   return `${n} ${n === 1 ? 'stroke' : 'strokes'}`;
 }
 
-export function resultsPlayers(
-  game: GameState,
-  round: Round,
-  you: BallId | null,
-): ResultsPlayer[] {
+export function resultsPlayers(game: GameState, round: Round, you: BallId | null): ResultsPlayer[] {
   return game.ranking.map((entry) => {
     const name = game.players.find((p) => p.ball === entry.ball)?.name ?? '';
     const colorName = round.balls.find((b) => b.id === entry.ball)?.colorName ?? '';
@@ -300,7 +299,10 @@ export function leaderboardOf(
   for (let t = Math.ceil(lo / 5) * 5; t <= hi; t += 5) ticks.push(t);
   const intro = `Everyone who played here in the last ${field.days} days.`;
   const said = players
-    .map((p) => `${p.name}: ${strokes(p.total)}, ${fieldRankLabel(fieldPlace(field, p.total))} of ${formatCount(size)}`)
+    .map(
+      (p) =>
+        `${p.name}: ${strokes(p.total)}, ${fieldRankLabel(fieldPlace(field, p.total))} of ${formatCount(size)}`,
+    )
     .join('; ');
   return {
     size,

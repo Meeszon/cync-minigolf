@@ -30,7 +30,7 @@ list, Scores and the dial's initials show it from the game.
 | An open seat: a field | nobody has claimed the ball |
 | A field's text | what is being typed, else the player's name if `named`, else empty (`fieldValue`) |
 | A field's placeholder | the ball's colour (`round.balls[].colorName`), which is the name while none is typed |
-| The seat ball | the ball's print colour (`printFor(colorName)`); 45% while its field is empty |
+| The seat ball | the ball's print colour (`colorsOf(colorName).print`); 45% while its field is empty |
 | What leaving a field sends | `commitName(typed, ball, rows, ROUND_NAMING)` (below) |
 
 **Naming during the round** (`ROUND_NAMING`, the walkthrough's `onBlur`):

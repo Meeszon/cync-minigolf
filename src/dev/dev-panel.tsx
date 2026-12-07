@@ -305,14 +305,6 @@ export function DevPanel() {
             <RoundReadout />
           </View>
         </DevSection>
-
-        <DevSection title="Other tools">
-          <Pressable accessibilityRole="link" onPress={() => router.push('/dev/ball')}>
-            <DevRow first label="Ball spike">
-              <DevText color={devColors.secondary}>›</DevText>
-            </DevRow>
-          </Pressable>
-        </DevSection>
       </ScrollView>
     </View>
   );

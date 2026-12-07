@@ -1,10 +1,9 @@
 // What Round not started and In round show, worked out from the game state. Nothing here counts
 // anything: every number comes from `gameState` (src/domain); this only picks and words them.
 
-import { ballColors } from '@/components/ball/ball-colors';
 import { initialOf } from '@/components/ball/initial';
 import type { RankRow } from '@/components/ranking/rank-list';
-import type { BallId, GameState, HoleScore, Round } from '@/domain';
+import { colorsOf, type BallId, type GameState, type HoleScore, type Round } from '@/domain';
 
 /** One ball on the dial: its seat (its place in the group, fixed for the round), colour, glyph. */
 export interface DialBallView {
@@ -36,11 +35,6 @@ export interface RoundView {
   /** The live ball's row, for the highlight. */
   activeRow: number | null;
   balls: DialBallView[];
-}
-
-/** A ball's colours, by its colour name. */
-export function colorsOf(colorName: string) {
-  return ballColors.find((c) => c.name.toLowerCase() === colorName.toLowerCase()) ?? ballColors[0];
 }
 
 /** Vs par as the round shows it: "−2" (a real minus), "E", "+1". */

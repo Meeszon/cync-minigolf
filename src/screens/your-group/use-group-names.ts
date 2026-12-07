@@ -2,10 +2,9 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'rea
 import type { TextInput } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
-import type { BallId } from '@/domain';
+import { NAME_MAX_LENGTH, type BallId } from '@/domain';
 import type { SendResult } from '@/round';
 
-import { NAME_MAX_LENGTH } from '../pick-ball/pick-flow';
 import {
   commitName,
   fieldValue,

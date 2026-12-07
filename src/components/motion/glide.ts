@@ -13,28 +13,6 @@ import { bezier, evenWhenReduced } from './easing';
 export type GlideDirection = 1 | -1;
 
 /**
- * Glide in, as a Reanimated entering animation: the new content fades in from 24 px on the side
- * you go to, 260 ms from 80 ms. `dir` 1 goes forward (from the right), -1 back. Reanimated skips
- * it under reduced motion.
- */
-export function glideIn(dir: GlideDirection = 1) {
-  const { glide } = motion;
-  const easing = bezier(motion.easing.out);
-  return (_values: EntryAnimationsValues) => {
-    'worklet';
-    return {
-      initialValues: { opacity: 0, transform: [{ translateX: glide.from * dir }] },
-      animations: {
-        opacity: withDelay(glide.gap, withTiming(1, { duration: glide.in, easing })),
-        transform: [
-          { translateX: withDelay(glide.gap, withTiming(0, { duration: glide.in, easing })) },
-        ],
-      },
-    };
-  };
-}
-
-/**
  * Vertical Glide for words that swap in place (the header title, a button's neighbours): in from
  * `k` × 24 px below (dir 1) or above (dir -1), 260 ms from 80 ms. Under reduced motion: opacity
  * only, 180 ms from 60 ms.

@@ -2,8 +2,14 @@
 // counts anything (the game decides what a hole in one is and who has the coupon); this picks the
 // kind of moment, holds the turn on screen while it plays, words it, and queues one after another.
 
-import type { BallId, GameState, HoleInOne, HoleScore, Round } from '@/domain';
-import { colorsOf } from '@/screens/round/round-view';
+import {
+  colorsOf,
+  type BallId,
+  type GameState,
+  type HoleInOne,
+  type HoleScore,
+  type Round,
+} from '@/domain';
 import type { VenueFeatures } from '@/venue/types';
 
 import type { MomentKind } from './moment-plan';

@@ -2,26 +2,7 @@
 // (so it can be sent to the UI thread) and `applyMotion` turns it into a pose at a time t, as a
 // pure worklet. Every motion starts from the pose the ball is in, so one can interrupt another.
 
-import {
-  clamp01,
-  easeGlide,
-  easeInOutCubic,
-  easeOut,
-  easeOutCubic,
-  easeSpin,
-  lerp,
-  progress,
-  smoothstep,
-} from './easing';
-import {
-  HOLE_CLOSE_AT,
-  HOLE_IN_ONE,
-  holeClosing,
-  holeLook,
-  holeOpening,
-  holeShadow,
-  holeSink,
-} from './hole-in-one';
+import { clamp01, easeGlide, easeOut, easeSpin, lerp, progress, smoothstep } from './easing';
 import type { BallPose } from './pose';
 
 const TAU = 2 * Math.PI;
@@ -54,29 +35,15 @@ export type BallMotion =
    */
   | { type: 'toSeat'; to: BallSpot; seatMark?: number }
   /** Your group → Your name: rolls back out of its seat, 3D again. */
-  | { type: 'fromSeat'; to: BallSpot }
-  /** In round: a putt. The ball tumbles over one or two whole turns about a slightly random axis. */
-  | { type: 'spin'; turns: number; heading: number; tilt: number }
-  /** In round: rolls sideways along the dial, turning as far as it travels. */
-  | { type: 'roll'; distance: number }
-  /** Hole in one: a hole opens under the ball, it looks down, looks back at you, and drops in. */
-  | { type: 'holeInOne' };
+  | { type: 'fromSeat'; to: BallSpot };
 
 // Pick your ball → Your name (PK_TL, PK_BK in the walkthrough), in seconds.
 export const RISE = { fade: [0.02, 0.2], move: 0.36, glide: 0.92, spin: 1.06 } as const;
 export const RISE_BACK = { glide: 0.62, spin: 0.7, fadeOut: [0.7, 0.84], end: 0.9 } as const;
 /** Your name ↔ Your group (the name screen's go() and back()). */
 export const SEAT = { to: 1.0, from: 0.8 } as const;
-/** In round: one putt's tumble (hitPlan), and a roll round the dial (the CSS move). */
-export const PUTT = { oneTurn: 0.76, twoTurns: 0.98 } as const;
-export const ROLL = { duration: 0.76 } as const;
 /** Your name's resting pitch: the logo tipped a touch towards you. */
 export const NAME_PITCH = 0.06;
-
-export { HOLE_IN_ONE };
-
-/** The spike's hole in one ends once the hole has shut (any later hole in one's close). */
-const HOLE_SHUT = HOLE_CLOSE_AT;
 
 /** How long a motion runs, in seconds. Infinity for one that runs until replaced. */
 export function motionDuration(m: BallMotion): number {
@@ -92,12 +59,6 @@ export function motionDuration(m: BallMotion): number {
       return SEAT.to;
     case 'fromSeat':
       return SEAT.from;
-    case 'spin':
-      return m.turns >= 2 ? PUTT.twoTurns : PUTT.oneTurn;
-    case 'roll':
-      return ROLL.duration;
-    case 'holeInOne':
-      return HOLE_SHUT + HOLE_IN_ONE.close;
   }
 }
 
@@ -178,55 +139,6 @@ export function applyMotion(m: BallMotion, t: number, s: BallPose, p: BallPose):
         ? lerp(s.flat, 1, smoothstep(0.1, 0.9, u))
         : s.flat * (1 - smoothstep(0.1, 0.9, u));
       if (m.type === 'toSeat') p.seatMark = m.seatMark ?? 1;
-      break;
-    }
-    case 'spin': {
-      const u = clamp01(e / end);
-      const eased = easeOutCubic(u);
-      // A putt mid-tumble carries on about the same axis, so nothing jumps.
-      const carrying = Math.abs(s.turnAngle) > 1e-6;
-      if (carrying) {
-        const to = (Math.floor(s.turnAngle / TAU) + m.turns) * TAU;
-        p.turnX = s.turnX;
-        p.turnY = s.turnY;
-        p.turnZ = s.turnZ;
-        p.turnAngle = u >= 1 ? 0 : lerp(s.turnAngle, to, eased);
-      } else {
-        // The front of the ball travels towards `heading` (0 right, PI / 2 up).
-        p.turnX = -Math.sin(m.heading);
-        p.turnY = Math.cos(m.heading);
-        p.turnZ = m.tilt;
-        p.turnAngle = u >= 1 ? 0 : m.turns * TAU * eased;
-      }
-      // The strike nudges the ball a touch along its heading.
-      const nudge = 0.03 * Math.sin(Math.PI * u) * (1 - u) * s.size;
-      p.x = s.x + nudge * Math.cos(m.heading);
-      p.y = s.y - nudge * Math.sin(m.heading);
-      break;
-    }
-    case 'roll': {
-      const k = easeInOutCubic(e / end);
-      p.x = s.x + m.distance * k;
-      p.yaw = s.yaw + (m.distance / (s.size / 2)) * k;
-      break;
-    }
-    case 'holeInOne': {
-      // The same drop as the Hole in one moment (hole-in-one.ts); the hole shuts as for a later one.
-      const hole = e >= HOLE_SHUT ? holeClosing(e - HOLE_SHUT, HOLE_IN_ONE.close) : holeOpening(e);
-      const sink = holeSink(e);
-      p.hole = Math.max(0, hole);
-      p.sink = sink;
-      p.turnX = 1;
-      p.turnY = 0;
-      p.turnZ = 0;
-      p.turnAngle = holeLook(e);
-      p.opacity = sink > HOLE_IN_ONE.gone ? s.opacity : 0;
-      p.shadow = s.shadow * holeShadow(p.hole, sink);
-      if (e >= end) {
-        p.hole = 0;
-        p.sink = 1;
-        p.turnAngle = 0;
-      }
       break;
     }
   }

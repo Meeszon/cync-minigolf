@@ -23,7 +23,7 @@ import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { TitleBlock } from '@/components/screen/title-block';
 import { Toast, useToast } from '@/components/toast';
-import type { BallId, Player } from '@/domain';
+import { cleanName, NAME_MAX_LENGTH, type BallId, type Player } from '@/domain';
 import type { SendResult } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -32,12 +32,10 @@ import { GroupList, useGroupGeometry, yourSeatSpot } from '../your-group/group-l
 import { useGroupNames } from '../your-group/use-group-names';
 import { ColorRing } from './color-ring';
 import {
-  cleanName,
   isAway,
   isGrouping,
   isNaming,
   MESSAGES,
-  NAME_MAX_LENGTH,
   pageTitle,
   startingFlow,
   type Seat,

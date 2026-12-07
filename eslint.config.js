@@ -7,6 +7,18 @@ module.exports = defineConfig([
   expoConfig,
   prettierConfig,
   {
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'ArrayExpression > CallExpression[callee.name=/^use[A-Z]/]',
+          message:
+            'The React Compiler can skip hooks called inside an array literal on re-render. Call each hook on its own line, or use one hook for the list (useSharedValues).',
+        },
+      ],
+    },
+  },
+  {
     // Node scripts (CommonJS)
     files: ['scripts/**/*.js'],
     languageOptions: { globals: { __dirname: 'readonly' } },

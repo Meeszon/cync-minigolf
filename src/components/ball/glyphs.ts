@@ -84,11 +84,6 @@ export function loadGlyphFont(venue: Venue): Promise<SkTypeface | null> {
   return glyphFont(venue).loading;
 }
 
-/** Whether the venue's glyph font is ready. */
-export function glyphsReady(venue: Venue): boolean {
-  return glyphFont(venue).typeface !== null;
-}
-
 /** Whether loading the venue's glyph font has finished, either way. */
 export function glyphFontSettled(venue: Venue): boolean {
   return glyphFont(venue).settled;

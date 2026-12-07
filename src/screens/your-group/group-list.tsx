@@ -16,10 +16,10 @@ import type { BallArt } from '@/components/ball';
 import { GlideSwapView, useGlideSwap, type GlideDirection } from '@/components/motion';
 import { PlayerRow, rowSeatMark } from '@/components/players/player-row';
 import { TitleBlock } from '@/components/screen/title-block';
+import { NAME_MAX_LENGTH } from '@/domain';
 import type { Theme } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
 
-import { NAME_MAX_LENGTH } from '../pick-ball/pick-flow';
 import { PICK_LAYOUT } from '../pick-ball/seat-layout';
 import type { GroupSeat } from '../pick-ball/use-hero-ball';
 import {

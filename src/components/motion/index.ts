@@ -1,5 +1,5 @@
 export { bezier, evenWhenReduced } from './easing';
-export { glideIn, glideInY, glideOutY, type GlideDirection } from './glide';
+export { glideInY, glideOutY, type GlideDirection } from './glide';
 export {
   GlideProvider,
   GlideView,

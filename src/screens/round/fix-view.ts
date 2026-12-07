@@ -3,9 +3,9 @@
 // numbers a player has set with − and + until Done sends them; then they come back as events.
 
 import { initialOf } from '@/components/ball/initial';
-import type { BallId, GameState, HoleScore, Round } from '@/domain';
+import { colorsOf, type BallId, type GameState, type HoleScore, type Round } from '@/domain';
 
-import { colorsOf, lastHolePlayed } from './round-view';
+import { lastHolePlayed } from './round-view';
 
 /** The strokes a player has set, per ball and hole (`draftKey`), not sent yet. */
 export type FixDraft = Readonly<Record<string, number>>;
