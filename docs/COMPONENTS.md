@@ -16,7 +16,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `BottomNav` + `NumberRing`: `nav/bottom-nav.tsx`, `nav/number-ring.tsx`. Order · centre · Stats; the centre is Join's ring, the round's hole-number ring (taps Hole ⇄ Scores) or the finished round's flag ring; `useBottomNavSpace` for content above Join's nav. Join, Not started, Round, Scores, HIO, Return balls.
 - `TitleBlock`: `screen/title-block.tsx`. Centred heading with an optional line under it (`titleVariant`). Pick, Name, Group, Group in round, Return balls.
 - `Sheet` + `SheetTitle` + `SheetLine`: `sheet/sheet.tsx`. Floating card over a scrim (and over the header); always mounted, built on Reanimated (not @gorhom/bottom-sheet, see DECISIONS). Not started, Group in round.
-- `HelpSheet` + `useHelpSheet`: `sheet/help-sheet.tsx`. What a header's ? opens: caps label, title, a few lines, Got it; the copy is data in `screens/help-copy.ts`. Join, Pick, Name, Group, Not started, Group in round, Return balls.
+- `HelpSheet` + `useHelpSheet`: `sheet/help-sheet.tsx`. What a header's ? opens: caps label, a few lines, Got it; the copy is data in `screens/help-copy.ts`. Join, Pick, Name, Group, Not started, Group in round, Return balls.
 - `Toast` + `useToast`: `toast.tsx`. Short note above the primary button, read by VoiceOver.
 - `Icon`: `icon.tsx`. The canvas's stroke icons.
 - `ThemedText`: `themed-text.tsx`. Text in a theme type style.

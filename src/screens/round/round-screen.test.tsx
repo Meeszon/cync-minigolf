@@ -192,7 +192,7 @@ describe('RoundScreen', () => {
     await render(<Connected store={store} />, { wrapper: providersFor() });
     expect(screen.queryByRole('button', { name: ROUND_COPY.fixScore })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: HELP_BUTTON_LABEL }));
-    expect(screen.getByText(HELP_COPY.round.title)).toBeOnTheScreen();
+    expect(screen.getByText(HELP_COPY.round.lines[0])).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
 
     const first = store.getState().round!.balls[0].id;

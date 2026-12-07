@@ -70,10 +70,9 @@ scrolls (on the artboard 494).
 
 **The help sheet** (`HelpSheet`): the shared floating card (10 from the edges, radius 36, padding
 28 20 20, the venue's sheet gradient). YOUR GROUP (the caps label every help sheet has, display
-700 14/18), 12 under it "Adding or removing a player?" (display 700 24/30, at most
-320 wide, centred; `SheetTitle size="large"`), 10 under it "Ask at the front desk. They add
-players to your round or take them out. Here you can change your own name and the names you
-added." (Lexend 16/22, 85%, at most 300 wide; `SheetLine`), 24 under that Got it
+700 14/18), then "Adding or removing a player? Ask at the front desk. They add players to your
+round or take them out." and "Here you can change your own name and the names you added."
+(Lexend 16/22, 85%, at most 300 wide; `SheetLine`); no separate title (owner, 7 Dec), 24 under that Got it
 (`PrimaryButton`).
 
 ## States

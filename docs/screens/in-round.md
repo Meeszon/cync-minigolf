@@ -39,7 +39,7 @@ place, and the two cross-fade when it goes live (the shared header swap: out 200
 after 60), so the corner is never empty, from Your group's ? straight through. The chevron is
 hidden until then (opacity 0, then 0.8).
 
-Help opens the `HelpSheet`: THE ROUND, "How it works", "Put the first ball in the white circle
+Help opens the `HelpSheet`: THE ROUND, then "Put the first ball in the white circle
 on the tee. The round starts by itself." / "Your ball counts every stroke. Play the hole out,
 then the next player goes." / "A score wrong? Fix it with the pen up here once you're playing."
 (OPEN: Help copy).

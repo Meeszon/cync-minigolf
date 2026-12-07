@@ -204,7 +204,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 
 **Help sheets and the top-right gap (step 4.13.1 and 4.13.2, 2026-12-07):**
 
-- **One help sheet.** Every header ? opens a `HelpSheet`: the shared `Sheet` with a caps label on top (the instruction sheet's `SheetTitle`), a large title, a few `SheetLine`s and Got it. The words for every screen are data in `src/screens/help-copy.ts` (OPEN: Help copy). Your group during the round uses it too, with its walkthrough words and the label added, so every ? looks the same.
+- **One help sheet.** Every header ? opens a `HelpSheet`: the shared `Sheet` with a caps label on top (the instruction sheet's `SheetTitle`), then a few `SheetLine`s that explain themselves, and Got it. No separate title under the label (owner, 7 Dec). The words for every screen are data in `src/screens/help-copy.ts` (OPEN: Help copy). Your group during the round uses it too, with its walkthrough words and the label added, so every ? looks the same.
 - **Pick your ball, Your name and Your group** show the walkthrough's bare ? (the `question` icon), not Join's circled one; the sheet explains the page that shows (`pageHelp`).
 - **Not started has Help top right.** The walkthrough hides Fix a score until the round is live, which left the corner empty from Your group (which has a ?) to the round's first putt. Help now holds the place and cross-fades to the pen when the round goes live, using the header's own swap; it stays through the first ball's landing.
 - **Sheets cover the header.** The header sits over the content (z 3); the sheet's scrim now goes over it too, as on the boards, so the header's buttons can't be tapped under an open sheet.

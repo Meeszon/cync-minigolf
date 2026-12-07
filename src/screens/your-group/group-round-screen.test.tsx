@@ -100,10 +100,9 @@ describe('Your group during the round', () => {
 
   it('explains adding or removing a player in a sheet', async () => {
     await setup();
-    const { title, lines } = HELP_COPY.groupInRound;
-    expect(screen.queryByText(title)).toBeNull();
+    const { lines } = HELP_COPY.groupInRound;
+    expect(screen.queryByText(lines[0])).toBeNull();
     await act(async () => fireEvent.press(screen.getByLabelText(GROUP_ROUND_COPY.help)));
-    expect(screen.getByText(title)).toBeTruthy();
     expect(screen.getByText(lines[0])).toBeTruthy();
   });
 });

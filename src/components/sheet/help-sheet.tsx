@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Keyboard, View } from 'react-native';
+import { Keyboard } from 'react-native';
 
 import { useTheme } from '@/theme/theme-provider';
 
@@ -9,7 +9,6 @@ import { Sheet, SheetLine, SheetTitle } from './sheet';
 export interface HelpCopy {
   /** The caps line at the top: the screen it explains. */
   label: string;
-  title: string;
   lines: readonly string[];
 }
 
@@ -28,11 +27,8 @@ export function HelpSheet({
 }) {
   const theme = useTheme();
   return (
-    <Sheet open={open} onClose={onClose} accessibilityLabel={copy.title}>
+    <Sheet open={open} onClose={onClose} accessibilityLabel={copy.label}>
       <SheetTitle>{copy.label}</SheetTitle>
-      <View style={{ marginTop: theme.spacing.sm }}>
-        <SheetTitle size="large">{copy.title}</SheetTitle>
-      </View>
       {copy.lines.map((line) => (
         <SheetLine key={line}>{line}</SheetLine>
       ))}
