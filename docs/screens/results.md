@@ -1,0 +1,118 @@
+# Results (plan step 4.10)
+
+Results comes after the round (`/results`): the round screen goes there 900 ms after the round
+ends, or at once if it was already over on arrival. Three steps on one screen: the podium, against
+par (the race), the leaderboard. The last button ("Home") leads on to Return balls (4.12).
+
+Sources: All screens › `Results` (Results-Podium.dc.html: the podium, its `SIZES`, the reveal
+`P8`); App walkthrough › `Scr_res` and its `RF` module (the step track, the flyers, `raceCourse`
+and `spreadC`, the leaderboard's bars and flags, the fireworks, the full scorecard). Numbers are
+artboard points (390 × 844) and milliseconds. Where the two differ, this follows the walkthrough
+(see "Differences").
+
+## Where every value comes from
+
+The screen counts nothing. `src/screens/results/results-view.ts` picks, places and words; every
+number comes from `gameState` and `fieldPlace` (`src/domain`).
+
+| On screen | From |
+|---|---|
+| Place order, places (ties share: 1, 1, 3) | `game.ranking` |
+| Totals, vs par | `game.scores[ball].total`, `.vsPar` |
+| Names, initials, dot colours | `game.players`, `round.balls[].colorName` → `ballColors` |
+| Headline ("Mike takes it!", "Mike and Sam tie!", "It’s a tie!") | the players placed 1st |
+| The race: each line after every hole | `game.scores[ball].running[]` (new: `{ total, vsPar }` per course hole over the counted holes; a hole that does not count keeps the one before) |
+| The race's leader (the small crown) | lowest vs par at that point; ties go to the final place order |
+| The leaderboard's bars | `scoreField.totals` (new: the round service's `scoreField()`; the simulator makes one up per course and seed) |
+| A flag's place in the field ("You · 12th", "#1,284") | `fieldPlace(field, total)` = 1 + players in the field with fewer strokes (the group is not in the field) |
+| "You" | the ball this phone claimed (`claimedBall`) |
+| The full scorecard | `scoresView(game, round)` (Scores' grid) |
+
+## Layout
+
+- **Header**: `ScreenHeader` "Results", × on the left (does what Home does), Share on the right.
+- **Step track**: 44 tall under the header, three bars 3 tall (radius 2), 6 apart. Steps done and
+  current are white, the rest 24% white; the colour fades in 200 ms. Each bar is a button: another
+  step goes there, the current one replays.
+- **Stage**: the room between the track and the buttons. A step's heading (Lexend 700 28/34,
+  −0.5) is 8 under the track; the step's body is centred in what is left (at least 8 above and
+  below).
+- **Buttons**: the primary button 12 under the stage ("Next: against par", "Next: the
+  leaderboard", "Home"), then "See full scorecard" (a 44 tall text button) 8 under it, on the safe
+  area's bottom.
+
+### Podium
+
+Columns left to right: 2nd, 1st, 3rd (two players: 2nd, 1st). Sizes by player count (board
+`SIZES`, 2 to 6 players): the winner's face 104 / 92 / 88 / 84 / 76, the others 84 / 72 / 68 / 64
+/ 58; the winner's block 176 / 168 / 156 / 144 / 128 tall, 2nd at .72 of it, 3rd at .54. Column
+gap 8. Over the winner's face the crown (36 × 28, 30 wide with six). Face, then name 12 under,
+score 2 under that, then the block 8 under (radius 20, the place number 48 for 1st, 32 others).
+The base: 14 tall, 12 wider each side, radius 8. 4th place on: a list 12 under the base (rows 48,
+46 with six; padding 8; place, dot 28, name, total).
+
+On a short screen the blocks give up points (all in the same shares) so the step fits, never below
+55% (`fitFor`).
+
+### Against par
+
+Everyone starts level at the tee; under par goes up. y labels in a 30 gutter on the left ("Par",
+"−2", "+3"); totals beside the balls on the right (26 gutter). Plot 26 under the heading's room and
+34 over the hole numbers; its height is what the stage leaves, held between 180 and 400. Lines 2.5
+wide in each ball's colour, the best on top; grid lines 10% white, par 30%. Each ball is a 28 dot
+with a 2 ring at the line's head; balls closer than their width spread evenly round their middle
+(`spreadC`). A small crown (18 wide) floats 22 over the leader.
+
+Hole numbers under the plot: every hole when there are 26 points a hole, else the even ones; while
+replaying the hole being played is bold and its neighbours make room.
+
+### Leaderboard
+
+Heading "The leaderboard", the intro line 8 under it. The chart: the field's totals as bars (26%
+white, radius 3 at the top), fewest strokes on the right, ±2.7 deviations wide with the tails in
+the end bars; a base line 34% white. Each total in the group is a flagstick (2 wide, 70% white)
+standing on its bar, its balls stacked on top (30 apart) and its place over them (Lexend 600 13).
+Flags step up so that no labels or balls touch. Strokes every 5 under the axis, then the caption
+"Total strokes · 1,284 players". Chart height 200 to 380 from what the stage leaves.
+
+### Full scorecard
+
+Over Results: the venue's ground, a header with × and "Scores", and Scores' grid 18 under it.
+
+## Motion
+
+- **Podium reveal** (on arrival, and on a tap on the podium or its bar): 300 ms in, a column every
+  950 ms (3rd, 2nd, 1st). Its block grows 700 ms (cubic-bezier .33, 0, .15, 1); 450 ms in its face,
+  name and score come up 8 points (500 ms). The crown drops 10 points 380 ms after the winner's face
+  (600 ms), the headline comes up after it (700 ms), a shine crosses the crown 700 ms later (1 s).
+- **Fireworks**: 300 ms after the crown has landed. Five opening bursts round the crown, then idle
+  ones up to 2 minutes; they keep off the blocks, the base, the list and the buttons. They stop on
+  leaving the podium. On the leaderboard, three short ones when your place in the field is top 3.
+- **Changing step** (Next, the track, a sideways swipe of 48 points): the old step fades out
+  (140 ms, 12 points the other way), the new one fades in 80 ms later (260 ms, from 24 points). The
+  balls fly from where they are on one step to where they are on the next (560 ms forward, 420 ms
+  back, on the move curve), growing or shrinking with their rings and initials; the steps' own dots
+  hide while they fly and show in the frame they land.
+- **The race replay** (120 ms after the balls land, going forward, and on a tap on its bar): 650
+  ms a hole (smoothstep each); more than 9 holes play at the 9-hole spacing (480 ms a hole) with the
+  view following the balls, then ease back to the whole round (900 ms). Going back it shows at
+  rest. A finger on the chart picks a hole (a hairline, the totals then); letting go past the last
+  hole goes back to the whole round.
+- **Leaderboard**: the bars rise (620 ms) while the balls fly in; on landing the stems drop (380
+  ms) and the labels come up (280 ms, 100 ms later). Its replay drops the balls in from 24 points,
+  left to right, 110 ms apart.
+- **Full scorecard**: in 300 ms fade and 380 ms rise of 24 points, out in 200 ms.
+- **Reduce Motion**: no reveal, replay, flyers or fireworks; a step fades in over 200 ms.
+
+## States
+
+- No score field yet (or none to be had): the leaderboard shows only its heading.
+- Out of the round (left from the dev panel): back to Join a round.
+
+## Differences
+
+- The walkthrough's last button is "Save my round" (M3); the board's post-save label "Home" is
+  used. It leaves the round and goes to Join a round until Return balls exists (OPEN).
+- Share is shown and does nothing (M3).
+- The leaderboard's tooltips (a tap on a bar) are not built.
+- Ties are not designed: tied players share the place number, the block height and the crown.

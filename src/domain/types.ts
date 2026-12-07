@@ -110,6 +110,14 @@ export interface RoundEndedEvent extends EventBase {
   type: 'roundEnded';
 }
 
+/**
+ * A phone used the round's coupon (Order's checkout, M2; the dev panel stands in for it). The
+ * coupon belongs to the round, so any phone may; only the first redemption counts.
+ */
+export interface CouponRedeemedEvent extends EventBase {
+  type: 'couponRedeemed';
+}
+
 export type RoundEvent =
   | BallAtTeeEvent
   | StrokeEvent
@@ -118,7 +126,8 @@ export type RoundEvent =
   | PlayerJoinedEvent
   | PlayerReleasedEvent
   | PlayerNamedEvent
-  | RoundEndedEvent;
+  | RoundEndedEvent
+  | CouponRedeemedEvent;
 
 // ---------------------------------------------------------------------------------------------
 // Game state: what every phone derives from the events.
@@ -165,6 +174,13 @@ export interface BallScore {
   vsPar: number;
   /** How many holes count. */
   holesPlayed: number;
+  /** Per course hole; a hole that does not count keeps the one before. */
+  running: RunningScore[];
+}
+
+export interface RunningScore {
+  total: number;
+  vsPar: number;
 }
 
 export interface RankEntry {
@@ -178,6 +194,19 @@ export interface RankEntry {
 export interface HoleInOne {
   ball: BallId;
   hole: number;
+}
+
+/**
+ * The round's free-drink coupon (CONTEXT: Coupon). The first hole in one the sensors made earns it;
+ * it stays given even if a fix later takes that hole in one back. Whether a venue shows it at all
+ * is the venue's feature, not the game's.
+ */
+export interface Coupon {
+  /** The ball and hole of the hole in one that earned it. */
+  ball: BallId;
+  hole: number;
+  /** A phone has used it (once per round). */
+  redeemed: boolean;
 }
 
 export type RoundStatus = 'notStarted' | 'playing' | 'ended';
@@ -207,8 +236,17 @@ export interface GameState {
    * played the current hole is not ranked on it until the others have too.
    */
   settledRanking: RankEntry[];
-  /** In the order they happened. */
+  /** In the order they happened (only those that still stand: a fix away from 1 takes one back). */
   holesInOne: HoleInOne[];
-  /** The first hole in one of the round: it earns the coupon. */
-  firstHoleInOne: HoleInOne | null;
+  /** Earned by the round's first hole in one; null until then. */
+  coupon: Coupon | null;
+}
+
+// ---------------------------------------------------------------------------------------------
+/** Players per total on this course at the venue over the last `days` days. */
+export interface ScoreField {
+  /** How far back it reaches (30: "the last 30 days"). */
+  days: number;
+  /** Players per total. A total nobody had may be left out; the order does not matter. */
+  totals: readonly { strokes: number; players: number }[];
 }

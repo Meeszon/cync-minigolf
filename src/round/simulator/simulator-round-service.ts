@@ -2,7 +2,7 @@
 // (autoplay), simulates other phones joining, and takes what this phone sends, all through the
 // same RoundService interface the real backend will implement. The dev panel drives it.
 
-import type { BallId, Round, RoundEvent } from '@/domain';
+import { gameState, type BallId, type GameState, type Round, type RoundEvent } from '@/domain';
 
 import type {
   JoinResult,
@@ -21,6 +21,7 @@ import {
   type AutoplayStep,
   type SensorEvent,
 } from './autoplay';
+import { simulatedField } from './score-field';
 
 export type AutoplaySpeed = 1 | 5 | 20;
 export const AUTOPLAY_SPEEDS: readonly AutoplaySpeed[] = [1, 5, 20];
@@ -44,6 +45,8 @@ export interface SimulatorStatus {
   endedBy: RoundEnding | null;
   /** The next ball a phone tries to claim goes to a simulated phone first (stealNextClaim). */
   stealArmed: boolean;
+  /** The round's coupon: none earned yet, waiting to be used, or used. */
+  coupon: 'none' | 'waiting' | 'redeemed';
 }
 
 export interface SimulatorOptions {
@@ -158,7 +161,9 @@ export class SimulatorRoundService implements RoundService {
   /** Runs the next autoplay step now. Returns false when there is none. */
   step(): boolean {
     const sim = this.sim;
-    if (!sim || this.isFinished(sim)) return false;
+    if (!sim) return false;
+    this.skipPlayed(sim);
+    if (this.isFinished(sim)) return false;
     this.stopTimer();
     this.pausedRemaining = null;
     this.runStep(sim);
@@ -206,6 +211,166 @@ export class SimulatorRoundService implements RoundService {
     const sim = this.sim;
     if (!sim || sim.endedBy) return;
     this.emit(sim, event);
+  }
+
+  /**
+   * Another phone uses the round's coupon (its Order checkout, M2), as the dev panel's stand-in.
+   * Returns false when there is no coupon to use (none earned, or used already).
+   */
+  redeemCouponElsewhere(): boolean {
+    const sim = this.sim;
+    if (!sim || this.couponOf(sim) !== 'waiting') return false;
+    this.emit(sim, { type: 'couponRedeemed' });
+    return true;
+  }
+
+  /**
+   * Plays every turn but the round's last by hand (two strokes each), starting the round if it has
+   * not started: the dev panel's way to a hole in one that ends the round. Returns false when the
+   * round is over or already on its last turn.
+   */
+  playToLastTurn(): boolean {
+    return this.playTurnsWhile(
+      (game, last) => !(game.currentHole === last && game.upNext.length === 0),
+    );
+  }
+
+  /** DEV TOOL: plays the rest of the round at once; the balls are not returned. */
+  playToEnd(): boolean {
+    const sim = this.sim;
+    if (!sim || sim.endedBy || this.game(sim).status === 'ended') return false;
+    this.stopTimer();
+    this.pausedRemaining = null;
+    sim.playing = false;
+    for (;;) {
+      this.skipPlayed(sim);
+      if (this.isFinished(sim) || this.game(sim).status === 'ended') break;
+      if (sim.script[sim.stepsDone].kind === 'ballsReturned') break;
+      this.runStep(sim);
+    }
+    // The script ran out first (turns played by hand left it behind): finish by hand.
+    if (this.game(sim).status !== 'ended') this.playTurnsWhile(() => true);
+    this.changed();
+    return true;
+  }
+
+  /**
+   * DEV TOOL (the dev strip's Next hole): plays every turn left on the hole being played by hand
+   * (two strokes each), starting the round if it has not started, so the next hole is up. On the
+   * last hole it stops before the round's last turn, as playToLastTurn does. Returns false when
+   * there was nothing to play.
+   */
+  playToNextHole(): boolean {
+    let hole: number | null = null;
+    return this.playTurnsWhile((game, last) => {
+      hole ??= game.currentHole;
+      if (game.currentHole === last && game.upNext.length === 0) return false;
+      return game.currentHole === hole;
+    });
+  }
+
+  /**
+   * Plays turns by hand (stroke, stroke, holed) while `more` says so, after putting the first ball
+   * on the first tee if the round has not started. `last` is the course's last hole.
+   */
+  private playTurnsWhile(more: (game: GameState, last: number | undefined) => boolean): boolean {
+    const sim = this.sim;
+    if (!sim || sim.endedBy) return false;
+    const holes = sim.round.course.holes;
+    const last = holes[holes.length - 1]?.number;
+    let played = false;
+    let game = this.game(sim);
+    if (game.status === 'notStarted' && holes[0]) {
+      this.emit(sim, { type: 'ballAtTee', hole: holes[0].number, ball: sim.round.balls[0].id });
+      played = true;
+      game = this.game(sim);
+    }
+    while (game.status === 'playing' && game.activeBall && game.currentHole !== null) {
+      if (!more(game, last)) break;
+      const turn = { hole: game.currentHole, ball: game.activeBall };
+      this.emit(sim, { type: 'stroke', ...turn });
+      this.emit(sim, { type: 'stroke', ...turn });
+      this.emit(sim, { type: 'ballHoled', ...turn });
+      played = true;
+      game = this.game(sim);
+    }
+    return played;
+  }
+
+  /**
+   * DEV TOOL (the dev strip's Replay): takes the round back to just before its last hole in one,
+   * so it can be played again. Everything from that holing on is dropped (later strokes, a coupon
+   * used, the round's end) and autoplay pauses. The round comes back as a new round object with
+   * the same code and seed: phones must join again (their sessions go quiet), and the screen they
+   * show it on starts fresh. Returns the holing to send again with `sense`, or null when the round
+   * has no hole in one.
+   */
+  rewindLastHoleInOne(): SensorEvent | null {
+    const sim = this.sim;
+    if (!sim) return null;
+    const last = this.game(sim).holesInOne.at(-1);
+    if (!last) return null;
+    const at = sim.events.findLastIndex(
+      (e) => e.type === 'ballHoled' && e.ball === last.ball && e.hole === last.hole,
+    );
+    if (at < 0) return null;
+    this.replaceRound(sim, sim.events.slice(0, at));
+    return { type: 'ballHoled', hole: last.hole, ball: last.ball };
+  }
+
+  /**
+   * DEV TOOL (the dev strip's Coupon hole in one): takes the round's coupon back, so the next hole
+   * in one earns it again and plays the coupon moment. Every hole in one so far becomes a hole in
+   * two (two strokes before its holing), and a coupon used is forgotten. Like Replay, the round comes
+   * back as a new round object: phones must join again. Returns false when no coupon was given.
+   */
+  takeBackCoupon(): boolean {
+    const sim = this.sim;
+    if (!sim || this.couponOf(sim) === 'none') return false;
+    const aces = new Set(this.game(sim).holesInOne.map((h) => `${h.ball}:${h.hole}`));
+    const events: DistributiveOmit<RoundEvent, 'seq'>[] = [];
+    for (const event of sim.events) {
+      if (event.type === 'couponRedeemed') continue;
+      if (event.type === 'ballHoled' && aces.delete(`${event.ball}:${event.hole}`)) {
+        // A holing after one stroke is that stroke going in (still a hole in one): two strokes.
+        events.push({ type: 'stroke', hole: event.hole, ball: event.ball });
+        events.push({ type: 'stroke', hole: event.hole, ball: event.ball });
+      }
+      events.push(event);
+    }
+    this.replaceRound(
+      sim,
+      events.map((e, i) => ({ ...e, seq: i + 1 }) as RoundEvent),
+    );
+    return true;
+  }
+
+  /**
+   * Puts a new round object with these events in the simulated round's place: the same seed and
+   * code, autoplay where it was but paused, the claims those events still make. The old sessions
+   * go quiet.
+   */
+  private replaceRound(sim: Simulation, events: RoundEvent[]) {
+    this.stopTimer();
+    this.pausedRemaining = null;
+    const held = new Set<BallId>();
+    for (const e of events) {
+      if (e.type === 'playerJoined') held.add(e.ball);
+      else if (e.type === 'playerReleased') held.delete(e.ball);
+    }
+    const next = this.build(sim.seed, sim.ballCount);
+    next.events = events;
+    next.stepsDone = sim.stepsDone;
+    next.claims = new Map([...sim.claims].filter(([ball]) => held.has(ball)));
+    next.speed = sim.speed;
+    sim.listeners.clear();
+    this.sim = next;
+    this.touched = true;
+    this.changed();
+  }
+
+  private game(sim: Simulation): GameState {
+    return gameState(sim.round, sim.events, { strokeCap: this.strokeCap });
   }
 
   /** The balls are returned, or the desk ends the round by hand. */
@@ -330,6 +495,17 @@ export class SimulatorRoundService implements RoundService {
           this.emit(sim, { type: 'scoreFixed', hole, ball, strokes });
           return { ok: true };
         }),
+      redeemCoupon: () =>
+        send(() => {
+          // Once per round, whichever phone asks first (the real backend checks the same).
+          const coupon = this.couponOf(sim);
+          if (coupon === 'none') return { ok: false, reason: 'noCoupon' };
+          if (coupon === 'redeemed') return { ok: false, reason: 'alreadyRedeemed' };
+          this.emit(sim, { type: 'couponRedeemed' });
+          return { ok: true };
+        }),
+      scoreField: () =>
+        Promise.resolve(this.sim === sim ? simulatedField(sim.round.course, sim.seed) : null),
       close: () => {
         for (const listener of mine) sim.listeners.delete(listener);
         mine.clear();
@@ -343,6 +519,12 @@ export class SimulatorRoundService implements RoundService {
     sim.events.push(sequenced);
     for (const listener of [...sim.listeners]) listener.onEvents([sequenced]);
     this.changed();
+  }
+
+  /** The round's coupon, from its events (the game's own rule: the first hole in one earns it). */
+  private couponOf(sim: Simulation): SimulatorStatus['coupon'] {
+    const coupon = gameState(sim.round, sim.events, { strokeCap: this.strokeCap }).coupon;
+    return coupon === null ? 'none' : coupon.redeemed ? 'redeemed' : 'waiting';
   }
 
   private isFinished(sim: Simulation) {
@@ -359,10 +541,33 @@ export class SimulatorRoundService implements RoundService {
     this.changed();
   }
 
+  /**
+   * Skips the autoplay steps the round has already moved past. Played by hand (the dev panel and
+   * strip: strokes, holes, To the last turn, Next hole), the round gets ahead of the script, and
+   * the game ignores the script's events for holes a ball is done with: autoplay seemed to do
+   * nothing, for minutes at 1x, until it caught up. It carries on from the first step that counts.
+   */
+  private skipPlayed(sim: Simulation) {
+    let game: GameState | null = null;
+    while (sim.stepsDone < sim.script.length) {
+      const step = sim.script[sim.stepsDone];
+      if (step.kind !== 'event') return;
+      game ??= this.game(sim);
+      if (!alreadyPlayed(game, step.event)) return;
+      sim.stepsDone += 1;
+      this.pausedRemaining = null;
+    }
+  }
+
   /** Waits for the next step, at the current speed, if autoplay is running. */
   private scheduleNext() {
     const sim = this.sim;
-    if (!sim || !sim.playing || this.timer || this.isFinished(sim)) return;
+    if (!sim || !sim.playing || this.timer) return;
+    this.skipPlayed(sim);
+    if (this.isFinished(sim)) {
+      sim.playing = false;
+      return;
+    }
     const base = this.pausedRemaining ?? sim.script[sim.stepsDone].delay;
     this.pausedRemaining = null;
     const ms = base / sim.speed;
@@ -401,6 +606,7 @@ export class SimulatorRoundService implements RoundService {
           finished: this.isFinished(sim),
           endedBy: sim.endedBy,
           stealArmed: this.stealArmed,
+          coupon: this.couponOf(sim),
         }
       : null;
     for (const listener of [...this.statusListeners]) listener();
@@ -448,6 +654,18 @@ export class SimulatorRoundService implements RoundService {
     this.changed();
     this.scheduleNext();
   }
+}
+
+/**
+ * The game would ignore this sensor event: its ball is done with that hole (holed, capped, or
+ * moved on past it), or the round is over.
+ */
+function alreadyPlayed(game: GameState, event: SensorEvent): boolean {
+  if (game.status === 'ended') return true;
+  const hole = game.scores
+    .find((s) => s.ball === event.ball)
+    ?.holes.find((h) => h.hole === event.hole);
+  return hole !== undefined && hole.finish !== null;
 }
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;

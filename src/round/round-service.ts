@@ -4,7 +4,7 @@
 // The service only hands out raw events (each with its `seq`) and the round they belong to. The
 // app derives the turn, scores and ranking itself with `gameState` (src/domain).
 
-import type { BallId, Round, RoundEvent } from '@/domain';
+import type { BallId, Round, RoundEvent, ScoreField } from '@/domain';
 
 /**
  * Identifies one phone across relaunches. The app makes one up once and keeps it.
@@ -33,10 +33,18 @@ export type JoinResult =
  * - alreadyClaimed: this phone already claimed another ball (one player per phone).
  * - notYourBall: the ball is claimed by another phone, so only that player names or releases it.
  * - invalid: an unknown ball or hole, or a score that is not a whole number of at least 0.
+ * - noCoupon: no hole in one has earned the round its coupon yet.
+ * - alreadyRedeemed: a phone has used the round's coupon already (once per round).
  * - unreachable: the service could not be reached; try again.
  */
 export type SendRejection =
-  'ballTaken' | 'alreadyClaimed' | 'notYourBall' | 'invalid' | 'unreachable';
+  | 'ballTaken'
+  | 'alreadyClaimed'
+  | 'notYourBall'
+  | 'invalid'
+  | 'noCoupon'
+  | 'alreadyRedeemed'
+  | 'unreachable';
 
 export type SendResult = { ok: true } | { ok: false; reason: SendRejection };
 
@@ -80,6 +88,14 @@ export interface RoundSession {
    * only while the ball is still playing that hole (`gameState`), so the service need not know.
    */
   fixScore(hole: number, ball: BallId, strokes: number): Promise<SendResult>;
+  /**
+   * Uses the round's coupon (Order's checkout, M2). It belongs to the round: any phone may, once.
+   * The service turns down a second use, or one before a hole in one earned it. Becomes
+   * `couponRedeemed`.
+   */
+  redeemCoupon(): Promise<SendResult>;
+  /** Players per total on this course lately (the leaderboard); null when it cannot be had. */
+  scoreField(): Promise<ScoreField | null>;
   /** Stops listening. The phone stays in the round and can join again. */
   close(): void;
 }

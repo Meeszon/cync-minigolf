@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/theme-provider';
+import type { TextVariant } from '@/theme/typography';
 
 import { CentredGlyph } from '../centred-glyph';
 
@@ -11,10 +12,15 @@ interface BallDotProps {
   size?: number;
   /** The player's initial, in the venue ink. */
   initial?: string;
-  /** A 2 pt white ring, as on Results and the podium. */
+  /** A white ring (2 pt, or `ringWidth`), as on Results and the podium. */
   ring?: boolean;
-  /** The podium's drop shadow (0 8 20 rgba(0,0,0,0.22)). */
+  /** The ring's width: 2, or 3 and 4 on the podium's faces. */
+  ringWidth?: number;
+  /** The initial's type style: `initial` (12), `podiumInitial` (24) on the podium's faces. */
+  glyph?: TextVariant;
+  /** A drop shadow (0 8 20 rgba(0,0,0,0.22)); `shadow` gives another (the podium's faces). */
   raised?: boolean;
+  shadow?: string;
   /** A 2 pt white ring 2 outside the dot (whoever's turn it is, in the Scores header). */
   outline?: boolean;
 }
@@ -32,7 +38,10 @@ export function BallDot({
   size = 28,
   initial,
   ring = false,
+  ringWidth = 2,
+  glyph = 'initial',
   raised = false,
+  shadow,
   outline = false,
 }: BallDotProps) {
   const theme = useTheme();
@@ -46,14 +55,14 @@ export function BallDot({
           height: size,
           borderRadius: size / 2,
           backgroundColor: color,
-          borderWidth: ring ? 2 : 0,
+          borderWidth: ring ? ringWidth : 0,
           borderColor: theme.colors.text,
-          boxShadow: raised ? '0 8px 20px rgba(0,0,0,0.22)' : undefined,
+          boxShadow: shadow ?? (raised ? '0 8px 20px rgba(0,0,0,0.22)' : undefined),
         },
       ]}
     >
       {initial ? (
-        <CentredGlyph variant="initial" color={theme.colors.ink}>
+        <CentredGlyph variant={glyph} color={theme.colors.ink}>
           {initial}
         </CentredGlyph>
       ) : null}

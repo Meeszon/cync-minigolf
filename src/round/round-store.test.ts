@@ -42,6 +42,8 @@ function fakeService(round: Round) {
     releaseBall: async () => ({ ok: true }),
     nameBall: async () => ({ ok: true }),
     fixScore: async () => ({ ok: true }),
+    redeemCoupon: async () => ({ ok: true }),
+    scoreField: async () => null,
     close: () => listeners.clear(),
   });
   const push = (...events: RoundEvent[]) => listeners.forEach((l) => l.onEvents(events));
@@ -238,6 +240,27 @@ describe('the round store', () => {
         ok: false,
         reason: 'unreachable',
       });
+    });
+  });
+
+  describe('the score field (Results’ leaderboard)', () => {
+    it('loads the round’s field once, and forgets it on leaving', async () => {
+      const { store, round } = setup();
+      expect(store.getState().scoreField).toBeNull();
+      await store.getState().join(round.joinCode);
+      await store.getState().loadScoreField();
+      const field = store.getState().scoreField;
+      expect(field?.totals.length).toBeGreaterThan(0);
+      await store.getState().loadScoreField();
+      expect(store.getState().scoreField).toBe(field);
+      await store.getState().leave();
+      expect(store.getState().scoreField).toBeNull();
+    });
+
+    it('has none without a round', async () => {
+      const { store } = setup();
+      await store.getState().loadScoreField();
+      expect(store.getState().scoreField).toBeNull();
     });
   });
 

@@ -82,6 +82,38 @@ export const textVariants = {
   /** Strokes on a Scores tile: Unbounded 700, 12 (13 on a 9-hole card). Drawn centred. */
   tileValue: { role: 'display', weight: 700, size: 12, lineHeight: 12, letterSpacing: 0 },
   tileValueLarge: { role: 'display', weight: 700, size: 13, lineHeight: 13, letterSpacing: 0 },
+  /** The ticket's "ON THE HOUSE" and "Use it today" (Hole in one): Lexend 600 11/14 caps, 400 13/18. */
+  couponCaps: {
+    role: 'body',
+    weight: 600,
+    size: 11,
+    lineHeight: 14,
+    caps: true,
+    letterSpacing: 1.6,
+  },
+  couponLine: { role: 'body', weight: 400, size: 13, lineHeight: 18 },
+  /** The prize on the ticket, "Free drink": Unbounded 700, 26/30. */
+  couponPrize: { role: 'display', weight: 700, size: 26, lineHeight: 30, letterSpacing: 0 },
+  /** "Hole in one!", one letter at a time: Unbounded 700, 32/36 (-0.5 px). */
+  momentTitle: { role: 'display', weight: 700, size: 32, lineHeight: 36, letterSpacing: -0.5 },
+  /** Under a later hole in one, "Alex aced hole 7": Lexend 500, 14/16. */
+  aceLine: { role: 'body', weight: 500, size: 14, lineHeight: 16 },
+  /** The line under the coupon: Lexend 400, 15/21. */
+  momentLine: { role: 'body', weight: 400, size: 15, lineHeight: 21 },
+  /** A Results step's heading, "Mike takes it!": Unbounded 700, 28/34 (-0.5 px). */
+  stepHeading: { role: 'display', weight: 700, size: 28, lineHeight: 34, letterSpacing: -0.5 },
+  /** The line under a Results step's heading: Lexend 400, 15/22. */
+  intro: { role: 'body', weight: 400, size: 15, lineHeight: 22 },
+  /** The initial on a podium face: Unbounded 700, 24. Drawn with `CentredGlyph`. */
+  podiumInitial: { role: 'display', weight: 700, size: 24, lineHeight: 28, letterSpacing: 0 },
+  /** The place on the podium's blocks: Unbounded 700, 48/48 (-1 px) for first, 32/36 (-0.5). */
+  podiumFirst: { role: 'display', weight: 700, size: 48, lineHeight: 48, letterSpacing: -1 },
+  podiumPlace: { role: 'display', weight: 700, size: 32, lineHeight: 36, letterSpacing: -0.5 },
+  /** A chart's axis and captions (Results): Lexend 400, 12/16. */
+  chartAxis: { role: 'body', weight: 400, size: 12, lineHeight: 16 },
+  chartAxisBold: { role: 'body', weight: 600, size: 12, lineHeight: 16 },
+  /** A chart's readout (a total beside a ball, a flag's place): Lexend 600, 13/16. */
+  chartValue: { role: 'body', weight: 600, size: 13, lineHeight: 16 },
   /** The hole number in the nav's ring: Unbounded 500, 20 (-0.5 px). */
   navNumber: { role: 'display', weight: 500, size: 20, lineHeight: 20, letterSpacing: -0.5 },
 } as const satisfies Record<string, TextVariantSpec>;

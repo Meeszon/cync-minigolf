@@ -1,6 +1,7 @@
 import type {
   BallId,
   BallScore,
+  Coupon,
   GameRules,
   GameState,
   HoleFinish,
@@ -10,6 +11,7 @@ import type {
   RankEntry,
   Round,
   RoundEvent,
+  RunningScore,
 } from './types';
 
 /** What the fold keeps per ball per hole. */
@@ -41,6 +43,8 @@ interface Fold {
   lastDone: (BallId | null)[];
   /** The balls in the order they first played hole 1. This sets the turn order on later holes. */
   firstHoleOrder: BallId[];
+  /** The round's coupon, from the first holing on a first stroke. Never taken back. */
+  coupon: Coupon | null;
 }
 
 /**
@@ -81,6 +85,7 @@ export function gameState(
     lastStroke: null,
     lastDone: holes.map(() => null),
     firstHoleOrder: [],
+    coupon: null,
   };
   const holeIndex = new Map(holes.map((h, i) => [h.number, i]));
   const lastIndex = holes.length - 1;
@@ -115,6 +120,11 @@ export function gameState(
     if (event.type === 'roundEnded') {
       // The round service ends the round when the balls are returned, or the desk ends it.
       fold.endedByService = true;
+      continue;
+    }
+    if (event.type === 'couponRedeemed') {
+      // Once per round, by any phone; a redemption before there is a coupon does nothing.
+      if (fold.coupon) fold.coupon.redeemed = true;
       continue;
     }
 
@@ -178,6 +188,10 @@ export function gameState(
         hole.strokes = Math.max(hole.strokes, 1);
         hole.holedFirstStroke = hole.strokes === 1;
         fold.lastDone[i] = event.ball;
+        // The first hole in one earns the round its coupon, and a fix later does not take it back.
+        if (hole.holedFirstStroke && !fold.coupon) {
+          fold.coupon = { ball: event.ball, hole: event.hole, redeemed: false };
+        }
       }
       hole.finish = 'holed';
       hole.holedSeq = event.seq;
@@ -208,7 +222,14 @@ export function gameState(
     const counted = holeScores.filter((h) => h.counted);
     const total = counted.reduce((sum, h) => sum + h.strokes, 0);
     const par = counted.reduce((sum, h) => sum + h.par, 0);
-    return { ball, holes: holeScores, total, vsPar: total - par, holesPlayed: counted.length };
+    return {
+      ball,
+      holes: holeScores,
+      total,
+      vsPar: total - par,
+      holesPlayed: counted.length,
+      running: runningOf(holeScores),
+    };
   });
   const holesInOne = holesInOneBySeq
     .sort((a, b) => a.seq - b.seq)
@@ -279,7 +300,7 @@ export function gameState(
     ranking: rank(scores),
     settledRanking: rank(settledScores(scores)),
     holesInOne,
-    firstHoleInOne: holesInOne[0] ?? null,
+    coupon: fold.coupon && { ...fold.coupon },
   };
 }
 
@@ -294,6 +315,19 @@ function settledScores(scores: readonly BallScore[]): BallScore[] {
     const total = counted.reduce((sum, h) => sum + h.strokes, 0);
     const par = counted.reduce((sum, h) => sum + h.par, 0);
     return { ...score, total, vsPar: total - par, holesPlayed: counted.length };
+  });
+}
+
+/** The total and vs par after each hole, over the counted holes so far. */
+function runningOf(holes: readonly HoleScore[]): RunningScore[] {
+  let total = 0;
+  let vsPar = 0;
+  return holes.map((h) => {
+    if (h.counted) {
+      total += h.strokes;
+      vsPar += h.strokes - h.par;
+    }
+    return { total, vsPar };
   });
 }
 

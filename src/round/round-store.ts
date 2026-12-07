@@ -10,6 +10,7 @@ import {
   type GameState,
   type Round,
   type RoundEvent,
+  type ScoreField,
 } from '@/domain';
 
 import type {
@@ -53,6 +54,8 @@ export interface RoundState {
    * so a relaunch goes back to the round screen rather than to Your group.
    */
   enteredRound: boolean;
+  /** Everyone who played the course lately (Results' leaderboard), once loaded. */
+  scoreField: ScoreField | null;
   rules: GameRules;
 
   join(code: string): Promise<JoinStatus>;
@@ -65,6 +68,10 @@ export interface RoundState {
   releaseBall(ball: BallId): Promise<SendResult>;
   nameBall(ball: BallId, name: string): Promise<SendResult>;
   fixScore(hole: number, ball: BallId, strokes: number): Promise<SendResult>;
+  /** Uses the round's coupon (once per round, any phone). */
+  redeemCoupon(): Promise<SendResult>;
+  /** Fetches the round's score field (Results' leaderboard), unless it is there already. */
+  loadScoreField(): Promise<void>;
   /** On to the round screen (true), or back to Your group from it (false). */
   setEnteredRound(entered: boolean): Promise<void>;
   /** The venue's rules changed (the dev venue switch). */
@@ -88,6 +95,7 @@ const noRound = {
   game: null,
   claimedBall: null,
   enteredRound: false,
+  scoreField: null,
 } satisfies Partial<RoundState>;
 
 export function createRoundStore(options: RoundStoreOptions): RoundStore {
@@ -218,6 +226,14 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
         }),
       nameBall: (ball, name) => send((s) => s.nameBall(ball, name)),
       fixScore: (hole, ball, strokes) => send((s) => s.fixScore(hole, ball, strokes)),
+      redeemCoupon: () => send((s) => s.redeemCoupon()),
+
+      async loadScoreField() {
+        const s = session;
+        if (!s || get().scoreField) return;
+        const field = await s.scoreField().catch(() => null);
+        if (s === session && field) set({ scoreField: field });
+      },
 
       setRules(rules) {
         const { round, events } = get();

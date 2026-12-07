@@ -40,6 +40,7 @@ const joined = (ball: BallId): Unsequenced => ({ type: 'playerJoined', ball });
 const named = (ball: BallId, name: string): Unsequenced => ({ type: 'playerNamed', ball, name });
 const released = (ball: BallId): Unsequenced => ({ type: 'playerReleased', ball });
 const ended = (): Unsequenced => ({ type: 'roundEnded' });
+const redeemed = (): Unsequenced => ({ type: 'couponRedeemed' });
 
 /** `strokes` strokes, then the ball goes in. */
 const holeOut = (hole: number, ball: BallId, strokes: number): Unsequenced[] => [
@@ -116,7 +117,7 @@ describe('gameState', () => {
 
     it('has no hole in one', () => {
       expect(state.holesInOne).toEqual([]);
-      expect(state.firstHoleInOne).toBeNull();
+      expect(state.coupon).toBeNull();
     });
   });
 
@@ -491,7 +492,7 @@ describe('gameState', () => {
       expect(holeOf(play([allAtTee(1), holed(1, 'A')]), 'A', 1).holeInOne).toBe(true);
     });
 
-    it('marks the first of the round, which earns the coupon, and keeps it for later ones', () => {
+    it('gives the round its coupon on the first one, and keeps it for later ones', () => {
       const state = play([
         allAtTee(1),
         holeOut(1, 'C', 1),
@@ -500,7 +501,7 @@ describe('gameState', () => {
         allAtTee(2),
         holeOut(2, 'B', 1),
       ]);
-      expect(state.firstHoleInOne).toEqual({ ball: 'C', hole: 1 });
+      expect(state.coupon).toEqual({ ball: 'C', hole: 1, redeemed: false });
       expect(state.holesInOne).toEqual([
         { ball: 'C', hole: 1 },
         { ball: 'A', hole: 1 },
@@ -511,10 +512,10 @@ describe('gameState', () => {
     it('is not made by a fix to 1', () => {
       const state = play([firstHole, fix(1, 'B', 1)]);
       expect(holeOf(state, 'B', 1).holeInOne).toBe(false);
-      expect(state.firstHoleInOne).toBeNull();
+      expect(state.coupon).toBeNull();
     });
 
-    it('is taken away by a fix to more than 1, and the next one becomes the first', () => {
+    it('is taken away by a fix to more than 1, but a coupon given stays given', () => {
       const state = play([
         allAtTee(1),
         holeOut(1, 'A', 1),
@@ -523,7 +524,90 @@ describe('gameState', () => {
         fix(1, 'A', 2),
       ]);
       expect(holeOf(state, 'A', 1).holeInOne).toBe(false);
-      expect(state.firstHoleInOne).toEqual({ ball: 'B', hole: 1 });
+      expect(state.holesInOne).toEqual([{ ball: 'B', hole: 1 }]);
+      // The coupon is A's still: B's later one does not earn a second.
+      expect(state.coupon).toEqual({ ball: 'A', hole: 1, redeemed: false });
+    });
+
+    it('gives the coupon for a ball in the cup with no stroke counted', () => {
+      expect(play([allAtTee(1), holed(1, 'A')]).coupon).toEqual({
+        ball: 'A',
+        hole: 1,
+        redeemed: false,
+      });
+    });
+  });
+
+  describe('coupon', () => {
+    const aced = [allAtTee(1), holeOut(1, 'A', 1)];
+
+    it('is redeemed by any phone, once', () => {
+      const state = play([aced, redeemed(), redeemed()]);
+      expect(state.coupon).toEqual({ ball: 'A', hole: 1, redeemed: true });
+    });
+
+    it('ignores a redemption before the coupon is earned', () => {
+      const state = play([allAtTee(1), redeemed(), holeOut(1, 'A', 1)]);
+      expect(state.coupon).toEqual({ ball: 'A', hole: 1, redeemed: false });
+    });
+
+    it('can be redeemed after the round has ended', () => {
+      const state = play([aced, ended(), redeemed()]);
+      expect(state.status).toBe('ended');
+      expect(state.coupon?.redeemed).toBe(true);
+    });
+
+    it('does not start the round', () => {
+      expect(play([redeemed()]).status).toBe('notStarted');
+    });
+  });
+
+  describe('the race (running totals, Results’ Against par)', () => {
+    it('gives the total and vs par after every hole, one entry per course hole', () => {
+      // A: 2 (par 2), 2 (par 3), 6 (par 4). B: 3, 3, 3.
+      const state = play([
+        firstHole,
+        allAtTee(2),
+        holeOut(2, 'A', 2),
+        holeOut(2, 'B', 3),
+        holeOut(2, 'C', 3),
+        allAtTee(3),
+        holeOut(3, 'A', 6),
+        holeOut(3, 'B', 3),
+        holeOut(3, 'C', 4),
+      ]);
+      expect(scoreOf(state, 'A').running).toEqual([
+        { total: 2, vsPar: 0 },
+        { total: 4, vsPar: -1 },
+        { total: 10, vsPar: 1 },
+      ]);
+      expect(scoreOf(state, 'B').running).toEqual([
+        { total: 3, vsPar: 1 },
+        { total: 6, vsPar: 1 },
+        { total: 9, vsPar: 0 },
+      ]);
+    });
+
+    it('ends on the ball’s total and vs par', () => {
+      const state = play([firstHole]);
+      for (const score of state.scores) {
+        expect(score.running.at(-1)).toEqual({ total: score.total, vsPar: score.vsPar });
+      }
+    });
+
+    it('stays level over a hole that does not count (skipped, or not played yet)', () => {
+      // A skips hole 2 with no strokes; nobody has played hole 3.
+      const state = play([firstHole, allAtTee(2), allAtTee(3), stroke(3, 'A')]);
+      expect(scoreOf(state, 'A').running).toEqual([
+        { total: 2, vsPar: 0 },
+        { total: 2, vsPar: 0 },
+        { total: 2, vsPar: 0 },
+      ]);
+    });
+
+    it('follows a fix', () => {
+      const state = play([firstHole, fix(1, 'C', 2)]);
+      expect(scoreOf(state, 'C').running[0]).toEqual({ total: 2, vsPar: 0 });
     });
   });
 

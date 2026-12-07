@@ -37,7 +37,16 @@ For each screen: build it against the All screens artboard, take the motion from
 8. Your group during the round
 9. Hole in one: the first of the game (coupon) and any later one
 10. Results: podium → against par → leaderboard
-11. Return balls
+11. Cleanup pass, before Return balls. The app must look and behave the same; check on the phone after each step.
+    1. Delete dead code: `app/dev/ball.tsx` and its dev-panel link, `ScoreGrid`'s unused `renderCell`.
+    2. Shared helpers in one home: `colorsOf`, `printFor`, `cleanName` next to the ball colours; the simulator no longer imports from `components/`.
+    3. Comments: name the *what*; comment only a non-obvious *why*, in a line or two. No spec values, artboard names, dates or history in code; spec prose goes to `docs/screens/`. Keep `OPEN:` markers. Target under 8% comment lines.
+    4. Split `screens/round/round-screen.tsx` (header, hole view, player list, scores layer, geometry hook); `RoundScreen` under 150 lines.
+    5. Simplify `screens/hole-in-one/hole-in-one-layer.tsx`: named steps instead of bit flags, parts in their own files.
+    6. Dev code out of product files: drop `[timing]` traces, split the simulator's dev controls from the service, thin routes (`app/round.tsx`'s end-of-round logic into the screen).
+    7. Split `theme/tokens.ts`: shared tokens stay, each screen's measurements move next to the screen.
+    8. Shorten `docs/COMPONENTS.md` to one line per component.
+12. Return balls
 
 ### 5. M1 done when
 - A whole round autoplays from Join to Return balls on the 13 mini, with no dev-panel help.

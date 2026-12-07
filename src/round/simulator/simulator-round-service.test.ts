@@ -32,6 +32,40 @@ function collect(session: RoundSession) {
 }
 
 describe('SimulatorRoundService', () => {
+  describe('the score field (Results’ leaderboard)', () => {
+    it('hands every phone the same field for the round', async () => {
+      const { simulator, round } = setup({ seed: 3 });
+      const a = await (await joinAs(simulator, round.joinCode, 'a')).session.scoreField();
+      const b = await (await joinAs(simulator, round.joinCode, 'b')).session.scoreField();
+      expect(a).not.toBeNull();
+      expect(a).toEqual(b);
+    });
+  });
+
+  describe('playing to the end (dev)', () => {
+    it('plays every turn left by the script, and the round ends', async () => {
+      const { simulator, round } = setup({ seed: 2, ballCount: 3 });
+      const { session } = await joinAs(simulator, round.joinCode);
+      const { events } = collect(session);
+      expect(simulator.playToEnd()).toBe(true);
+      const game = gameState(round, events, rules);
+      expect(game.status).toBe('ended');
+      expect(game.scores.every((s) => s.holes.every((h) => h.counted))).toBe(true);
+      // Ended by the last ball finishing, not by returning the balls.
+      expect(events.some((e) => e.type === 'roundEnded')).toBe(false);
+      expect(simulator.playToEnd()).toBe(false);
+    });
+
+    it('carries on from turns played by hand', async () => {
+      const { simulator, round } = setup({ seed: 2, ballCount: 2 });
+      const { session } = await joinAs(simulator, round.joinCode);
+      const { events } = collect(session);
+      simulator.playToNextHole();
+      simulator.playToEnd();
+      expect(gameState(round, events, rules).status).toBe('ended');
+    });
+  });
+
   describe('joining', () => {
     it('rejects a wrong join code', async () => {
       const { simulator, round } = setup();
@@ -372,6 +406,207 @@ describe('SimulatorRoundService', () => {
         { type: 'scoreFixed', hole: 3, ball, strokes: 4, seq: 1 },
         { type: 'scoreFixed', hole: 3, ball, strokes: 0, seq: 2 },
       ]);
+    });
+  });
+
+  describe('the coupon', () => {
+    /** The first ball holes in one on hole 1. */
+    function aceFirstHole(
+      simulator: SimulatorRoundService,
+      round: { balls: readonly { id: string }[] },
+    ) {
+      simulator.sense({ type: 'ballAtTee', hole: 1, ball: round.balls[0].id });
+      simulator.sense({ type: 'ballHoled', hole: 1, ball: round.balls[0].id });
+    }
+
+    it('is turned down before a hole in one has earned it', async () => {
+      const { simulator, round } = setup();
+      const { session } = await joinAs(simulator, round.joinCode);
+      await expect(session.redeemCoupon()).resolves.toEqual({ ok: false, reason: 'noCoupon' });
+    });
+
+    it('is redeemed once per round, from any phone', async () => {
+      const { simulator, round } = setup();
+      const { session } = await joinAs(simulator, round.joinCode);
+      const other = (await joinAs(simulator, round.joinCode, 'friend')).session;
+      const { events } = collect(session);
+      aceFirstHole(simulator, round);
+
+      await expect(other.redeemCoupon()).resolves.toEqual({ ok: true });
+      await expect(session.redeemCoupon()).resolves.toEqual({
+        ok: false,
+        reason: 'alreadyRedeemed',
+      });
+      expect(events.filter((e) => e.type === 'couponRedeemed')).toHaveLength(1);
+      expect(gameState(round, events, rules).coupon?.redeemed).toBe(true);
+    });
+
+    it('lets the dev panel redeem it as another phone, once', async () => {
+      const { simulator, round } = setup();
+      const { session } = await joinAs(simulator, round.joinCode);
+      const { events } = collect(session);
+      expect(simulator.redeemCouponElsewhere()).toBe(false);
+      aceFirstHole(simulator, round);
+      expect(simulator.getStatus()?.coupon).toBe('waiting');
+      expect(simulator.redeemCouponElsewhere()).toBe(true);
+      expect(simulator.redeemCouponElsewhere()).toBe(false);
+      expect(simulator.getStatus()?.coupon).toBe('redeemed');
+      expect(gameState(round, events, rules).coupon?.redeemed).toBe(true);
+    });
+  });
+
+  describe('playing to the last turn (dev panel)', () => {
+    it('plays every turn but the round’s last, so a hole in one can end it', async () => {
+      const { simulator, round } = setup();
+      const { session } = await joinAs(simulator, round.joinCode);
+      const { events } = collect(session);
+      expect(simulator.playToLastTurn()).toBe(true);
+      const game = gameState(round, events, rules);
+      const last = round.course.holes.at(-1)!.number;
+      expect(game.status).toBe('playing');
+      expect(game.currentHole).toBe(last);
+      expect(game.upNext).toEqual([]);
+      expect(game.activeBall).not.toBeNull();
+      // No hole in one on the way: the coupon is still to win.
+      expect(game.holesInOne).toEqual([]);
+      // Holing the live ball ends the round.
+      simulator.sense({ type: 'ballHoled', hole: last, ball: game.activeBall! });
+      expect(gameState(round, events, rules).status).toBe('ended');
+      expect(simulator.playToLastTurn()).toBe(false);
+    });
+  });
+
+  describe('rewinding to before the last hole in one (dev strip)', () => {
+    it('has nothing to rewind before a hole in one', () => {
+      const { simulator } = setup();
+      expect(simulator.rewindLastHoleInOne()).toBeNull();
+    });
+
+    it('drops the last hole in one and what came after it, for the same code to join again', async () => {
+      const { simulator, round } = setup();
+      const { session } = await joinAs(simulator, round.joinCode);
+      expect((await session.claimBall(round.balls[1].id)).ok).toBe(true);
+      const first = round.balls[0].id;
+      simulator.sense({ type: 'ballAtTee', hole: 1, ball: first });
+      simulator.sense({ type: 'ballHoled', hole: 1, ball: first });
+      simulator.redeemCouponElsewhere();
+      const before = simulator.getStatus()!.eventCount;
+      simulator.play(5);
+
+      const replay = simulator.rewindLastHoleInOne();
+      expect(replay).toEqual({ type: 'ballHoled', hole: 1, ball: first });
+      const status = simulator.getStatus()!;
+      expect(status.joinCode).toBe(round.joinCode);
+      expect(status.playing).toBe(false);
+      expect(status.coupon).toBe('none');
+      expect(status.eventCount).toBe(before - 2);
+
+      // The old session goes quiet; joining again gives a fresh round with the claim kept.
+      await expect(session.redeemCoupon()).resolves.toEqual({ ok: false, reason: 'unreachable' });
+      const again = await joinAs(simulator, round.joinCode);
+      expect(again.session.round).not.toBe(round);
+      expect(again.claimedBall).toBe(round.balls[1].id);
+      const { events } = collect(again.session);
+      expect(gameState(again.session.round, events, rules).holesInOne).toEqual([]);
+
+      // Sent again, it is a hole in one once more, and earns the coupon again.
+      simulator.sense(replay!);
+      const game = gameState(again.session.round, events, rules);
+      expect(game.holesInOne).toEqual([{ ball: first, hole: 1 }]);
+      expect(game.coupon).toEqual({ ball: first, hole: 1, redeemed: false });
+    });
+  });
+
+  describe('autoplay after playing by hand (dev panel and strip)', () => {
+    it('carries on from where the round is, not from the holes already played', async () => {
+      const { simulator, round, scheduler } = setup();
+      const { session } = await joinAs(simulator, round.joinCode);
+      const { events } = collect(session);
+      expect(simulator.playToLastTurn()).toBe(true);
+      const before = events.length;
+      const last = round.course.holes.at(-1)!.number;
+
+      simulator.play(20);
+      // The script's steps for every earlier hole are skipped: the next one counts.
+      const status = simulator.getStatus()!;
+      expect(status.playing).toBe(true);
+      scheduler.advance(10 * 60_000);
+      const played = events
+        .slice(before)
+        .filter((e) => e.type === 'ballAtTee' || e.type === 'stroke' || e.type === 'ballHoled');
+      expect(played.length).toBeGreaterThan(0);
+      expect(played.every((e) => 'hole' in e && e.hole === last)).toBe(true);
+      expect(gameState(round, events, rules).status).toBe('ended');
+    });
+
+    it('steps to the next step that counts', async () => {
+      const { simulator, round } = setup();
+      const { session } = await joinAs(simulator, round.joinCode);
+      const { events } = collect(session);
+      simulator.playToNextHole();
+      const before = events.length;
+      while (events.length === before && simulator.step());
+      const next = events
+        .slice(before)
+        .find((e) => e.type !== 'playerJoined' && e.type !== 'playerNamed');
+      if (next && 'hole' in next) expect(next.hole).toBe(2);
+    });
+  });
+
+  describe('playing to the next hole (dev strip)', () => {
+    it('starts the round and plays out the hole, so the next one is up', async () => {
+      const { simulator, round } = setup();
+      const { session } = await joinAs(simulator, round.joinCode);
+      const { events } = collect(session);
+      expect(simulator.playToNextHole()).toBe(true);
+      let game = gameState(round, events, rules);
+      expect(game.status).toBe('playing');
+      expect(game.currentHole).toBe(2);
+      expect(game.activeBall).not.toBeNull();
+      expect(simulator.playToNextHole()).toBe(true);
+      game = gameState(round, events, rules);
+      expect(game.currentHole).toBe(3);
+    });
+
+    it('stops before the round’s last turn on the last hole', async () => {
+      const { simulator, round } = setup();
+      const { session } = await joinAs(simulator, round.joinCode);
+      const { events } = collect(session);
+      simulator.playToLastTurn();
+      expect(simulator.playToNextHole()).toBe(false);
+      expect(gameState(round, events, rules).status).toBe('playing');
+    });
+  });
+
+  describe('taking the coupon back (dev strip)', () => {
+    it('has nothing to take back before a hole in one', () => {
+      const { simulator } = setup();
+      expect(simulator.takeBackCoupon()).toBe(false);
+    });
+
+    it('turns the holes in one so far into twos, so the next one earns the coupon again', async () => {
+      const { simulator, round } = setup();
+      await joinAs(simulator, round.joinCode);
+      const [a, b] = round.balls.map((ball) => ball.id);
+      simulator.sense({ type: 'ballAtTee', hole: 1, ball: a });
+      simulator.sense({ type: 'ballHoled', hole: 1, ball: a });
+      simulator.redeemCouponElsewhere();
+      expect(simulator.getStatus()?.coupon).toBe('redeemed');
+
+      expect(simulator.takeBackCoupon()).toBe(true);
+      expect(simulator.getStatus()?.coupon).toBe('none');
+      const again = await joinAs(simulator, round.joinCode);
+      expect(again.session.round).not.toBe(round);
+      const { events } = collect(again.session);
+      let game = gameState(again.session.round, events, rules);
+      expect(game.holesInOne).toEqual([]);
+      expect(game.coupon).toBeNull();
+      expect(game.scores.find((s) => s.ball === a)?.holes[0].strokes).toBe(2);
+      expect(events.map((e) => e.seq)).toEqual(events.map((_, i) => i + 1));
+
+      simulator.sense({ type: 'ballHoled', hole: 1, ball: b });
+      game = gameState(again.session.round, events, rules);
+      expect(game.coupon).toEqual({ ball: b, hole: 1, redeemed: false });
     });
   });
 

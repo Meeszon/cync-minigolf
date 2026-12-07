@@ -128,7 +128,12 @@ const icons = {
       </>
     ),
   },
-  /** Your group during the round: back to the round (an ×, drawn a little heavier than Fix's). */
+  /** Results: share the results (an arrow up out of a tray). */
+  share: {
+    stroke: 2.2,
+    body: <Path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />,
+  },
+  /** Your group during the round, Results: close (an ×, drawn a little heavier than Fix's). */
   dismiss: { stroke: 2.2, body: <Path d="M6 6l12 12M18 6L6 18" /> },
   /** Your group during the round: adding or removing a player (a bare question mark). */
   question: {
