@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useRef, type RefObject } from 'react';
+import { createRef, forwardRef, useImperativeHandle, useRef, useState, type RefObject } from 'react';
 import { Pressable, StyleSheet, View, type HostInstance } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { BallDot } from '@/components/ball/ball-dot';
-import { bezier } from '@/components/motion';
+import { bezier, useSharedValues } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -47,22 +47,14 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
 ) {
   const theme = useTheme();
   const { podium: P } = RESULTS;
-  const blocks = [useSharedValue(1), useSharedValue(1), useSharedValue(1)];
-  const faces = [useSharedValue(1), useSharedValue(1), useSharedValue(1)];
+  const blocks = useSharedValues([1, 1, 1]);
+  const faces = useSharedValues([1, 1, 1]);
   const crownIn = useSharedValue(1);
   const head = useSharedValue(1);
   const shine = useSharedValue(0);
 
-  const faceRefs = [
-    useRef<HostInstance>(null),
-    useRef<HostInstance>(null),
-    useRef<HostInstance>(null),
-  ];
-  const blockRefs = [
-    useRef<HostInstance>(null),
-    useRef<HostInstance>(null),
-    useRef<HostInstance>(null),
-  ];
+  const [faceRefs] = useState(() => [0, 1, 2].map(() => createRef<HostInstance>()));
+  const [blockRefs] = useState(() => [0, 1, 2].map(() => createRef<HostInstance>()));
   const crownRef = useRef<HostInstance>(null);
   const baseRef = useRef<HostInstance>(null);
   const restRef = useRef<HostInstance>(null);

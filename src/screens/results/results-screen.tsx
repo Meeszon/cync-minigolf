@@ -24,7 +24,7 @@ import { PrimaryButton } from '@/components/buttons/primary-button';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { TextButton } from '@/components/buttons/text-button';
 import { Ground } from '@/components/ground';
-import { GlideView, bezier } from '@/components/motion';
+import { GlideView, bezier, useSharedValues } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { ScoreGrid } from '@/components/scores/score-grid';
@@ -81,9 +81,9 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
   const fly = useRef<FlyLayerHandle>(null);
   const buttonsRef = useRef<HostInstance>(null);
 
-  const carried = [useSharedValue(false), useSharedValue(false), useSharedValue(false)];
-  const shown = [useSharedValue(1), useSharedValue(0), useSharedValue(0)];
-  const shift = [useSharedValue(0), useSharedValue(0), useSharedValue(0)];
+  const carried = useSharedValues([false, false, false]);
+  const shown = useSharedValues([1, 0, 0]);
+  const shift = useSharedValues([0, 0, 0]);
 
   const [fireworks, setFireworks] = useState<FireworksPlan | null>(null);
   const [holes, setHoles] = useState<FireworkHole[]>([]);

@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { BallDot } from '@/components/ball/ball-dot';
-import { bezier } from '@/components/motion';
+import { bezier, useSharedValues } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -53,9 +53,9 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
     );
 
     const bars = useSharedValue(1);
-    const stems = [useSharedValue(1), useSharedValue(1), useSharedValue(1), useSharedValue(1), useSharedValue(1), useSharedValue(1)];
-    const labels = [useSharedValue(1), useSharedValue(1), useSharedValue(1), useSharedValue(1), useSharedValue(1), useSharedValue(1)];
-    const drops = [useSharedValue(1), useSharedValue(1), useSharedValue(1), useSharedValue(1), useSharedValue(1), useSharedValue(1)];
+    const stems = useSharedValues([1, 1, 1, 1, 1, 1]);
+    const labels = useSharedValues([1, 1, 1, 1, 1, 1]);
+    const drops = useSharedValues([1, 1, 1, 1, 1, 1]);
     const chartRef = useRef<HostInstance>(null);
 
     const all = () => [bars, ...stems, ...labels, ...drops];
