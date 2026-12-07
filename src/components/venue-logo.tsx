@@ -7,6 +7,7 @@ interface VenueLogoProps {
   color?: string;
 }
 
+// OPEN: VenueLogo. No screen uses it yet.
 export function VenueLogo({ width, color }: VenueLogoProps) {
   const { venue, colors } = useTheme();
   const { logo } = venue.brand;

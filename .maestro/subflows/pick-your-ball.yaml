@@ -1,0 +1,35 @@
+# Pick your ball → Your name → Your group → Join the round. The group starts playing once the
+# ball is claimed, so friends may drop in on Your group meanwhile.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: seat-.*
+    timeout: 15000
+- tapOn:
+    id: seat-.*
+    index: 0
+- tapOn:
+    id: pick-ball-button
+    label: This is my ball
+- extendedWaitUntil:
+    visible:
+      id: name-field
+    timeout: 10000
+- tapOn:
+    id: name-field
+- inputText: ${PLAYER_NAME}
+- hideKeyboard
+- tapOn:
+    id: pick-ball-button
+    label: Continue
+- extendedWaitUntil:
+    visible: Join the round
+    timeout: 10000
+- tapOn:
+    id: pick-ball-button
+    label: Join the round
+- extendedWaitUntil:
+    visible:
+      id: round-screen
+    timeout: 15000

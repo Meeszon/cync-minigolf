@@ -22,8 +22,10 @@ export class SimulatorRoundService implements RoundService {
 
   async join(code: string, phone: PhoneId): Promise<JoinResult> {
     await this.simulator.ready;
+    const typed = code.trim();
+    this.simulator.openDeskRound(typed);
     const sim = this.simulator.sim;
-    if (!sim || code.trim() !== sim.round.joinCode) return { ok: false, reason: 'wrongCode' };
+    if (!sim || typed !== sim.round.joinCode) return { ok: false, reason: 'wrongCode' };
     const claimed = [...sim.claims].find(([, by]) => by === phone);
     return { ok: true, session: this.session(sim, phone), claimedBall: claimed?.[0] ?? null };
   }
@@ -69,6 +71,7 @@ export class SimulatorRoundService implements RoundService {
           }
           sim.claims.set(ball, phone);
           simulator.emit(sim, { type: 'playerJoined', ball });
+          simulator.phoneClaimed(sim);
           return { ok: true };
         }),
       releaseBall: (ball) =>

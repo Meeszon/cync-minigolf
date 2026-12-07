@@ -1,0 +1,17 @@
+# A whole simulated round through the real UI only, no dev tools:
+# Join → Pick your ball → Your name → Your group → the round plays itself → Results →
+# Return balls (when the balls are still out) → Join. How to run it: docs/DECISIONS.md, Maestro.
+appId: ${APP_ID}
+env:
+  # Expo Go; a development build passes its bundle id (-e APP_ID=...) and EXPO_URL="".
+  APP_ID: host.exp.Exponent
+  EXPO_URL: exp://127.0.0.1:8081
+  # Must match the app's EXPO_PUBLIC_SIM_JOIN_CODE.
+  JOIN_CODE: '1234'
+  PLAYER_NAME: Kim
+---
+- runFlow: subflows/open-app.yaml
+- runFlow: subflows/join.yaml
+- runFlow: subflows/pick-your-ball.yaml
+- runFlow: subflows/play-round.yaml
+- runFlow: subflows/results-to-join.yaml

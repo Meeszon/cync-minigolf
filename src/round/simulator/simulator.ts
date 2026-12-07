@@ -12,6 +12,8 @@ import {
   type AutoplayStep,
   type SensorEvent,
 } from './autoplay';
+import type { DeskRound } from './desk-round';
+import { randomSeed } from './random';
 
 export type AutoplaySpeed = 1 | 5 | 20;
 export const AUTOPLAY_SPEEDS: readonly AutoplaySpeed[] = [1, 5, 20];
@@ -40,6 +42,8 @@ export interface SimulatorOptions {
   /** Keeps the simulated round across relaunches, as the backend would. */
   storage?: KeyValueStorage;
   strokeCap?: number;
+  /** Its code always joins a round, which plays itself once a phone claims a ball. */
+  deskRound?: DeskRound;
 }
 
 export interface Simulation {
@@ -60,6 +64,8 @@ export type UnsequencedEvent = DistributiveOmit<RoundEvent, 'seq'>;
 
 interface SavedSimulation {
   version: 1;
+  /** Missing in rounds saved before desk rounds: the seed's own code. */
+  joinCode?: string;
   seed: number;
   ballCount: number;
   events: RoundEvent[];
@@ -81,6 +87,7 @@ export class Simulator {
   private readonly scheduler: Scheduler;
   private readonly storage: KeyValueStorage | null;
   private readonly strokeCap: number;
+  private readonly deskRound: DeskRound | null;
   /** A round was started or reset before the saved one came back: the saved one is stale. */
   private touched = false;
   private timer: { cancel: () => void; dueAt: number } | null = null;
@@ -95,6 +102,7 @@ export class Simulator {
     this.scheduler = options.scheduler ?? systemScheduler;
     this.storage = options.storage ?? null;
     this.strokeCap = options.strokeCap ?? 9;
+    this.deskRound = options.deskRound ?? null;
     this.ready = this.restore();
   }
 
@@ -102,10 +110,10 @@ export class Simulator {
     return this.current;
   }
 
-  /** Autoplay waits, paused. */
-  start(seed: number, ballCount: number): Round {
+  /** Autoplay waits, paused. `joinCode` defaults to one made from the seed. */
+  start(seed: number, ballCount: number, joinCode?: string): Round {
     this.clear();
-    const sim = this.build(seed, ballCount);
+    const sim = this.build(seed, ballCount, joinCode);
     this.current = sim;
     this.changed();
     return sim.round;
@@ -119,7 +127,7 @@ export class Simulator {
       if (e.type === 'playerJoined') held.add(e.ball);
       else if (e.type === 'playerReleased') held.delete(e.ball);
     }
-    const next = this.build(sim.seed, sim.ballCount);
+    const next = this.build(sim.seed, sim.ballCount, sim.round.joinCode);
     next.events = events;
     next.stepsDone = sim.stepsDone;
     next.claims = new Map([...sim.claims].filter(([ball]) => held.has(ball)));
@@ -134,6 +142,23 @@ export class Simulator {
   reset() {
     this.clear();
     this.changed();
+  }
+
+  /** The desk code joins its open round, or a fresh one when there is none or it has ended. */
+  openDeskRound(code: string) {
+    const desk = this.deskRound;
+    if (!desk || code !== desk.joinCode) return;
+    const sim = this.sim;
+    if (sim && sim.round.joinCode === code && !sim.endedBy) return;
+    this.start(desk.seed ?? randomSeed(), desk.ballCount, desk.joinCode);
+  }
+
+  /** The group starts playing once a phone has its ball, so nobody has to press play. */
+  phoneClaimed(sim: Simulation) {
+    const desk = this.deskRound;
+    if (!desk || sim !== this.sim || sim.round.joinCode !== desk.joinCode) return;
+    if (sim.playing || sim.stepsDone > 0 || sim.endedBy) return;
+    this.play(desk.speed);
   }
 
   emit(sim: Simulation, event: UnsequencedEvent) {
@@ -308,8 +333,9 @@ export class Simulator {
     return this.saving;
   }
 
-  private build(seed: number, ballCount: number): Simulation {
-    const round = simulatedRound(seed, ballCount);
+  private build(seed: number, ballCount: number, joinCode?: string): Simulation {
+    const seeded = simulatedRound(seed, ballCount);
+    const round = joinCode ? { ...seeded, joinCode } : seeded;
     return {
       seed,
       ballCount: round.balls.length,
@@ -337,6 +363,7 @@ export class Simulator {
     if (!storage) return;
     const saved: SavedSimulation | null = sim && {
       version: 1,
+      joinCode: sim.round.joinCode,
       seed: sim.seed,
       ballCount: sim.ballCount,
       events: sim.events,
@@ -362,7 +389,7 @@ export class Simulator {
       saved = null;
     }
     if (!saved || saved.version !== 1 || this.touched) return;
-    const sim = this.build(saved.seed, saved.ballCount);
+    const sim = this.build(saved.seed, saved.ballCount, saved.joinCode);
     sim.events = saved.events;
     sim.stepsDone = Math.min(saved.stepsDone, sim.script.length);
     sim.claims = new Map(saved.claims);

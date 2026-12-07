@@ -38,6 +38,7 @@ interface CodeBoxesProps {
   accepted: boolean;
   onPress?: () => void;
   accessibilityLabel: string;
+  testID?: string;
 }
 
 export function CodeBoxes({
@@ -48,6 +49,7 @@ export function CodeBoxes({
   accepted,
   onPress,
   accessibilityLabel,
+  testID,
 }: CodeBoxesProps) {
   const theme = useTheme();
   const shake = useShake(shakeCount);
@@ -63,6 +65,7 @@ export function CodeBoxes({
       accessibilityValue={{ text: value ? value.split('').join(' ') : 'empty' }}
       disabled={!onPress}
       onPress={onPress}
+      testID={testID}
       style={{ width: rowWidth, height: h }}
     >
       <Animated.View style={[styles.row, { gap }, shake]}>

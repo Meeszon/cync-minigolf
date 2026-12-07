@@ -48,7 +48,7 @@ The screen counts nothing. `src/screens/return-balls/return-balls-view.ts` words
   goes straight to Join a round.
 - Out of the round (left from the dev panel): back to Join a round.
 - A relaunch while here comes back on Results (the round is still joined); Home brings this screen
-  back (OPEN).
+  back (OPEN: Return balls after a relaunch).
 
 ## Differences
 

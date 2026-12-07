@@ -200,6 +200,7 @@ export function PickBallScreen({
                   ballHidden={seat.ball === hero.ball && !picking}
                   onPress={() => flow.tapSeat(seat.ball)}
                   accessibilityLabel={seatLabel(seat, isPicked)}
+                  testID={`seat-${seat.ball}`}
                 />
               </Animated.View>
             );
@@ -278,6 +279,7 @@ export function PickBallScreen({
               returnKeyType="done"
               editable={naming}
               error={flow.state.nameError ? MESSAGES.noName : null}
+              testID="name-field"
               shakeCount={flow.state.shakeCount}
               style={{ marginTop: theme.spacing.xxl }}
             />

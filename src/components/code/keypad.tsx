@@ -52,7 +52,7 @@ export function Keypad({ onDigit, onDelete, leftKey }: KeypadProps) {
 
 function DigitKey({ digit, onPress }: { digit: string; onPress: () => void }) {
   return (
-    <Key label={digit} onPress={onPress}>
+    <Key label={digit} onPress={onPress} testID={`keypad-${digit}`}>
       <ThemedText variant="keyDigit">{digit}</ThemedText>
     </Key>
   );
@@ -61,10 +61,12 @@ function DigitKey({ digit, onPress }: { digit: string; onPress: () => void }) {
 function Key({
   label,
   onPress,
+  testID,
   children,
 }: {
   label: string;
   onPress: () => void;
+  testID?: string;
   children: ReactNode;
 }) {
   const theme = useTheme();
@@ -75,6 +77,7 @@ function Key({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
+      testID={testID}
       style={[styles.key, { height: theme.layout.keyHeight, borderRadius: theme.radii.lg }]}
     >
       {children}

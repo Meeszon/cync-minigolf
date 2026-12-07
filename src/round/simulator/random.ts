@@ -46,3 +46,8 @@ export function createRandom(seed: number): Random {
   };
   return random;
 }
+
+/** A fresh seed for a round nobody asked to repeat. */
+export function randomSeed(): number {
+  return Math.floor(Math.random() * 2 ** 31);
+}

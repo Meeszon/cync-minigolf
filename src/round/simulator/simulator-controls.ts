@@ -1,6 +1,7 @@
 import type { BallId, GameState, Round, RoundEvent } from '@/domain';
 
 import type { SensorEvent } from './autoplay';
+import { randomSeed } from './random';
 import type {
   AutoplaySpeed,
   RoundEnding,
@@ -14,7 +15,7 @@ export class SimulatorControls {
 
   /** Replaces any other simulated round. Autoplay waits, paused. */
   startRound(options: { seed?: number; ballCount?: number } = {}): Round {
-    const seed = options.seed ?? Math.floor(Math.random() * 2 ** 31);
+    const seed = options.seed ?? randomSeed();
     return this.simulator.start(seed, options.ballCount ?? 4);
   }
 

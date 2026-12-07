@@ -1,0 +1,23 @@
+# Podium → against par → leaderboard → Home. Home goes to Return balls while the balls are out,
+# which leaves for Join once the desk has them; with the balls already in it goes straight there.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: 'Next: against par'
+    timeout: 30000
+- tapOn:
+    id: results-next
+- extendedWaitUntil:
+    visible: 'Next: the leaderboard'
+    timeout: 15000
+- tapOn:
+    id: results-next
+- extendedWaitUntil:
+    visible: Home
+    timeout: 15000
+- tapOn:
+    id: results-next
+- extendedWaitUntil:
+    visible:
+      id: join-screen
+    timeout: 180000

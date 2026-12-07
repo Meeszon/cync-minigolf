@@ -1,0 +1,3 @@
+# Only the top-level flows are tests; subflows/ holds their steps.
+flows:
+  - '*'

@@ -77,7 +77,7 @@ export const CouponActions = memo(function CouponActions({
           primary,
         ]}
       >
-        {/* OPEN: Order your drink opens Order (M2); until then it keeps playing. */}
+        {/* OPEN: Order your drink. It keeps playing until Order exists (M2). */}
         <PrimaryButton
           label={HIO_COPY.order}
           onPress={onBack}
@@ -91,6 +91,7 @@ export const CouponActions = memo(function CouponActions({
         <TextButton
           label={HIO_COPY.keepPlaying}
           onPress={onBack}
+          testID="coupon-keep-playing"
           height={holeInOneLayout.secondaryHeight}
         />
       </Animated.View>

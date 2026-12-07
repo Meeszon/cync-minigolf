@@ -224,8 +224,7 @@ walkthrough (`advance` on the last hole, then `endT`), the turn passes as on any
 ball rolls off to the left and its name goes; the list keeps the last hole's strokes and vs par
 (in its turn order) and the highlight fades, as nobody is to putt. 900 ms later the screen moves
 to Results with the Glide. (The walkthrough also rolls the first player in on a new hole 1: the
-prototype wraps round to hole 1, which a real round does not.) Results is plan step 4.10: a labelled placeholder screen for now, with a
-way back to Join a round (it leaves the round).
+prototype wraps round to hole 1, which a real round does not.) Results: `docs/screens/results.md`.
 
 ### 12. A late joiner
 
@@ -265,7 +264,7 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
   goes on underneath; a hole in one meanwhile skips its moment, and Results waits for it to close.
 - The title and the nav ring swap to Scores once the round is on (docs/screens/scores.md).
 - The pen opens Fix a score on this screen (docs/screens/fix-score.md). Order and Stats (M2): not built; they do nothing yet.
-- The round ending → Results (placeholder) → Join a round.
+- The round ending → Results → Return balls → Join a round.
 - There is no swipe back (as on every Glide screen).
 
 ## Shared components

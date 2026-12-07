@@ -1,0 +1,21 @@
+# Watches the round play itself until Results. The round's first hole in one waits on its coupon
+# for a tap (Keep playing); later ones pass by themselves.
+appId: ${APP_ID}
+---
+- repeat:
+    while:
+      notVisible:
+        id: results-screen
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: coupon-keep-playing
+          commands:
+            - tapOn:
+                id: coupon-keep-playing
+      - extendedWaitUntil:
+          visible:
+            id: results-screen
+          timeout: 10000
+          optional: true

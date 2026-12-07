@@ -1,5 +1,6 @@
 export { simulatedCourse } from './course';
 export { createSimulator } from './create-simulator';
+export { DESK_ROUND_DEFAULTS, deskRoundFrom, type DeskRound } from './desk-round';
 export {
   AUTOPLAY_SPEEDS,
   type AutoplaySpeed,

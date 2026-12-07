@@ -132,6 +132,7 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
             accepted={state.accepted}
             onPress={typing ? undefined : flow.openCode}
             accessibilityLabel={typing ? 'Round code' : 'Round code. Tap to type it.'}
+            testID="join-code"
           />
         </Animated.View>
 

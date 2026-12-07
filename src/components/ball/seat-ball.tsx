@@ -33,6 +33,7 @@ interface SeatBallProps {
   ballHidden?: boolean;
   onPress?: () => void;
   accessibilityLabel: string;
+  testID?: string;
 }
 
 /** A ball in its seat with its label. The selection ring leaves quicker than it came. */
@@ -49,6 +50,7 @@ export function SeatBall({
   ballHidden = false,
   onPress,
   accessibilityLabel,
+  testID,
 }: SeatBallProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -82,6 +84,7 @@ export function SeatBall({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: picked, disabled: taken }}
       onPress={onPress}
+      testID={testID}
       style={[styles.seat, { width, gap: labelGap, opacity: taken ? theme.fade.taken : 1 }]}
     >
       <View style={{ width: size, height: size }}>

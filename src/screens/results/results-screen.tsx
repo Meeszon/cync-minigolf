@@ -331,7 +331,7 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
           ) : null}
         </View>
         <View ref={buttonsRef} style={{ marginTop: RESULTS.buttonTop }}>
-          <PrimaryButton label={NEXT_LABELS[step]} onPress={onNext} />
+          <PrimaryButton label={NEXT_LABELS[step]} onPress={onNext} testID="results-next" />
         </View>
         <TextButton
           label="See full scorecard"
@@ -460,7 +460,7 @@ function Scorecard({
     transform: [{ translateY: (1 - progress.get()) * RESULTS.cover.from }],
   }));
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, style]} accessibilityViewIsModal>
+    <Animated.View style={[styles.cover, style]} accessibilityViewIsModal>
       <Ground />
       <ScreenHeader
         title="Scores"
@@ -493,5 +493,10 @@ const styles = StyleSheet.create({
   },
   stage: {
     flex: 1,
+  },
+  // Above the Results header, which is raised over the screen's content.
+  cover: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 4,
   },
 });

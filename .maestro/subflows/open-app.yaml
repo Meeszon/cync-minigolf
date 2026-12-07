@@ -1,0 +1,18 @@
+# A clean start: no saved round to resume.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      true: ${EXPO_URL}
+    commands:
+      - openLink: ${EXPO_URL}
+      # Expo Go's first-run note about its developer menu.
+      - tapOn:
+          text: Continue
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: join-screen
+    timeout: 120000

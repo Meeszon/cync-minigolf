@@ -1,0 +1,69 @@
+import { createManualScheduler } from '../testing/manual-scheduler';
+import { joinAs } from '../testing/simulator-setup';
+import { createSimulator } from './create-simulator';
+import { DESK_ROUND_DEFAULTS, deskRoundFrom, type DeskRound } from './desk-round';
+
+describe('deskRoundFrom', () => {
+  it('takes the defaults when nothing is set', () => {
+    expect(deskRoundFrom({})).toEqual(DESK_ROUND_DEFAULTS);
+  });
+
+  it('reads a code, a speed and a seed', () => {
+    expect(deskRoundFrom({ joinCode: ' 4321 ', speed: '20', seed: '7' })).toEqual({
+      joinCode: '4321',
+      ballCount: DESK_ROUND_DEFAULTS.ballCount,
+      speed: 20,
+      seed: 7,
+    });
+  });
+
+  it('ignores a value it cannot use', () => {
+    expect(deskRoundFrom({ joinCode: '12a4', speed: '3', seed: 'x' })).toEqual(DESK_ROUND_DEFAULTS);
+    expect(deskRoundFrom({ joinCode: '12345', seed: ' ' })).toEqual(DESK_ROUND_DEFAULTS);
+  });
+});
+
+describe('the desk round', () => {
+  const desk: DeskRound = { joinCode: '1234', ballCount: 4, speed: 5, seed: 9 };
+  const setup = () => {
+    const scheduler = createManualScheduler();
+    return { scheduler, ...createSimulator({ scheduler, deskRound: desk }) };
+  };
+
+  it('is open at its code before anything else happens', async () => {
+    const { service } = setup();
+    const { session } = await joinAs(service, '1234');
+    expect(session.round.joinCode).toBe('1234');
+    expect(session.round.balls).toHaveLength(4);
+    await expect(service.join('9999', 'me')).resolves.toEqual({ ok: false, reason: 'wrongCode' });
+  });
+
+  it('starts playing at its speed once a phone claims a ball, not before', async () => {
+    const { service, controls } = setup();
+    const { session } = await joinAs(service, '1234');
+    expect(controls.getStatus()?.playing).toBe(false);
+    await session.claimBall(session.round.balls[0].id);
+    expect(controls.getStatus()).toMatchObject({ playing: true, speed: 5 });
+  });
+
+  it('is the same round for every phone until it ends, then a fresh one', async () => {
+    const { service, controls } = setup();
+    const first = (await joinAs(service, '1234', 'a')).session;
+    await first.claimBall(first.round.balls[0].id);
+    const again = await joinAs(service, '1234', 'a');
+    expect(again.claimedBall).toBe(first.round.balls[0].id);
+
+    controls.endRound('ballsReturned');
+    const next = await joinAs(service, '1234', 'a');
+    expect(next.claimedBall).toBeNull();
+    expect(controls.getStatus()).toMatchObject({ endedBy: null, stepsDone: 0, playing: false });
+  });
+
+  it('leaves a round started from the dev tools paused', async () => {
+    const { service, controls } = setup();
+    const round = controls.startRound({ seed: 3 });
+    const { session } = await joinAs(service, round.joinCode);
+    await session.claimBall(round.balls[0].id);
+    expect(controls.getStatus()?.playing).toBe(false);
+  });
+});
