@@ -34,11 +34,7 @@ import {
 } from './group-flow';
 import type { useGroupNames } from './use-group-names';
 
-/**
- * Your group's choreography (the walkthrough's runGlide), in ms after Continue: the ball rolls
- * into your seat over 1 s. The heading comes in once the ball is past it, the other rows just
- * after with a shrinking stagger, and your own row assembles under the ball as it lands.
- */
+/** Your group's entrance, in ms after Continue, timed to the ball rolling into your seat. */
 export const GROUP_IN = {
   heading: 450,
   rows: 520,
@@ -51,9 +47,7 @@ export const GROUP_IN = {
 
 /** Where Your group's list is, for the ball that lands in your seat. */
 export interface GroupGeometry {
-  /** The top of the list on screen, as laid out. */
   listTop: SharedValue<number>;
-  /** How far the list is scrolled. */
   scrollY: SharedValue<number>;
   /** How far the keyboard has lifted the list. */
   lift: SharedValue<number>;
@@ -66,7 +60,7 @@ export function useGroupGeometry(): GroupGeometry {
   return useMemo(() => ({ listTop, scrollY, lift }), [lift, listTop, scrollY]);
 }
 
-/** Your seat's ball on screen: the first row's, where it is now. */
+/** Your seat's ball on screen (the first row's), where it is now. */
 export function yourSeatSpot(geometry: GroupGeometry, layout: Theme['layout']): GroupSeat {
   return {
     x: layout.screenInset + layout.rowPadLeft + layout.rowBall / 2,
@@ -80,32 +74,17 @@ interface GroupListProps {
   art: BallArt | null;
   rows: readonly GroupRow[];
   names: ReturnType<typeof useGroupNames>;
-  /** Your group shows (or the ball is on its way into its seat). */
   visible: boolean;
-  /** Fields take typing (not while the ball travels or the round is being joined). */
   editable: boolean;
-  /** The way the last swap went: 1 on to Your group, -1 back to Your name. */
   dir: GlideDirection;
-  /** The ball has landed in your seat: the seat ball shows. */
   landed: boolean;
-  /** The bottom of the header row, and the bottom of the list (16 above the button). */
   top: number;
   bottom: number;
   geometry: GroupGeometry;
-  /**
-   * Your group during the round (YourGroup-Round): your own row is a field too (tag "You"), a
-   * field with a name in it looks like a joined row, and the line says "Tap a name to change it."
-   * The page glides in as a whole, so nothing in the list has an entrance of its own.
-   */
+  /** Your group during the round: your own row is a field too, and rows have no entrance. */
   round?: boolean;
 }
 
-/**
- * Your group (Group-Start, list A2 on All screens): "Who’s playing?", then one row per ball. With
- * the keyboard up, the list moves up just enough that the row being typed in sits 6 px above the
- * keyboard, worked out on the UI thread each frame (as Your name); what goes up past the header is
- * cut off there, and the heading fades as it goes.
- */
 export function GroupList({
   art,
   rows,
@@ -161,8 +140,7 @@ export function GroupList({
             block,
           ]}
         >
-          {/* One animated style per view: both set opacity, and on one view the one written last
-            would win (the fade's 1 showed the heading behind Your name). */}
+          {/* Two views: both styles set opacity, and on one view the last one written wins. */}
           <Animated.View pointerEvents="none" style={heading}>
             <Animated.View style={headingFade}>
               <TitleBlock
@@ -215,10 +193,8 @@ export function GroupList({
 }
 
 /**
- * Your group as a whole: shown at once when it comes in (its parts then glide in, each in turn),
- * and cut off for good once its parts have glided out (140 ms). Off Your group nothing in it can
- * show in any frame, whatever its parts' own styles are doing (also on the first frame, and after
- * a relaunch).
+ * Opens at once, shuts once the parts have glided out: off Your group nothing in it can show in
+ * any frame, whatever its parts' own styles are doing.
  */
 function useGate(visible: boolean) {
   const theme = useTheme();
@@ -228,17 +204,12 @@ function useGate(visible: boolean) {
       open.set(1);
       return;
     }
-    // Once the parts are out (their glide out, and a little more), the gate shuts.
     open.set(withDelay(theme.motion.glide.out + 60, withTiming(0, { duration: 0 })));
   }, [open, theme.motion.glide.out, visible]);
   return useAnimatedStyle(() => ({ opacity: open.get() }));
 }
 
-/**
- * One row of the list, whatever it is: a joined player, or a name field (an open seat; during
- * the round your own row too). Always the same PlayerRow, so a seat a friend claims live stays
- * mounted and plays its arrival (the name and tag rise in, the ball comes up to full).
- */
+// Always the same PlayerRow, so a seat a friend claims live stays mounted and plays its arrival.
 function SeatRow({
   row,
   art,
@@ -288,7 +259,6 @@ function SeatRow({
       value={value}
       placeholder={row.colorName}
       tag={row.kind === 'you' ? 'You' : undefined}
-      // During the round a field with a name in it looks like a joined row (the walkthrough's aFill).
       filled={round && !empty}
       ballDimmed={empty}
       onChangeText={(text) => names.type(row.ball, text)}
@@ -307,14 +277,9 @@ function SeatRow({
 
 type AnimatedViewStyle = ComponentProps<typeof PlayerRow>['cardStyle'];
 
-/** The heading sits this far under the header row (as Pick your ball's). */
 const PICK_TITLE_TOP = PICK_LAYOUT.titleTop;
 
-/**
- * The keyboard lift: just enough that the row being typed in sits `keyboardGap` above the
- * keyboard. It follows the keyboard frame by frame (useAnimatedKeyboard); moving to another row
- * with the keyboard up eases over 250 ms. No React state changes on the way.
- */
+// Lifts the list just enough that the row being typed in sits `keyboardGap` above the keyboard.
 function useListLift(geometry: GroupGeometry, focusedRow: SharedValue<number>, visible: boolean) {
   const theme = useTheme();
   const { height } = useWindowDimensions();

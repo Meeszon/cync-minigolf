@@ -10,31 +10,25 @@ import type { BallPose } from '@/components/ball';
 import { clamp01, cubicBezier, lerp, smoothstep } from '@/components/ball/easing';
 import { useTheme } from '@/theme/theme-provider';
 
-/** The color ring's timeline (PK_TL), in seconds after "This is my ball". */
+/** In seconds after "This is my ball". */
 export const RING = {
-  /** The ring turns the logo color. */
   tint: 0.16,
-  /** It closes from the selection ring onto the ball's outline. */
+  /** Closes from the selection ring onto the ball's outline. */
   close: [0.04, 0.4],
-  /** It lets go: fades while breathing out 6 px. */
+  /** Lets go: fades while breathing out. */
   out: 0.4,
   fade: 0.3,
   end: 0.7,
 } as const;
 
 interface ColorRingProps {
-  /** The hero ball, which the ring hugs wherever it goes. */
   pose: SharedValue<BallPose>;
   /** Seconds since the tap; below 0 there is no ring. */
   t: SharedValue<number>;
-  /** The ball's logo color. */
   color: string;
 }
 
-/**
- * Pick your ball → Your name: the white selection ring turns the logo color and closes onto the
- * ball as it turns 3D, then lets go as the ball rises. Not shown under reduced motion.
- */
+/** The selection ring turns the logo color and hugs the rising ball. Not under Reduce Motion. */
 export function ColorRing({ pose, t, color }: ColorRingProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();

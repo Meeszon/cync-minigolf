@@ -264,7 +264,6 @@ export function leaderboardOf(
   players: readonly ResultsPlayer[],
 ): LeaderboardView {
   const size = fieldSize(field);
-  // The walkthrough's chart spans ±2.7 deviations.
   const mean = size > 0 ? field.totals.reduce((s, t) => s + t.strokes * t.players, 0) / size : 0;
   const sd =
     size > 0

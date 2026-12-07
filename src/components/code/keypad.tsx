@@ -10,7 +10,7 @@ import { ThemedText } from '../themed-text';
 interface KeypadProps {
   onDigit: (digit: string) => void;
   onDelete: () => void;
-  /** The key left of 0, e.g. back to the camera on Join a round. */
+  /** The key left of 0, e.g. back to the camera. */
   leftKey?: { icon: IconName; label: string; onPress: () => void };
 }
 
@@ -20,10 +20,6 @@ const ROWS = [
   ['7', '8', '9'],
 ];
 
-/**
- * The number pad (Join a round): 3 × 4 keys, 64 px tall, no fill until pressed. A pressed key
- * fills faintly and shrinks to .95.
- */
 export function Keypad({ onDigit, onDelete, leftKey }: KeypadProps) {
   const theme = useTheme();
   const gap = theme.layout.keyGap;

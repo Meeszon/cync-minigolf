@@ -1,6 +1,4 @@
-// DEV TOOL: the dev tools' own plain controls. A neutral dark debug look in the system font, on
-// purpose nothing like the product (no venue colours, fonts, glass or round buttons), so a dev
-// control is never mistaken for part of the app.
+// Deliberately nothing like the product's look, so a dev control is never mistaken for the app.
 
 import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, Text, View, type TextStyle } from 'react-native';
@@ -20,7 +18,6 @@ export const devColors = {
 
 export const devMono = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
-/** The smallest tappable height (pt). */
 export const DEV_ROW = 44;
 
 type Tone = 'default' | 'accent' | 'danger';
@@ -59,7 +56,6 @@ export function DevText({
   );
 }
 
-/** A group: a small header over a card of rows. */
 export function DevSection({
   title,
   detail,
@@ -87,7 +83,6 @@ export function DevSection({
   );
 }
 
-/** A flat row: a label on the left, a control on the right. Rows after the first get a hairline. */
 export function DevRow({
   label,
   detail,
@@ -114,12 +109,10 @@ export function DevRow({
   );
 }
 
-/** Small flat buttons that wrap, in a card. */
 export function DevActions({ children, first = false }: { children: ReactNode; first?: boolean }) {
   return <View style={[styles.actions, !first && styles.rule]}>{children}</View>;
 }
 
-/** A small flat action button. */
 export function DevAction({
   label,
   onPress,
@@ -133,10 +126,8 @@ export function DevAction({
   label: string;
   onPress: () => void;
   disabled?: boolean;
-  /** On (a toggle shown as a button). */
   selected?: boolean;
   tone?: Tone;
-  /** The dev strip's denser size. */
   compact?: boolean;
   /** Fills its share of a row. */
   grow?: boolean;
@@ -183,7 +174,6 @@ export interface DevOption<T> {
   label: string;
 }
 
-/** A segmented control: one of a few choices. */
 export function DevSegmented<T extends string | number>({
   options,
   value,

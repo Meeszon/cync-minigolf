@@ -1,5 +1,3 @@
-// Path data for the full PAR logo, as printed on the balls, in its 157.64 × 114.3 artwork box.
-// Taken from the App walkthrough (PAR_MARKS.full).
 import type { MarkPath } from '../types';
 
 export const parLogoPaths: readonly MarkPath[] = [

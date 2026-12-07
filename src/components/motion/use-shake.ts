@@ -9,22 +9,17 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 
-/**
- * The haptic that goes with the shake (a wrong code, a missing name): the one error buzz, so every
- * shake in the app feels the same.
- */
+/** Every shake in the app uses this one error buzz, so they all feel the same. */
 export function shakeHaptic() {
   void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
 }
 
-/** The walkthrough's shake (jrShake): -8, 7, -5, 3 px and back, in 360 ms, ease-out. */
 const SHAKE = [-8, 7, -5, 3, 0];
 const SHAKE_MS = 360;
 
 /**
- * Shakes sideways each time `count` goes up (a wrong code, a missing name). Fire `shakeHaptic`
- * with it. Under reduced motion nothing moves:
- * the error line that comes with it says enough.
+ * Shakes sideways each time `count` goes up; fire `shakeHaptic` with it. Under reduced motion
+ * nothing moves: the error line that comes with it says enough.
  */
 export function useShake(count: number) {
   const reduceMotion = useReducedMotion();

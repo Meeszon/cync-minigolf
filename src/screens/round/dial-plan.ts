@@ -1,7 +1,4 @@
-// What the In round dial does for each new game state, as a pure step: from what it remembers and
-// the new state, the commands for the dial (place, roll, tumble, park, new prints). The hook
-// (use-round-dial.ts) runs them; the dial itself (BallDial) only shows a new print while the old
-// one faces away, so a count or initial never changes in view.
+// The In round dial as a pure step: from its memory and the new game state, the dial's commands.
 
 import {
   dialSlots,
@@ -19,15 +16,12 @@ export interface DialBallInput {
   seat: number;
   /** What it shows now: its count while live ("0": the logo), else the initial. */
   glyph: string;
-  /** The player's initial (what it shows when it is not live). */
   initial: string;
-  /** Its strokes per hole number. */
   strokes: Readonly<Record<number, number>>;
 }
 
 export interface DialInput {
   phase: DialPhase;
-  /** The hole being played. */
   hole: number;
   live: BallId | null;
   next: BallId | null;
@@ -35,16 +29,13 @@ export interface DialInput {
 }
 
 export interface DialMemory {
-  /** Placed for the first time. */
   started: boolean;
   /** The first ball has landed (or the screen came in with the round on). */
   landed: boolean;
   spots: Map<BallId, DialSpot>;
   live: BallId | null;
   hole: number;
-  /** The live ball's strokes on `hole`. */
   liveStrokes: number;
-  /** The last glyph asked of each ball. */
   glyphs: Map<BallId, string>;
 }
 
@@ -53,15 +44,14 @@ export type DialCommand =
   | { kind: 'place'; seat: number; spot: DialSpot; glyph?: string }
   /** Rolls from where it is (`fromRest`: its live spot until now), after `delay` ms. */
   | { kind: 'roll'; seat: number; to: DialSpot; fromRest: number; delay: number }
-  /** A putt: the ball tumbles. */
   | { kind: 'spin'; seat: number }
   /** Parked at next up after `after` ms, unless something newer happens to it first. */
   | { kind: 'park'; seat: number; spot: DialSpot; after: number }
-  /** The prints to show, in turn, each the next time the print faces away (or it is out of sight). */
+  /** Prints to show in turn, each the next time the print faces away. */
   | { kind: 'glyphs'; seat: number; queue: string[] };
 
 export interface DialTimings {
-  /** The landing's roll starts this long after the ball is placed (the walkthrough's pre → land). */
+  /** The landing's roll starts this long after the ball is placed. */
   landingRoll: number;
   /** Two players: the ball that just played is parked after this long. */
   park: number;
@@ -81,7 +71,6 @@ export function emptyDialMemory(): DialMemory {
 
 const strokesOn = (b: DialBallInput | undefined, hole: number) => b?.strokes[hole] ?? 0;
 
-/** One step of the dial: the new memory and what to do. */
 export function planDial(
   memory: DialMemory,
   input: DialInput,
@@ -123,11 +112,10 @@ export function planDial(
 
   const rolling = new Set<BallId>();
   const spinning = new Set<BallId>();
-  /** Prints to queue before the ball's own new glyph. */
   const before = new Map<BallId, string[]>();
 
   if (!memory.landed) {
-    // The round starts (teeGo): the first ball is put at next up, then rolls onto the tee.
+    // The round starts: the first ball is put at next up, then rolls onto the tee.
     next.landed = true;
     const moves = planTurn(spots, {
       balls: ids,
@@ -151,7 +139,6 @@ export function planDial(
       });
     }
   } else if (input.live !== memory.live) {
-    // The turn passes: every ball rolls one place round.
     const previous = memory.live;
     const moves = planTurn(spots, { balls: ids, live: input.live, next: input.next, previous });
     for (const move of moves) {
@@ -191,8 +178,7 @@ export function planDial(
     if (newHole || next.liveStrokes > memory.liveStrokes) spinning.add(input.live);
   }
 
-  // New prints. On a ball that moves, each shows when its print is round the back. The live ball
-  // at rest whose print changes anyway (a fixed score) tumbles so that it can change.
+  // A live ball at rest whose print changes (a fixed score) tumbles, so it never changes in view.
   for (const b of input.balls) {
     if (glyphs.get(b.ball) === b.glyph && !before.has(b.ball)) continue;
     glyphs.set(b.ball, b.glyph);

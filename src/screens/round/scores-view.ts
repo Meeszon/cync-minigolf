@@ -1,5 +1,4 @@
-// What Scores shows, worked out from the game state. Nothing here counts anything: every number
-// comes from `gameState` (src/domain); this only picks and words them.
+// What Scores shows, picked and worded from the game state.
 
 import { initialOf } from '@/components/ball/initial';
 import type { ScoreCell, ScoreColumn, ScoreRow } from '@/components/scores/score-grid';
@@ -8,35 +7,29 @@ import { colorsOf, type BallId, type GameState, type HoleScore, type Round } fro
 import { formatVsPar } from './round-view';
 
 export interface ScoresView {
-  /** In turn order: whoever plays first on the left, as the hole's list. */
+  /** In turn order, as the hole's list. */
   columns: ScoreColumn[];
-  /** One per course hole. */
   rows: ScoreRow[];
   holes: number;
-  /** The hole being played, or null (before or after the round). */
+  /** Null before or after the round. */
   current: number | null;
   accessibilityLabel: string;
 }
 
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 
-/** "1st", "2nd"… for a rank (1 is best). */
 export function ordinal(rank: number): string {
   return ORDINALS[rank - 1] ?? `${rank}th`;
 }
 
-/** Vs par in words, for VoiceOver. */
 function vsParSaid(diff: number): string {
   if (diff === 0) return 'even par';
   return `${Math.abs(diff)} ${diff < 0 ? 'under' : 'over'} par`;
 }
 
 /**
- * A tile from a ball's score on a hole:
- * - done: the ball finished the hole with strokes (holed, capped, or left after strokes): its heat.
- * - playing: the ball is on the hole and not done: the live ball (even at 0), or a ball the sensor
- *   has counted strokes for out of turn. A dashed tile with the count so far.
- * - empty: not reached, or left with no strokes (a skipped hole, which a fix fills in later).
+ * playing: on the hole and not done (the live ball even at 0, or strokes counted out of turn);
+ * empty: not reached, or left with no strokes (a skipped hole, which a fix fills in later).
  */
 export function cellOf(score: HoleScore | undefined, live: boolean): ScoreCell['state'] {
   if (!score) return 'empty';
@@ -44,7 +37,6 @@ export function cellOf(score: HoleScore | undefined, live: boolean): ScoreCell['
   return live || score.strokes > 0 ? 'playing' : 'empty';
 }
 
-/** The game as Scores shows it. */
 export function scoresView(game: GameState, round: Round): ScoresView {
   const playing = game.status === 'playing';
   const current = playing ? game.currentHole : null;
@@ -62,7 +54,6 @@ export function scoresView(game: GameState, round: Round): ScoresView {
     const vsPar = score?.vsPar ?? 0;
     const total = score?.total ?? 0;
     const onCurrent = current === null ? undefined : score?.holes.find((h) => h.hole === current);
-    // Still to play (or playing) the hole the group is on.
     const pending = onCurrent !== undefined && onCurrent.finish === null;
     const rank = rankOf(ball);
     const status =

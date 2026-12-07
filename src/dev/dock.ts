@@ -1,11 +1,7 @@
-// DEV TOOL: where the dev strip sits. It docks to the left or right edge of the screen, at any
-// height between the safe areas; a drag moves it and it docks to the nearer edge on release.
-
 export type DockSide = 'left' | 'right';
 
 export interface Dock {
   side: DockSide;
-  /** Its top edge (pt from the top of the screen). */
   y: number;
 }
 
@@ -15,7 +11,6 @@ export interface DockArea {
   /** Kept clear at the top and the bottom (the safe areas). */
   top: number;
   bottom: number;
-  /** The gap to the edge it is docked to. */
   inset: number;
 }
 
@@ -24,7 +19,6 @@ export interface DockSize {
   height: number;
 }
 
-/** Its left edge, docked. */
 export function dockX(dock: Dock, size: DockSize, area: DockArea): number {
   return dock.side === 'left' ? area.inset : area.width - area.inset - size.width;
 }
@@ -35,7 +29,7 @@ export function clampDock(dock: Dock, size: DockSize, area: DockArea): Dock {
   return { side: dock.side, y: Math.min(max, Math.max(area.top, dock.y)) };
 }
 
-/** Where it docks after being dragged by (dx, dy): the nearer edge, its height kept on screen. */
+/** Docks to the nearer edge. */
 export function dockAfterDrag(
   start: Dock,
   drag: { dx: number; dy: number },

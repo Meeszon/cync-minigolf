@@ -1,5 +1,4 @@
-// Easing helpers for the ball's motions. Pure worklets: they run on the UI thread every frame,
-// and in unit tests. The curves are the App walkthrough's own (PK_EASE, the name screen's curve()).
+// Pure worklets: they run on the UI thread every frame, and in unit tests.
 
 export type EasingFn = (x: number) => number;
 
@@ -13,23 +12,18 @@ export function lerp(a: number, b: number, k: number): number {
   return a + (b - a) * k;
 }
 
-/** Hermite smoothstep of x between edges a and b. */
 export function smoothstep(a: number, b: number, x: number): number {
   'worklet';
   const k = clamp01((x - a) / (b - a));
   return k * k * (3 - 2 * k);
 }
 
-/** Where x sits between a and b, clamped to 0–1. */
 export function progress(a: number, b: number, x: number): number {
   'worklet';
   return clamp01((x - a) / (b - a));
 }
 
-/**
- * A CSS cubic-bezier(x1, y1, x2, y2) evaluated at x (0–1). Solves the curve's x for its
- * parameter with Newton steps, like the walkthrough's pkBz().
- */
+/** A CSS cubic-bezier evaluated at x, solving for the curve parameter with Newton steps. */
 export function cubicBezier(x1: number, y1: number, x2: number, y2: number, x: number): number {
   'worklet';
   if (x <= 0) return 0;
@@ -46,19 +40,18 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number, x: n
   return 3 * y1 * t * u * u + 3 * y2 * t * t * u + t * t * t;
 }
 
-/** Glide to a spot: leaves at once, lands soft. cubic-bezier(0.5, 0, 0.18, 1). */
+/** Leaves at once, lands soft. */
 export function easeGlide(x: number): number {
   'worklet';
   return cubicBezier(0.5, 0, 0.18, 1, x);
 }
 
-/** The rise-and-spin's turn: settles just after the glide. cubic-bezier(0.38, 0, 0.12, 1). */
+/** Settles just after easeGlide. */
 export function easeSpin(x: number): number {
   'worklet';
   return cubicBezier(0.38, 0, 0.12, 1, x);
 }
 
-/** Strong ease-out, for entering and settling. cubic-bezier(0.23, 1, 0.32, 1). */
 export function easeOut(x: number): number {
   'worklet';
   return cubicBezier(0.23, 1, 0.32, 1, x);
@@ -82,7 +75,7 @@ export function easeInOutCubic(x: number): number {
   return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 }
 
-/** Ease-out with an overshoot of strength k (the hole popping open). */
+/** Ease-out with an overshoot of strength k. */
 export function easeOutBack(x: number, k: number): number {
   'worklet';
   const u = clamp01(x);

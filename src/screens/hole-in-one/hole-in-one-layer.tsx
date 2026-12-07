@@ -18,23 +18,15 @@ import { useMomentRun, type MomentStepHandler } from './use-moment-run';
 
 interface HoleInOneLayerProps {
   moment: PlayingMoment | null;
-  /** The dial lends the ball once it is still, and has it back at the end. */
   dial: RefObject<BallDialHandle | null>;
   art: BallArt | null;
   layout: MomentLayout;
-  /** The round is over: the ball is not given back on the tee (Results comes next). */
+  /** The ball is not given back on the tee (Results comes next). */
   roundOver: boolean;
   onStep: MomentStepHandler;
 }
 
-/**
- * Hole in one: the moment over the whole round screen (docs/screens/hole-in-one.md). It takes the
- * live ball over from the dial where it stands, opens the hole under it and drops it in; for the
- * round's first one it dims the screen and raises the free-drink coupon out of the hole, for any
- * other it bounces "Hole in one!" up in the venue's text colour. One clock on the UI thread drives
- * every part (moment-plan.ts says where each is at time t); React renders only as it starts, and
- * at each step it reports.
- */
+/** The Hole in one moment over the whole round screen, driven by one UI-thread clock. */
 export const HoleInOneLayer = memo(function HoleInOneLayer({
   moment,
   dial,
@@ -114,8 +106,7 @@ export const HoleInOneLayer = memo(function HoleInOneLayer({
           reduced={reduced}
           layout={layout}
           top={titleTop}
-          // Never the player's colour (phone check, 6 Dec): white over the coupon's dim, the
-          // venue's text colour for a later one.
+          // Never the player's colour: it read badly on the phone.
           color={kind === 'coupon' ? holeInOneColors.onDim : theme.colors.text}
           aceLine={kind === 'later' ? content.aceLine : null}
         />

@@ -1,12 +1,4 @@
-// DEV TOOL: the dev strip, floating over every screen (mounted once, by DevTools). Its
-// actions follow the screen you are on, to move through the app quickly: a new round from Join,
-// straight to the round from Pick your ball, the round's moments while you watch them, and so on.
-// Panel, the venue and Reset are always there.
-//
-// It is a plain view over the navigator, not a page: no screen loses focus, so the round is not
-// covered and a hole in one made from here plays at once. Drag it by its bar (or the folded tab);
-// it docks to the nearer edge, above the bottom's buttons. It folds itself while the keyboard is up.
-// Folded or not, and where it sits, are kept.
+// A plain view over the navigator, not a route: no screen loses focus, so moments play at once.
 
 import { router, usePathname } from 'expo-router';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -48,9 +40,8 @@ import { liveStrokes, turnControls } from './turn-controls';
 
 const WIDTH = 232;
 const TAB = { width: 52, height: 44 };
-/** A touch that moves this far (pt) is a drag, not a tap. */
 const DRAG_SLOP = 6;
-/** Kept clear above the safe area at the bottom: the screens' primary buttons and the nav. */
+/** Keeps the screens' primary buttons clear. */
 const BOTTOM_CLEAR = 128;
 
 type Play = 'pause' | AutoplaySpeed;
@@ -61,7 +52,6 @@ const PLAY_OPTIONS: DevOption<Play>[] = [
 const BALL_COUNTS: DevOption<number>[] = [2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n}` }));
 const VENUES = venueIds.map((id) => ({ value: id, label: venues[id].name }));
 
-/** The keyboard's height while it is up, else 0. */
 function useKeyboardHeight(): number {
   const [height, setHeight] = useState(0);
   useEffect(() => {
@@ -78,7 +68,6 @@ function useKeyboardHeight(): number {
   return height;
 }
 
-/** The dev strip, over the navigator. */
 export function DevStrip() {
   const pathname = usePathname();
   const screen = stripScreen(pathname);
@@ -91,7 +80,7 @@ export function DevStrip() {
   const setDock = useStripStore((s) => s.setDock);
   const setCollapsed = useStripStore((s) => s.setCollapsed);
   const [measured, setMeasured] = useState(0);
-  // Folded while the keyboard is up, so it never sits on a field the keyboard lifted.
+  // Folded while the keyboard is up, so it never covers the field being typed in.
   const collapsed = savedCollapsed || keyboard > 0;
 
   const area = useMemo<DockArea>(
@@ -106,11 +95,9 @@ export function DevStrip() {
   );
   const sizeWidth = collapsed ? TAB.width : WIDTH;
   const sizeHeight = collapsed ? TAB.height : measured || 300;
-  // By default just under the header, on the right.
   const side = savedDock?.side ?? 'right';
   const y = savedDock?.y ?? headerBottom + 8;
 
-  // The drag: the strip follows the finger, then springs into its dock.
   const [pan] = useState(() => new Animated.ValueXY());
   const { dock, left, responder } = useMemo(() => {
     const size = { width: sizeWidth, height: sizeHeight };
@@ -199,7 +186,6 @@ const SCREEN_NAMES: Record<StripScreen, string> = {
   other: 'Screen',
 };
 
-/** The bar: the screen and the round at a glance (drag here), and fold. */
 function StripBar({ screen, onFold }: { screen: StripScreen; onFold: () => void }) {
   const game = useRound((s) => s.game);
   const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);
@@ -449,7 +435,6 @@ function ResultsActions() {
   );
 }
 
-/** On every screen: the full panel, the venue, and Reset. */
 function AlwaysActions() {
   const venueId = useVenueStore((s) => s.venueId);
   const setVenueId = useVenueStore((s) => s.setVenueId);

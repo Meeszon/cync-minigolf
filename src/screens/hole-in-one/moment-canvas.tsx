@@ -20,9 +20,8 @@ import {
 import { sinceBack, type ClockProps } from './use-moment-clock';
 
 interface MomentCanvasProps extends ClockProps {
-  /** A run is on the clock. */
   active: boolean;
-  /** The canvas draws the ball from its second frame (the dial has hidden its own). */
+  /** The dial has hidden its own ball: this canvas draws it now. */
   handed: SharedValue<boolean>;
   pose: SharedValue<BallPose>;
   kind: MomentKind;
@@ -50,15 +49,13 @@ export const MomentCanvas = memo(function MomentCanvas({
 }: MomentCanvasProps) {
   const theme = useTheme();
   const cupY = cupCentreY(layout);
-  // Every derived value below reads `clock` (and `backAt`) itself: Reanimated subscribes a derived
-  // value only to the shared values in its own closure, not to those a helper it calls reads. (A
-  // helper reading the clock left the shadow, the dim and the ripples stuck at their first frame.)
+  // Each derived value reads `clock` itself: Reanimated subscribes a derived value only to the
+  // shared values in its own closure, not to those a helper it calls reads.
   const dimOpacity = useDerivedValue(() => {
     const c = clock.get();
     const b = backAt.get();
     return active ? dimAt(kind, reduced, Math.max(0, c), sinceBack(c, b)) : 0;
   });
-  // The ball's shadow: the dial's, fading as the hole shows and the ball sinks, gone with the ball.
   const shadowOpacity = useDerivedValue(() => {
     const c = clock.get();
     if (!active || !handed.get()) return 0;

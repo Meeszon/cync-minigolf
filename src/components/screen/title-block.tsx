@@ -6,12 +6,10 @@ import { ThemedText } from '../themed-text';
 
 interface TitleBlockProps {
   title: string;
-  /** The line under it (16/22, 85% white). */
   line?: string;
   style?: StyleProp<ViewStyle>;
 }
 
-/** A screen's heading (32/36) with an optional line under it, centred, 12 px apart. */
 export function TitleBlock({ title, line, style }: TitleBlockProps) {
   const theme = useTheme();
   return (

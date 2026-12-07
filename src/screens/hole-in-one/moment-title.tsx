@@ -20,10 +20,7 @@ interface MomentTitleProps extends ClockProps {
   aceLine: string | null;
 }
 
-/**
- * "Hole in one!", one letter at a time (each its own view, so each can bounce): white over the
- * coupon, the venue's text colour for a later one, with "Alex aced hole 7" under.
- */
+/** "Hole in one!", each letter its own view so each can bounce. */
 export const MomentTitle = memo(function MomentTitle({
   clock,
   backAt,

@@ -19,10 +19,6 @@ interface InstructionSheetProps {
   onClose: () => void;
 }
 
-/**
- * The instruction video sheet (I2, chosen 19 Nov) on Round not started: "Place your ball", the
- * clip (1.3× speed, full length, looping, muted), one line, Got it.
- */
 export function InstructionSheet({ open, onClose }: InstructionSheetProps) {
   const theme = useTheme();
   return (
@@ -45,12 +41,8 @@ export function InstructionSheet({ open, onClose }: InstructionSheetProps) {
   );
 }
 
-// OPEN: Instruction video.
-/**
- * The clip is on the canvas only (a blob of the design page); there is no
- * file in the repo, and Expo Go has no video player without adding expo-video. Until there is one,
- * this labelled stand-in holds its place: the frame, and a still of the white circle.
- */
+// OPEN: Instruction video. A labelled stand-in until the clip is in the repo (Expo Go has no
+// video player without expo-video).
 function VideoStandIn() {
   const theme = useTheme();
   const { round } = theme;

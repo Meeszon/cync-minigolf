@@ -22,46 +22,36 @@ const MaskedView = MaskedViewClass as unknown as ComponentType<
   ViewProps & { maskElement: ReactElement }
 >;
 
-/** A player's column: their head over the holes, their totals under them. */
 export interface ScoreColumn {
-  /** Stable per player (the ball). */
   key: string;
   name: string;
   initial: string;
-  /** The ball's fill colour, for the dot. */
   color: string;
-  /** Whoever's turn it is: a ring round the dot, the name in bold. */
+  /** Whoever's turn it is. */
   active: boolean;
-  /** Vs par so far ("−2", "E", "+1"). */
   vsPar: string;
-  /** Their place ("1st"), and whether it is first (a filled pill). */
   place: string;
   first: boolean;
-  /** Still to play the current hole: the totals are faded. */
+  /** Still to play the current hole. */
   pending: boolean;
-  /** What VoiceOver reads for the column. */
   accessibilityLabel: string;
 }
 
-/**
- * One tile: a hole not played yet (empty), the hole being played (a dashed tile with the count so
- * far), or a finished hole (its heat).
- */
 export interface ScoreCell {
   key: string;
   state: 'empty' | 'playing' | 'done';
   strokes: number | null;
-  /** A phone fixed this score: a small dot in the corner. */
+  /** A phone fixed this score. */
   fixed: boolean;
 }
 
 export interface ScoreRow {
   hole: number;
-  /** The hole being played: a light band across, its number filled. */
+  /** The hole being played. */
   current: boolean;
-  /** Not reached yet: its number faded. */
+  /** Not reached yet. */
   later: boolean;
-  /** One per column, in the columns' order. */
+  /** In the columns' order. */
   cells: ScoreCell[];
   accessibilityLabel: string;
   /** Changes whenever anything in the row does, so a row redraws only then. */
@@ -75,12 +65,6 @@ interface ScoreGridProps {
   accessibilityLabel: string;
 }
 
-/**
- * The heat grid (Scores): holes down, players across, fewer strokes a brighter tile. The hole
- * numbers stay put on the left; the players' columns (head, tiles, totals) scroll sideways from 4
- * players (the heads and totals on to the card's left edge, the tiles only up to the numbers), tracking the finger natively, coming to rest on a column, and their edges
- * fade while there is more that way. Rows redraw only when their own values change.
- */
 export const ScoreGrid = memo(function ScoreGrid({
   columns,
   rows,
@@ -92,8 +76,7 @@ export const ScoreGrid = memo(function ScoreGrid({
     x.set(event.contentOffset.x);
   });
 
-  // The scroller spans the whole card: the heads and totals scroll on to the card's left edge,
-  // while the tiles start (and are masked) right of the hole numbers, which sit on top.
+  // Spans the whole card: heads and totals scroll to its left edge; tiles are masked at the numbers.
   const viewport = scoresLayout.holeColumn + metrics.scrollerWidth;
   const players = (
     <View
@@ -166,11 +149,6 @@ export const ScoreGrid = memo(function ScoreGrid({
   );
 });
 
-/**
- * The scroller's mask, in three strips: the heads and the totals run to the card's left edge; the
- * tiles stop at the hole numbers (nothing shows under them). Each strip is opaque, its edges fading
- * out as far as there is more that way.
- */
 function EdgeMask({ x, metrics }: { x: SharedValue<number>; metrics: ScoreGridMetrics }) {
   return (
     <View style={StyleSheet.absoluteFill}>
@@ -186,7 +164,6 @@ function EdgeMask({ x, metrics }: { x: SharedValue<number>; metrics: ScoreGridMe
   );
 }
 
-/** One strip of the mask: clear for `lead` points, then a fading start, solid, a fading end. */
 function MaskStrip({
   x,
   metrics,
@@ -196,13 +173,12 @@ function MaskStrip({
   x: SharedValue<number>;
   metrics: ScoreGridMetrics;
   lead: number;
-  /** Omitted: the rest of the mask. */
   height?: number;
 }) {
   const { fadeStart, fadeEnd } = scoresLayout;
   const { maxScroll } = metrics;
   const fades = { start: fadeStart, end: fadeEnd };
-  // A solid layer over each fading edge: fully there, no fade; gone, the whole fade.
+  // A solid layer over each gradient edge sets how much of the fade shows.
   const startSolid = useAnimatedStyle(() => ({
     opacity: 1 - edgeFades(x.get(), maxScroll, fades).start,
   }));
@@ -235,7 +211,6 @@ function MaskStrip({
   );
 }
 
-/** The hole numbers down the left, with the current hole's band starting here. */
 const HoleColumn = memo(function HoleColumn({
   rows,
   metrics,
@@ -246,11 +221,10 @@ const HoleColumn = memo(function HoleColumn({
   x: SharedValue<number>;
 }) {
   const theme = useTheme();
-  // The band's piece here belongs to the band across the tiles: once they scroll away from the
-  // start it goes (within the first few points, with the finger), and comes back with them.
+  // This piece of the band joins the tiles' band at rest and fades once they scroll either way
+  // (including the bounce past the start).
   const bandFade = scoresLayout.bandFade;
   const band = useAnimatedStyle(() => ({
-    // Either way: scrolled on, or pulled past the start in the bounce.
     opacity: 1 - Math.min(1, Math.abs(x.get()) / bandFade),
   }));
   return (
@@ -307,7 +281,6 @@ const HoleColumn = memo(function HoleColumn({
   );
 });
 
-/** The players over their columns: the dot (ringed for whoever's turn it is) and the name. */
 const Heads = memo(function Heads({
   columns,
   metrics,
@@ -359,7 +332,6 @@ const Heads = memo(function Heads({
   );
 });
 
-/** One hole across: a tile per player, the band behind it on the current hole. */
 const GridRow = memo(
   function GridRow({
     row,
@@ -397,11 +369,7 @@ const GridRow = memo(
   (a, b) => a.signature === b.signature && a.x === b.x && a.metrics === b.metrics,
 );
 
-/**
- * The current hole's band across the tiles. At rest it joins the piece behind the hole number
- * (square left end, one bar); scrolled either way (or pulled past the start in the bounce) that
- * piece fades and this end rounds like the right one, in step, from the scroll offset.
- */
+/** Its left end rounds in step with the hole column's piece fading out. */
 function RowBand({ x }: { x: SharedValue<number> }) {
   const { bandRadius, bandFade } = scoresLayout;
   const ends = useAnimatedStyle(() => {
@@ -424,7 +392,6 @@ function RowBand({ x }: { x: SharedValue<number> }) {
   );
 }
 
-/** A tile: empty, the count so far in a dashed tile, or a finished hole's heat. */
 function Tile({
   cell,
   current,
@@ -485,7 +452,6 @@ function Tile({
   );
 }
 
-/** Each player's vs par so far over their place; faded while they still have the hole to play. */
 const Totals = memo(function Totals({
   columns,
   metrics,
@@ -506,7 +472,6 @@ const Totals = memo(function Totals({
         },
       ]}
     >
-      {/* "TOT" heads the totals and scrolls with them, like the names above. */}
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"

@@ -12,7 +12,7 @@ interface ThemeProviderProps {
   children: ReactNode;
 }
 
-/** Provides the venue and its theme. Screens read colours, fonts and rules from here only. */
+/** Screens read colours, fonts and rules from here only. */
 export function ThemeProvider({ venue, children }: ThemeProviderProps) {
   const theme = useMemo(() => createTheme(venue, licensedFontAssets), [venue]);
   return <ThemeContext value={theme}>{children}</ThemeContext>;

@@ -20,23 +20,15 @@ import { PressableScale } from './pressable-scale';
 interface PrimaryButtonProps {
   label: string;
   onPress: () => void;
-  /**
-   * Not ready yet (no ball picked, no name typed): the button shows at 45%. It still takes a tap,
-   * so the screen can say what is missing.
-   */
+  /** Not ready yet, but it still takes a tap so the screen can say what is missing. */
   dimmed?: boolean;
   accessibilityHint?: string;
-  /** Its height: 56, or 60 for Hole in one's Order your drink. */
   height?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
-/**
- * The white pill at the bottom of a screen: 56 px, the venue ink label (18/22), a soft drop
- * shadow. Shrinks to .97 under the finger. A new label swaps in place: the old one fades
- * (100 ms) and the new one fades in (160 ms from 80 ms), so it reads as the same button.
- */
+/** A new label cross-fades in place, so it reads as the same button. */
 export function PrimaryButton({
   label,
   onPress,

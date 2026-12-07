@@ -8,24 +8,20 @@ import type { BallDialHandle } from '@/components/dial/ball-dial';
 import type { MomentKind } from './moment-plan';
 import type { MomentStep, PlayingMoment } from './use-hole-in-one';
 
-/** The moment on the clock: its id, kind and Reduce Motion, fixed as it starts. */
+/** Fixed as the moment starts. */
 export interface MomentRun {
   id: number;
   kind: MomentKind;
   reduced: boolean;
-  /** The dial's live ball, lent for the moment (null without a dial). */
+  /** The dial's live ball, lent for the moment. */
   source: SharedValue<BallPose> | null;
 }
 
-/** A step the clock reports: the host's steps, and `ended` when the ball is given back. */
 export type RunStep = MomentStep | 'ended';
 
 export type MomentStepHandler = (id: number, step: MomentStep | 'started' | 'ended') => void;
 
-/**
- * The moment's React side: a new moment borrows the dial's ball and starts once it is still; the
- * steps the clock reports open the buttons, let touches through and end the run.
- */
+/** The moment's React side: borrows the dial's ball, starts once it is still, ends the run. */
 export function useMomentRun(
   moment: PlayingMoment | null,
   dial: RefObject<BallDialHandle | null>,
@@ -34,8 +30,7 @@ export function useMomentRun(
   const reduceMotion = useReducedMotion();
   const [run, setRun] = useState<MomentRun | null>(null);
   const [tappable, setTappable] = useState(false);
-  // Touches stop at the layer from the start until the turn passes (the coupon's buttons take
-  // them once it has landed).
+  // Touches stop at the layer until the turn passes (the coupon's buttons take them once landed).
   const [passed, setPassed] = useState(false);
   const tapped = useRef(false);
 

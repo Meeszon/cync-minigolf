@@ -1,6 +1,4 @@
-// The simulator as the app's round service: a round that lives on the device, reached through the
-// same RoundService interface the real backend will implement. What phones send lands on the
-// simulated round (simulator.ts); the dev panel drives that round through SimulatorControls.
+// A round that lives on the device, behind the RoundService interface the backend will implement.
 
 import type { BallId } from '@/domain';
 
@@ -18,7 +16,6 @@ import { simulatedField } from './score-field';
 export class SimulatorRoundService implements RoundService {
   constructor(private readonly simulator: Simulator) {}
 
-  /** Resolves once a round saved before a relaunch is back. */
   get ready(): Promise<void> {
     return this.simulator.ready;
   }
@@ -31,7 +28,6 @@ export class SimulatorRoundService implements RoundService {
     return { ok: true, session: this.session(sim, phone), claimedBall: claimed?.[0] ?? null };
   }
 
-  /** Resolves once everything is saved. */
   flush(): Promise<void> {
     return this.simulator.flush();
   }
@@ -39,7 +35,7 @@ export class SimulatorRoundService implements RoundService {
   private session(sim: Simulation, phone: PhoneId): RoundSession {
     const simulator = this.simulator;
     const mine = new Set<RoundListener>();
-    /** Sends go to this round only while it is the simulator's round. */
+    /** Only while it is still the simulator's round. */
     const send = (apply: () => SendResult): Promise<SendResult> =>
       Promise.resolve(simulator.sim === sim ? apply() : { ok: false, reason: 'unreachable' });
     const hasBall = (ball: BallId) => sim.round.balls.some((b) => b.id === ball);
@@ -62,7 +58,7 @@ export class SimulatorRoundService implements RoundService {
           const by = sim.claims.get(ball);
           if (by === phone) return { ok: true };
           if (by !== undefined) return { ok: false, reason: 'ballTaken' };
-          // One ball per phone. Switching balls is a later feature.
+          // One ball per phone.
           if ([...sim.claims.values()].includes(phone)) {
             return { ok: false, reason: 'alreadyClaimed' };
           }
@@ -104,7 +100,7 @@ export class SimulatorRoundService implements RoundService {
         }),
       redeemCoupon: () =>
         send(() => {
-          // Once per round, whichever phone asks first (the real backend checks the same).
+          // Once per round, whichever phone asks first (the backend checks the same).
           const coupon = simulator.couponOf(sim);
           if (coupon === 'none') return { ok: false, reason: 'noCoupon' };
           if (coupon === 'redeemed') return { ok: false, reason: 'alreadyRedeemed' };

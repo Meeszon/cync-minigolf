@@ -21,20 +21,15 @@ function easeOut(x: number): number {
 }
 
 interface TeeCircleProps {
-  /** The ball spot's centre, in points. */
   x: number;
   y: number;
-  /** The ball's scale on the dial (1, or smaller with 5 and 6 players). */
+  /** Smaller with 5 and 6 players. */
   scale: number;
-  /** A ball is landing on it: it flashes and goes (ringLand). */
+  /** A ball is landing on it: it flashes and goes. */
   landing: boolean;
 }
 
-/**
- * The dashed tee circle the first ball rolls onto (Round not started): r 70 in a 144 box, 2.5 px
- * white at 50%, dashes 4.62 / 6.38 with round caps. As the ball lands it holds, flares to full
- * white and 4 px at 70% of 1226 ms, and fades out by the end (ease-out per step).
- */
+/** The dashed tee circle the first ball rolls onto. */
 export const TeeCircle = memo(function TeeCircle({ x, y, scale, landing }: TeeCircleProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -56,7 +51,6 @@ export const TeeCircle = memo(function TeeCircle({ x, y, scale, landing }: TeeCi
   const tee = theme.roundFade.tee;
   const animatedProps = useAnimatedProps(() => {
     const p = t.get();
-    // 0–55%: as it is. 55–70%: to full white, 4 px. 70–100%: fades out.
     if (p <= 0.55) return { strokeOpacity: tee, strokeWidth: teeStroke };
     if (p <= 0.7) {
       const k = easeOut((p - 0.55) / 0.15);

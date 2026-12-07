@@ -16,10 +16,9 @@ import {
 
 interface FixState {
   open: boolean;
-  /** The hole being fixed (held to the range by the view). */
   hole: number;
   draft: FixDraft;
-  /** Opened from Scores: the hole view's parts swap without motion (it glides in as a whole). */
+  /** Opened from Scores: the hole view glides in whole, so its parts swap without motion. */
   instant: boolean;
 }
 
@@ -27,25 +26,18 @@ export interface FixScore {
   open: boolean;
   instant: boolean;
   view: FixView;
-  /** The pen: opens on the hole being played, with nothing changed. */
+  /** Opens on the hole being played, with nothing changed. */
   start: (fromScores: boolean) => void;
-  /** ×: closes; nothing is sent. */
   cancel: () => void;
-  /** ✓: closes and sends every changed score. */
   done: () => void;
-  /** ‹ (−1) and ›. */
   step: (delta: -1 | 1) => void;
-  /** − (−1) and + on a ball's score on the hole being fixed. */
   bump: (ball: BallId, delta: -1 | 1) => void;
-  /** "Undo changes on hole N". */
   undo: () => void;
 }
 
 /**
- * Fix a score's state: open or not, the hole, and the scores changed with − and + (the draft).
- * The draft lives only here until Done sends it through the round service; the scores come back
- * as `scoreFixed` events, so what the screen shows afterwards is the game's. Closing keeps the
- * draft until the next open, so the steppers fading out hold the numbers they had.
+ * The draft lives only here until Done sends it; the scores come back as `scoreFixed` events.
+ * Closing keeps the draft until the next open, so the steppers fading out hold their numbers.
  */
 export function useFixScore(options: {
   game: GameState;
@@ -56,7 +48,7 @@ export function useFixScore(options: {
 }): FixScore {
   const { game, round, cap, onFix, onFailed } = options;
   const [state, setState] = useState<FixState>({ open: false, hole: 1, draft: {}, instant: false });
-  // What the callbacks read when they run, so they stay the same functions from render to render.
+  // Read when the callbacks run, so they stay the same functions from render to render.
   const latest = useRef({ game, round, cap, onFix, onFailed, state });
   useLayoutEffect(() => {
     latest.current = { game, round, cap, onFix, onFailed, state };
@@ -79,7 +71,6 @@ export function useFixScore(options: {
     const { game, cap, onFix, onFailed, state: s } = latest.current;
     if (!s.open) return;
     setState({ ...s, open: false, instant: false });
-    // Each on its own; they come back as events, so the screen shows them from the game.
     for (const fix of fixesToSend(game, s.draft, cap)) {
       onFix(fix).then(
         (result) => {

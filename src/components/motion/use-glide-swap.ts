@@ -15,18 +15,11 @@ import type { GlideDirection } from './glide';
 interface GlideSwapOptions {
   /** Share of the distances: 1 for content, 0.5 for titles. */
   k?: number;
-  /** When it comes in, in ms (default: the Glide's 80 ms). */
   inDelay?: number;
-  /** How long it takes to come in, in ms (default: the Glide's 260 ms). */
   inDuration?: number;
 }
 
-/**
- * Vertical Glide for content that swaps in place on one screen (around the ball on Pick your
- * ball / Your name). Leaving, it fades out moving `k` × 12 px up (dir 1, forward) or down (dir
- * -1, back) in 140 ms; arriving, it fades in from `k` × 24 px below (forward) or above (back),
- * 260 ms from 80 ms. It starts in place, without motion. Reduced motion: opacity only.
- */
+/** Vertical Glide for content that swaps in place on one screen. It mounts without motion. */
 export function useGlideSwap(
   visible: boolean,
   dir: GlideDirection,

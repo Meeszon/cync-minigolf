@@ -13,10 +13,7 @@ import type { RoundView } from './round-view';
 import { TeeCircle } from './tee-circle';
 import type { RoundPhaseName } from './use-round-phase';
 
-/**
- * The dial: its circle, the balls, the tee before the round, and the live player's name under the
- * ball on the tee.
- */
+/** The dial, the tee before the round, and the live player's name under the ball. */
 export function HoleDial({
   dial,
   art,
@@ -34,16 +31,14 @@ export function HoleDial({
   round: Round;
   view: RoundView;
   geometry: RoundGeometry;
-  /** Balls only ever show above the list; the canvas stops at the hole block's bottom. */
+  /** Balls only ever show above the list. */
   canvasBottom: number;
   phase: RoundPhaseName;
   flash: boolean;
-  /** A hole in one plays: the dial line and the name make room until the turn passes. */
   makingRoom: boolean;
   momentsPassed: number;
 }) {
   const theme = useTheme();
-  // The seats and colours are fixed for a round.
   const dialBalls = useMemo<DialBall[]>(
     () => round.balls.map((b, seat) => ({ seat, color: colorsOf(b.colorName).print })),
     [round],
@@ -85,7 +80,7 @@ export function HoleDial({
   );
 }
 
-/** What VoiceOver reads for the ball on the tee. */
+/** The ball on the tee, for VoiceOver. */
 const LiveBall = memo(function LiveBall({
   view,
   geometry,

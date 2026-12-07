@@ -2,10 +2,6 @@ import { parLogoPaths } from '../marks/par-paths';
 import type { Venue } from '../types';
 import { lexendBody, unboundedDisplay, unboundedLabel } from '../typefaces';
 
-// Colours from the App walkthrough: the "PAR green" ground (cyncGround(); PAR's brand green
-// #2A4C39 on the Putting green gradient), and its sheet gradient ("sheets").
-//
-// Ball marks: the walkthrough's ball print (PAR_MARKS.full, parDraw, printArt).
 export const par: Venue = {
   id: 'par',
   name: 'PAR',
@@ -26,14 +22,14 @@ export const par: Venue = {
     type: { display: unboundedDisplay, label: unboundedLabel, body: lexendBody },
     logo: { source: require('../../../assets/brand/par/logo.svg'), width: 158, height: 115 },
     ball: {
-      // The full logo, 430 of the 512 px print, thickened by 12 × 158 / 915 units.
+      // 430 of the 512 px print; stroke is CYNC's 12 scaled by 158 / 915.
       mark: {
         paths: parLogoPaths,
         box: { x: 0, y: 0, width: 157.64, height: 114.3 },
         size: 0.5209,
         stroke: 2.07,
       },
-      // On the seat ball 1.2 × the CYNC sparkle's 46% (PAR_MARK_SEAT.full).
+      // 1.2 × the CYNC sparkle's size.
       seatMark: {
         paths: parLogoPaths,
         box: { x: 0, y: 0, width: 157.64, height: 114.3 },

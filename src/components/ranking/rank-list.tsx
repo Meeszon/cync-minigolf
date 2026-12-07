@@ -19,44 +19,38 @@ export interface RankRow {
   key: string;
   name: string;
   initial: string;
-  /** The ball's fill colour, for its dot. */
   color: string;
   /** The count at the end of the row, e.g. strokes on the hole, or "–". */
   value: string;
-  /** What the count says, for VoiceOver. */
+  /** The count for VoiceOver. */
   valueLabel: string;
-  /** A note before the count, e.g. vs par; null for none. */
+  /** e.g. vs par; null for none. */
   note: string | null;
-  /** Done (with the hole): the row dims to 60%. */
+  /** Done with the hole: the row dims. */
   done: boolean;
-  /** The name in bold (whoever's turn it is). */
+  /** Whoever's turn it is. */
   bold: boolean;
-  /** A score a phone fixed: a small dot left of the note (vs par). */
+  /** A score a phone fixed: a dot left of the note. */
   marked?: boolean;
-  /** What takes the note and count's place while the list is `editing` (Fix a score's stepper). */
+  /** Takes the note and count's place while the list is `editing`. */
   editor?: ReactNode;
 }
 
 interface RankListProps {
-  /** The heading over the names, e.g. "Players". */
   title: string;
   /** The heading over the counts, e.g. "Strokes". */
   column: string;
   rows: readonly RankRow[];
-  /** The row the highlight is on, or null for none. */
+  /** The highlighted row, or null for none. */
   active: number | null;
-  /** What the list is, for VoiceOver ("Players on hole 3"). */
   accessibilityLabel: string;
-  /**
-   * Fix a score: each row's `editor` takes the place of its note and count, and the highlight
-   * goes; both cross-fade (out 200 ms, in 280 ms from 60, `useFadeSwap`).
-   */
+  /** Each row's `editor` replaces its note and count, and the highlight fades out. */
   editing?: boolean;
   /** Read when `editing` changes: swap without motion (the list is out of sight). */
   editInstant?: boolean;
 }
 
-/** How long the highlight takes to glide `rows` rows: 380 ms, 50 more per extra row, at most 620. */
+/** How long the highlight takes to glide `rows` rows. */
 export function highlightDuration(
   rows: number,
   timing: { base: number; perRow: number; max: number },
@@ -64,12 +58,7 @@ export function highlightDuration(
   return Math.min(timing.max, timing.base + timing.perRow * (Math.max(1, rows) - 1));
 }
 
-/**
- * A list of players in a box (the In round board's "Players / Strokes"): a row per player with
- * their ball's dot, name, a note and a count. The rows never move; a light box glides to the row
- * whose turn it is (Results' leaderboard and Your group during the round use the rows too).
- * Each row redraws only when its own values change.
- */
+/** The rows never move; a highlight box glides to whoever's turn it is. */
 export const RankList = memo(function RankList({
   title,
   column,
@@ -333,7 +322,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
-  // The fixed dot sits just left of the vs par (or where it would end), the note right-aligned.
+  // The fixed dot sits just left of the right-aligned note (or where it would end).
   note: {
     flexDirection: 'row',
     alignItems: 'center',

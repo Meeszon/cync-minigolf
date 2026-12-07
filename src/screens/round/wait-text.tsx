@@ -13,7 +13,6 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { ROUND_COPY } from './round-copy';
 
-/** "Place your golf ball in the white circle…": fades out (260 ms) and drops 8 (360 ms). */
 export const WaitText = memo(function WaitText({
   waiting,
   top,

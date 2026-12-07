@@ -2,7 +2,7 @@
 export interface Scheduler {
   /** Milliseconds. */
   now(): number;
-  /** Runs `callback` after `ms`. Returns a function that cancels it. */
+  /** Returns a function that cancels it. */
   schedule(callback: () => void, ms: number): () => void;
 }
 

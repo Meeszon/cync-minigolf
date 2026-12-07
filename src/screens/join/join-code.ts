@@ -1,11 +1,8 @@
-/** A join code is 4 digits. */
 export const JOIN_CODE_LENGTH = 4;
 
 /**
- * The join code in a scanned QR: the last run of exactly 4 digits, so both a bare code ("4821")
- * and a link that carries it ("https://…/join?code=4821") work. Null when there is none.
- *
- * OPEN: QR contents. What the receipt's QR holds is not decided yet.
+ * The last run of exactly 4 digits, so a bare code and a link that carries one both work.
+ * OPEN: QR contents.
  */
 export function joinCodeFromQr(data: string): string | null {
   const runs = data.match(/\d+/g) ?? [];

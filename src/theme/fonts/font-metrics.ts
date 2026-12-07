@@ -2,13 +2,12 @@ import type { TextStyle } from 'react-native';
 
 import type { FontFace } from './font-faces';
 
-/** A face's vertical metrics, in font units, read from its file. */
 export interface FontMetrics {
   unitsPerEm: number;
-  /** hhea ascender and descender (descender negative): the line box iOS lays a line out in. */
+  /** hhea: the line box iOS lays a line out in. */
   ascender: number;
   descender: number;
-  /** OS/2 sCapHeight: how tall a capital's ink stands on the baseline. */
+  /** OS/2 sCapHeight. */
   capHeight: number;
 }
 
@@ -29,12 +28,7 @@ const newKansas = (capHeight: number): FontMetrics => ({
   capHeight,
 });
 
-/**
- * Every face the app can use, keyed by the family it is registered under (a licensed face, or
- * its free stand-in when the file is not linked). Read from the font files' head, hhea and OS/2
- * tables (the Google faces from @expo-google-fonts, the licensed ones from assets/fonts/licensed/).
- * Every face has a line gap of 0, so iOS's natural line is exactly ascender − descender.
- */
+/** From the font files' head, hhea and OS/2 tables. Every line gap is 0. */
 export const fontMetrics: Readonly<Record<FontFace, FontMetrics>> = {
   Unbounded_400Regular: unbounded,
   Unbounded_500Medium: unbounded,
@@ -63,23 +57,15 @@ function metricsOf(family: string | undefined): FontMetrics | undefined {
   return family === undefined ? undefined : (fontMetrics as Record<string, FontMetrics>)[family];
 }
 
-/**
- * How far (in em, down positive) a capital sits from the middle of the font's natural line box:
- * the box's centre minus the capital's ink centre, (−descender − ascender + capHeight) / 2.
- */
+/** Em, down positive, from the line box's middle to a capital's ink centre. */
 export function capCentreOffset(metrics: FontMetrics): number {
   const { unitsPerEm, ascender, descender, capHeight } = metrics;
   return (-descender - ascender + capHeight) / 2 / unitsPerEm;
 }
 
 /**
- * A text style that puts a single capital (an initial) on the exact centre of whatever centres
- * the text, in any venue's font:
- * - no lineHeight: the line box is the font's own (ascender − descender). A lineHeight smaller
- *   than that (the board's 12/12) makes iOS skip React Native's centring baseline offset and
- *   squeeze the line, so the letter lands wherever that font's ascender and descender put it.
- * - the capital's ink moved onto the line box's centre, from the face's own metrics.
- * - no letter-spacing: iOS adds it after the last letter too, pushing a lone letter left.
+ * Centres a lone capital in any font. No lineHeight: one under the font's own box makes iOS skip
+ * RN's centring offset. No letter-spacing: iOS adds it after the last letter too.
  */
 export function centredGlyphStyle(base: TextStyle): TextStyle {
   const { fontFamily, fontSize = 14, fontWeight, textTransform } = base;
@@ -98,15 +84,8 @@ export function centredGlyphStyle(base: TextStyle): TextStyle {
 }
 
 /**
- * A text style that puts a number (one or two lining digits, e.g. the hole in the nav's ring) on
- * the exact centre of whatever centres it, in any venue's font, keeping the style's tracking:
- * - no lineHeight: the font's own line box (see centredGlyphStyle; a lineHeight under it, as the
- *   board's 20/20, made iOS drop the centring and the digits sat low).
- * - the digits' ink moved onto the line box's centre. Every display face's digits are lining and
- *   stand as tall as its capitals (measured: their flat tops are within 0.15 pt of the cap height
- *   at 20 pt in Unbounded, New Kansas and Fraunces), so the capital's offset is the digits' too.
- * - the tracking kept between digits, and the space iOS adds after the last one made up for
- *   (the digits moved half of it towards it), so the ink sits on the middle of its advance.
+ * Centres lining digits like centredGlyphStyle (their tops sit within 0.15 pt of the cap height in
+ * every display face), keeping tracking and making up for the space iOS adds after the last digit.
  */
 export function centredNumberStyle(base: TextStyle): TextStyle {
   const { fontFamily, fontSize = 14, fontWeight, letterSpacing = 0 } = base;

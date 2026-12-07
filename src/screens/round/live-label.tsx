@@ -17,7 +17,6 @@ import { motion } from '@/theme/motion';
 
 import { ROUND_COPY } from './round-copy';
 
-/** In from 4 px below, after `delay`, ease-out (the walkthrough's lblA / lblB / lblL). */
 function labelIn(delay: number, duration: number, from: number) {
   const easing = bezier(motion.cssEaseOut);
   return (_values: EntryAnimationsValues) => {
@@ -32,11 +31,7 @@ function labelIn(delay: number, duration: number, from: number) {
   };
 }
 
-/**
- * The live player's name and "TO PUTT" under the ball. On each turn the old name goes at once and
- * the new one comes in from 4 px below (360 ms after 240 ms); the first one, as the round starts,
- * at 820 ms over 420 ms. A screen that comes in with the round on shows it at once.
- */
+/** The live player's name and "TO PUTT" under the ball; shown at once if the round was on. */
 export const LiveLabel = memo(function LiveLabel({
   name,
   live,
@@ -51,15 +46,13 @@ export const LiveLabel = memo(function LiveLabel({
   top: number;
   firstDelay: number;
   landing: boolean;
-  /** A hole in one plays: the label fades and drops 6 until the turn passes. */
   makingRoom: boolean;
-  /** Hole in one moments passed: the label comes in again after each, even for the same player. */
+  /** The label comes in again after each moment, even for the same player. */
   momentsPassed: number;
 }) {
   const theme = useTheme();
   const { turnLabel, start } = theme.motion;
   const awayStyle = useMakingRoomStyle(makingRoom);
-  // How many players have had the turn while this screen is up.
   const [turns, setTurns] = useState({ live, count: live ? 1 : 0 });
   if (turns.live !== live) setTurns({ live, count: turns.count + (live ? 1 : 0) });
   const [mountedLive] = useState(live !== null);
@@ -98,11 +91,7 @@ export const LiveLabel = memo(function LiveLabel({
   );
 });
 
-/**
- * The label making room for a hole in one: out over 220 ms ease-out, down 6 over 360 ms on `out`
- * (Reduce Motion: only the fade). It is back at once as the turn passes, when the next name comes
- * in on its own (from 4 below, 240 ms on).
- */
+// Back at once as the turn passes: the next name comes in on its own.
 function useMakingRoomStyle(makingRoom: boolean) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();

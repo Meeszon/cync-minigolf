@@ -1,5 +1,3 @@
-// A plain debug readout of the game state, to watch a round autoplay on the phone.
-
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useRound } from '@/round/app-round';

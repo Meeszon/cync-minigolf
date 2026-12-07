@@ -7,25 +7,16 @@ import { Screen } from '@/components/screen/screen';
 import { roundStore, useRound } from '@/round/app-round';
 import { JoinScreen } from '@/screens/join/join-screen';
 
-/** After the Glide out, Join a round is made fresh under the round's screens this much later. */
 const FRESH_AFTER_MS = 600;
 
-/**
- * The app's entry: Join a round. It stays mounted under the round's screens (they are pushed on
- * top), so Back to it is instant. While it is covered it is made fresh (the code boxes empty, the
- * camera paused), ready for the next round. With a round already joined (resumed after a
- * relaunch, or joined from the dev panel) it goes straight on to the round.
- */
+/** Join a round; stays mounted under the round's screens and is made fresh while covered. */
 export default function JoinRoute() {
   const glide = useGlideScreen();
   const navigation = useNavigation();
   const status = useRound((s) => s.joinStatus);
-  // A join started here plays its own accepted sequence before it moves on.
   const joiningHere = useRef(false);
-  // Bumped while covered: a new Join screen, as if the app had just opened.
   const [fresh, setFresh] = useState(0);
-  // In view and settled: the camera runs only then.
-  const [live, setLive] = useState(true);
+  const [cameraLive, setCameraLive] = useState(true);
   const freshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const join = useCallback(async (code: string) => {
@@ -36,8 +27,8 @@ export default function JoinRoute() {
   }, []);
   const onJoined = useCallback(() => glide.go(1, () => router.push('/pick-ball')), [glide]);
 
-  // Joined, but not here (a resumed round, or the dev panel): on to the round. A phone that had
-  // gone on to the round goes straight back to it, with Your group under it for the group button.
+  // Joined elsewhere (a resumed round, the dev panel): Pick your ball is pushed under the round
+  // so the round's group button has it to go back to.
   useEffect(() => {
     if (status === 'idle') joiningHere.current = false;
     if (status === 'joined' && !joiningHere.current && navigation.isFocused()) {
@@ -48,10 +39,8 @@ export default function JoinRoute() {
 
   useFocusEffect(
     useCallback(() => {
-      // Back in view: the camera starts once the content has glided in, so starting it does not
-      // hold up the first frames.
-      const start = setTimeout(() => setLive(true), FRESH_AFTER_MS);
-      // Back before it was made fresh (a very quick Back): do it now.
+      // Starting the camera during the glide-in holds up its first frames.
+      const start = setTimeout(() => setCameraLive(true), FRESH_AFTER_MS);
       if (freshTimer.current) {
         clearTimeout(freshTimer.current);
         freshTimer.current = null;
@@ -60,8 +49,7 @@ export default function JoinRoute() {
       }
       return () => {
         clearTimeout(start);
-        setLive(false);
-        // Covered by the round: made fresh once the Glide out is over.
+        setCameraLive(false);
         if (joiningHere.current) {
           freshTimer.current = setTimeout(() => {
             freshTimer.current = null;
@@ -84,8 +72,7 @@ export default function JoinRoute() {
 
   return (
     <GlideProvider value={glide}>
-      <JoinScreen key={fresh} join={join} onJoined={onJoined} cameraLive={live} />
-      {/* The balls of Pick your ball, made ready while the code is scanned. */}
+      <JoinScreen key={fresh} join={join} onJoined={onJoined} cameraLive={cameraLive} />
       <BallWarmup />
     </GlideProvider>
   );

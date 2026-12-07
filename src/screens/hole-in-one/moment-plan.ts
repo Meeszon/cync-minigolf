@@ -1,20 +1,4 @@
-// The Hole in one moment as a plan: where everything is at time t on the moment's clock. Rebuilt
-// from the App walkthrough's hioFrame / hioText / hioCard / hioVals (27 Nov), which draw it on one
-// clock in the same frame loop as the dial; here one UI-thread clock drives every part. Pure
-// worklets on plain numbers, so the timings are tested in Jest and run per frame on the UI thread.
-//
-// Two kinds (CONTEXT: Coupon):
-// - coupon: the round's first hole in one. The hole opens, the ball drops in, the screen dims and
-//   the free-drink ticket rises out of the hole, which shuts under it; "Hole in one!" bounces up
-//   over it. It waits for "Order your drink" or "Keep playing"; either drops the ticket into the
-//   Order tab, and then the turn passes.
-// - later: any other. The hole opens, the ball drops in, the hole shuts, "Hole in one!" bounces up
-//   in the player's colour where the ball was, with "<name> aced hole N" under it; 2.2 s later it
-//   goes and the turn passes. No takeover.
-//
-// Times are in seconds. `back` is the time since a button was tapped, or negative before.
-// Reduce Motion (the app's rule: nothing moves, scales or spins; what changes fades): the ball
-// fades out where it is, and everything else fades in and out in place.
+// The Hole in one moment as pure worklets, in seconds; `back` is time since a tap, negative before.
 
 import {
   HOLE_BALL_IN,
@@ -40,7 +24,7 @@ export type MomentKind = 'coupon' | 'later';
 
 /** Where the moment happens, in the screen's points. */
 export interface MomentLayout {
-  /** The live ball's centre (the dial's live spot) and radius. */
+  /** The live ball's centre and radius. */
   ballX: number;
   ballY: number;
   radius: number;
@@ -51,25 +35,20 @@ export interface MomentLayout {
   orderY: number;
 }
 
-/** The camera over the green: sin and cos of its tilt (hioPutt's S and C). */
+// Sin and cos of the camera's tilt over the green.
 const S = 0.5;
 const C = Math.sqrt(1 - S * S);
 
+// Times after the hole starts to close (or after a tap), in seconds; distances in points.
 export const MOMENT = {
-  /** The screen dims to rgba(7, 22, 12, 0.8) behind the coupon, over 0.35 s (io3). */
   dim: 0.8,
   dimIn: 0.35,
-  /** After a tap it lifts over 0.6 s, from 0.05 s. */
   dimOutDelay: 0.05,
   dimOut: 0.6,
-  /** Any later one: "Hole in one!" 0.1 s after the hole starts to close, held 2.2 s, out 0.22 s. */
   laterText: 0.1,
   hold: 2.2,
   exit: 0.22,
-  /** The turn passes as the letters have gone, and the moment is over 0.86 s after that. */
   endAfterPass: 0.86,
-  /** The coupon: rises 0.1–0.6 s after the hole starts to close (from 82 below the hole's middle
-   * to 10 over the ball's spot, back-out 0.5), settles 0.7–1.12 s, 80% → full size. */
   riseAt: 0.1,
   rise: 0.5,
   riseFrom: 82,
@@ -77,38 +56,29 @@ export const MOMENT = {
   settleAt: 0.7,
   settle: 0.42,
   riseScale: 0.8,
-  /** The hole shuts under it from 0.62 s over 0.22 s; the ticket is clipped by the hole till then. */
   shutAt: 0.62,
   shut: 0.22,
-  /** Its title bounces up 0.86 s after the hole starts to close, from 36 below. */
   couponText: 0.86,
   couponRise: 36,
-  /** After a tap: the ticket drops into the Order tab over 0.7 s; the turn passes at 0.5 s. */
   drop: 0.7,
   passAfterBack: 0.5,
-  /** The letters: each 0.5 s on the pop curve, 35 ms apart; out 0.22 s, 12 ms apart, up 14. */
   letter: 0.5,
   letterStagger: 0.035,
   letterExitStagger: 0.012,
   letterLift: 14,
-  /** "Alex aced hole 7": 0.5 s after the letters, over 0.3 s, up from 8. */
   lineAt: 0.5,
   line: 0.3,
   lineFrom: 8,
-  /** The sheen across the ticket as it lands: 0.7 s on `move`, 330 across. */
   sheen: 0.7,
   sheenTravel: 330,
-  /** The buttons: opacity 0.24 s ease-out, up from 14 over 0.36 s on `out`. */
   buttonFade: 0.24,
   buttonSlide: 0.36,
   buttonFrom: 14,
-  /** The line under the ticket: opacity 0.22 s, up from 10 over 0.36 s. */
   subFade: 0.22,
   subFrom: 10,
   /** Reduce Motion: every fade, and how long after the pass the moment is over. */
   reduced: 0.2,
   reducedEnd: 0.3,
-  /** A later one's letters start 20 under the hole's middle (see laterRise). */
   laterBelow: 20,
 } as const;
 
@@ -123,9 +93,9 @@ function bez(c: readonly [number, number, number, number], x: number): number {
 }
 
 export interface MomentTimes {
-  /** The hole starts to close (the ball is in); under Reduce Motion, the ball has faded. */
+  /** The hole starts to close; under Reduce Motion, the ball has faded. */
   closeAt: number;
-  /** The coupon starts to rise (the list dims, the nav goes). */
+  /** The coupon starts to rise. */
   couponAt: number;
   /** The coupon has landed: its buttons take a tap. */
   waitAt: number;
@@ -134,7 +104,7 @@ export interface MomentTimes {
   /** After a tap: the turn passes, and the ticket is in the Order tab. */
   passAfterBack: number;
   dropAfterBack: number;
-  /** The moment is over this long after the turn passed (the next ball has rolled in). */
+  /** The moment is over this long after the turn passed. */
   endAfterPass: number;
 }
 
@@ -165,13 +135,13 @@ export function momentTimes(kind: MomentKind, reduced: boolean): MomentTimes {
   };
 }
 
-/** How far below their place a later one's letters start: 20 under the hole's middle. */
+/** How far below their place a later one's letters start. */
 export function laterRise(layout: MomentLayout): number {
   'worklet';
   return C * layout.radius + MOMENT.laterBelow;
 }
 
-/** The hole's middle on screen: a ball radius and a bit under the ball's centre. */
+/** The hole's middle on screen. */
 export function cupCentreY(layout: MomentLayout): number {
   'worklet';
   return layout.ballY + C * layout.radius;
@@ -222,11 +192,7 @@ export interface RingFrame {
   opacity: number;
 }
 
-/**
- * A ripple round the hole, in the player's colour: 0 as the ball goes in (the hole's own size,
- * 0.55 s), 1 a little puff as the hole shuts (40 × 20, 0.45 s). Each grows 110 wide on out-cubic
- * and fades; its line thins from its width + 1 to 1. None under Reduce Motion.
- */
+/** A ripple round the hole: 0 as the ball goes in, 1 a puff as the hole shuts. */
 export function ringAt(
   which: 0 | 1,
   kind: MomentKind,
@@ -258,7 +224,7 @@ export function ringAt(
   };
 }
 
-/** How dark the screen is behind the coupon (0–0.8). A later one never dims. */
+/** How dark the screen is behind the coupon. A later one never dims. */
 export function dimAt(kind: MomentKind, reduced: boolean, t: number, back: number): number {
   'worklet';
   if (kind === 'later') return 0;
@@ -274,7 +240,7 @@ export function dimAt(kind: MomentKind, reduced: boolean, t: number, back: numbe
 }
 
 export interface CouponFrame {
-  /** Its centre, and its size against its own (290 × 150). */
+  /** Its centre, and its scale. */
   x: number;
   y: number;
   scale: number;
@@ -306,7 +272,6 @@ export function couponAt(
     };
   }
   if (back >= 0) {
-    // Into the Order tab: across on f, down on f², shrinking to 9%, fading over the last 15%.
     const f = easeInOutCubic(back / M.drop);
     return {
       x: lerp(x, layout.orderX, f),
@@ -357,11 +322,7 @@ function letterClock(kind: MomentKind, reduced: boolean, t: number, back: number
   return { since, exit };
 }
 
-/**
- * One letter of "Hole in one!": up from below (the hole for a later one, 36 for the coupon's) on
- * the pop curve, from 30% of its size and turned -14°, each 35 ms after the one before; as it
- * goes, up 14 more and out, 12 ms apart.
- */
+/** One letter of "Hole in one!", the i-th. */
 export function letterAt(
   kind: MomentKind,
   reduced: boolean,
@@ -394,7 +355,7 @@ export function letterAt(
   return { opacity, y, scale, rotate: -14 * (1 - e) };
 }
 
-/** "Alex aced hole 7" under a later one's letters: in 0.5 s after them, up from 8; out with them. */
+/** "Alex aced hole 7" under a later one's letters. */
 export function lineAt(
   kind: MomentKind,
   reduced: boolean,
@@ -418,10 +379,7 @@ export function lineAt(
   return { opacity, y };
 }
 
-/**
- * A button (or the line) under the coupon: in once it has landed (`waitAt`), after `delay`
- * (Order your drink 0.06 s, Keep playing 0.12 s, the line 0); out the same way after a tap.
- */
+/** A button (or the line) under the coupon: in once it has landed, after `delay`. */
 export function buttonAt(
   reduced: boolean,
   delay: number,
@@ -434,7 +392,7 @@ export function buttonAt(
   'worklet';
   const M = MOMENT;
   // Not default parameters: on the UI thread a worklet's defaults run before its closure is
-  // unpacked, so `= MOMENT.buttonFade` threw there and closed the app (the coupon crash).
+  // unpacked, so reading MOMENT there crashes the app (DECISIONS: the coupon crash).
   const fade = fadeFor ?? M.buttonFade;
   const from = fromFor ?? M.buttonFrom;
   if (reduced) {
@@ -459,13 +417,13 @@ export function buttonAt(
   return { opacity, y: from * (1 - lift) };
 }
 
-/** The line under the coupon ("On the house. Order it now…"): in and out with the buttons. */
+/** The line under the coupon: in and out with the buttons. */
 export function subAt(reduced: boolean, t: number, back: number, waitAt: number) {
   'worklet';
   return buttonAt(reduced, 0, t, back, waitAt, MOMENT.subFade, MOMENT.subFrom);
 }
 
-/** The sheen across the ticket's right part as it lands: one pass, then out of sight. */
+/** The sheen across the ticket as it lands: one pass. */
 export function sheenAt(reduced: boolean, t: number, waitAt: number) {
   'worklet';
   if (reduced || t < waitAt) return { opacity: 0, x: 0 };

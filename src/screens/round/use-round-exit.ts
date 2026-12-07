@@ -5,10 +5,8 @@ import type { GlideScreen } from '@/components/motion';
 import { motion } from '@/theme/motion';
 
 /**
- * The round is over: Results, 900 ms after the last ball finished (the walkthrough's endT); at
- * once when it was already over as the screen came in (a relaunch). With Fix a score or Your group
- * open, or a hole in one's moment playing, it waits, and goes 900 ms after (a name or fix being
- * made is not lost, and the moment is seen to its end).
+ * Goes to Results once the round is over; it waits while Fix a score or Your group is open or a
+ * moment plays, so a fix or name being made is not lost and the moment is seen to its end.
  */
 export function useRoundExit({
   ended,
@@ -19,9 +17,8 @@ export function useRoundExit({
   focused: boolean;
   glide: GlideScreen;
 }) {
-  // Fix a score open: Results waits until it is closed (a fix to the last hole is likely then).
   const [fixing, setFixing] = useState(false);
-  // A hole in one's moment plays: Results waits for it too (one may end the round).
+  // One may end the round.
   const [moment, setMoment] = useState(false);
   const leaving = useRef(false);
   const endedOnArrival = useRef(ended);

@@ -33,33 +33,21 @@ import { useRoundPhase } from './use-round-phase';
 interface RoundScreenProps {
   game: GameState;
   round: Round;
-  /** The Your group button. */
   onGroup: () => void;
   /** The venue's stroke cap: a fixed score goes no higher. */
   strokeCap: number;
-  /** Fix a score's Done: sends one fixed score through the round service. */
   onFix?: (fix: ScoreFix) => Promise<{ ok: boolean }>;
-  /** Fix a score opened or closed (Results waits while it is open). */
+  /** Results waits while Fix a score is open. */
   onFixingChange?: (open: boolean) => void;
-  /** A hole in one's moment started or ended (Results waits for it). */
+  /** Results waits while a hole in one's moment plays. */
   onMomentChange?: (busy: boolean) => void;
-  /**
-   * A page is over this screen (Your group during the round): the round goes on underneath, and
-   * a hole in one's moment is skipped, as on Scores (CONTEXT: it plays only on the hole view).
-   */
+  /** A page is over this screen: the round goes on underneath, but hole in one moments skip. */
   covered?: boolean;
 }
 
 const sendNothing = () => Promise.resolve({ ok: true });
 
-/**
- * Round not started and In round: one screen on one ground (the walkthrough's Scr_ns). Before the
- * round the tee circle waits on the dial, with a line under it and the instruction sheet; when the
- * round starts the first ball rolls onto the tee and the list comes in. In the round the live ball
- * sits at twelve o'clock with its putt count printed on it, the others wait round the dial out of
- * sight; when the turn passes they all roll one place on, and the highlight in the list glides to
- * the next player. Everything shown comes from the game state (see docs/screens/in-round.md).
- */
+/** Round not started and In round as one screen, so the first ball rolls straight onto the tee. */
 export function RoundScreen({
   game,
   round,
@@ -85,13 +73,11 @@ export function RoundScreen({
   const started = phase !== 'wait';
   const live = phase === 'live';
 
-  // Hole ⇄ Scores: the header title and the nav ring swap them once the round is on.
   const [scoresOn, setScoresOn] = useState(false);
   const showScores = scoresOn && started;
   const toggleScores = useCallback(() => setScoresOn((on) => !on), []);
 
-  // Fix a score: on the hole view (the walkthrough's edit view). From Scores the pen glides back to
-  // the hole, which comes in already showing the editor.
+  // Fix a score lives on the hole view: from Scores the pen glides back to the hole.
   const onFixFailed = useCallback(() => showToast(FIX_COPY.failed), [showToast]);
   const fix = useFixScore({ game, round, cap: strokeCap, onFix, onFailed: onFixFailed });
   const editing = fix.open;
@@ -102,8 +88,7 @@ export function RoundScreen({
   }, [showScores, startFix]);
   useEffect(() => onFixingChange?.(editing), [editing, onFixingChange]);
 
-  // Hole in one (docs/screens/hole-in-one.md): plays on the hole view only. Scores, Fix a score
-  // and Your group over the round skip it (CONTEXT: on Scores only the white tile shows it).
+  // CONTEXT: a hole in one's moment plays on the hole view only.
   const hio = useHoleInOne({
     game,
     round,
@@ -113,7 +98,6 @@ export function RoundScreen({
   useEffect(() => onMomentChange?.(hio.busy), [hio.busy, onMomentChange]);
   const { makingRoom, couponTakeover, momentsPassed } = useMomentStage(hio.step);
 
-  // Everything the hole view shows comes from the game as the moment holds it.
   const view = useMemo(() => roundView(hio.shownGame, round), [hio.shownGame, round]);
   const scores = useMemo(() => scoresView(game, round), [game, round]);
   const layout = useRoundGeometry({
@@ -122,7 +106,6 @@ export function RoundScreen({
     orderTab: features.order,
   });
 
-  // The dial: what it is to do as the game goes on (dial-plan.ts).
   const dial = useRef<BallDialHandle>(null);
   useRoundDial(
     dial,
@@ -191,7 +174,6 @@ export function RoundScreen({
           started,
           label: started ? switchLabel : navLabel(view),
           filled: showScores,
-          // While a score is being fixed the ring is not a switch (the walkthrough's toggle).
           onPress: started && !editing ? toggleScores : undefined,
         }}
       />

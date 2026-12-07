@@ -1,24 +1,3 @@
-// The Glide screen transition (the walkthrough's push, DESIGN.md › Motion): every view swap
-// between screens. The ground stays; only the content moves, as one block:
-//
-// - the old content fades out moving 12 px against the way you go (140 ms),
-// - the new content fades in from 24 px on the side you go to (260 ms),
-// - titles go half as far. The header's round buttons stay put.
-//
-// The two overlap: nothing waits for the other. A tap swaps the screens at once (no delay), and
-// the stack cross-fades the two screens natively (`glideStackOptions`), so the screen you leave
-// stays on screen under the one you reach until that one has faded all the way in. The grounds
-// and header buttons of both are the same, so that cross-fade shows only in the content.
-//
-// - The new content starts gliding in on its first frame: when the screen mounts (a layout
-//   effect, before it is first drawn), or when it comes back into focus.
-// - The old content starts gliding out on that same frame. Until then (while the next screen is
-//   still being rendered) it stays as it was, so the ground is never shown on its own.
-// - A screen the router takes away (a replace, or Back) is held by the stack as a still picture
-//   while the new screen fades in over it (or it fades out over the new one).
-//
-// Under reduced motion only opacity changes.
-
 import { useFocusEffect } from 'expo-router';
 import {
   createContext,
@@ -43,15 +22,12 @@ import { motion } from '@/theme/motion';
 import { bezier, evenWhenReduced } from './easing';
 import type { GlideDirection } from './glide';
 
-/** The way the next screen to arrive comes in, set by the screen that leaves. */
+// The old content starts leaving only on the new screen's first frame, so the ground never shows
+// alone while the next screen renders; the native cross-fade keeps the old screen underneath.
 let incoming: GlideDirection | null = null;
-/** Starts the leaving screen's content gliding out; called on the next screen's first frame. */
 let leaveNow: (() => void) | null = null;
 
-/**
- * Native stack options for screens that move with the Glide: the stack cross-fades the two
- * screens for as long as the content glides in, and there is no swipe back (Back is a button).
- */
+/** No swipe back: Back is a button. */
 export function glideStackOptions(reduceMotion: boolean) {
   const { glide, glideReduced } = motion;
   return {
@@ -69,21 +45,13 @@ export interface GlideScreen {
   inDir: SharedValue<number>;
   outDir: SharedValue<number>;
   reduceMotion: boolean;
-  /**
-   * Moves on the way you go (1 forward, -1 back): calls `navigate` (which swaps the screens) at
-   * once. This screen's content glides out as the next screen's content glides in, from the side
-   * you go to.
-   */
+  /** Calls `navigate` at once; this content glides out as the next screen's glides in. */
   go: (dir: GlideDirection, navigate: () => void) => void;
 }
 
 const GlideContext = createContext<GlideScreen | null>(null);
 
-/**
- * One per route: the Glide of this screen's content. Pass it to <GlideProvider> round the screen,
- * and move with `go`. The content glides in each time the screen arrives with a Glide (mounted by
- * one, or back into focus); the app's first screen simply shows.
- */
+/** One per route; pass it to <GlideProvider>. The app's first screen simply shows. */
 export function useGlideScreen(): GlideScreen {
   const reduceMotion = useReducedMotion();
   const shown = useSharedValue(incoming === null ? 1 : 0);
@@ -110,24 +78,21 @@ export function useGlideScreen(): GlideScreen {
         easing: bezier(motion.easing.out),
       }),
     );
-    // The old content leaves on the same frame as this comes in.
     leave?.();
     return true;
   }, [gone, inDir, reduceMotion, shown]);
 
-  // Mounted by a Glide: start coming in before the first frame is drawn.
+  // A layout effect, so it starts before the first frame is drawn.
   useLayoutEffect(() => {
     arrive();
-    // Only on mount; coming back into focus is below.
+    // Only on mount; refocus is handled below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Back into focus (the screen above it went away): glide in again.
   useFocusEffect(
     useCallback(() => {
       if (arrive()) return;
       if (leaving.current) {
-        // Left, but came back without a Glide: show the content again.
         leaving.current = false;
         gone.set(0);
         shown.set(1);
@@ -165,19 +130,17 @@ export function GlideProvider({ value, children }: { value: GlideScreen; childre
   return <GlideContext value={value}>{children}</GlideContext>;
 }
 
-/** The screen's Glide, or null outside a <GlideProvider> (then nothing glides). */
 export function useGlide(): GlideScreen | null {
   return use(GlideContext);
 }
 
 interface GlideViewProps extends ViewProps {
-  /** How far it goes, as a share of the Glide's distances: 1 for content, 0.5 for titles. */
+  /** Share of the distances: 1 for content, 0.5 for titles. */
   k?: number;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }
 
-/** Content that glides with its screen. Without a <GlideProvider> it is a plain view. */
 export function GlideView({ k = 1, style, children, ...props }: GlideViewProps) {
   const glide = useGlide();
   const fallback = useSharedValue(0);

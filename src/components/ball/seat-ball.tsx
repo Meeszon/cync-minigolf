@@ -14,41 +14,28 @@ import { ThemedText } from '../themed-text';
 import type { BallArt } from './ball-art';
 import { FlatBall } from './flat-ball';
 
-/** The selection ring opens to this as it goes. */
 const RING_OPEN = 1.08;
 const RING_EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
 
 interface SeatBallProps {
-  /** From useBallArt(), shared by every ball on the screen. Null while it loads. */
   art: BallArt | null;
-  /** The print colour (BallColor.print). */
   color: string;
-  /** Diameter in points: 80 to 112 on Pick your ball, 40 in rows. */
   size: number;
-  /** The width of its column; the label is centred in it. */
   width: number;
-  /** Space between the ball and its label. */
   labelGap: number;
-  /** Under the ball: its colour, or the name of whoever has it. */
   label: string;
-  /** Another phone has this ball: greyed out (35%), its label in 60% white. It still takes a tap. */
+  /** Another phone has this ball: greyed out, but it still takes a tap. */
   taken?: boolean;
-  /** The white selection ring closes round it, and its label turns bold. */
   picked?: boolean;
   /** The ring goes at once instead of fading (a 3D ball takes over the spot). */
   ringInstant?: boolean;
-  /** The flat ball itself is hidden (the 3D ball is drawn over this spot instead). */
+  /** The 3D ball is drawn over this spot instead. */
   ballHidden?: boolean;
   onPress?: () => void;
   accessibilityLabel: string;
 }
 
-/**
- * A ball in its seat on Pick your ball (later Return balls), with its label: a `FlatBall` (the
- * same `Ball` at rest, so a 3D ball can land on it without a jump; its small canvas never redraws
- * while the ball is still). Player rows (Your group) hold a `FlatBall` of their own. The selection ring fades in while closing from a touch larger (200 / 300 ms) and
- * leaves quicker than it came (120 ms).
- */
+/** A ball in its seat with its label. The selection ring leaves quicker than it came. */
 export function SeatBall({
   art,
   color,

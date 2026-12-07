@@ -1,18 +1,4 @@
-// The putt count or initial printed on a ball on the In round dial (the walkthrough's glyphArt):
-// the glyph at 380 px on the 512 px print square, centred on its advance (CSS text-align: center)
-// and on its ink's height. It is set in the venue's display font: its `ballFace`, or else its 700
-// face (Unbounded 800 for CYNC and PAR, as the walkthrough draws it; New Kansas Bold for Tap Ins,
-// or its Fraunces stand-in when the licensed file is not linked). The walkthrough's canvas print
-// kept Unbounded for every venue, as its Tap Ins font swap did not reach the canvas; the venue's
-// own font was decided on 2026-12-05 (see DECISIONS).
-//
-// Measured at 380 px, the digits of all three faces stand 273 to 309 px tall, and Unbounded's are
-// the widest, so one size fits all. A glyph whose ink is wider than GLYPH_MAX_INK (Unbounded's W)
-// is drawn smaller so it stays on the print.
-//
-// One font per face, loaded once and kept, with its own drawn glyphs, so switching venues (dev
-// panel) only loads a face the first time. Each glyph is drawn once, white on transparent: the
-// shader tints it with the ball's colour.
+// Glyphs are drawn once per face, white on transparent; the shader tints them.
 
 import { Skia, type SkFont, type SkImage, type SkTypeface } from '@shopify/react-native-skia';
 import { Image } from 'react-native';
@@ -23,9 +9,9 @@ import type { Venue } from '@/venue/types';
 
 import { PRINT_PIXELS } from './print-layout';
 
-/** The glyph's size on the print square. */
+/** One size fits every venue's display face: their digits all stand 273–309 px tall at 380. */
 const GLYPH_PX = 380;
-/** The widest a glyph's ink may be on the print square; a wider one is drawn smaller. */
+/** A glyph with wider ink is drawn smaller so it stays on the print. */
 const GLYPH_MAX_INK = 0.9 * PRINT_PIXELS;
 
 interface GlyphFont {
@@ -90,9 +76,8 @@ export function glyphFontSettled(venue: Venue): boolean {
 }
 
 /**
- * The print image for a glyph (a digit or an initial) in the venue's display font, or null while
- * the font loads (or if it failed). "0" is not a glyph: a ball with no putts shows the venue's
- * logo (the walkthrough's glyphArt).
+ * The print image for a digit or initial, or null while the font loads (or failed). "0" is not a
+ * glyph: a ball with no putts shows the venue's logo.
  */
 export function glyphPrint(venue: Venue, text: string): SkImage | null {
   if (text === '' || text === '0') return null;
@@ -103,7 +88,6 @@ export function glyphPrint(venue: Venue, text: string): SkImage | null {
   if (cached) return cached;
   entry.font ??= Skia.Font(typeface, GLYPH_PX);
   let font = entry.font;
-  // A very wide glyph is drawn smaller, so its ink stays on the print.
   const wide = font.measureText(text).width;
   if (wide > GLYPH_MAX_INK) font = Skia.Font(typeface, (GLYPH_PX * GLYPH_MAX_INK) / wide);
 
@@ -114,11 +98,10 @@ export function glyphPrint(venue: Venue, text: string): SkImage | null {
   const paint = Skia.Paint();
   paint.setColor(Skia.Color('white'));
   paint.setAntiAlias(true);
-  // The advance (CSS text-align: center), not the ink.
+  // Centred on the advance horizontally (like CSS text-align), on the ink vertically.
   const width = font.getGlyphWidths(font.getGlyphIDs(text)).reduce((sum, w) => sum + w, 0);
   const ink = font.measureText(text);
   const x = PRINT_PIXELS / 2 - width / 2;
-  // Centred on its ink: the baseline sits half the ink's height below the middle.
   const y = PRINT_PIXELS / 2 - (ink.y + ink.height / 2);
   canvas.drawText(text, x, y, paint, font);
   const image = surface.makeImageSnapshot();

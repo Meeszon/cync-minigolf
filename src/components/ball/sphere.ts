@@ -1,24 +1,7 @@
-// The ball's sphere maths, shared by the shader (as uniforms) and the tests.
-//
-// View space: x to the right, y up, z towards you. The ball is a unit sphere at the origin, seen
-// face-on (orthographic). Its own frame holds the print: the mark is centred on the ball's +z, the
-// right way up along its +y. At rest (every angle 0) the two frames line up: logo forward.
-//
-// The ball's turn is a matrix M from the ball's frame to view space:
-//   M = T(axis, angle) · Rz(roll) · Rx(pitch) · Ry(yaw) · Rx(-restPitch)
-// - yaw spins the ball about its vertical axis (positive: the logo moves right),
-// - pitch tips it about the screen's x axis (positive: the logo moves down, the top comes to you),
-// - roll turns it in the screen plane (positive: counter-clockwise),
-// - restPitch is the pitch the ball is seen at when it rests logo forward: 0 face-on (Pick your
-//   ball, Your name), 0.35 on the In round dial, seen a little from above. With pitch equal to
-//   restPitch the two cancel at yaw 0 (logo straight at you), and yaw spins the ball about an
-//   axis tipped towards you, like the walkthrough's dial balls. With pitch 0 instead, the logo
-//   rests restPitch above the middle, turned up and away (the dial's bug until 2026-12-05).
-// - T is one extra turn about any view-space axis: a putt's tumble, a roll in any direction, the
-//   ball looking down into the hole. Any rotation is one axis and angle, so a trackball fits too.
-//
-// Matrices are 9 numbers, row-major.
+// View space: x right, y up, z towards you; the ball is a unit sphere at the origin, seen
+// orthographically. The print is centred on the ball frame's +z, upright along +y.
 
+/** 9 numbers, row-major. */
 export type Mat3 = number[];
 
 /** Left-multiplies `out` in place by the row-major matrix r. */
@@ -46,8 +29,9 @@ function leftMultiply(
 }
 
 /**
- * Writes the ball's turn M (ball frame to view space) into `out`, without allocating.
- * (axisX, axisY, axisZ) need not be normalised; a zero axis or angle means no extra turn.
+ * Writes M = T(axis, angle) · Rz(roll) · Rx(pitch) · Ry(yaw) · Rx(-restPitch) (ball → view).
+ * +yaw moves the logo right, +pitch down, +roll counter-clockwise. With pitch = restPitch the logo
+ * faces you at yaw 0 and yaw spins about an axis tipped towards you.
  */
 export function ballRotation(
   out: Mat3,
@@ -140,13 +124,10 @@ export function sphereAt(x: number, y: number): Vec3 | null {
   return [x, y, Math.sqrt(1 - r2)];
 }
 
-/** How far the print reaches on the sphere from its centre, in ball radii (the walkthrough's 0.62). */
+/** How far the print reaches on the sphere from its centre, in ball radii. */
 export const PRINT_REACH = 0.62;
 
-/**
- * Where a visible sphere point lands on the print, as 0–1 coordinates of the print image
- * (u right, v down), or null when the point is not on the print. The shader does the same.
- */
+/** A visible sphere point's 0–1 print coordinates (u right, v down), or null; mirrors the shader. */
 export function printAt(m: Mat3, viewPoint: Vec3, reach = PRINT_REACH): [number, number] | null {
   const p = viewToBall(m, viewPoint);
   if (p[2] <= 0) return null;

@@ -10,10 +10,7 @@ import { seatsFor } from '@/screens/pick-ball/pick-flow';
 import { PickBallScreen } from '@/screens/pick-ball/pick-ball-screen';
 import { groupRows } from '@/screens/your-group/group-flow';
 
-/**
- * Pick your ball → Your name → Your group, one screen. Back from Pick your ball leaves the round
- * (Join a round again); Join the round on Your group goes on to the round.
- */
+/** Pick your ball, Your name and Your group, as one screen. */
 export default function PickBallRoute() {
   const glide = useGlideScreen();
   const status = useRound((s) => s.joinStatus);
@@ -36,9 +33,7 @@ export default function PickBallRoute() {
     (ball: BallId, name: string) => roundStore.getState().nameBall(ball, name),
     [],
   );
-  // Back leaves the round. Join a round is still mounted under this screen, so going back to it
-  // is instant: its content glides in at once. The round is left once this screen has gone (so
-  // it does not first change into an empty screen on the way out).
+  // The round is left only once this screen has gone, so it never shows empty on the way out.
   const leaving = useRef(false);
   const onLeave = useCallback(
     () =>
@@ -54,8 +49,6 @@ export default function PickBallRoute() {
     },
     [],
   );
-  // A round may already be on (joining late is fine): every step still comes first, and Join the
-  // round then goes to the round as it is.
   const onJoin = useCallback(
     () =>
       glide.go(1, () => {

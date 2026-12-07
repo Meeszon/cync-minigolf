@@ -10,13 +10,11 @@ interface GlideSwapViewProps extends ViewProps {
   dir: GlideDirection;
   /** Share of the distances: 1 for content, 0.5 for titles. */
   k?: number;
-  /** When it comes in, in ms: staggers a list in. */
   inDelay?: number;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }
 
-/** A view that swaps in place with `useGlideSwap`: one per item when a list comes in staggered. */
 export function GlideSwapView({
   visible,
   dir,

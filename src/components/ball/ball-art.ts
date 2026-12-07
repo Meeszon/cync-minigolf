@@ -17,16 +17,13 @@ export interface BallArt {
   dimples: SkImage;
   print: SkImage;
   seatPrint: SkImage;
-  /** The cup a ball drops into on a hole in one, and its venue colours. */
   cupEffect: SkRuntimeEffect;
-  /** The turf edge round an open cup, and the line of light along its near lip. */
   cupEdge: string;
   cupLip: string;
 }
 
 let effect: SkRuntimeEffect | null = null;
 
-/** The ball's runtime effect, compiled once. */
 export function ballEffect(): SkRuntimeEffect {
   if (!effect) {
     effect = Skia.RuntimeEffect.Make(ballShaderSource(dimpleRadius(dimpleCentres().length)));
@@ -37,7 +34,6 @@ export function ballEffect(): SkRuntimeEffect {
 
 let cup: SkRuntimeEffect | null = null;
 
-/** The cup's runtime effect, compiled once. */
 export function cupEffect(): SkRuntimeEffect {
   if (!cup) {
     cup = Skia.RuntimeEffect.Make(cupShaderSource());
@@ -59,7 +55,6 @@ function venuePrints(ball: VenueBall) {
 
 const DIMPLES = require('../../../assets/ball/dimples.png');
 
-/** The dimple map, decoded once for the whole app. */
 let dimples: SkImage | null = null;
 let dimplesLoading: Promise<SkImage> | null = null;
 
@@ -80,11 +75,7 @@ function loadDimples(): Promise<SkImage> {
   return dimplesLoading;
 }
 
-/**
- * Gets everything the balls need ready ahead of time (the shader, the venue's prints, the dimple
- * map), so the first screen with balls draws them on its first frame. Call it while nothing
- * else is going on, e.g. once Join a round is up.
- */
+/** So the first screen with balls draws them on its first frame. Call it while the app is idle. */
 export function preloadBallArt(venue: Venue): Promise<void> {
   ballEffect();
   cupEffect();
@@ -92,25 +83,18 @@ export function preloadBallArt(venue: Venue): Promise<void> {
   return Promise.all([loadDimples(), loadGlyphFont(venue)]).then(() => undefined);
 }
 
-/**
- * The dimple map and the venue's glyph font (counts and initials on the dial's balls), both
- * loaded. A font that fails still settles: the balls then show logos.
- */
+// A font that fails still settles: the balls then show logos.
 function loadArt(venue: Venue): Promise<SkImage> {
   return Promise.all([loadDimples(), loadGlyphFont(venue)]).then(([image]) => image);
 }
 
 /**
- * The art for the current venue's balls. Ready at once when it was preloaded; otherwise null
- * until the dimple map and the venue's glyph font have loaded (so a ball never shows its logo for
- * want of the font, e.g. right after a relaunch into the round, or just after a venue switch).
- * Call it outside the Skia canvas and pass it to each `Ball`: React context does not reach inside
- * a canvas.
+ * Null until the dimple map and glyph font have loaded, so a ball never shows its logo for want of
+ * the font. Call it outside the Skia canvas: React context does not reach inside one.
  */
 export function useBallArt(): BallArt | null {
   const venue = useVenue();
   const ready = () => (dimples && glyphFontSettled(venue) ? venue : null);
-  // The venue whose dimples and glyph font are loaded.
   const [loaded, setLoaded] = useState<Venue | null>(ready);
   const current = loaded === venue || ready() === venue;
   useEffect(() => {

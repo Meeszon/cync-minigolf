@@ -16,19 +16,15 @@ import { bezier, evenWhenReduced } from '../motion/easing';
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export interface PressableScaleProps extends Omit<PressableProps, 'style' | 'children'> {
-  /** How far it shrinks while pressed: pills .97, round buttons and keys .95; none for fields. */
+  /** How far it shrinks while pressed. */
   press?: 'pill' | 'round' | 'none';
-  /** A fill that fades in while pressed (the number pad's keys). */
+  /** A fill that fades in while pressed. */
   pressedFill?: string;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }
 
-/**
- * The press feedback every button shares (motion plan: `mo-press`, `mo-press-sm`, `jr-key`): it
- * shrinks a little under the finger, 160 ms ease-out each way. Under reduced motion it does not
- * scale; a pressed fill still fades.
- */
+/** The press feedback every button shares. Under reduced motion it does not scale; a fill still fades. */
 export function PressableScale({
   press = 'pill',
   pressedFill,

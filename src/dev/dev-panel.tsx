@@ -1,7 +1,3 @@
-// DEV TOOL: the dev panel (plan step 3). Drives the simulated round and shows the game state.
-// Left out of production builds: its route renders it only when __DEV__. Plain debug UI in the
-// dev tools' own look (dev-ui.tsx), not the product's.
-
 import { router } from 'expo-router';
 import { useState, useSyncExternalStore } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -310,7 +306,6 @@ export function DevPanel() {
   );
 }
 
-/** One line at the top: hole, live ball, status, coupon, autoplay. */
 function Summary() {
   const game = useRound((s) => s.game);
   const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);

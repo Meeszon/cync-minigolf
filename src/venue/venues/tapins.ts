@@ -1,18 +1,7 @@
 import { tapinsMarkPaths } from '../marks/tapins-paths';
 import type { Venue } from '../types';
 
-// Colours from the App walkthrough: the "Tap Ins green" ground (cyncGround()) and its sheet
-// gradient ("sheets").
-//
-// Type from the walkthrough's Tap Ins CSS (--tap-df, --tap-bf, "Area TL"): New Kansas for headings
-// and numbers, Area Normal for body and labels, each set heavier than the nominal weight.
-// - Body ("Area TI"): 400 Bold, 500 Extrabold, 600 and up Black.
-// - Labels ("Area TL", the default of the tapLabels tweak): 400 Extrabold, 500 and up Extrablack.
-// - Display ("New Kansas TI"): 400 Medium, 500 and 600 SemiBold, 700 Bold. These are the
-//   walkthrough's own @font-face weight ranges, checked against the font files on the canvas.
-// Tracking: New Kansas 0.035em and caps 0.1em; Area labels 0.025em and caps 0.1em; Area body 0.
-//
-// Ball marks: the walkthrough's ball print (PAR_MARKS.tapins, parDraw, printArt).
+// Tap Ins sets its type heavier than the nominal weight (the venue's own CSS weight ranges).
 export const tapins: Venue = {
   id: 'tapins',
   name: 'Tap Ins',
@@ -64,17 +53,17 @@ export const tapins: Venue = {
         capsTracking: 1.6 / 11,
       },
     },
-    // OPEN: Tap Ins logo. A stand-in traced from the walkthrough's Tap Ins ball mark.
+    // OPEN: Tap Ins logo.
     logo: { source: require('../../../assets/brand/tapins/logo.svg'), width: 472, height: 472 },
     ball: {
-      // The ball from their logo, 330 of the 512 px print, thickened by 12 × 158 / 915 units.
+      // 330 of the 512 px print; stroke is CYNC's 12 scaled by 158 / 915.
       mark: {
         paths: tapinsMarkPaths,
         box: { x: 15.5, y: 22, width: 472, height: 472 },
         size: 0.3996,
         stroke: 2.07,
       },
-      // On the seat ball 0.9 × the CYNC sparkle's 46% (PAR_MARK_SEAT.tapins).
+      // 0.9 × the CYNC sparkle's size.
       seatMark: {
         paths: tapinsMarkPaths,
         box: { x: 15.5, y: 22, width: 472, height: 472 },

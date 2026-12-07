@@ -1,21 +1,12 @@
-// The golf ball as a Skia runtime shader (SkSL): drawn per pixel, so it is perfectly round and
-// sharp at any size. Rebuilt from the App walkthrough's WebGL ball (golfBall3D):
-// - 362 dimples, each a round bowl; the surface normal comes from the carved height.
-// - Studio light: soft key light top left, sky and ground ambient, a glossy coat with a softbox
-//   reflection, dimple occlusion, a filmic (ACES) tone map.
-// - The print (the venue's mark in the ball's colour) sits on the ball's front, in the ball's own
-//   frame, so it turns with the ball and is shaded by the dimples.
-// - Flat: the flat seat ball (a CSS radial gradient in the walkthrough) the 3D ball turns into.
-// - The cup: when a hole is open under the ball and it sinks, the near rim hides what is below
-//   the ground, and it gets darker deeper down.
+// The golf ball as a Skia runtime shader: drawn per pixel, so it stays round and sharp at any size.
 
 import { PRINT_REACH } from './sphere';
 
-/** The camera over the green on Hole in one: sin and cos of its tilt (30 degrees). */
+/** Sin and cos of the hole-in-one camera's tilt over the green. */
 const CAM_S = 0.5;
 const CAM_C = Math.sqrt(1 - CAM_S * CAM_S);
 
-/** The key light, in view space; the same light in the ground's frame, for the cup. */
+/** The key light in view space, and in the ground's frame (for the cup). */
 const LIGHT = [-0.55, 0.68, 0.48];
 const LIGHT_GROUND = (() => {
   const v = [LIGHT[0], LIGHT[1] * CAM_S - LIGHT[2] * CAM_C, LIGHT[1] * CAM_C + LIGHT[2] * CAM_S];
@@ -26,14 +17,8 @@ const LIGHT_GROUND = (() => {
 const f = (x: number) => x.toFixed(6);
 
 /**
- * The SkSL source. `dimpleRadius` is the bowl radius for the dimple map in use.
- *
- * Children: `dimples` (the lookup map, see dimples.ts), `print` and `seatPrint` (white masks of
- * the venue's ball mark and seat mark, `printPixels` square, covering ±PRINT_REACH × printScale
- * of the ball's front).
- *
- * `ballFromView` is the ball's turn M (sphere.ts), uploaded row-major: read column-major by
- * SkSL, the matrix is Mᵀ, which takes view space to the ball's frame.
+ * `print`/`seatPrint` are white masks covering ±PRINT_REACH × printScale of the ball's front.
+ * `ballFromView` is the turn M uploaded row-major: SkSL reads it column-major as Mᵀ (view → ball).
  */
 export function ballShaderSource(dimpleRadius: number): string {
   return `
@@ -97,7 +82,6 @@ half4 main(float2 xy) {
   float3 N = float3(q, sqrt(max(0.0, 1.0 - r2)));
   float3 o = normalize(ballFromView * N);
 
-  // The carved surface's normal, from the height a little to each side.
   float3 tx = normalize(cross(o, abs(o.y) < 0.9 ? float3(0.0, 1.0, 0.0) : float3(1.0, 0.0, 0.0)));
   float3 ty = cross(o, tx);
   float e = 0.7 / pixelRadius;
@@ -131,8 +115,7 @@ half4 main(float2 xy) {
   float box = smoothstep(0.8, 0.97, dot(Rf, normalize(float3(-0.55, 0.72, 0.42))));
   float env = (0.3 + 0.55 * (0.5 + 0.5 * Rf.y) + 2.0 * box) * Fe * 0.3 * ao;
 
-  // The print, on the ball's front. Both marks are sampled; flatness blends the 3D ball's mark
-  // into the seat ball's.
+  // Flatness blends the 3D ball's mark into the seat ball's.
   float reach = REACH * printScale;
   float2 uv = o.xy / reach * 0.5 + 0.5;
   float onPrint = (o.z > 0.0 && uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) ? 1.0 : 0.0;
@@ -143,8 +126,7 @@ half4 main(float2 xy) {
   float3 albedo = mix(float3(0.985, 0.99, 1.0), printLinear, ink);
   float3 col = pow(aces(base * albedo + spec + env), float3(1.0 / 2.2));
 
-  // The flat seat ball: radial-gradient(circle at 40% 22%, #FFF 0%, #F6F8F7 45%, #D5DED8 100%),
-  // a faint inset shade at the bottom, and the print laid flat on top.
+  // The flat seat ball: radial-gradient(circle at 40% 22%, #FFF 0%, #F6F8F7 45%, #D5DED8 100%).
   if (flatness > 0.0) {
     float t = clamp(length(q - float2(-0.2, 0.56)) / 1.9687, 0.0, 1.0);
     float3 c1 = float3(0.9647, 0.9725, 0.9686);
@@ -156,8 +138,7 @@ half4 main(float2 xy) {
     col = mix(col, fl, flatness);
   }
 
-  // Sinking into an open hole: what is below the ground shows only through the hole, and gets
-  // darker deeper down, with the rim's shadow on it.
+  // Sinking: below the ground shows only through the hole, darker deeper down.
   float seen = 1.0;
   if (hole > 0.0) {
     float px = q.x;
@@ -180,7 +161,7 @@ half4 main(float2 xy) {
 `;
 }
 
-/** The ground point under a ball sits this many radii below its centre on screen (the cup's centre). */
+/** The cup's centre sits this many ball radii below the ball's centre on screen. */
 export const CUP_DROP = CAM_C;
 /** The cup's ellipse is this squashed (seen at the camera's tilt). */
 export const CUP_SQUASH = CAM_S;

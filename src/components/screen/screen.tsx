@@ -8,11 +8,7 @@ interface ScreenProps {
   testID?: string;
 }
 
-/**
- * Every screen's base: the venue's ground filling the screen, with the content over it. Content
- * places itself against the safe area (useSafeAreaInsets), as the artboards measure from the
- * screen's edges.
- */
+/** Content places itself against the safe area, as the artboards measure from the screen's edges. */
 export function Screen({ children, testID }: ScreenProps) {
   return (
     <View style={styles.screen} testID={testID}>

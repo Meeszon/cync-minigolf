@@ -1,5 +1,4 @@
-// The simulator's autoplay: a believable round, worked out in advance from a seed. The same seed
-// gives the same round, so tests are stable and a round can be rebuilt after a relaunch.
+// Worked out in advance from a seed, so a round can be rebuilt after a relaunch.
 
 import {
   ballColors,
@@ -13,25 +12,21 @@ import {
 import { simulatedCourse } from './course';
 import { createRandom, type Random } from './random';
 
-/** A sensor event before the simulator gives it its `seq`. */
 export type SensorEvent =
   Omit<BallAtTeeEvent, 'seq'> | Omit<StrokeEvent, 'seq'> | Omit<BallHoledEvent, 'seq'>;
 
-/** One thing that happens, `delay` milliseconds (at 1×) after the step before it. */
+/** `delay` ms (at 1×) after the step before it. */
 export type AutoplayStep =
   | { kind: 'event'; delay: number; event: SensorEvent }
-  /** Another phone joins: it claims the first open seat and names its player. */
   | { kind: 'phoneJoins'; delay: number; name: string }
-  /** The group hands the balls back at the desk: the round service ends the round. */
   | { kind: 'ballsReturned'; delay: number };
 
-/** What the script plans for one ball on one hole. For tests and the debug readout. */
+/** For tests and the debug readout. */
 export interface PlannedPlay {
   hole: number;
   ball: BallId;
-  /** Strokes played, including any the sensor missed. */
+  /** Including any the sensor missed. */
   strokes: number;
-  /** holed: in the cup. capped: played to the stroke cap without holing. */
   outcome: 'holed' | 'capped';
   /** Sensor events that never arrive. */
   missed: ('tee' | 'stroke' | 'holed')[];
@@ -42,10 +37,9 @@ export interface AutoplayScript {
   plays: PlannedPlay[];
 }
 
-/** Names the simulated players type. */
 export const PLAYER_NAMES = ['Alex', 'Sam', 'Robin', 'Jesse', 'Tyler', 'Megan', 'Jordan', 'Casey'];
 
-/** Chances, per ball per hole unless said otherwise. */
+/** Per ball per hole unless said otherwise. */
 const HOLE_IN_ONE_BY_PAR: Record<number, number> = { 2: 0.03, 3: 0.015, 4: 0.005 };
 const CAPPED = 0.015;
 const MISSED_TEE = 0.02;
@@ -53,7 +47,7 @@ const MISSED_HOLED = 0.02;
 /** Per stroke. */
 const MISSED_STROKE = 0.01;
 
-/** Strokes over par for a hole that is not a hole in one. */
+/** For a hole that is not a hole in one. */
 const OVER_PAR: readonly (readonly [number, number])[] = [
   [-1, 15],
   [0, 38],
@@ -63,7 +57,7 @@ const OVER_PAR: readonly (readonly [number, number])[] = [
   [4, 2],
 ];
 
-/** Gaps in milliseconds at 1×, as [min, max]. */
+/** [min, max] ms at 1×. */
 const GAP = {
   phoneJoins: [3_000, 10_000],
   firstTee: [5_000, 10_000],
@@ -76,7 +70,7 @@ const GAP = {
 } as const satisfies Record<string, readonly [number, number]>;
 const MAX_GAP = 120_000;
 
-/** A simulated round: the made-up course, 2–6 balls in a seeded order and a 4-digit join code. */
+/** 2–6 balls in a seeded order and a 4-digit join code. */
 export function simulatedRound(seed: number, ballCount: number): Round {
   const random = createRandom(seed ^ 0x5eed);
   const count = Math.min(6, Math.max(2, Math.round(ballCount)));
@@ -88,7 +82,6 @@ export function simulatedRound(seed: number, ballCount: number): Round {
   return { joinCode, course: simulatedCourse, balls };
 }
 
-/** Plans the whole round: phones joining, every hole for every ball, the balls returned. */
 export function autoplayScript(options: {
   seed: number;
   round: Round;
@@ -102,7 +95,7 @@ export function autoplayScript(options: {
   const order = round.balls.map((b) => b.id);
   const lastHole = round.course.holes.length - 1;
 
-  /** Time of events the sensors missed: it still passes, so the next step waits for it too. */
+  /** Missed events still take their time, so the next step waits for it too. */
   let missedTime = 0;
   const push = (step: AutoplayStep) => {
     steps.push({ ...step, delay: Math.min(MAX_GAP, step.delay + missedTime) });
@@ -113,7 +106,7 @@ export function autoplayScript(options: {
     else push({ kind: 'event', delay: gap(range), event: sensorEvent });
   };
 
-  // Some of the others join on their own phones. At least one seat stays open for this phone.
+  // At least one seat stays open for this phone.
   const joining = random.int(0, Math.max(0, order.length - 2));
   for (const name of random.shuffle(PLAYER_NAMES).slice(0, joining)) {
     push({ kind: 'phoneJoins', delay: gap(GAP.phoneJoins), name });
@@ -126,7 +119,6 @@ export function autoplayScript(options: {
       planPlay(random, number, hole.par, ball, strokeCap, i !== lastHole),
     );
 
-    // The group arrives at the tee, in the order of the group.
     holePlays.forEach((play, b) => {
       const range = b === 0 ? (i === 0 ? GAP.firstTee : GAP.nextTee) : GAP.teeAfterTee;
       sensor(
@@ -136,7 +128,6 @@ export function autoplayScript(options: {
       );
     });
 
-    // Each plays the hole out, then the next one starts.
     for (const play of holePlays) {
       const missedStrokes = play.missed.filter((m) => m === 'stroke').length;
       const missedAt = new Set(
@@ -164,7 +155,6 @@ function planPlay(
   par: number,
   ball: BallId,
   strokeCap: number,
-  /** Whether the sensors may miss something on this hole. */
   canMiss: boolean,
 ): PlannedPlay {
   const play: PlannedPlay = { hole, ball, strokes: 1, outcome: 'holed', missed: [] };
@@ -177,7 +167,7 @@ function planPlay(
 
   if (!canMiss) return play;
   if (random.chance(MISSED_TEE)) play.missed.push('tee');
-  // A missed cup and missed strokes never come together, so every hole keeps at least a stroke.
+  // A missed cup and missed strokes never come together, so every hole keeps a stroke.
   if (play.outcome === 'holed' && random.chance(MISSED_HOLED)) {
     play.missed.push('holed');
   } else if (play.outcome === 'holed') {

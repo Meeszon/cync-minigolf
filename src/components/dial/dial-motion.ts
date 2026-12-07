@@ -1,21 +1,12 @@
-// What moves a ball on the dial, frame by frame, on the UI thread. Two motions run on their own,
-// as in the walkthrough (a CSS transition for the roll, a JS tumble for a putt), so a putt never
-// stops a ball rolling in and a turn passing never freezes a tumble:
-//
-// - the roll: along the dial over 760 ms on `move` (.45, 0, .2, 1), turning as far as it
-//   travels on an ease-in-out cubic (drawBalls);
-// - the tumble: one or two whole turns about a slightly random axis, ease-out cubic, with a small
-//   nudge the way it goes (hitPlan, hitPose). A putt mid-tumble carries on about the same axis.
-//
-// Pure worklets on plain objects, so they are tested in Jest too.
+// The roll and the putt's tumble run independently, so a putt never stops a ball rolling in and a
+// turn passing never freezes a tumble.
 
 import { clamp01, cubicBezier, easeInOutCubic, easeOutCubic } from '../ball/easing';
 
 const TAU = 2 * Math.PI;
 
-/** One ball's motion state. Angles in degrees; times in ms (frame timestamps). */
+/** Angles in degrees; times in ms (frame timestamps). */
 export interface DialTrack {
-  /** Where it is (degrees on the dial) and its turn now. */
   angle: number;
   yaw: number;
   rollFrom: number;
@@ -26,7 +17,7 @@ export interface DialTrack {
   rollStart: number;
   rollDuration: number;
   rolling: boolean;
-  /** The tumble: its axis (view space), angle now, from and to. */
+  /** The tumble's axis, in view space. */
   axisX: number;
   axisY: number;
   axisZ: number;
@@ -37,10 +28,10 @@ export interface DialTrack {
   spinStart: number;
   spinDuration: number;
   spinning: boolean;
-  /** The tumble's nudge, as a share of the ball's size. */
+  /** As a share of the ball's size. */
   nudge: number;
   nudgeK: number;
-  /** New prints waiting to show, and which batch of them (see BallDial). */
+  /** New prints waiting to show (see BallDial). */
   pending: number;
   batch: number;
   /** The print has faced you since the last new print showed: the next may show at the back. */
@@ -76,7 +67,6 @@ export function newTrack(angle: number, yaw: number): DialTrack {
   };
 }
 
-/** Puts the ball at a spot at once: no roll, any tumble finished. */
 export function placeTrack(t: DialTrack, angle: number, yaw: number): void {
   'worklet';
   t.angle = angle;
@@ -87,10 +77,7 @@ export function placeTrack(t: DialTrack, angle: number, yaw: number): void {
   t.nudge = 0;
 }
 
-/**
- * Starts a roll to `angle`, ending at turn `yaw`. `restShift` is how much the ball's turn jumps
- * first because its live spot moved (only ever while it is out of sight).
- */
+/** `restShift`: how far the yaw jumps first because the live spot moved (only while out of sight). */
 export function startRoll(
   t: DialTrack,
   angle: number,
@@ -108,7 +95,7 @@ export function startRoll(
   t.rolling = true;
 }
 
-/** Starts a putt's tumble: `turns` whole turns, travelling towards `heading` (0 right, π/2 up). */
+/** `heading`: 0 right, π/2 up. */
 export function startSpin(
   t: DialTrack,
   turns: number,
@@ -119,8 +106,7 @@ export function startSpin(
 ): void {
   'worklet';
   if (t.spinning && Math.abs(t.turn) > 1e-6) {
-    // Mid-tumble: carry on about the same axis to a whole turn, at least most of a turn more, so
-    // the new putt reads as a putt.
+    // Mid-tumble: carry on about the same axis, at least most of a turn more, so it reads as a putt.
     t.turnFrom = t.turn;
     t.turnTo = (Math.floor(t.turn / TAU) + turns) * TAU;
     while (t.turnTo - t.turn < 0.75 * TAU) t.turnTo += TAU;
@@ -138,7 +124,7 @@ export function startSpin(
   t.spinning = true;
 }
 
-/** Moves the track to time `now`. Returns true while something still moves. */
+/** True while something still moves. */
 export function stepTrack(t: DialTrack, now: number): boolean {
   'worklet';
   if (t.rolling) {
@@ -158,7 +144,6 @@ export function stepTrack(t: DialTrack, now: number): boolean {
     t.turn = t.turnFrom + (t.turnTo - t.turnFrom) * easeOutCubic(u);
     t.nudge = t.nudgeK * Math.sin(Math.PI * u) * (1 - u);
     if (u >= 1) {
-      // Whole turns: the print faces you again.
       t.turn = 0;
       t.nudge = 0;
       t.spinning = false;
@@ -167,17 +152,12 @@ export function stepTrack(t: DialTrack, now: number): boolean {
   return t.rolling || t.spinning;
 }
 
-/** The print's centre is this far round the back (its view z) before a new print may show. */
+/** The print centre's view z must be below this before a new print may show. */
 export const PRINT_AWAY = -0.5;
 
 /**
- * Whether a ball with new prints waiting may show the next one now (the walkthrough swaps a count
- * while the print is round the back: `flip`, `e >= 0.5`). `facing` is the print centre's view z
- * (1 facing you, −1 straight away); `inSight` whether any of the ball is on screen.
- * - next: show the next print (the print is round the back);
- * - all: show the last one at once (the ball is out of sight);
- * - tumble: the ball is still and in view, so it has to turn to change (a fixed score);
- * - wait: not now.
+ * A new print swaps in only while the old one is round the back. `facing` is the print centre's
+ * view z. 'all': out of sight, show the last at once; 'tumble': still and in view, so it must turn.
  */
 export function printGate(
   t: DialTrack,

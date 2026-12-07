@@ -8,27 +8,25 @@ import type { JoinStatus } from '@/round';
 import { joinCodeFromQr } from './join-code';
 import { completedCode, initialJoinFlow, joinFlow, type JoinFlowState } from './join-flow';
 
-/** Timing from the walkthrough (Scr_scan), in ms. */
+/** In ms. */
 export const JOIN_TIMING = {
-  /** A typed code: the pause between the last digit and the verdict. */
+  /** Between a typed code's last digit and the verdict. */
   verdict: 260,
-  /** A wrong code: the boxes empty this long after the shake starts. */
+  /** After the shake starts. */
   clear: 560,
-  /** A right code: the next screen comes this long after the boxes start turning white. */
+  /** After the boxes start turning white. */
   next: 1000,
-  /** A scanned QR: the corners close on it, then its digits type in this far apart... */
+  /** A scanned QR: the corners close on it, then its digits type in this far apartâ€¦ */
   scanLock: 300,
   scanDigit: 110,
-  /** ...and the verdict comes this long after the last digit. */
+  /** â€¦and the verdict comes this long after the last digit. */
   scanVerdict: 450,
-  /** A QR that was wrong is not tried again for this long (it is probably still in view). */
+  /** A wrong QR is probably still in view: don't retry it for this long. */
   scanRetry: 3000,
 } as const;
 
 interface UseJoinFlowOptions {
-  /** Joins the round with this code (the round store). */
   join: (code: string) => Promise<JoinStatus>;
-  /** The code was right and the accepted sequence has played. */
   onJoined: () => void;
   reduceMotion: boolean;
 }
@@ -89,7 +87,7 @@ export function useJoinFlow({ join, onJoined, reduceMotion }: UseJoinFlowOptions
       const { before, after } = send({ type: 'scanned' });
       if (after === before) return;
 
-      // Wrong QR: A QR without a round's code is checked like a typed one: it shakes.
+      // A QR without a round's code is checked like a typed one: it shakes.
       const code = joinCodeFromQr(data) ?? '';
       const typed = code.length;
       for (let i = 1; i <= typed; i++) {

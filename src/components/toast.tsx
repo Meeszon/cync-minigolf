@@ -14,10 +14,7 @@ import { motion } from '@/theme/motion';
 import { bezier, evenWhenReduced } from './motion';
 import { ThemedText } from './themed-text';
 
-/**
- * A short note that comes and goes by itself: shown for 2.6 s, then it fades. A new note replaces
- * the one showing and starts the time again. VoiceOver reads each note out.
- */
+/** A new note replaces the one showing and restarts its time. VoiceOver reads each note out. */
 export function useToast() {
   const [message, setMessage] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -48,7 +45,6 @@ export function useToast() {
   return { message, show, hide };
 }
 
-/** In: from 8 px below, 280 ms ease-out (reduced: a fade). */
 function toastIn(reduceMotion: boolean) {
   const easing = bezier(motion.easing.out);
   const from = reduceMotion ? 0 : motion.toast.from;
@@ -68,15 +64,11 @@ function toastIn(reduceMotion: boolean) {
 
 interface ToastProps {
   message: string | null;
-  /** Where its bottom edge sits, from the bottom of the screen. */
+  /** From the bottom of the screen. */
   bottom: number;
   style?: StyleProp<ViewStyle>;
 }
 
-/**
- * The toast: a card-coloured note, radius 16, 14/20 text, centred near the bottom (just above the
- * primary button), at most 300 px wide.
- */
 export function Toast({ message, bottom, style }: ToastProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();

@@ -15,7 +15,7 @@ import { bezier } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
-/** The artboard's window: 318 px, the corner marks drawn in its units. */
+// The corner marks are drawn in the artboard window's units.
 const ART = 318;
 const CORNERS = [
   { d: 'M22 68 V42 A20 20 0 0 1 42 22 H68', x: 1, y: 1 },
@@ -23,7 +23,6 @@ const CORNERS = [
   { d: 'M296 250 V276 A20 20 0 0 1 276 296 H250', x: -1, y: -1 },
   { d: 'M68 296 H42 A20 20 0 0 1 22 276 V250', x: 1, y: -1 },
 ] as const;
-/** How far the corners close in on a QR, in artboard px. */
 const LOCK = 71;
 
 export type CameraAccess = 'unknown' | 'ask' | 'granted' | 'denied';
@@ -32,22 +31,16 @@ interface ScanWindowProps {
   size: number;
   cameraOn: boolean;
   access: CameraAccess;
-  /** The corners have closed on a QR. */
   locked: boolean;
-  /** Scans are taken (not while a code is checked, or while typing). */
+  /** Not while a code is checked, or while typing. */
   scanning: boolean;
-  /** The camera picture runs (off while the window is put away). */
+  /** The camera picture runs; off while the window is put away. */
   active: boolean;
   onEnable: () => void;
   onScanned: (data: string) => void;
 }
 
-/**
- * The camera window of Join a round. Off: a dark window with "Enable camera". On: the camera
- * picture with the corner marks, which close in when a QR is found. A phone that said no to the
- * camera sees the same "Enable camera" window; tapping it then opens Settings, as iOS does not
- * ask twice.
- */
+/** The camera window; after a no, "Enable camera" opens Settings, as iOS does not ask twice. */
 export function ScanWindow({
   size,
   cameraOn,
@@ -162,7 +155,6 @@ interface CornerProps {
   reduceMotion: boolean;
 }
 
-/** One corner mark over the camera picture; it closes in on a QR (.3 s, ease-out). */
 function Corner({ d, size, dx, dy, locked, reduceMotion }: CornerProps) {
   const theme = useTheme();
   const lock = useSharedValue(0);
@@ -209,7 +201,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // The corners' drop shadow on the camera picture (0 1px 3px, 30% black).
   cornerShadow: {
     shadowOpacity: 0.3,
     shadowRadius: 3,

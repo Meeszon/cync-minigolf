@@ -1,19 +1,15 @@
-// The golf ball's dimples, as in the App walkthrough: 362 dimples on an icosahedral (geodesic)
-// layout, like a real ball. The shader carves each dimple as a round bowl and needs, for any
-// direction, the two nearest dimple centres. Those come from a lookup map made once here:
-// an equirectangular image whose texels hold the nearest centre (left half) and the second
-// nearest (right half), packed as RGB directions.
+// The shader needs the two nearest dimple centres for any direction: an equirectangular map holds
+// the nearest (left half) and second nearest (right half) as RGB directions.
 
 /** Each face of the icosahedron is split this many times: 10 × 6² + 2 = 362 dimples. */
 const FREQUENCY = 6;
 
-/** Texels per half of the lookup map: about 0.7 degrees each, like the walkthrough's cube map. */
+/** Texels per half of the lookup map (about 0.7 degrees each). */
 export const DIMPLE_MAP_WIDTH = 512;
 export const DIMPLE_MAP_HEIGHT = 256;
 
 export type Direction = [number, number, number];
 
-/** The dimple centres, unit vectors. */
 export function dimpleCentres(frequency = FREQUENCY): Direction[] {
   const g = (1 + Math.sqrt(5)) / 2;
   const v: Direction[] = [
@@ -80,7 +76,6 @@ export function dimpleRadius(count: number): number {
   return 0.55 * Math.sqrt((8 * Math.PI) / (Math.sqrt(3) * count));
 }
 
-/** The direction at the centre of texel (i, j) of a width × height equirectangular map. */
 export function texelDirection(i: number, j: number, width: number, height: number): Direction {
   const lon = ((i + 0.5) / width - 0.5) * 2 * Math.PI;
   const lat = ((j + 0.5) / height) * Math.PI;
@@ -88,23 +83,21 @@ export function texelDirection(i: number, j: number, width: number, height: numb
   return [Math.cos(lon) * s, Math.cos(lat), Math.sin(lon) * s];
 }
 
-/** Packs a unit vector component into a byte, as the shader unpacks it (byte / 255 × 2 − 1). */
+/** The shader unpacks it as byte / 255 × 2 − 1. */
 export function packUnit(x: number): number {
   return Math.round(127.5 + 127.5 * x);
 }
 
 export interface DimpleMap {
-  /** Texels per half: the map image is twice this wide. */
+  /** Per half: the image is twice this wide. */
   width: number;
   height: number;
-  /** RGBA bytes, (2 × width) × height. */
   pixels: Uint8Array;
 }
 
 /**
- * Builds the dimple lookup map. Walks each row of texels and finds the nearest centre by a local
- * search on the dimples' neighbour graph (starting from the previous texel's answer); the second
- * nearest is always one of the nearest's neighbours. About 20 dot products a texel.
+ * Hill-climbs the neighbour graph from the previous texel's answer; the second nearest is always
+ * one of the nearest's neighbours.
  */
 export function buildDimpleMap(
   width = DIMPLE_MAP_WIDTH,
@@ -115,7 +108,6 @@ export function buildDimpleMap(
   const n = centres.length;
   const dot = (a: Direction, b: Direction) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-  // Neighbours: every centre within 1.5 dimple spacings.
   const spacing = Math.sqrt((8 * Math.PI) / (Math.sqrt(3) * n));
   const minDot = Math.cos(1.5 * spacing);
   const neighbours: number[][] = centres.map((a, i) =>
@@ -127,7 +119,6 @@ export function buildDimpleMap(
   for (let j = 0; j < height; j++) {
     for (let i = 0; i < width; i++) {
       const d = texelDirection(i, j, width, height);
-      // Nearest: hill-climb from the last answer.
       let bestDot = dot(centres[best], d);
       for (;;) {
         let moved = false;

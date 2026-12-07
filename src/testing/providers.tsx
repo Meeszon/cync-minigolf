@@ -1,4 +1,4 @@
-// Test helper: the providers every screen and component needs, on a 13 mini.
+// Sized as an iPhone 13 mini.
 
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';

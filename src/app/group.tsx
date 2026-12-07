@@ -9,11 +9,7 @@ import { BackToJoin } from '@/screens/back-to-join';
 import { groupRows } from '@/screens/your-group/group-flow';
 import { GroupRoundScreen } from '@/screens/your-group/group-round-screen';
 
-/**
- * Your group during the round (docs/screens/group-in-round.md): a page pushed over the round's
- * screen from its group button, with the Glide. × and Back to the round glide back down to it;
- * the round goes on underneath meanwhile.
- */
+/** Your group during the round (docs/screens/group-in-round.md). */
 export default function GroupRoute() {
   const glide = useGlideScreen();
   const status = useRound((s) => s.joinStatus);

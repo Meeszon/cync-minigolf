@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 
-// Stroke icons as drawn on the canvas (24-unit box, round caps and joins). Add one here when a
-// screen needs it, with the stroke width the canvas gives it.
+// 24-unit box, round caps and joins; each keeps the stroke width the design gives it.
 const icons = {
   back: { stroke: 2.2, body: <Path d="M15 6l-6 6 6 6" /> },
   help: {
@@ -72,7 +71,6 @@ const icons = {
       </>
     ),
   },
-  /** An open seat on Your group: type a name here. */
   pen: {
     stroke: 2,
     body: (
@@ -92,7 +90,6 @@ const icons = {
       </>
     ),
   },
-  /** Your group, on the round's screens. */
   group: {
     stroke: 2,
     body: (
@@ -103,7 +100,6 @@ const icons = {
       </>
     ),
   },
-  /** Fix a score: the square pen. */
   fixScore: {
     stroke: 2,
     body: (
@@ -113,12 +109,9 @@ const icons = {
       </>
     ),
   },
-  /** The chevron beside a title that switches views (Hole N, Scores). */
   chevronDown: { stroke: 2.4, body: <Path d="M6 9l6 6 6-6" /> },
-  /** Fix a score's hole stepper. */
   chevronLeft: { stroke: 2.4, body: <Path d="m15 18-6-6 6-6" /> },
   chevronRight: { stroke: 2.4, body: <Path d="m9 18 6-6-6-6" /> },
-  /** Fix a score: cancel (put the scores back), done (keep them), one stroke less or more. */
   close: {
     stroke: 2,
     body: (
@@ -128,14 +121,12 @@ const icons = {
       </>
     ),
   },
-  /** Results: share the results (an arrow up out of a tray). */
   share: {
     stroke: 2.2,
     body: <Path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />,
   },
-  /** Your group during the round, Results: close (an ×, drawn a little heavier than Fix's). */
+  /** An × a little heavier than `close`. */
   dismiss: { stroke: 2.2, body: <Path d="M6 6l12 12M18 6L6 18" /> },
-  /** Your group during the round: adding or removing a player (a bare question mark). */
   question: {
     stroke: 2.2,
     body: (
@@ -156,7 +147,6 @@ const icons = {
       </>
     ),
   },
-  /** The (i) in the tee circle: watch how it works. */
   info: {
     stroke: 1.5,
     body: (
@@ -177,7 +167,7 @@ interface IconProps {
   color: string;
 }
 
-/** A stroke icon from the canvas. Decorative: the button around it carries the label. */
+/** Decorative: the button around it carries the label. */
 export function Icon({ name, size, color }: IconProps) {
   const icon = icons[name];
   return (

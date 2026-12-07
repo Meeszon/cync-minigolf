@@ -4,34 +4,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GameState } from '@/domain';
 import type { motion as motionTokens } from '@/theme/motion';
 
-/**
- * - wait: before the round, every ball out of sight under the screen.
- * - landing: the round has started; the first ball rolls onto the tee.
- * - live: the round is on.
- */
+/** landing: the round has started and the first ball rolls onto the tee. */
 export type RoundPhaseName = 'wait' | 'landing' | 'live';
 
 interface RoundPhase {
   phase: RoundPhaseName;
-  /** The tee ring flashes: the ball is rolling onto it. */
   flash: boolean;
   sheetOpen: boolean;
   openSheet: () => void;
   closeSheet: () => void;
-  /** The (i) in the tee circle: once the sheet has been put away, while the round waits. */
   infoShown: boolean;
 }
 
-/**
- * Round not started → In round (the walkthrough's wait / pre / land / live, and the instruction
- * sheet I2): the sheet comes up 420 ms after the screen comes in while the round has not started.
- * When the round starts with the sheet up, the sheet goes down first and everything else waits
- * 280 ms (the walkthrough's `tee`, then `teeGo`): only then does the screen change. The ball
- * starts rolling onto the tee 40 ms into the landing, as the ring starts its flash; 1660 ms after
- * that the tee is gone.
- *
- * A screen that comes in with the round already on (joined late, relaunched) starts live.
- */
+/** Round not started → In round. Joined late or relaunched, it starts live. */
 export function useRoundPhase(
   status: GameState['status'],
   reduceMotion: boolean,
@@ -43,7 +28,7 @@ export function useRoundPhase(
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetDone, setSheetDone] = useState(false);
 
-  // The round starts. With the sheet up it goes down first, and the landing waits for it.
+  // With the sheet up, it goes down first and the landing waits for it.
   if (status !== 'notStarted' && phase === 'wait' && !starting) {
     setStarting(true);
     if (sheetOpen && !reduceMotion) setSheetOpen(false);
@@ -58,7 +43,6 @@ export function useRoundPhase(
     return () => clearTimeout(timer);
   }, [motion.start.afterSheet, phase, starting]);
 
-  // The landing's steps: the tee ring flashes as the ball rolls on; then the tee is gone.
   useEffect(() => {
     if (phase !== 'landing') return;
     const { start } = motion;
@@ -75,9 +59,8 @@ export function useRoundPhase(
     return () => timers.forEach(clearTimeout);
   }, [motion, phase, reduceMotion]);
 
-  // Every time the screen comes in while the round waits, the sheet comes up 420 ms later; but not
-  // when it comes back from a page over it (Your group during the round) after the sheet was put
-  // away: the (i) is there for that.
+  // The sheet comes up each time the screen comes in while the round waits, but not after it was
+  // put away: the (i) is there for that.
   const waiting = useRef(phase === 'wait' && !starting);
   const seen = useRef(sheetDone);
   useEffect(() => {

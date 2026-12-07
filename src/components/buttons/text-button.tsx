@@ -9,17 +9,13 @@ import { PressableScale } from './pressable-scale';
 interface TextButtonProps {
   label: string;
   onPress: () => void;
-  /** 48 by default (Hole in one's Keep playing). */
   height?: number;
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
-/**
- * A quiet button: only its label (the button style, 18/22, white), the full width it is given and
- * 48 tall, shrinking to .97 under the finger like the primary button above it.
- */
+/** A quiet button: only its label. */
 export function TextButton({
   label,
   onPress,

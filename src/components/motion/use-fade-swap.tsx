@@ -13,26 +13,15 @@ import { motion } from '@/theme/motion';
 import { bezier, evenWhenReduced } from './easing';
 
 interface FadeSwapOptions {
-  /**
-   * Comes in only after what it replaces has started to go (the editor's parts as Fix a score
-   * opens: 60 ms). Default: at once (the hole's parts as it closes).
-   */
+  /** Comes in only after what it replaces has started to go. */
   late?: boolean;
-  /** Rises this far as it comes in, and drops as far as it goes (the intro: 8). */
+  /** Rises this far as it comes in, and drops as far as it goes. */
   lift?: number;
-  /**
-   * Read when `shown` changes: jump to the end without motion (its layer is out of sight, e.g.
-   * the hole view while Scores is up, and comes in with that layer's own Glide).
-   */
+  /** Read when `shown` changes: jump without motion (for a layer that is out of sight). */
   instant?: boolean;
 }
 
-/**
- * Parts that swap in place on one view without moving (Fix a score opening on the hole, the
- * walkthrough's edVals): what goes fades out in 200 ms (CSS ease-out), what comes fades in over
- * 280 ms on the `out` curve, so the two overlap and the place is never empty. Reduced motion:
- * the same fades over 200 ms, no lift, no wait.
- */
+/** Parts that cross-fade in place; the fades overlap so the place is never empty. */
 export function useFadeSwap(shown: boolean, options: FadeSwapOptions = {}) {
   const { late = false, lift = 0, instant = false } = options;
   const reduceMotion = useReducedMotion();
@@ -80,12 +69,11 @@ export function useFadeSwap(shown: boolean, options: FadeSwapOptions = {}) {
 interface FadeSwapViewProps extends FadeSwapOptions {
   shown: boolean;
   style?: StyleProp<ViewStyle>;
-  /** While shown (hidden, it takes no touches and VoiceOver skips it). */
   pointerEvents?: 'auto' | 'box-none';
   children?: ReactNode;
 }
 
-/** A view that fades in and out with `useFadeSwap`; hidden, it takes no touches. */
+/** Hidden, it takes no touches and VoiceOver skips it. */
 export function FadeSwapView({
   shown,
   style,

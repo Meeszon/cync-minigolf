@@ -9,9 +9,9 @@ import { holeInOneLayout } from './hole-in-one-layout';
 import { couponAt, sheenAt, type MomentLayout } from './moment-plan';
 import { sinceBack, type ClockProps } from './use-moment-clock';
 
-/** The camera's tilt: the hole is an ellipse half as tall as it is wide. */
+// The camera's tilt: the hole is an ellipse half as tall as it is wide.
 const SQUASH = 0.5;
-/** The copy in the hole is gone before the sheen runs. */
+// The copy in the hole is gone before the sheen runs.
 const NO_SHEEN = { opacity: 0 };
 
 interface CouponRiseProps extends ClockProps {
@@ -24,16 +24,8 @@ interface CouponRiseProps extends ClockProps {
 }
 
 /**
- * The coupon rising out of the hole: until the hole has shut under it, only what is above the
- * hole's middle, or inside the hole, shows; then all of it. A tap drops it into the Order tab.
- *
- * Clipped by plain views, not a MaskedView: `@react-native-masked-view/masked-view` is a legacy
- * (Paper) component that runs through the New Architecture's interop layer (DECISIONS: Hole in one
- * after the first phone check). Two copies of
- * the ticket on one clock: one in a box that ends at the hole's middle (it grows to the whole
- * screen once the hole has shut), one in the lower half of the hole (a circle clip squashed to the
- * hole's ellipse, its content unsquashed), hidden once the hole has shut. The two regions meet on
- * one pixel row and never overlap, so nothing is drawn twice.
+ * Until the hole has shut, only what is above its middle or inside it shows: two copies of the
+ * ticket clipped by plain views, not a MaskedView (DECISIONS: No MaskedView in the moment).
  */
 export const CouponRise = memo(function CouponRise({
   clock,

@@ -20,35 +20,26 @@ import { useShake } from '../motion/use-shake';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-/** The walkthrough's "code accepted" sequence (17 Nov), in ms from the moment the code is right. */
+/** When each step of the code-accepted sequence starts, in ms after the code is right. */
 export const ACCEPTED = {
-  /** The boxes turn white one by one, this far apart. */
+  /** Between one box turning white and the next. */
   stagger: 50,
-  /** Then they slide together and shrink away... */
   merge: 420,
-  /** ...into one white disc with a tick. */
   disc: 540,
 } as const;
 
 interface CodeBoxesProps {
   value: string;
   length?: number;
-  /** Typing: the box the next digit goes in has a white ring. */
+  /** Rings the box the next digit goes in. */
   typing: boolean;
-  /** Goes up by one for each wrong code: the row shakes. */
+  /** Goes up by one per wrong code; each bump shakes the row. */
   shakeCount: number;
-  /** The code was right: play the accepted sequence. */
   accepted: boolean;
-  /** Tapping the boxes (to type the code). */
   onPress?: () => void;
   accessibilityLabel: string;
 }
 
-/**
- * The code boxes (Join a round): one box per digit, an empty box shows a small dot. A wrong code
- * shakes the row; a right one turns the boxes white one by one, slides them together and leaves
- * a white disc with a tick.
- */
 export function CodeBoxes({
   value,
   length = 4,
@@ -82,7 +73,6 @@ export function CodeBoxes({
             digit={value[i]}
             current={i === current}
             accepted={accepted}
-            // How far this box travels to the middle of the row when they merge.
             toCentre={(rowWidth - w) / 2 - i * (w + gap)}
           />
         ))}
@@ -215,7 +205,7 @@ function AcceptedDisc({ shown, size }: { shown: boolean; size: number }) {
   }, [motion, progress, reduceMotion, shown, tick]);
 
   const discStyle = useAnimatedStyle(() => ({
-    // The opacity is done in the first 160 ms of the 420 ms scale.
+    // Fully opaque early in the scale-up.
     opacity: Math.min(1, progress.get() * 2.6),
     transform: reduceMotion ? [] : [{ scale: 0.4 + 0.6 * progress.get() }],
   }));

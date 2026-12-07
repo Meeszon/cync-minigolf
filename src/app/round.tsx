@@ -9,10 +9,7 @@ import { RoundScreen } from '@/screens/round/round-screen';
 import { useRoundCover } from '@/screens/round/use-round-cover';
 import { useRoundExit } from '@/screens/round/use-round-exit';
 
-/**
- * Round not started and In round: one screen (docs/screens/in-round.md). It comes after Your
- * group (Join the round), or straight from a relaunch. When the round ends it goes on to Results.
- */
+/** Round not started and In round (docs/screens/in-round.md). */
 export default function RoundRoute() {
   const glide = useGlideScreen();
   const { focused, covered, openGroup } = useRoundCover(glide);

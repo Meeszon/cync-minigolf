@@ -47,24 +47,15 @@ import { usePickFlow } from './use-pick-flow';
 interface PickBallScreenProps {
   seats: readonly Seat[];
   players: readonly Player[];
-  /** Your group's rows (groupRows). */
   group: readonly GroupRow[];
   claimBall: (ball: BallId) => Promise<SendResult>;
   releaseBall: (ball: BallId) => Promise<SendResult>;
   nameBall: (ball: BallId, name: string) => Promise<SendResult>;
-  /** Back from Pick your ball: leave the round. */
   onLeave: () => void;
-  /** Join the round, on Your group: on to the round. */
   onJoin: () => void;
 }
 
-/**
- * Pick your ball, Your name and Your group (PickBall, YourName and Group-Start on All screens;
- * transition B and Scr_name on the App walkthrough), one screen on one ground: the round's balls
- * in their seats; the one you pick turns 3D and rises and spins up into Your name, where it floats
- * and sways while you type your name. Continue rolls it into your seat on Your group, where
- * friends drop in live and open seats get names. Back rewinds each step.
- */
+/** Pick your ball, Your name and Your group as one screen, so the picked ball travels across. */
 export function PickBallScreen({
   seats,
   players,
@@ -82,7 +73,6 @@ export function PickBallScreen({
   const art = useBallArt();
   const toast = useToast();
 
-  // Where things sit (seat-layout.ts).
   const headerBottom = useHeaderBottom();
   const buttonBottom = insets.bottom + theme.layout.buttonBottom;
   const buttonTop = height - buttonBottom - theme.layout.buttonHeight;
@@ -96,7 +86,6 @@ export function PickBallScreen({
     [buttonTop, headerBottom, seats.length, width],
   );
   const geometry = useGroupGeometry();
-  // How far the keyboard has lifted the ball's layer on Your name (useKeyboardLift writes it).
   const heroLift = useSharedValue(0);
   const heroSpots = useMemo(
     () => ({
@@ -110,7 +99,6 @@ export function PickBallScreen({
   const hero = useHeroBall(heroSpots);
   const names = useGroupNames({ rows: group, nameBall, toast });
 
-  // Back after a relaunch with a name given: straight to Your group.
   const [initial] = useState(() =>
     startingFlow(players.find((p) => seats.some((s) => s.mine && s.ball === p.ball))),
   );
@@ -133,17 +121,13 @@ export function PickBallScreen({
   const naming = isNaming(phase);
   const grouping = isGrouping(phase);
   const picking = phase === 'pick';
-  // Back from Your group or to Pick your ball: things swap downwards.
   const backwards = phase === 'unseating' || phase === 'returning';
-  // The seat ball in your row shows once the ball has landed on it (at once under reduced motion).
   const landed = phase === 'group' || phase === 'joining' || (grouping && reduceMotion);
-  // The selection ring stays on while the claim is out.
   const selecting = picking || phase === 'claiming';
   const heroSeat = seats.find((s) => s.ball === hero.ball);
 
-  // Around the ball (Glide, vertical): up when it rises, down on Back.
   const pickStyle = useGlideSwap(!away, away ? 1 : -1);
-  // Back from Your group, Your name comes in from above once the ball has passed it (400 ms).
+  // Back from Your group, Your name waits for the ball to pass it.
   const nameStyle = useGlideSwap(naming, backwards || (!naming && !grouping) ? -1 : 1, {
     inDelay: phase === 'unseating' ? NAME_BACK_IN_MS : undefined,
   });
@@ -151,7 +135,6 @@ export function PickBallScreen({
   const nameTop = headerBottom + PICK_LAYOUT.nameTop;
   const keyboard = useKeyboardLift({
     nameTop,
-    // The ball may rise until it is just under the header.
     ballRoom: heroSpots.name.y - heroSpots.name.size / 2 - headerBottom - theme.spacing.xs,
     errorShown: flow.state.nameError,
     heroLift,
@@ -164,7 +147,7 @@ export function PickBallScreen({
         left={<RoundIconButton icon="back" label="Back" onPress={flow.back} />}
         title={pageTitle(phase)}
         titleDir={backwards ? -1 : 1}
-        // OPEN: Help and Profile. Where Help goes is not designed yet.
+        // OPEN: Help and Profile.
         right={<RoundIconButton icon="help" label="Help" />}
       />
 
@@ -266,10 +249,7 @@ export function PickBallScreen({
           ) : null}
         </Animated.View>
 
-        {/*
-          Two views, one transform each: the outer one rides up with the keyboard, the inner one
-          glides in and out (two animated styles setting the same transform on one view fight).
-        */}
+        {/* Two views: two animated styles setting the same transform on one view fight. */}
         <Animated.View
           pointerEvents={naming ? 'box-none' : 'none'}
           accessibilityElementsHidden={!naming}
@@ -295,7 +275,6 @@ export function PickBallScreen({
               autoCorrect={false}
               spellCheck={false}
               maxLength={NAME_MAX_LENGTH}
-              // Return puts the keyboard away; Continue goes on.
               returnKeyType="done"
               editable={naming}
               error={flow.state.nameError ? MESSAGES.noName : null}
@@ -319,7 +298,7 @@ export function PickBallScreen({
                 ? () => void flow.continueOn()
                 : () => void flow.confirm()
           }
-          // Dimmed until there is a name; a tap then points at the field.
+          // Dimmed but still tappable: a tap points at what's missing.
           dimmed={grouping ? false : away ? typed === '' : !flow.picked}
           accessibilityHint={away && !grouping && typed === '' ? MESSAGES.noName : undefined}
           testID="pick-ball-button"
@@ -337,7 +316,6 @@ export function PickBallScreen({
   );
 }
 
-/** Back from Your group: Your name's words come in this long after the tap. */
 const NAME_BACK_IN_MS = 400;
 
 function seatLabel(seat: Seat, picked: boolean): string {
@@ -347,11 +325,8 @@ function seatLabel(seat: Seat, picked: boolean): string {
   return picked ? `${ball}, picked` : ball;
 }
 
-/**
- * The balls you did not pick don't glide (too busy around the rising ball): they fade where they
- * are and settle back to .94 (200 ms); on Back they return, 260 ms from 120 ms. The picked one is
- * hidden under the 3D ball meanwhile, so the whole grid can fade as one.
- */
+// The other balls fade in place rather than glide (too busy around the rising ball); the picked
+// one is hidden under the 3D ball meanwhile, so the grid can fade as one.
 function useSeatsAway(away: boolean) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -375,16 +350,8 @@ function useSeatsAway(away: boolean) {
   }));
 }
 
-/**
- * With the keyboard up, Your name moves up just enough that the field sits right on the keyboard,
- * 6 px above it (with an error, its line under the field does). Moving no further than that
- * keeps the heading clear of the ball, which goes up with it but no further than just under the
- * header. The lift is worked out on the UI thread from the keyboard's height each frame
- * (useAnimatedKeyboard), so it follows the keyboard exactly, opening and closing, with nothing on
- * the JS thread: no listeners, no timing, no state or layout change. The block's height is
- * measured once when it is laid out (the heading may wrap to two lines on a narrow phone; the
- * error line keeps its room, so it does not change).
- */
+// Lifts Your name just enough that the field (or its error) sits on the keyboard; the ball rises
+// with it, but no higher than just under the header.
 function useKeyboardLift({
   nameTop,
   ballRoom,
@@ -394,7 +361,6 @@ function useKeyboardLift({
   nameTop: number;
   ballRoom: number;
   errorShown: boolean;
-  /** Written with how far the ball's layer is lifted. */
   heroLift: SharedValue<number>;
 }) {
   const { height } = useWindowDimensions();
@@ -402,9 +368,8 @@ function useKeyboardLift({
   const keyboard = useAnimatedKeyboard();
   const blockHeight = useSharedValue(0);
   const gap = theme.layout.keyboardGap;
-  // The room the error line keeps under the field (TextField: 8 px, then a 20 px line).
+  // The room TextField keeps for its error line under the field.
   const errorRoom = theme.spacing.xs + (theme.text.status.lineHeight ?? 0);
-  // How much of that room counts: all of it while the error shows.
   const error = useSharedValue(errorShown ? 1 : 0);
   useEffect(() => {
     error.set(withTiming(errorShown ? 1 : 0, { duration: 200 }));

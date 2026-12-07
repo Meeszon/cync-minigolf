@@ -27,36 +27,20 @@ import {
 import { ThemedText } from '../themed-text';
 
 interface ScreenHeaderProps {
-  /** A round icon button, or nothing. */
   left?: ReactNode;
   title: string;
-  /**
-   * When the title changes in place (Your ball → Your name): the old one glides out and the new
-   * one in, upwards (1) or downwards (-1), half as far as content.
-   */
+  /** Which way a changed title glides in place. */
   titleDir?: GlideDirection;
-  /**
-   * A title with the same key changes in place without the swap (the round's "Hole 1" → "Hole 2").
-   * Defaults to the title itself.
-   */
+  /** A title with the same key changes without the swap. Defaults to the title itself. */
   titleKey?: string;
-  /** The title is a switch (Hole N ⇄ Scores): a chevron shows beside it and it takes a tap. */
+  /** The title is a switch: a chevron shows beside it and it takes a tap. */
   chevron?: boolean;
-  /**
-   * The switch's other title ("Scores"), stacked on the title: `showAlt` swaps them in place with
-   * the vertical Glide, half as far as content (to the other title upwards, back downwards), and
-   * turns the chevron over (460 ms).
-   */
+  /** The switch's other title; `showAlt` swaps them in place and turns the chevron over. */
   altTitle?: string;
   showAlt?: boolean;
   onTitlePress?: () => void;
-  /** What tapping the title does, for VoiceOver. */
   titleAccessibilityLabel?: string;
-  /**
-   * The hole stepper (Fix a score): ‹ and › either side of the title. As it shows they fade in
-   * and the switch's chevron fades out (`useFadeSwap`), the title staying where it is; the title
-   * takes no tap meanwhile.
-   */
+  /** ‹ and › either side of the title; the title takes no tap meanwhile. */
   stepper?: HeaderStepper;
   right?: ReactNode;
 }
@@ -73,17 +57,12 @@ export interface HeaderStepper {
   nextLabel: string;
 }
 
-/** The space a missing side button keeps, so the title stays centred. */
+/** Keeps a missing side button's space, so the title stays centred. */
 function Slot({ children }: { children?: ReactNode }) {
   const { layout } = useTheme();
   return <View style={{ width: layout.iconButtonSize }}>{children}</View>;
 }
 
-/**
- * The header row every screen has: a round button on each side and the page name between them
- * (18/22), 44 px tall, just under the status bar. In a screen Glide the title glides half as far
- * as the content and the buttons stay put.
- */
 export function ScreenHeader({
   left,
   title,
@@ -101,7 +80,6 @@ export function ScreenHeader({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const titleHeight = theme.layout.iconButtonSize;
-  // The walkthrough's switch: 30 each side, the chevron 8 from its right edge.
   const titleText = (
     <>
       {altTitle !== undefined ? (
@@ -135,7 +113,6 @@ export function ScreenHeader({
     >
       <Slot>{left}</Slot>
       <GlideView k={theme.motion.glide.title} style={styles.titleBox}>
-        {/* The first title just shows; a later one swaps in. */}
         <LayoutAnimationConfig skipEntering>
           <Animated.View
             key={titleKey ?? title}
@@ -172,11 +149,7 @@ export function ScreenHeader({
   );
 }
 
-/**
- * Two titles in one place (the walkthrough's tA / tB): the one showing glides out half as far as
- * content, the other in. The box is as wide as the wider of the two (measured), as the
- * walkthrough's grid stacks them, so the chevron keeps its place and its gap to either.
- */
+/** As wide as the wider title (measured), so the chevron keeps its place for either. */
 function TitlePair({
   title,
   altTitle,
@@ -228,12 +201,7 @@ function TitlePair({
   );
 }
 
-/**
- * ‹ and › either side of the title (the walkthrough's hole stepper: 36 × 44 each, 2 from a title
- * at least 84 wide). The title itself stays the header's own; between the arrows sits an unseen
- * copy of it, so they keep their distance from a title of any width. A hole that cannot be
- * reached fades its arrow to 30%.
- */
+/** An unseen copy of the title sits between the arrows, so they keep their distance at any width. */
 function Stepper({ stepper, title }: { stepper: HeaderStepper; title: string }) {
   const theme = useTheme();
   const fix = theme.fix;
@@ -306,17 +274,12 @@ function StepArrow({
   );
 }
 
-/**
- * The switch's chevron: turns over (180°, 460 ms) while the other title shows; fades out while
- * the hole stepper is up.
- */
 function Chevron({ over, hidden, instant }: { over: boolean; hidden: boolean; instant: boolean }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const turn = useSharedValue(over ? 180 : 0);
   useEffect(() => {
     const to = over ? 180 : 0;
-    // Reduced motion: nothing spins; it just turns.
     turn.set(
       reduceMotion
         ? to
@@ -338,7 +301,6 @@ function Chevron({ over, hidden, instant }: { over: boolean; hidden: boolean; in
   );
 }
 
-/** Where the header row ends, for content placed under it. */
 export function useHeaderBottom(): number {
   const theme = useTheme();
   const insets = useSafeAreaInsets();

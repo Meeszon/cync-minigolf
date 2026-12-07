@@ -26,23 +26,17 @@ import { useJoinFlow } from './use-join-flow';
 
 const ERRORS = {
   wrongCode: "That code doesn't match a round. Check your receipt.",
-  // Round service unreachable: the same line, in other words.
   unreachable: "Couldn't reach the round. Check your connection and try again.",
 } as const;
 
 interface JoinScreenProps {
   join: (code: string) => Promise<JoinStatus>;
-  /** The code was right: on to Pick your ball. */
   onJoined: () => void;
   /** False while the screen is covered (or still gliding in): the camera pauses. */
   cameraLive?: boolean;
 }
 
-/**
- * Join a round (Scan-CameraOff, -CameraOn and -Code on All screens): the camera window with the
- * code boxes under it. Tap the window to turn the camera on and scan the receipt's QR, or tap the
- * boxes to type its 4-digit code on the number pad.
- */
+/** Join a round: scan the receipt's QR in the camera window, or type its 4-digit code. */
 export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -61,14 +55,13 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
     if ((await access.request()).granted) flow.cameraOn();
   };
 
-  // Where things sit, from the artboard (390 × 844), measured from the header and the window.
+  // Artboard points, measured from the header and the window.
   const headerBottom = useHeaderBottom();
   const windowSize = Math.min(318, width - 72);
   const windowTop = headerBottom + 70;
   const lineTop = windowTop + windowSize + 22;
   const boxesTop = lineTop + 70;
   const { codeBoxHeight } = theme.layout;
-  // Typing the code: the line and the boxes travel up under the header.
   const lineShift = headerBottom + 58 - lineTop;
   const boxesShift = headerBottom + 108 - boxesTop;
   const errorTop =
@@ -88,7 +81,7 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
   return (
     <Screen testID="join-screen">
       <ScreenHeader
-        // OPEN: Help and Profile. Where these go is not designed yet.
+        // OPEN: Help and Profile.
         left={<RoundIconButton icon="help" label="Help" />}
         title="Join a round"
         right={<RoundIconButton icon="profile" label="Profile" />}
@@ -156,12 +149,7 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
           </ThemedText>
         </Animated.View>
 
-        <BottomNav
-          centre={{ kind: 'join' }}
-          // Order and Stats come in M2.
-          style={motion.nav}
-          inert={typing}
-        />
+        <BottomNav centre={{ kind: 'join' }} style={motion.nav} inert={typing} />
 
         <Animated.View
           style={[
@@ -193,7 +181,7 @@ function useCameraAccess(onGranted: () => void) {
   const [permission, request, check] = useCameraPermissions();
   const granted = permission?.granted ?? false;
 
-  // Allowed before (or just now, in Settings): the camera is on by itself; the phone only asks once.
+  // Allowed before (or just now, in Settings): the camera comes on by itself.
   useEffect(() => {
     if (granted) onGranted();
   }, [granted, onGranted]);
@@ -220,17 +208,11 @@ interface JoinMotionInput {
   padShown: boolean;
   error: boolean;
   accepted: boolean;
-  /** How far the line and the boxes travel up while typing. */
   lineShift: number;
   boxesShift: number;
 }
 
-/**
- * The walkthrough's motion between scanning and typing (Glide, vertical): the window glides out
- * 12 px up (140 ms) and back (260 ms from 80 ms); the pad glides in from below; the line's words
- * crossfade; the nav fades; the line and the boxes travel up (360 ms). Under reduced motion only
- * opacity changes, and things that move jump.
- */
+// Scanning ⇄ typing. Under Reduce Motion only opacity changes; things that move jump.
 function useJoinMotion({
   typing,
   padShown,

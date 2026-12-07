@@ -18,20 +18,14 @@ interface RunningMotion {
 }
 
 export interface BallMotionControls {
-  /** Starts a motion from wherever the ball is now. It replaces any motion that is running. */
+  /** Starts from wherever the ball is now, replacing any running motion. */
   play: (motion: BallMotion, onDone?: () => void) => void;
-  /** Stops the motion where it is. */
   stop: () => void;
-  /** Puts the ball in a pose at once, stopping any motion. */
   place: (pose: BallPose) => void;
 }
 
 /**
- * The ball's pose, and the controls that move it. Work only happens while a motion runs: a frame
- * callback on the UI thread writes the pose in place each frame, and switches itself off when the
- * motion ends. A still ball costs nothing. Off screen nothing runs either: the callback pauses
- * while the screen is not focused (and stops for good on unmount).
- *
+ * A UI-thread frame callback writes the pose only while a motion runs and the screen is focused.
  * Reduce Motion: a motion jumps to its end, and the sway stays still.
  */
 export function useBallMotion(initial: BallPose): [SharedValue<BallPose>, BallMotionControls] {
@@ -45,7 +39,7 @@ export function useBallMotion(initial: BallPose): [SharedValue<BallPose>, BallMo
   const current = useRef<{ id: number; onDone?: () => void } | null>(null);
   const nextId = useRef(1);
 
-  // The frame callback, for `ended` (which the callback itself calls, so it is made first).
+  // `ended` is made before the frame callback it switches off, so it reaches it through a ref.
   const frameRef = useRef<FrameCallback | null>(null);
 
   const ended = useCallback((id: number) => {
@@ -66,7 +60,7 @@ export function useBallMotion(initial: BallPose): [SharedValue<BallPose>, BallMo
     }
     const t = (info.timestamp - startedAt.get()) / 1000;
     const done = applyMotion(run.motion, t, start.get(), pose.get());
-    // The pose is written in place; this tells the canvas it changed.
+    // Written in place, so the canvas must be told it changed.
     pose.modify();
     if (done) {
       running.set(null);
@@ -78,7 +72,6 @@ export function useBallMotion(initial: BallPose): [SharedValue<BallPose>, BallMo
     frameRef.current = frame;
   }, [frame]);
 
-  // Off screen, nothing runs. Back on screen, a running motion carries on.
   useEffect(() => {
     frame.setActive(focused && current.current !== null);
   }, [focused, frame]);
@@ -90,7 +83,6 @@ export function useBallMotion(initial: BallPose): [SharedValue<BallPose>, BallMo
       current.current = { id, onDone };
       if (previous) previous.onDone = undefined;
       if (reduced) {
-        // Jump to the end (the sway has none: the ball stays as it is).
         running.set(null);
         frame.setActive(false);
         if (motion.type !== 'sway') {

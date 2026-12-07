@@ -1,9 +1,4 @@
-// Pick your ball → Your name → Your group, as one screen (the walkthrough's Scr_pick, transition
-// B, and Scr_name, which holds Your name and Your group): tap the seat ball whose logo color
-// matches the ball in your hand, tap "This is my ball", and the ball rises and spins up into Your
-// name, where you type your name. Continue rolls it into your seat on Your group, where friends
-// drop in and open seats get names; Join the round goes on. The claim and the names go through
-// the round store; another phone can take a ball first.
+// Pick your ball → Your name → Your group, as one screen's pure state.
 
 import { colorsOf, NAME_MAX_LENGTH, type Ball, type BallId, type Player } from '@/domain';
 import type { SendRejection } from '@/round';
@@ -47,10 +42,7 @@ export function seatsFor(
   });
 }
 
-/**
- * The ball that is picked: the ball that was tapped while it is free (or this phone's), else the
- * ball this phone holds (after a relaunch), else the only free ball left (it is picked for you).
- */
+/** The tapped ball while free, else this phone's ball, else the only free ball left. */
 export function pickedBall(seats: readonly Seat[], selected: BallId | null): BallId | null {
   const tapped = seats.find((s) => s.ball === selected);
   if (tapped && !tapped.taken) return tapped.ball;
@@ -65,16 +57,13 @@ export function nameForField(player: Player | undefined): string {
   return player?.named ? player.name : '';
 }
 
-// ---------------------------------------------------------------------------------------------
-// What the screen says.
-
 export const MESSAGES = {
   noPick: 'Tap the ball with the same logo color as yours.',
   noName: 'Type your name to go on.',
   unreachable: "Couldn't reach the round. Check your connection and try again.",
 } as const;
 
-/** Tapping a ball another phone has (the walkthrough's line). */
+/** Tapping a ball another phone has. */
 export function takenMessage(seat: Seat): string {
   const color = seat.colorName.toLowerCase();
   const who = seat.holder ?? 'Someone else';
@@ -98,20 +87,9 @@ export function claimRefusedMessage(reason: SendRejection, seat: Seat | undefine
   }
 }
 
-// ---------------------------------------------------------------------------------------------
-// The steps.
-
 /**
- * - pick: the balls in their seats; tap one, then "This is my ball".
- * - claiming: the claim is with the round service.
- * - rising: the ball rises and spins up to Your name.
- * - name: Your name, the ball floating and swaying.
- * - saving: the name is with the round service.
- * - returning: Back: the ball rewinds down into its seat.
- * - seating: the name is in: the ball rolls into your seat on Your group.
- * - group: Your group.
- * - joining: Join the round: the names still being typed are sent.
- * - unseating: Back from Your group: the ball rolls out of its seat up to Your name.
+ * claiming/saving/joining wait on the round service; rising, returning, seating and unseating are
+ * the ball's moves between Pick your ball, Your name and Your group.
  */
 export type PickPhase =
   | 'pick'
@@ -129,39 +107,33 @@ export interface PickFlowState {
   phase: PickPhase;
   /** The ball last tapped (it may have been taken since). */
   selected: BallId | null;
-  /** The name field. */
   name: string;
   /** Continue was tapped with no name: the field shows its error. */
   nameError: boolean;
-  /** Goes up by one each time (the field shakes). */
+  /** Goes up by one each time the field should shake. */
   shakeCount: number;
 }
 
 export type PickFlowAction =
   | { type: 'select'; ball: BallId }
   | { type: 'claim' }
-  /** The claim went through (or the ball was already this phone's): up it goes. */
+  /** The claim went through (or the ball was already this phone's). */
   | { type: 'rise'; name: string }
   | { type: 'refused' }
-  /** The ball has (almost) landed: Your name comes in. */
   | { type: 'landed' }
   | { type: 'back' }
-  /** On the way back the ball is (almost) in its seat: Pick your ball is back. */
   | { type: 'returned' }
   | { type: 'typed'; name: string }
-  /** Continue with no name. */
   | { type: 'noName' }
   | { type: 'save' }
-  /** The name was not taken in: Your name stays. */
+  /** The name was not taken in. */
   | { type: 'saved' }
-  /** The name is in: the ball rolls into its seat. */
+  /** The name is in. */
   | { type: 'seat' }
-  /** The ball has landed in its seat. */
   | { type: 'seated' }
   | { type: 'join' }
   /** Join the round is done (gone on, or a name was turned down). */
   | { type: 'joinDone' }
-  /** On the way back up the ball has (almost) reached Your name's spot. */
   | { type: 'unseated' };
 
 export const initialPickFlow: PickFlowState = {
@@ -172,10 +144,7 @@ export const initialPickFlow: PickFlowState = {
   shakeCount: 0,
 };
 
-/**
- * Where the screen starts. This phone's ball with a name (back after a relaunch, past Your name):
- * Your group, the ball in its seat. Otherwise Pick your ball.
- */
+/** After a relaunch past Your name, start on Your group; otherwise on Pick your ball. */
 export function startingFlow(mine: Player | undefined): PickFlowState {
   if (!mine?.claimed || !mine.named) return initialPickFlow;
   return { ...initialPickFlow, phase: 'group', selected: mine.ball, name: mine.name };
@@ -229,22 +198,19 @@ export function pickFlow(state: PickFlowState, action: PickFlowAction): PickFlow
   }
 }
 
-/** The pick content is away (the ball is up, or on its way): Your name or Your group shows. */
+/** Your name or Your group shows (or the ball is on its way there). */
 export function isAway(phase: PickPhase): boolean {
   return phase !== 'pick' && phase !== 'claiming' && phase !== 'returning';
 }
 
-/** Your name's content shows (on the way back from Your group too). */
 export function isNaming(phase: PickPhase): boolean {
   return phase === 'name' || phase === 'saving' || phase === 'unseating';
 }
 
-/** Your group's content shows (the ball on its way into its seat too). */
 export function isGrouping(phase: PickPhase): boolean {
   return phase === 'seating' || phase === 'group' || phase === 'joining';
 }
 
-/** The header's page name. */
 export function pageTitle(phase: PickPhase): string {
   if (isGrouping(phase)) return 'Your group';
   return isAway(phase) ? 'Your name' : 'Your ball';

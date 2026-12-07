@@ -4,10 +4,10 @@ export interface Random {
   next(): number;
   /** In [min, max). */
   between(min: number, max: number): number;
-  /** A whole number in [min, max]. */
+  /** Whole, in [min, max]. */
   int(min: number, max: number): number;
   chance(probability: number): boolean;
-  /** Picks by weight: `[value, weight]` pairs. */
+  /** `[value, weight]` pairs. */
   weighted<T>(options: readonly (readonly [T, number])[]): T;
   shuffle<T>(items: readonly T[]): T[];
 }

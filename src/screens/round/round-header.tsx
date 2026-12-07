@@ -9,10 +9,7 @@ import { FIX_COPY } from './fix-intro';
 import { ROUND_COPY } from './round-copy';
 import type { FixScore } from './use-fix-score';
 
-/**
- * The round's header: Your group, the Hole N ⇄ Scores switch and the pen; while a score is being
- * fixed, ×, the hole stepper and ✓ in their places.
- */
+/** While a score is being fixed, Ã—, the hole stepper and âœ“ take the header's places. */
 export function RoundHeader({
   fix,
   hole,
@@ -35,7 +32,7 @@ export function RoundHeader({
   onOpenFix: () => void;
 }) {
   const editing = fix.open;
-  // OPEN: Not started header. The walkthrough's buttons: Your group, and Fix a score.
+  // OPEN: Not started header.
   return (
     <ScreenHeader
       left={
@@ -47,7 +44,6 @@ export function RoundHeader({
       }
       title={`Hole ${editing ? fix.view.hole : hole}`}
       titleKey="hole"
-      // The chevron shows once the round is on; then the title swaps Hole N ⇄ Scores.
       chevron={started}
       altTitle={ROUND_COPY.scores}
       showAlt={showScores}
@@ -62,7 +58,6 @@ export function RoundHeader({
         previousLabel: FIX_COPY.previous,
         nextLabel: FIX_COPY.next,
       }}
-      // The pen shows once the ball is on the tee (the walkthrough's edReady).
       right={
         <HeaderSwap
           editing={editing}
@@ -90,11 +85,7 @@ export function RoundHeader({
   );
 }
 
-/**
- * A header button and the one Fix a score puts in its place (Your group ⇄ ×, the pen ⇄ ✓), in one
- * spot: the one going fades out (200 ms), the other in (280 ms from 60), so the spot is never
- * empty and nothing moves.
- */
+/** Two buttons in one spot: the one going fades out as the other fades in, so it's never empty. */
 function HeaderSwap({
   editing,
   reading,

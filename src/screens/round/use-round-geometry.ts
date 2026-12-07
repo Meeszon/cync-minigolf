@@ -11,7 +11,7 @@ import { useTheme } from '@/theme/theme-provider';
 import { roundGeometry } from './round-layout';
 import type { ScoresView } from './scores-view';
 
-/** Where everything on the round screen sits, for this window: the hole, Scores, the moment. */
+/** Where everything on the round screen sits, for this window. */
 export function useRoundGeometry({
   players,
   scores,
@@ -19,7 +19,6 @@ export function useRoundGeometry({
 }: {
   players: number;
   scores: ScoresView;
-  /** The venue has an Order tab (a hole in one's coupon drops into it). */
   orderTab: boolean;
 }) {
   const theme = useTheme();
@@ -45,7 +44,7 @@ export function useRoundGeometry({
 
   const momentLayout = useMemo<MomentLayout>(() => {
     const inset = theme.layout.screenInset;
-    // The Order tab's middle (the coupon drops into it); without Order, the ring's.
+    // Where the coupon drops: the Order tab's middle, or the ring's without Order.
     const side = (width - inset * 2 - theme.round.navCentreColumn) / 2;
     return {
       ballX: geometry.cx,

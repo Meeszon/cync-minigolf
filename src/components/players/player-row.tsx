@@ -29,28 +29,18 @@ type AnimatedViewStyle = StyleProp<AnimatedStyle<StyleProp<ViewStyle>>>;
 interface PlayerRowProps {
   /** From useBallArt(), shared by every ball on the screen. */
   art: BallArt | null;
-  /** The ball's print colour (BallColor.print). */
+  /** BallColor.print. */
   color: string;
-  /**
-   * - joined: the player's name and a tag ("You", "Joined"); nothing to type.
-   * - field: a name field in the row (an open seat on Your group; later, a name you may change
-   *   during the round). The field shows `value`, or `placeholder` (the ball's colour) when empty.
-   */
+  /** joined: a name and tag; field: a name field showing `value`, or `placeholder` when empty. */
   kind: 'joined' | 'field';
-  /** joined: the name shown. */
   name?: string;
-  /** The tag at the end of the row ("You", "Joined"); a field shows it after the pen. */
+  /** "You", "Joined"; a field shows it after the pen. */
   tag?: string;
-  /**
-   * The row's fill when it is not being typed in: the light fill of a player in the round, or the
-   * dark fill of a field. Defaults to light for joined, dark for a field (during the round a field
-   * with a name in it looks like a joined row). Either way a field being typed in has the dark
-   * focused fill and ring, and nothing of the light fill shows through it.
-   */
+  /** Light fill while not typed in; defaults to light for joined, dark for a field. */
   filled?: boolean;
-  /** The ball of a seat nobody has named yet: at 45%. */
+  /** For a seat nobody has named yet. */
   ballDimmed?: boolean;
-  /** The flat ball is hidden (the 3D ball is drawn over its spot). */
+  /** The 3D ball is drawn over its spot. */
   ballHidden?: boolean;
 
   // A field row.
@@ -61,29 +51,21 @@ interface PlayerRowProps {
   onBlur?: () => void;
   onSubmitEditing?: () => void;
   returnKeyType?: ReturnKeyTypeOptions;
-  /** Return goes to the next field instead of putting the keyboard away. */
   submitBehavior?: 'submit' | 'blurAndSubmit';
   maxLength?: number;
   editable?: boolean;
   inputRef?: Ref<ComponentRef<typeof TextInput>>;
-  /** VoiceOver: the field's label (the row's label for a joined row is made from its name and tag). */
+  /** The field's label; a joined row builds its own from name and tag. */
   accessibilityLabel?: string;
   accessibilityHint?: string;
 
-  /** A screen's choreography may move the row's card, name and tag on their own. */
+  /** A screen's choreography may move the card, name and tag on their own. */
   cardStyle?: AnimatedViewStyle;
   nameStyle?: AnimatedViewStyle;
   tagStyle?: AnimatedViewStyle;
   testID?: string;
 }
 
-/**
- * A player row (Your group, and later Your group during the round): a 64 px card, radius 20, with
- * the ball's flat seat ball (40 px) on the left, then the player's name (600, 18/22) and a tag, or
- * a name field. A field darkens and takes a thin white inset ring while it is typed in (switched on
- * the UI thread, as TextField). When a field row turns into a joined row (a friend drops in on
- * their own phone) the name and tag fade in from 4 px below and the ball comes up to full.
- */
 export function PlayerRow({
   art,
   color,
@@ -184,8 +166,7 @@ export function PlayerRow({
         </Animated.View>
         {joined ? (
           <>
-            {/* One animated style per view: the screen's (outside) and the arrival (inside) both
-                set opacity, and on one view the one written last would win. */}
+            {/* Nested views: the screen's style and the arrival both set opacity. */}
             <Animated.View style={[styles.grow, nameStyle]}>
               <Animated.View style={arrival}>
                 <ThemedText variant="rowName" numberOfLines={1}>
@@ -254,24 +235,15 @@ export function PlayerRow({
   );
 }
 
-/**
- * A row's seat ball prints its mark `mark` across on a `ball` ball (21 on 40), against a Pick
- * your ball seat's 46%.
- */
+/** The seat-mark factor that prints the mark `mark` across on a `ball` ball. */
 export function rowSeatMark(ball: number, mark: number): number {
   return mark / ball / SEAT_MARK;
 }
 
-/**
- * The walkthrough's seat logo on Pick your ball: 46% of the ball. A venue's `seatMark.size` is
- * this times its own factor (PAR 1.2, Tap Ins 0.9), which a row keeps.
- */
+// Pick your ball's seat mark as a share of the ball; a venue's seatMark.size scales it.
 const SEAT_MARK = 0.46;
 
-/**
- * Name and tag fade in from 4 px below when the row turns joined after it first showed (450 ms);
- * a row that is joined from the start just shows.
- */
+// Only a row that turns joined after it first showed fades in; one joined from the start shows.
 function useArrival(joined: boolean, reduceMotion: boolean) {
   const theme = useTheme();
   const { arrival } = theme.motion;
@@ -293,7 +265,6 @@ function useArrival(joined: boolean, reduceMotion: boolean) {
   }));
 }
 
-/** The ball of a seat nobody has named is at 45%; it comes up to full in 300 ms. */
 function useBallDim(dimmed: boolean) {
   const theme = useTheme();
   const target = dimmed ? theme.fade.openSeat : 1;

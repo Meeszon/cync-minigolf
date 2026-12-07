@@ -1,6 +1,4 @@
-// Path data for the Tap Ins ball mark (the ball from their logo), in its 472 × 472 artwork box at
-// (15.5, 22). Taken from the App walkthrough (PAR_MARKS.tapins).
-// OPEN: Tap Ins logo. A trace from the walkthrough, until the venue's own artwork exists.
+// OPEN: Tap Ins logo. A trace, until the venue's own artwork exists.
 import type { MarkPath } from '../types';
 
 export const tapinsMarkPaths: readonly MarkPath[] = [

@@ -19,23 +19,19 @@ export const FIX_COPY = {
 
 interface FixIntroProps {
   shown: boolean;
-  /** Read when `shown` changes: no motion (the hole view is out of sight). */
+  /** Read when `shown` changes: no motion, as the hole view is out of sight. */
   instant: boolean;
-  /** The band it is centred in (round-layout: the block's top to 24 above the list). */
+  /** The band it is centred in. */
   top: number;
   bottom: number;
   hole: number;
-  /** Something on this hole was changed here: the Undo link instead of the hint. */
+  /** The Undo link instead of the hint. */
   canUndo: boolean;
   hint: string;
   onUndo: () => void;
 }
 
-/**
- * Where the dial was while Fix a score is open (the walkthrough's intro): "Fix a score", what to
- * do, and under it the hint to use ‹ › or, once something on the hole is changed, "Undo changes
- * on hole N". Comes in from 8 below (280 ms from 60) as the dial fades; goes down 8 (200 ms).
- */
+/** Fix a score's intro, where the dial was. */
 export const FixIntro = memo(function FixIntro({
   shown,
   instant,

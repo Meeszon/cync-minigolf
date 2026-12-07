@@ -14,20 +14,17 @@ import type {
   RunningScore,
 } from './types';
 
-/** What the fold keeps per ball per hole. */
 interface HoleTrack {
   strokes: number;
-  /** Holed or capped. "Left" is not stored: it follows from the ball being further on. */
+  /** "Left" is not stored: it follows from the ball being further on. */
   finish: 'holed' | 'capped' | null;
-  /** The cup sensor saw the ball go in on its first stroke. */
   holedFirstStroke: boolean;
-  /** The `seq` of the holing, to put holes in one in order. */
   holedSeq: number;
   fixed: boolean;
 }
 
 interface BallTrack {
-  /** The index of the furthest hole the ball has been seen on; -1 before it has been seen. */
+  /** -1 before the ball has been seen. */
   furthest: number;
   holes: HoleTrack[];
 }
@@ -37,20 +34,16 @@ interface Fold {
   endedByService: boolean;
   balls: Map<BallId, BallTrack>;
   players: Map<BallId, Player>;
-  /** The last ball a sensor saw stroke, and the hole it was on. */
   lastStroke: { ball: BallId; hole: number } | null;
-  /** Per hole index: the last ball that became done with it. The turn goes on from there. */
+  /** Per hole index: the last ball done with it. The turn goes on from there. */
   lastDone: (BallId | null)[];
-  /** The balls in the order they first played hole 1. This sets the turn order on later holes. */
+  /** Sets the turn order on later holes. */
   firstHoleOrder: BallId[];
-  /** The round's coupon, from the first holing on a first stroke. Never taken back. */
+  /** Never taken back. */
   coupon: Coupon | null;
 }
 
-/**
- * The game state of a round: a pure fold over its events. Give it every event of the round, in any
- * order; it sorts them by `seq` and applies each `seq` once.
- */
+/** A pure fold over every event of the round, in any order; each `seq` applies once. */
 export function gameState(
   round: Round,
   events: readonly RoundEvent[],
@@ -97,7 +90,7 @@ export function gameState(
     fold.endedByService ||
     (fold.started && order.length > 0 && order.every((ball) => isDone(ball, lastIndex)));
 
-  /** The ball is now on hole `i`. Holes it skips past without finishing are left. */
+  /** Holes the ball skips past without finishing are left. */
   const moveTo = (ball: BallId, track: BallTrack, i: number) => {
     // Any sensor event starts the round, not only the first tee.
     fold.started = true;
@@ -107,7 +100,6 @@ export function gameState(
     track.furthest = Math.max(track.furthest, i);
   };
 
-  /** The ball reached the cap on hole `i` without holing: it is finished there. */
   const capIfReached = (ball: BallId, hole: HoleTrack, i: number) => {
     // OPEN: Cap reached
     if (hole.finish === null && hole.strokes >= rules.strokeCap) {
@@ -118,12 +110,11 @@ export function gameState(
 
   for (const event of normalize(events)) {
     if (event.type === 'roundEnded') {
-      // The round service ends the round when the balls are returned, or the desk ends it.
       fold.endedByService = true;
       continue;
     }
     if (event.type === 'couponRedeemed') {
-      // Once per round, by any phone; a redemption before there is a coupon does nothing.
+      // A redemption before there is a coupon does nothing.
       if (fold.coupon) fold.coupon.redeemed = true;
       continue;
     }
@@ -137,14 +128,13 @@ export function gameState(
       continue;
     }
     if (event.type === 'playerReleased') {
-      // An open seat again, by its colour.
       player.claimed = false;
       player.named = false;
       player.name = round.balls.find((b) => b.id === event.ball)!.colorName;
       continue;
     }
     if (event.type === 'playerNamed') {
-      // Who may name which ball (claimed ball vs open seat) is for the round service to check.
+      // Who may name which ball is for the round service to check.
       const name = event.name.trim();
       player.named = name !== '';
       player.name = name || round.balls.find((b) => b.id === event.ball)!.colorName;
@@ -156,8 +146,7 @@ export function gameState(
     const hole = track.holes[i];
 
     if (event.type === 'scoreFixed') {
-      // 0 only while the ball is still playing the hole (a stroke counted by mistake); a hole it
-      // is done with keeps at least 1.
+      // 0 only while the ball is still playing the hole; a hole it is done with keeps at least 1.
       const playing = i === track.furthest && finishOf(track, i) === null;
       const valid = Number.isInteger(event.strokes) && event.strokes >= (playing ? 0 : 1);
       if (!valid || i > track.furthest) continue;
@@ -168,7 +157,7 @@ export function gameState(
       continue;
     }
 
-    // Sensor events: none after the end, none for a hole the ball has moved past.
+    // None after the end, none for a hole the ball has moved past.
     if (isEnded() || i < track.furthest) continue;
     moveTo(event.ball, track, i);
     if (i === 0 && event.type !== 'ballAtTee' && !fold.firstHoleOrder.includes(event.ball)) {
@@ -184,11 +173,11 @@ export function gameState(
     } else if (event.type === 'ballHoled') {
       if (hole.finish === 'holed') continue;
       if (hole.finish === null) {
-        // It counts as one stroke, and so as a hole in one.
+        // Holing counts as a stroke, so holing at 0 is a hole in one.
         hole.strokes = Math.max(hole.strokes, 1);
         hole.holedFirstStroke = hole.strokes === 1;
         fold.lastDone[i] = event.ball;
-        // The first hole in one earns the round its coupon, and a fix later does not take it back.
+        // A later fix does not take the coupon back.
         if (hole.holedFirstStroke && !fold.coupon) {
           fold.coupon = { ball: event.ball, hole: event.hole, redeemed: false };
         }
@@ -198,7 +187,6 @@ export function gameState(
     }
   }
 
-  // Scores.
   const holesInOneBySeq: (HoleInOne & { seq: number })[] = [];
   const scores: BallScore[] = order.map((ball) => {
     const track = fold.balls.get(ball)!;
@@ -213,7 +201,6 @@ export function gameState(
         par: h.par,
         strokes: t.strokes,
         finish,
-        // A hole left with no strokes does not count.
         counted: finish !== null && t.strokes > 0,
         holeInOne,
         fixed: t.fixed,
@@ -235,33 +222,28 @@ export function gameState(
     .sort((a, b) => a.seq - b.seq)
     .map(({ ball, hole }) => ({ ball, hole }));
 
-  // Turn.
   const status = isEnded() ? 'ended' : fold.started ? 'playing' : 'notStarted';
   let currentHole: number | null = null;
   let activeBall: BallId | null = null;
   let upNext: BallId[] = [];
-  /**
-   * Hole 1 goes round in group order. Every later hole keeps the order the balls first played
-   * hole 1 in; balls that never played it follow, in group order.
-   */
+  // Later holes keep the order the balls first played hole 1; those that never did follow.
   const laterOrder = [
     ...fold.firstHoleOrder,
     ...order.filter((ball) => !fold.firstHoleOrder.includes(ball)),
   ];
   let turnOrder: BallId[] = [...order];
   if (status === 'ended') {
-    // The order of the last hole played, so a list in turn order stays as it was.
+    // Keep the last hole's order, so a list in turn order stays as it was.
     const furthest = Math.max(...order.map((ball) => fold.balls.get(ball)!.furthest));
     if (furthest > 0) turnOrder = laterOrder;
   }
   if (status === 'playing') {
-    /** The hole index each ball plays next. */
     const nextHole = (ball: BallId) => {
       const { furthest } = fold.balls.get(ball)!;
       if (furthest < 0) return 0;
       return isDone(ball, furthest) ? furthest + 1 : furthest;
     };
-    /** The balls still to play hole `i`, in turn order, starting after `after`. */
+    /** Starting after `after`, in turn order. */
     const toPlay = (i: number, after: BallId | null) => {
       const turnOrder = i === 0 ? order : laterOrder;
       const start = after === null ? 0 : turnOrder.indexOf(after) + 1;
@@ -272,7 +254,7 @@ export function gameState(
     let activeIndex: number;
     const last = fold.lastStroke;
     if (last && !isDone(last.ball, last.hole)) {
-      // The sensor decides: the ball that stroked last plays on until it is done.
+      // The ball that stroked last plays on until it is done.
       activeIndex = last.hole;
       activeBall = last.ball;
     } else {
@@ -304,10 +286,7 @@ export function gameState(
   };
 }
 
-/**
- * The scores over the holes every ball is done with only. A ball still to play a hole has not got
- * its strokes there yet, so going last on a hole never puts anyone ahead.
- */
+/** Going last on a hole never puts anyone ahead: count only holes every ball is done with. */
 function settledScores(scores: readonly BallScore[]): BallScore[] {
   const settled = (i: number) => scores.every((score) => score.holes[i]?.finish != null);
   return scores.map((score) => {
@@ -318,7 +297,6 @@ function settledScores(scores: readonly BallScore[]): BallScore[] {
   });
 }
 
-/** The total and vs par after each hole, over the counted holes so far. */
 function runningOf(holes: readonly HoleScore[]): RunningScore[] {
   let total = 0;
   let vsPar = 0;
@@ -331,7 +309,7 @@ function runningOf(holes: readonly HoleScore[]): RunningScore[] {
   });
 }
 
-/** Sorted by `seq`, each `seq` once (the first copy wins). */
+/** The first copy of a `seq` wins. */
 function normalize(events: readonly RoundEvent[]): RoundEvent[] {
   const seen = new Set<number>();
   return [...events]
@@ -343,11 +321,7 @@ function normalize(events: readonly RoundEvent[]): RoundEvent[] {
     });
 }
 
-/**
- * Best vs par first. Tied balls share a rank and the next rank skips (1, 1, 3); among tied balls
- * the group order holds.
- * Ties are just ties: there is no tie-break.
- */
+/** Ties share a rank (1, 1, 3) and keep group order; no tie-break. */
 function rank(scores: readonly BallScore[]): RankEntry[] {
   const sorted = [...scores].sort((a, b) => a.vsPar - b.vsPar);
   return sorted.map((score, i) => {

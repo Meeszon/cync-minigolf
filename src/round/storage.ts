@@ -1,11 +1,10 @@
-/** A small key-value store. AsyncStorage fits it; tests pass an in-memory one. */
+/** AsyncStorage fits it; tests pass an in-memory one. */
 export interface KeyValueStorage {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
   removeItem(key: string): Promise<void>;
 }
 
-/** An in-memory store, for tests. */
 export function memoryStorage(initial: Record<string, string> = {}): KeyValueStorage & {
   data: Map<string, string>;
 } {

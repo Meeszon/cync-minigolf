@@ -7,10 +7,7 @@ import type { Venue, VenueId } from '@/venue/types';
 
 import { licensedFontAssets } from './licensed-fonts';
 
-/**
- * Loads the fonts of the selected venue and returns that venue once they are ready. Until then
- * it returns the previous venue (or null at launch), so a venue switch never shows unloaded fonts.
- */
+/** Returns the previous venue until the fonts are ready, so a switch never shows unloaded fonts. */
 export function useLoadedVenue(venueId: VenueId): Venue | null {
   const [loaded, setLoaded] = useState<Venue | null>(null);
 

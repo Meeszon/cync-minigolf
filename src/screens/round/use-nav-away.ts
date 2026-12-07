@@ -9,10 +9,7 @@ import {
 import { bezier, evenWhenReduced } from '@/components/motion';
 import { useTheme } from '@/theme/theme-provider';
 
-/**
- * The coupon's takeover sends the nav down 48 and fades it (420 ms on `out`, 240 ms ease-out), and
- * brings it back the same way; under Reduce Motion it only fades.
- */
+/** The coupon's takeover sends the nav down and fades it; under Reduce Motion it only fades. */
 export function useNavAway(away: boolean) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();

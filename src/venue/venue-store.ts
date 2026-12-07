@@ -8,15 +8,12 @@ import type { VenueFeatures, VenueId } from './types';
 interface VenueState {
   venueId: VenueId;
   setVenueId: (venueId: VenueId) => void;
-  /**
-   * DEV TOOL: features switched away from the venue's own (the dev panel's "Coupon off"), to try
-   * a venue without one. Empty in production.
-   */
+  /** Dev panel only (e.g. "Coupon off"); empty in production. */
   featureOverrides: Partial<VenueFeatures>;
   setFeatureOverride: (feature: keyof VenueFeatures, on: boolean | undefined) => void;
 }
 
-/** The selected venue. Fixed per app in production; the dev venue switch changes it. */
+/** Fixed per app in production; only the dev venue switch changes it. */
 export const useVenueStore = create<VenueState>()((set) => ({
   venueId: DEFAULT_VENUE_ID,
   setVenueId: (venueId) => set({ venueId }),
@@ -30,7 +27,6 @@ export const useVenueStore = create<VenueState>()((set) => ({
     }),
 }));
 
-/** The current venue's features, with any dev override on top. */
 export function useVenueFeatures(): VenueFeatures {
   const { features } = useTheme().venue;
   const overrides = useVenueStore((state) => state.featureOverrides);

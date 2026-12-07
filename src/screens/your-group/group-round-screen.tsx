@@ -19,20 +19,13 @@ import { GroupList, useGroupGeometry } from './group-list';
 import { useGroupNames } from './use-group-names';
 
 interface GroupRoundScreenProps {
-  /** The rows (groupRows): this phone's player first, then the others in group order. */
+  /** This phone's player first, then the others in group order. */
   rows: readonly GroupRow[];
   nameBall: (ball: BallId, name: string) => Promise<SendResult>;
-  /** × or Back to the round: back to the round's screen. */
   onClose: () => void;
 }
 
-/**
- * Your group during the round (YourGroup-Round on All screens; Scr_grp on the App walkthrough):
- * the onboarding Your group as a page over the round, rename only. Your own name and the open
- * seats are fields; a friend who joined on their own phone is locked ("Joined"). ? explains how
- * players are added or taken out (at the front desk). The round goes on underneath; nothing here
- * depends on the turn. See docs/screens/group-in-round.md.
- */
+/** Your group during the round: rename only, as a page over the round, which goes on underneath. */
 export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -47,8 +40,7 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
   const buttonBottom = insets.bottom + theme.layout.buttonBottom;
   const buttonTop = height - buttonBottom - theme.layout.buttonHeight;
 
-  // Closing sends what is still being typed first; if a name does not go through, the page stays
-  // and says so (as Join the round does before the round).
+  // Closing sends what is still being typed first; if a name doesn't go through, the page stays.
   const closing = useRef(false);
   const flush = names.flush;
   const close = useCallback(async () => {
@@ -61,7 +53,7 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
   }, [flush, onClose]);
 
   const openHelp = useCallback(() => {
-    // The walkthrough puts the keyboard away first (leaving the field sends its name).
+    // Leaving the field sends its name.
     Keyboard.dismiss();
     setHelp(true);
   }, []);

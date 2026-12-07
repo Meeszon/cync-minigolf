@@ -7,13 +7,9 @@ import { Ball } from './ball';
 import { useBallArt } from './ball-art';
 import { restingPose } from './pose';
 
-/**
- * Draws one tiny, all but invisible ball, so the GPU has the ball shader ready before a screen
- * with balls first needs it (Pick your ball, right after Join a round). Costs one still 4 px
- * canvas, mounted a moment after the screen.
- */
+/** Draws one tiny, near-invisible ball so the GPU has compiled the shader before a screen needs it. */
 export function BallWarmup() {
-  // After the screen is up, so it never holds up the screen's first frame.
+  // Mounted late so it never holds up the screen's first frame.
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setReady(true), 600);

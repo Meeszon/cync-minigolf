@@ -17,11 +17,7 @@ import type { FixScore } from './use-fix-score';
 import type { RoundPhaseName } from './use-round-phase';
 import { WaitText } from './wait-text';
 
-/**
- * The hole (the dial, the label, the list): glides out 12 up as Scores comes in, and back in from
- * 24 above as it goes (the walkthrough's glideView, the Glide's own timings). It stays mounted and
- * keeps up with the game while hidden, so it is there the moment it comes back.
- */
+/** The hole (dial, label, list). Stays mounted and up to date while Scores shows. */
 export function HoleView({
   shown,
   dial,
@@ -66,7 +62,6 @@ export function HoleView({
       importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
       style={[StyleSheet.absoluteFill, style]}
     >
-      {/* The dial and its label fade out while Fix a score is open (and keep up meanwhile). */}
       <FadeSwapView
         shown={!editing}
         instant={fix.instant}

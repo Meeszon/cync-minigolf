@@ -1,28 +1,22 @@
-// DEV TOOL: what the hand-made sensor controls can do for the turn on now. Shared by the dev panel
-// and the dev strip, so both enable the same buttons and send the same events.
+// Shared by the panel and the strip, so both enable the same buttons and send the same events.
 
 import type { BallId, GameState, Round } from '@/domain';
 import type { SensorEvent } from '@/round/simulator';
 
 export interface TurnControls {
-  /** The live ball and its hole, or null before the round, after it, or with no simulated round. */
+  /** Null outside a live turn or with no simulated round. */
   ball: BallId | null;
   hole: number | null;
-  /** The live ball's strokes on its hole so far. */
   strokes: number;
-  /** Ball on tee 1: the round has not started. */
   canTee: boolean;
-  /** Stroke, Holed, Strokes to the cap: there is a live ball. */
   canSense: boolean;
-  /** Hole in one: a live ball with no strokes yet. */
   canHoleInOne: boolean;
-  /** Two holes in one: the ball after the live one, if it has not played this hole yet. */
+  /** The ball after the live one, if it has not played this hole yet. */
   nextUp: BallId | null;
-  /** The live ball's last earlier hole with strokes (Fix last hole +1), or null. */
+  /** The live ball's last earlier hole with strokes. */
   previous: { hole: number; strokes: number } | null;
-  /** To the last turn: the round is not over. */
   canToLastTurn: boolean;
-  /** The events each control sends (empty when it cannot). */
+  /** Empty when the control cannot send. */
   events: {
     tee: SensorEvent[];
     stroke: SensorEvent[];
@@ -33,10 +27,6 @@ export interface TurnControls {
   };
 }
 
-/**
- * The controls for the turn on now. `simulated` is false without a simulated round to send to;
- * `ended` is true once the simulator has ended it.
- */
 export function turnControls(
   game: GameState | null,
   round: Round | null,
@@ -115,7 +105,6 @@ export function turnControls(
   };
 }
 
-/** The live ball's strokes on its hole so far (0 with no live ball). */
 export function liveStrokes(game: GameState): number {
   const { activeBall: ball, currentHole: hole } = game;
   if (ball === null || hole === null) return 0;

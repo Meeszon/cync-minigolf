@@ -1,17 +1,8 @@
-// The cup a ball drops into on a hole in one, as a Skia runtime shader: the App walkthrough's
-// "flat" cup (hioPutt's cup(), style 'flat', band 0.6; "the HD one was too real"), drawn per pixel
-// so it stays sharp at any size and costs one quad.
-//
-// Seen through the hole: a thin turf lip, a flat white band down to 0.6 ball radii, then dark.
-// The near-left rim casts its shadow onto the white (a hard step to 72%). Round the hole, on the
-// turf, a soft contact shadow; along its near edge a thin dark lip with a soft glow of light under
-// it (a smooth falloff across the arc, wider outwards, fading out gradually towards its ends).
-// The whole cup scales with the hole as it opens and shuts (the walkthrough draws one image and
-// scales it), so the band and the halo grow with it.
+// The hole-in-one cup as a Skia runtime shader. Everything scales with the hole as it opens.
 
 import { HOLE_IN_ONE } from './hole-in-one';
 
-/** The camera's tilt (sin, cos) and the key light in the ground's frame: the ball shader's. */
+/** Must match ball-shader.ts: camera tilt (sin, cos) and key light in the ground's frame. */
 const S = 0.5;
 const C = Math.sqrt(1 - S * S);
 const LIGHT = [-0.55, 0.68, 0.48];
@@ -25,14 +16,11 @@ const LIGHT_GROUND = (() => {
 export const CUP_MARGIN = 1.25;
 /** How deep the white band reaches, in ball radii. */
 export const CUP_BAND = 0.6;
-/** The walkthrough built the cup for a 56 pt ball radius; its lip lines are in those units. */
+/** Lip line widths are in units of a 56 pt ball radius. */
 const CUP_UNIT = 56;
 /**
- * How many screen pixels every edge in the cup fades over (the hole's rim, its lip lines, the
- * band and the rim's shadow). Measured in pixels from the size the cup is drawn at, so it stays
- * as soft at any size (runtime shaders have no fwidth). The walkthrough's cup was a 3×3
- * supersampled image drawn scaled, which softens its edges about this much; one pixel read hard
- * on the phone's 3× screen.
+ * Screen pixels every edge fades over, computed from the drawn size since runtime shaders have
+ * no fwidth. One pixel reads hard on a 3× screen.
  */
 export const CUP_SOFT = 1.5;
 
@@ -75,9 +63,8 @@ float arcLine(float2 u, float2 axes, float w, float from, float to, float pixel)
   return cover * ends;
 }
 
-// A soft glow along an ellipse arc (in the 56-unit cup): a gaussian across it, falling off over
-// inner towards the hole and outer away from it, faded in and out over taper (in turns of PI)
-// at its ends. Never narrower than a pixel's softness, so it stays a glow when the cup is small.
+// A gaussian glow along an ellipse arc (56-unit cup); taper is in turns of PI. Never narrower
+// than a pixel's softness, so it stays a glow when the cup is small.
 float arcGlow(float2 u, float2 axes, float inner, float outer, float from, float to, float taper,
     float pixel) {
   float2 n = u / axes;
@@ -123,8 +110,7 @@ half4 main(float2 xy) {
   float inside = soft((R - rho) * edgeScale, SOFT * px);
   half4 res = mix(half4(0.0, 0.0, 0.0, half(halo)), half4(half3(col), 1.0), half(inside));
 
-  // The near edge: a thin dark lip, and turf catching the light just under it, as a soft glow
-  // (kept off the hole itself).
+  // The near edge: a thin dark lip, and a glow of lit turf under it (kept off the hole).
   float2 u = (xy - center) / (radius * scale / UNIT);
   float pu = 1.0 / (pixelRatio * radius * scale / UNIT);
   float2 axes = float2(R * UNIT, R * UNIT * S);

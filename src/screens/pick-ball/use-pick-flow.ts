@@ -18,27 +18,23 @@ import {
   type Seat,
 } from './pick-flow';
 
-/** Timing from the walkthrough (PK_TL, PK_BK; Scr_name's go and back), in ms after the tap. */
+/** When each step's ball move has (almost) arrived, in ms after the tap. */
 export const PICK_TIMING = {
-  /** Up: Your name's words come in while the ball is landing. */
   landed: 840,
-  /** Back: Pick your ball is back and the selection ring closes round the ball. */
   returned: 580,
-  /** Continue: the ball has rolled into its seat on Your group (SEAT.to). */
+  /** SEAT.to */
   seated: 1000,
-  /** Back from Your group: the ball is back up on Your name's spot (SEAT.from). */
+  /** SEAT.from */
   unseated: 800,
 } as const;
 
 /** What the screen does with the ball; the flow says when. */
 export interface HeroControls {
-  /** The picked flat ball turns 3D and rises and spins up to its spot on Your name. */
   rise: (ball: BallId) => void;
-  /** It rewinds down into its seat and turns flat again. */
   back: (ball: BallId) => void;
-  /** Your name → Your group: it rolls into its seat in your row and turns flat. */
+  /** Your name → Your group. */
   toSeat: (ball: BallId) => void;
-  /** Your group → Your name: it rolls out of its seat, 3D again, and sways. */
+  /** Your group → Your name. */
   fromSeat: (ball: BallId) => void;
 }
 
@@ -50,13 +46,10 @@ interface UsePickFlowOptions {
   nameBall: (ball: BallId, name: string) => Promise<SendResult>;
   hero: HeroControls;
   toast: { show: (message: string) => void; hide: () => void };
-  /** Where the screen starts (startingFlow). */
   initial: PickFlowState;
-  /** Join the round: sends the names still being typed on Your group. False if one was turned down. */
+  /** Sends the names still being typed on Your group; false if one was turned down. */
   flushNames: () => Promise<boolean>;
-  /** Back from Pick your ball: leave the round. */
   onLeave: () => void;
-  /** Join the round: on to the round. */
   onJoin: () => void;
   reduceMotion: boolean;
 }
@@ -77,7 +70,7 @@ export function usePickFlow({
 }: UsePickFlowOptions) {
   const [state, dispatch] = useReducer(pickFlow, initial);
   const { later, clear } = useTimeline(reduceMotion);
-  // The latest state and round, readable in callbacks (see use-join-flow.ts).
+  // The latest state and round, readable in callbacks without re-creating them.
   const current = useRef<PickFlowState>(initial);
   const round = useRef({ seats, players });
   useEffect(() => {
@@ -136,7 +129,6 @@ export function usePickFlow({
       return;
     }
     send({ type: 'claim' });
-    // Holding another ball (back after a relaunch): let go of it first.
     const held = all.find((s) => s.mine);
     if (held) await releaseBall(held.ball);
     const result = await claimBall(ball);
@@ -158,7 +150,7 @@ export function usePickFlow({
     const ball = pickedBall(round.current.seats, current.current.selected);
     if (!ball) return;
     if (phase === 'seating' || phase === 'group') {
-      // Back to Your name: the ball stays yours (it was locked in when you went on).
+      // The ball stays yours: it was locked in when you went on.
       if (!send({ type: 'back' })) return;
       clear();
       Keyboard.dismiss();
@@ -184,7 +176,6 @@ export function usePickFlow({
   const continueOn = useCallback(async () => {
     const ball = pickedBall(round.current.seats, current.current.selected);
     if (!ball || current.current.phase !== 'name') return;
-    // A name is needed: the field says so (and shakes).
     if (cleanName(current.current.name) === '') {
       send({ type: 'noName' });
       shakeHaptic();
@@ -199,7 +190,6 @@ export function usePickFlow({
       toast.show(MESSAGES.unreachable);
       return;
     }
-    // On to Your group: the ball rolls into your seat.
     if (!send({ type: 'seat' })) return;
     clear();
     hero.toSeat(ball);

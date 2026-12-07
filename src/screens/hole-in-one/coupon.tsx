@@ -9,7 +9,7 @@ import type { ViewStyle } from 'react-native';
 import { holeInOneColors, holeInOneLayout } from './hole-in-one-layout';
 import { HIO_COPY } from './hole-in-one-view';
 
-/** The paper's outline: a rounded rect with a half-round notch top and bottom at the stub's edge. */
+/** A rounded rect with a half-round notch top and bottom at the stub's edge. */
 function ticketPath(w: number, h: number, r: number, stub: number, notch: number): string {
   const a = stub - notch;
   const b = stub + notch;
@@ -21,17 +21,12 @@ function ticketPath(w: number, h: number, r: number, stub: number, notch: number
 }
 
 interface CouponProps {
-  /** The stub: the ball's logo colour. */
+  /** The ball's logo colour, for the stub. */
   print: string;
-  /** The sheen band's motion (it runs once as the ticket lands). */
   sheenStyle: AnimatedStyle<ViewStyle>;
 }
 
-/**
- * The hole-in-one coupon (the walkthrough's Ticket, picked 27 Nov): white paper, 290 × 150, a stub
- * in the player's ball colour with a glass on it and a line of perforation, "ON THE HOUSE",
- * "Free drink", "Use it today". The paper and its drop shadow are drawn once; only the sheen moves.
- */
+/** The free-drink ticket. The paper and its shadow are drawn once; only the sheen moves. */
 export const Coupon = memo(function Coupon({ print, sheenStyle }: CouponProps) {
   const { coupon } = holeInOneLayout;
   const outline = ticketPath(coupon.width, coupon.height, coupon.radius, coupon.stub, coupon.notch);

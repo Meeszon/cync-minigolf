@@ -16,7 +16,7 @@ import { RING } from './color-ring';
 const random = (a: number, b: number) => a + Math.random() * (b - a);
 const sign = () => (Math.random() < 0.5 ? -1 : 1);
 
-/** The little lean of the spin axis, different each time (the walkthrough's wob). */
+/** The little lean of the spin axis, different each time. */
 function randomWobble(): Wobble {
   return {
     direction: sign(),
@@ -25,25 +25,17 @@ function randomWobble(): Wobble {
   };
 }
 
-/** Your seat on Your group: where it is now, and how its mark prints (BallPose.seatMark). */
+/** Your seat on Your group, and how its mark prints (BallPose.seatMark). */
 export interface GroupSeat extends BallSpot {
   seatMark: number;
 }
 
-/**
- * The walkthrough's hand-over in the seat: the 3D ball, already identical to the flat seat ball,
- * stays on top of it this long after the seat ball shows, then goes.
- */
+// The 3D ball stays over the identical seat ball this long after it shows, so no frame is empty.
 const SEAT_HANDOVER_MS = 160;
 
 /**
- * Your ball as the 3D hero: it takes over from the flat seat ball, rises and spins up to Your
- * name, sways there, and on Back rewinds into its seat (then the seat ball takes over again).
- * From Your name it rolls on into your seat on Your group, and back out again. One shader ball
- * moves at a time; the seat balls stay still on their own canvases.
- *
- * `lift` is how far the keyboard has lifted the hero's layer (Your name): a ball placed at a spot
- * on screen is placed that much lower in the layer.
+ * Your ball as the one moving 3D shader ball, taking over from the flat seat balls. `lift` is how
+ * far the keyboard has lifted the hero's layer.
  */
 export function useHeroBall(spots: {
   seat: (ball: BallId) => BallSpot | undefined;
@@ -53,9 +45,8 @@ export function useHeroBall(spots: {
 }) {
   const reduceMotion = useReducedMotion();
   const [pose, motion] = useBallMotion(restingPose(0, 0, 0, { opacity: 0 }));
-  /** The ball shown as the hero, or null while the seat ball shows. */
   const [ball, setBall] = useState<BallId | null>(null);
-  /** Seconds into the color ring's close (-1: no ring). */
+  // Seconds into the color ring's close (-1: no ring).
   const ring = useSharedValue(-1);
   const wobble = useRef<Wobble>(randomWobble());
   const trip = useRef(0);
@@ -85,7 +76,6 @@ export function useHeroBall(spots: {
       const mine = trip.current;
       ring.set(-1);
       motion.play({ type: 'riseBack', to, wobble: wobble.current }, () => {
-        // Flat again, over its seat: the seat ball takes over.
         if (trip.current !== mine) return;
         setBall(null);
         motion.place(restingPose(to.x, to.y, to.size, { flat: 1, opacity: 0 }));
@@ -113,13 +103,11 @@ export function useHeroBall(spots: {
       const gone = () => {
         if (trip.current === mine) motion.place({ ...pose.get(), opacity: 0 });
       };
-      // Reduced motion: no travel; the ball goes and the seat ball shows with the list.
       if (reduceMotion) {
         gone();
         return;
       }
       motion.play({ type: 'toSeat', to: seat, seatMark: seat.seatMark });
-      // The seat ball shows as it lands (the flow's `seated`); this one goes just after.
       handover.current = setTimeout(gone, SEAT.to * 1000 + SEAT_HANDOVER_MS);
     },
     // `pose` is a shared value: read when the time comes.

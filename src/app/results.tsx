@@ -7,7 +7,7 @@ import { roundStore, useRound } from '@/round/app-round';
 import { BackToJoin } from '@/screens/back-to-join';
 import { ResultsScreen } from '@/screens/results/results-screen';
 
-/** Results (docs/screens/results.md): podium, against par, the leaderboard. */
+/** Results (docs/screens/results.md). */
 export default function ResultsRoute() {
   const glide = useGlideScreen();
   const status = useRound((s) => s.joinStatus);
@@ -20,7 +20,7 @@ export default function ResultsRoute() {
     void roundStore.getState().loadScoreField();
   }, [round]);
 
-  // OPEN: Home goes on to Return balls (plan step 4.12); until then it leaves the round for Join.
+  // OPEN: Results' Home (should go on to Return balls; for now it leaves the round).
   const leaving = useRef(false);
   const onHome = useCallback(
     () =>

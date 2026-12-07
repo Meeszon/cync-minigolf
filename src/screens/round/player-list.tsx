@@ -17,10 +17,7 @@ import type { FixCell } from './fix-view';
 import { ROUND_COPY } from './round-copy';
 import type { RoundView } from './round-view';
 
-/**
- * The players in turn order, with the highlight on whoever's turn it is. Hidden before the round;
- * as it starts it comes in at 840 ms (opacity 420 ms, up from 24 over 560 ms).
- */
+/** The players in turn order, with the highlight on whoever's turn it is. */
 export const PlayerList = memo(function PlayerList({
   view,
   phase,
@@ -52,7 +49,7 @@ export const PlayerList = memo(function PlayerList({
       return;
     }
     if (opacity.get() === 1) return;
-    // From the moment the ball starts rolling (the walkthrough's `land`, 40 ms after the tee).
+    // From the moment the ball starts rolling.
     const delay = reduceMotion ? 0 : start.roll + start.list;
     opacity.set(
       withDelay(
@@ -81,8 +78,8 @@ export const PlayerList = memo(function PlayerList({
     opacity: opacity.get(),
     transform: [{ translateY: rise.get() }],
   }));
-  // The steppers stay in the rows (hidden) once the round is on, so they can fade both ways.
-  // While fixing, nobody is to putt here: no bold name, no dimmed row (the walkthrough's edRow).
+  // The steppers stay mounted (hidden) once the round is on, so they can fade both ways. While
+  // fixing, nobody is to putt: no bold name, no dimmed row.
   const rows = useMemo(() => {
     if (phase === 'wait') return view.rows;
     const byBall = new Map(cells.map((cell) => [cell.ball, cell]));
@@ -132,7 +129,6 @@ export const PlayerList = memo(function PlayerList({
   );
 });
 
-/** The list dims to 30% under the coupon (300 ms ease-out), and back. */
 export function Dimmed({ dimmed, children }: { dimmed: boolean; children: ReactNode }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();

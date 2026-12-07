@@ -20,10 +20,8 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const SEAM = 0.5;
 
 /**
- * Each number nudged to its optical centre (the walkthrough's NB_OPTICAL, measured in Unbounded
- * 500 at 20: halfway between its outline box and its ink; the top-heavy 7 sits 1.5 lower). They
- * were measured in a browser, on digits centred in their line box with the −0.5 tracking still
- * after the last digit, and fit Unbounded's shapes only (CYNC and PAR).
+ * Optical-centre nudges measured in a browser for Unbounded 500 at 20 only, on digits that still
+ * had the trailing tracking (numberNudge puts that half-space back).
  */
 const OPTICAL: Readonly<Record<number, readonly [number, number]>> = {
   1: [-0.25, 0],
@@ -47,22 +45,12 @@ const OPTICAL: Readonly<Record<number, readonly [number, number]>> = {
 };
 
 interface NumberRingProps {
-  /** The hole being played (1 before the round starts). */
   hole: number;
-  /** How many holes the course has: the numbers the ring can roll to. */
   holes: number;
-  /** Dashed before the round starts; a solid ring once it is on. */
   started: boolean;
-  /** Filled white with the number in the venue ink (on Scores). */
   filled?: boolean;
 }
 
-/**
- * Where a number sits, from the middle of its cell: the digits' ink on the centre in the face's own
- * line box (centredNumberStyle), plus the walkthrough's optical nudge where it was measured
- * (Unbounded). The nudge is given against the browser's digits, which kept the space the tracking
- * adds after the last one, so that half-space goes back on.
- */
 export function numberNudge(n: number, style: TextStyle): { x: number; y: number } {
   const base = centredNumberStyle(style);
   let x = 0;
@@ -79,13 +67,6 @@ export function numberNudge(n: number, style: TextStyle): { x: number; y: number
   return { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 };
 }
 
-/**
- * The nav's centre on the round's screens (Number, chosen 19 Nov): a 50 px ring of 2 px white with
- * the hole number in it. Before the round it is dashed like the tee circle (16 dashes, half dash,
- * half gap); once the round is on the dashes grow shut (420 ms). The numbers sit in a column that
- * rolls up 50 a hole when the hole changes (460 ms). On Scores it fills white and the number turns
- * the venue ink (280 ms ease-out; a white and an ink column cross-fade, rolling as one).
- */
 export const NumberRing = memo(function NumberRing({
   hole,
   holes,
@@ -129,9 +110,8 @@ export const NumberRing = memo(function NumberRing({
     y.set(reduceMotion ? to : withTiming(to, { duration: theme.motion.navRing.number, easing }));
   }, [at, navRing, reduceMotion, theme.motion, y]);
 
-  // The dashes growing shut: a second set of dashes, laid over the first and slid forward into
-  // the gaps, draws exactly the walkthrough's dash-array change (dash h + k·h, gap h − k·h). An
-  // offset animates as a plain number; it overlaps the first set by a hair so no seams show.
+  // The dashes grow shut by sliding a second, overlaid set into the gaps: a dash offset animates
+  // as a plain number, where a dash array would not.
   const half = segment / 2;
   const fillProps = useAnimatedProps(() => {
     const k = closed.get();

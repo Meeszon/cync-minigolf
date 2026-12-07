@@ -1,6 +1,4 @@
-// DEV TOOL: the dev strip's place and whether it is folded up, kept across relaunches. Lives
-// outside the strip, so it keeps its place when the round screen is made again (a new round,
-// Replay).
+// Outside the strip, so its place survives the round screen being remounted.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
@@ -11,9 +9,8 @@ const KEY = 'dev.strip';
 
 interface StripState {
   collapsed: boolean;
-  /** Null: not moved yet (the strip's default place). */
+  /** Null: not moved yet. */
   dock: Dock | null;
-  /** The balls of a new round made from the strip. */
   ballCount: number;
   setBallCount: (count: number) => void;
   setCollapsed: (collapsed: boolean) => void;

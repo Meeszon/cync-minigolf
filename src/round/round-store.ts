@@ -1,5 +1,4 @@
-// The app's round state, fed by a RoundService: the round, its raw events and the game state
-// derived from them with the venue's rules. The join code is saved, so a relaunch resumes.
+// The join code is saved, so a relaunch resumes.
 
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
@@ -24,63 +23,44 @@ import type { KeyValueStorage } from './storage';
 
 export const JOIN_CODE_KEY = 'round.joinCode';
 export const PHONE_ID_KEY = 'round.phoneId';
-/** The join code of the round this phone went on to (Join the round on Your group). */
+/** The join code of the round this phone went on to. */
 export const ENTERED_KEY = 'round.entered';
 
-/**
- * - idle: no round.
- * - resuming: joining the saved round after a relaunch.
- * - joining: joining a typed or scanned code.
- * - joined: in the round; events arrive.
- * - wrongCode: no round has that code (the Join screen shakes).
- * - unreachable: the round service could not be reached.
- */
 export type JoinStatus = 'idle' | 'resuming' | 'joining' | 'joined' | 'wrongCode' | 'unreachable';
 
 export interface RoundState {
   joinStatus: JoinStatus;
-  /** offline: not in a round. */
   connection: 'offline' | ConnectionStatus;
   joinCode: string | null;
   round: Round | null;
-  /** Every event of the round, ordered by `seq`, each `seq` once. */
+  /** Ordered by `seq`, each `seq` once. */
   events: RoundEvent[];
-  /** Derived from `events` with `rules`. Null without a round. */
   game: GameState | null;
-  /** The ball this phone claimed (Pick your ball). */
   claimedBall: BallId | null;
-  /**
-   * This phone went on to the round (Join the round on Your group) and has not gone back. Saved,
-   * so a relaunch goes back to the round screen rather than to Your group.
-   */
+  /** Saved, so a relaunch goes back to the round screen rather than to Your group. */
   enteredRound: boolean;
-  /** Everyone who played the course lately (Results' leaderboard), once loaded. */
   scoreField: ScoreField | null;
   rules: GameRules;
 
   join(code: string): Promise<JoinStatus>;
-  /** Joins the saved round again, if there is one. */
   resume(): Promise<JoinStatus>;
-  /** Leaves the round and forgets its join code. */
+  /** Also forgets the join code. */
   leave(): Promise<void>;
   claimBall(ball: BallId): Promise<SendResult>;
-  /** Lets go of this phone's ball (Back from Your name): an open seat again. */
   releaseBall(ball: BallId): Promise<SendResult>;
   nameBall(ball: BallId, name: string): Promise<SendResult>;
   fixScore(hole: number, ball: BallId, strokes: number): Promise<SendResult>;
-  /** Uses the round's coupon (once per round, any phone). */
   redeemCoupon(): Promise<SendResult>;
-  /** Fetches the round's score field (Results' leaderboard), unless it is there already. */
+  /** Unless it is there already. */
   loadScoreField(): Promise<void>;
-  /** On to the round screen (true), or back to Your group from it (false). */
+  /** True: on to the round screen; false: back to Your group. */
   setEnteredRound(entered: boolean): Promise<void>;
-  /** The venue's rules changed (the dev venue switch). */
   setRules(rules: GameRules): void;
 }
 
 export interface RoundStoreOptions {
   service: RoundService;
-  /** Keeps the join code and this phone's id. AsyncStorage in the app. */
+  /** AsyncStorage in the app. */
   storage: KeyValueStorage;
   rules: GameRules;
   newPhoneId?: () => PhoneId;
@@ -243,10 +223,7 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
   });
 }
 
-/**
- * Adds incoming events to the log: ordered by `seq`, each `seq` once (the first copy wins).
- * Returns the same array when nothing is new.
- */
+/** The first copy of a `seq` wins. Returns the same array when nothing is new. */
 export function mergeEvents(
   events: readonly RoundEvent[],
   incoming: readonly RoundEvent[],

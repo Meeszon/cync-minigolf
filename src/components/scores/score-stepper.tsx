@@ -9,30 +9,21 @@ import { PressableScale } from '../buttons/pressable-scale';
 import { Icon } from '../icon';
 
 export interface ScoreStepperProps {
-  /** What it shows: a count, or null for a dash (no strokes). */
+  /** Null shows a dash. */
   strokes: number | null;
-  /** The number − and + step from (0 for a dash). */
+  /** What − and + step from (0 for a dash). */
   value: number;
   min: number;
   max: number;
-  /** Off: a dash with − and + both faded (a ball still to play the hole). */
   editable: boolean;
-  /** The small dot under the count: a fixed score, or one changed and not sent yet. */
+  /** Shows a dot under the count: a fixed score, or one not sent yet. */
   changed: boolean;
-  /** One stroke less (−1) or more (+1). */
   onStep: (delta: -1 | 1) => void;
-  /** What VoiceOver reads ("Sam, hole 3: 2 strokes"). */
   accessibilityLabel: string;
-  /** The player, for the buttons' labels. */
   name: string;
 }
 
-/**
- * Fix a score's stepper (the walkthrough's edRow): − the count + in a row, the buttons 44 with a
- * 36 circle, the count (Unbounded 700 16) 30 wide between them, centred on the circles from the
- * font's metrics; a dot under it when changed. − and + fade to 30% at the limits. VoiceOver reads
- * it as one adjustable control: swipe up or down to step.
- */
+/** VoiceOver reads it as one adjustable control: swipe up or down to step. */
 export const ScoreStepper = memo(function ScoreStepper({
   strokes,
   value,

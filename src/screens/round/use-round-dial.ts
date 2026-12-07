@@ -5,18 +5,14 @@ import type { motion as motionTokens } from '@/theme/motion';
 
 import { emptyDialMemory, planDial, type DialCommand, type DialInput } from './dial-plan';
 
-/**
- * Drives the In round dial from the game state (dial-plan.ts says what to do; this does it): the
- * balls placed, rolled one place round when the turn passes (the first one onto the tee when the
- * round starts), the live ball tumbling on a putt, and the prints each ball is to show next.
- */
+/** Runs dial-plan.ts's commands on the In round dial as the game goes on. */
 export function useRoundDial(
   dial: RefObject<BallDialHandle | null>,
   input: DialInput,
   motion: typeof motionTokens,
 ): void {
   const memory = useRef(emptyDialMemory());
-  /** Per seat: a roll or park still waiting. A newer move of the same ball cancels it. */
+  // Per seat: a roll or park still waiting. A newer move of the same ball cancels it.
   const waiting = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
   const { phase, hole, live, next, balls } = input;
@@ -73,7 +69,7 @@ function run(
       later(command.seat, command.after, () => handle.place(command.seat, command.spot));
       return;
     case 'spin': {
-      // A putt: one whole turn, now and then two, about a slightly random axis (hitPlan).
+      // One whole turn, now and then two, about a slightly random axis.
       const turns = Math.random() < motion.putt.twoTurnChance ? 2 : 1;
       const duration = turns === 2 ? motion.putt.twoTurns : motion.putt.oneTurn;
       const heading = (Math.random() < 0.5 ? 0 : Math.PI) + (Math.random() - 0.5);

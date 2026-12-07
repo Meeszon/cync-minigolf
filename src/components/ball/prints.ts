@@ -4,10 +4,7 @@ import type { BallMark } from '@/venue/types';
 
 import { PRINT_PIXELS, printLayout } from './print-layout';
 
-/**
- * Draws a mark in white on a transparent square, once. The shader tints it with the ball's colour,
- * so one image serves every ball. A raster image, so it can be drawn on any thread's canvas.
- */
+/** White on transparent, so the shader tints one image for every ball. Raster, so any thread can draw it. */
 export function makePrintImage(mark: BallMark, pixels = PRINT_PIXELS): SkImage {
   const surface = Skia.Surface.Make(pixels, pixels);
   if (!surface) throw new Error('Could not make a surface for the ball print.');

@@ -15,22 +15,13 @@ import { ThemedText } from '../themed-text';
 import { useFieldFocus } from './use-field-focus';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style' | 'placeholderTextColor'> {
-  /**
-   * What is wrong (e.g. "Type your name to go on."): the field takes the full white ring and the
-   * line shows under it. Null or absent: no error.
-   */
+  /** Shown under the field, which takes a full ring instead of the focus layer; null for none. */
   error?: string | null;
-  /** Goes up by one each time the field should shake (as the Join code boxes do). */
+  /** Goes up by one each time the field should shake. */
   shakeCount?: number;
   style?: StyleProp<ViewStyle>;
 }
 
-/**
- * A text field on the ground: 64 px, radius 20, the field fill; focused, the fill darkens and a
- * thin white ring shows inside the edge. With an error, a full white ring (as the code box being
- * typed in) and a short line under the field, and it shakes. Typed text is Lexend 600, 20 (per
- * venue).
- */
 export function TextField({
   style,
   onFocus,
@@ -43,8 +34,6 @@ export function TextField({
   const theme = useTheme();
   const shake = useShake(shakeCount);
   const hasError = error !== null;
-  // Focus shows as a layer over the fill, switched on the UI thread: focusing the field (as the
-  // keyboard comes up or goes away) re-renders nothing and changes no layout.
   const { focused, layer: focusLayer } = useFieldFocus(!hasError);
   const shape = { borderRadius: theme.radii.lg };
   return (

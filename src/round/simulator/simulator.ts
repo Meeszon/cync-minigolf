@@ -1,6 +1,4 @@
-// The simulator's shared core: the simulated round, its autoplay, its status and its saving. Two
-// faces sit on it: the round service the app joins (simulator-round-service.ts) and the dev
-// panel's controls (simulator-controls.ts). Only those two use it.
+// Shared core behind SimulatorRoundService (what the app joins) and SimulatorControls (dev tools).
 
 import { gameState, type BallId, type GameState, type Round, type RoundEvent } from '@/domain';
 
@@ -18,39 +16,32 @@ import {
 export type AutoplaySpeed = 1 | 5 | 20;
 export const AUTOPLAY_SPEEDS: readonly AutoplaySpeed[] = [1, 5, 20];
 
-/** How the round service ends a round. Both reach the app as `roundEnded`. */
+/** Both reach the app as `roundEnded`. */
 export type RoundEnding = 'ballsReturned' | 'desk';
 
-/** What the dev panel shows about the simulated round. */
 export interface SimulatorStatus {
   joinCode: string;
   seed: number;
   ballCount: number;
   speed: AutoplaySpeed;
-  /** Autoplay is running (not paused). */
   playing: boolean;
   stepsDone: number;
   stepsTotal: number;
   eventCount: number;
-  /** Nothing more will happen: the round ended or autoplay ran out of steps. */
+  /** The round ended or autoplay ran out of steps. */
   finished: boolean;
   endedBy: RoundEnding | null;
-  /** The next ball a phone tries to claim goes to a simulated phone first (stealNextClaim). */
   stealArmed: boolean;
-  /** The round's coupon: none earned yet, waiting to be used, or used. */
   coupon: 'none' | 'waiting' | 'redeemed';
 }
 
 export interface SimulatorOptions {
-  /** Time; tests pass a manual one. */
   scheduler?: Scheduler;
   /** Keeps the simulated round across relaunches, as the backend would. */
   storage?: KeyValueStorage;
-  /** The cap autoplay plays capped holes to. */
   strokeCap?: number;
 }
 
-/** The simulated round and everything autoplay needs to carry on with it. */
 export interface Simulation {
   seed: number;
   ballCount: number;
@@ -58,7 +49,6 @@ export interface Simulation {
   script: AutoplayStep[];
   events: RoundEvent[];
   stepsDone: number;
-  /** Which phone claimed which ball. */
   claims: Map<BallId, PhoneId>;
   speed: AutoplaySpeed;
   playing: boolean;
@@ -66,7 +56,6 @@ export interface Simulation {
   listeners: Set<RoundListener>;
 }
 
-/** A round event before it is given its `seq`. */
 export type UnsequencedEvent = DistributiveOmit<RoundEvent, 'seq'>;
 
 interface SavedSimulation {
@@ -87,7 +76,6 @@ const SIMULATED_PHONE = 'simulated-phone-';
 export class Simulator {
   /** Resolves once a round saved before a relaunch is back. */
   readonly ready: Promise<void>;
-  /** See SimulatorControls.stealNextClaim. */
   stealArmed = false;
 
   private readonly scheduler: Scheduler;
@@ -96,7 +84,7 @@ export class Simulator {
   /** A round was started or reset before the saved one came back: the saved one is stale. */
   private touched = false;
   private timer: { cancel: () => void; dueAt: number } | null = null;
-  /** Time left (at 1×) of the step that was waiting when autoplay paused. */
+  /** Time left at 1× of the step that was waiting when autoplay paused. */
   private pausedRemaining: number | null = null;
   private saving: Promise<void> = Promise.resolve();
   private status: SimulatorStatus | null = null;
@@ -110,15 +98,11 @@ export class Simulator {
     this.ready = this.restore();
   }
 
-  // -------------------------------------------------------------------------------------------
-  // The round
-
-  /** The simulated round, or null when there is none. */
   get sim(): Simulation | null {
     return this.current;
   }
 
-  /** Starts a new simulated round in place of any other. Autoplay waits, paused. */
+  /** Autoplay waits, paused. */
   start(seed: number, ballCount: number): Round {
     this.clear();
     const sim = this.build(seed, ballCount);
@@ -127,11 +111,7 @@ export class Simulator {
     return sim.round;
   }
 
-  /**
-   * Puts a new round object with these events in the simulated round's place: the same seed and
-   * code, autoplay where it was but paused, the claims those events still make. The old sessions
-   * go quiet.
-   */
+  /** Same seed and code, autoplay where it was but paused; the old sessions go quiet. */
   replaceRound(sim: Simulation, events: RoundEvent[]) {
     this.stopAutoplay();
     const held = new Set<BallId>();
@@ -150,13 +130,12 @@ export class Simulator {
     this.changed();
   }
 
-  /** Forgets the simulated round. Its join code no longer joins. */
+  /** Its join code no longer joins. */
   reset() {
     this.clear();
     this.changed();
   }
 
-  /** Gives the event the next `seq`, logs it and hands it to every listener. */
   emit(sim: Simulation, event: UnsequencedEvent) {
     const sequenced = { ...event, seq: sim.events.length + 1 } as RoundEvent;
     sim.events.push(sequenced);
@@ -164,7 +143,6 @@ export class Simulator {
     this.changed();
   }
 
-  /** Another phone joins (SimulatorControls.simulatePhoneJoin). */
   simulatePhoneJoin(name?: string, ball?: BallId): BallId | null {
     const sim = this.sim;
     if (!sim) return null;
@@ -183,7 +161,6 @@ export class Simulator {
     return seat.id;
   }
 
-  /** The balls are returned, or the desk ends the round by hand. */
   endRound(how: RoundEnding) {
     const sim = this.sim;
     if (!sim || sim.endedBy) return;
@@ -197,7 +174,6 @@ export class Simulator {
     return gameState(sim.round, sim.events, { strokeCap: this.strokeCap });
   }
 
-  /** The round's coupon, from its events (the game's own rule: the first hole in one earns it). */
   couponOf(sim: Simulation): SimulatorStatus['coupon'] {
     const coupon = this.game(sim).coupon;
     return coupon === null ? 'none' : coupon.redeemed ? 'redeemed' : 'waiting';
@@ -207,10 +183,6 @@ export class Simulator {
     return sim.endedBy !== null || sim.stepsDone >= sim.script.length;
   }
 
-  // -------------------------------------------------------------------------------------------
-  // Autoplay
-
-  /** Runs autoplay at this speed. */
   play(speed: AutoplaySpeed) {
     const sim = this.sim;
     if (!sim) return;
@@ -231,7 +203,7 @@ export class Simulator {
     this.changed();
   }
 
-  /** Runs the next autoplay step now. Returns false when there is none. */
+  /** Returns false when there is no next step. */
   step(): boolean {
     const sim = this.sim;
     if (!sim) return false;
@@ -243,7 +215,6 @@ export class Simulator {
     return true;
   }
 
-  /** Cancels the step autoplay is waiting for and forgets how long it had left. */
   stopAutoplay() {
     this.stopTimer();
     this.pausedRemaining = null;
@@ -259,12 +230,7 @@ export class Simulator {
     this.changed();
   }
 
-  /**
-   * Skips the autoplay steps the round has already moved past. Played by hand (the dev panel and
-   * strip: strokes, holes, To the last turn, Next hole), the round gets ahead of the script, and
-   * the game ignores the script's events for holes a ball is done with: autoplay seemed to do
-   * nothing, for minutes at 1x, until it caught up. It carries on from the first step that counts.
-   */
+  /** Played by hand, the round gets ahead of the script: skip to the first step that counts. */
   skipPlayed(sim: Simulation) {
     let game: GameState | null = null;
     while (sim.stepsDone < sim.script.length) {
@@ -277,7 +243,6 @@ export class Simulator {
     }
   }
 
-  /** Waits for the next step, at the current speed, if autoplay is running. */
   private scheduleNext() {
     const sim = this.sim;
     if (!sim || !sim.playing || this.timer) return;
@@ -298,7 +263,7 @@ export class Simulator {
     this.timer = { cancel, dueAt: this.scheduler.now() + ms };
   }
 
-  /** Cancels the wait. Returns the time it had left, at 1×, or null if none was running. */
+  /** Returns the time left at 1×, or null if none was running. */
   private stopTimer(): number | null {
     const timer = this.timer;
     if (!timer) return null;
@@ -308,10 +273,7 @@ export class Simulator {
     return Math.max(0, timer.dueAt - this.scheduler.now()) * speed;
   }
 
-  // -------------------------------------------------------------------------------------------
-  // Status and saving
-
-  /** For the dev panel (useSyncExternalStore): the same object until something changes. */
+  /** For useSyncExternalStore: the same object until something changes. */
   getStatus = (): SimulatorStatus | null => this.status;
 
   subscribeStatus = (listener: () => void): (() => void) => {
@@ -319,7 +281,7 @@ export class Simulator {
     return () => this.statusListeners.delete(listener);
   };
 
-  /** Something changed: refresh the status and save. */
+  /** Refreshes the status and saves. */
   changed() {
     const sim = this.sim;
     this.status = sim
@@ -342,7 +304,6 @@ export class Simulator {
     this.save(sim);
   }
 
-  /** Resolves once everything is saved. */
   flush(): Promise<void> {
     return this.saving;
   }
@@ -414,10 +375,7 @@ export class Simulator {
   }
 }
 
-/**
- * The game would ignore this sensor event: its ball is done with that hole (holed, capped, or
- * moved on past it), or the round is over.
- */
+/** The game would ignore it: the ball is done with that hole, or the round is over. */
 function alreadyPlayed(game: GameState, event: SensorEvent): boolean {
   if (game.status === 'ended') return true;
   const hole = game.scores

@@ -1,38 +1,32 @@
-// What Round not started and In round show, worked out from the game state. Nothing here counts
-// anything: every number comes from `gameState` (src/domain); this only picks and words them.
+// What Round not started and In round show, picked and worded from the game state.
 
 import { initialOf } from '@/components/ball/initial';
 import type { RankRow } from '@/components/ranking/rank-list';
 import { colorsOf, type BallId, type GameState, type HoleScore, type Round } from '@/domain';
 
-/** One ball on the dial: its seat (its place in the group, fixed for the round), colour, glyph. */
+/** One ball on the dial; its seat is its place in the group, fixed for the round. */
 export interface DialBallView {
   ball: BallId;
   seat: number;
-  /** The logo colour printed on it. */
   print: string;
-  /** The putt count while it is live ("0": the venue's logo), else the player's initial. */
+  /** The putt count while it is live ("0": the venue's logo), else the initial. */
   glyph: string;
-  /** The player's initial. */
   initial: string;
-  /** Its strokes per hole number. */
   strokes: Readonly<Record<number, number>>;
 }
 
 export interface RoundView {
   status: GameState['status'];
-  /** The hole being played (1 before the round starts). */
+  /** 1 before the round starts. */
   hole: number;
   holes: number;
-  /** Whose turn it is, and who is next up. Null before the round starts. */
+  /** Null before the round starts. */
   live: BallId | null;
   next: BallId | null;
   liveName: string | null;
-  /** The live ball's strokes on this hole. */
   liveStrokes: number;
   /** In turn order. */
   rows: RankRow[];
-  /** The live ball's row, for the highlight. */
   activeRow: number | null;
   balls: DialBallView[];
 }
@@ -48,7 +42,6 @@ function strokesLabel(n: number): string {
   return `${n} ${n === 1 ? 'stroke' : 'strokes'}`;
 }
 
-/** The game as the round's screen shows it. */
 export function roundView(game: GameState, round: Round): RoundView {
   const started = game.status !== 'notStarted';
   // Once the round is over the last hole played stays on screen until Results takes over.
@@ -67,14 +60,13 @@ export function roundView(game: GameState, round: Round): RoundView {
   const colorOf = (ball: BallId) =>
     colorsOf(round.balls.find((b) => b.id === ball)?.colorName ?? '');
 
-  // A hole in one on this hole: VoiceOver says so in its row (the walkthrough's holeAria).
   const aced = (ball: BallId) => game.holesInOne.some((h) => h.ball === ball && h.hole === hole);
   const rows: RankRow[] = order.map((ball) => {
     const name = playerOf(ball)?.name ?? '';
     const score = scoreOn(ball);
     const strokes = score?.strokes ?? 0;
     const isLive = ball === live;
-    // Holed, capped (OPEN: Cap reached: it looks like any finished hole) or left.
+    // Holed, capped or left. OPEN: Cap reached.
     const done = started && !isLive && (score?.finish ?? null) !== null;
     const shows = started && (isLive || strokes > 0);
     const value = shows ? String(strokes) : '–';
@@ -92,11 +84,10 @@ export function roundView(game: GameState, round: Round): RoundView {
       color: colorOf(ball).fill,
       value,
       valueLabel,
-      // OPEN: In round vs par. The walkthrough's vpRow: this hole's strokes against its par.
+      // OPEN: In round vs par.
       note: done && score && strokes > 0 ? formatVsPar(strokes - score.par) : null,
       done,
       bold: isLive,
-      // A score a phone fixed: the small dot by the count (the walkthrough's dotOp).
       marked: shows && (score?.fixed ?? false),
     };
   });
@@ -140,7 +131,6 @@ export function lastHolePlayed(game: GameState): number | null {
   return last;
 }
 
-/** The nav ring's label, for VoiceOver. */
 export function navLabel(view: RoundView): string {
   return view.status === 'notStarted'
     ? `Round not started, hole ${view.hole} of ${view.holes}`

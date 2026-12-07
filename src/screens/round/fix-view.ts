@@ -1,6 +1,4 @@
-// What Fix a score shows, worked out from the game state and the fixes typed so far (the draft).
-// Nothing here counts: every score comes from `gameState` (src/domain). The draft only holds the
-// numbers a player has set with − and + until Done sends them; then they come back as events.
+// What Fix a score shows: the game's scores plus the draft, the numbers set but not sent yet.
 
 import { initialOf } from '@/components/ball/initial';
 import { colorsOf, type BallId, type GameState, type HoleScore, type Round } from '@/domain';
@@ -26,34 +24,29 @@ export interface FixCell {
   ball: BallId;
   name: string;
   initial: string;
-  /** The ball's fill colour, for its dot. */
   color: string;
-  /** What the stepper shows: the draft if there is one, else the game's; null for a dash. */
+  /** What the stepper shows; null for a dash. */
   strokes: number | null;
   /** The number − and + start from (0 for a dash). */
   value: number;
   limits: FixLimits;
   /** The small dot: a score a phone fixed, or one changed here and not sent yet. */
   changed: boolean;
-  /** What VoiceOver reads for the stepper. */
   accessibilityLabel: string;
 }
 
 export interface FixView {
-  /** The hole being fixed. */
   hole: number;
-  /** ‹ and ›: the holes that can be fixed run from the first to the hole being played. */
   canPrevious: boolean;
   canNext: boolean;
-  /** In the hole's turn order, as the list. */
+  /** In the hole's turn order. */
   cells: FixCell[];
-  /** Something on this hole has been changed here: "Undo changes on hole N" shows. */
+  /** Something on this hole was changed here: "Undo changes on hole N" shows. */
   canUndo: boolean;
-  /** The line under the intro when nothing is changed (‹ › if there is an earlier hole). */
   hint: string;
 }
 
-/** The holes Fix a score can reach: from the first to the one being played (or the last played). */
+/** From the first hole to the one being played (or the last played). */
 export function fixRange(game: GameState, round: Round): { first: number; last: number } {
   const first = round.course.holes[0]?.number ?? 1;
   const last = game.currentHole ?? (game.status === 'ended' ? lastHolePlayed(game) : null) ?? first;
@@ -66,13 +59,8 @@ export function stepHole(hole: number, delta: number, range: { first: number; la
 }
 
 /**
- * What a score can be fixed to:
- * - a hole the ball is done with (holed, capped, left): 1 to the cap; a skipped one (left with no
- *   strokes) starts from a dash, so + makes it 1;
- * - the hole the ball is playing (its turn, or strokes counted out of turn): 0 to the cap (a
- *   stroke counted by mistake can go);
- * - a hole it has not played yet: nothing to fix.
- * The cap: OPEN: Cap reached (a fix is held to it).
+ * A finished hole fixes to 1..cap; the hole being played to 0..cap (a stroke counted by mistake
+ * can go); an unplayed hole not at all. OPEN: Cap reached.
  */
 export function fixLimits(score: HoleScore | undefined, live: boolean, cap: number): FixLimits {
   if (!score) return { editable: false, min: 0, max: cap };
@@ -85,7 +73,6 @@ function strokesSaid(n: number): string {
   return `${n} ${n === 1 ? 'stroke' : 'strokes'}`;
 }
 
-/** The hole being fixed as Fix a score shows it. */
 export function fixView(
   game: GameState,
   round: Round,
@@ -153,7 +140,6 @@ export function bumpDraft(
   return { ...draft, [key]: to };
 }
 
-/** The draft without anything typed on this hole ("Undo changes on hole N"). */
 export function undoHole(draft: FixDraft, hole: number): FixDraft {
   const suffix = `@${hole}`;
   return Object.fromEntries(Object.entries(draft).filter(([key]) => !key.endsWith(suffix)));
@@ -166,10 +152,7 @@ export interface ScoreFix {
   strokes: number;
 }
 
-/**
- * What Done sends: every drafted score that differs from the game's as it is now (held to its
- * limits as they are now: a hole finished meanwhile no longer takes 0).
- */
+/** What Done sends, held to today's limits: a hole finished meanwhile no longer takes 0. */
 export function fixesToSend(game: GameState, draft: FixDraft, cap: number): ScoreFix[] {
   const fixes: ScoreFix[] = [];
   for (const score of game.scores) {

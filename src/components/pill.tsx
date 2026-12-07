@@ -7,24 +7,18 @@ import { ThemedText } from './themed-text';
 
 interface PillProps {
   label: string;
-  /** White with the label in the venue ink (the leader's "1st", the current hole); else clear. */
+  /** White with ink text; else clear. */
   filled?: boolean;
-  /** The type style: caps for a place ("cue"), a number for a hole ("gridLabel"). */
   variant: TextVariant;
   height: number;
-  /** Padding each side, and the least width (a one-digit hole stays round). */
+  /** `minWidth` keeps a one-digit label round. */
   padX?: number;
   minWidth?: number;
-  /** The label's colour when the pill is clear (default white). */
+  /** The label's colour when clear. */
   color?: string;
   style?: StyleProp<ViewStyle>;
 }
 
-/**
- * A small rounded label (radius 999): filled white with ink text, or clear with white text. On
- * Scores: the hole numbers down the side (the current one filled) and each player's place under
- * their totals (the leader's filled). Later: the "You" tag, vs par on Results.
- */
 export function Pill({
   label,
   filled = false,

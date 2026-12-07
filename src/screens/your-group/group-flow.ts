@@ -1,16 +1,6 @@
-// Your group (the walkthrough's list A2, Group-Start on All screens): one row per ball of the
-// round. This phone's player first, then the others in group order. Friends who claim a ball on
-// their own phone drop in live; every ball nobody has claimed is an open seat, a field anyone in
-// the round can type a name into (a friend without the app). An open seat left empty plays as its
-// colour, which its field says.
-
 import { cleanName, colorsOf, type Ball, type BallId, type Player } from '@/domain';
 
-/**
- * - you: this phone's player.
- * - joined: a friend who claimed the ball on their own phone; only they name it.
- * - open: nobody has claimed it; any phone names it.
- */
+/** joined: claimed on another phone, only they name it; open: unclaimed, any phone names it. */
 export type GroupRowKind = 'you' | 'joined' | 'open';
 
 export interface GroupRow {
@@ -47,18 +37,14 @@ export function groupRows(
   return [...mine, ...rows.filter((r) => r.kind !== 'you')];
 }
 
-/** What an open seat's field holds when nobody is typing in it: its name, or nothing. */
+/** What an open seat's field holds when nobody is typing in it. */
 export function fieldValue(row: GroupRow): string {
   return row.named ? row.name : '';
 }
 
 /**
- * Which rows take a name, and what an emptied field does:
- * - onboarding (Your group before the round): open seats only (your own name was given on Your
- *   name); an emptied seat gets its colour back.
- * - during the round (Your group during the round, the walkthrough's Scr_grp): your own row is a
- *   field too; a field left empty keeps its old name, so a slip mid-round never renames a player
- *   to a colour on everyone's scoreboard.
+ * Whether your own row is a field, and whether an emptied field keeps its name (mid-round, so a
+ * slip never renames a player to a colour on everyone's scoreboard).
  */
 export interface NamingRules {
   you: boolean;
@@ -68,17 +54,11 @@ export interface NamingRules {
 export const ONBOARDING_NAMING: NamingRules = { you: false, keepOnEmpty: false };
 export const ROUND_NAMING: NamingRules = { you: true, keepOnEmpty: true };
 
-/** The row is a name field on this phone. */
 export function isNameField(row: GroupRow, rules: NamingRules = ONBOARDING_NAMING): boolean {
   return row.kind === 'open' || (rules.you && row.kind === 'you');
 }
 
-/**
- * What leaving a name field does with what was typed:
- * - keep: nothing changed (or the row is no longer a field here).
- * - send: name the ball (an empty name gives it its color back, before the round). Two players
- *   may have the same name.
- */
+/** What leaving a name field does with what was typed. Two players may share a name. */
 export type NameCommit = { type: 'keep' } | { type: 'send'; name: string };
 
 export function commitName(
@@ -95,10 +75,7 @@ export function commitName(
   return { type: 'send', name };
 }
 
-/**
- * Return in a field jumps to the next name field after it that is still empty, or to none (the
- * keyboard goes away). `typed` holds what is in the fields being typed in.
- */
+/** Where Return jumps: the next empty name field, or none. `typed` is what's in the fields. */
 export function nextEmptySeat(
   rows: readonly GroupRow[],
   after: BallId,
@@ -112,9 +89,6 @@ export function nextEmptySeat(
   return next?.ball ?? null;
 }
 
-// ---------------------------------------------------------------------------------------------
-// What the screen says.
-
 export const GROUP_COPY = {
   title: 'Who’s playing?',
   line: 'Add a name to every open ball.',
@@ -125,10 +99,6 @@ export const GROUP_MESSAGES = {
   unreachable: "Couldn't reach the round. Check your connection and try again.",
 } as const;
 
-/**
- * The tag of another player's row: Joined once they have typed their name, Joining while their
- * phone has the ball but they are still on Your name.
- */
 export function joinedTag(row: GroupRow): string {
   return row.named ? 'Joined' : 'Joining';
 }
@@ -138,13 +108,12 @@ export function openSeatLabel(row: GroupRow): string {
   return `${row.colorName} ball, name (left empty, this player is called ${row.colorName})`;
 }
 
-/** VoiceOver: a name field, your own (during the round) or an open seat's. */
+/** VoiceOver: a name field, your own or an open seat's. */
 export function seatFieldLabel(row: GroupRow): string {
   if (row.kind !== 'you') return openSeatLabel(row);
   return `${row.colorName} ball, your name (left empty, this player is called ${row.colorName})`;
 }
 
-/** Your group during the round (YourGroup-Round on All screens; Scr_grp on the walkthrough). */
 export const GROUP_ROUND_COPY = {
   header: 'Your group',
   title: 'Who’s playing?',

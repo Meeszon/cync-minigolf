@@ -4,18 +4,15 @@ import { useTheme } from '@/theme/theme-provider';
 
 interface VenueLogoProps {
   width: number;
-  /** Defaults to white, as on the ground. */
   color?: string;
 }
 
-/** The venue's logo, tinted one colour, at the given width and its own aspect ratio. */
 export function VenueLogo({ width, color }: VenueLogoProps) {
   const { venue, colors } = useTheme();
   const { logo } = venue.brand;
   const svg = useSVG(logo.source);
   const height = (width * logo.height) / logo.width;
-  // On native, ImageSVG draws the SVG at its intrinsic size and ignores width/height,
-  // so draw it at its own size and scale the group to fit.
+  // On native, ImageSVG ignores width/height, so draw it at its own size and scale the group.
   const scale = width / logo.width;
 
   return (

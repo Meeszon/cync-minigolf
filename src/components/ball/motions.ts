@@ -1,20 +1,19 @@
-// The ball's motions, rebuilt from the App walkthrough's pose functions. Each motion is plain data
-// (so it can be sent to the UI thread) and `applyMotion` turns it into a pose at a time t, as a
-// pure worklet. Every motion starts from the pose the ball is in, so one can interrupt another.
+// Motions are plain data so they can cross to the UI thread. Each starts from the ball's current
+// pose, so one can interrupt another.
 
 import { clamp01, easeGlide, easeOut, easeSpin, lerp, progress, smoothstep } from './easing';
 import type { BallPose } from './pose';
 
 const TAU = 2 * Math.PI;
 
-/** A spot a ball glides to: centre and diameter, in points. */
+/** Centre and diameter, in points. */
 export interface BallSpot {
   x: number;
   y: number;
   size: number;
 }
 
-/** The little lean and wobble a rising ball's spin axis gets, different each time. */
+/** The lean of a rising ball's spin axis, random each time. */
 export interface Wobble {
   /** 1 or -1: which way it spins. */
   direction: number;
@@ -23,29 +22,21 @@ export interface Wobble {
 }
 
 export type BallMotion =
-  /** Your name: floats and sways, logo forward. Runs until another motion starts. */
+  /** Runs until another motion starts. */
   | { type: 'sway' }
-  /** Pick your ball → Your name: the flat ball turns 3D, rises to its spot with one spin. */
   | { type: 'riseAndSpin'; to: BallSpot; wobble: Wobble }
-  /** Back on Your name: glides down to its grid spot, the spin unwinds, it turns flat again. */
   | { type: 'riseBack'; to: BallSpot; wobble: Wobble }
-  /**
-   * Your name → Your group: one roll, logo first, into its seat, turning into the flat ball. The
-   * flat ball's mark prints at `seatMark` (see BallPose).
-   */
   | { type: 'toSeat'; to: BallSpot; seatMark?: number }
-  /** Your group → Your name: rolls back out of its seat, 3D again. */
   | { type: 'fromSeat'; to: BallSpot };
 
-// Pick your ball → Your name (PK_TL, PK_BK in the walkthrough), in seconds.
+// In seconds.
 export const RISE = { fade: [0.02, 0.2], move: 0.36, glide: 0.92, spin: 1.06 } as const;
 export const RISE_BACK = { glide: 0.62, spin: 0.7, fadeOut: [0.7, 0.84], end: 0.9 } as const;
-/** Your name ↔ Your group (the name screen's go() and back()). */
 export const SEAT = { to: 1.0, from: 0.8 } as const;
-/** Your name's resting pitch: the logo tipped a touch towards you. */
+/** The logo tipped a touch towards you. */
 export const NAME_PITCH = 0.06;
 
-/** How long a motion runs, in seconds. Infinity for one that runs until replaced. */
+/** Seconds; Infinity for one that runs until replaced. */
 export function motionDuration(m: BallMotion): number {
   'worklet';
   switch (m.type) {
@@ -62,23 +53,18 @@ export function motionDuration(m: BallMotion): number {
   }
 }
 
-/** The nearest whole turn to an angle. */
 function wholeTurn(angle: number): number {
   'worklet';
   return Math.round(angle / TAU) * TAU;
 }
 
-/**
- * Writes the pose at t seconds into motion m, started from pose `s`, into `p`. Fields the motion
- * does not drive keep their start values. Returns true once the motion is over.
- */
+/** Writes the pose at t into `p`; undriven fields keep `s`'s values. True once it is over. */
 export function applyMotion(m: BallMotion, t: number, s: BallPose, p: BallPose): boolean {
   'worklet';
   const end = motionDuration(m);
   const e = Math.min(t, end);
   switch (m.type) {
     case 'sway': {
-      // Eases in from wherever the ball was, over 0.4 s.
       const k = smoothstep(0, 0.4, e);
       const base = wholeTurn(s.yaw);
       p.lift = lerp(s.lift, 3 * (1 - Math.cos((TAU * e) / 3.2)), k);
@@ -131,7 +117,6 @@ export function applyMotion(m: BallMotion, t: number, s: BallPose, p: BallPose):
       p.y = lerp(s.y, m.to.y, k);
       p.size = lerp(s.size, m.to.size, k);
       p.lift = s.lift * (1 - k);
-      // One whole roll, logo first: the way into the seat, and back out the other way.
       p.yaw = lerp(s.yaw, wholeTurn(s.yaw) + (toSeat ? -TAU : TAU), k);
       p.pitch = lerp(s.pitch, toSeat ? 0 : NAME_PITCH, ko);
       p.roll = lerp(s.roll, 0, ko);

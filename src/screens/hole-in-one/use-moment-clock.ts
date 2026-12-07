@@ -15,12 +15,10 @@ import {
 } from './moment-plan';
 import type { MomentRun, RunStep } from './use-moment-run';
 
-/** A frame longer than this (a hitch) moves the clock on by no more. */
+// A hitch moves the clock on by no more than this.
 const MAX_STEP = 0.05;
-/** The lent ball comes back on the dial over this long, if it is still in view (seconds). */
 const GIVE_BACK = 0.3;
 
-/** The steps the clock reports, each once per run. */
 interface FiredSteps {
   coupon: boolean;
   wait: boolean;
@@ -28,7 +26,6 @@ interface FiredSteps {
   passed: boolean;
 }
 
-/** What every part of the moment reads to know where it is. */
 export interface ClockProps {
   clock: SharedValue<number>;
   /** The clock when a coupon button was tapped, or -1. */
@@ -36,7 +33,7 @@ export interface ClockProps {
   reduced: boolean;
 }
 
-/** Seconds since a button was tapped (`back` is the clock then, or negative), or -1. */
+/** Seconds since a button was tapped, or -1. */
 export function sinceBack(clock: number, back: number): number {
   'worklet';
   return back < 0 ? -1 : Math.max(0, clock - back);
@@ -44,15 +41,11 @@ export function sinceBack(clock: number, back: number): number {
 
 interface MomentClockOptions {
   layout: MomentLayout;
-  /** The round is over: the ball is not given back on the tee. */
   roundOver: boolean;
   report: (id: number, step: RunStep) => void;
 }
 
-/**
- * The moment's one clock, on the UI thread: it runs from the first frame of a run until the ball
- * is given back, moves the lent ball's pose, and reports each step to `report` once.
- */
+/** The moment's one UI-thread clock: moves the lent ball's pose and reports each step once. */
 export function useMomentClock(
   run: MomentRun | null,
   { layout, roundOver, report }: MomentClockOptions,
@@ -86,7 +79,7 @@ export function useMomentClock(
     [report],
   );
 
-  // No dial to lend the ball (it never happens on the round screen): it rests on the tee.
+  // Only without a dial to lend the ball, which never happens on the round screen.
   const fallback = useMemo(
     () =>
       restingPose(layout.ballX, layout.ballY, layout.radius * 2, {
@@ -154,8 +147,7 @@ export function useMomentClock(
 
     const end = endAt.get();
     if (t >= end) {
-      // Give the ball back: by now it has rolled out of sight. Should it still be on the tee (it
-      // has the next turn too), it fades back in rather than popping up.
+      // Give the ball back; if it is still on the tee (its turn again), it fades in, not pops.
       let shown = 1;
       if (source) {
         const s = source.get();
@@ -178,7 +170,6 @@ export function useMomentClock(
     frameRef.current = frame;
   }, [frame]);
 
-  // Start the clock for a new run.
   useEffect(() => {
     if (runId < 0) return;
     scheduleOnUI(() => {
@@ -194,7 +185,6 @@ export function useMomentClock(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runId]);
 
-  /** A coupon button was tapped: the drop and the pass now count from this frame. */
   const markBack = useCallback(() => {
     scheduleOnUI(() => {
       'worklet';

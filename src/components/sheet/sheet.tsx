@@ -22,22 +22,12 @@ import { sheetLayout } from './sheet-layout';
 
 interface SheetProps {
   open: boolean;
-  /** Got it, or a tap on the dimmed screen. */
   onClose: () => void;
-  /** What the sheet is, for VoiceOver (its title). */
   accessibilityLabel: string;
   children: ReactNode;
 }
 
-/**
- * A sheet over the screen (the instruction video on Round not started; later Your group during
- * the round, Save my round, the close warning): a card floating 10 from the edges on the venue's
- * sheet gradient, radius 36, over a 50% black scrim. It rises from below its own height + 60 over
- * 500 ms and goes back down in 340 ms, on the sheet curve; the scrim fades in 400 ms and out
- * 340 ms. Tapping the scrim closes it. It stays mounted, so it rises on the very next frame.
- *
- * Reduce Motion: the card fades instead of rising (200 ms).
- */
+/** Stays mounted, so it rises on the very next frame. Reduce Motion: it fades instead. */
 export function Sheet({ open, onClose, accessibilityLabel, children }: SheetProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -74,7 +64,6 @@ export function Sheet({ open, onClose, accessibilityLabel, children }: SheetProp
     <View
       style={StyleSheet.absoluteFill}
       pointerEvents={open ? 'auto' : 'none'}
-      // Gone for VoiceOver and touches as soon as it is put away.
       accessibilityElementsHidden={!open}
       importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
     >
@@ -116,10 +105,6 @@ export function Sheet({ open, onClose, accessibilityLabel, children }: SheetProp
   );
 }
 
-/**
- * A sheet's heading, centred: display 700 14/18 caps (the instruction video's "PLACE YOUR BALL"),
- * or `large`, display 700 24/30 at most 320 wide (a question, e.g. "Adding or removing a player?").
- */
 export function SheetTitle({
   children,
   size = 'small',
@@ -139,7 +124,7 @@ export function SheetTitle({
   );
 }
 
-/** A line of running text under a sheet's large heading: 16/22, 85% white, at most 300 wide. */
+/** Running text under a large SheetTitle. */
 export function SheetLine({ children }: { children: string }) {
   const theme = useTheme();
   return (

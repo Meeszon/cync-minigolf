@@ -18,11 +18,6 @@ import { Icon } from '../icon';
 import { bezier, evenWhenReduced } from '../motion/easing';
 import { NumberRing } from './number-ring';
 
-/**
- * The centre of the nav, the round's place in the app:
- * - join: no round yet, a dashed ring with a plus (Join a round).
- * - round: the Number ring with the hole (Round not started, In round, Scores).
- */
 export type NavCentre =
   | { kind: 'join' }
   | {
@@ -30,11 +25,10 @@ export type NavCentre =
       hole: number;
       holes: number;
       started: boolean;
-      /** For VoiceOver, e.g. "Round not started, hole 1 of 18". */
       label: string;
-      /** Filled white (Scores is showing). */
+      /** Scores is showing. */
       filled?: boolean;
-      /** Hole ⇄ Scores. Not a button before the round starts. */
+      /** Not a button before the round starts. */
       onPress?: () => void;
     };
 
@@ -42,18 +36,13 @@ interface BottomNavProps {
   centre: NavCentre;
   onOrder?: () => void;
   onStats?: () => void;
-  /** Fades the nav away, e.g. while the number pad is up. */
   style?: AnimatedStyle<ViewStyle>;
-  /** Not tappable (while it is faded away). */
   inert?: boolean;
-  /** The round's coupon waits in Order: a white dot on its icon (Hole in one). */
+  /** The round's coupon waits in Order. */
   orderBadge?: boolean;
 }
 
-/**
- * The main nav at the bottom: Order on the left, the round in the centre, Stats on the right.
- * Order and Stats show only when the venue has them.
- */
+/** Order and Stats show only when the venue has them. */
 export function BottomNav({
   centre,
   onOrder,
@@ -65,7 +54,6 @@ export function BottomNav({
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { features } = theme.venue;
-  // The round's nav (Scr_ns) is a little smaller than Join's, its side tabs brighter.
   const inRound = centre.kind === 'round';
   const tab = inRound ? theme.round.navTab : theme.layout.navTabSize;
   const tabOpacity = inRound ? theme.roundFade.tab : inactiveTabOpacity;
@@ -81,7 +69,6 @@ export function BottomNav({
         {
           left: theme.layout.screenInset,
           right: theme.layout.screenInset,
-          // Join: 30 from the artboard's bottom, whose home indicator area is 34. The round: 34.
           bottom: inRound ? insets.bottom : Math.max(insets.bottom - 4, theme.spacing.md),
           height: inRound ? theme.round.navHeight : theme.layout.navHeight,
         },
@@ -124,10 +111,6 @@ export function BottomNav({
   );
 }
 
-/**
- * The coupon's dot on the Order tab: 8 across, 10 in from the tab's top right, popping in (320 ms
- * on the pop curve) as the coupon drops into the tab; under Reduce Motion it fades (200 ms).
- */
 function OrderBadge({ shown }: { shown: boolean }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -167,7 +150,6 @@ function OrderBadge({ shown }: { shown: boolean }) {
   );
 }
 
-/** In a round: the Number ring, the current tab. */
 function RoundRing({
   hole,
   holes,
@@ -193,11 +175,9 @@ function RoundRing({
   );
 }
 
-/** No round yet: a dashed ring with a plus, the current tab. */
 function JoinRing() {
   const theme = useTheme();
   const size = theme.layout.navCentreSize;
-  // 16 dashes round a 24 px radius, half dash and half gap.
   const dash = (2 * Math.PI * 24) / 32;
   return (
     <View

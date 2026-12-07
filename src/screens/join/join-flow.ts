@@ -1,25 +1,18 @@
-// Join a round, as a state machine (the walkthrough's Scr_scan): the camera window with the code
-// boxes under it, or the boxes moved up with the number pad (typing the code). A full code is
-// checked with the round service: a wrong one shakes and clears, a right one plays the accepted
-// sequence and moves on to Pick your ball.
+// Join a round as a pure state machine: scanning a QR, or typing the code on the number pad.
 
 import { JOIN_CODE_LENGTH } from './join-code';
 
 export type JoinError = 'wrongCode' | 'unreachable';
 
 export interface JoinFlowState {
-  /** scan: the camera window. code: typing on the number pad. */
   mode: 'scan' | 'code';
-  /** The player turned the camera on (and the phone allows it). */
+  /** The player turned the camera on and the phone allows it. */
   cameraOn: boolean;
-  /** The digits in the boxes. */
   value: string;
   /** A code is being checked, or the boxes are clearing after a wrong one: no input. */
   busy: boolean;
-  /** The scan corners have closed on a QR. */
   locked: boolean;
   error: JoinError | null;
-  /** Goes up by one for each wrong code (the boxes shake). */
   shakeCount: number;
   /** The code was right: the accepted sequence plays, then the next screen. */
   accepted: boolean;
@@ -31,11 +24,10 @@ export type JoinFlowAction =
   | { type: 'closeCode' }
   | { type: 'digit'; digit: string }
   | { type: 'delete' }
-  /** A QR with a code came into view. Its digits then type in with `scanTyped`. */
+  /** A QR with a code came into view; its digits then type in with `scanTyped`. */
   | { type: 'scanned' }
   | { type: 'scanTyped'; value: string }
   | { type: 'verdict'; result: 'joined' | JoinError }
-  /** After a wrong code: the boxes empty and take input again. */
   | { type: 'reset' };
 
 export const initialJoinFlow: JoinFlowState = {

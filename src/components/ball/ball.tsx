@@ -25,18 +25,14 @@ import { PRINT_PIXELS } from './print-layout';
 import { ballRotation } from './sphere';
 
 interface BallProps {
-  /** From useBallArt(): the shader, dimples and the venue's prints. */
   art: BallArt;
-  /** The ball's colour: its print, e.g. '#0B6FD8' for the blue ball. */
+  /** The print's colour. */
   color: string;
-  /** Where the ball is and how it is turned. A motion (useBallMotion) writes it. */
+  /** Written by a motion (useBallMotion). */
   pose: SharedValue<BallPose>;
-  /**
-   * The print's size against the walkthrough's default (0.62 of the radius each side). The In round
-   * dial prints 0.671: 1.082.
-   */
+  /** Relative to PRINT_REACH. */
   printScale?: number;
-  /** What is printed on the 3D ball instead of the venue's mark: a putt count or an initial. */
+  /** Replaces the venue's mark on the 3D ball (a putt count or an initial). */
   print?: SkImage | null;
 }
 
@@ -45,7 +41,6 @@ function rgb(hex: string): [number, number, number] {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
-/** An `rgba(r,g,b,a)` colour as four 0–1 numbers. */
 function rgba(css: string): [number, number, number, number] {
   const [r = 0, g = 0, b = 0, a = 1] = (css.match(/[\d.]+/g) ?? []).map(Number);
   return [r / 255, g / 255, b / 255, a];
@@ -58,10 +53,8 @@ const SHADOW_COLORS = ['rgba(0,0,0,0.42)', 'rgba(0,0,0,0.16)', 'rgba(0,0,0,0)'];
 const SHADOW_POSITIONS = [0, 0.45, 0.72];
 
 /**
- * The golf ball: a 2D shader sphere in Skia, with its soft shadow and, on Hole in one, the cup it
- * sinks into. Draw it inside a Skia <Canvas colorSpace="srgb"> (the dimple map is data, and must
- * not be colour managed). Everything follows `pose` on the UI thread: a ball that is not moving
- * does no work at all, and React never re-renders per frame.
+ * Draw inside a Skia <Canvas colorSpace="srgb">: the dimple map is data and must not be colour
+ * managed. Everything follows `pose` on the UI thread; React never re-renders per frame.
  */
 export function Ball({ art, color, pose, printScale = 1, print }: BallProps) {
   const printColor = useMemo(() => rgb(color), [color]);
@@ -87,7 +80,6 @@ export function Ball({ art, color, pose, printScale = 1, print }: BallProps) {
       pixelRadius: r * pixelRatio,
       ballFromView: m,
       printColor,
-      // The flat mark may print at another size than the 3D ball's (a player row's seat ball).
       printScale: printScale * (1 + (p.seatMark - 1) * p.flat),
       flatness: p.flat,
       opacity: p.opacity,
@@ -105,8 +97,6 @@ export function Ball({ art, color, pose, printScale = 1, print }: BallProps) {
     return { x: p.x - r, y: cy - r, width: 2 * r, height: 2 * r };
   });
 
-  // The soft shadow on the ground, 160 × 28 under a 220 ball, further below a bigger ball. It
-  // shrinks and fades as the ball lifts, and goes as the ball turns flat.
   const shadowTransform = useDerivedValue(() => {
     const p = pose.get();
     const k = Math.max(0.4, 1 - p.lift / 70);
@@ -123,15 +113,14 @@ export function Ball({ art, color, pose, printScale = 1, print }: BallProps) {
     return p.shadow * p.opacity * (1 - p.flat) * Math.max(0.35, 1 - p.lift / 60);
   });
 
-  // The flat seat ball's own drop shadow: 0 size/30 size/9 rgba(0,0,0,0.14).
+  // The flat seat ball's own drop shadow.
   const seatTransform = useDerivedValue(() => {
     const p = pose.get();
     return [{ translateX: p.x }, { translateY: p.y - p.lift + p.size / 30 }, { scale: p.size / 2 }];
   });
   const seatOpacity = useDerivedValue(() => 0.14 * pose.get().flat * pose.get().opacity);
 
-  // The cup: under the ball, seen at the camera's tilt (cup-shader.ts). It scales with the hole as
-  // it opens and shuts; with no hole it is an empty rect and costs nothing.
+  // With no hole the cup is an empty rect and costs nothing.
   const cupColors = useMemo(() => ({ turf: rgb(art.cupEdge), lip: rgba(art.cupLip) }), [art]);
   const cupUniforms = useDerivedValue(() => {
     const p = pose.get();

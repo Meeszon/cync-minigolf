@@ -1,17 +1,11 @@
-// Plain-text formatting for the dev panel's debug readout.
-
 import type { GameState, HoleScore, RoundEvent } from '@/domain';
 
-/** "E", "+3" or "-2". */
 export function formatVsPar(vsPar: number): string {
   if (vsPar === 0) return 'E';
   return vsPar > 0 ? `+${vsPar}` : `${vsPar}`;
 }
 
-/**
- * One hole as a short cell: the strokes, then a mark. `*` hole in one, `c` capped, `>` left
- * unfinished, `!` fixed, `~` still playing. `.` for a hole not reached.
- */
+/** Marks: `*` hole in one, `c` capped, `>` left, `!` fixed, `~` playing, `.` not reached. */
 export function formatHole(hole: HoleScore): string {
   if (hole.strokes === 0) return hole.finish ? '0>' : '.';
   const mark = hole.holeInOne
@@ -26,7 +20,6 @@ export function formatHole(hole: HoleScore): string {
   return `${hole.strokes}${mark}${hole.fixed ? '!' : ''}`;
 }
 
-/** The ball's name in the game state, or the id. */
 export function nameOf(game: GameState, ball: string | null): string {
   if (ball === null) return '–';
   return game.players.find((p) => p.ball === ball)?.name ?? ball;

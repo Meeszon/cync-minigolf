@@ -1,8 +1,6 @@
 import type { Typeface } from './types';
 
-// The type shared by CYNC and PAR: Unbounded for display and labels, Lexend for body.
-// Tracking from the App walkthrough: h1 at 32px is -0.5px; uppercase Unbounded labels are 0.06em;
-// uppercase Lexend captions ("cp-caps") are 1.6px at 11px.
+// Shared by CYNC and PAR.
 
 export const unboundedDisplay: Typeface = {
   faces: {
