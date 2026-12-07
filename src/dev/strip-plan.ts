@@ -1,7 +1,8 @@
 import type { BallId, Player } from '@/domain';
 
 /** `pick` is Pick your ball through Your group; `round` is Round not started through Fix a score. */
-export type StripScreen = 'join' | 'pick' | 'round' | 'group' | 'results' | 'dev' | 'other';
+export type StripScreen =
+  'join' | 'pick' | 'round' | 'group' | 'results' | 'returnBalls' | 'dev' | 'other';
 
 export function stripScreen(pathname: string): StripScreen {
   if (pathname === '/' || pathname === '') return 'join';
@@ -15,6 +16,8 @@ export function stripScreen(pathname: string): StripScreen {
       return 'group';
     case '/results':
       return 'results';
+    case '/return-balls':
+      return 'returnBalls';
     default:
       return 'other';
   }

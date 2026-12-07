@@ -168,6 +168,7 @@ export function DevStrip() {
             {screen === 'round' ? <RoundActions /> : null}
             {screen === 'group' ? <GroupActions /> : null}
             {screen === 'results' ? <ResultsActions /> : null}
+            {screen === 'returnBalls' ? <ReturnBallsActions /> : null}
             <AlwaysActions />
           </View>
         </>
@@ -182,6 +183,7 @@ const SCREEN_NAMES: Record<StripScreen, string> = {
   round: 'Round',
   group: 'Group in round',
   results: 'Results',
+  returnBalls: 'Return balls',
   dev: 'Dev',
   other: 'Screen',
 };
@@ -431,6 +433,23 @@ function ResultsActions() {
         accessibilityLabel="A new simulated round, played to the end, on to Results"
         onPress={() => void finishedRound('results', ballCount)}
       />
+    </>
+  );
+}
+
+function ReturnBallsActions() {
+  const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);
+  return (
+    <>
+      <DevAction
+        compact
+        tone="accent"
+        label="Balls returned"
+        accessibilityLabel="The desk checks the balls in"
+        disabled={!sim || sim.endedBy != null}
+        onPress={() => simulatorControls.endRound('ballsReturned')}
+      />
+      <ResultsActions />
     </>
   );
 }

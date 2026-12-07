@@ -1,0 +1,27 @@
+import { useCallback } from 'react';
+
+import { GlideProvider, useGlideScreen } from '@/components/motion';
+import { Screen } from '@/components/screen/screen';
+import { roundStore, useRound } from '@/round/app-round';
+import { BackToJoin } from '@/screens/back-to-join';
+import { ReturnBallsScreen } from '@/screens/return-balls/return-balls-screen';
+import { useLeaveToJoin } from '@/screens/use-leave-to-join';
+
+/** Return balls (docs/screens/return-balls.md). */
+export default function ReturnBallsRoute() {
+  const glide = useGlideScreen();
+  const status = useRound((s) => s.joinStatus);
+  const round = useRound((s) => s.round);
+  const game = useRound((s) => s.game);
+  const leaveRound = useCallback(() => void roundStore.getState().leave(), []);
+  const onReturned = useLeaveToJoin(glide, leaveRound);
+
+  if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
+  if (!round || !game) return <Screen>{null}</Screen>;
+
+  return (
+    <GlideProvider value={glide}>
+      <ReturnBallsScreen game={game} round={round} onReturned={onReturned} />
+    </GlideProvider>
+  );
+}

@@ -13,8 +13,8 @@ Paths below are under `src/components/` unless they start with `screens/`.
 
 - `Screen`: `screen/screen.tsx`, `ground.tsx`. The venue's gradient ground behind every screen.
 - `ScreenHeader`: `screen/screen-header.tsx`. Header row: round button each side, title between; title swaps, title-as-switch with chevron, and the hole stepper (`HeaderStepper`, Fix).
-- `BottomNav` + `NumberRing`: `nav/bottom-nav.tsx`, `nav/number-ring.tsx`. Order · centre · Stats; the centre is Join's ring or the round's hole-number ring (taps Hole ⇄ Scores). Join, Not started, Round, Scores, HIO.
-- `TitleBlock`: `screen/title-block.tsx`. Centred heading with an optional line under it. Pick, Name, Group, Group in round.
+- `BottomNav` + `NumberRing`: `nav/bottom-nav.tsx`, `nav/number-ring.tsx`. Order · centre · Stats; the centre is Join's ring, the round's hole-number ring (taps Hole ⇄ Scores) or the finished round's flag ring; `useBottomNavSpace` for content above Join's nav. Join, Not started, Round, Scores, HIO, Return balls.
+- `TitleBlock`: `screen/title-block.tsx`. Centred heading with an optional line under it (`titleVariant`). Pick, Name, Group, Group in round, Return balls.
 - `Sheet` + `SheetTitle` + `SheetLine`: `sheet/sheet.tsx`. Floating card over a scrim; always mounted, built on Reanimated (not @gorhom/bottom-sheet, see DECISIONS). Not started, Group in round.
 - `Toast` + `useToast`: `toast.tsx`. Short note above the primary button, read by VoiceOver.
 - `Icon`: `icon.tsx`. The canvas's stroke icons.
@@ -66,7 +66,9 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `screens/round/`: Not started, In round, Scores and Fix a score as one screen (`round-screen.tsx`); header, hole view, dial runner, Scores layer, Fix state, `TeeCircle`, `InstructionSheet`. Pure, tested logic in `*-view.ts`, `dial-plan.ts`, `round-layout.ts`.
 - `screens/hole-in-one/`: `HoleInOneLayer` + `useHoleInOne` and the `Coupon`; plan in `moment-plan.ts`, what shows in `hole-in-one-view.ts`.
 - `screens/results/`: `PodiumCard`, `RaceCard`, `LeaderboardCard`, `Crown`, `Fireworks`, `FlyLayer` (`carry.tsx`).
+- `screens/return-balls/`: Return balls; what it says in `return-balls-view.ts`.
 - `screens/back-to-join.tsx`: sends you back down to Join when the round is gone.
+- `screens/use-leave-to-join.ts`: glides on to Join and lets go of the round once the screen is gone. Results, Return balls.
 
 ## Dev tools (development builds only)
 

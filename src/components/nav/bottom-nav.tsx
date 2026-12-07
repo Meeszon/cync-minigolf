@@ -20,6 +20,8 @@ import { NumberRing } from './number-ring';
 
 export type NavCentre =
   | { kind: 'join' }
+  /** The round is over and this phone has not left it yet. */
+  | { kind: 'roundOver'; label: string }
   | {
       kind: 'round';
       hole: number;
@@ -40,6 +42,18 @@ interface BottomNavProps {
   inert?: boolean;
   /** The round's coupon waits in Order. */
   orderBadge?: boolean;
+}
+
+/** Join's and Return balls' nav: how far its top stands above the screen's bottom edge. */
+export function useBottomNavSpace(): number {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  return navBottom(insets.bottom, theme.spacing.md) + theme.layout.navHeight;
+}
+
+// The artboards' nav sits 4 into the home bar's area, never closer than 16 to the edge.
+function navBottom(insetBottom: number, minimum: number): number {
+  return Math.max(insetBottom - 4, minimum);
 }
 
 /** Order and Stats show only when the venue has them. */
@@ -69,7 +83,7 @@ export function BottomNav({
         {
           left: theme.layout.screenInset,
           right: theme.layout.screenInset,
-          bottom: inRound ? insets.bottom : Math.max(insets.bottom - 4, theme.spacing.md),
+          bottom: inRound ? insets.bottom : navBottom(insets.bottom, theme.spacing.md),
           height: inRound ? theme.round.navHeight : theme.layout.navHeight,
         },
         style,
@@ -92,7 +106,13 @@ export function BottomNav({
         ) : null}
       </View>
       <View style={[styles.cell, centreColumn]}>
-        {centre.kind === 'join' ? <JoinRing /> : <RoundRing {...centre} />}
+        {centre.kind === 'join' ? (
+          <JoinRing />
+        ) : centre.kind === 'roundOver' ? (
+          <RoundOverRing label={centre.label} />
+        ) : (
+          <RoundRing {...centre} />
+        )}
       </View>
       <View style={styles.cell}>
         {features.stats ? (
@@ -207,6 +227,38 @@ function JoinRing() {
     </View>
   );
 }
+
+function RoundOverRing({ label }: { label: string }) {
+  const theme = useTheme();
+  const size = theme.layout.navCentreSize;
+  const { navRing, navRingRadius, navRingStroke } = theme.round;
+  const centre = navRing / 2;
+  return (
+    <View
+      accessible
+      accessibilityRole="tab"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: true }}
+      style={[styles.tab, { width: size, height: size }]}
+    >
+      <View style={[styles.tab, { width: navRing, height: navRing }]}>
+        <Svg width={navRing} height={navRing} style={StyleSheet.absoluteFill}>
+          <Circle
+            cx={centre}
+            cy={centre}
+            r={navRingRadius}
+            stroke={theme.colors.text}
+            strokeWidth={navRingStroke}
+            fill="none"
+          />
+        </Svg>
+        <Icon name="flag" size={FLAG_SIZE} color={theme.colors.text} />
+      </View>
+    </View>
+  );
+}
+
+const FLAG_SIZE = 22;
 
 const styles = StyleSheet.create({
   badge: {

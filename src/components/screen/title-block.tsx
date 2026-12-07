@@ -1,20 +1,22 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme/theme-provider';
+import type { TextVariant } from '@/theme/typography';
 
 import { ThemedText } from '../themed-text';
 
 interface TitleBlockProps {
   title: string;
   line?: string;
+  titleVariant?: Extract<TextVariant, 'title' | 'titleSmall'>;
   style?: StyleProp<ViewStyle>;
 }
 
-export function TitleBlock({ title, line, style }: TitleBlockProps) {
+export function TitleBlock({ title, line, titleVariant = 'title', style }: TitleBlockProps) {
   const theme = useTheme();
   return (
     <View style={[styles.block, { gap: theme.spacing.sm }, style]}>
-      <ThemedText variant="title" accessibilityRole="header" style={styles.centre}>
+      <ThemedText variant={titleVariant} accessibilityRole="header" style={styles.centre}>
         {title}
       </ThemedText>
       {line ? (

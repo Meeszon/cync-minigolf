@@ -177,6 +177,8 @@ export interface GameState {
   /** Only those that still stand: a fix away from 1 takes one back. */
   holesInOne: HoleInOne[];
   coupon: Coupon | null;
+  /** `roundEnded` has come: the desk has the balls back, or closed the round by hand. */
+  ballsReturned: boolean;
 }
 
 /** Players per total on this course at the venue over the last `days` days. */

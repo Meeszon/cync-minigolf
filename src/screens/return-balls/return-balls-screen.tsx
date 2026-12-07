@@ -1,0 +1,89 @@
+import { useEffect, useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { FlatBall, useBallArt } from '@/components/ball';
+import { RoundIconButton } from '@/components/buttons/round-icon-button';
+import { GlideView } from '@/components/motion';
+import { BottomNav, useBottomNavSpace } from '@/components/nav/bottom-nav';
+import { Screen } from '@/components/screen/screen';
+import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
+import { TitleBlock } from '@/components/screen/title-block';
+import type { GameState, Round } from '@/domain';
+import { useTheme } from '@/theme/theme-provider';
+
+import { RETURN_BALLS } from './return-balls-layout';
+import { returnBallsView } from './return-balls-view';
+
+interface ReturnBallsScreenProps {
+  game: GameState;
+  round: Round;
+  /** The desk has the balls back: the round is over for this phone. */
+  onReturned: () => void;
+}
+
+/** Home after Results while the group's balls are still out; no button, the desk ends it. */
+export function ReturnBallsScreen({ game, round, onReturned }: ReturnBallsScreenProps) {
+  const theme = useTheme();
+  const art = useBallArt();
+  const headerBottom = useHeaderBottom();
+  const navSpace = useBottomNavSpace();
+  const view = useMemo(() => returnBallsView(game, round), [game, round]);
+
+  useEffect(() => {
+    if (game.ballsReturned) onReturned();
+  }, [game.ballsReturned, onReturned]);
+
+  return (
+    <Screen testID="return-balls-screen">
+      <ScreenHeader
+        // OPEN: Help and Profile.
+        left={<RoundIconButton icon="help" label="Help" />}
+        title="Return balls"
+        right={<RoundIconButton icon="profile" label="Profile" />}
+      />
+      <GlideView
+        pointerEvents="box-none"
+        style={[
+          styles.content,
+          {
+            top: headerBottom,
+            bottom: navSpace + RETURN_BALLS.aboveNav,
+            left: theme.layout.screenInset,
+            right: theme.layout.screenInset,
+            gap: RETURN_BALLS.ballsToTitle,
+          },
+        ]}
+      >
+        <View
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={view.ballsLabel}
+          style={styles.balls}
+        >
+          {view.balls.map((b, i) => (
+            <View
+              key={b.ball}
+              style={{ marginLeft: i === 0 ? 0 : -view.overlap, zIndex: view.balls.length - i }}
+            >
+              <FlatBall art={art} color={b.print} size={view.ballSize} />
+            </View>
+          ))}
+        </View>
+        <TitleBlock title="Return your balls" titleVariant="titleSmall" line={view.line} />
+      </GlideView>
+      <BottomNav centre={{ kind: 'roundOver', label: view.navLabel }} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  balls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+});

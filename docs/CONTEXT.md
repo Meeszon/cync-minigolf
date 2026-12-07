@@ -20,6 +20,8 @@ The words the code, the contract and the designs share. When code names somethin
 
 **Game state**: every phone sees the same round: the same turn, scores and events. The app does not need to mark which player is "you".
 
+**Balls returned**: the front desk has checked the group's balls back in (or closed the round by hand). The round service says so with `roundEnded`; until then Return balls asks the group to bring them back.
+
 **Hole in one**: a ball sinking on its first stroke on a hole. It plays a moment on the hole view; anywhere else (Scores, Order, Stats, app in the background) it is skipped, and only the flag next to the score shows it.
 
 **Coupon**: the first hole in one of a round earns one coupon for a free drink. It belongs to the round, not to a phone: any phone in the round can redeem it, once.

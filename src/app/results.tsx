@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { roundStore, useRound } from '@/round/app-round';
 import { BackToJoin } from '@/screens/back-to-join';
 import { ResultsScreen } from '@/screens/results/results-screen';
+import { useLeaveToJoin } from '@/screens/use-leave-to-join';
 
 /** Results (docs/screens/results.md). */
 export default function ResultsRoute() {
@@ -20,23 +21,14 @@ export default function ResultsRoute() {
     void roundStore.getState().loadScoreField();
   }, [round]);
 
-  // OPEN: Results' Home (should go on to Return balls; for now it leaves the round).
-  const leaving = useRef(false);
-  const onHome = useCallback(
-    () =>
-      glide.go(-1, () => {
-        leaving.current = true;
-        router.dismissTo('/');
-      }),
-    [glide],
-  );
-  // Left once this screen has gone, so it never shows empty.
-  useEffect(
-    () => () => {
-      if (leaving.current) void roundStore.getState().leave();
-    },
-    [],
-  );
+  const leaveRound = useCallback(() => void roundStore.getState().leave(), []);
+  const leaveToJoin = useLeaveToJoin(glide, leaveRound);
+  const ballsReturned = game?.ballsReturned ?? false;
+  // Return balls is only for while the balls are still out.
+  const onHome = useCallback(() => {
+    if (ballsReturned) leaveToJoin();
+    else glide.go(1, () => router.push('/return-balls'));
+  }, [ballsReturned, glide, leaveToJoin]);
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
   if (!round || !game) return <Screen>{null}</Screen>;

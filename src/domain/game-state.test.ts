@@ -733,6 +733,13 @@ describe('gameState', () => {
       expect(holeOf(state, 'C', 3)).toMatchObject({ strokes: 1, counted: false });
     });
 
+    it('has the balls out until the round service ends the round', () => {
+      expect(play([]).ballsReturned).toBe(false);
+      expect(play([fullRound, holeOut(3, 'C', 4)]).ballsReturned).toBe(false);
+      expect(play([fullRound, holeOut(3, 'C', 4), ended()]).ballsReturned).toBe(true);
+      expect(play([fullRound, ended()]).ballsReturned).toBe(true);
+    });
+
     it('ignores sensor events after the end, but still takes names', () => {
       const state = play([firstHole, ended(), tee(2, 'A'), stroke(2, 'A'), named('A', 'Sam')]);
       expect(holeOf(state, 'A', 2).strokes).toBe(0);

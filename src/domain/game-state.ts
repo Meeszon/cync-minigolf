@@ -283,6 +283,7 @@ export function gameState(
     settledRanking: rank(settledScores(scores)),
     holesInOne,
     coupon: fold.coupon && { ...fold.coupon },
+    ballsReturned: fold.endedByService,
   };
 }
 

@@ -12,6 +12,7 @@ export interface TextVariantSpec {
 
 export const textVariants = {
   title: { role: 'display', weight: 700, size: 32, lineHeight: 36 },
+  titleSmall: { role: 'display', weight: 700, size: 30, lineHeight: 36, letterSpacing: -0.4 },
   button: { role: 'label', weight: 400, size: 18, lineHeight: 22 },
   header: { role: 'label', weight: 400, size: 18, lineHeight: 22 },
   buttonSmall: { role: 'label', weight: 400, size: 15, lineHeight: 20 },

@@ -164,7 +164,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **The leaderboard's field comes from the round service.** `RoundSession.scoreField()` gives players per total on the course over the last 30 days; the simulator makes one up per course and seed (about 1,100 to 1,450 players). A place in the field is 1 + the players with fewer strokes (`fieldPlace`); the group is not in the field, and tied totals share a place.
 - **Ties share the podium.** Tied players share the place number, the block height and the crown; the headline is "It’s a tie!" for any tie, so it stays on one line. Not designed (OPEN).
 - **"You" is the claimed ball.** The leaderboard labels the flag with this phone's ball "You · 12th".
-- **Home, not Save my round.** The last button is the board's post-save "Home": saving is M3. Until Return balls (4.12) exists it leaves the round and goes back to Join a round, as the placeholder did; × does the same.
+- **Home, not Save my round.** The last button is the board's post-save "Home": saving is M3. Home and × lead on to Return balls (4.12).
 - **The podium fits short screens** by taking points off the blocks (the same shares, never under 55%) rather than scrolling.
 - **Fireworks are Skia, closed form.** Each spark's place is worked out from its burst's time (no simulation), so a frame hitch never leaves a spark behind; they cut holes for the cards and buttons over them as the walkthrough does. Off under Reduce Motion.
 - **Dev: Finish and Finished round.** The dev strip's Finish (round) plays the rest of the round at once (`playToEnd`, the balls not returned); Finished round (Results) starts a new round, joins it, goes on to the round and finishes it, so Results comes again.
@@ -173,3 +173,11 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
   - **The rest of the round at once plays no holes in one.** An update that finishes more than one turn and ends the round (Finish, or a phone catching up) has its holes in one seen, not played (`finishedAtOnce`), so Results is not held up by a queue of moments. The coupon is the game's and is still earned. A hole in one that ends the round by itself still plays.
   - **The race plays once.** It plays the first time its step is reached; coming back to it (either way) shows it at rest, and a tap on its bar still replays it on the chart. The flyers aim at the frame the race card last set (a shared value set from JS reaches the UI thread later, so reading it back could give the frame before), or at the race's own frame while it plays.
 
+**Return balls (step 4.12, 2026-12-07):**
+
+- **The desk ends it.** The walkthrough has no button on Return balls (its tap on the balls stands in for the desk). The game state now says when the balls are in: `game.ballsReturned`, set by `roundEnded` (sent when the balls come back or the desk closes the round). Return balls then leaves the round and glides forward to Join a round, as the walkthrough's `push('scan')`.
+- **Home and × both lead to Return balls** (the walkthrough: "Results (Home or Close) goes to Return balls"), gliding forward. With the balls already in, they skip it and leave for Join a round, also forward (before, Home glided back).
+- **Leaving is one hook** (`useLeaveToJoin`): glide forward, `dismissTo('/')`, and let go of the round once the screen has unmounted, so it never shows empty. Results and Return balls share it.
+- **The nav is Join's** (76 tall, tabs at 45%) with a new centre: the full ring with the flag (`roundOver`), not a button.
+- **"Both" for two balls**, not the board's "all two".
+- **Dev:** the strip's "Balls returned" sends the desk's check-in; autoplay sends it 30 to 90 s after the last hole, so an autoplayed round ends on Join a round by itself.

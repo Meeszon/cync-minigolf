@@ -114,7 +114,8 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
 ## Differences
 
 - The walkthrough's last button is "Save my round" (M3); the board's post-save label "Home" is
-  used. It leaves the round and goes to Join a round until Return balls exists (OPEN).
+  used. Home and × glide on to Return balls, or straight to Join a round (leaving the round) when
+  the balls are already in (`return-balls.md`).
 - Share is shown and does nothing (M3).
 - The leaderboard's tooltips (a tap on a bar) are not built.
 - Ties are not designed: tied players share the place number, the block height and the crown.

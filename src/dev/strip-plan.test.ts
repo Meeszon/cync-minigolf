@@ -17,6 +17,7 @@ describe('the dev strip plan', () => {
     expect(stripScreen('/round')).toBe('round');
     expect(stripScreen('/group')).toBe('group');
     expect(stripScreen('/results')).toBe('results');
+    expect(stripScreen('/return-balls')).toBe('returnBalls');
     expect(stripScreen('/dev/panel')).toBe('dev');
     expect(stripScreen('/somewhere')).toBe('other');
   });
