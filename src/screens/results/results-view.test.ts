@@ -79,7 +79,7 @@ describe('Results', () => {
       ]);
       const view = resultsView(game, round, { you: null, field: null });
       expect(view.players.map((p) => p.place)).toEqual([1, 1, 3]);
-      expect(view.headline).toBe('Mike and Brittany tie!');
+      expect(view.headline).toBe('It’s a tie!');
       expect(headlineOf([player(1, 'A'), player(1, 'B'), player(1, 'C')])).toBe('It’s a tie!');
     });
   });

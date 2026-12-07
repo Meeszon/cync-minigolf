@@ -12,6 +12,7 @@ import {
 import {
   forwardRef,
   memo,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useMemo,
@@ -97,10 +98,21 @@ export const RaceCard = forwardRef<RaceCardHandle, RaceCardProps>(function RaceC
   const replaying = useSharedValue(false);
   const chartRef = useRef<HostInstance>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A frame set from JS reaches the UI thread later, so the flyers aim at it, not at a read-back.
+  const shownFrame = useRef(restFrame(g));
+  const racing = useRef(false);
+  const showFrame = useCallback(
+    (f: RaceFrame) => {
+      racing.current = false;
+      shownFrame.current = f;
+      frame.set(f);
+    },
+    [frame],
+  );
 
   useEffect(() => {
-    frame.set(restFrame(g));
-  }, [frame, g]);
+    showFrame(restFrame(g));
+  }, [g, showFrame]);
 
   const tick = useFrameCallback((info) => {
     'worklet';
@@ -122,11 +134,12 @@ export const RaceCard = forwardRef<RaceCardHandle, RaceCardProps>(function RaceC
   const replay = () => {
     stop();
     if (reduceMotion) {
-      frame.set(restFrame(g));
+      showFrame(restFrame(g));
       return;
     }
     clock.set(0);
-    frame.set(startFrame(g));
+    showFrame(startFrame(g));
+    racing.current = true;
     replaying.set(true);
     tick.setActive(true);
   };
@@ -134,12 +147,12 @@ export const RaceCard = forwardRef<RaceCardHandle, RaceCardProps>(function RaceC
   useImperativeHandle(ref, () => ({
     prepare(fresh) {
       stop();
-      frame.set(fresh && !reduceMotion ? startFrame(g) : restFrame(g));
+      showFrame(fresh && !reduceMotion ? startFrame(g) : restFrame(g));
     },
     async discs() {
       const box = await measureView(chartRef);
       if (!box) return {};
-      const heads = headsAt(g, lines, order, frame.get());
+      const heads = headsAt(g, lines, order, racing.current ? frame.get() : shownFrame.current);
       const spots: DiscSpots = {};
       race.lines.forEach((l, i) => {
         spots[l.ball] = {
@@ -163,8 +176,8 @@ export const RaceCard = forwardRef<RaceCardHandle, RaceCardProps>(function RaceC
 
   const pan = useMemo(() => {
     let originX = 0;
-    const show = (pageX: number) => frame.set(scrubFrame(g, holeAt(g, pageX - originX)));
-    const rest = () => frame.set(restFrame(g));
+    const show = (pageX: number) => showFrame(scrubFrame(g, holeAt(g, pageX - originX)));
+    const rest = () => showFrame(restFrame(g));
     // chartRef is read in the handlers, never during render.
     // eslint-disable-next-line react-hooks/refs
     return PanResponder.create({
@@ -184,7 +197,7 @@ export const RaceCard = forwardRef<RaceCardHandle, RaceCardProps>(function RaceC
       },
       onPanResponderTerminate: rest,
     });
-  }, [frame, g, replaying]);
+  }, [g, replaying, showFrame]);
 
   return (
     <View style={styles.card}>

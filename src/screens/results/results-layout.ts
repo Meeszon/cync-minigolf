@@ -81,3 +81,9 @@ export const RESULTS = {
   },
   cover: { from: 24, fadeIn: 300, riseIn: 380, out: 200 },
 } as const;
+
+/** The stage's height before it is measured: the body less the track and the buttons under it. */
+export function stageHeightIn(body: number, buttonHeight: number): number {
+  const { track, buttonTop, textButtonTop, textButtonHeight } = RESULTS;
+  return body - track.height - buttonTop - buttonHeight - textButtonTop - textButtonHeight;
+}

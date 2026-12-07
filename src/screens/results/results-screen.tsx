@@ -39,7 +39,7 @@ import { planFireworks, type FireworksPlan } from './fireworks-plan';
 import { LeaderboardCard, type LeaderboardCardHandle } from './leaderboard-card';
 import { PodiumCard, type PodiumCardHandle } from './podium-card';
 import { RaceCard, type RaceCardHandle } from './race-card';
-import { RESULTS } from './results-layout';
+import { RESULTS, stageHeightIn } from './results-layout';
 import { fitFor, resultsPlayers, resultsView } from './results-view';
 
 type Step = 0 | 1 | 2;
@@ -66,7 +66,11 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
 
   const [stage, setStage] = useState<{ width: number; height: number } | null>(null);
   const players = useMemo(() => resultsPlayers(game, round, you), [game, round, you]);
-  const fit = stage ? fitFor(players, HEADING_HEIGHT, stage.height) : 0;
+  // The podium shows from the first frame, sized before the stage is measured.
+  const stageHeight =
+    stage?.height ??
+    stageHeightIn(window.height - headerBottom - insets.bottom, theme.layout.buttonHeight);
+  const fit = fitFor(players, HEADING_HEIGHT, stageHeight);
   const view = useMemo(
     () => resultsView(game, round, { you, field, podiumFit: fit }),
     [field, fit, game, round, you],
@@ -80,6 +84,8 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
   const board = useRef<LeaderboardCardHandle>(null);
   const fly = useRef<FlyLayerHandle>(null);
   const buttonsRef = useRef<HostInstance>(null);
+  // The race plays the first time it is reached; later visits show it at rest.
+  const raced = useRef(false);
 
   const carried = useSharedValues([false, false, false]);
   const shown = useSharedValues([1, 0, 0]);
@@ -128,12 +134,13 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
   }, [startFireworks]);
   useEffect(() => () => clearTimeout(fireworksTimer.current ?? undefined), []);
 
-  const firstReveal = useRef(true);
-  useEffect(() => {
-    if (!stage || !firstReveal.current) return;
-    firstReveal.current = false;
-    requestAnimationFrame(revealPodium);
-  }, [revealPodium, stage]);
+  // The reveal starts as the screen arrives, so the podium never shows at rest first.
+  const arrived = useRef(false);
+  useLayoutEffect(() => {
+    if (arrived.current) return;
+    arrived.current = true;
+    revealPodium();
+  }, [revealPodium]);
 
   const discsOf = (s: Step): Promise<DiscSpots> =>
     (s === 0 ? podium.current?.discs() : s === 1 ? race.current?.discs() : board.current?.discs()) ??
@@ -149,7 +156,8 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
     const forward = next > from;
     const ms = forward ? RESULTS.carry.forward : RESULTS.carry.back;
 
-    if (next === 1) race.current?.prepare(forward);
+    const racing = next === 1 && forward && !raced.current;
+    if (next === 1) race.current?.prepare(racing);
     if (from === 1) race.current?.stop();
     if (from === 0) setFireworks(null);
     const [a, b] = reduceMotion ? [{}, {}] : await Promise.all([discsOf(from), discsOf(next)]);
@@ -169,7 +177,10 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
     }
     const landAt = reduceMotion ? 0 : ms;
     if (next === 0) podium.current?.show();
-    if (next === 1 && forward) race.current?.replayAfter(landAt + RESULTS.raceAfterLanding);
+    if (racing) {
+      raced.current = true;
+      race.current?.replayAfter(landAt + RESULTS.raceAfterLanding);
+    }
     if (next === 2) {
       board.current?.enter(landAt);
       if (yourFieldPlace !== undefined && yourFieldPlace <= 3) void startFireworks(landAt, true);
@@ -279,18 +290,18 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
       >
         <StepTrack step={step} onSegment={onSegment} />
         <View style={styles.stage} onLayout={onStageLayout} {...swipe.panHandlers}>
+          <Card shown={shown[0]} shift={shift[0]} current={step === 0}>
+            <PodiumCard
+              ref={podium}
+              view={view.podium}
+              headline={view.headline}
+              carried={carried[0]}
+              reduceMotion={reduceMotion}
+              onReplay={revealPodium}
+            />
+          </Card>
           {stage ? (
             <>
-              <Card shown={shown[0]} shift={shift[0]} current={step === 0}>
-                <PodiumCard
-                  ref={podium}
-                  view={view.podium}
-                  headline={view.headline}
-                  carried={carried[0]}
-                  reduceMotion={reduceMotion}
-                  onReplay={revealPodium}
-                />
-              </Card>
               <Card shown={shown[1]} shift={shift[1]} current={step === 1}>
                 <RaceCard
                   ref={race}

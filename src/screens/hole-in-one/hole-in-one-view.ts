@@ -150,6 +150,19 @@ export function firstUnseen(seen: Set<string>, holesInOne: readonly HoleInOne[])
   return holesInOne.find((hio) => !seen.has(keyOf(hio))) ?? null;
 }
 
+/**
+ * The rest of the round came in at once (the dev strip's Finish, or a phone catching up): one
+ * update finished more than one turn and ended the round. Its holes in one are seen, not played,
+ * as Results is next. A hole in one that ends the round by itself still plays.
+ */
+export function finishedAtOnce(before: GameState, after: GameState): boolean {
+  return after.status === 'ended' && turnsDone(after) - turnsDone(before) > 1;
+}
+
+function turnsDone(game: GameState): number {
+  return game.scores.reduce((n, s) => n + s.holes.filter((h) => h.finish !== null).length, 0);
+}
+
 // ---------------------------------------------------------------------------------------------
 // The queue: one moment at a time.
 

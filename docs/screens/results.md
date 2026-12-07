@@ -20,7 +20,7 @@ number comes from `gameState` and `fieldPlace` (`src/domain`).
 | Place order, places (ties share: 1, 1, 3) | `game.ranking` |
 | Totals, vs par | `game.scores[ball].total`, `.vsPar` |
 | Names, initials, dot colours | `game.players`, `round.balls[].colorName` → `ballColors` |
-| Headline ("Mike takes it!", "Mike and Sam tie!", "It’s a tie!") | the players placed 1st |
+| Headline ("Mike takes it!", or "It’s a tie!" for any tie; always one line) | the players placed 1st |
 | The race: each line after every hole | `game.scores[ball].running[]` (new: `{ total, vsPar }` per course hole over the counted holes; a hole that does not count keeps the one before) |
 | The race's leader (the small crown) | lowest vs par at that point; ties go to the final place order |
 | The leaderboard's bars | `scoreField.totals` (new: the round service's `scoreField()`; the simulator makes one up per course and seed) |
@@ -81,9 +81,10 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
 
 ## Motion
 
-- **Podium reveal** (on arrival, and on a tap on the podium or its bar): 300 ms in, a column every
-  950 ms (3rd, 2nd, 1st). Its block grows 700 ms (cubic-bezier .33, 0, .15, 1); 450 ms in its face,
-  name and score come up 8 points (500 ms). The crown drops 10 points 380 ms after the winner's face
+- **Podium reveal** (from the screen's first frame as it arrives, and on a tap on the podium or its
+  bar): 300 ms in, a column every 950 ms (3rd, 2nd, 1st). Its block is wiped in from the bottom over
+  700 ms (cubic-bezier .33, 0, .15, 1), its number staying put; 450 ms in its face, name and score
+  come up 8 points (500 ms). The crown drops 10 points 380 ms after the winner's face
   (600 ms), the headline comes up after it (700 ms), a shine crosses the crown 700 ms later (1 s).
 - **Fireworks**: 300 ms after the crown has landed. Five opening bursts round the crown, then idle
   ones up to 2 minutes; they keep off the blocks, the base, the list and the buttons. They stop on
@@ -93,10 +94,11 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
   balls fly from where they are on one step to where they are on the next (560 ms forward, 420 ms
   back, on the move curve), growing or shrinking with their rings and initials; the steps' own dots
   hide while they fly and show in the frame they land.
-- **The race replay** (120 ms after the balls land, going forward, and on a tap on its bar): 650
+- **The race replay** (120 ms after the balls land, the first time the step is reached, and on a
+  tap on its bar): 650
   ms a hole (smoothstep each); more than 9 holes play at the 9-hole spacing (480 ms a hole) with the
-  view following the balls, then ease back to the whole round (900 ms). Going back it shows at
-  rest. A finger on the chart picks a hole (a hairline, the totals then); letting go past the last
+  view following the balls, then ease back to the whole round (900 ms). Coming to it again (either
+  way) it shows at rest. A finger on the chart picks a hole (a hairline, the totals then); letting go past the last
   hole goes back to the whole round.
 - **Leaderboard**: the bars rise (620 ms) while the balls fly in; on landing the stems drop (380
   ms) and the labels come up (280 ms, 100 ms later). Its replay drops the balls in from 24 points,

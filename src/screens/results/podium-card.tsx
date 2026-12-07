@@ -1,4 +1,11 @@
-import { createRef, forwardRef, useImperativeHandle, useRef, useState, type RefObject } from 'react';
+import {
+  createRef,
+  forwardRef,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import { Pressable, StyleSheet, View, type HostInstance } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -47,10 +54,12 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
 ) {
   const theme = useTheme();
   const { podium: P } = RESULTS;
-  const blocks = useSharedValues([1, 1, 1]);
-  const faces = useSharedValues([1, 1, 1]);
-  const crownIn = useSharedValue(1);
-  const head = useSharedValue(1);
+  // The screen arrives with the reveal, so the podium is first drawn where the reveal starts.
+  const before = reduceMotion ? 1 : 0;
+  const blocks = useSharedValues([before, before, before]);
+  const faces = useSharedValues([before, before, before]);
+  const crownIn = useSharedValue(before);
+  const head = useSharedValue(before);
   const shine = useSharedValue(0);
 
   const [faceRefs] = useState(() => [0, 1, 2].map(() => createRef<HostInstance>()));
@@ -102,7 +111,11 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
       const spots: DiscSpots = {};
       await Promise.all([
         ...view.columns.map(async (c, i) => {
-          const spot = await measureDisc(faceRefs[i], c.ring, theme.text.podiumInitial.fontSize ?? 24);
+          const spot = await measureDisc(
+            faceRefs[i],
+            c.ring,
+            theme.text.podiumInitial.fontSize ?? 24,
+          );
           if (spot) spots[c.player.ball] = spot;
         }),
         ...view.rest.map(async (p) => {
@@ -128,7 +141,12 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
       ]);
       return boxes.flatMap((b, i) => {
         if (!b) return [];
-        const radius = i < view.columns.length ? P.blockRadius : i === view.columns.length ? P.baseRadius : P.listRadius;
+        const radius =
+          i < view.columns.length
+            ? P.blockRadius
+            : i === view.columns.length
+              ? P.baseRadius
+              : P.listRadius;
         return [{ x: b.x, y: b.y, width: b.width, height: b.height, radius }];
       });
     },
@@ -148,7 +166,7 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
         <ThemedText
           variant="stepHeading"
           accessibilityRole="header"
-          numberOfLines={2}
+          numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={0.7}
           style={[styles.centre, { marginTop: RESULTS.headingTop }]}
@@ -216,7 +234,10 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
               key={p.ball}
               accessible
               accessibilityLabel={restSaid(p)}
-              style={[styles.restRow, { height: view.rowHeight, gap: P.restGap, paddingHorizontal: P.restRowPad }]}
+              style={[
+                styles.restRow,
+                { height: view.rowHeight, gap: P.restGap, paddingHorizontal: P.restRowPad },
+              ]}
             >
               <ThemedText variant="status" style={[styles.restNumber, { width: P.restNumber }]}>
                 {String(p.place)}
@@ -294,11 +315,11 @@ function Column({
     opacity: carried.get() ? 0 : face.get(),
     transform: [{ translateY: (1 - face.get()) * P.rise }],
   }));
-  // Clip reveal: the box slides out of the clip while its content stays put.
-  const clip = useAnimatedStyle(() => ({
+  // A wipe from the bottom: the window slides up while the block inside stays put.
+  const wipeWindow = useAnimatedStyle(() => ({
     transform: [{ translateY: (1 - block.get()) * column.height }],
   }));
-  const unclip = useAnimatedStyle(() => ({
+  const wipeContent = useAnimatedStyle(() => ({
     transform: [{ translateY: -(1 - block.get()) * column.height }],
   }));
   const crownHeight = Math.round((crownWidth * 28) / 36);
@@ -329,19 +350,29 @@ function Column({
         />
       </Animated.View>
       <Animated.View style={[styles.words, rise]}>
-        <ThemedText variant="listName" numberOfLines={1} style={[styles.centre, { marginTop: P.nameTop }]}>
+        <ThemedText
+          variant="listName"
+          numberOfLines={1}
+          style={[styles.centre, { marginTop: P.nameTop }]}
+        >
           {player.name}
         </ThemedText>
-        <ThemedText variant="status" style={[styles.centre, styles.tabular, { marginTop: P.scoreTop }]}>
+        <ThemedText
+          variant="status"
+          style={[styles.centre, styles.tabular, { marginTop: P.scoreTop }]}
+        >
           {String(player.total)}
         </ThemedText>
       </Animated.View>
-      <View ref={blockRef} style={[styles.blockClip, { marginTop: P.blockTop, height: column.height }]}>
-        <Animated.View style={[styles.fill, clip]}>
+      <View
+        ref={blockRef}
+        style={[styles.blockClip, { marginTop: P.blockTop, height: column.height }]}
+      >
+        <Animated.View style={[styles.wipe, wipeWindow]}>
           <Animated.View
             style={[
               styles.block,
-              unclip,
+              wipeContent,
               {
                 height: column.height,
                 paddingTop: column.pad,
@@ -393,8 +424,9 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     overflow: 'hidden',
   },
-  fill: {
+  wipe: {
     flex: 1,
+    overflow: 'hidden',
   },
   block: {
     alignItems: 'center',

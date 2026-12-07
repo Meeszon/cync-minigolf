@@ -7,6 +7,7 @@ import type { VenueFeatures } from '@/venue/types';
 import {
   couponWaiting,
   emptyMoments,
+  finishedAtOnce,
   firstUnseen,
   heldHoleInOne,
   holdTurn,
@@ -68,8 +69,8 @@ function useAppActive(): boolean {
  * Hole in one (docs/screens/hole-in-one.md): finds each new hole in one in the game, plays its
  * moment one at a time, and holds the turn on screen while it plays. One that comes in while it
  * cannot play (Scores, Fix a score or Your group open, the round not on the hole view, the app in
- * the background) is skipped: seen, never played later. A skipped first one still gives the coupon
- * (the game has it), so the Order tab's dot shows.
+ * the background) or with the rest of the round at once is skipped: seen, never played later. A
+ * skipped first one still gives the coupon (the game has it), so the Order tab's dot shows.
  */
 export function useHoleInOne({
   game,
@@ -95,7 +96,14 @@ export function useHoleInOne({
   // The coupon moment whose ticket has dropped into the Order tab (it drops after the pass).
   const [dropped, setDropped] = useState<number | null>(null);
 
-  const cannot = skipped || !active;
+  const [lastGame, setLastGame] = useState(game);
+  const [atOnce, setAtOnce] = useState(false);
+  if (lastGame !== game) {
+    setLastGame(game);
+    setAtOnce(finishedAtOnce(lastGame, game));
+  }
+
+  const cannot = skipped || !active || atOnce;
   useEffect(() => {
     const fresh = unseenHolesInOne(seen, game.holesInOne);
     if (fresh.length === 0 || cannot) return;

@@ -4,6 +4,7 @@ import { roundView } from '@/screens/round/round-view';
 import {
   couponWaiting,
   emptyMoments,
+  finishedAtOnce,
   firstUnseen,
   heldHoleInOne,
   holdTurn,
@@ -179,6 +180,34 @@ describe('firstUnseen', () => {
     expect(firstUnseen(seen, list)).toEqual({ ball: 'B', hole: 1 });
     unseenHolesInOne(seen, list);
     expect(firstUnseen(seen, list)).toBeNull();
+  });
+});
+
+describe('finishedAtOnce', () => {
+  const hole1 = [allAtTee(1), holeOut(1, 'A', 3), holeOut(1, 'B', 3), holeOut(1, 'C', 3)];
+  const toLastTurn = [...hole1, allAtTee(2), holeOut(2, 'A', 3), holeOut(2, 'B', 3)];
+
+  it('holds for the rest of the round coming in at once, holes in one and all', () => {
+    const before = play(hole1);
+    const rest = [allAtTee(2), holeOut(2, 'A', 1), holeOut(2, 'B', 3), holeOut(2, 'C', 1)];
+    const after = play([...hole1, ...rest]);
+    expect(after.status).toBe('ended');
+    expect(after.holesInOne).toHaveLength(2);
+    expect(finishedAtOnce(before, after)).toBe(true);
+  });
+
+  it('does not hold for a hole in one that ends the round by itself', () => {
+    const before = play(toLastTurn);
+    const after = play([...toLastTurn, holeOut(2, 'C', 1)]);
+    expect(after.status).toBe('ended');
+    expect(finishedAtOnce(before, after)).toBe(false);
+  });
+
+  it('does not hold for turns that come together while the round goes on', () => {
+    const before = play([allAtTee(1)]);
+    const after = play([allAtTee(1), holeOut(1, 'A', 1), holeOut(1, 'B', 1)]);
+    expect(after.status).toBe('playing');
+    expect(finishedAtOnce(before, after)).toBe(false);
   });
 });
 

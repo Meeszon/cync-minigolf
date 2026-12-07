@@ -146,9 +146,7 @@ export function resultsPlayers(
 
 export function headlineOf(players: readonly ResultsPlayer[]): string {
   const winners = players.filter((p) => p.place === 1);
-  if (winners.length === 1) return `${winners[0].name} takes it!`;
-  if (winners.length === 2) return `${winners[0].name} and ${winners[1].name} tie!`;
-  return 'It’s a tie!';
+  return winners.length === 1 ? `${winners[0].name} takes it!` : 'It’s a tie!';
 }
 
 export function podiumOf(players: readonly ResultsPlayer[], fit = 0): PodiumView {
