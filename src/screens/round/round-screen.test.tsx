@@ -9,7 +9,8 @@ import { providersFor } from '@/testing/providers';
 
 import { FIX_COPY } from './fix-intro';
 import { INSTRUCTION_COPY } from './instruction-sheet';
-import { ROUND_COPY, RoundScreen } from './round-screen';
+import { ROUND_COPY } from './round-copy';
+import { RoundScreen } from './round-screen';
 
 // Skia (the balls, the ground) is native: the dial is a stand-in that records what it was told.
 const mockDialCalls: { kind: 'place' | 'roll' | 'spin' | 'glyphs'; seat: number }[] = [];
