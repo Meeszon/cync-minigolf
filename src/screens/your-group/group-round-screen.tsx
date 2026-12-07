@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import { Keyboard, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,12 +8,13 @@ import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { GlideView } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
-import { Sheet, SheetLine, SheetTitle } from '@/components/sheet/sheet';
+import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { Toast, useToast } from '@/components/toast';
 import type { BallId } from '@/domain';
 import type { SendResult } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
+import { HELP_COPY } from '../help-copy';
 import { GROUP_ROUND_COPY, ROUND_NAMING, type GroupRow } from './group-flow';
 import { GroupList, useGroupGeometry } from './group-list';
 import { useGroupNames } from './use-group-names';
@@ -35,7 +36,7 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
   const toast = useToast();
   const geometry = useGroupGeometry();
   const names = useGroupNames({ rows, nameBall, toast, rules: ROUND_NAMING });
-  const [help, setHelp] = useState(false);
+  const help = useHelpSheet();
 
   const buttonBottom = insets.bottom + theme.layout.buttonBottom;
   const buttonTop = height - buttonBottom - theme.layout.buttonHeight;
@@ -52,13 +53,6 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
     else closing.current = false;
   }, [flush, onClose]);
 
-  const openHelp = useCallback(() => {
-    // Leaving the field sends its name.
-    Keyboard.dismiss();
-    setHelp(true);
-  }, []);
-  const closeHelp = useCallback(() => setHelp(false), []);
-
   return (
     <Screen testID="group-round-screen">
       <ScreenHeader
@@ -70,7 +64,9 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
           />
         }
         title={GROUP_ROUND_COPY.header}
-        right={<RoundIconButton icon="question" label={GROUP_ROUND_COPY.help} onPress={openHelp} />}
+        right={
+          <RoundIconButton icon="question" label={GROUP_ROUND_COPY.help} onPress={help.show} />
+        }
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
@@ -108,15 +104,7 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
         />
       </GlideView>
 
-      <Sheet open={help} onClose={closeHelp} accessibilityLabel={GROUP_ROUND_COPY.helpTitle}>
-        <SheetTitle size="large">{GROUP_ROUND_COPY.helpTitle}</SheetTitle>
-        <SheetLine>{GROUP_ROUND_COPY.helpBody}</SheetLine>
-        <PrimaryButton
-          label={GROUP_ROUND_COPY.gotIt}
-          onPress={closeHelp}
-          style={{ marginTop: theme.spacing.xl }}
-        />
-      </Sheet>
+      <HelpSheet copy={HELP_COPY.groupInRound} open={help.open} onClose={help.hide} />
     </Screen>
   );
 }

@@ -121,8 +121,4 @@ export const GROUP_ROUND_COPY = {
   button: 'Back to the round',
   close: 'Back to the round',
   help: 'Adding or removing a player',
-  helpTitle: 'Adding or removing a player?',
-  helpBody:
-    'Ask at the front desk. They add players to your round or take them out. Here you can change your own name and the names you added.',
-  gotIt: 'Got it',
 } as const;

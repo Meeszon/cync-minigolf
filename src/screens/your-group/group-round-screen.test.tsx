@@ -8,6 +8,7 @@ import { memoryStorage } from '@/round/storage';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
 import { providersFor } from '@/testing/providers';
 
+import { HELP_COPY } from '../help-copy';
 import { GROUP_ROUND_COPY, groupRows } from './group-flow';
 import { GroupRoundScreen } from './group-round-screen';
 
@@ -99,9 +100,10 @@ describe('Your group during the round', () => {
 
   it('explains adding or removing a player in a sheet', async () => {
     await setup();
-    expect(screen.queryByText(GROUP_ROUND_COPY.helpTitle)).toBeNull();
+    const { title, lines } = HELP_COPY.groupInRound;
+    expect(screen.queryByText(title)).toBeNull();
     await act(async () => fireEvent.press(screen.getByLabelText(GROUP_ROUND_COPY.help)));
-    expect(screen.getByText(GROUP_ROUND_COPY.helpTitle)).toBeTruthy();
-    expect(screen.getByText(GROUP_ROUND_COPY.helpBody)).toBeTruthy();
+    expect(screen.getByText(title)).toBeTruthy();
+    expect(screen.getByText(lines[0])).toBeTruthy();
   });
 });

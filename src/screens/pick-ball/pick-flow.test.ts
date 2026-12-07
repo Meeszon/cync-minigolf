@@ -1,9 +1,11 @@
 import type { Ball, Player } from '@/domain';
 
+import { HELP_COPY } from '../help-copy';
 import {
   claimRefusedMessage,
   initialPickFlow,
   isNaming,
+  pageHelp,
   nameForField,
   pageTitle,
   pickedBall,
@@ -214,5 +216,14 @@ describe('pickFlow', () => {
     const saving = run([{ type: 'rise', name: '' }, { type: 'landed' }, { type: 'save' }]);
     expect(run([{ type: 'save' }], saving)).toBe(saving);
     expect(run([{ type: 'back' }], saving)).toBe(saving);
+  });
+});
+
+describe('pageHelp', () => {
+  it('explains the page that shows', () => {
+    expect(pageHelp('pick')).toBe(HELP_COPY.pickBall);
+    expect(pageHelp('claiming')).toBe(HELP_COPY.pickBall);
+    expect(pageHelp('name')).toBe(HELP_COPY.yourName);
+    expect(pageHelp('group')).toBe(HELP_COPY.yourGroup);
   });
 });

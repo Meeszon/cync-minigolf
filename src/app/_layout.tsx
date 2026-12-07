@@ -2,6 +2,8 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { loadGlyphFont, preloadBallArt } from '@/components/ball';
@@ -49,17 +51,25 @@ export default function RootLayout() {
   const ground = cssGradient(venue.brand.gradients.ground);
 
   return (
-    <ThemeProvider venue={venue}>
-      <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundImage: ground } }}>
-        <Stack.Screen name="index" options={glide} />
-        <Stack.Screen name="pick-ball" options={glide} />
-        <Stack.Screen name="round" options={glide} />
-        <Stack.Screen name="group" options={glide} />
-        <Stack.Screen name="results" options={glide} />
-        <Stack.Screen name="return-balls" options={glide} />
-      </Stack>
-      <DevTools />
-    </ThemeProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <ThemeProvider venue={venue}>
+        <StatusBar style="light" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundImage: ground } }}>
+          <Stack.Screen name="index" options={glide} />
+          <Stack.Screen name="pick-ball" options={glide} />
+          <Stack.Screen name="round" options={glide} />
+          <Stack.Screen name="group" options={glide} />
+          <Stack.Screen name="results" options={glide} />
+          <Stack.Screen name="return-balls" options={glide} />
+        </Stack>
+        <DevTools />
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});

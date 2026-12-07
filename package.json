@@ -61,6 +61,9 @@
       "^@/(.*)$": "<rootDir>/src/$1"
     },
     "resolver": "react-native-reanimated/jest/resolver",
+    "setupFiles": [
+      "<rootDir>/src/testing/jest-setup.ts"
+    ],
     "modulePathIgnorePatterns": [
       "<rootDir>/.claude/"
     ]

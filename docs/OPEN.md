@@ -28,14 +28,20 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 
 ## Join a round, Pick your ball, Your name, Your group
 
-- **Spec pages for the onboarding screens** (owner): Join, Pick your ball, Your name and Your group have no page in `docs/screens/`, so their motion lives only as values in the code. Write them (from the walkthrough) or accept the code as their spec.
-- **Help and Profile** (designer): Join a round and Return balls have a Help and a Profile button, Pick your ball and Your name a Help button. Where they go is not designed; they do nothing.
+- **Spec pages for the onboarding screens** (owner): Join, Pick your ball, Your name and Your group have no page in `docs/screens/`, so their motion lives only as values in the code. Write them (from the walkthrough) or accept the code as their spec. Your name's spin the ball is written up in DECISIONS (Spin the ball) for now.
+- **Help copy** (designer/venue): written by us, to confirm. Every ? opens a `HelpSheet` (caps label, title, a few lines, Got it); the words are in `src/screens/help-copy.ts`:
+  - Join a round: "Find your round". "Scan the QR code on your receipt, or tap Type the 4 digits and enter the code from it." "Everyone can join on their own phone, or one phone can keep score for the whole group."
+  - Pick your ball: "Which ball is yours?" "Tap the ball with the same logo color as the one in your hand." "Your ball counts your strokes, so pick the right one. A ball someone else picked is taken."
+  - Your name: "Why a name?" "Your group sees it on the scoreboard, next to your ball." "Picked the wrong ball? Go back and choose another."
+  - Your group: "Playing together". "Friends can join on their own phones with the same receipt." "Balls nobody picked are open: name them here, or they go by their color. You can change names during the round."
+  - Round not started and Return balls: in `docs/screens/in-round.md` and `return-balls.md`. Your group during the round keeps the walkthrough's words, with the caps label added.
+- **Profile** (designer): Join a round and Return balls have a Profile button; it waits for Save my round (M3) and does nothing.
 - **QR contents** (designer of the receipt, backend): not decided. The app takes the last run of exactly 4 digits in the QR, so a bare code and a link with the code both work.
 
 ## Round not started
 
 - **Instruction video** (designer: supply the file): the sheet's clip (a hand placing a ball in the white circle, 1.3×, looping) is only on the canvas. A labelled stand-in holds its place; playing it needs the file and expo-video.
-- **Not started header** (designer): All screens shows a Minimise chevron and More options; the walkthrough and the In round board show the Your group button and Fix a score (hidden until the round starts). Built as the walkthrough.
+- **Not started header** (designer): All screens shows a Minimise chevron and More options; the walkthrough and the In round board show the Your group button and Fix a score (hidden until the round starts). Built as the walkthrough, with Help (?) in Fix a score's place until the round is live, so the corner is never empty. Confirm, or pick another button for it.
 
 ## In round
 

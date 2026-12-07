@@ -7,10 +7,12 @@ import { GlideView } from '@/components/motion';
 import { BottomNav, useBottomNavSpace } from '@/components/nav/bottom-nav';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
+import { HELP_BUTTON_LABEL, HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { TitleBlock } from '@/components/screen/title-block';
 import type { GameState, Round } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
 
+import { HELP_COPY } from '../help-copy';
 import { RETURN_BALLS } from './return-balls-layout';
 import { returnBallsView } from './return-balls-view';
 
@@ -28,6 +30,7 @@ export function ReturnBallsScreen({ game, round, onReturned }: ReturnBallsScreen
   const headerBottom = useHeaderBottom();
   const navSpace = useBottomNavSpace();
   const view = useMemo(() => returnBallsView(game, round), [game, round]);
+  const help = useHelpSheet();
 
   useEffect(() => {
     if (game.ballsReturned) onReturned();
@@ -36,9 +39,9 @@ export function ReturnBallsScreen({ game, round, onReturned }: ReturnBallsScreen
   return (
     <Screen testID="return-balls-screen">
       <ScreenHeader
-        // OPEN: Help and Profile.
-        left={<RoundIconButton icon="help" label="Help" />}
+        left={<RoundIconButton icon="help" label={HELP_BUTTON_LABEL} onPress={help.show} />}
         title="Return balls"
+        // OPEN: Profile.
         right={<RoundIconButton icon="profile" label="Profile" />}
       />
       <GlideView
@@ -72,6 +75,7 @@ export function ReturnBallsScreen({ game, round, onReturned }: ReturnBallsScreen
         <TitleBlock title="Return your balls" titleVariant="titleSmall" line={view.line} />
       </GlideView>
       <BottomNav centre={{ kind: 'roundOver', label: view.navLabel }} />
+      <HelpSheet copy={HELP_COPY.returnBalls} open={help.open} onClose={help.hide} />
     </Screen>
   );
 }

@@ -62,7 +62,7 @@ export function Sheet({ open, onClose, accessibilityLabel, children }: SheetProp
 
   return (
     <View
-      style={StyleSheet.absoluteFill}
+      style={[StyleSheet.absoluteFill, styles.overHeader]}
       pointerEvents={open ? 'auto' : 'none'}
       accessibilityElementsHidden={!open}
       importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
@@ -139,6 +139,10 @@ export function SheetLine({ children }: { children: string }) {
 }
 
 const styles = StyleSheet.create({
+  // The header sits over the screen's content; the scrim covers it too.
+  overHeader: {
+    zIndex: 4,
+  },
   card: {
     position: 'absolute',
   },

@@ -34,8 +34,15 @@ Every number on the screen comes from `gameState` (`src/domain`). The screen cou
 ## Layout
 
 Header (the shared `ScreenHeader`): the Your group button (left), "Hole N" with a chevron
-(centre), the Fix a score pen (right). The pen is hidden (its place kept) until the round is
-live, the chevron likewise (opacity 0, then 0.8).
+(centre), the Fix a score pen (right). Until the round is live, Help (the ?) holds the pen's
+place, and the two cross-fade when it goes live (the shared header swap: out 200 ms, in 280 ms
+after 60), so the corner is never empty, from Your group's ? straight through. The chevron is
+hidden until then (opacity 0, then 0.8).
+
+Help opens the `HelpSheet`: THE ROUND, "How it works", "Put the first ball in the white circle
+on the tee. The round starts by itself." / "Your ball counts every stroke. Play the hole out,
+then the next player goes." / "A score wrong? Fix it with the pen up here once you're playing."
+(OPEN: Help copy).
 
 Below the header, 16 under it, the hole block runs down to 8 above the nav. In it, from the
 bottom up:
@@ -302,8 +309,10 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 ## Differences between the boards (built as the walkthrough)
 
 - **Not started header**: the All screens boards show a Minimise chevron and a More options
-  button; the walkthrough (and the In round board) show the Your group button and the pen.
-  Built as the walkthrough. OPEN: Not started header.
+  button; the walkthrough (and the In round board) show the Your group button and the pen,
+  hidden until the round is live. Built as the walkthrough, but with Help in the pen's place
+  until then (the owner: no empty top right between Your group and the round). OPEN: Not
+  started header.
 - **Not started zoom**: the All screens Not started boards draw the tee and the dial 1.1× larger
   (tee centre 244); the walkthrough uses the round's own dial (centre 246, scale 1), so the first
   ball lands in the tee circle with no jump. Built as the walkthrough.

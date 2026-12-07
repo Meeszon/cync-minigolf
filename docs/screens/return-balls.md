@@ -22,8 +22,10 @@ The screen counts nothing. `src/screens/return-balls/return-balls-view.ts` words
 
 ## Layout
 
-- **Header**: `ScreenHeader` "Return balls", Help on the left, Profile on the right (both do
-  nothing yet, as on Join a round).
+- **Header**: `ScreenHeader` "Return balls", Help on the left, Profile on the right (Profile
+  does nothing yet: Save my round, M3). Help opens the `HelpSheet`: RETURN BALLS, "Why hand them
+  in?", "Bring every ball back to the front desk. They check them in." / "Once they have, your
+  round is closed and this phone is ready for the next one." (OPEN: Help copy).
 - **Content**: between the header's bottom and 16 over the nav, centred as one column, 28 between
   the balls and the title block.
 - **Balls**: `FlatBall`s (the seat print, as on Pick your ball) in one row, 64 wide up to four, 54

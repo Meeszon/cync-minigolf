@@ -10,7 +10,10 @@ import { JoinScreen } from './join-screen';
 import { JOIN_TIMING } from './use-join-flow';
 
 // Skia (the ground) and the camera are native; the screen's logic is what is tested here.
-jest.mock('@/components/ground', () => ({ Ground: () => null }));
+jest.mock('@/components/ground', () => ({
+  ...jest.requireActual('@/components/ground'),
+  Ground: () => null,
+}));
 jest.mock('expo-camera', () => ({
   CameraView: () => null,
   useCameraPermissions: () => [

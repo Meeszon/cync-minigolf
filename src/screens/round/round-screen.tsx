@@ -8,10 +8,12 @@ import { GlideView } from '@/components/motion';
 import { BottomNav } from '@/components/nav/bottom-nav';
 import { ScoreGrid } from '@/components/scores/score-grid';
 import { Screen } from '@/components/screen/screen';
+import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { Toast, useToast } from '@/components/toast';
 import type { GameState, Round } from '@/domain';
 import { HoleInOneLayer } from '@/screens/hole-in-one/hole-in-one-layer';
 import { useHoleInOne } from '@/screens/hole-in-one/use-hole-in-one';
+import { HELP_COPY } from '@/screens/help-copy';
 import { useTheme } from '@/theme/theme-provider';
 import { useVenueFeatures } from '@/venue/venue-store';
 
@@ -72,6 +74,7 @@ export function RoundScreen({
   );
   const started = phase !== 'wait';
   const live = phase === 'live';
+  const help = useHelpSheet();
 
   const [scoresOn, setScoresOn] = useState(false);
   const showScores = scoresOn && started;
@@ -129,6 +132,7 @@ export function RoundScreen({
         switchLabel={switchLabel}
         onToggleScores={toggleScores}
         onGroup={onGroup}
+        onHelp={help.show}
         onOpenFix={openFix}
       />
 
@@ -188,6 +192,7 @@ export function RoundScreen({
       />
 
       <InstructionSheet open={sheetOpen} onClose={closeSheet} />
+      <HelpSheet copy={HELP_COPY.round} open={help.open} onClose={help.hide} />
     </Screen>
   );
 }

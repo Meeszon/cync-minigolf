@@ -15,7 +15,8 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `ScreenHeader`: `screen/screen-header.tsx`. Header row: round button each side, title between; title swaps, title-as-switch with chevron, and the hole stepper (`HeaderStepper`, Fix).
 - `BottomNav` + `NumberRing`: `nav/bottom-nav.tsx`, `nav/number-ring.tsx`. Order · centre · Stats; the centre is Join's ring, the round's hole-number ring (taps Hole ⇄ Scores) or the finished round's flag ring; `useBottomNavSpace` for content above Join's nav. Join, Not started, Round, Scores, HIO, Return balls.
 - `TitleBlock`: `screen/title-block.tsx`. Centred heading with an optional line under it (`titleVariant`). Pick, Name, Group, Group in round, Return balls.
-- `Sheet` + `SheetTitle` + `SheetLine`: `sheet/sheet.tsx`. Floating card over a scrim; always mounted, built on Reanimated (not @gorhom/bottom-sheet, see DECISIONS). Not started, Group in round.
+- `Sheet` + `SheetTitle` + `SheetLine`: `sheet/sheet.tsx`. Floating card over a scrim (and over the header); always mounted, built on Reanimated (not @gorhom/bottom-sheet, see DECISIONS). Not started, Group in round.
+- `HelpSheet` + `useHelpSheet`: `sheet/help-sheet.tsx`. What a header's ? opens: caps label, title, a few lines, Got it; the copy is data in `screens/help-copy.ts`. Join, Pick, Name, Group, Not started, Group in round, Return balls.
 - `Toast` + `useToast`: `toast.tsx`. Short note above the primary button, read by VoiceOver.
 - `Icon`: `icon.tsx`. The canvas's stroke icons.
 - `ThemedText`: `themed-text.tsx`. Text in a theme type style.
@@ -40,6 +41,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - Glyph prints: `ball/glyphs.ts`, `ball/initial.ts`. A putt count or initial printed on a ball in the venue's display font ("0" is the logo).
 - `FlatBall`: `ball/flat-ball.tsx`. A still ball at rest, so a 3D ball lands on it without a jump.
 - `SeatBall`: `ball/seat-ball.tsx`. A `FlatBall` in its Pick seat: free, taken, picked. Pick.
+- `useBallSpin`: `ball/use-ball-spin.ts`, `ball/spin.ts`. A finger spins a ball (its pose's extra turn), with fling and settle to the logo. Your name.
 - `BallDot`: `ball/ball-dot.tsx`. Flat ball circle with the initial, for lists. Round, Scores, Results.
 - `CentredGlyph`: `centred-glyph.tsx`. A lone letter or digit exactly centred in every venue's font; never set an initial with a lineHeight (`centredNumberStyle` for two-digit numbers).
 - `BallDial`: `dial/ball-dial.tsx`, `dial/dial-motion.ts`. All the round's balls on one canvas; rolls, putt tumbles, and `lend`/`giveBack` of a ball to another canvas. Round, HIO.

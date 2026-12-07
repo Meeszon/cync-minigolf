@@ -4,12 +4,16 @@ import { StyleSheet, View } from 'react-native';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { FadeSwapView } from '@/components/motion';
 import { ScreenHeader } from '@/components/screen/screen-header';
+import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
 
 import { FIX_COPY } from './fix-intro';
 import { ROUND_COPY } from './round-copy';
 import type { FixScore } from './use-fix-score';
 
-/** While a score is being fixed, Ã—, the hole stepper and âœ“ take the header's places. */
+/**
+ * While a score is being fixed, ×, the hole stepper and ✓ take the header's places. Until the
+ * round is live, Help holds Fix a score's place, so the corner is never empty.
+ */
 export function RoundHeader({
   fix,
   hole,
@@ -19,6 +23,7 @@ export function RoundHeader({
   switchLabel,
   onToggleScores,
   onGroup,
+  onHelp,
   onOpenFix,
 }: {
   fix: FixScore;
@@ -29,6 +34,7 @@ export function RoundHeader({
   switchLabel: string;
   onToggleScores: () => void;
   onGroup: () => void;
+  onHelp: () => void;
   onOpenFix: () => void;
 }) {
   const editing = fix.open;
@@ -37,9 +43,9 @@ export function RoundHeader({
     <ScreenHeader
       left={
         <HeaderSwap
-          editing={editing}
-          reading={<RoundIconButton icon="group" label={ROUND_COPY.group} onPress={onGroup} />}
-          editor={<RoundIconButton icon="close" label={FIX_COPY.cancel} onPress={fix.cancel} />}
+          swapped={editing}
+          before={<RoundIconButton icon="group" label={ROUND_COPY.group} onPress={onGroup} />}
+          after={<RoundIconButton icon="close" label={FIX_COPY.cancel} onPress={fix.cancel} />}
         />
       }
       title={`Hole ${editing ? fix.view.hole : hole}`}
@@ -60,18 +66,19 @@ export function RoundHeader({
       }}
       right={
         <HeaderSwap
-          editing={editing}
-          reading={
-            <View style={{ opacity: live ? 1 : 0 }} pointerEvents={live ? 'auto' : 'none'}>
-              <RoundIconButton
-                icon="fixScore"
-                label={ROUND_COPY.fixScore}
-                disabled={!live}
-                onPress={onOpenFix}
-              />
-            </View>
+          swapped={editing}
+          before={
+            <HeaderSwap
+              swapped={live}
+              before={
+                <RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={onHelp} />
+              }
+              after={
+                <RoundIconButton icon="fixScore" label={ROUND_COPY.fixScore} onPress={onOpenFix} />
+              }
+            />
           }
-          editor={
+          after={
             <RoundIconButton
               icon="check"
               variant="white"
@@ -87,19 +94,19 @@ export function RoundHeader({
 
 /** Two buttons in one spot: the one going fades out as the other fades in, so it's never empty. */
 function HeaderSwap({
-  editing,
-  reading,
-  editor,
+  swapped,
+  before,
+  after,
 }: {
-  editing: boolean;
-  reading: ReactNode;
-  editor: ReactNode;
+  swapped: boolean;
+  before: ReactNode;
+  after: ReactNode;
 }) {
   return (
     <View>
-      <FadeSwapView shown={!editing}>{reading}</FadeSwapView>
-      <FadeSwapView shown={editing} late style={StyleSheet.absoluteFill}>
-        {editor}
+      <FadeSwapView shown={!swapped}>{before}</FadeSwapView>
+      <FadeSwapView shown={swapped} late style={StyleSheet.absoluteFill}>
+        {after}
       </FadeSwapView>
     </View>
   );

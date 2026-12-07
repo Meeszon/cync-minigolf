@@ -5,6 +5,8 @@ import { createRoundStore, type RoundStore } from '@/round/round-store';
 import { createSimulator } from '@/round/simulator';
 import { memoryStorage } from '@/round/storage';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
+import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
+import { HELP_COPY } from '@/screens/help-copy';
 import { providersFor } from '@/testing/providers';
 
 import { FIX_COPY } from './fix-intro';
@@ -183,6 +185,21 @@ describe('RoundScreen', () => {
     ).toEqual([0, 1, 2]);
     // Holed in 1 on a par 2: its row shows −1.
     expect(screen.getByText('−1')).toBeOnTheScreen();
+  });
+
+  it('keeps a button top right: Help until the round is live, then Fix a score', async () => {
+    const { simulator, store } = await setup({ ballCount: 2 });
+    await render(<Connected store={store} />, { wrapper: providersFor() });
+    expect(screen.queryByRole('button', { name: ROUND_COPY.fixScore })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: HELP_BUTTON_LABEL }));
+    expect(screen.getByText(HELP_COPY.round.title)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+
+    const first = store.getState().round!.balls[0].id;
+    await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
+    await wait(2000);
+    expect(screen.getByRole('button', { name: ROUND_COPY.fixScore })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: HELP_BUTTON_LABEL })).toBeNull();
   });
 
   it('plays a whole round at 20× through Round not started and In round', async () => {

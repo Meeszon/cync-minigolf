@@ -105,7 +105,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 **Ball decisions after the step 1 spike (2026-12-04)**, checked on an iPhone 13 mini in Expo Go at 60 fps:
 
 - **In round dial:** every ball on the dial is a 3D shader `Ball`, and they all roll together when the turn passes (3 to 4 at once), as designed.
-- **Drag to spin on Your name:** this is not a player feature. In the walkthrough it only stands in for the sensors, so the animations can be tried without them. The app does not ship it.
+- **Drag to spin on Your name:** first left out as a stand-in for the sensors; the owner asked for it as a player feature on 7 Dec (see Spin the ball, step 4.13.5).
 - **Seat balls** (Pick your ball, Your group, Return balls): drawn with the same `Ball` at rest, so the 3D ball lands in its seat without a jump.
 
 **Ball fixes after the In round phone test (2026-12-05):**
@@ -191,3 +191,21 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
   - **Locally (a Mac):** Maestro's iOS driver needs macOS and the iOS Simulator, so it cannot run on Windows (the app is iOS-only). Install Maestro and Expo Go in a booted simulator, start Metro with `EXPO_PUBLIC_SIM_SPEED=20 npx expo start`, then `npm run e2e`. The flow clears Expo Go's state (no saved round to resume) and opens `EXPO_URL` (default `exp://127.0.0.1:8081`); override with `maestro test -e EXPO_URL=… .maestro`.
   - **A build instead of Expo Go:** `maestro test -e APP_ID=<bundle id> -e EXPO_URL= .maestro` (no link: the app has its JS inside). A development build (`expo-dev-client`) also needs `EXPO_URL` set to its dev-client link to load from Metro.
   - **CI** needs an installable simulator build made with `EXPO_PUBLIC_SIM_SPEED=20` and a macOS runner. Not set up; the options are in OPEN: Maestro in CI.
+
+**Spin the ball (Your name, step 4.13.5, 2026-12-07):** the walkthrough's touch and spin (its `spinCtl`), rebuilt. Here until Your name has its own page (OPEN: Spec pages for the onboarding screens).
+
+- **When.** Only while the ball floats on Your name (the sway): not during the rise, Back, the glide to Your group or back. A finger on the ball itself (its 136 pt spot, lifted with the keyboard) spins it; the name field and the rest of the screen are untouched. The ball stays one image for VoiceOver (no new focus stop).
+- **Drag.** The spot under the finger rolls with it in any direction: a move of d points turns the ball d / radius radians, about the axis across the move. The ball trails the finger a little, as if it has weight (it closes the gap at 16 per second, e^(−16 t)). A finger landing on a coasting or settling ball catches it.
+- **Fling.** The speed is the moves' (each half the last one plus half the new), at most 20 rad/s per axis. Held still for more than 90 ms before letting go, there is no fling. Let go, it coasts, slowing by e^(−0.95 t).
+- **Settle.** Below 0.65 rad/s it turns back to the logo on a critically damped spring (stiffness 13), the long way round if that keeps it rolling the way it was going (when still faster than 0.25 rad/s), and rests logo forward.
+- **Moving on.** Continue (to Your group) rolls it home over the 1 s glide: on the way it was spinning, slowing, landing on whole turns as the glide ends, so the logo never snaps. Back to Pick your ball does the same over the 0.7 s unwind (the walkthrough's Pick your ball ball has no spin: our choice). The finger is ignored meanwhile.
+- **Reduce Motion.** Dragging, the fling and the settle stay, as in the walkthrough (it is the player's own motion); the ball's moves away jump as before, so the spin is simply cleared.
+- **Code.** The spin is the pose's extra turn (`turnX`…`turnAngle`), stepped on the UI thread (`spin.ts`, `use-ball-spin.ts`); the turns compose as quaternions in `sphere.ts`. Gesture Handler is now set up (`GestureHandlerRootView` in the root layout, its Jest mocks in `src/testing/jest-setup.ts`).
+
+**Help sheets and the top-right gap (step 4.13.1 and 4.13.2, 2026-12-07):**
+
+- **One help sheet.** Every header ? opens a `HelpSheet`: the shared `Sheet` with a caps label on top (the instruction sheet's `SheetTitle`), a large title, a few `SheetLine`s and Got it. The words for every screen are data in `src/screens/help-copy.ts` (OPEN: Help copy). Your group during the round uses it too, with its walkthrough words and the label added, so every ? looks the same.
+- **Pick your ball, Your name and Your group** show the walkthrough's bare ? (the `question` icon), not Join's circled one; the sheet explains the page that shows (`pageHelp`).
+- **Not started has Help top right.** The walkthrough hides Fix a score until the round is live, which left the corner empty from Your group (which has a ?) to the round's first putt. Help now holds the place and cross-fades to the pen when the round goes live, using the header's own swap; it stays through the first ball's landing.
+- **Sheets cover the header.** The header sits over the content (z 3); the sheet's scrim now goes over it too, as on the boards, so the header's buttons can't be tapped under an open sheet.
+- **Opening a help sheet puts the keyboard away** (which sends a name being typed), and Join's camera stops scanning while it is up.

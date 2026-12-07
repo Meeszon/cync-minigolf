@@ -1,6 +1,7 @@
 import { Canvas } from '@shopify/react-native-skia';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedKeyboard,
   useAnimatedReaction,
@@ -21,6 +22,7 @@ import { TextField } from '@/components/fields/text-field';
 import { bezier, GlideView, useGlideSwap } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
+import { HELP_BUTTON_LABEL, HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { TitleBlock } from '@/components/screen/title-block';
 import { Toast, useToast } from '@/components/toast';
 import { cleanName, NAME_MAX_LENGTH, type BallId, type Player } from '@/domain';
@@ -36,6 +38,7 @@ import {
   isGrouping,
   isNaming,
   MESSAGES,
+  pageHelp,
   pageTitle,
   startingFlow,
   type Seat,
@@ -98,6 +101,7 @@ export function PickBallScreen({
   );
   const hero = useHeroBall(heroSpots);
   const names = useGroupNames({ rows: group, nameBall, toast });
+  const help = useHelpSheet();
 
   const [initial] = useState(() =>
     startingFlow(players.find((p) => seats.some((s) => s.mine && s.ball === p.ball))),
@@ -147,8 +151,7 @@ export function PickBallScreen({
         left={<RoundIconButton icon="back" label="Back" onPress={flow.back} />}
         title={pageTitle(phase)}
         titleDir={backwards ? -1 : 1}
-        // OPEN: Help and Profile.
-        right={<RoundIconButton icon="help" label="Help" />}
+        right={<RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={help.show} />}
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
@@ -232,21 +235,30 @@ export function PickBallScreen({
             </Canvas>
           ) : null}
           {heroSeat ? <ColorRing pose={hero.pose} t={hero.ring} color={heroSeat.print} /> : null}
+        </Animated.View>
+
+        {/* Its own layer, so only the ball itself takes a finger (to spin it). */}
+        <Animated.View
+          pointerEvents={naming ? 'box-none' : 'none'}
+          style={[StyleSheet.absoluteFill, keyboard.ball]}
+        >
           {heroSeat ? (
-            <View
-              accessible
-              accessibilityRole="image"
-              accessibilityLabel={`Your ball, with a ${heroSeat.colorName.toLowerCase()} ${theme.venue.name} logo`}
-              style={[
-                styles.absolute,
-                {
-                  left: heroSpots.name.x - heroSpots.name.size / 2,
-                  top: heroSpots.name.y - heroSpots.name.size / 2,
-                  width: heroSpots.name.size,
-                  height: heroSpots.name.size,
-                },
-              ]}
-            />
+            <GestureDetector gesture={hero.spinGesture}>
+              <View
+                accessible
+                accessibilityRole="image"
+                accessibilityLabel={`Your ball, with a ${heroSeat.colorName.toLowerCase()} ${theme.venue.name} logo`}
+                style={[
+                  styles.absolute,
+                  {
+                    left: heroSpots.name.x - heroSpots.name.size / 2,
+                    top: heroSpots.name.y - heroSpots.name.size / 2,
+                    width: heroSpots.name.size,
+                    height: heroSpots.name.size,
+                  },
+                ]}
+              />
+            </GestureDetector>
           ) : null}
         </Animated.View>
 
@@ -314,6 +326,8 @@ export function PickBallScreen({
           ]}
         />
       </GlideView>
+
+      <HelpSheet copy={pageHelp(phase)} open={help.open} onClose={help.hide} />
     </Screen>
   );
 }

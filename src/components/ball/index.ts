@@ -9,3 +9,4 @@ export type { BallMotion, BallSpot, Wobble } from './motions';
 export { copyPose, restingPose, type BallPose } from './pose';
 export { SeatBall } from './seat-ball';
 export { useBallMotion } from './use-ball-motion';
+export { useBallSpin } from './use-ball-spin';

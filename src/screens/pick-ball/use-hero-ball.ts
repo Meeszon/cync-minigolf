@@ -7,8 +7,14 @@ import {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { restingPose, useBallMotion, type BallSpot, type Wobble } from '@/components/ball';
-import { SEAT } from '@/components/ball/motions';
+import {
+  restingPose,
+  useBallMotion,
+  useBallSpin,
+  type BallSpot,
+  type Wobble,
+} from '@/components/ball';
+import { RISE_BACK, SEAT } from '@/components/ball/motions';
 import type { BallId } from '@/domain';
 
 import { RING } from './color-ring';
@@ -45,6 +51,12 @@ export function useHeroBall(spots: {
 }) {
   const reduceMotion = useReducedMotion();
   const [pose, motion] = useBallMotion(restingPose(0, 0, 0, { opacity: 0 }));
+  const { gesture: spinGesture, controls: spin } = useBallSpin(pose);
+  // Spinnable only while it floats on Your name.
+  const sway = useCallback(() => {
+    motion.play({ type: 'sway' });
+    spin.setEnabled(true);
+  }, [motion, spin]);
   const [ball, setBall] = useState<BallId | null>(null);
   // Seconds into the color ring's close (-1: no ring).
   const ring = useSharedValue(-1);
@@ -58,15 +70,14 @@ export function useHeroBall(spots: {
       trip.current += 1;
       wobble.current = randomWobble();
       setBall(id);
+      spin.reset();
       // The 3D ball starts as the flat ball, exactly over it, so the swap does not show.
       motion.place(restingPose(from.x, from.y, from.size, { flat: 1, shadow: 0 }));
-      motion.play({ type: 'riseAndSpin', to: spots.name, wobble: wobble.current }, () =>
-        motion.play({ type: 'sway' }),
-      );
+      motion.play({ type: 'riseAndSpin', to: spots.name, wobble: wobble.current }, sway);
       ring.set(0);
       ring.set(withTiming(RING.end, { duration: RING.end * 1000, easing: Easing.linear }));
     },
-    [motion, ring, spots],
+    [motion, ring, spin, spots, sway],
   );
 
   const back = useCallback(
@@ -75,13 +86,14 @@ export function useHeroBall(spots: {
       if (!to) return;
       const mine = trip.current;
       ring.set(-1);
+      spin.glideHome(reduceMotion ? 0 : RISE_BACK.spin);
       motion.play({ type: 'riseBack', to, wobble: wobble.current }, () => {
         if (trip.current !== mine) return;
         setBall(null);
         motion.place(restingPose(to.x, to.y, to.size, { flat: 1, opacity: 0 }));
       });
     },
-    [motion, ring, spots],
+    [motion, reduceMotion, ring, spin, spots],
   );
 
   const handover = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -104,15 +116,17 @@ export function useHeroBall(spots: {
         if (trip.current === mine) motion.place({ ...pose.get(), opacity: 0 });
       };
       if (reduceMotion) {
+        spin.reset();
         gone();
         return;
       }
+      spin.glideHome(SEAT.to);
       motion.play({ type: 'toSeat', to: seat, seatMark: seat.seatMark });
       handover.current = setTimeout(gone, SEAT.to * 1000 + SEAT_HANDOVER_MS);
     },
     // `pose` is a shared value: read when the time comes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [motion, reduceMotion, ring, spots],
+    [motion, reduceMotion, ring, spin, spots],
   );
 
   const fromSeat = useCallback(
@@ -130,10 +144,10 @@ export function useHeroBall(spots: {
           seatMark: seat.seatMark,
         }),
       );
-      motion.play({ type: 'fromSeat', to: spots.name }, () => motion.play({ type: 'sway' }));
+      motion.play({ type: 'fromSeat', to: spots.name }, sway);
     },
-    [motion, ring, spots],
+    [motion, ring, spots, sway],
   );
 
-  return { pose, ball, ring, rise, back, toSeat, fromSeat };
+  return { pose, ball, ring, spinGesture, rise, back, toSeat, fromSeat };
 }

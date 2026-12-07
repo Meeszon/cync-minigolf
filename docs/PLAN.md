@@ -47,6 +47,12 @@ For each screen: build it against the All screens artboard, take the motion from
     7. Split `theme/tokens.ts`: shared tokens stay, each screen's measurements move next to the screen.
     8. Shorten `docs/COMPONENTS.md` to one line per component.
 12. Return balls
+13. Core loop polish (owner's phone notes, 7 Dec):
+    1. Help: every "?" opens a short help sheet for the screen it is on (caps label, a few lines).
+    2. The top-right button is there between joining the group and the round starting.
+    3. Join: the camera is not on by default once permission is given; "Type the 4 digits" fits on one line; its top-left is a chevron back.
+    4. Results: a chevron back on against par and the leaderboard; × asks first, in a sheet.
+    5. Your name: spin the ball with a finger, as in the walkthrough.
 
 ### 5. M1 done when
 - A whole round autoplays from Join to Return balls on the 13 mini, with no dev-panel help.

@@ -17,10 +17,12 @@ import { bezier, GlideView } from '@/components/motion';
 import { BottomNav } from '@/components/nav/bottom-nav';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
+import { HELP_BUTTON_LABEL, HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { ThemedText } from '@/components/themed-text';
 import type { JoinStatus } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
+import { HELP_COPY } from '../help-copy';
 import { ScanWindow, type CameraAccess } from './scan-window';
 import { useJoinFlow } from './use-join-flow';
 
@@ -45,6 +47,7 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
   const flow = useJoinFlow({ join, onJoined, reduceMotion });
   const { state } = flow;
   const access = useCameraAccess(flow.cameraOn);
+  const help = useHelpSheet();
 
   const enableCamera = async () => {
     // Said no before: iOS won't ask again, so the same window takes you to Settings.
@@ -81,9 +84,9 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
   return (
     <Screen testID="join-screen">
       <ScreenHeader
-        // OPEN: Help and Profile.
-        left={<RoundIconButton icon="help" label="Help" />}
+        left={<RoundIconButton icon="help" label={HELP_BUTTON_LABEL} onPress={help.show} />}
         title="Join a round"
+        // OPEN: Profile.
         right={<RoundIconButton icon="profile" label="Profile" />}
       />
 
@@ -101,7 +104,7 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
             cameraOn={state.cameraOn}
             access={access.state}
             locked={state.locked}
-            scanning={!typing && !state.busy && !state.accepted}
+            scanning={!typing && !state.busy && !state.accepted && !help.open}
             active={cameraLive && !typing && !state.accepted}
             onEnable={() => void enableCamera()}
             onScanned={flow.scanned}
@@ -173,6 +176,8 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
           />
         </Animated.View>
       </GlideView>
+
+      <HelpSheet copy={HELP_COPY.join} open={help.open} onClose={help.hide} />
     </Screen>
   );
 }

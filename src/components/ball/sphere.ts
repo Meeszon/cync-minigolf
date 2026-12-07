@@ -124,6 +124,54 @@ export function sphereAt(x: number, y: number): Vec3 | null {
   return [x, y, Math.sqrt(1 - r2)];
 }
 
+// A rotation built from many small turns (the finger's) is kept as a unit quaternion [w, x, y, z];
+// a rotation vector is axis · angle, in view space.
+
+export type Quat = [number, number, number, number];
+
+export const QUAT_IDENTITY: Quat = [1, 0, 0, 0];
+
+/** a · b: b first, then a. */
+export function quatMultiply(a: Quat, b: Quat): Quat {
+  'worklet';
+  return [
+    a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+    a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+    a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+    a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+  ];
+}
+
+export function quatNormalize(q: Quat): Quat {
+  'worklet';
+  const l = Math.hypot(q[0], q[1], q[2], q[3]);
+  return [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
+}
+
+export function quatInverse(q: Quat): Quat {
+  'worklet';
+  return [q[0], -q[1], -q[2], -q[3]];
+}
+
+/** The rotation by a rotation vector. */
+export function quatFromVector(v: Vec3): Quat {
+  'worklet';
+  const angle = Math.hypot(v[0], v[1], v[2]);
+  if (angle < 1e-9) return [1, 0, 0, 0];
+  const s = Math.sin(angle / 2) / angle;
+  return [Math.cos(angle / 2), v[0] * s, v[1] * s, v[2] * s];
+}
+
+/** The shortest rotation vector of q (angle at most π). */
+export function quatToVector(q: Quat): Vec3 {
+  'worklet';
+  const sign = q[0] < 0 ? -1 : 1;
+  const s = Math.hypot(q[1], q[2], q[3]);
+  if (s < 1e-9) return [0, 0, 0];
+  const k = (sign * 2 * Math.atan2(s, sign * q[0])) / s;
+  return [q[1] * k, q[2] * k, q[3] * k];
+}
+
 /** How far the print reaches on the sphere from its centre, in ball radii. */
 export const PRINT_REACH = 0.62;
 
