@@ -1,7 +1,5 @@
-import { scoresColors, scoresLayout } from '@/theme/tokens';
-
-import { heatTile } from './heat';
-import { edgeFades, scoreGridMetrics } from './score-grid-layout';
+import { heatTile, scoresColors } from './heat';
+import { edgeFades, scoreGridMetrics, scoresLayout } from './score-grid-layout';
 
 // The artboard: 390 wide, the card 16 in from each side; under the header (98) by 18 to 8 above
 // the nav (738): 116 to 730.

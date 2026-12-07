@@ -13,7 +13,7 @@ import Animated, {
 import { bezier, evenWhenReduced } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
-import { motion } from '@/theme/tokens';
+import { motion } from '@/theme/motion';
 
 import { ROUND_COPY } from './round-copy';
 

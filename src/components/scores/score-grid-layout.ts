@@ -1,4 +1,71 @@
-import type { scoresLayout } from '@/theme/tokens';
+/**
+ * Scores, the heat grid (the walkthrough's hgVals and its markup in Scr_ns): holes down, players
+ * across. Artboard points.
+ */
+export const scoresLayout = {
+  /** The card: this far in from the screen's sides, and under the header row. */
+  inset: 16,
+  top: 18,
+  /** Room left above the nav (as the round's hole block). */
+  bottom: 8,
+  /** The hole numbers' column, which stays put while the players scroll. */
+  holeColumn: 40,
+  /** A player's head: 74 tall, the dot (32) 8 from its top, the name 8 under the dot. */
+  headHeight: 74,
+  headPadTop: 8,
+  headGap: 8,
+  headDot: 32,
+  /** Whose turn it is: a 2 px white ring, 2 outside the dot. */
+  headRing: 2,
+  headRingGap: 2,
+  namePadX: 2,
+  /** The box behind the rows: black 16%, radius 20, padding 8 (left of the holes, top, bottom). */
+  boxPad: 8,
+  boxRadius: 20,
+  /** A row's band (the current hole) and its rounding on the outer ends. */
+  bandRadius: 8,
+  /** The band's piece behind the hole number goes over this much sideways scroll. */
+  bandFade: 4,
+  /** 18 holes: compact rows; 9 holes: taller tiles. A gap splits the front and back nine. */
+  rows18: {
+    rowHeight: 23,
+    rowGap: 2,
+    tileHeight: 18,
+    tileRadius: 8,
+    pillHeight: 18,
+    pillWidth: 24,
+  },
+  rows9: {
+    rowHeight: 32,
+    rowGap: 4,
+    tileHeight: 26,
+    tileRadius: 10,
+    pillHeight: 20,
+    pillWidth: 24,
+  },
+  splitGap: 8,
+  /** A row never gets closer to its tile than this (a shorter phone squeezes the rows). */
+  minRowOverTile: 2,
+  /** A tile: its dashed edge while the hole is being played, the fixed-score dot. */
+  tileEdge: 1.5,
+  fixedDot: 4,
+  fixedDotInset: 3,
+  /** The totals: 12 under the box, 56 tall, vs par over the place (4 apart). */
+  totalsGap: 12,
+  totalsHeight: 56,
+  totalsInnerGap: 4,
+  placeHeight: 18,
+  placePadX: 8,
+  /** Up to 3 players the columns share the width (6 apart); from 4 on each keeps 84 (4 apart). */
+  scrollFrom: 4,
+  columnWidth: 84,
+  columnGapShared: 6,
+  columnGapScrolling: 4,
+  endPad: 8,
+  /** The scroller's edges fade out over this much while there is more that way. */
+  fadeStart: 20,
+  fadeEnd: 36,
+} as const;
 
 export interface ScoreGridMetrics {
   /** Rows: height, gap, the tile in them, the hole pill. */

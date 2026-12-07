@@ -14,8 +14,8 @@ import { BallDot } from '../ball/ball-dot';
 import { CentredGlyph } from '../centred-glyph';
 import { Pill } from '../pill';
 import { ThemedText } from '../themed-text';
-import { heatTile } from './heat';
-import { edgeFades, type ScoreGridMetrics } from './score-grid-layout';
+import { heatTile, scoresColors } from './heat';
+import { edgeFades, scoresLayout, type ScoreGridMetrics } from './score-grid-layout';
 
 // Its typings predate React 19's class component types.
 const MaskedView = MaskedViewClass as unknown as ComponentType<
@@ -87,8 +87,6 @@ export const ScoreGrid = memo(function ScoreGrid({
   metrics,
   accessibilityLabel,
 }: ScoreGridProps) {
-  const theme = useTheme();
-  const layout = theme.scores;
   const x = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     x.set(event.contentOffset.x);
@@ -96,14 +94,19 @@ export const ScoreGrid = memo(function ScoreGrid({
 
   // The scroller spans the whole card: the heads and totals scroll on to the card's left edge,
   // while the tiles start (and are masked) right of the hole numbers, which sit on top.
-  const viewport = layout.holeColumn + metrics.scrollerWidth;
+  const viewport = scoresLayout.holeColumn + metrics.scrollerWidth;
   const players = (
-    <View style={{ width: layout.holeColumn + metrics.contentWidth, paddingRight: layout.endPad }}>
+    <View
+      style={{
+        width: scoresLayout.holeColumn + metrics.contentWidth,
+        paddingRight: scoresLayout.endPad,
+      }}
+    >
       <Heads columns={columns} metrics={metrics} />
       <View
         style={{
-          paddingVertical: layout.boxPad,
-          paddingLeft: layout.holeColumn,
+          paddingVertical: scoresLayout.boxPad,
+          paddingLeft: scoresLayout.holeColumn,
           gap: metrics.rowGap,
         }}
       >
@@ -137,10 +140,10 @@ export const ScoreGrid = memo(function ScoreGrid({
         style={[
           styles.box,
           {
-            top: layout.headHeight,
+            top: scoresLayout.headHeight,
             height: metrics.boxHeight,
-            borderRadius: layout.boxRadius,
-            backgroundColor: theme.scoresColors.box,
+            borderRadius: scoresLayout.boxRadius,
+            backgroundColor: scoresColors.box,
           },
         ]}
       />
@@ -169,12 +172,15 @@ export const ScoreGrid = memo(function ScoreGrid({
  * out as far as there is more that way.
  */
 function EdgeMask({ x, metrics }: { x: SharedValue<number>; metrics: ScoreGridMetrics }) {
-  const theme = useTheme();
-  const layout = theme.scores;
   return (
     <View style={StyleSheet.absoluteFill}>
-      <MaskStrip x={x} metrics={metrics} lead={0} height={layout.headHeight} />
-      <MaskStrip x={x} metrics={metrics} lead={layout.holeColumn} height={metrics.boxHeight} />
+      <MaskStrip x={x} metrics={metrics} lead={0} height={scoresLayout.headHeight} />
+      <MaskStrip
+        x={x}
+        metrics={metrics}
+        lead={scoresLayout.holeColumn}
+        height={metrics.boxHeight}
+      />
       <MaskStrip x={x} metrics={metrics} lead={0} />
     </View>
   );
@@ -193,8 +199,7 @@ function MaskStrip({
   /** Omitted: the rest of the mask. */
   height?: number;
 }) {
-  const theme = useTheme();
-  const { fadeStart, fadeEnd } = theme.scores;
+  const { fadeStart, fadeEnd } = scoresLayout;
   const { maxScroll } = metrics;
   const fades = { start: fadeStart, end: fadeEnd };
   // A solid layer over each fading edge: fully there, no fade; gone, the whole fade.
@@ -241,10 +246,9 @@ const HoleColumn = memo(function HoleColumn({
   x: SharedValue<number>;
 }) {
   const theme = useTheme();
-  const layout = theme.scores;
   // The band's piece here belongs to the band across the tiles: once they scroll away from the
   // start it goes (within the first few points, with the finger), and comes back with them.
-  const bandFade = layout.bandFade;
+  const bandFade = scoresLayout.bandFade;
   const band = useAnimatedStyle(() => ({
     // Either way: scrolled on, or pulled past the start in the bounce.
     opacity: 1 - Math.min(1, Math.abs(x.get()) / bandFade),
@@ -254,13 +258,13 @@ const HoleColumn = memo(function HoleColumn({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
-      style={[styles.holeColumn, { width: layout.holeColumn }]}
+      style={[styles.holeColumn, { width: scoresLayout.holeColumn }]}
     >
-      <View style={{ height: layout.headHeight }} />
+      <View style={{ height: scoresLayout.headHeight }} />
       <View
         style={{
-          paddingVertical: layout.boxPad,
-          paddingLeft: layout.boxPad,
+          paddingVertical: scoresLayout.boxPad,
+          paddingLeft: scoresLayout.boxPad,
           gap: metrics.rowGap,
         }}
       >
@@ -271,7 +275,7 @@ const HoleColumn = memo(function HoleColumn({
               styles.centre,
               {
                 height: metrics.rowHeight,
-                marginTop: row.hole === metrics.splitBefore ? theme.scores.splitGap : 0,
+                marginTop: row.hole === metrics.splitBefore ? scoresLayout.splitGap : 0,
               },
             ]}
           >
@@ -280,9 +284,9 @@ const HoleColumn = memo(function HoleColumn({
                 style={[
                   StyleSheet.absoluteFill,
                   {
-                    borderTopLeftRadius: layout.bandRadius,
-                    borderBottomLeftRadius: layout.bandRadius,
-                    backgroundColor: theme.scoresColors.band,
+                    borderTopLeftRadius: scoresLayout.bandRadius,
+                    borderBottomLeftRadius: scoresLayout.bandRadius,
+                    backgroundColor: scoresColors.band,
                   },
                   band,
                 ]}
@@ -311,15 +315,17 @@ const Heads = memo(function Heads({
   columns: readonly ScoreColumn[];
   metrics: ScoreGridMetrics;
 }) {
-  const theme = useTheme();
-  const layout = theme.scores;
   return (
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={[
         styles.line,
-        { height: layout.headHeight, gap: metrics.columnGap, paddingLeft: layout.holeColumn },
+        {
+          height: scoresLayout.headHeight,
+          gap: metrics.columnGap,
+          paddingLeft: scoresLayout.holeColumn,
+        },
       ]}
     >
       {columns.map((column) => (
@@ -327,19 +333,23 @@ const Heads = memo(function Heads({
           key={column.key}
           style={[
             styles.head,
-            { width: metrics.columnWidth, paddingTop: layout.headPadTop, gap: layout.headGap },
+            {
+              width: metrics.columnWidth,
+              paddingTop: scoresLayout.headPadTop,
+              gap: scoresLayout.headGap,
+            },
           ]}
         >
           <BallDot
             color={column.color}
-            size={layout.headDot}
+            size={scoresLayout.headDot}
             initial={column.initial}
             outline={column.active}
           />
           <ThemedText
             variant={column.active ? 'gridLabelBold' : 'gridLabel'}
             numberOfLines={1}
-            style={[styles.name, { paddingHorizontal: layout.namePadX }]}
+            style={[styles.name, { paddingHorizontal: scoresLayout.namePadX }]}
           >
             {column.name}
           </ThemedText>
@@ -361,8 +371,6 @@ const GridRow = memo(
     metrics: ScoreGridMetrics;
     x: SharedValue<number>;
   }) {
-    const theme = useTheme();
-    const layout = theme.scores;
     return (
       <View
         accessible
@@ -373,7 +381,7 @@ const GridRow = memo(
           {
             height: metrics.rowHeight,
             gap: metrics.columnGap,
-            marginTop: row.hole === metrics.splitBefore ? layout.splitGap : 0,
+            marginTop: row.hole === metrics.splitBefore ? scoresLayout.splitGap : 0,
           },
         ]}
       >
@@ -395,8 +403,7 @@ const GridRow = memo(
  * piece fades and this end rounds like the right one, in step, from the scroll offset.
  */
 function RowBand({ x }: { x: SharedValue<number> }) {
-  const theme = useTheme();
-  const { bandRadius, bandFade } = theme.scores;
+  const { bandRadius, bandFade } = scoresLayout;
   const ends = useAnimatedStyle(() => {
     const r = bandRadius * Math.min(1, Math.abs(x.get()) / bandFade);
     return { borderTopLeftRadius: r, borderBottomLeftRadius: r };
@@ -409,7 +416,7 @@ function RowBand({ x }: { x: SharedValue<number> }) {
         {
           borderTopRightRadius: bandRadius,
           borderBottomRightRadius: bandRadius,
-          backgroundColor: theme.scoresColors.band,
+          backgroundColor: scoresColors.band,
         },
         ends,
       ]}
@@ -428,15 +435,14 @@ function Tile({
   metrics: ScoreGridMetrics;
 }) {
   const theme = useTheme();
-  const layout = theme.scores;
-  const colors = theme.scoresColors;
   const playing = cell.state === 'playing';
   const heat =
     cell.state === 'done' && cell.strokes !== null
-      ? heatTile(cell.strokes, colors, theme.colors.ink, theme.colors.text)
+      ? heatTile(cell.strokes, scoresColors, theme.colors.ink, theme.colors.text)
       : null;
   const fill =
-    heat?.fill ?? (playing ? 'transparent' : current ? colors.emptyCurrent : colors.empty);
+    heat?.fill ??
+    (playing ? 'transparent' : current ? scoresColors.emptyCurrent : scoresColors.empty);
   const color = heat?.color ?? theme.colors.text;
   return (
     <View
@@ -448,7 +454,7 @@ function Tile({
           backgroundColor: fill,
         },
         playing && {
-          borderWidth: layout.tileEdge,
+          borderWidth: scoresLayout.tileEdge,
           borderStyle: 'dashed',
           borderColor: theme.colors.text,
         },
@@ -465,11 +471,11 @@ function Tile({
           style={[
             styles.fixedDot,
             {
-              top: layout.fixedDotInset - (playing ? layout.tileEdge : 0),
-              right: layout.fixedDotInset - (playing ? layout.tileEdge : 0),
-              width: layout.fixedDot,
-              height: layout.fixedDot,
-              borderRadius: layout.fixedDot / 2,
+              top: scoresLayout.fixedDotInset - (playing ? scoresLayout.tileEdge : 0),
+              right: scoresLayout.fixedDotInset - (playing ? scoresLayout.tileEdge : 0),
+              width: scoresLayout.fixedDot,
+              height: scoresLayout.fixedDot,
+              borderRadius: scoresLayout.fixedDot / 2,
               backgroundColor: color,
             },
           ]}
@@ -488,16 +494,15 @@ const Totals = memo(function Totals({
   metrics: ScoreGridMetrics;
 }) {
   const theme = useTheme();
-  const layout = theme.scores;
   return (
     <View
       style={[
         styles.line,
         {
-          marginTop: layout.totalsGap,
-          height: layout.totalsHeight,
+          marginTop: scoresLayout.totalsGap,
+          height: scoresLayout.totalsHeight,
           gap: metrics.columnGap,
-          paddingLeft: layout.holeColumn,
+          paddingLeft: scoresLayout.holeColumn,
         },
       ]}
     >
@@ -505,7 +510,7 @@ const Totals = memo(function Totals({
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={[styles.totLabel, { width: layout.holeColumn }]}
+        style={[styles.totLabel, { width: scoresLayout.holeColumn }]}
       >
         <ThemedText variant="cue" color={theme.colors.textSecondary}>
           Tot
@@ -520,8 +525,8 @@ const Totals = memo(function Totals({
             styles.total,
             {
               width: metrics.columnWidth,
-              gap: layout.totalsInnerGap,
-              opacity: column.pending ? theme.scoresColors.totalsDim : 1,
+              gap: scoresLayout.totalsInnerGap,
+              opacity: column.pending ? scoresColors.totalsDim : 1,
             },
           ]}
         >
@@ -532,8 +537,8 @@ const Totals = memo(function Totals({
             label={column.place}
             filled={column.first}
             variant="cue"
-            height={layout.placeHeight}
-            padX={layout.placePadX}
+            height={scoresLayout.placeHeight}
+            padX={scoresLayout.placePadX}
             color={theme.colors.textSecondary}
           />
         </View>

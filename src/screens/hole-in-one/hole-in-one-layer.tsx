@@ -8,6 +8,7 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { CouponActions } from './coupon-actions';
 import { CouponRise } from './coupon-rise';
+import { holeInOneColors, holeInOneLayout } from './hole-in-one-layout';
 import { MomentCanvas } from './moment-canvas';
 import { cupCentreY, type MomentLayout } from './moment-plan';
 import { MomentTitle } from './moment-title';
@@ -64,10 +65,9 @@ export const HoleInOneLayer = memo(function HoleInOneLayer({
   const reduced = run?.reduced ?? false;
   const content = moment?.content;
   const coupon = run !== null && kind === 'coupon';
-  const hl = theme.holeInOne;
   const titleTop = coupon
-    ? insets.top + hl.titleTop + hl.titleMargin
-    : layout.ballY - hl.laterTitleAbove + hl.titleMargin;
+    ? insets.top + holeInOneLayout.titleTop + holeInOneLayout.titleMargin
+    : layout.ballY - holeInOneLayout.laterTitleAbove + holeInOneLayout.titleMargin;
 
   return (
     <View
@@ -116,7 +116,7 @@ export const HoleInOneLayer = memo(function HoleInOneLayer({
           top={titleTop}
           // Never the player's colour (phone check, 6 Dec): white over the coupon's dim, the
           // venue's text colour for a later one.
-          color={kind === 'coupon' ? theme.holeInOneColors.onDim : theme.colors.text}
+          color={kind === 'coupon' ? holeInOneColors.onDim : theme.colors.text}
           aceLine={kind === 'later' ? content.aceLine : null}
         />
       ) : null}
@@ -127,7 +127,7 @@ export const HoleInOneLayer = memo(function HoleInOneLayer({
           backAt={backAt}
           reduced={reduced}
           waitAt={times.waitAt}
-          subTop={insets.top + hl.subTop}
+          subTop={insets.top + holeInOneLayout.subTop}
           bottom={insets.bottom}
           tappable={tappable}
           onBack={onBack}

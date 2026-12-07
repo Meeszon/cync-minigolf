@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
 import type { BallDialHandle } from '@/components/dial/ball-dial';
-import type { motion as motionTokens } from '@/theme/tokens';
+import type { motion as motionTokens } from '@/theme/motion';
 
 import { emptyDialMemory, planDial, type DialCommand, type DialInput } from './dial-plan';
 

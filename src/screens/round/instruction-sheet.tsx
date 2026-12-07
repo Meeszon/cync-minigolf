@@ -3,6 +3,7 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { Sheet, SheetTitle } from '@/components/sheet/sheet';
+import { sheetLayout } from '@/components/sheet/sheet-layout';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -52,7 +53,7 @@ export function InstructionSheet({ open, onClose }: InstructionSheetProps) {
  */
 function VideoStandIn() {
   const theme = useTheme();
-  const { sheet, round } = theme;
+  const { round } = theme;
   const ring = 96;
   const scale = ring / round.ball;
   return (
@@ -63,8 +64,8 @@ function VideoStandIn() {
       style={[
         styles.video,
         {
-          height: sheet.videoHeight,
-          borderRadius: sheet.videoRadius,
+          height: sheetLayout.videoHeight,
+          borderRadius: sheetLayout.videoRadius,
           backgroundColor: theme.colors.mediaBackdrop,
           marginTop: theme.spacing.xl,
           gap: theme.spacing.sm,

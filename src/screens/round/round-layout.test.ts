@@ -1,4 +1,4 @@
-import { roundLayout } from '@/theme/tokens';
+import { roundLayout } from '@/theme/layout';
 
 import { roundGeometry } from './round-layout';
 

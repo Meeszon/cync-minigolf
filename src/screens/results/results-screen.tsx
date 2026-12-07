@@ -28,7 +28,8 @@ import { GlideView, bezier, useSharedValues } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { ScoreGrid } from '@/components/scores/score-grid';
-import { scoreGridMetrics } from '@/components/scores/score-grid-layout';
+import { scoreGridMetrics, scoresLayout } from '@/components/scores/score-grid-layout';
+
 import type { BallId, GameState, Round, ScoreField } from '@/domain';
 import { scoresView } from '@/screens/round/scores-view';
 import { useTheme } from '@/theme/theme-provider';
@@ -143,8 +144,11 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
   }, [revealPodium]);
 
   const discsOf = (s: Step): Promise<DiscSpots> =>
-    (s === 0 ? podium.current?.discs() : s === 1 ? race.current?.discs() : board.current?.discs()) ??
-    Promise.resolve({});
+    (s === 0
+      ? podium.current?.discs()
+      : s === 1
+        ? race.current?.discs()
+        : board.current?.discs()) ?? Promise.resolve({});
 
   const yourFieldPlace = view.leaderboard?.flags.find((f) => f.players.some((p) => p.you))?.place;
 
@@ -376,7 +380,13 @@ function StepTrack({ step, onSegment }: { step: Step; onSegment: (s: Step) => vo
   return (
     <View style={[styles.track, { height: T.height, gap: T.gap }]}>
       {([0, 1, 2] as const).map((s) => (
-        <Segment key={s} lit={s <= step} label={STEP_NAMES[s]} current={s === step} onPress={() => onSegment(s)} />
+        <Segment
+          key={s}
+          lit={s <= step}
+          label={STEP_NAMES[s]}
+          current={s === step}
+          onPress={() => onSegment(s)}
+        />
       ))}
     </View>
   );
@@ -410,7 +420,9 @@ function Segment({
       accessibilityState={{ selected: current }}
     >
       <View style={[bar, { backgroundColor: T.off }]}>
-        <Animated.View style={[StyleSheet.absoluteFill, bar, { backgroundColor: theme.colors.text }, fill]} />
+        <Animated.View
+          style={[StyleSheet.absoluteFill, bar, { backgroundColor: theme.colors.text }, fill]}
+        />
       </View>
     </Pressable>
   );
@@ -427,22 +439,21 @@ function Scorecard({
   progress: SharedValue<number>;
   onClose: () => void;
 }) {
-  const theme = useTheme();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const headerBottom = useHeaderBottom();
   const scores = useMemo(() => scoresView(game, round), [game, round]);
-  const top = headerBottom + theme.scores.top;
+  const top = headerBottom + scoresLayout.top;
   const metrics = useMemo(
     () =>
       scoreGridMetrics({
-        width: width - theme.scores.inset * 2,
-        height: height - insets.bottom - theme.scores.bottom - top,
+        width: width - scoresLayout.inset * 2,
+        height: height - insets.bottom - scoresLayout.bottom - top,
         holes: scores.holes,
         players: scores.columns.length,
-        layout: theme.scores,
+        layout: scoresLayout,
       }),
-    [height, insets.bottom, scores.columns.length, scores.holes, theme.scores, top, width],
+    [height, insets.bottom, scores.columns.length, scores.holes, top, width],
   );
   const style = useAnimatedStyle(() => ({
     opacity: Math.min(1, (progress.get() * RESULTS.cover.riseIn) / RESULTS.cover.fadeIn),
@@ -455,7 +466,9 @@ function Scorecard({
         title="Scores"
         left={<RoundIconButton icon="dismiss" label="Close the scorecard" onPress={onClose} />}
       />
-      <View style={{ position: 'absolute', top, left: theme.scores.inset, right: theme.scores.inset }}>
+      <View
+        style={{ position: 'absolute', top, left: scoresLayout.inset, right: scoresLayout.inset }}
+      >
         <ScoreGrid
           columns={scores.columns}
           rows={scores.rows}

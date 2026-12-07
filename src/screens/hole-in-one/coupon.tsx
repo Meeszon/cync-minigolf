@@ -4,9 +4,9 @@ import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import Svg, { Circle, ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 
 import { ThemedText } from '@/components/themed-text';
-import { useTheme } from '@/theme/theme-provider';
 import type { ViewStyle } from 'react-native';
 
+import { holeInOneColors, holeInOneLayout } from './hole-in-one-layout';
 import { HIO_COPY } from './hole-in-one-view';
 
 /** The paper's outline: a rounded rect with a half-round notch top and bottom at the stub's edge. */
@@ -33,41 +33,46 @@ interface CouponProps {
  * "Free drink", "Use it today". The paper and its drop shadow are drawn once; only the sheen moves.
  */
 export const Coupon = memo(function Coupon({ print, sheenStyle }: CouponProps) {
-  const theme = useTheme();
-  const c = theme.holeInOne.coupon;
-  const colors = theme.holeInOneColors;
-  const outline = ticketPath(c.width, c.height, c.radius, c.stub, c.notch);
-  const holes = Array.from({ length: c.holes }, (_, i) => c.holesFrom + i * c.holesGap);
+  const { coupon } = holeInOneLayout;
+  const outline = ticketPath(coupon.width, coupon.height, coupon.radius, coupon.stub, coupon.notch);
+  const holes = Array.from(
+    { length: coupon.holes },
+    (_, i) => coupon.holesFrom + i * coupon.holesGap,
+  );
   return (
     <View
       accessible
       accessibilityRole="image"
       accessibilityLabel={`${HIO_COPY.prize}, ${HIO_COPY.onTheHouse.toLowerCase()}`}
-      style={{ width: c.width, height: c.height }}
+      style={{ width: coupon.width, height: coupon.height }}
     >
       <View
         pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { borderRadius: c.radius, boxShadow: c.shadow }]}
+        style={[StyleSheet.absoluteFill, { borderRadius: coupon.radius, boxShadow: coupon.shadow }]}
       />
-      <Svg width={c.width} height={c.height} viewBox={`0 0 ${c.width} ${c.height}`}>
+      <Svg
+        width={coupon.width}
+        height={coupon.height}
+        viewBox={`0 0 ${coupon.width} ${coupon.height}`}
+      >
         <Defs>
           <ClipPath id="hio-ticket">
             <Path d={outline} />
           </ClipPath>
         </Defs>
         <G clipPath="url(#hio-ticket)">
-          <Rect width={c.width} height={c.height} fill={colors.paper} />
-          <Rect width={c.stub} height={c.height} fill={print} />
+          <Rect width={coupon.width} height={coupon.height} fill={holeInOneColors.paper} />
+          <Rect width={coupon.stub} height={coupon.height} fill={print} />
         </G>
-        <G fill={colors.perforation}>
+        <G fill={holeInOneColors.perforation}>
           {holes.map((y) => (
-            <Circle key={y} cx={c.holesX} cy={y} r={c.hole} />
+            <Circle key={y} cx={coupon.holesX} cy={y} r={coupon.hole} />
           ))}
         </G>
         <G
-          transform={`translate(${c.iconX} ${c.height / 2}) scale(${c.iconScale})`}
-          fill={colors.paper}
-          stroke={colors.paper}
+          transform={`translate(${coupon.iconX} ${coupon.height / 2}) scale(${coupon.iconScale})`}
+          fill={holeInOneColors.paper}
+          stroke={holeInOneColors.paper}
           strokeWidth={18}
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -81,9 +86,9 @@ export const Coupon = memo(function Coupon({ print, sheenStyle }: CouponProps) {
         style={[
           styles.sheenBox,
           {
-            left: c.stub,
-            borderTopRightRadius: c.radius,
-            borderBottomRightRadius: c.radius,
+            left: coupon.stub,
+            borderTopRightRadius: coupon.radius,
+            borderBottomRightRadius: coupon.radius,
           },
         ]}
       >
@@ -91,31 +96,34 @@ export const Coupon = memo(function Coupon({ print, sheenStyle }: CouponProps) {
           style={[
             styles.sheen,
             {
-              left: c.sheenFrom,
-              width: c.sheenWidth,
-              backgroundImage: `linear-gradient(90deg, rgba(255,255,255,0) 0%, ${colors.sheen} 50%, rgba(255,255,255,0) 100%)`,
+              left: coupon.sheenFrom,
+              width: coupon.sheenWidth,
+              backgroundImage: `linear-gradient(90deg, rgba(255,255,255,0) 0%, ${holeInOneColors.sheen} 50%, rgba(255,255,255,0) 100%)`,
             },
             sheenStyle,
           ]}
         />
       </View>
-      <View pointerEvents="none" style={[styles.words, { left: c.textLeft, right: c.textRight }]}>
-        <ThemedText variant="couponCaps" color={colors.muted} numberOfLines={1}>
+      <View
+        pointerEvents="none"
+        style={[styles.words, { left: coupon.textLeft, right: coupon.textRight }]}
+      >
+        <ThemedText variant="couponCaps" color={holeInOneColors.muted} numberOfLines={1}>
           {HIO_COPY.onTheHouse}
         </ThemedText>
         <ThemedText
           variant="couponPrize"
-          color={colors.ink}
+          color={holeInOneColors.ink}
           numberOfLines={1}
-          style={{ marginTop: c.prizeGap }}
+          style={{ marginTop: coupon.prizeGap }}
         >
           {HIO_COPY.prize}
         </ThemedText>
         <ThemedText
           variant="couponLine"
-          color={colors.muted}
+          color={holeInOneColors.muted}
           numberOfLines={1}
-          style={{ marginTop: c.useGap }}
+          style={{ marginTop: coupon.useGap }}
         >
           {HIO_COPY.useIt}
         </ThemedText>

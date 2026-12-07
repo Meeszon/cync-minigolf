@@ -5,7 +5,7 @@ import {
   type ExitAnimationsValues,
 } from 'react-native-reanimated';
 
-import { motion } from '@/theme/tokens';
+import { motion } from '@/theme/motion';
 
 import { bezier, evenWhenReduced } from './easing';
 

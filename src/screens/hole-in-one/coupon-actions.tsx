@@ -7,6 +7,7 @@ import { TextButton } from '@/components/buttons/text-button';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
+import { holeInOneColors, holeInOneLayout } from './hole-in-one-layout';
 import { HIO_COPY } from './hole-in-one-view';
 import { buttonAt, subAt } from './moment-plan';
 import { sinceBack, type ClockProps } from './use-moment-clock';
@@ -31,7 +32,6 @@ export const CouponActions = memo(function CouponActions({
   onBack,
 }: CouponActionsProps) {
   const theme = useTheme();
-  const hl = theme.holeInOne;
   const sub = useAnimatedStyle(() => {
     const c = clock.get();
     const s = subAt(reduced, Math.max(0, c), sinceBack(c, backAt.get()), waitAt);
@@ -39,29 +39,29 @@ export const CouponActions = memo(function CouponActions({
   });
   const primary = useAnimatedStyle(() => {
     const c = clock.get();
-    const delay = hl.primaryDelay;
+    const delay = holeInOneLayout.primaryDelay;
     const b = buttonAt(reduced, delay, Math.max(0, c), sinceBack(c, backAt.get()), waitAt);
     return { opacity: b.opacity, transform: [{ translateY: b.y }] };
   });
   const secondary = useAnimatedStyle(() => {
     const c = clock.get();
-    const delay = hl.secondaryDelay;
+    const delay = holeInOneLayout.secondaryDelay;
     const b = buttonAt(reduced, delay, Math.max(0, c), sinceBack(c, backAt.get()), waitAt);
     return { opacity: b.opacity, transform: [{ translateY: b.y }] };
   });
   const inset = theme.layout.screenInset;
-  const secondaryBottom = bottom + hl.secondaryBottom;
+  const secondaryBottom = bottom + holeInOneLayout.secondaryBottom;
   return (
     <>
       <Animated.View
         pointerEvents="none"
-        style={[styles.sub, { top: subTop, left: hl.subInset, right: hl.subInset }, sub]}
+        style={[
+          styles.sub,
+          { top: subTop, left: holeInOneLayout.subInset, right: holeInOneLayout.subInset },
+          sub,
+        ]}
       >
-        <ThemedText
-          variant="momentLine"
-          color={theme.holeInOneColors.onDimSoft}
-          style={styles.centre}
-        >
+        <ThemedText variant="momentLine" color={holeInOneColors.onDimSoft} style={styles.centre}>
           {HIO_COPY.sub}
         </ThemedText>
       </Animated.View>
@@ -72,19 +72,27 @@ export const CouponActions = memo(function CouponActions({
           {
             left: inset,
             right: inset,
-            bottom: secondaryBottom + hl.secondaryHeight + hl.buttonGap,
+            bottom: secondaryBottom + holeInOneLayout.secondaryHeight + holeInOneLayout.buttonGap,
           },
           primary,
         ]}
       >
         {/* OPEN: Order your drink opens Order (M2); until then it keeps playing. */}
-        <PrimaryButton label={HIO_COPY.order} onPress={onBack} height={hl.buttonHeight} />
+        <PrimaryButton
+          label={HIO_COPY.order}
+          onPress={onBack}
+          height={holeInOneLayout.buttonHeight}
+        />
       </Animated.View>
       <Animated.View
         pointerEvents={tappable ? 'auto' : 'none'}
         style={[styles.button, { left: inset, right: inset, bottom: secondaryBottom }, secondary]}
       >
-        <TextButton label={HIO_COPY.keepPlaying} onPress={onBack} height={hl.secondaryHeight} />
+        <TextButton
+          label={HIO_COPY.keepPlaying}
+          onPress={onBack}
+          height={holeInOneLayout.secondaryHeight}
+        />
       </Animated.View>
     </>
   );

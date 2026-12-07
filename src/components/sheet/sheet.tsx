@@ -18,6 +18,7 @@ import { useTheme } from '@/theme/theme-provider';
 import { cssGradient } from '../ground';
 import { bezier, evenWhenReduced } from '../motion/easing';
 import { ThemedText } from '../themed-text';
+import { sheetLayout } from './sheet-layout';
 
 interface SheetProps {
   open: boolean;
@@ -41,7 +42,6 @@ export function Sheet({ open, onClose, accessibilityLabel, children }: SheetProp
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const { height: screenHeight } = useWindowDimensions();
-  const { sheet } = theme;
   const timing = theme.motion.sheet;
   const p = useSharedValue(0);
   const scrim = useSharedValue(0);
@@ -63,7 +63,7 @@ export function Sheet({ open, onClose, accessibilityLabel, children }: SheetProp
 
   const cardStyle = useAnimatedStyle(() => {
     if (reduceMotion) return { opacity: p.get(), transform: [{ translateY: 0 }] };
-    const hidden = cardHeight.get() + sheet.hiddenExtra;
+    const hidden = cardHeight.get() + sheetLayout.hiddenExtra;
     return { opacity: p.get() > 0 ? 1 : 0, transform: [{ translateY: (1 - p.get()) * hidden }] };
   });
   const scrimStyle = useAnimatedStyle(() => ({ opacity: scrim.get() }));
@@ -97,15 +97,15 @@ export function Sheet({ open, onClose, accessibilityLabel, children }: SheetProp
         style={[
           styles.card,
           {
-            left: sheet.inset,
-            right: sheet.inset,
-            bottom: sheet.inset,
-            borderRadius: sheet.radius,
-            paddingTop: sheet.padTop,
-            paddingHorizontal: sheet.padX,
-            paddingBottom: sheet.padBottom,
+            left: sheetLayout.inset,
+            right: sheetLayout.inset,
+            bottom: sheetLayout.inset,
+            borderRadius: sheetLayout.radius,
+            paddingTop: sheetLayout.padTop,
+            paddingHorizontal: sheetLayout.padX,
+            paddingBottom: sheetLayout.padBottom,
             backgroundImage: cssGradient(theme.gradients.sheet),
-            boxShadow: `inset 0 1px 0 ${theme.colors.sheetEdge}, ${sheet.shadow}`,
+            boxShadow: `inset 0 1px 0 ${theme.colors.sheetEdge}, ${sheetLayout.shadow}`,
           },
           cardStyle,
         ]}
@@ -127,13 +127,12 @@ export function SheetTitle({
   children: string;
   size?: 'small' | 'large';
 }) {
-  const { sheet } = useTheme();
   const large = size === 'large';
   return (
     <ThemedText
       variant={large ? 'sheetHeading' : 'sheetTitle'}
       accessibilityRole="header"
-      style={[styles.title, large && { maxWidth: sheet.headingMaxWidth }]}
+      style={[styles.title, large && { maxWidth: sheetLayout.headingMaxWidth }]}
     >
       {children}
     </ThemedText>
@@ -147,7 +146,7 @@ export function SheetLine({ children }: { children: string }) {
     <ThemedText
       variant="body"
       color={theme.colors.textSecondary}
-      style={[styles.title, { maxWidth: theme.sheet.lineMaxWidth, marginTop: theme.sheet.lineGap }]}
+      style={[styles.title, { maxWidth: sheetLayout.lineMaxWidth, marginTop: sheetLayout.lineGap }]}
     >
       {children}
     </ThemedText>

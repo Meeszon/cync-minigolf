@@ -1,4 +1,4 @@
-import type { fixLayout, roundLayout } from '@/theme/tokens';
+import type { fixLayout, roundLayout } from '@/theme/layout';
 
 export interface RoundGeometry {
   /** The hole block, top to bottom, in screen points. */

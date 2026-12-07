@@ -3,9 +3,9 @@ import { PixelRatio, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useDerivedValue } from 'react-native-reanimated';
 
 import { HOLE_IN_ONE } from '@/components/ball/hole-in-one';
-import { useTheme } from '@/theme/theme-provider';
 
 import { Coupon } from './coupon';
+import { holeInOneLayout } from './hole-in-one-layout';
 import { couponAt, sheenAt, type MomentLayout } from './moment-plan';
 import { sinceBack, type ClockProps } from './use-moment-clock';
 
@@ -46,8 +46,7 @@ export const CouponRise = memo(function CouponRise({
   print,
   waitAt,
 }: CouponRiseProps) {
-  const theme = useTheme();
-  const c = theme.holeInOne.coupon;
+  const { coupon } = holeInOneLayout;
   const frame = useDerivedValue(() => {
     const c = clock.get();
     return couponAt(reduced, Math.max(0, c), sinceBack(c, backAt.get()), layout);
@@ -58,8 +57,8 @@ export const CouponRise = memo(function CouponRise({
     return {
       opacity: f.opacity,
       transform: [
-        { translateX: f.x - c.width / 2 },
-        { translateY: f.y - c.height / 2 },
+        { translateX: f.x - coupon.width / 2 },
+        { translateY: f.y - coupon.height / 2 },
         { scale: f.scale },
       ],
     };
@@ -69,8 +68,8 @@ export const CouponRise = memo(function CouponRise({
     return {
       opacity: f.opacity,
       transform: [
-        { translateX: f.x - c.width / 2 },
-        { translateY: f.y - c.height / 2 },
+        { translateX: f.x - coupon.width / 2 },
+        { translateY: f.y - coupon.height / 2 },
         { scale: f.scale },
       ],
     };
@@ -81,7 +80,7 @@ export const CouponRise = memo(function CouponRise({
   const inHole = useAnimatedStyle(() => ({ opacity: frame.get().clipped ? 1 : 0 }));
   const sheen = useAnimatedStyle(() => {
     const s = sheenAt(reduced, Math.max(0, clock.get()), waitAt);
-    return { opacity: s.opacity, transform: [{ skewX: c.sheenSkew }, { translateX: s.x }] };
+    return { opacity: s.opacity, transform: [{ skewX: coupon.sheenSkew }, { translateX: s.x }] };
   });
   const rx = HOLE_IN_ONE.radius * layout.radius;
   // The hole's square before it is squashed, from the lower box's top.

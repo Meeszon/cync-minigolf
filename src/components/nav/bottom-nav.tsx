@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { inactiveTabOpacity } from '@/theme/tokens';
+import { inactiveTabOpacity } from '@/theme/colors';
 import { useTheme } from '@/theme/theme-provider';
 
 import { PressableScale } from '../buttons/pressable-scale';
@@ -147,18 +147,18 @@ function OrderBadge({ shown }: { shown: boolean }) {
       ? { opacity: Math.min(1, Math.max(0, progress.get())) }
       : { transform: [{ scale: Math.max(0, progress.get()) }] },
   );
-  const { badge, badgeInset } = theme.holeInOne;
+  const { orderBadge, orderBadgeInset } = theme.round;
   return (
     <Animated.View
       pointerEvents="none"
       style={[
         styles.badge,
         {
-          top: badgeInset,
-          right: badgeInset,
-          width: badge,
-          height: badge,
-          borderRadius: badge,
+          top: orderBadgeInset,
+          right: orderBadgeInset,
+          width: orderBadge,
+          height: orderBadge,
+          borderRadius: orderBadge,
           backgroundColor: theme.colors.text,
         },
         style,

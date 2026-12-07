@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
+import { holeInOneLayout } from './hole-in-one-layout';
 import { HIO_COPY } from './hole-in-one-view';
 import { letterAt, lineAt, type MomentKind, type MomentLayout } from './moment-plan';
 import { sinceBack, type ClockProps } from './use-moment-clock';
@@ -63,7 +64,7 @@ export const MomentTitle = memo(function MomentTitle({
         ))}
       </View>
       {aceLine ? (
-        <Animated.View style={[{ marginTop: theme.holeInOne.lineGap }, line]}>
+        <Animated.View style={[{ marginTop: holeInOneLayout.lineGap }, line]}>
           <ThemedText variant="aceLine" color={theme.colors.textSecondary} numberOfLines={1}>
             {aceLine}
           </ThemedText>

@@ -1,4 +1,4 @@
-import type { Bezier } from '@/theme/tokens';
+import type { Bezier } from '@/theme/motion';
 
 export const RESULTS = {
   track: { height: 44, gap: 6, bar: 3, barRadius: 2, off: 'rgba(255,255,255,0.24)', fade: 200 },

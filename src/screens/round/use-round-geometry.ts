@@ -2,8 +2,9 @@ import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { scoreGridMetrics } from '@/components/scores/score-grid-layout';
+import { scoreGridMetrics, scoresLayout } from '@/components/scores/score-grid-layout';
 import { useHeaderBottom } from '@/components/screen/screen-header';
+import { holeInOneLayout } from '@/screens/hole-in-one/hole-in-one-layout';
 import type { MomentLayout } from '@/screens/hole-in-one/moment-plan';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -50,7 +51,7 @@ export function useRoundGeometry({
       ballX: geometry.cx,
       ballY: geometry.spotY,
       radius: geometry.ballSize / 2,
-      couponY: insets.top + theme.holeInOne.couponCentre,
+      couponY: insets.top + holeInOneLayout.couponCentre,
       orderX: orderTab ? inset + side / 2 : width / 2,
       orderY: height - insets.bottom - theme.round.navHeight / 2,
     };
@@ -60,23 +61,22 @@ export function useRoundGeometry({
     height,
     insets.bottom,
     insets.top,
-    theme.holeInOne.couponCentre,
     theme.layout.screenInset,
     theme.round,
     width,
   ]);
 
-  const scoresTop = headerBottom + theme.scores.top;
+  const scoresTop = headerBottom + scoresLayout.top;
   const gridMetrics = useMemo(
     () =>
       scoreGridMetrics({
-        width: width - theme.scores.inset * 2,
-        height: Math.min(height, navTop) - theme.scores.bottom - scoresTop,
+        width: width - scoresLayout.inset * 2,
+        height: Math.min(height, navTop) - scoresLayout.bottom - scoresTop,
         holes: scores.holes,
         players: scores.columns.length,
-        layout: theme.scores,
+        layout: scoresLayout,
       }),
-    [height, navTop, scores.columns.length, scores.holes, scoresTop, theme.scores, width],
+    [height, navTop, scores.columns.length, scores.holes, scoresTop, width],
   );
 
   return {

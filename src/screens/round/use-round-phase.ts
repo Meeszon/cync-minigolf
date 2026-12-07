@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { GameState } from '@/domain';
-import type { motion as motionTokens } from '@/theme/tokens';
+import type { motion as motionTokens } from '@/theme/motion';
 
 /**
  * - wait: before the round, every ball out of sight under the screen.

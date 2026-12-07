@@ -1,7 +1,7 @@
 import { act, render, renderHook, screen } from '@testing-library/react-native';
 
 import { providersFor } from '@/testing/providers';
-import { motion } from '@/theme/tokens';
+import { motion } from '@/theme/motion';
 
 import { Toast, useToast } from './toast';
 

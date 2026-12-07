@@ -7,6 +7,7 @@ import { Ball, glyphPrint, type BallArt, type BallPose } from '@/components/ball
 import { DIAL_PRINT_SCALE } from '@/components/dial/ball-dial';
 import { useTheme } from '@/theme/theme-provider';
 
+import { holeInOneColors } from './hole-in-one-layout';
 import type { MomentContent } from './hole-in-one-view';
 import {
   ballAt,
@@ -84,7 +85,7 @@ export const MomentCanvas = memo(function MomentCanvas({
         y={0}
         width={width}
         height={height}
-        color={theme.holeInOneColors.dim}
+        color={holeInOneColors.dim}
         opacity={dimOpacity}
       />
       {art && content ? (

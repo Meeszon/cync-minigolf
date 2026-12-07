@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
 import type { GlideScreen } from '@/components/motion';
-import { motion } from '@/theme/tokens';
+import { motion } from '@/theme/motion';
 
 /**
  * The round is over: Results, 900 ms after the last ball finished (the walkthrough's endT); at

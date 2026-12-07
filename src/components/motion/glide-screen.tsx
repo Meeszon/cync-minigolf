@@ -38,7 +38,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { motion } from '@/theme/tokens';
+import { motion } from '@/theme/motion';
 
 import { bezier, evenWhenReduced } from './easing';
 import type { GlideDirection } from './glide';

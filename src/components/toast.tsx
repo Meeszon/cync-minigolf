@@ -9,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/theme-provider';
-import { motion } from '@/theme/tokens';
+import { motion } from '@/theme/motion';
 
 import { bezier, evenWhenReduced } from './motion';
 import { ThemedText } from './themed-text';

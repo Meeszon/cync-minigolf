@@ -4,24 +4,9 @@ import type { Venue, VenueColors } from '@/venue/types';
 
 import { resolveFontFace } from './fonts/font-faces';
 import type { LicensedFontAssets } from './fonts/licensed-fonts';
-import {
-  buttonShadow,
-  fade,
-  fixLayout,
-  holeInOneColors,
-  holeInOneLayout,
-  layout,
-  motion,
-  radii,
-  roundFade,
-  roundLayout,
-  scoresColors,
-  scoresLayout,
-  sharedColors,
-  sheetLayout,
-  spacing,
-  toastShadow,
-} from './tokens';
+import { buttonShadow, fade, roundFade, sharedColors, toastShadow } from './colors';
+import { fixLayout, layout, radii, roundLayout, spacing } from './layout';
+import { motion } from './motion';
 import { textVariants, type TextVariant, type TextVariantSpec } from './typography';
 
 export interface Theme {
@@ -38,12 +23,7 @@ export interface Theme {
   motion: typeof motion;
   round: typeof roundLayout;
   roundFade: typeof roundFade;
-  scores: typeof scoresLayout;
-  scoresColors: typeof scoresColors;
-  sheet: typeof sheetLayout;
   fix: typeof fixLayout;
-  holeInOne: typeof holeInOneLayout;
-  holeInOneColors: typeof holeInOneColors;
 }
 
 function textStyle(venue: Venue, spec: TextVariantSpec, licensed: LicensedFontAssets): TextStyle {
@@ -83,12 +63,7 @@ export function createTheme(venue: Venue, licensed: LicensedFontAssets): Theme {
     motion,
     round: roundLayout,
     roundFade,
-    scores: scoresLayout,
-    scoresColors,
-    sheet: sheetLayout,
     fix: fixLayout,
-    holeInOne: holeInOneLayout,
-    holeInOneColors,
   };
 }
 
