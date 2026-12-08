@@ -11,10 +11,11 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { useTheme } from '@/theme/theme-provider';
 
-import { TEE_FLASH, teeEaseOut } from './tee-gap';
+import { teeEaseOut } from './tee-gap';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-const { hold, peak } = TEE_FLASH;
+/** The flash, as parts of `start.ring`: it holds until `hold`, peaks at `peak`, then fades out. */
+const [hold, peak] = [0.55, 0.7];
 
 interface TeeCircleProps {
   x: number;

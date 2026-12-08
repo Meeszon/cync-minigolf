@@ -14,23 +14,29 @@ describe('gapMode', () => {
 });
 
 describe('gapMove', () => {
-  const out = (1 - 0.7) * motion.start.ring;
+  const roll = motion.dial.travel;
 
-  it('opens with the waiting tee’s fade in', () => {
+  it('opens quickly with the waiting tee’s fade in, as the leaving ball clears the spot', () => {
     expect(gapMove('closed', 'waiting', false, motion)).toEqual({
       to: 1,
-      delay: 380,
-      duration: 420,
+      delay: 240,
+      duration: 240,
       curve: 'in',
     });
-    expect(gapMove(null, 'waiting', false, motion)?.delay).toBe(380);
+    expect(gapMove(null, 'waiting', false, motion)?.delay).toBe(240);
   });
 
-  it('closes with the tee’s fade out as a ball lands', () => {
-    for (const mode of ['landing', 'firstTee'] as const) {
-      const move = gapMove(mode === 'landing' ? 'waiting' : 'notStarted', mode, false, motion);
-      expect(move).toEqual({ to: 0, delay: 0.7 * motion.start.ring, duration: out, curve: 'out' });
-      expect(move!.delay + move!.duration).toBeCloseTo(motion.start.ring);
+  it('closes under the ball rolling in, timed, and shut exactly as it lands', () => {
+    for (const [from, mode] of [
+      ['waiting', 'landing'],
+      ['notStarted', 'firstTee'],
+    ] as const) {
+      const move = gapMove(from, mode, false, motion)!;
+      expect(move).toEqual({ to: 0, delay: 460, duration: 300, curve: 'out' });
+      // Not before the ball is near (past half its roll), never open under the landed ball.
+      expect(move.delay).toBeGreaterThan(0.55 * roll);
+      expect(move.duration).toBeGreaterThan(0);
+      expect(move.delay + move.duration).toBe(roll);
     }
   });
 
@@ -48,12 +54,12 @@ describe('gapMove', () => {
     expect(gapMove('waiting', 'closed', false, motion)).toEqual({
       to: 0,
       delay: 0,
-      duration: out,
+      duration: 300,
       curve: 'out',
     });
   });
 
-  it('matches the tee under Reduce Motion: in at once over 200 ms, out with it', () => {
+  it('matches the tee under Reduce Motion: in at once over 200 ms, shut as the ball jumps', () => {
     expect(gapMove('closed', 'waiting', true, motion)).toEqual({
       to: 1,
       delay: 0,

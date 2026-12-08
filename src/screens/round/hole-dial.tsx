@@ -5,6 +5,7 @@ import Animated, { FadeIn, ReduceMotion, useReducedMotion } from 'react-native-r
 import type { BallArt } from '@/components/ball';
 import { BallDial, type BallDialHandle, type DialBall } from '@/components/dial/ball-dial';
 import { DialCircle } from '@/components/dial/dial-circle';
+import { bezier } from '@/components/motion/easing';
 import { colorsOf, type Round } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -13,7 +14,7 @@ import type { RoundGeometry } from './round-layout';
 import type { RoundView } from './round-view';
 import { TeeCircle } from './tee-circle';
 import { gapMode } from './tee-gap';
-import { teeWaitEasing, useDialGap } from './use-dial-gap';
+import { useDialGap } from './use-dial-gap';
 import type { RoundPhaseName } from './use-round-phase';
 import { useTeeCue } from './use-tee-cue';
 
@@ -50,7 +51,7 @@ export function HoleDial({
     const { teeWait: wait, reducedFade } = theme.motion;
     return FadeIn.duration(reduceMotion ? reducedFade : wait.fade)
       .delay(reduceMotion ? 0 : wait.delay)
-      .easing(teeWaitEasing)
+      .easing(bezier(wait.easing))
       .reduceMotion(ReduceMotion.Never);
   }, [reduceMotion, theme.motion]);
   const dialBalls = useMemo<DialBall[]>(
@@ -81,7 +82,7 @@ export function HoleDial({
       {phase !== 'live' ? (
         <TeeCircle x={geometry.cx} y={geometry.spotY} scale={geometry.scale} landing={flash} />
       ) : cue !== 'off' ? (
-        // Fades in once the ball that played has rolled clear of the spot.
+        // Fades in with the dial's gap as the ball that played rolls clear of the spot.
         <Animated.View entering={teeWait} pointerEvents="none" style={StyleSheet.absoluteFill}>
           <TeeCircle
             x={geometry.cx}

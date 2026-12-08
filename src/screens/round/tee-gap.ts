@@ -4,9 +4,6 @@ import type { motion as motionTokens } from '@/theme/motion';
 import type { RoundPhaseName } from './use-round-phase';
 import type { TeeCue } from './use-tee-cue';
 
-/** The tee's flash, as parts of `start.ring`: it holds until `hold`, peaks at `peak`, then fades out. */
-export const TEE_FLASH = { hold: 0.55, peak: 0.7 } as const;
-
 /** CSS ease-out, applied per keyframe step as a CSS animation does. */
 export function teeEaseOut(x: number): number {
   'worklet';
@@ -25,7 +22,7 @@ export function gapMode(phase: RoundPhaseName, cue: TeeCue, flash: boolean): Gap
   return cue === 'off' ? 'closed' : cue;
 }
 
-/** 1 is the full gap. `curve`: the tee's fade in (`in`) or its flash's fade out (`out`). */
+/** 1 is the full gap. `curve`: the tee's fade in (`in`, `teeWait.easing`) or `teeEaseOut` (`out`). */
 export interface GapMove {
   to: 0 | 1;
   delay: number;
@@ -33,7 +30,7 @@ export interface GapMove {
   curve: 'in' | 'out';
 }
 
-/** The gap opens and closes with the tee's fade; null leaves a move in flight alone. */
+/** The gap opens with the waiting tee and shuts under the ball rolling in; null: leave it be. */
 export function gapMove(
   from: GapMode | null,
   to: GapMode,
@@ -41,8 +38,7 @@ export function gapMove(
   motion: typeof motionTokens,
 ): GapMove | null {
   if (from === to) return null;
-  const { teeWait, reducedFade, start } = motion;
-  const fadeOut = (1 - TEE_FLASH.peak) * start.ring;
+  const { teeWait, reducedFade, dial } = motion;
   switch (to) {
     case 'notStarted':
       return { to: 1, delay: 0, duration: 0, curve: 'in' };
@@ -56,14 +52,15 @@ export function gapMove(
       };
     case 'firstTee':
     case 'landing':
+      // The ball rolls in as the mode starts: shut exactly as it lands, so never open under it.
       return reduceMotion
         ? { to: 0, delay: 0, duration: 0, curve: 'out' }
-        : { to: 0, delay: TEE_FLASH.peak * start.ring, duration: fadeOut, curve: 'out' };
+        : { to: 0, delay: dial.travel - teeWait.close, duration: teeWait.close, curve: 'out' };
     case 'closed':
       if (from === 'firstTee' || from === 'landing') return null;
       return reduceMotion || from === null
         ? { to: 0, delay: 0, duration: 0, curve: 'out' }
-        : { to: 0, delay: 0, duration: fadeOut, curve: 'out' };
+        : { to: 0, delay: 0, duration: teeWait.close, curve: 'out' };
   }
 }
 

@@ -131,10 +131,11 @@ Any sensor event starts the round (DECISIONS). On this screen, in the walkthroug
 - 820 ms: the label comes in (420 ms ease-out, from 4 px below).
 - 880 ms (840 after the roll starts): the list comes in (opacity 420 ms ease, up from 24 px over
   560 ms on `cubic-bezier(.23,1,.32,1)`), the highlight already on the live ball.
-- The dial circle's gap closes with the tee ring's fade out: its two ends grow back together
-  over the ring's last 30% (858 → 1226 ms after the flash starts, 368 ms, the ring's own
-  ease-out), so the line closes under the ball as the ring goes. The dashes stay put; only the
-  ends move.
+- The dial circle's gap closes under the ball as it rolls in: its two ends grow back together
+  over the roll's last 300 ms (460 → 760 ms after the roll starts, CSS ease-out,
+  `motion.teeWait.close`), so it is shut exactly as the ball lands: never open under a landed
+  ball, never shut before the ball is near. The ring's flash keeps its own timing. The dashes
+  stay put; only the ends move.
 - 1700 ms (1660 after the roll starts): the tee ring is gone and the Fix a score pen shows.
 
 ### 4. Your turn, someone else's turn
@@ -208,11 +209,12 @@ starts like the round did.
   it under the screen goes under. **The live spot stays empty**: the up ball waits at next up
   (54°, just past the right edge) showing its initial. No ball is on screen.
 - **The tee comes back**: the dashed white tee circle (as Not started: radius 70 × scale, 2.5 px
-  at 50%, dashes 4.62 / 6.38) fades in on the empty spot, 420 ms ease after 380 ms (the leaving
-  ball is clear of the spot by then; `motion.teeWait`). The dial circle opens its gap round it
-  (82) with it: the two ends pull back from closed to the full gap on the same 380 ms delay and
-  420 ms fade, on the same curve (`teeWaitEasing`, ease-in-out quad: Reanimated's default the tee
-  always had). The dashes stay where they are; only the ends trim.
+  at 50%, dashes 4.62 / 6.38) fades in on the empty spot, 240 ms after 240 ms on
+  `cubic-bezier(.23,1,.32,1)` (`motion.teeWait`): by 240 ms the leaving ball's trailing edge is
+  past the spot's centre, and it clears the tee ring about 10 ms later. The dial circle opens its
+  gap round it (82) with it, in the ball's wake: the two ends pull back from closed to the full
+  gap on the same delay, duration and curve (one token, so they read as one thing). The dashes
+  stay where they are; only the ends trim.
 - **The label names who's up**: the name comes in as for any turn (360 ms ease-out after 240,
   from 4 px below), and the cue under it reads PLACE YOUR BALL instead of TO PUTT (the same
   style). Not started's sentence under the tee is not used: it sits where the name goes.
@@ -225,8 +227,9 @@ starts like the round did.
 54°, 760 ms on `cubic-bezier(.45,0,.2,1)` (the dial's roll), its initial turning into its count
 round the back; the ball after it rolls round to 54°, out of sight. The tee circle flashes as the
 ball lands, exactly as on the round's first tee (1226 ms: holds until 55%, fully white and 4 px
-at 70%, faded by 100%); the dial circle's gap closes with the ring's fade out (858 → 1226 ms,
-its ease-out), and 1660 ms after the roll starts the ring is gone. The cue cross-fades to TO PUTT (out 100 ms, in 160 ms after 80, the buttons' label
+at 70%, faded by 100%); the dial circle's gap closes under the ball as it rolls in (460 → 760
+ms, CSS ease-out: shut as the ball lands, as on the first tee), and 1660 ms after the roll starts
+the ring is gone. The cue cross-fades to TO PUTT (out 100 ms, in 160 ms after 80, the buttons' label
 swap). The name and the highlight stay.
 
 **Another ball put down while waiting (a swap):** the new ball rolls in from wherever it is (the
@@ -245,11 +248,12 @@ rolls that ball in as above; it tumbles as it rolls in, showing its count.
 up ball rolls round to next up out of sight and the name swaps.
 
 Under Reduce Motion the balls jump, the tee fades in at once (200 ms) and goes as the ball lands
-(no flash). The gap does the same: it opens over 200 ms with the tee and shuts with it.
+(no flash). The gap does the same: it opens over 200 ms with the tee and shuts at once as the
+ball jumps in.
 
 The gap follows the tee from wherever it is (one shared value, 0 closed to 1 full, read by the
 dial's paths on the UI thread), so a swap or an early tee mid-fade never jumps. If the tee goes
-without a ball landing (the up ball gone), the gap closes over 368 ms ease-out rather than
+without a ball landing (the up ball gone), the gap closes over 300 ms ease-out rather than
 snapping (`screens/round/tee-gap.ts`).
 
 ### 7. The cap reached

@@ -48,8 +48,12 @@ export const motion = {
     textDrop: 8,
     afterSheet: 280,
   },
-  /** The tee circle in the empty live spot while the app waits for the up ball. */
-  teeWait: { delay: 380, fade: 420 },
+  /**
+   * The tee circle in the empty live spot while the app waits for the up ball, and the dial's gap
+   * round it: both come in `delay` after the turn passes (the leaving ball is past the spot) over
+   * `fade` on `easing`. The gap closes over the last `close` of the next ball's roll in.
+   */
+  teeWait: { delay: 240, fade: 240, easing: [0.23, 1, 0.32, 1], close: 300 },
   navRing: { dashes: 420, number: 460 },
   sheet: { in: 500, out: 340, scrimIn: 400, scrimOut: 340 },
   instructionAuto: 420,
