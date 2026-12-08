@@ -10,10 +10,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { Icon } from '@/components/icon';
-import { bezier } from '@/components/motion';
-import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
+
+import { Icon } from '../icon';
+import { bezier } from '../motion';
+import { ThemedText } from '../themed-text';
 
 // The corner marks are drawn in the artboard window's units.
 const ART = 318;
@@ -23,7 +24,7 @@ const CORNERS = [
   { d: 'M296 250 V276 A20 20 0 0 1 276 296 H250', x: -1, y: -1 },
   { d: 'M68 296 H42 A20 20 0 0 1 22 276 V250', x: 1, y: -1 },
 ] as const;
-const LOCK = 71;
+const LOCK_TRAVEL = 71;
 const FADE = 300;
 
 export type CameraAccess = 'unknown' | 'ask' | 'granted' | 'denied';
@@ -37,6 +38,8 @@ interface ScanWindowProps {
   scanning: boolean;
   /** The camera picture runs; off while the window is put away. */
   active: boolean;
+  /** How far the corners close on a find, in the artboard window's units. */
+  lockTravel?: number;
   onEnable: () => void;
   onScanned: (data: string) => void;
 }
@@ -49,6 +52,7 @@ export function ScanWindow({
   locked,
   scanning,
   active,
+  lockTravel = LOCK_TRAVEL,
   onEnable,
   onScanned,
 }: ScanWindowProps) {
@@ -104,6 +108,7 @@ export function ScanWindow({
             dx={corner.x}
             dy={corner.y}
             locked={locked}
+            travel={lockTravel}
             reduceMotion={reduceMotion}
           />
         ))}
@@ -170,13 +175,14 @@ interface CornerProps {
   dx: number;
   dy: number;
   locked: boolean;
+  travel: number;
   reduceMotion: boolean;
 }
 
-function Corner({ d, size, dx, dy, locked, reduceMotion }: CornerProps) {
+function Corner({ d, size, dx, dy, locked, travel, reduceMotion }: CornerProps) {
   const theme = useTheme();
   const lock = useSharedValue(0);
-  const distance = (LOCK * size) / ART;
+  const distance = (travel * size) / ART;
 
   useEffect(() => {
     lock.set(

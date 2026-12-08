@@ -11,6 +11,7 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/theme-provider';
@@ -24,11 +25,13 @@ interface SheetProps {
   open: boolean;
   onClose: () => void;
   accessibilityLabel: string;
+  /** How far the keyboard raises it (`useSheetLift`). */
+  lift?: SharedValue<number>;
   children: ReactNode;
 }
 
 /** Stays mounted, so it rises on the very next frame. Reduce Motion: it fades instead. */
-export function Sheet({ open, onClose, accessibilityLabel, children }: SheetProps) {
+export function Sheet({ open, onClose, accessibilityLabel, lift, children }: SheetProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const { height: screenHeight } = useWindowDimensions();
@@ -52,9 +55,13 @@ export function Sheet({ open, onClose, accessibilityLabel, children }: SheetProp
   }, [open, p, reduceMotion, scrim, theme.motion, timing]);
 
   const cardStyle = useAnimatedStyle(() => {
-    if (reduceMotion) return { opacity: p.get(), transform: [{ translateY: 0 }] };
+    const raised = lift ? lift.get() * p.get() : 0;
+    if (reduceMotion) return { opacity: p.get(), transform: [{ translateY: -raised }] };
     const hidden = cardHeight.get() + sheetLayout.hiddenExtra;
-    return { opacity: p.get() > 0 ? 1 : 0, transform: [{ translateY: (1 - p.get()) * hidden }] };
+    return {
+      opacity: p.get() > 0 ? 1 : 0,
+      transform: [{ translateY: (1 - p.get()) * hidden - raised }],
+    };
   });
   const scrimStyle = useAnimatedStyle(() => ({ opacity: scrim.get() }));
 
@@ -89,6 +96,7 @@ export function Sheet({ open, onClose, accessibilityLabel, children }: SheetProp
             left: sheetLayout.inset,
             right: sheetLayout.inset,
             bottom: sheetLayout.inset,
+            maxHeight: screenHeight - sheetLayout.screenLeft,
             borderRadius: sheetLayout.radius,
             paddingTop: sheetLayout.padTop,
             paddingHorizontal: sheetLayout.padX,

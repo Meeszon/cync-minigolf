@@ -1,6 +1,8 @@
 export const sheetLayout = {
   inset: 10,
   radius: 36,
+  /** The card is at most the screen less this. */
+  screenLeft: 80,
   padTop: 28,
   padX: 20,
   padBottom: 20,
@@ -12,4 +14,5 @@ export const sheetLayout = {
   lineGap: 10,
   videoHeight: 220,
   videoRadius: 24,
+  stepResize: 300,
 } as const;

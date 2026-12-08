@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
 // 24-unit box, round caps and joins; each keeps the stroke width the design gives it.
 const icons = {
@@ -142,6 +142,44 @@ const icons = {
         <Path d="M12 11v5.5" />
         <Circle cx={12} cy={7.6} r={0.4} fill="currentColor" strokeWidth={1.6} />
       </>
+    ),
+  },
+  mapPin: {
+    stroke: 2,
+    body: (
+      <>
+        <Path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+        <Circle cx={12} cy={10} r={3} />
+      </>
+    ),
+  },
+  table: {
+    stroke: 2,
+    body: (
+      <>
+        <Ellipse cx={12} cy={7} rx={9.5} ry={3.5} />
+        <Path d="M12 10.5V20" />
+        <Path d="M7.5 20.5h9" />
+      </>
+    ),
+  },
+  receipt: {
+    stroke: 1.8,
+    body: (
+      <>
+        <Path d="M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.5L19 21V3l-2.5 1.5L14 3l-2 1.5L10 3 7.5 4.5z" />
+        <Path d="M9 9h6M9 13h6" />
+      </>
+    ),
+  },
+  /** Solid, with a straw. */
+  cup: {
+    stroke: 18,
+    body: (
+      <G transform="translate(11.58 13.4) scale(0.14)">
+        <Path d="M-46 -40H46L34 62H-34Z" fill="currentColor" />
+        <Path d="M8 -40 24 -82H52" />
+      </G>
     ),
   },
 } satisfies Record<string, { stroke: number; body: ReactNode }>;

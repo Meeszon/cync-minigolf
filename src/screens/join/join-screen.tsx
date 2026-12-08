@@ -10,6 +10,8 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
+import { ScanWindow } from '@/components/camera/scan-window';
+import { useCamera } from '@/components/camera/use-camera';
 import { CodeBoxes } from '@/components/code/code-boxes';
 import { Keypad } from '@/components/code/keypad';
 import { bezier, GlideView } from '@/components/motion';
@@ -24,8 +26,6 @@ import type { JoinStatus } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
 import { HELP_COPY } from '../help-copy';
-import { ScanWindow } from './scan-window';
-import { useCamera } from './use-camera';
 import { useJoinFlow } from './use-join-flow';
 
 const ERRORS = {
@@ -36,12 +36,21 @@ const ERRORS = {
 interface JoinScreenProps {
   join: (code: string) => Promise<JoinStatus>;
   onJoined: () => void;
+  onOrder?: () => void;
+  /** The round's coupon waits in Order. */
+  orderBadge?: boolean;
   /** False while the screen is covered (or still gliding in): the camera goes off. */
   cameraLive?: boolean;
 }
 
 /** Join a round: scan the receipt's QR in the camera window, or type its 4-digit code. */
-export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProps) {
+export function JoinScreen({
+  join,
+  onJoined,
+  onOrder,
+  orderBadge,
+  cameraLive = true,
+}: JoinScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -163,7 +172,13 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
           </ThemedText>
         </Animated.View>
 
-        <BottomNav centre={{ kind: 'join' }} style={motion.nav} inert={typing} />
+        <BottomNav
+          centre={{ kind: 'join' }}
+          style={motion.nav}
+          inert={typing || state.busy || state.accepted}
+          orderBadge={orderBadge}
+          onOrder={onOrder}
+        />
 
         <Animated.View
           style={[

@@ -18,7 +18,7 @@ import { Icon } from '../icon';
 import { bezier, evenWhenReduced } from '../motion/easing';
 import { NumberRing } from './number-ring';
 
-type NavCentre =
+export type NavCentre =
   | { kind: 'join' }
   /** The round is over and this phone has not left it yet. */
   | { kind: 'roundOver'; label: string }
@@ -36,6 +36,9 @@ type NavCentre =
 
 interface BottomNavProps {
   centre: NavCentre;
+  /** The tab that is open; the centre then leads back. */
+  active?: 'order';
+  onCentre?: () => void;
   onOrder?: () => void;
   onStats?: () => void;
   style?: AnimatedStyle<ViewStyle>;
@@ -59,11 +62,13 @@ function navBottom(insetBottom: number, minimum: number): number {
 /** Order and Stats show only when the venue has them. */
 export function BottomNav({
   centre,
+  active,
+  onCentre,
   onOrder,
   onStats,
   style,
   inert = false,
-  orderBadge = false,
+  orderBadge: couponWaits = false,
 }: BottomNavProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -71,6 +76,8 @@ export function BottomNav({
   const inRound = centre.kind === 'round';
   const tab = inRound ? theme.round.navTab : theme.layout.navTabSize;
   const tabOpacity = inRound ? theme.roundFade.tab : inactiveTabOpacity;
+  const onOrderPage = active === 'order';
+  const orderBadge = couponWaits && !onOrderPage;
   const centreColumn = inRound ? { width: theme.round.navCentreColumn, flex: 0 } : null;
 
   return (
@@ -97,8 +104,11 @@ export function BottomNav({
             accessibilityLabel={
               orderBadge ? 'Order food and drinks, free coupon waiting' : 'Order food and drinks'
             }
+            accessibilityState={{ selected: onOrderPage }}
+            disabled={onOrderPage}
+            testID="nav-order"
             onPress={onOrder}
-            style={[styles.tab, { width: tab, height: tab, opacity: tabOpacity }]}
+            style={[styles.tab, { width: tab, height: tab, opacity: onOrderPage ? 1 : tabOpacity }]}
           >
             <Icon name="order" size={24} color={theme.colors.text} />
             <OrderBadge shown={orderBadge} />
@@ -106,13 +116,12 @@ export function BottomNav({
         ) : null}
       </View>
       <View style={[styles.cell, centreColumn]}>
-        {centre.kind === 'join' ? (
-          <JoinRing />
-        ) : centre.kind === 'roundOver' ? (
-          <RoundOverRing label={centre.label} />
-        ) : (
-          <RoundRing {...centre} />
-        )}
+        <CentreTab
+          centre={centre}
+          selected={!active}
+          opacity={active ? tabOpacity : 1}
+          onPress={active ? onCentre : inRound && centre.started ? centre.onPress : undefined}
+        />
       </View>
       <View style={styles.cell}>
         {features.stats ? (
@@ -170,90 +179,84 @@ function OrderBadge({ shown }: { shown: boolean }) {
   );
 }
 
-function RoundRing({
-  hole,
-  holes,
-  started,
-  filled = false,
-  label,
-  onPress,
-}: Extract<NavCentre, { kind: 'round' }>) {
+interface CentreTabProps {
+  centre: NavCentre;
+  selected: boolean;
+  opacity: number;
+  onPress?: () => void;
+}
+
+function CentreTab({ centre, selected, opacity, onPress }: CentreTabProps) {
   const theme = useTheme();
-  const size = theme.round.navCentre;
+  const size = centre.kind === 'round' ? theme.round.navCentre : theme.layout.navCentreSize;
   return (
     <PressableScale
-      press={started ? 'round' : 'none'}
+      press={onPress ? 'round' : 'none'}
       accessibilityRole="tab"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: true }}
-      disabled={!started || !onPress}
+      accessibilityLabel={centre.kind === 'join' ? 'Join a round' : centre.label}
+      accessibilityState={{ selected }}
+      disabled={!onPress}
+      testID="nav-centre"
       onPress={onPress}
-      style={[styles.tab, { width: size, height: size }]}
+      style={[styles.tab, { width: size, height: size, opacity }]}
     >
-      <NumberRing hole={hole} holes={holes} started={started} filled={filled} />
+      {centre.kind === 'join' ? (
+        <JoinRing />
+      ) : centre.kind === 'roundOver' ? (
+        <RoundOverRing />
+      ) : (
+        <NumberRing
+          hole={centre.hole}
+          holes={centre.holes}
+          started={centre.started}
+          filled={centre.filled}
+        />
+      )}
     </PressableScale>
   );
 }
 
 function JoinRing() {
   const theme = useTheme();
-  const size = theme.layout.navCentreSize;
   const dash = (2 * Math.PI * 24) / 32;
   return (
-    <View
-      accessible
-      accessibilityRole="tab"
-      accessibilityLabel="Join a round"
-      accessibilityState={{ selected: true }}
-      style={[styles.tab, { width: size, height: size }]}
-    >
-      <Svg width={50} height={50} viewBox="0 0 50 50" fill="none">
-        <Circle
-          cx={25}
-          cy={25}
-          r={24}
-          stroke={theme.colors.text}
-          strokeWidth={2}
-          strokeDasharray={[dash, dash]}
-          transform="rotate(-90 25 25)"
-        />
-        <Path
-          d="M25 18.583v12.834M18.583 25h12.834"
-          stroke={theme.colors.text}
-          strokeWidth={1.833}
-          strokeLinecap="round"
-        />
-      </Svg>
-    </View>
+    <Svg width={50} height={50} viewBox="0 0 50 50" fill="none">
+      <Circle
+        cx={25}
+        cy={25}
+        r={24}
+        stroke={theme.colors.text}
+        strokeWidth={2}
+        strokeDasharray={[dash, dash]}
+        transform="rotate(-90 25 25)"
+      />
+      <Path
+        d="M25 18.583v12.834M18.583 25h12.834"
+        stroke={theme.colors.text}
+        strokeWidth={1.833}
+        strokeLinecap="round"
+      />
+    </Svg>
   );
 }
 
-function RoundOverRing({ label }: { label: string }) {
+function RoundOverRing() {
   const theme = useTheme();
-  const size = theme.layout.navCentreSize;
   const { navRing, navRingRadius, navRingStroke } = theme.round;
   const centre = navRing / 2;
   return (
-    <View
-      accessible
-      accessibilityRole="tab"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: true }}
-      style={[styles.tab, { width: size, height: size }]}
-    >
-      <View style={[styles.tab, { width: navRing, height: navRing }]}>
-        <Svg width={navRing} height={navRing} style={StyleSheet.absoluteFill}>
-          <Circle
-            cx={centre}
-            cy={centre}
-            r={navRingRadius}
-            stroke={theme.colors.text}
-            strokeWidth={navRingStroke}
-            fill="none"
-          />
-        </Svg>
-        <Icon name="flag" size={FLAG_SIZE} color={theme.colors.text} />
-      </View>
+    <View style={[styles.tab, { width: navRing, height: navRing }]}>
+      <Svg width={navRing} height={navRing} style={StyleSheet.absoluteFill}>
+        <Circle
+          cx={centre}
+          cy={centre}
+          r={navRingRadius}
+          stroke={theme.colors.text}
+          strokeWidth={navRingStroke}
+          fill="none"
+        />
+      </Svg>
+      <Icon name="flag" size={FLAG_SIZE} color={theme.colors.text} />
     </View>
   );
 }
