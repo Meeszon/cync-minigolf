@@ -9,6 +9,8 @@ import {
   type ScoreField,
 } from '@/domain';
 
+import { crownHeight } from './results-layout';
+
 export interface ResultsPlayer {
   ball: BallId;
   name: string;
@@ -51,7 +53,7 @@ const PODIUM_SIZES: Record<
 
 const BLOCK_SHARE: Record<number, number> = { 1: 1, 2: 0.72 };
 
-export interface RaceLine {
+interface RaceLine {
   ball: BallId;
   fill: string;
   initial: string;
@@ -70,7 +72,7 @@ export interface RaceView {
   accessibilityLabel: string;
 }
 
-export interface LeaderboardFlag {
+interface LeaderboardFlag {
   total: number;
   place: number;
   label: string;
@@ -79,7 +81,6 @@ export interface LeaderboardFlag {
 
 export interface LeaderboardView {
   size: number;
-  days: number;
   lo: number;
   hi: number;
   bins: number[];
@@ -90,7 +91,7 @@ export interface LeaderboardView {
   accessibilityLabel: string;
 }
 
-export interface ResultsView {
+interface ResultsView {
   players: ResultsPlayer[];
   headline: string;
   podium: PodiumView;
@@ -104,7 +105,7 @@ export function ordinal(n: number): string {
   return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 }
 
-export function formatCount(n: number): string {
+function formatCount(n: number): string {
   return Math.round(n).toLocaleString('en-US');
 }
 
@@ -182,7 +183,7 @@ export function podiumOf(players: readonly ResultsPlayer[], fit = 0): PodiumView
 }
 
 export function podiumHeight(podium: PodiumView, heading: number): number {
-  const crown = Math.round((podium.crownWidth * 28) / 36) + 8;
+  const crown = crownHeight(podium.crownWidth) + 8;
   const column = Math.max(
     ...podium.columns.map((c) => (c.winner ? crown : 0) + c.face + 12 + 22 + 2 + 20 + 8 + c.height),
   );
@@ -195,7 +196,7 @@ export function fitFor(players: readonly ResultsPlayer[], heading: number, room:
   return Math.max(0, Math.ceil(podiumHeight(podiumOf(players), heading) - room));
 }
 
-export function raceOf(game: GameState, players: readonly ResultsPlayer[]): RaceView {
+function raceOf(game: GameState, players: readonly ResultsPlayer[]): RaceView {
   const holes = game.scores[0]?.holes.length ?? 0;
   const byBall = new Map(players.map((p) => [p.ball, p]));
   const lines: RaceLine[] = game.scores
@@ -305,7 +306,6 @@ export function leaderboardOf(
     .join('; ');
   return {
     size,
-    days: field.days,
     lo,
     hi,
     bins,

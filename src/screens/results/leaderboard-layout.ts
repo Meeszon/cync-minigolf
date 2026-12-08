@@ -12,13 +12,13 @@ export const BOARD = {
   minHalf: 14,
 } as const;
 
-export interface BoardBar {
+interface BoardBar {
   left: number;
   width: number;
   height: number;
 }
 
-export interface BoardFlag {
+interface BoardFlag {
   index: number;
   x: number;
   top: number;
@@ -26,7 +26,7 @@ export interface BoardFlag {
   z: number;
 }
 
-export interface BoardLayout {
+interface BoardLayout {
   bars: BoardBar[];
   flags: BoardFlag[];
   ticks: { x: number; label: string }[];

@@ -9,12 +9,12 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { BallDot } from '@/components/ball/ball-dot';
 import { bezier, useSharedValues } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
-import { measureView, type DiscSpots } from './carry';
+import { dotSpot, measureView, type DiscSpots } from './carry';
+import { LeaderboardFlag } from './leaderboard-flag';
 import { BOARD, leaderboardLayout } from './leaderboard-layout';
 import { RESULTS } from './results-layout';
 import type { LeaderboardView } from './results-view';
@@ -22,7 +22,6 @@ import type { LeaderboardView } from './results-view';
 export interface LeaderboardCardHandle {
   enter(landAt: number): void;
   replay(): void;
-  show(): void;
   discs(): Promise<DiscSpots>;
 }
 
@@ -35,7 +34,10 @@ interface LeaderboardCardProps {
 }
 
 const UNDER =
-  RESULTS.board.axisTop + RESULTS.board.axisHeight + RESULTS.board.captionTop + RESULTS.board.axisHeight;
+  RESULTS.board.axisTop +
+  RESULTS.board.axisHeight +
+  RESULTS.board.captionTop +
+  RESULTS.board.axisHeight;
 
 export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCardProps>(
   function LeaderboardCard({ view, width, stageHeight, carried, reduceMotion }, ref) {
@@ -58,7 +60,11 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
     const drops = useSharedValues([1, 1, 1, 1, 1, 1]);
     const chartRef = useRef<HostInstance>(null);
 
-    const all = () => [bars, ...stems, ...labels, ...drops];
+    const showAtRest = () =>
+      [bars, ...stems, ...labels, ...drops].forEach((v) => {
+        cancelAnimation(v);
+        v.set(1);
+      });
     const out = bezier(theme.motion.easing.out);
     const grow = bezier(RESULTS.podium.grow);
 
@@ -71,8 +77,7 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
 
     useImperativeHandle(ref, () => ({
       enter(landAt) {
-        all().forEach((v) => cancelAnimation(v));
-        all().forEach((v) => v.set(1));
+        showAtRest();
         if (reduceMotion) return;
         riseBars(B.barsDelay);
         stems.forEach((v) => {
@@ -81,12 +86,13 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
         });
         labels.forEach((v) => {
           v.set(0);
-          v.set(withDelay(landAt + B.labelAfter, withTiming(1, { duration: B.labelIn, easing: out })));
+          v.set(
+            withDelay(landAt + B.labelAfter, withTiming(1, { duration: B.labelIn, easing: out })),
+          );
         });
       },
       replay() {
-        all().forEach((v) => cancelAnimation(v));
-        all().forEach((v) => v.set(1));
+        showAtRest();
         if (reduceMotion) return;
         riseBars(B.barsReplayDelay);
         const pop = bezier(theme.motion.easing.pop);
@@ -95,16 +101,14 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
           drops[index].set(0);
           drops[index].set(withDelay(d, withTiming(1, { duration: B.dropIn, easing: pop })));
           stems[index].set(0);
-          stems[index].set(withDelay(d + B.stemAfterDrop, withTiming(1, { duration: B.stemIn, easing: out })));
+          stems[index].set(
+            withDelay(d + B.stemAfterDrop, withTiming(1, { duration: B.stemIn, easing: out })),
+          );
           labels[index].set(0);
           labels[index].set(
             withDelay(d + B.labelAfterDrop, withTiming(1, { duration: B.labelIn, easing: out })),
           );
         });
-      },
-      show() {
-        all().forEach((v) => cancelAnimation(v));
-        all().forEach((v) => v.set(1));
       },
       async discs() {
         const box = await measureView(chartRef);
@@ -112,13 +116,7 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
         const spots: DiscSpots = {};
         for (const flag of layout.flags) {
           view.flags[flag.index].players.forEach((p, j) => {
-            spots[p.ball] = {
-              x: box.x + flag.x,
-              y: box.y + flag.top + j * BOARD.stack,
-              size: RESULTS.dot.size,
-              ring: RESULTS.dot.ring,
-              glyph: 12,
-            };
+            spots[p.ball] = dotSpot(box.x + flag.x, box.y + flag.top + j * BOARD.stack);
           });
         }
         return spots;
@@ -188,7 +186,7 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
               </View>
               <View style={[styles.baseLine, { backgroundColor: B.base }]} />
               {layout.flags.map((flag) => (
-                <Flag
+                <LeaderboardFlag
                   key={view.flags[flag.index].total}
                   x={flag.x}
                   top={flag.top}
@@ -231,71 +229,6 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
   },
 );
 
-function Flag({
-  x,
-  top,
-  stemHeight,
-  z,
-  label,
-  glow,
-  players,
-  stem,
-  labelIn,
-  drop,
-  carried,
-}: {
-  x: number;
-  top: number;
-  stemHeight: number;
-  z: number;
-  label: string;
-  glow: string;
-  players: LeaderboardView['flags'][number]['players'];
-  stem: SharedValue<number>;
-  labelIn: SharedValue<number>;
-  drop: SharedValue<number>;
-  carried: SharedValue<boolean>;
-}) {
-  const B = RESULTS.board;
-  const half = RESULTS.dot.size / 2;
-  const stemStyle = useAnimatedStyle(() => ({ transform: [{ scaleY: stem.get() }] }));
-  const labelStyle = useAnimatedStyle(() => ({
-    opacity: labelIn.get(),
-    transform: [{ translateY: (1 - labelIn.get()) * B.labelRise }],
-  }));
-  const dotsStyle = useAnimatedStyle(() => {
-    const d = drop.get();
-    return {
-      opacity: carried.get() ? 0 : Math.min(1, d),
-      transform: [{ translateY: (1 - d) * -B.dropFrom }, { scale: B.dropScale + (1 - B.dropScale) * d }],
-    };
-  });
-  return (
-    <View style={[styles.flag, { zIndex: z, transform: [{ translateX: x }, { translateY: top }] }]}>
-      <Animated.View
-        style={[styles.stem, { height: stemHeight, backgroundColor: B.stem }, stemStyle]}
-      />
-      <Animated.View style={[styles.label, { top: -BOARD.labelTop }, labelStyle]}>
-        <ThemedText
-          variant="chartValue"
-          numberOfLines={1}
-          style={[styles.tabular, { textShadowColor: glow, textShadowRadius: 3 }]}
-        >
-          {label}
-        </ThemedText>
-      </Animated.View>
-      {players.map((p, j) => (
-        <Animated.View
-          key={p.ball}
-          style={[styles.dot, { top: j * BOARD.stack - half, left: -half }, dotsStyle]}
-        >
-          <BallDot color={p.fill} initial={p.initial} size={RESULTS.dot.size} ring />
-        </Animated.View>
-      ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   card: {
     flex: 1,
@@ -327,29 +260,6 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: -1,
     height: 1,
-  },
-  flag: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    width: 0,
-    height: 0,
-  },
-  stem: {
-    position: 'absolute',
-    left: -1,
-    top: 0,
-    width: 2,
-    transformOrigin: 'top',
-  },
-  label: {
-    position: 'absolute',
-    left: -100,
-    width: 200,
-    alignItems: 'center',
-  },
-  dot: {
-    position: 'absolute',
   },
   tick: {
     position: 'absolute',

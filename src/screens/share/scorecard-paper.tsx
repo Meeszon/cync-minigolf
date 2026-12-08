@@ -104,7 +104,7 @@ export function PaperHead({ view }: { view: ShareView }) {
   );
 }
 
-export function DashedRule() {
+function DashedRule() {
   return (
     <Svg width="100%" height={1} pointerEvents="none">
       <Line

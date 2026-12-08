@@ -1,11 +1,4 @@
-import {
-  createRef,
-  forwardRef,
-  useImperativeHandle,
-  useRef,
-  useState,
-  type RefObject,
-} from 'react';
+import { createRef, forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type HostInstance } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -23,10 +16,11 @@ import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
 import { measureDisc, measureView, type DiscSpots } from './carry';
-import { Crown } from './crown';
 import type { FireworkHole } from './fireworks';
+import { PodiumColumn } from './podium-column';
 import { RESULTS } from './results-layout';
-import { podiumSaid, restSaid, type PodiumColumn, type PodiumView } from './results-view';
+import { restSaid, type PodiumColumn as PodiumColumnView, type PodiumView } from './results-view';
+import { useRise } from './use-rise';
 
 export interface PodiumCardHandle {
   reveal(): number;
@@ -44,7 +38,7 @@ interface PodiumCardProps {
   onReplay: () => void;
 }
 
-function seqOf(column: PodiumColumn, columns: number): number {
+function seqOf(column: PodiumColumnView, columns: number): number {
   const place = Math.min(column.player.place, 3);
   return columns === 2 ? (place === 1 ? 1 : 0) : 3 - place;
 }
@@ -72,8 +66,7 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
 
   useImperativeHandle(ref, () => ({
     reveal() {
-      const all = [...blocks, ...faces, crownIn, head, shine];
-      all.forEach((v) => cancelAnimation(v));
+      [...blocks, ...faces, crownIn, head, shine].forEach((v) => cancelAnimation(v));
       shine.set(0);
       if (reduceMotion) {
         [...blocks, ...faces, crownIn, head].forEach((v) => v.set(1));
@@ -195,24 +188,21 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
       <View style={styles.grow} />
       <View>
         <View style={[styles.row, { gap: P.gap }]} accessibilityLabel="Podium">
-          {view.columns.map((column, i) => {
-            const withCrown = i === crownedColumn;
-            return (
-              <Column
-                key={column.player.ball}
-                column={column}
-                crownWidth={view.crownWidth}
-                crownRef={withCrown ? crownRef : undefined}
-                crownStyle={crownStyle}
-                shine={shine}
-                block={blocks[i]}
-                face={faces[i]}
-                faceRef={faceRefs[i]}
-                blockRef={blockRefs[i]}
-                carried={carried}
-              />
-            );
-          })}
+          {view.columns.map((column, i) => (
+            <PodiumColumn
+              key={column.player.ball}
+              column={column}
+              crownWidth={view.crownWidth}
+              crownRef={i === crownedColumn ? crownRef : undefined}
+              crownStyle={crownStyle}
+              shine={shine}
+              block={blocks[i]}
+              face={faces[i]}
+              faceRef={faceRefs[i]}
+              blockRef={blockRefs[i]}
+              carried={carried}
+            />
+          ))}
         </View>
         <View
           ref={baseRef}
@@ -237,15 +227,12 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
         <View
           ref={restRef}
           accessibilityLabel="Rest of the group"
-          style={[
-            styles.rest,
-            {
-              marginTop: P.restTop,
-              padding: P.restPad,
-              borderRadius: P.listRadius,
-              backgroundColor: theme.colors.listBox,
-            },
-          ]}
+          style={{
+            marginTop: P.restTop,
+            padding: P.restPad,
+            borderRadius: P.listRadius,
+            backgroundColor: theme.colors.listBox,
+          }}
         >
           {view.rest.map((p) => (
             <View
@@ -278,14 +265,7 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
   );
 });
 
-function useRise(p: SharedValue<number>, rise: number) {
-  return useAnimatedStyle(() => ({
-    opacity: p.get(),
-    transform: [{ translateY: (1 - p.get()) * rise }],
-  }));
-}
-
-export function CarriedDot({
+function CarriedDot({
   carried,
   dotRef,
   children,
@@ -299,114 +279,6 @@ export function CarriedDot({
     <Animated.View ref={dotRef} style={style}>
       {children}
     </Animated.View>
-  );
-}
-
-function Column({
-  column,
-  crownWidth,
-  crownRef,
-  crownStyle,
-  shine,
-  block,
-  face,
-  faceRef,
-  blockRef,
-  carried,
-}: {
-  column: PodiumColumn;
-  crownWidth: number;
-  crownRef?: RefObject<HostInstance | null>;
-  crownStyle: ReturnType<typeof useAnimatedStyle>;
-  shine: SharedValue<number>;
-  block: SharedValue<number>;
-  face: SharedValue<number>;
-  faceRef: RefObject<HostInstance | null>;
-  blockRef: RefObject<HostInstance | null>;
-  carried: SharedValue<boolean>;
-}) {
-  const theme = useTheme();
-  const { podium: P } = RESULTS;
-  const { player } = column;
-  const rise = useRise(face, P.rise);
-  const faceStyle = useAnimatedStyle(() => ({
-    opacity: carried.get() ? 0 : face.get(),
-    transform: [{ translateY: (1 - face.get()) * P.rise }],
-  }));
-  // A wipe from the bottom: the window slides up while the block inside stays put.
-  const wipeWindow = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - block.get()) * column.height }],
-  }));
-  const wipeContent = useAnimatedStyle(() => ({
-    transform: [{ translateY: -(1 - block.get()) * column.height }],
-  }));
-  const crownHeight = Math.round((crownWidth * 28) / 36);
-  return (
-    <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={podiumSaid(player)}
-      style={[styles.column, { width: column.width }]}
-    >
-      {column.winner ? (
-        <Animated.View
-          ref={crownRef}
-          style={[{ width: crownWidth, height: crownHeight, marginBottom: P.crownGap }, crownStyle]}
-        >
-          <Crown width={crownWidth} shine={shine} />
-        </Animated.View>
-      ) : null}
-      <Animated.View ref={faceRef} style={faceStyle}>
-        <BallDot
-          color={player.fill}
-          initial={player.initial}
-          size={column.face}
-          ring
-          ringWidth={column.ring}
-          glyph="podiumInitial"
-          shadow={column.winner ? P.winnerShadow : P.faceShadow}
-        />
-      </Animated.View>
-      <Animated.View style={[styles.words, rise]}>
-        <ThemedText
-          variant="listName"
-          numberOfLines={1}
-          style={[styles.centre, { marginTop: P.nameTop }]}
-        >
-          {player.name}
-        </ThemedText>
-        <ThemedText
-          variant="status"
-          style={[styles.centre, styles.tabular, { marginTop: P.scoreTop }]}
-        >
-          {String(player.total)}
-        </ThemedText>
-      </Animated.View>
-      <View
-        ref={blockRef}
-        style={[styles.blockClip, { marginTop: P.blockTop, height: column.height }]}
-      >
-        <Animated.View style={[styles.wipe, wipeWindow]}>
-          <Animated.View
-            style={[
-              styles.block,
-              wipeContent,
-              {
-                height: column.height,
-                paddingTop: column.pad,
-                borderTopLeftRadius: P.blockRadius,
-                borderTopRightRadius: P.blockRadius,
-                backgroundColor: column.winner ? theme.colors.highlight : theme.colors.listBox,
-              },
-            ]}
-          >
-            <ThemedText variant={column.number === 48 ? 'podiumFirst' : 'podiumPlace'}>
-              {String(player.place)}
-            </ThemedText>
-          </Animated.View>
-        </Animated.View>
-      </View>
-    </View>
   );
 }
 
@@ -429,30 +301,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'flex-end',
   },
-  column: {
-    flexShrink: 1,
-    minWidth: 0,
-    alignItems: 'center',
-  },
-  words: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-  },
-  blockClip: {
-    alignSelf: 'stretch',
-    overflow: 'hidden',
-  },
-  wipe: {
-    flex: 1,
-    overflow: 'hidden',
-  },
-  block: {
-    alignItems: 'center',
-  },
   base: {
     backgroundColor: 'rgba(0,0,0,0.24)',
   },
-  rest: {},
   restRow: {
     flexDirection: 'row',
     alignItems: 'center',

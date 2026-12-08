@@ -13,7 +13,9 @@ import { bezier } from '@/components/motion';
 import type { BallId } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
 
-export interface DiscSpot {
+import { RESULTS } from './results-layout';
+
+interface DiscSpot {
   x: number;
   y: number;
   size: number;
@@ -26,7 +28,9 @@ export type DiscSpots = Partial<Record<BallId, DiscSpot>>;
 const GLYPH = 24;
 const SHADOW = '0 4px 12px rgba(0,0,0,0.22)';
 
-export function measureView(ref: RefObject<HostInstance | null>): Promise<{ x: number; y: number; width: number; height: number } | null> {
+export function measureView(
+  ref: RefObject<HostInstance | null>,
+): Promise<{ x: number; y: number; width: number; height: number } | null> {
   return new Promise((resolve) => {
     const view = ref.current;
     if (!view) {
@@ -49,9 +53,13 @@ export async function measureDisc(
   return { x: box.x + box.width / 2, y: box.y + box.height / 2, size: box.width, ring, glyph };
 }
 
+/** A chart's small ball, its middle at x, y. */
+export function dotSpot(x: number, y: number): DiscSpot {
+  return { x, y, size: RESULTS.dot.size, ring: RESULTS.dot.ring, glyph: 12 };
+}
+
 export interface FlyLayerHandle {
   fly(from: DiscSpots, to: DiscSpots, ms: number, onLanded: () => void): void;
-  finish(): void;
 }
 
 interface Flyer {
@@ -89,11 +97,6 @@ export const FlyLayer = forwardRef<FlyLayerHandle, { players: readonly Flyer[] }
           onLanded();
         }),
       );
-    },
-    finish() {
-      cancelAnimation(progress);
-      flying.set(false);
-      progress.set(1);
     },
   }));
 

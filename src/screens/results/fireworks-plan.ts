@@ -29,7 +29,7 @@ const OPENING: readonly (readonly [number, number, number, number])[] = [
   [-120, 0.8, 0.8, 3400],
 ];
 
-export interface Burst {
+interface Burst {
   at: number;
   lead: number;
   x: number;
@@ -51,7 +51,7 @@ export interface FireworksPlan {
   end: number;
 }
 
-export interface FireworksOptions {
+interface FireworksOptions {
   crownX: number;
   crownY: number;
   width: number;
@@ -67,7 +67,10 @@ export function planFireworks(o: FireworksOptions): FireworksPlan {
   const R = o.random;
   const make = (arc: number, reach: number, size: number, atMs: number): Burst => {
     const a = (arc * Math.PI) / 180;
-    const x = Math.min(Math.max(o.crownX + Math.cos(a) * F.reachX * reach, F.side), o.width - F.side);
+    const x = Math.min(
+      Math.max(o.crownX + Math.cos(a) * F.reachX * reach, F.side),
+      o.width - F.side,
+    );
     const y = Math.max(o.safeTop + F.top, o.crownY + 50 + Math.sin(a) * F.reachY * reach);
     const base = Math.min(o.height, o.crownY + F.launch);
     const lead = (F.leadBase + Math.max(0, base - y) * F.leadPerPoint) / 1000;
@@ -118,7 +121,11 @@ export function planFireworks(o: FireworksOptions): FireworksPlan {
   return { bursts, end };
 }
 
-export function sparkAt(b: Burst, i: number, age: number): { x: number; y: number; vx: number; vy: number } {
+export function sparkAt(
+  b: Burst,
+  i: number,
+  age: number,
+): { x: number; y: number; vx: number; vy: number } {
   'worklet';
   const k = FIREWORKS.drag;
   const g = FIREWORKS.gravity;

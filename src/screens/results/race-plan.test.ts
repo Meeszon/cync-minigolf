@@ -89,7 +89,15 @@ describe('the race chart', () => {
 
     it('stay inside the plot', () => {
       const g = raceGeometry(342, 300, { holes: 1, lo: -2, hi: 2 });
-      const heads = headsAt(g, [[0, -2], [0, -2]], [0, 1], restFrame(g));
+      const heads = headsAt(
+        g,
+        [
+          [0, -2],
+          [0, -2],
+        ],
+        [0, 1],
+        restFrame(g),
+      );
       expect(Math.min(...heads.y)).toBeGreaterThanOrEqual(RACE.top - 2);
     });
 

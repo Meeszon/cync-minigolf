@@ -5,8 +5,7 @@ import { captureRef } from 'react-native-view-shot';
 
 import { SHARE_COPY } from './share-view';
 
-export type PhotoResult =
-  { kind: 'photo'; uri: string } | { kind: 'cancelled' } | { kind: 'noCamera' };
+type PhotoResult = { kind: 'photo'; uri: string } | { kind: 'cancelled' } | { kind: 'noCamera' };
 
 // OPEN: The shared image.
 /** The card as a PNG in the app's temporary folder. */

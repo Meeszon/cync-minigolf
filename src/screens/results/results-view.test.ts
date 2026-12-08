@@ -13,7 +13,11 @@ import {
   type ResultsPlayer,
 } from './results-view';
 
-type Unsequenced = RoundEvent extends infer E ? (E extends RoundEvent ? Omit<E, 'seq'> : never) : never;
+type Unsequenced = RoundEvent extends infer E
+  ? E extends RoundEvent
+    ? Omit<E, 'seq'>
+    : never
+  : never;
 
 const colours = ['Blue', 'Red', 'Pink', 'Purple', 'Orange', 'Green'];
 const names = ['Mike', 'Brittany', 'Kaitlyn', 'Tyler', 'Jess', 'Dave'];
@@ -33,7 +37,8 @@ function finished(cards: number[][], pars = cards[0].map(() => 3)) {
   round.balls.forEach((b, i) => events.push({ type: 'playerNamed', ball: b.id, name: names[i] }));
   pars.forEach((_, h) => {
     round.balls.forEach((b, i) => {
-      for (let s = 0; s < cards[i][h]; s++) events.push({ type: 'stroke', hole: h + 1, ball: b.id });
+      for (let s = 0; s < cards[i][h]; s++)
+        events.push({ type: 'stroke', hole: h + 1, ball: b.id });
       events.push({ type: 'ballHoled', hole: h + 1, ball: b.id });
     });
   });
@@ -41,7 +46,11 @@ function finished(cards: number[][], pars = cards[0].map(() => 3)) {
   return { round, game: gameState(round, sequenced, { strokeCap: 9 }) };
 }
 
-const player = (place: number, name: string, extra: Partial<ResultsPlayer> = {}): ResultsPlayer => ({
+const player = (
+  place: number,
+  name: string,
+  extra: Partial<ResultsPlayer> = {},
+): ResultsPlayer => ({
   ball: name.toLowerCase(),
   name,
   initial: name[0],
@@ -95,8 +104,23 @@ describe('Results', () => {
 
     it('sizes the blocks by place (first full, second .72, third .54) and by group size', () => {
       const [second, first, third] = podiumOf(six.slice(0, 4)).columns;
-      expect(first).toMatchObject({ height: 156, face: 88, ring: 4, number: 48, width: 112, winner: true, pad: 18 });
-      expect(second).toMatchObject({ height: 112, face: 68, ring: 3, number: 32, width: 104, pad: 13 });
+      expect(first).toMatchObject({
+        height: 156,
+        face: 88,
+        ring: 4,
+        number: 48,
+        width: 112,
+        winner: true,
+        pad: 18,
+      });
+      expect(second).toMatchObject({
+        height: 112,
+        face: 68,
+        ring: 3,
+        number: 32,
+        width: 104,
+        pad: 13,
+      });
       expect(third).toMatchObject({ height: 84, pad: 10 });
       const crowd = podiumOf(six);
       expect(crowd.rowHeight).toBe(46);
@@ -204,7 +228,10 @@ describe('Results', () => {
     });
 
     it('reaches past the group’s best and worst totals', () => {
-      const board = leaderboardOf(field, [player(1, 'A', { total: 5 }), player(2, 'B', { total: 60 })]);
+      const board = leaderboardOf(field, [
+        player(1, 'A', { total: 5 }),
+        player(2, 'B', { total: 60 }),
+      ]);
       expect(board.lo).toBeLessThanOrEqual(4);
       expect(board.hi).toBeGreaterThanOrEqual(61);
     });

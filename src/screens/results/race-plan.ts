@@ -29,7 +29,7 @@ export interface RaceGeometry {
 }
 
 /** 0 replaying, 1 at rest, 2 scrubbing. */
-export type RaceMode = 0 | 1 | 2;
+type RaceMode = 0 | 1 | 2;
 
 /** `played` counts holes, fractional while a hole is replayed. */
 export interface RaceFrame {
@@ -77,7 +77,10 @@ export function restFrame(g: RaceGeometry): RaceFrame {
 function follow(g: RaceGeometry, played: number, mode: RaceMode): RaceFrame {
   'worklet';
   const span = g.x1 - g.x0;
-  const scroll = Math.min(Math.max(g.x0 + played * g.zoomW - g.anchor, 0), Math.max(0, g.holes * g.zoomW - span));
+  const scroll = Math.min(
+    Math.max(g.x0 + played * g.zoomW - g.anchor, 0),
+    Math.max(0, g.holes * g.zoomW - span),
+  );
   return { played, holeWidth: g.zoomW, scroll, mode };
 }
 
@@ -101,7 +104,12 @@ export function replayFrame(g: RaceGeometry, ms: number): RaceFrame {
     const u = (ms - travel) / RACE.zoomBack;
     const e = 1 - Math.pow(1 - u, 3);
     const holeWidth = g.zoomW + (g.fitW - g.zoomW) * e;
-    return { played: g.holes, holeWidth, scroll: Math.max(0, g.x0 + g.holes * holeWidth - g.x1), mode: 0 };
+    return {
+      played: g.holes,
+      holeWidth,
+      scroll: Math.max(0, g.x0 + g.holes * holeWidth - g.x1),
+      mode: 0,
+    };
   }
   return restFrame(g);
 }
@@ -155,7 +163,8 @@ export function headsAt(
   }
   let leader = 0;
   for (let i = 1; i < n; i++) {
-    if (vals[i] < vals[leader] || (vals[i] === vals[leader] && order[i] < order[leader])) leader = i;
+    if (vals[i] < vals[leader] || (vals[i] === vals[leader] && order[i] < order[leader]))
+      leader = i;
   }
 
   // Balls closer than their width spread evenly round their cluster's middle.

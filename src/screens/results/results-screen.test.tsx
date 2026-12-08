@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { haptics } from '@/components/motion';
 import { gameState, type Round, type RoundEvent } from '@/domain';
 import { providersFor } from '@/testing/providers';
 import { venues } from '@/venue/venues';
@@ -102,6 +103,19 @@ describe('Results', () => {
       expect(screen.getByLabelText('Next: against par')).toBeTruthy();
       expect(screen.getByLabelText(close)).toBeTruthy();
     });
+  });
+
+  it('ticks as a step lands, but not once the screen is gone', async () => {
+    const tick = jest.spyOn(haptics, 'tick');
+    await setup();
+    await press('Next: against par');
+    expect(tick).toHaveBeenCalledTimes(1);
+
+    await act(async () => fireEvent.press(screen.getByLabelText('Next: the leaderboard')));
+    await screen.unmount();
+    await settle();
+    expect(tick).toHaveBeenCalledTimes(1);
+    tick.mockRestore();
   });
 
   describe('closing', () => {

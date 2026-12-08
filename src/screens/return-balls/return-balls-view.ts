@@ -2,7 +2,7 @@ import { colorsOf, type BallId, type GameState, type Round } from '@/domain';
 
 import { RETURN_BALLS } from './return-balls-layout';
 
-export interface ReturnBallsView {
+interface ReturnBallsView {
   balls: { ball: BallId; print: string }[];
   ballSize: number;
   /** How far each ball tucks under the one before it. */

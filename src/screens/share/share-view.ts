@@ -2,7 +2,7 @@ import type { BallId, GameState, Round } from '@/domain';
 import { headlineOf, resultsPlayers } from '@/screens/results/results-view';
 import type { Venue, VenueId } from '@/venue/types';
 
-export const CARD_NAMES = ['Totals', 'Every hole', 'With photo'] as const;
+const CARD_NAMES = ['Totals', 'Every hole', 'With photo'] as const;
 export type CardIndex = 0 | 1 | 2;
 
 export const SHARE_COPY = {
@@ -17,8 +17,6 @@ export const SHARE_COPY = {
   takePhoto: 'Take photo',
   choosePhoto: 'Choose from library',
   cancel: 'Cancel',
-  changePhoto: 'Change the photo',
-  savedToast: 'Saved to Photos',
   noPhotosAccess: 'Allow Photos in Settings to save the card',
   noCameraAccess: 'Allow the camera in Settings to take a photo',
   failed: 'That didn’t work. Try again.',
@@ -33,7 +31,7 @@ const BRAND_LABEL: Record<VenueId, string> = {
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-export interface ShareCell {
+interface ShareCell {
   /** `null`: no strokes on the hole. */
   strokes: number | null;
   holeInOne: boolean;
