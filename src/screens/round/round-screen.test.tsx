@@ -34,27 +34,47 @@ jest.mock('@/components/dial/ball-dial', () => {
 });
 jest.mock('@/components/ball', () => ({ glyphPrint: () => null, useBallArt: () => null }));
 // The Hole in one layer draws with Skia too: a stand-in that shows which moment it was given, and
-// plays it through at once (started, the turn passes, over) so the round goes on.
+// plays it through at once (started, the turn passes, over) so the round goes on. With
+// `mockCoupon.waits`, a coupon lands and waits for Keep playing instead.
+const mockCoupon = { waits: false, keptPlaying: 0 };
 jest.mock('@/screens/hole-in-one/hole-in-one-layer', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
   function FakeLayer({
+    handle,
     moment,
     onStep,
   }: {
+    handle?: React.Ref<{ keepPlaying: () => boolean }>;
     moment: { id: number; kind: string; content: { ball: string } } | null;
     onStep: (id: number, step: string) => void;
   }) {
     const id = moment?.id;
+    const waits = mockCoupon.waits && moment?.kind === 'coupon';
+    React.useImperativeHandle(handle, () => ({
+      keepPlaying: () => {
+        if (id === undefined || !waits) return false;
+        mockCoupon.keptPlaying += 1;
+        onStep(id, 'back');
+        onStep(id, 'passed');
+        onStep(id, 'ended');
+        return true;
+      },
+    }));
     React.useEffect(() => {
       if (id === undefined) return;
       onStep(id, 'started');
+      if (waits) {
+        onStep(id, 'coupon');
+        onStep(id, 'wait');
+        return;
+      }
       const timer = setTimeout(() => {
         onStep(id, 'passed');
         onStep(id, 'ended');
       }, 100);
       return () => clearTimeout(timer);
-    }, [id, onStep]);
+    }, [id, onStep, waits]);
     return moment ? <Text>{`Moment: ${moment.kind} for ${moment.content.ball}`}</Text> : null;
   }
   return { HoleInOneLayer: FakeLayer };
@@ -401,6 +421,26 @@ describe('RoundScreen', () => {
     expect(screen.queryByRole('button', { name: ROUND_COPY.info })).toBeNull();
     const game = store.getState().game!;
     expect(screen.getByText(`Hole ${game.currentHole}`)).toBeOnTheScreen();
+  });
+
+  it('takes the pen over the coupon as Keep playing: Fix a score does not open', async () => {
+    mockCoupon.waits = true;
+    mockCoupon.keptPlaying = 0;
+    try {
+      const { simulator, store } = await setup({ ballCount: 3 });
+      await render(<Connected store={store} />, { wrapper: providersFor() });
+      const first = store.getState().round!.balls[0].id;
+      await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
+      await wait(2000);
+      await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: first }));
+      expect(screen.getByText(`Moment: coupon for ${first}`)).toBeOnTheScreen();
+      await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+      await wait(400);
+      expect(mockCoupon.keptPlaying).toBe(1);
+      expect(screen.queryByText(FIX_COPY.title)).toBeNull();
+    } finally {
+      mockCoupon.waits = false;
+    }
   });
 
   it.each([

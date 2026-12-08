@@ -11,7 +11,7 @@ import { Screen } from '@/components/screen/screen';
 import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { Toast, useToast } from '@/components/toast';
 import type { BallId, GameState, Round } from '@/domain';
-import { HoleInOneLayer } from '@/screens/hole-in-one/hole-in-one-layer';
+import { HoleInOneLayer, type HoleInOneHandle } from '@/screens/hole-in-one/hole-in-one-layer';
 import { useHoleInOne } from '@/screens/hole-in-one/use-hole-in-one';
 import { HELP_COPY } from '@/screens/help-copy';
 import { useTheme } from '@/theme/theme-provider';
@@ -104,6 +104,12 @@ export function RoundScreen({
   });
   useEffect(() => onMomentChange?.(hio.busy), [hio.busy, onMomentChange]);
   const { makingRoom, couponTakeover, momentsPassed } = useMomentStage(hio.step);
+  const momentLayer = useRef<HoleInOneHandle>(null);
+  // Over the coupon, the pen is Keep playing: Fix a score never opens behind it.
+  const onOpenFix = useCallback(() => {
+    if (couponTakeover) momentLayer.current?.keepPlaying();
+    else openFix();
+  }, [couponTakeover, openFix]);
 
   const view = useMemo(() => roundView(hio.shownGame, round), [hio.shownGame, round]);
   const scores = useMemo(() => scoresView(game, round), [game, round]);
@@ -144,7 +150,7 @@ export function RoundScreen({
         onToggleScores={toggleScores}
         onGroup={onGroup}
         onHelp={help.show}
-        onOpenFix={openFix}
+        onOpenFix={onOpenFix}
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
@@ -194,6 +200,7 @@ export function RoundScreen({
       />
 
       <HoleInOneLayer
+        handle={momentLayer}
         moment={hio.moment}
         dial={dial}
         art={art}

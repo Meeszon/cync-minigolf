@@ -93,6 +93,8 @@ The coupon kind plays as described above. The buttons take a tap once the ticket
 Either one drops the ticket into the Order tab (whose dot pops), and the turn passes.
 "Order your drink" would open Order, which is M2, so for now it does what "Keep playing" does
 (OPEN: Order your drink). The prize is always the free drink (OPEN: Coupon prize).
+The header's pen still takes a tap over the coupon: it does what "Keep playing" does (owner, 8 Dec),
+and Fix a score does not open. Before the ticket has landed, a tap on it does nothing.
 
 ### 2. A later one
 

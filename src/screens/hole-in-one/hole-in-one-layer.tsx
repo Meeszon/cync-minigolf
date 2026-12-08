@@ -1,4 +1,4 @@
-import { memo, useCallback, type RefObject } from 'react';
+import { memo, useCallback, useImperativeHandle, type Ref, type RefObject } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,7 +16,13 @@ import type { PlayingMoment } from './use-hole-in-one';
 import { useMomentClock } from './use-moment-clock';
 import { useMomentRun, type MomentStepHandler } from './use-moment-run';
 
+export interface HoleInOneHandle {
+  /** As a tap on Keep playing, once the coupon has landed; false when there is none to tap. */
+  keepPlaying: () => boolean;
+}
+
 interface HoleInOneLayerProps {
+  handle?: Ref<HoleInOneHandle>;
   moment: PlayingMoment | null;
   dial: RefObject<BallDialHandle | null>;
   art: BallArt | null;
@@ -28,6 +34,7 @@ interface HoleInOneLayerProps {
 
 /** The Hole in one moment over the whole round screen, driven by one UI-thread clock. */
 export const HoleInOneLayer = memo(function HoleInOneLayer({
+  handle,
   moment,
   dial,
   art,
@@ -52,6 +59,17 @@ export const HoleInOneLayer = memo(function HoleInOneLayer({
     markBack();
     onStep(id, 'back');
   }, [takeTap, markBack, onStep]);
+  useImperativeHandle(
+    handle,
+    () => ({
+      keepPlaying: () => {
+        if (!tappable) return false;
+        onBack();
+        return true;
+      },
+    }),
+    [tappable, onBack],
+  );
 
   const kind = run?.kind ?? 'later';
   const reduced = run?.reduced ?? false;
