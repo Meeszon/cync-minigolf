@@ -39,10 +39,8 @@ export function ReturnBallsScreen({ game, round, onReturned }: ReturnBallsScreen
   return (
     <Screen testID="return-balls-screen">
       <ScreenHeader
-        left={<RoundIconButton icon="help" label={HELP_BUTTON_LABEL} onPress={help.show} />}
         title="Return balls"
-        // OPEN: Profile.
-        right={<RoundIconButton icon="profile" label="Profile" />}
+        right={<RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={help.show} />}
       />
       <GlideView
         pointerEvents="box-none"

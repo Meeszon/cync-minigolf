@@ -4,16 +4,6 @@ import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 // 24-unit box, round caps and joins; each keeps the stroke width the design gives it.
 const icons = {
   back: { stroke: 2.2, body: <Path d="M15 6l-6 6 6 6" /> },
-  help: {
-    stroke: 2,
-    body: (
-      <>
-        <Circle cx={12} cy={12} r={10} />
-        <Path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-        <Path d="M12 17h.01" />
-      </>
-    ),
-  },
   profile: {
     stroke: 2,
     body: (

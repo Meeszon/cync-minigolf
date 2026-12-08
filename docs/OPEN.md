@@ -32,8 +32,8 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 - **Help copy** (designer/venue): written by us, to confirm. Every ? opens a `HelpSheet` (caps label, a few lines, Got it); the words are in `src/screens/help-copy.ts`:
   - The words for every screen are in that file; read them there or on the phone.
   - Results' close warning (`screens/results/close-results-sheet.tsx`): "Close results?", "You won’t be able to open these results again.", "Next, bring your balls back to the front desk." (while the balls are out), Close results / Stay. The walkthrough's version offers Save my round (M3).
-- **Profile** (designer): Join a round and Return balls have a Profile button; it waits for Save my round (M3) and does nothing.
-- **Join's header while typing** (designer): not designed. Built: the top left is a chevron back (owner, 7 Dec) and Help moves top right, in Profile's place, until you are back on the camera window. Confirm, or say where Help and Profile go.
+- **Profile** (designer): the designs put a Profile button on Join a round and Return balls; it waits for Save my round (M3). Help now has that top-right corner (owner, 8 Dec), so the do-nothing Profile button is gone from both, and their top left is empty (Join's typing state keeps its back). Say where Profile goes, and what the top left should be.
+- **Join's header while typing** (designer): not designed. Built: the top left is a chevron back (owner, 7 Dec), fading in while typing; Help stays top right in both states (owner, 8 Dec). Confirm.
 - **Join's camera after typing** (designer): the walkthrough turns the camera back on when you leave typing. Built: it stays off until the window is tapped again, as the owner asked for the camera on arrival.
 - **QR contents** (designer of the receipt, backend): not decided. The app takes the last run of exactly 4 digits in the QR, so a bare code and a link with the code both work.
 

@@ -6,20 +6,20 @@ export const HELP_COPY = {
     label: 'Join a round',
     lines: [
       'Tap the camera window to scan the QR code on your receipt, or tap the boxes and type its 4-digit code.',
-      'Everyone can join on their own phone, or one phone can keep score for the whole group.',
+      'Any of you can join on your own phone. Whoever has the app keeps score for the balls nobody joined.',
     ],
   },
   pickBall: {
     label: 'Your ball',
     lines: [
-      'Tap the ball with the same logo color as the one in your hand.',
-      'Your ball counts your strokes, so pick the right one. A ball someone else picked is taken.',
+      'Each player plays the whole round with one of these balls, always the same one.',
+      'Tap the one in your hand, by its logo color. A ball someone else picked is taken.',
     ],
   },
   yourName: {
     label: 'Your name',
     lines: [
-      'Your group sees your name on the scoreboard, next to your ball.',
+      'Your name shows next to your ball on your group’s scoreboard and on the venue’s leaderboards.',
       'Picked the wrong ball? Go back and choose another.',
     ],
   },
