@@ -10,6 +10,10 @@ export const roundHaptics = {
   yourTurn() {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   },
+  /** The next player's ball rolls into the live spot. */
+  turn() {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
+  },
   /** The nav number rolls on to the next hole, like a dial's detent. */
   newHole() {
     void Haptics.selectionAsync();

@@ -20,9 +20,20 @@ describe('roundBeat', () => {
     expect(roundBeat(wait, landing, null, motion, true)).toEqual({ haptic: 'landing', delay: 0 });
   });
 
-  it("taps as the highlight lands on this phone's player, not on anyone else's", () => {
+  it("taps softly as anyone else's ball rolls into the spot", () => {
     const before = live({ live: 'a', activeRow: 0 });
-    expect(roundBeat(before, live({ live: 'c', activeRow: 2 }), 'b', motion, false)).toBeNull();
+    expect(roundBeat(before, live({ live: 'c', activeRow: 2 }), 'b', motion, false)).toEqual({
+      haptic: 'turn',
+      delay: motion.dial.travel,
+    });
+    expect(roundBeat(before, live({ live: 'c', activeRow: 2 }), null, motion, true)).toEqual({
+      haptic: 'turn',
+      delay: 0,
+    });
+  });
+
+  it("taps as the highlight lands on this phone's player", () => {
+    const before = live({ live: 'a', activeRow: 0 });
     expect(roundBeat(before, live(), 'b', motion, false)).toEqual({
       haptic: 'yourTurn',
       delay: motion.highlight.base,
@@ -40,10 +51,9 @@ describe('roundBeat', () => {
     expect(roundBeat(before, next, 'a', motion, false)?.haptic).toBe('yourTurn');
   });
 
-  it('stays quiet for strokes, a phone without a ball, and the round ending', () => {
+  it('stays quiet for strokes and the round ending', () => {
     const before = live();
     expect(roundBeat(before, live(), 'b', motion, false)).toBeNull();
-    expect(roundBeat(live({ live: 'a', activeRow: 0 }), live(), null, motion, false)).toBeNull();
     expect(roundBeat(before, live({ live: null, activeRow: null }), 'a', motion, false)).toBeNull();
   });
 });

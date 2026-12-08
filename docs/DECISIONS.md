@@ -229,12 +229,13 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 | Event | Haptic | Why |
 |---|---|---|
 | First ball lands on the tee (round starts) | light impact, as the roll ends | Once per round, every phone: the round is on. Your turn instead if it is your ball. |
-| The highlight lands on this phone's ball | medium impact, as the glide ends | The one cue worth feeling with the phone in hand: you're up. Others' turns stay silent. |
+| The highlight lands on this phone's ball | medium impact, as the glide ends | The one cue worth feeling with the phone in hand: you're up. |
+| Anyone else's ball rolls into the live spot | soft impact, as the roll ends | A small beat for each new player up (owner, 2026-12-08). A new hole gets its tick instead. |
 | A new hole | selection tick, as the nav number rolls in | A detent for a chapter turning. Your turn wins if you go first. |
 | Hole in one: the ball drops in | medium impact | The plop, with the first ripple. |
 | Hole in one: "Hole in one!" pops | success notification | The cheer, with the letters (no drop under Reduce Motion: this only). |
 | The coupon lands in the Order tab | light impact | The ticket is put away, with the dot. |
-| Strokes, holing out, others' turns, vs par, the round ending | none | Many times a hole for every player: noise. The player feels their own putt. |
+| Strokes, holing out, vs par, the round ending | none | Many times a hole for every player: noise. The player feels their own putt. |
 | Fix a score steppers | selection (already there) | Unchanged. |
 
 **No Profile, no Save my round (owner, 2026-12-08):**

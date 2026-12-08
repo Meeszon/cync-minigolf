@@ -46,6 +46,9 @@ export function roundBeat(
   if (now.hole !== before.hole) {
     return { haptic: 'newHole', delay: reduced ? 0 : motion.navRing.number };
   }
+  if (now.live !== null && now.live !== before.live) {
+    return { haptic: 'turn', delay: reduced ? 0 : motion.dial.travel };
+  }
   return null;
 }
 

@@ -63,6 +63,7 @@ jest.mock('@/components/motion/haptics', () => ({
   roundHaptics: {
     landing: jest.fn(),
     yourTurn: jest.fn(),
+    turn: jest.fn(),
     newHole: jest.fn(),
     ballIn: jest.fn(),
     celebrate: jest.fn(),
