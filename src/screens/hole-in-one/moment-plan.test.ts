@@ -241,6 +241,17 @@ describe('letterAt', () => {
     expect(letterAt('coupon', false, 0, start + 3, 0.22, layout).opacity).toBe(0);
   });
 
+  it('shows a later one’s first letter about 0.2 s after the ball is out of sight, at 60 fps', () => {
+    const frames = Array.from({ length: 180 }, (_, i) => i / 60);
+    const ballOut = frames.find((t) => ballAt('later', false, t).opacity === 0)!;
+    const lettersIn = frames.find(
+      (t) => letterAt('later', false, 0, t, NOT_YET, layout).opacity > 0,
+    )!;
+    expect(ballOut).toBeCloseTo(1.3, 1);
+    expect(lettersIn - ballOut).toBeGreaterThan(0.15);
+    expect(lettersIn - ballOut).toBeLessThan(0.25);
+  });
+
   it('only fades under Reduce Motion', () => {
     const half = letterAt('later', true, 5, 0.3, NOT_YET, layout);
     expectClose(half, { opacity: 0.5, y: 0, scale: 1, rotate: 0 });
