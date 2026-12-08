@@ -58,9 +58,10 @@ interface ResultsScreenProps {
   you: BallId | null;
   field: ScoreField | null;
   onHome: () => void;
+  onShare: () => void;
 }
 
-export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreenProps) {
+export function ResultsScreen({ game, round, you, field, onHome, onShare }: ResultsScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
@@ -250,6 +251,13 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
 
   const { asking, askToClose, stay, closeResults } = useCloseWarning(onHome);
 
+  // The fireworks would go on unseen under Share.
+  const openShare = () => {
+    clearTimeout(fireworksTimer.current ?? undefined);
+    setFireworks(null);
+    onShare();
+  };
+
   const [coverOpen, setCoverOpen] = useState(false);
   const cover = useSharedValue(0);
   const openCover = () => {
@@ -282,7 +290,12 @@ export function ResultsScreen({ game, round, you, field, onHome }: ResultsScreen
   return (
     <Screen testID="results-screen">
       <Fireworks plan={fireworks} holes={holes} />
-      <ResultsHeader firstStep={step === 0} onClose={askToClose} onBack={onBack} />
+      <ResultsHeader
+        firstStep={step === 0}
+        onClose={askToClose}
+        onBack={onBack}
+        onShare={openShare}
+      />
       <GlideView
         style={[
           styles.body,

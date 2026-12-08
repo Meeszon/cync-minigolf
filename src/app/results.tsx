@@ -29,13 +29,21 @@ export default function ResultsRoute() {
     if (ballsReturned) leaveToJoin();
     else glide.go(1, () => router.push('/return-balls'));
   }, [ballsReturned, glide, leaveToJoin]);
+  const onShare = useCallback(() => glide.go(1, () => router.push('/share')), [glide]);
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
   if (!round || !game) return <Screen>{null}</Screen>;
 
   return (
     <GlideProvider value={glide}>
-      <ResultsScreen game={game} round={round} you={you} field={field} onHome={onHome} />
+      <ResultsScreen
+        game={game}
+        round={round}
+        you={you}
+        field={field}
+        onHome={onHome}
+        onShare={onShare}
+      />
     </GlideProvider>
   );
 }

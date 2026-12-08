@@ -15,9 +15,25 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Scan the QR code on your receipt to join your round.",
+          "cameraPermission": "Scan the QR code on your receipt to join your round, or take a photo for your scorecard.",
           "microphonePermission": false,
           "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo for your scorecard.",
+          "cameraPermission": "Scan the QR code on your receipt to join your round, or take a photo for your scorecard.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Choose a photo for your scorecard.",
+          "savePhotosPermission": "Save your scorecard to Photos.",
+          "isAccessMediaLocationEnabled": false
         }
       ]
     ],

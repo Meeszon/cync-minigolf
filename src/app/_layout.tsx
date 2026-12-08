@@ -60,6 +60,7 @@ export default function RootLayout() {
           <Stack.Screen name="round" options={glide} />
           <Stack.Screen name="group" options={glide} />
           <Stack.Screen name="results" options={glide} />
+          <Stack.Screen name="share" options={glide} />
           <Stack.Screen name="return-balls" options={glide} />
         </Stack>
         <DevTools />

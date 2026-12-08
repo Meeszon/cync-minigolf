@@ -39,11 +39,19 @@ function gameOf(returned: boolean) {
 
 async function setup(returned = false, venue = venues.cync) {
   const onHome = jest.fn();
+  const onShare = jest.fn();
   await render(
-    <ResultsScreen game={gameOf(returned)} round={round} you="blue" field={null} onHome={onHome} />,
+    <ResultsScreen
+      game={gameOf(returned)}
+      round={round}
+      you="blue"
+      field={null}
+      onHome={onHome}
+      onShare={onShare}
+    />,
     { wrapper: providersFor(venue) },
   );
-  return { onHome };
+  return { onHome, onShare };
 }
 
 /** Lets a step change land, so the next one is taken. */
@@ -65,6 +73,12 @@ describe('Results', () => {
   afterEach(() => jest.useRealTimers());
 
   describe('the header', () => {
+    it('opens Share', async () => {
+      const { onShare } = await setup();
+      await press(RESULTS_HEADER_COPY.share);
+      expect(onShare).toHaveBeenCalledTimes(1);
+    });
+
     it('has × on the podium and Back on the later steps', async () => {
       await setup();
       expect(screen.getByLabelText(close)).toBeTruthy();

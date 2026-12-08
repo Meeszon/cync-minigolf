@@ -127,7 +127,7 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
 - The walkthrough's last button is "Save my round" (M3); the board's post-save label "Home" is
   used. Home and × (once confirmed) glide on to Return balls, or straight to Join a round (leaving the round) when
   the balls are already in (`return-balls.md`).
-- Share is shown and does nothing (M3).
+- Share glides to the Share page, pulled forward from M3 (`docs/screens/share.md`).
 - The walkthrough's close warning ("Close without saving?": "You won't be able to open these
   results again. Save your round to keep them.", Save my round / Close without saving) offers
   saving, which is M3. Ours keeps its first line, drops saving, and says what comes next; Home

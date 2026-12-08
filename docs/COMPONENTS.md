@@ -70,6 +70,12 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `screens/hole-in-one/`: `HoleInOneLayer` + `useHoleInOne` and the `Coupon`; plan in `moment-plan.ts`, what shows in `hole-in-one-view.ts`.
 - `screens/results/`: `PodiumCard`, `RaceCard`, `LeaderboardCard`, `Crown`, `Fireworks`, `FlyLayer` (`carry.tsx`), `ResultsHeader`, `CloseResultsSheet`.
 - `screens/return-balls/`: Return balls; what it says in `return-balls-view.ts`.
+- `screens/share/`: Share, over Results (`share-screen.tsx`); what the cards say in `share-view.ts`, the phone's camera, Photos and share sheet in `share-actions.ts`.
+  - `CardCarousel` (`card-carousel.tsx`): the swipe carousel, one position for cards and dots; tap a side card, Adjustable for VoiceOver.
+  - `Paper`, `PaperHead`, `TotalsList`, `PaperGrid`, `DashedRule` (`scorecard-paper.tsx`): the paper scorecard and its parts; only the paper is captured.
+  - `TotalsCard`, `HolesCard`, `PhotoCard` (`scorecards.tsx`): the three cards.
+  - `SaveButton` (`save-button.tsx`): the header's Save to Photos, with the tick once saved.
+  - `ShareGlyph` (`share-icons.tsx`): download and swap icons, until they join `Icon`.
 - `screens/back-to-join.tsx`: sends you back down to Join when the round is gone.
 - `screens/use-leave-to-join.ts`: glides on to Join and lets go of the round once the screen is gone. Results, Return balls.
 

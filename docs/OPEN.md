@@ -78,12 +78,23 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 
 ## Results
 
-- **Save my round and Share on Results** (M3): the walkthrough's last button is "Save my round". Built: "Home" (the board's post-save label); Share is shown and does nothing.
+- **Save my round and Share on Results** (M3): the walkthrough's last button is "Save my round". Built: "Home" (the board's post-save label). Share opens the Share page (`docs/screens/share.md`).
 - **Leaderboard field** (backend, designer): the real numbers (the venue's last 30 days) need the backend; the simulator makes them up. Is the group meant to be in the field? Built: it is not, so "1st" means fewer strokes than everyone in the field.
 - **Ties on the podium** (designer): not designed. Built: tied players share the place number, the block height and the crown; the headline is "It’s a tie!" for any tie (a single winner gets "Mike takes it!").
 - **Leaderboard tooltips** (designer): the walkthrough shows a bar's count on a tap. Not built.
 - **"You" on the leaderboard** (designer): the flag on this phone's claimed ball says "You"; with no ball claimed there is no "You". Fine?
 - **Leaderboard labels** (phone check): two flags' labels are kept apart by an estimated text width (Lexend 600 13 per character), not a measured one. Check that long labels ("You · #1,284") never touch.
+
+## Share
+
+- **Share card date** (backend): the cards show the day Share is opened ("Tue, Dec 8"); the round carries no date. Should the round service give the round's date?
+- **Skipped hole on the share grid** (designer): a hole with no strokes shows "–" on Every hole. Fine, or leave it empty as on Scores?
+- **Ties on the share cards** (designer): not designed. Built: the headline is "It’s a tie!" and every player placed 1st gets the red circle.
+- **The shared image** (designer): the PNG is the paper only, at the phone's resolution, upright, with clear rounded corners and no shadow (the walkthrough's preview has the same paper). Should it sit on a background (the venue's ground) instead?
+- **Text with the share image** (phone check): Totals and With photo send the image and the share text, Every hole the image alone (the walkthrough's chat). Some apps keep only one of the two from the iOS share sheet; check WhatsApp and Messages.
+- **The photo is not kept** (designer): leaving Share forgets the photo on the third card. Keep it for the round?
+- **Camera permission text** (owner): the camera now also takes the scorecard photo, so iOS's camera prompt reads "Scan the QR code on your receipt to join your round, or take a photo for your scorecard." (`app.json`, needs a dev build to show). Confirm the words.
+- **Share icons** (owner): the download and swap icons live in `screens/share/share-icons.tsx` until they are added to the shared `Icon` set; Save to Photos is its own button for the same reason.
 
 ## Return balls
 

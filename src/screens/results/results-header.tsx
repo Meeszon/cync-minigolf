@@ -14,10 +14,12 @@ export function ResultsHeader({
   firstStep,
   onClose,
   onBack,
+  onShare,
 }: {
   firstStep: boolean;
   onClose: () => void;
   onBack: () => void;
+  onShare: () => void;
 }) {
   const copy = RESULTS_HEADER_COPY;
   return (
@@ -30,7 +32,7 @@ export function ResultsHeader({
           after={<RoundIconButton icon="back" label={copy.back} onPress={onBack} />}
         />
       }
-      right={<RoundIconButton icon="share" label={copy.share} />}
+      right={<RoundIconButton icon="share" label={copy.share} onPress={onShare} />}
     />
   );
 }

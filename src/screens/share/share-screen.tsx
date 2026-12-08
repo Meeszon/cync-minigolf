@@ -1,0 +1,166 @@
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, View, type HostInstance } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { PrimaryButton } from '@/components/buttons/primary-button';
+import { RoundIconButton } from '@/components/buttons/round-icon-button';
+import { GlideView } from '@/components/motion';
+import { Screen } from '@/components/screen/screen';
+import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
+import { Toast, useToast } from '@/components/toast';
+import { useTheme } from '@/theme/theme-provider';
+
+import { CardCarousel } from './card-carousel';
+import { HolesCard, PhotoCard, TotalsCard } from './scorecards';
+import { SaveButton } from './save-button';
+import { captureCard, pickPhoto, saveCard, sendCard } from './share-actions';
+import { SHARE } from './share-layout';
+import { SHARE_COPY, type CardIndex, type ShareView } from './share-view';
+
+const PHOTO_CARD: CardIndex = 2;
+const GRID_CARD: CardIndex = 1;
+
+interface ShareScreenProps {
+  view: ShareView;
+  onClose: () => void;
+}
+
+export function ShareScreen({ view, onClose }: ShareScreenProps) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const headerBottom = useHeaderBottom();
+  const reduceMotion = useReducedMotion();
+  const toast = useToast();
+
+  const [shown, setShown] = useState<CardIndex>(0);
+  const [index, setIndex] = useState<CardIndex>(0);
+  // OPEN: The photo is not kept.
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const totalsPaper = useRef<HostInstance>(null);
+  const holesPaper = useRef<HostInstance>(null);
+  const photoPaper = useRef<HostInstance>(null);
+  const papers = [totalsPaper, holesPaper, photoPaper];
+  const busy = useRef(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
+
+  const needPhoto = shown === PHOTO_CARD && !photo;
+
+  /** One native action at a time; a failure says so in a toast. */
+  const run = async (action: () => Promise<void>) => {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      await action();
+    } catch {
+      toast.show(SHARE_COPY.failed);
+    } finally {
+      busy.current = false;
+    }
+  };
+
+  const capture = async () => {
+    const paper = papers[index].current;
+    if (!paper) throw new Error('No card to capture');
+    return captureCard(paper);
+  };
+
+  const addPhoto = () =>
+    run(async () => {
+      const result = await pickPhoto();
+      if (result.kind === 'noCamera') toast.show(SHARE_COPY.noCameraAccess);
+      if (result.kind !== 'photo') return;
+      later(() => setPhoto(result.uri), reduceMotion ? 0 : SHARE.photoShowAfter);
+    });
+
+  const send = () =>
+    run(async () => {
+      const uri = await capture();
+      // OPEN: Text with the share image.
+      await sendCard(uri, index === GRID_CARD ? undefined : view.text);
+    });
+
+  const save = () =>
+    run(async () => {
+      if (needPhoto) return;
+      const uri = await capture();
+      if ((await saveCard(uri)) === 'denied') return toast.show(SHARE_COPY.noPhotosAccess);
+      setSaved(true);
+      later(() => setSaved(false), SHARE.saved.hold);
+    });
+
+  const onCardTap = (card: CardIndex, y: number) => {
+    if (card === PHOTO_CARD && y >= 0 && y < SHARE.paper.photo.height) void addPhoto();
+  };
+
+  const ctaBottom = insets.bottom + SHARE.ctaBottom;
+
+  return (
+    <Screen testID="share-screen">
+      <ScreenHeader
+        title={SHARE_COPY.title}
+        left={<RoundIconButton icon="dismiss" label={SHARE_COPY.close} onPress={onClose} />}
+        right={
+          <SaveButton
+            saved={saved}
+            disabled={needPhoto}
+            reduceMotion={reduceMotion}
+            onPress={() => void save()}
+          />
+        }
+      />
+      <View
+        style={[styles.stage, { top: headerBottom, bottom: ctaBottom + theme.layout.buttonHeight }]}
+      >
+        <CardCarousel
+          cards={[
+            <TotalsCard key="totals" view={view} paperRef={totalsPaper} />,
+            <HolesCard key="holes" view={view} paperRef={holesPaper} />,
+            <PhotoCard
+              key="photo"
+              view={view}
+              paperRef={photoPaper}
+              photo={photo}
+              reduceMotion={reduceMotion}
+            />,
+          ]}
+          reduceMotion={reduceMotion}
+          onShown={setShown}
+          onIndex={setIndex}
+          onCardTap={onCardTap}
+        />
+      </View>
+      <Toast
+        message={toast.message}
+        bottom={ctaBottom + theme.layout.buttonHeight + theme.layout.toastGap}
+      />
+      <GlideView
+        k={0.66}
+        style={[
+          styles.cta,
+          { bottom: ctaBottom, left: theme.layout.screenInset, right: theme.layout.screenInset },
+        ]}
+      >
+        <PrimaryButton
+          label={needPhoto ? SHARE_COPY.addPhoto : SHARE_COPY.send}
+          onPress={() => void (needPhoto ? addPhoto() : send())}
+          testID="share-send"
+        />
+      </GlideView>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  stage: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+  },
+  cta: {
+    position: 'absolute',
+  },
+});
