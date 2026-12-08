@@ -156,8 +156,8 @@ dropped, ended. Times in seconds from the hole starting to open.
 
 **The handoff (no jump).** When a moment is due, the dial is asked to lend the ball
 (`BallDial.lend`). It answers once that ball is still: not rolling, not tumbling, and no print
-waiting. On the layer's first frame its ball copies the dial's pose exactly. On the second frame
-the dial hides its own ball and shadow (the pose's opacity), and the layer shows the same
+waiting. On the layer's first frame its ball copies the dial's pose exactly. From 0.08 s (a few frames, so
+the layer's fresh canvas has drawn; each moment gets a new canvas) the dial hides its own ball and shadow (the pose's opacity), and the layer shows the same
 shadow. Both happen in one UI frame, so no frame is empty and none shows the ball twice with
 two shadows. The layer's shadow is the dial's (same size, blur and strength, never stronger); it
 fades as the rim shows and is gone with the ball. The dial's own shadow comes back only with its

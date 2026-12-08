@@ -20,6 +20,8 @@ import type { MomentRun, RunStep } from './use-moment-run';
 // A hitch moves the clock on by no more than this.
 const MAX_STEP = 0.05;
 const GIVE_BACK = 0.3;
+// The fresh canvas needs a few frames before its first picture; until then the dial's ball shows.
+const HAND_OVER = 0.08;
 
 interface FiredSteps {
   coupon: boolean;
@@ -108,8 +110,8 @@ export function useMomentClock(
       start.set({ x: p.x, y: p.y });
     } else {
       t += Math.min(MAX_STEP, (info.timeSincePreviousFrame ?? 16.7) / 1000);
-      if (!handed.get()) {
-        // From the second frame this canvas draws it: the dial hides its own, with its shadow.
+      if (!handed.get() && t >= HAND_OVER) {
+        // From here this canvas draws it: the dial hides its own, with its shadow.
         handed.set(true);
         if (source) {
           source.get().opacity = 0;
