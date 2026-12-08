@@ -32,6 +32,20 @@ function labelIn(delay: number, duration: number, from: number) {
   };
 }
 
+function labelOut(duration: number, lift: number) {
+  const easing = bezier(motion.cssEaseOut);
+  return () => {
+    'worklet';
+    return {
+      initialValues: { opacity: 1, transform: [{ translateY: 0 }] },
+      animations: {
+        opacity: withTiming(0, { duration, easing }),
+        transform: [{ translateY: withTiming(-lift, { duration, easing }) }],
+      },
+    };
+  };
+}
+
 /**
  * Who's up under the live spot: the name, then "TO PUTT", or "PLACE YOUR BALL" while the app
  * waits for that ball on the tee. Shown at once if the round was on.
@@ -69,6 +83,8 @@ export const LiveLabel = memo(function LiveLabel({
     landing && turns.count <= 1
       ? labelIn(firstDelay, start.labelDuration, turnLabel.from)
       : labelIn(turnLabel.delay, turnLabel.duration, turnLabel.from);
+  // Gone before the next name starts in, so two names never show at once.
+  const exiting = labelOut(turnLabel.out, reduceMotion ? 0 : turnLabel.lift);
   if (!live || name === null) return null;
   return (
     <Animated.View
@@ -86,6 +102,7 @@ export const LiveLabel = memo(function LiveLabel({
         <Animated.View
           key={`${live}:${momentsPassed}`}
           entering={entering}
+          exiting={exiting}
           style={styles.labelInner}
         >
           <ThemedText variant="title" numberOfLines={1} style={styles.centre}>

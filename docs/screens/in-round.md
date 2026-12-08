@@ -191,7 +191,7 @@ When the ball's last stroke comes in the same update as the pass (the cap, or at
 stroke and the cup at once), the ball tumbles as it rolls off: first its final count shows round
 the back, then its initial.
 
-The label: the old name goes at once; the new one fades in from 4 px below, 360 ms ease-out after
+The label: the old name fades out and lifts 4 px (160 ms CSS ease-out; only the fade under Reduce Motion), gone before the new one starts; the new one fades in from 4 px below, 360 ms ease-out after
 240 ms (once the ball that played has cleared the spot). The highlight glides to the new row:
 `min(620, 380 + 50 × (rows moved − 1))` ms on `cubic-bezier(.32,.72,0,1)`. The holed row dims to
 60% (320 ms ease) and its vs par shows. The whole turn as one timeline: 6b.
@@ -265,7 +265,8 @@ UI-thread values (`useTee`: the tee's fade, and the flash's progress; the gap is
 | ms | What | How |
 |---|---|---|
 | 0–760 | The ball that played rolls off left (0 → −54°); the up ball rolls round to next up, out of sight | `move` |
-| 0 | The old name goes; the highlight glides to the up row; the holed row dims | highlight 380–620 ms on `sheet`; dim 320 ms ease |
+| 0–160 | The old name fades out, lifting 4 px (CSS ease-out) |  |
+| 0 | The highlight glides to the up row; the holed row dims | highlight 380–620 ms on `sheet`; dim 320 ms ease |
 | 0–460 | New hole only: the nav number rolls up | `out`; haptic `tick` at 460 |
 | ~250 | The leaving ball clears the tee ring | |
 | 240–600 | The name with PLACE YOUR BALL comes in from 4 below; the tee fades in; the gap opens | 360 ms CSS ease-out, all three |

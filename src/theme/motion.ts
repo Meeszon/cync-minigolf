@@ -35,7 +35,7 @@ export const motion = {
    * Who's up comes in as one beat as the ball that played clears the live spot: the name, and while
    * that ball is awaited the tee with the dial's gap. CSS ease-out.
    */
-  turnLabel: { duration: 360, delay: 240, from: 4 },
+  turnLabel: { duration: 360, delay: 240, from: 4, out: 160, lift: 4 },
   highlight: { base: 380, perRow: 50, max: 620 },
   rowFade: 320,
   start: {
