@@ -1,10 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
-  FadeIn,
-  FadeOut,
   LayoutAnimationConfig,
-  ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -12,6 +9,7 @@ import Animated, {
   withTiming,
   type EntryAnimationsValues,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { bezier, evenWhenReduced } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
@@ -104,27 +102,51 @@ export const LiveLabel = memo(function LiveLabel({
   );
 });
 
-/** A new cue cross-fades in place, as a button's label does, `delay` on. */
+/** The two cues stay mounted and cross-fade in place, as a button's label does, `delay` on. */
 function Cue({ text, gap, delay }: { text: string; gap: number; delay: number }) {
   const theme = useTheme();
-  const { labelSwap } = theme.motion;
   return (
     <View style={[styles.cue, { marginTop: gap, height: theme.text.cue.lineHeight }]}>
-      <LayoutAnimationConfig skipEntering>
-        <Animated.View
-          key={text}
-          style={styles.cueText}
-          entering={FadeIn.duration(labelSwap.in)
-            .delay(delay + labelSwap.gap)
-            .reduceMotion(ReduceMotion.Never)}
-          exiting={FadeOut.duration(labelSwap.out).delay(delay).reduceMotion(ReduceMotion.Never)}
-        >
-          <ThemedText variant="cue" numberOfLines={1} style={styles.centre}>
-            {text}
-          </ThemedText>
-        </Animated.View>
-      </LayoutAnimationConfig>
+      {[ROUND_COPY.cue, ROUND_COPY.teeCue].map((option) => (
+        <CueText key={option} text={option} shown={option === text} delay={delay} />
+      ))}
     </View>
+  );
+}
+
+function CueText({ text, shown, delay }: { text: string; shown: boolean; delay: number }) {
+  const { labelSwap } = useTheme().motion;
+  const opacity = useSharedValue(shown ? 1 : 0);
+  // Mounted while shown or still fading out.
+  const [present, setPresent] = useState(shown);
+  if (shown && !present) setPresent(true);
+  useEffect(() => {
+    if (shown) {
+      opacity.set(
+        withDelay(
+          delay + labelSwap.gap,
+          withTiming(1, { ...evenWhenReduced, duration: labelSwap.in }),
+        ),
+      );
+      return;
+    }
+    opacity.set(
+      withDelay(
+        delay,
+        withTiming(0, { ...evenWhenReduced, duration: labelSwap.out }, (finished) => {
+          if (finished) scheduleOnRN(setPresent, false);
+        }),
+      ),
+    );
+  }, [delay, labelSwap, opacity, shown]);
+  const style = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+  if (!present) return null;
+  return (
+    <Animated.View style={[styles.cueText, style]}>
+      <ThemedText variant="cue" numberOfLines={1} style={styles.centre}>
+        {text}
+      </ThemedText>
+    </Animated.View>
   );
 }
 
