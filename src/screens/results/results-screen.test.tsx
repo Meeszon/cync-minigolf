@@ -118,6 +118,19 @@ describe('Results', () => {
     tick.mockRestore();
   });
 
+  it('does not tick for a step landing after Home', async () => {
+    const tick = jest.spyOn(haptics, 'tick');
+    const { onHome } = await setup();
+    await press('Next: against par');
+    tick.mockClear();
+    await act(async () => fireEvent.press(screen.getByLabelText('Next: the leaderboard')));
+    await act(async () => fireEvent.press(screen.getByLabelText('Home')));
+    await settle();
+    expect(onHome).toHaveBeenCalledTimes(1);
+    expect(tick).not.toHaveBeenCalled();
+    tick.mockRestore();
+  });
+
   describe('closing', () => {
     it.each(Object.values(venues))('× asks first, and Stay stays ($id)', async (venue) => {
       const { onHome } = await setup(false, venue);

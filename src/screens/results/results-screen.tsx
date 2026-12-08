@@ -64,7 +64,7 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
   const buttonRef = useRef<HostInstance>(null);
 
   const fireworks = useResultsFireworks(podiumRef, buttonRef);
-  const { step, turn, pick, revealPodium, carried, shown, shift } = useResultsSteps({
+  const { step, hush, turn, pick, revealPodium, carried, shown, shift } = useResultsSteps({
     podiumRef,
     raceRef,
     boardRef,
@@ -76,13 +76,17 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
   const swipeHandlers = useStepSwipe(turn);
   const scorecard = useScorecardCover(reduceMotion);
 
-  // Results stays mounted under the next screen, where its fireworks would go on unseen.
-  const openShare = () => {
+  // Results stays mounted under the next screen, where its fireworks and haptics would go on.
+  const settle = () => {
     fireworks.stop();
+    hush();
+  };
+  const openShare = () => {
+    settle();
     onShare();
   };
   const goHome = () => {
-    fireworks.stop();
+    settle();
     onHome();
   };
   const { asking, askToClose, stay, closeResults } = useCloseWarning(goHome);

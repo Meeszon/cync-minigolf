@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { haptics } from '@/components/motion';
 import { gameState, type Round, type RoundEvent } from '@/domain';
 import { providersFor } from '@/testing/providers';
 import { venues } from '@/venue/venues';
@@ -100,5 +101,20 @@ describe('Share', () => {
     await setup();
     await act(async () => fireEvent.press(screen.getByLabelText(SHARE_COPY.save)));
     expect(screen.getByText(SHARE_COPY.noPhotosAccess)).toBeTruthy();
+  });
+
+  it('plays nothing and sets no timer once closed while saving', async () => {
+    jest.useFakeTimers();
+    const tap = jest.spyOn(haptics, 'tap');
+    let done: (value: 'saved') => void = () => {};
+    jest.mocked(saveCard).mockReturnValueOnce(new Promise((resolve) => (done = resolve)));
+    await setup();
+    await act(async () => fireEvent.press(screen.getByLabelText(SHARE_COPY.save)));
+    await screen.unmount();
+    await act(async () => done('saved'));
+    await act(async () => jest.advanceTimersByTimeAsync(2000));
+    expect(tap).not.toHaveBeenCalled();
+    tap.mockRestore();
+    jest.useRealTimers();
   });
 });

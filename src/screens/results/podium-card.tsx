@@ -11,7 +11,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { BallDot } from '@/components/ball/ball-dot';
-import { bezier, haptics, useSharedValues } from '@/components/motion';
+import { bezier, useSharedValues } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -20,11 +20,14 @@ import type { FireworkHole } from './fireworks';
 import { PodiumColumn } from './podium-column';
 import { RESULTS } from './results-layout';
 import { restSaid, type PodiumColumn as PodiumColumnView, type PodiumView } from './results-view';
+import { useRevealHaptics } from './use-reveal-haptics';
 import { useRise } from './use-rise';
 
 export interface PodiumCardHandle {
   reveal(): number;
   show(): void;
+  /** The reveal goes on without its haptics. */
+  quiet(): void;
   discs(): Promise<DiscSpots>;
   crown(): Promise<{ x: number; y: number } | null>;
   holes(): Promise<FireworkHole[]>;
@@ -59,6 +62,7 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
 
   const [faceRefs] = useState(() => [0, 1, 2].map(() => createRef<HostInstance>()));
   const [blockRefs] = useState(() => [0, 1, 2].map(() => createRef<HostInstance>()));
+  const revealHaptics = useRevealHaptics();
   const crownRef = useRef<HostInstance>(null);
   const baseRef = useRef<HostInstance>(null);
   const restRef = useRef<HostInstance>(null);
@@ -66,11 +70,12 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
 
   useImperativeHandle(ref, () => ({
     reveal() {
+      const { soft: placeLanded, success: crowned } = revealHaptics.start();
       [...blocks, ...faces, crownIn, head, shine].forEach((v) => cancelAnimation(v));
       shine.set(0);
       if (reduceMotion) {
         [...blocks, ...faces, crownIn, head].forEach((v) => v.set(1));
-        haptics.success();
+        crowned();
         return 0;
       }
       const out = bezier(theme.motion.easing.out);
@@ -86,7 +91,7 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
           withDelay(
             tb,
             withTiming(1, { duration: P.blockGrow, easing: grow }, (done) => {
-              if (done && soft) scheduleOnRN(haptics.soft);
+              if (done && soft) scheduleOnRN(placeLanded);
             }),
           ),
         );
@@ -99,7 +104,7 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
         withDelay(
           end - P.crownIn,
           withTiming(1, { duration: P.crownIn, easing: out }, (done) => {
-            if (done) scheduleOnRN(haptics.success);
+            if (done) scheduleOnRN(crowned);
           }),
         ),
       );
@@ -118,6 +123,7 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
       [...blocks, ...faces, crownIn, head].forEach((v) => v.set(1));
       shine.set(0);
     },
+    quiet: revealHaptics.stop,
     async discs() {
       const spots: DiscSpots = {};
       await Promise.all([

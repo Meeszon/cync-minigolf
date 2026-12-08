@@ -41,6 +41,8 @@ export function useResultsSteps({
 
   const busy = useRef(false);
   const left = useRef(false);
+  // Moved on to Share or Home: this screen stays mounted under it.
+  const quiet = useRef(false);
   const landing = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     left.current = false;
@@ -82,12 +84,16 @@ export function useResultsSteps({
   const go = async (next: Step) => {
     if (busy.current || next === step) return;
     busy.current = true;
+    quiet.current = false;
     const from = step;
     const forward = next > from;
     const racing = next === 1 && forward && !raced.current;
     if (next === 1) raceRef.current?.prepare(racing);
     if (from === 1) raceRef.current?.stop();
-    if (from === 0) stopFireworks();
+    if (from === 0) {
+      stopFireworks();
+      podiumRef.current?.quiet();
+    }
     const spots = reduceMotion ? null : await Promise.all([discsOf(from), discsOf(next)]);
     if (left.current) return;
 
@@ -107,7 +113,7 @@ export function useResultsSteps({
     }
     landing.current = setTimeout(() => {
       busy.current = false;
-      haptics.tick();
+      if (!quiet.current) haptics.tick();
     }, landAt);
   };
 
@@ -124,5 +130,10 @@ export function useResultsSteps({
 
   const pick = (s: Step) => (s === step ? replay() : void go(s));
 
-  return { step, turn, pick, revealPodium, carried, shown, shift };
+  const hush = () => {
+    quiet.current = true;
+    podiumRef.current?.quiet();
+  };
+
+  return { step, hush, turn, pick, revealPodium, carried, shown, shift };
 }

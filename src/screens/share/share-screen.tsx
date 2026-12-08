@@ -44,8 +44,18 @@ export function ShareScreen({ view, onClose }: ShareScreenProps) {
   const papers = [totalsPaper, holesPaper, photoPaper];
   const busy = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
+  const gone = useRef(false);
+  useEffect(() => {
+    const pending = timers.current;
+    gone.current = false;
+    return () => {
+      gone.current = true;
+      pending.forEach(clearTimeout);
+    };
+  }, []);
+  const later = (fn: () => void, ms: number) => {
+    if (!gone.current) timers.current.push(setTimeout(fn, ms));
+  };
 
   const needPhoto = shown === PHOTO_CARD && !photo;
 
