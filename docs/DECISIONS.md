@@ -145,7 +145,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **No jump at the handoff.** The dial lends the live ball once it is still. The layer's ball copies its pose on its first frame, and the dial hides its own on the second, in the same UI frame as the layer shows its shadow. At the end the ball is given back out of sight. If it is still on the tee (it has the next turn too), it fades back in.
 - **The dim is the walkthrough's.** `rgb(7,22,12)` at 80% over everything (header and nav too) behind the coupon, the same in every venue (OPEN: Hole in one colours per venue). A later one never dims.
 - **Reduce Motion: fades only.** The ball fades out where it stands (no hole, no drop, no ripples); everything else fades in place in 200 ms; the nav and the label only fade. The walkthrough's `calm` mode still drops the ball.
-- **No haptics.** The walkthrough implies none.
+- **No haptics** at first (the walkthrough implies none); now see Haptics in round.
 - **"Order your drink" keeps playing** until Order exists (M2; OPEN: Order your drink).
 
 **Hole in one after the first phone check (2026-12-06):**
@@ -221,5 +221,18 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 
 - **The camera is off on arrival**, also once it is allowed (owner, 7 Dec): the window shows the camera-off state ("Enable camera") until it is tapped. The walkthrough always arrives on Camera off and its only way on is that tap; what it does not show is the off state after permission is given. Ours is the same window and words either way; a tap turns the camera on at once when allowed, asks iOS the first time, and opens Settings after a no (coming back allowed then turns it on, as that tap asked for it).
 - **It goes off again** when typing starts, when Join is covered (`cameraLive`), and when the app goes to the background (not on "inactive", which iOS's own prompt causes). Back on the window it stays off until tapped again; the walkthrough's board turns it back on after typing, the owner asked for off. The picture fades out over the same 300 ms as it fades in, instead of cutting.
-- **Back while typing.** The typing state's top left is the chevron back ("Back", the app's `back` icon, as on Pick your ball), not in the walkthrough, whose way back is the number pad's left key (kept too). Both run the same scan ⇄ type glide. Help moves to the top right while typing, in Profile's place (Profile does nothing until M3 and has no use mid-code); both corners cross-fade with `HeaderSwap`.
+- **Back while typing.** The typing state's top left is the chevron back ("Back", the app's `back` icon, as on Pick your ball), not in the walkthrough, whose way back is the number pad's left key (kept too). Both run the same scan ⇄ type glide. Help stays top right in both states (2026-12-08; the do-nothing Profile button is gone), and only Back fades in.
 - **"Type the 4-digit code on your receipt." on one line.** At the board's 16 pt with the scan line's 40 pt sides it needs about 292 pt in Lexend and 303 pt in Area (Tap Ins) but has 295 on the 13 mini, so it wrapped. It now runs out to the screen's 24 pt sides (327 pt) on one line, and shrinks to at most 85% should a font still not fit.
+
+**Haptics in round (2026-12-08):** subtle but fun (owner). A buzz confirms something seen land on screen, at the moment it lands, and is rare enough to mean something: about one tap per hole for you, more only for a hole in one. Named by intent in `components/motion/haptics.ts` (`roundHaptics`). Nothing plays while Scores, Fix a score or a page is over the round (the hole in one moment skips there too); under Reduce Motion each fires at once with the jump.
+
+| Event | Haptic | Why |
+|---|---|---|
+| First ball lands on the tee (round starts) | light impact, as the roll ends | Once per round, every phone: the round is on. Your turn instead if it is your ball. |
+| The highlight lands on this phone's ball | medium impact, as the glide ends | The one cue worth feeling with the phone in hand: you're up. Others' turns stay silent. |
+| A new hole | selection tick, as the nav number rolls in | A detent for a chapter turning. Your turn wins if you go first. |
+| Hole in one: the ball drops in | medium impact | The plop, with the first ripple. |
+| Hole in one: "Hole in one!" pops | success notification | The cheer, with the letters (no drop under Reduce Motion: this only). |
+| The coupon lands in the Order tab | light impact | The ticket is put away, with the dot. |
+| Strokes, holing out, others' turns, vs par, the round ending | none | Many times a hole for every player: noise. The player feels their own putt. |
+| Fix a score steppers | selection (already there) | Unchanged. |

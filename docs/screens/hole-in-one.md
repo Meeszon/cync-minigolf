@@ -220,8 +220,8 @@ it fades back in over 0.3 s instead of popping up, and the label comes in again.
 
 Touches stop at the layer from the start until the turn passes; the coupon's buttons take them
 once the ticket has landed. VoiceOver hears "Hole in one! Alex aced hole 7" (for the coupon,
-"… A free drink, on the house."). While the coupon is up, its view is modal for VoiceOver. No
-haptics: the walkthrough implies none.
+"… A free drink, on the house."). While the coupon is up, its view is modal for VoiceOver. Haptics:
+the drop, the cheer and the coupon landing (DECISIONS, Haptics in round).
 
 ## Reaching each state (dev panel and dev strip)
 

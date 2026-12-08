@@ -308,13 +308,24 @@ export interface LetterFrame {
   rotate: number;
 }
 
+/** When "Hole in one!" starts to come in. */
+function titleAt(kind: MomentKind, reduced: boolean): number {
+  'worklet';
+  const { closeAt } = momentTimes(kind, reduced);
+  return reduced ? closeAt : closeAt + (kind === 'later' ? MOMENT.laterText : MOMENT.couponText);
+}
+
+/** The haptic beats: the ball in the cup (none under Reduce Motion, it only fades) and the title. */
+export function hapticTimes(kind: MomentKind, reduced: boolean): { ballIn: number; title: number } {
+  'worklet';
+  return { ballIn: reduced ? Infinity : HOLE_BALL_IN, title: titleAt(kind, reduced) };
+}
+
 /** Seconds since the letters started (negative before), and since they started to go (or -1). */
 function letterClock(kind: MomentKind, reduced: boolean, t: number, back: number) {
   'worklet';
   const M = MOMENT;
-  const { closeAt } = momentTimes(kind, reduced);
-  const start = reduced ? closeAt : closeAt + (kind === 'later' ? M.laterText : M.couponText);
-  const since = t - start;
+  const since = t - titleAt(kind, reduced);
   let exit = -1;
   if (kind === 'later') {
     if (since > M.hold) exit = since - M.hold;

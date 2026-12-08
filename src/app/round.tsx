@@ -17,6 +17,7 @@ export default function RoundRoute() {
   const round = useRound((s) => s.round);
   const game = useRound((s) => s.game);
   const strokeCap = useRound((s) => s.rules.strokeCap);
+  const you = useRound((s) => s.claimedBall);
   const { onFixingChange, onMomentChange } = useRoundExit({
     ended: game?.status === 'ended',
     focused,
@@ -43,6 +44,7 @@ export default function RoundRoute() {
         onFixingChange={onFixingChange}
         onMomentChange={onMomentChange}
         covered={covered}
+        you={you}
       />
     </GlideProvider>
   );

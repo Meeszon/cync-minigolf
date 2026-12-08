@@ -12,6 +12,7 @@ import {
   couponAt,
   cupCentreY,
   dimAt,
+  hapticTimes,
   laterRise,
   letterAt,
   lineAt,
@@ -275,5 +276,28 @@ describe('the buttons and the sheen', () => {
     expectClose(sheenAt(false, waitAt, waitAt), { opacity: 1, x: 0 });
     expect(sheenAt(false, waitAt + 0.7, waitAt).x).toBeCloseTo(330, 5);
     expect(sheenAt(true, waitAt + 0.3, waitAt).opacity).toBe(0);
+  });
+});
+
+describe('hapticTimes', () => {
+  it('taps as the ball drops in, then cheers as the title pops', () => {
+    const later = hapticTimes('later', false);
+    expect(later.ballIn).toBeCloseTo(HOLE_BALL_IN, 5);
+    expect(later.title).toBeCloseTo(HOLE_CLOSE_AT + MOMENT.laterText, 5);
+    const coupon = hapticTimes('coupon', false);
+    expect(coupon.title).toBeCloseTo(HOLE_CLOSE_AT + MOMENT.couponText, 5);
+    expect(coupon.title).toBeGreaterThan(coupon.ballIn);
+  });
+
+  it('cheers with the letters as they show', () => {
+    const { title } = hapticTimes('later', false);
+    expect(letterAt('later', false, 0, title - 0.01, NOT_YET, layout).opacity).toBe(0);
+    expect(letterAt('later', false, 0, title + 0.05, NOT_YET, layout).opacity).toBeGreaterThan(0);
+  });
+
+  it('has no drop under Reduce Motion: only the title, as it fades in', () => {
+    const reduced = hapticTimes('coupon', true);
+    expect(reduced.ballIn).toBe(Infinity);
+    expect(reduced.title).toBeCloseTo(momentTimes('coupon', true).closeAt, 5);
   });
 });

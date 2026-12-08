@@ -10,7 +10,7 @@ import { ScoreGrid } from '@/components/scores/score-grid';
 import { Screen } from '@/components/screen/screen';
 import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { Toast, useToast } from '@/components/toast';
-import type { GameState, Round } from '@/domain';
+import type { BallId, GameState, Round } from '@/domain';
 import { HoleInOneLayer } from '@/screens/hole-in-one/hole-in-one-layer';
 import { useHoleInOne } from '@/screens/hole-in-one/use-hole-in-one';
 import { HELP_COPY } from '@/screens/help-copy';
@@ -30,6 +30,7 @@ import { useMomentStage } from './use-moment-stage';
 import { useNavAway } from './use-nav-away';
 import { useRoundDial } from './use-round-dial';
 import { useRoundGeometry } from './use-round-geometry';
+import { useRoundHaptics } from './use-round-haptics';
 import { useRoundPhase } from './use-round-phase';
 
 interface RoundScreenProps {
@@ -45,6 +46,8 @@ interface RoundScreenProps {
   onMomentChange?: (busy: boolean) => void;
   /** A page is over this screen: the round goes on underneath, but hole in one moments skip. */
   covered?: boolean;
+  /** This phone's ball: the highlight landing on it gives a tap. */
+  you?: BallId | null;
 }
 
 const sendNothing = () => Promise.resolve({ ok: true });
@@ -59,6 +62,7 @@ export function RoundScreen({
   onFixingChange,
   onMomentChange,
   covered = false,
+  you = null,
 }: RoundScreenProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -113,6 +117,13 @@ export function RoundScreen({
   useRoundDial(
     dial,
     { phase, hole: view.hole, live: view.live, next: view.next, balls: view.balls },
+    theme.motion,
+  );
+
+  useRoundHaptics(
+    { phase, hole: view.hole, live: view.live, activeRow: view.activeRow },
+    you,
+    showScores || editing || covered,
     theme.motion,
   );
 

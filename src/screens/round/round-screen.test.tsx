@@ -5,6 +5,7 @@ import { createRoundStore, type RoundStore } from '@/round/round-store';
 import { createSimulator } from '@/round/simulator';
 import { memoryStorage } from '@/round/storage';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
+import { roundHaptics } from '@/components/motion/haptics';
 import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
 import { HELP_COPY } from '@/screens/help-copy';
 import { providersFor } from '@/testing/providers';
@@ -58,6 +59,16 @@ jest.mock('@/screens/hole-in-one/hole-in-one-layer', () => {
   }
   return { HoleInOneLayer: FakeLayer };
 });
+jest.mock('@/components/motion/haptics', () => ({
+  roundHaptics: {
+    landing: jest.fn(),
+    yourTurn: jest.fn(),
+    newHole: jest.fn(),
+    ballIn: jest.fn(),
+    celebrate: jest.fn(),
+    stored: jest.fn(),
+  },
+}));
 jest.mock('@/components/ground', () => ({
   ...jest.requireActual('@/components/ground'),
   Ground: () => null,
@@ -85,7 +96,15 @@ async function setup({ ballCount = 4, seed = 11 } = {}) {
   return { scheduler, simulator, store };
 }
 
-function Connected({ store, covered }: { store: RoundStore; covered?: boolean }) {
+function Connected({
+  store,
+  covered,
+  you,
+}: {
+  store: RoundStore;
+  covered?: boolean;
+  you?: string;
+}) {
   const game = useStore(store, (s) => s.game);
   const round = useStore(store, (s) => s.round);
   if (!game || !round) return null;
@@ -97,6 +116,7 @@ function Connected({ store, covered }: { store: RoundStore; covered?: boolean })
       strokeCap={rules.strokeCap}
       onFix={(fix) => store.getState().fixScore(fix.hole, fix.ball, fix.strokes)}
       covered={covered}
+      you={you}
     />
   );
 }
@@ -123,6 +143,7 @@ describe('RoundScreen', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     dialCalls.length = 0;
+    jest.clearAllMocks();
   });
   afterEach(() => {
     jest.useRealTimers();
@@ -185,6 +206,35 @@ describe('RoundScreen', () => {
     ).toEqual([0, 1, 2]);
     // Holed in 1 on a par 2: its row shows −1.
     expect(screen.getByText('−1')).toBeOnTheScreen();
+  });
+
+  it("taps as the highlight lands on this phone's ball, and not while Scores shows", async () => {
+    const { simulator, store } = await setup({ ballCount: 3 });
+    const [first, second, third] = store.getState().round!.balls.map((b) => b.id);
+    await render(<Connected store={store} you={second} />, { wrapper: providersFor() });
+    await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
+    await wait(2000);
+    expect(roundHaptics.landing).toHaveBeenCalledTimes(1);
+    expect(roundHaptics.yourTurn).not.toHaveBeenCalled();
+
+    // A stroke first, so the hole is not a hole in one.
+    await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
+    await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: first }));
+    // Not as the turn passes: as the highlight's glide lands on the row.
+    await wait(300);
+    expect(roundHaptics.yourTurn).not.toHaveBeenCalled();
+    await wait(500);
+    expect(roundHaptics.yourTurn).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Hole 1, show scores' }));
+    await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: second }));
+    await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: second }));
+    await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: third }));
+    await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: third }));
+    await wait(1000);
+    expect(store.getState().game!.currentHole).toBe(2);
+    expect(roundHaptics.newHole).not.toHaveBeenCalled();
+    expect(roundHaptics.yourTurn).toHaveBeenCalledTimes(1);
   });
 
   it('keeps a button top right: Help until the round is live, then Fix a score', async () => {

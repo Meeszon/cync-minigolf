@@ -5,9 +5,11 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import { copyPose, restingPose, type BallPose } from '@/components/ball';
 import { clamp01 } from '@/components/ball/easing';
 import { DIAL_PITCH } from '@/components/dial/ball-dial';
+import { roundHaptics, type RoundHaptic } from '@/components/motion/haptics';
 
 import {
   ballAt,
+  hapticTimes,
   momentTimes,
   type MomentKind,
   type MomentLayout,
@@ -24,6 +26,8 @@ interface FiredSteps {
   wait: boolean;
   dropped: boolean;
   passed: boolean;
+  ballIn: boolean;
+  title: boolean;
 }
 
 export interface ClockProps {
@@ -55,6 +59,7 @@ export function useMomentClock(
   const reduced = run?.reduced ?? false;
   const source = run?.source ?? null;
   const times = useMemo(() => momentTimes(kind, reduced), [kind, reduced]);
+  const beats = useMemo(() => hapticTimes(kind, reduced), [kind, reduced]);
 
   const clock = useSharedValue(-1);
   // No frame after the moment is over, even before the JS side has switched the callback off.
@@ -78,6 +83,8 @@ export function useMomentClock(
     },
     [report],
   );
+
+  const buzz = useCallback((haptic: RoundHaptic) => roundHaptics[haptic](), []);
 
   // Only without a dial to lend the ball, which never happens on the round screen.
   const fallback = useMemo(
@@ -124,6 +131,14 @@ export function useMomentClock(
 
     const back = backAt.get();
     const done = fired.get();
+    if (!done.ballIn && t >= beats.ballIn) {
+      done.ballIn = true;
+      scheduleOnRN(buzz, 'ballIn');
+    }
+    if (!done.title && t >= beats.title) {
+      done.title = true;
+      scheduleOnRN(buzz, 'celebrate');
+    }
     if (kind === 'coupon') {
       if (!done.coupon && t >= times.couponAt) {
         done.coupon = true;
@@ -136,6 +151,7 @@ export function useMomentClock(
       if (!done.dropped && back >= 0 && t >= back + times.dropAfterBack) {
         done.dropped = true;
         scheduleOnRN(reportStep, runId, 'dropped');
+        scheduleOnRN(buzz, 'stored');
       }
     }
     const passAt = passTime(kind, back, times);
@@ -197,7 +213,14 @@ export function useMomentClock(
 
 function noneFired(): FiredSteps {
   'worklet';
-  return { coupon: false, wait: false, dropped: false, passed: false };
+  return {
+    coupon: false,
+    wait: false,
+    dropped: false,
+    passed: false,
+    ballIn: false,
+    title: false,
+  };
 }
 
 /** When the turn passes: on the plan for a later one, after a button for the coupon. */
