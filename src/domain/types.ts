@@ -165,8 +165,15 @@ export interface GameState {
   players: Player[];
   /** `null` unless the round is playing. */
   currentHole: number | null;
-  /** `null` unless the round is playing. */
+  /**
+   * Who is up: the ball in play, or the one the app waits for (`activeOnTee` false). `null` unless
+   * the round is playing.
+   */
   activeBall: BallId | null;
+  /** The up ball is on the tee or has stroked: its turn has begun. */
+  // OPEN: Waiting for the ball (false shows who's up with an empty spot)
+  activeOnTee: boolean;
+  /** The rest of the suggested order on the current hole. */
   upNext: BallId[];
   /** The order the balls play the current hole (the last hole once ended). */
   turnOrder: BallId[];

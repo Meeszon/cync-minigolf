@@ -46,6 +46,10 @@ const MISSED_TEE = 0.02;
 const MISSED_HOLED = 0.02;
 /** Per stroke. */
 const MISSED_STROKE = 0.01;
+/** Per turn but the round's first: the ball put down is not the one the app names. */
+const OTHER_BALL = 0.15;
+/** Per turn with a ball still to come: that ball goes on the tee while this one still putts. */
+const EARLY_TEE = 0.1;
 
 /** For a hole that is not a hole in one. */
 const OVER_PAR: readonly (readonly [number, number])[] = [
@@ -62,8 +66,11 @@ const GAP = {
   phoneJoins: [3_000, 10_000],
   firstTee: [5_000, 10_000],
   nextTee: [15_000, 35_000],
-  teeAfterTee: [1_500, 4_000],
-  firstStroke: [4_000, 10_000],
+  /** From the ball before being done to the next ball on the tee, while the app waits for it. */
+  turnTee: [2_000, 5_000],
+  /** After one of the putting ball's strokes. */
+  earlyTee: [1_000, 3_000],
+  firstStroke: [3_000, 8_000],
   stroke: [5_000, 12_000],
   holed: [1_500, 4_000],
   ballsReturned: [30_000, 90_000],
@@ -112,36 +119,78 @@ export function autoplayScript(options: {
     push({ kind: 'phoneJoins', delay: gap(GAP.phoneJoins), name });
   }
 
+  /** Later holes go round in the order the balls first played hole 1, as in the game. */
+  const firstHoleOrder: BallId[] = [];
+
   round.course.holes.forEach((hole, i) => {
     const number = hole.number;
     // The last hole always finishes on the sensors, so the round ends by itself.
-    const holePlays = order.map((ball) =>
-      planPlay(random, number, hole.par, ball, strokeCap, i !== lastHole),
+    const planned = new Map(
+      order.map((ball) => [
+        ball,
+        planPlay(random, number, hole.par, ball, strokeCap, i !== lastHole),
+      ]),
     );
+    const turnOrder = i === 0 ? order : [...firstHoleOrder];
+    const waiting = [...turnOrder];
+    let lastDone: BallId | null = null;
+    let teedEarly: BallId | null = null;
 
-    holePlays.forEach((play, b) => {
-      const range = b === 0 ? (i === 0 ? GAP.firstTee : GAP.nextTee) : GAP.teeAfterTee;
-      sensor(
-        range,
-        { type: 'ballAtTee', hole: number, ball: play.ball },
-        play.missed.includes('tee'),
-      );
-    });
+    /** The ball the game names next (after the last it saw finish), or now and then another. */
+    const chooseNext = (canSwap: boolean): BallId | undefined => {
+      const start = lastDone === null ? 0 : turnOrder.indexOf(lastDone) + 1;
+      const rotated = [...turnOrder.slice(start), ...turnOrder.slice(0, start)];
+      const [named, ...others] = rotated.filter((ball) => waiting.includes(ball));
+      if (canSwap && others.length > 0 && random.chance(OTHER_BALL)) {
+        return others[random.int(0, others.length - 1)];
+      }
+      return named;
+    };
 
-    for (const play of holePlays) {
+    // The round's first ball is the one the app names.
+    for (let ball = chooseNext(i > 0); ball !== undefined;) {
+      const play = planned.get(ball)!;
+      const first = waiting.length === turnOrder.length;
+      waiting.splice(waiting.indexOf(ball), 1);
+      // The round always starts on the first tee.
+      if (i === 0 && first) play.missed = play.missed.filter((m) => m !== 'tee');
+      // OPEN: Tee sensor on every turn
+      if (ball !== teedEarly) {
+        const range = !first ? GAP.turnTee : i === 0 ? GAP.firstTee : GAP.nextTee;
+        sensor(range, { type: 'ballAtTee', hole: number, ball }, play.missed.includes('tee'));
+      }
+      if (i === 0) firstHoleOrder.push(ball);
+      // A cup the sensor missed leaves the ball unfinished to the game.
+      if (play.outcome === 'capped' || !play.missed.includes('holed')) lastDone = ball;
+
+      const next = chooseNext(true);
+      // Strokes before the one that finishes the hole: the next ball may be put down after one.
+      const putts = play.outcome === 'holed' ? play.strokes : play.strokes - 1;
+      const early =
+        next !== undefined &&
+        putts > 0 &&
+        !planned.get(next)!.missed.includes('tee') &&
+        random.chance(EARLY_TEE);
+      const earlyAfter = early ? random.int(0, putts - 1) : -1;
+      teedEarly = early ? next : null;
+
       const missedStrokes = play.missed.filter((m) => m === 'stroke').length;
       const missedAt = new Set(
         random.shuffle([...Array(play.strokes).keys()]).slice(0, missedStrokes),
       );
       for (let s = 0; s < play.strokes; s++) {
         const range = s === 0 ? GAP.firstStroke : GAP.stroke;
-        sensor(range, { type: 'stroke', hole: number, ball: play.ball }, missedAt.has(s));
+        sensor(range, { type: 'stroke', hole: number, ball }, missedAt.has(s));
+        if (s === earlyAfter) {
+          sensor(GAP.earlyTee, { type: 'ballAtTee', hole: number, ball: next! });
+        }
       }
       if (play.outcome === 'holed') {
         const missed = play.missed.includes('holed');
-        sensor(GAP.holed, { type: 'ballHoled', hole: number, ball: play.ball }, missed);
+        sensor(GAP.holed, { type: 'ballHoled', hole: number, ball }, missed);
       }
       plays.push(play);
+      ball = next;
     }
   });
 

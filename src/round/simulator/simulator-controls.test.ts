@@ -345,6 +345,14 @@ describe('SimulatorControls', () => {
       expect(game.status).toBe('playing');
       expect(game.currentHole).toBe(2);
       expect(game.activeBall).not.toBeNull();
+      // Every ball was put on the tee at its turn; the next hole waits for its first ball.
+      for (const ball of round.balls) {
+        const tee = { type: 'ballAtTee', hole: 1, ball: ball.id };
+        expect(events.filter((e) => e.type === 'ballAtTee' && e.ball === ball.id)).toEqual([
+          expect.objectContaining(tee),
+        ]);
+      }
+      expect(game.activeOnTee).toBe(false);
       expect(controls.playToNextHole()).toBe(true);
       game = gameState(round, events, rules);
       expect(game.currentHole).toBe(3);

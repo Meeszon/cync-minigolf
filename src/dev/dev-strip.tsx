@@ -195,7 +195,7 @@ function StripBar({ screen, onFold }: { screen: StripScreen; onFold: () => void 
     ? 'no round'
     : game.status !== 'playing'
       ? game.status
-      : `H${game.currentHole ?? '–'} ${nameOf(game, game.activeBall)} ${liveStrokes(game)}`;
+      : `H${game.currentHole ?? '–'} ${nameOf(game, game.activeBall)} ${game.activeOnTee ? liveStrokes(game) : 'to tee'}`;
   return (
     <View style={styles.bar}>
       <View style={styles.barText}>
@@ -319,8 +319,8 @@ function RoundActions() {
           <DevAction
             compact
             grow
-            label="Tee 1"
-            accessibilityLabel="Ball on tee 1"
+            label="Tee"
+            accessibilityLabel="Up ball on the tee"
             onPress={() => sense(turn.events.tee)}
           />
         ) : (
@@ -338,6 +338,14 @@ function RoundActions() {
           label="Holed"
           disabled={!turn.canSense}
           onPress={() => sense(turn.events.holed)}
+        />
+        <DevAction
+          compact
+          grow
+          label="Other"
+          accessibilityLabel="Another ball on the tee"
+          disabled={!turn.canTeeOther}
+          onPress={() => sense(turn.events.teeOther)}
         />
       </Pair>
       <DevAction

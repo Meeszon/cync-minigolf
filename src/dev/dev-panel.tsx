@@ -166,9 +166,14 @@ export function DevPanel() {
           <DevRow first label="The live ball" detail="Pause autoplay first to play by hand" />
           <DevActions>
             <DevAction
-              label="Ball on tee 1"
+              label="Up ball on the tee"
               disabled={!turn.canTee}
               onPress={() => sense(turn.events.tee)}
+            />
+            <DevAction
+              label="Another ball on the tee"
+              disabled={!turn.canTeeOther}
+              onPress={() => sense(turn.events.teeOther)}
             />
             <DevAction
               label="Stroke"

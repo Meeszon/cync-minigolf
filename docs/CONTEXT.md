@@ -33,7 +33,7 @@ The words the code, the contract and the designs share. When code names somethin
 ## Hardware
 
 - **Ball sensor**: each ball detects each of its own strokes.
-- **Tee sensor**: each hole's tee detects a ball arriving, which tells us which hole a ball is on. A ball on the first tee starts the round.
+- **Tee sensor**: each hole's tee detects a ball being put down, which tells us which hole a ball is on and that its turn begins. Every ball is put on the tee at every turn. A ball on the first tee starts the round.
 - **Cup sensor**: each hole's cup detects a ball going in.
 
 The app works out the turn, totals, vs par and rankings from these events. The backend does not compute them.
@@ -47,8 +47,9 @@ The app works out the turn, totals, vs par and rankings from these events. The b
 ## Game rules
 
 - **Play the hole out**: each player plays a hole until their ball is in the cup, then the next player starts.
-- **Turn order**: the order of the group. When a ball is holed, the app suggests the next unholed ball in that order as the **active ball**.
-- **The sensor decides**: if a different ball strokes first, that ball becomes the active ball. The order is a suggestion and is never enforced. Players don't pass the turn by hand (the tap and swipe in the designs were only for testing the visuals).
+- **Turn order**: the order of the group. When a ball is done with the hole, the app names the next unfinished ball in that order as **up next**, and waits for it.
+- **A turn starts on the tee**: the ball that is up is **in play** once it is put on the tee. Until then the app shows who's up and an empty spot.
+- **The sensor decides**: if a different ball is put on the tee while the app waits, that ball is up and in play instead. A ball put down while another is still playing the hole waits its turn: it is in play as soon as that ball is done (several waiting go in turn order). A ball that strokes without being seen on the tee is in play from that stroke, even if another ball was. The order is a suggestion and is never enforced. Players don't pass the turn by hand (the tap and swipe in the designs were only for testing the visuals).
 - **Stroke cap**: a setting, 9 for now. A ball that reaches the cap counts as finished on that hole and the turn moves on *(assumed, not yet confirmed)*.
 - **Unfinished hole**: a ball that turns up at the next tee without holing keeps the strokes it had. Fix a score can correct it.
 - **Round end**: the round ends when every ball has finished the last hole.

@@ -145,7 +145,7 @@ export class SimulatorControls {
   subscribeStatus = (listener: () => void): (() => void) =>
     this.simulator.subscribeStatus(listener);
 
-  /** Stroke, stroke, holed per turn while `more` holds, after teeing off if not started. */
+  /** Tee (unless on it), stroke, stroke, holed per turn while `more` holds. */
   private playTurnsWhile(more: (game: GameState, last: number | undefined) => boolean): boolean {
     const simulator = this.simulator;
     const sim = simulator.sim;
@@ -166,6 +166,7 @@ export class SimulatorControls {
     while (game.status === 'playing' && game.activeBall && game.currentHole !== null) {
       if (!more(game, last)) break;
       const turn = { hole: game.currentHole, ball: game.activeBall };
+      if (!game.activeOnTee) simulator.emit(sim, { type: 'ballAtTee', ...turn });
       simulator.emit(sim, { type: 'stroke', ...turn });
       simulator.emit(sim, { type: 'stroke', ...turn });
       simulator.emit(sim, { type: 'ballHoled', ...turn });

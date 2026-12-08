@@ -21,6 +21,8 @@ interface HoleTrack {
   holedFirstStroke: boolean;
   holedSeq: number;
   fixed: boolean;
+  /** Put on the tee, or seen stroking here. */
+  placed: boolean;
 }
 
 interface BallTrack {
@@ -37,6 +39,8 @@ interface Fold {
   lastStroke: { ball: BallId; hole: number } | null;
   /** Per hole index: the last ball done with it. The turn goes on from there. */
   lastDone: (BallId | null)[];
+  /** Per hole index: the ball whose turn it is there; it stays until it is done. */
+  inPlay: (BallId | null)[];
   /** Sets the turn order on later holes. */
   firstHoleOrder: BallId[];
   /** Never taken back. */
@@ -65,6 +69,7 @@ export function gameState(
             holedFirstStroke: false,
             holedSeq: 0,
             fixed: false,
+            placed: false,
           })),
         },
       ]),
@@ -77,6 +82,7 @@ export function gameState(
     ),
     lastStroke: null,
     lastDone: holes.map(() => null),
+    inPlay: holes.map(() => null),
     firstHoleOrder: [],
     coupon: null,
   };
@@ -89,6 +95,34 @@ export function gameState(
   const isEnded = () =>
     fold.endedByService ||
     (fold.started && order.length > 0 && order.every((ball) => isDone(ball, lastIndex)));
+
+  const nextHole = (ball: BallId) => {
+    const { furthest } = fold.balls.get(ball)!;
+    if (furthest < 0) return 0;
+    return isDone(ball, furthest) ? furthest + 1 : furthest;
+  };
+  /** The earliest hole a ball still has to play. */
+  const groupHole = () => Math.min(...order.map(nextHole));
+  // Later holes keep the order the balls first played hole 1; those that never did follow.
+  const laterOrder = () => [
+    ...fold.firstHoleOrder,
+    ...order.filter((ball) => !fold.firstHoleOrder.includes(ball)),
+  ];
+  /** Starting after `after`, in turn order. */
+  const toPlay = (i: number, after: BallId | null) => {
+    const turnOrder = i === 0 ? order : laterOrder();
+    const start = after === null ? 0 : turnOrder.indexOf(after) + 1;
+    const rotated = [...turnOrder.slice(start), ...turnOrder.slice(0, start)];
+    return rotated.filter((ball) => nextHole(ball) === i);
+  };
+  /** Once the ball in play is done, a ball already put down takes over: the first in turn order. */
+  const inPlayOn = (i: number): BallId | null => {
+    const current = fold.inPlay[i];
+    if (current !== null && !isDone(current, i)) return current;
+    const early = toPlay(i, fold.lastDone[i]).find((ball) => fold.balls.get(ball)!.holes[i].placed);
+    fold.inPlay[i] = early ?? null;
+    return fold.inPlay[i];
+  };
 
   /** Holes the ball skips past without finishing are left. */
   const moveTo = (ball: BallId, track: BallTrack, i: number) => {
@@ -159,7 +193,14 @@ export function gameState(
 
     // None after the end, none for a hole the ball has moved past.
     if (isEnded() || i < track.furthest) continue;
+    if (event.type === 'ballAtTee' && !isDone(event.ball, i)) {
+      // OPEN: Tee sensor on every turn
+      // Put down on the group's hole with no ball in play there, it is in play; otherwise early.
+      const takesTurn = i === groupHole() && (inPlayOn(i) ?? event.ball) === event.ball;
+      if (takesTurn) fold.inPlay[i] = event.ball;
+    }
     moveTo(event.ball, track, i);
+    if (event.type !== 'ballHoled') hole.placed = true;
     if (i === 0 && event.type !== 'ballAtTee' && !fold.firstHoleOrder.includes(event.ball)) {
       fold.firstHoleOrder.push(event.ball);
     }
@@ -169,6 +210,8 @@ export function gameState(
       if (hole.finish !== null) continue;
       hole.strokes += 1;
       fold.lastStroke = { ball: event.ball, hole: i };
+      // The sensor decides: a ball that strokes is in play, put on the tee or not.
+      fold.inPlay[i] = event.ball;
       capIfReached(event.ball, hole, i);
     } else if (event.type === 'ballHoled') {
       if (hole.finish === 'holed') continue;
@@ -225,49 +268,37 @@ export function gameState(
   const status = isEnded() ? 'ended' : fold.started ? 'playing' : 'notStarted';
   let currentHole: number | null = null;
   let activeBall: BallId | null = null;
+  let activeOnTee = false;
   let upNext: BallId[] = [];
-  // Later holes keep the order the balls first played hole 1; those that never did follow.
-  const laterOrder = [
-    ...fold.firstHoleOrder,
-    ...order.filter((ball) => !fold.firstHoleOrder.includes(ball)),
-  ];
   let turnOrder: BallId[] = [...order];
   if (status === 'ended') {
     // Keep the last hole's order, so a list in turn order stays as it was.
     const furthest = Math.max(...order.map((ball) => fold.balls.get(ball)!.furthest));
-    if (furthest > 0) turnOrder = laterOrder;
+    if (furthest > 0) turnOrder = laterOrder();
   }
   if (status === 'playing') {
-    const nextHole = (ball: BallId) => {
-      const { furthest } = fold.balls.get(ball)!;
-      if (furthest < 0) return 0;
-      return isDone(ball, furthest) ? furthest + 1 : furthest;
-    };
-    /** Starting after `after`, in turn order. */
-    const toPlay = (i: number, after: BallId | null) => {
-      const turnOrder = i === 0 ? order : laterOrder;
-      const start = after === null ? 0 : turnOrder.indexOf(after) + 1;
-      const rotated = [...turnOrder.slice(start), ...turnOrder.slice(0, start)];
-      return rotated.filter((ball) => nextHole(ball) === i);
-    };
-
     let activeIndex: number;
     const last = fold.lastStroke;
     if (last && !isDone(last.ball, last.hole)) {
       // The ball that stroked last plays on until it is done.
       activeIndex = last.hole;
       activeBall = last.ball;
+      activeOnTee = true;
     } else {
       // The group is on the earliest hole a ball still has to play.
-      activeIndex = Math.min(...order.map(nextHole));
-      activeBall = toPlay(activeIndex, fold.lastDone[activeIndex] ?? null)[0] ?? null;
+      activeIndex = groupHole();
+      const onTee = activeIndex <= lastIndex ? inPlayOn(activeIndex) : null;
+      // With nobody on the tee, the next in turn order is up and the app waits for that ball.
+      activeBall = onTee ?? toPlay(activeIndex, fold.lastDone[activeIndex] ?? null)[0] ?? null;
+      activeOnTee = onTee !== null;
     }
     if (activeBall !== null && activeIndex <= lastIndex) {
       currentHole = holes[activeIndex].number;
-      turnOrder = activeIndex === 0 ? [...order] : laterOrder;
+      turnOrder = activeIndex === 0 ? [...order] : laterOrder();
       upNext = toPlay(activeIndex, activeBall).filter((ball) => ball !== activeBall);
     } else {
       activeBall = null;
+      activeOnTee = false;
     }
   }
 
@@ -276,6 +307,7 @@ export function gameState(
     players: order.map((ball) => ({ ...fold.players.get(ball)! })),
     currentHole,
     activeBall,
+    activeOnTee,
     upNext,
     turnOrder,
     scores,

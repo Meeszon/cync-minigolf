@@ -53,6 +53,9 @@ For each screen: build it against the All screens artboard, take the motion from
     3. Join: the camera is not on by default once permission is given; "Type the 4 digits" fits on one line; its top-left is a chevron back.
     4. Results: a chevron back on against par and the leaderboard; × asks first, in a sheet.
     5. Your name: spin the ball with a finger, as in the walkthrough.
+14. A turn starts on the tee (owner, 8 Dec):
+    1. Rule and simulator: the ball up is in play once it is on the tee; early and other balls, the stroke fallback; autoplay and the dev strip put balls down.
+    2. Screen and motion: who's up with an empty spot while waiting, the roll in once the ball is on the tee.
 
 ### 5. M1 done when
 - A whole round autoplays from Join to Return balls on the 13 mini, with no dev-panel help.

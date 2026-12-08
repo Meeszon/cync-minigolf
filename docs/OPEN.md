@@ -7,6 +7,7 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 ## Rules and the event contract
 
 - **Cap reached** (designer; the cap is the venue's): a ball at the cap (9) counts as finished on the hole and the turn moves on; strokes past 9 are not counted and a fix is held to 9. The rule is assumed (CONTEXT) and nothing on screen shows the cap.
+- **Tee sensor on every turn** (backend): the turn rule needs `ballAtTee` for every ball at every turn, not only the first on a hole. Built: a ball is in play from its `ballAtTee` on the current hole, or from its first stroke when the tee missed it (DECISIONS: A turn starts on the tee), with the stroke fallback.
 - **Event order and duplicates** (backend): every event has a `seq`, its place in the round's log; the app orders by it and ignores a repeated `seq`. Confirm the backend can give that.
 - **Desk ends the round with balls out** (backend): `roundEnded` means "the balls are in" or "the desk closed the round by hand", and both send Return balls on to Join. If the desk can close a round with balls still out, the contract must tell the two apart.
 - **Coupon prize** (venue, then backend): the walkthrough draws a free drink (65%) or snack (35%) per phone. Built: always the free drink (CONTEXT). A prize must be the same on every phone, so more than one means the round's data says which.
@@ -45,6 +46,8 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 
 - **In round vs par** (designer): a finished player's row shows that hole's vs par (strokes minus par), as the walkthrough. Is it meant to be the round's vs par so far?
 - **Hole in one flag on In round** (designer): an aced hole is marked only for VoiceOver ("Hole in one, …"), as the walkthrough. CONTEXT speaks of a flag next to the score. Is a visible flag wanted here or on Scores?
+
+- **Waiting for the ball** (designer): the name of who's up with an empty live spot is not designed; step 2 builds it from existing parts.
 
 ## Scores
 

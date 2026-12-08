@@ -41,7 +41,7 @@ export function RoundReadout() {
       <View>
         {line(`status    ${game.status}`)}
         {line(`hole      ${hole ? `${hole.number} (par ${hole.par})` : '–'}`)}
-        {line(`active    ${nameOf(game, game.activeBall)}`)}
+        {line(`up        ${nameOf(game, game.activeBall)}${game.activeOnTee ? '' : ' (to tee)'}`)}
         {line(`up next   ${game.upNext.map((b) => nameOf(game, b)).join(', ') || '–'}`)}
         {line(
           `h-in-one  ${game.holesInOne.map((h) => `${nameOf(game, h.ball)} on ${h.hole}`).join(', ') || '–'}`,

@@ -89,9 +89,9 @@ export async function couponHoleInOne(): Promise<boolean> {
       await store().join(code);
       wait = REPLAY_DELAY_MS;
     }
-    const game = store().game;
-    if (game?.status === 'notStarted') {
-      sense(turnTee());
+    const tee = turnTee();
+    if (tee.length > 0) {
+      sense(tee);
       wait = Math.max(wait, LANDING_MS);
     }
     await new Promise((resolve) => setTimeout(resolve, wait));
@@ -107,10 +107,16 @@ export async function couponHoleInOne(): Promise<boolean> {
   }
 }
 
+/** The first ball on tee 1 before the round, or the up ball the app waits for. */
 function turnTee(): SensorEvent[] {
   const { round, game } = store();
-  if (!round || game?.status !== 'notStarted') return [];
-  return [{ type: 'ballAtTee', hole: round.course.holes[0].number, ball: round.balls[0].id }];
+  if (!round || !game) return [];
+  if (game.status === 'notStarted') {
+    return [{ type: 'ballAtTee', hole: round.course.holes[0].number, ball: round.balls[0].id }];
+  }
+  const { status, activeBall: ball, activeOnTee, currentHole: hole } = game;
+  if (status !== 'playing' || activeOnTee || ball === null || hole === null) return [];
+  return [{ type: 'ballAtTee', hole, ball }];
 }
 
 /** Claims and names this phone's ball, then goes on to the round. */

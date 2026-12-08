@@ -63,6 +63,7 @@ export function holdTurn(game: GameState, round: Round, hio: HoleInOne): GameSta
     status: 'playing',
     currentHole: hio.hole,
     activeBall: hio.ball,
+    activeOnTee: true,
     upNext: after.filter((ball) => ball !== hio.ball && (holeOf(ball)?.finish ?? null) === null),
     turnOrder,
     scores: game.scores.map((score) =>

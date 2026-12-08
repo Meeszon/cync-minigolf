@@ -74,7 +74,7 @@ describe('autoplayScript', () => {
     }
   });
 
-  it('starts the round with the balls at the first tee', () => {
+  it('starts the round with the first ball at the first tee', () => {
     const { steps, round } = playOut(3, 4);
     const events = steps.flatMap((s) => (s.kind === 'event' ? [s.event] : []));
     expect(events[0]).toEqual({ type: 'ballAtTee', hole: 1, ball: round.balls[0].id });
@@ -156,6 +156,47 @@ describe('a whole autoplayed round through gameState', () => {
       const missedStrokes = play.missed.filter((m) => m === 'stroke').length;
       expect(hole.strokes).toBe(Math.max(1, play.strokes - missedStrokes));
     }
+  });
+
+  it('puts every ball on the tee at its turn, unless the tee sensor misses it', () => {
+    for (const seed of seeds.slice(0, 20)) {
+      const { events, plays } = playOut(seed, 4);
+      for (const play of plays) {
+        const tees = events.filter(
+          (e) => e.type === 'ballAtTee' && e.hole === play.hole && e.ball === play.ball,
+        );
+        expect(tees).toHaveLength(play.missed.includes('tee') ? 0 : 1);
+      }
+    }
+  });
+
+  it('waits for each next ball, and now and then another ball or an early one is put down', () => {
+    let tees = 0;
+    let waited = 0;
+    let other = 0;
+    let early = 0;
+    for (const seed of seeds.slice(0, 20)) {
+      const { round, events } = playOut(seed, 4, { withEnd: false });
+      events.forEach((event, i) => {
+        if (event.type !== 'ballAtTee') return;
+        const before = gameState(round, events.slice(0, i), rules);
+        // A cup the sensor missed can hold the group back a hole; that is not a turn.
+        if (before.status !== 'playing' || before.currentHole !== event.hole) return;
+        tees++;
+        if (!before.activeOnTee) waited++;
+        if (!before.activeOnTee && before.activeBall !== event.ball) other++;
+        if (before.activeOnTee && before.activeBall !== event.ball) early++;
+        // A ball put down early never takes the turn from the ball in play.
+        const after = gameState(round, events.slice(0, i + 1), rules);
+        if (before.activeOnTee) expect(after.activeBall).toBe(before.activeBall);
+        else expect(after).toMatchObject({ activeBall: event.ball, activeOnTee: true });
+      });
+    }
+    expect(waited / tees).toBeGreaterThan(0.75);
+    expect(other / tees).toBeGreaterThan(0.05);
+    expect(other / tees).toBeLessThan(0.25);
+    expect(early / tees).toBeGreaterThan(0.03);
+    expect(early / tees).toBeLessThan(0.2);
   });
 
   it('has a hole in one in some rounds', () => {

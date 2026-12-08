@@ -279,7 +279,9 @@ describe('gameState', () => {
         tee(1, 'C'),
         holeOut(1, 'C', 2),
         holeOut(1, 'A', 2),
-        allAtTee(2),
+        tee(2, 'C'),
+        tee(2, 'A'),
+        tee(2, 'B'),
       ]);
       expect(state.currentHole).toBe(2);
       expect(state.activeBall).toBe('C');
@@ -329,6 +331,157 @@ describe('gameState', () => {
       expect(state.currentHole).toBe(1);
       expect(state.activeBall).toBe('C');
       expect(state.upNext).toEqual([]);
+    });
+  });
+
+  describe('turn: a turn starts on the tee', () => {
+    // OPEN: Tee sensor on every turn
+    /** The ball is put on the tee, plays `strokes` and goes in. */
+    const turn = (hole: number, ball: BallId, strokes: number): Unsequenced[] => [
+      tee(hole, ball),
+      ...holeOut(hole, ball, strokes),
+    ];
+    const turnOf = (state: GameState) => ({
+      hole: state.currentHole,
+      up: state.activeBall,
+      onTee: state.activeOnTee,
+      upNext: state.upNext,
+    });
+
+    it('has nobody up before the round, and the ball put on the first tee in play', () => {
+      expect(turnOf(play([]))).toEqual({ hole: null, up: null, onTee: false, upNext: [] });
+      expect(turnOf(play([tee(1, 'A')]))).toEqual({
+        hole: 1,
+        up: 'A',
+        onTee: true,
+        upNext: ['B', 'C'],
+      });
+    });
+
+    it('starts with whichever ball is put on the first tee', () => {
+      expect(turnOf(play([tee(1, 'B')]))).toEqual({
+        hole: 1,
+        up: 'B',
+        onTee: true,
+        upNext: ['C', 'A'],
+      });
+    });
+
+    it('names the next ball in order once a ball is holed, and waits for it at the tee', () => {
+      const state = play([turn(1, 'A', 2)]);
+      expect(turnOf(state)).toEqual({ hole: 1, up: 'B', onTee: false, upNext: ['C'] });
+    });
+
+    it('puts the named ball in play once it is on the tee', () => {
+      const state = play([turn(1, 'A', 2), tee(1, 'B')]);
+      expect(turnOf(state)).toEqual({ hole: 1, up: 'B', onTee: true, upNext: ['C'] });
+    });
+
+    it('swaps to another ball put on the tee while waiting; the order goes on from it', () => {
+      const swapped = play([turn(1, 'A', 2), tee(1, 'C')]);
+      expect(turnOf(swapped)).toEqual({ hole: 1, up: 'C', onTee: true, upNext: ['B'] });
+      const after = play([turn(1, 'A', 2), turn(1, 'C', 3)]);
+      expect(turnOf(after)).toEqual({ hole: 1, up: 'B', onTee: false, upNext: [] });
+    });
+
+    it('changes nothing for a ball put down while another is still putting', () => {
+      const putting = [tee(1, 'A'), stroke(1, 'A')];
+      const early = play([putting, tee(1, 'C')]);
+      expect(turnOf(early)).toEqual(turnOf(play([putting])));
+      expect(turnOf(early)).toEqual({ hole: 1, up: 'A', onTee: true, upNext: ['B', 'C'] });
+    });
+
+    it('puts a ball put down early in play as soon as the ball before it is done', () => {
+      const state = play([tee(1, 'A'), stroke(1, 'A'), tee(1, 'C'), holed(1, 'A')]);
+      expect(turnOf(state)).toEqual({ hole: 1, up: 'C', onTee: true, upNext: ['B'] });
+    });
+
+    it('takes balls put down early in turn order, not in the order they were put down', () => {
+      const early = [tee(1, 'A'), stroke(1, 'A'), tee(1, 'C'), tee(1, 'B')];
+      const first = play([early, holed(1, 'A')]);
+      expect(turnOf(first)).toEqual({ hole: 1, up: 'B', onTee: true, upNext: ['C'] });
+      const second = play([early, holed(1, 'A'), holeOut(1, 'B', 2)]);
+      expect(turnOf(second)).toEqual({ hole: 1, up: 'C', onTee: true, upNext: [] });
+    });
+
+    it('keeps the first ball put down while waiting in play when another follows it', () => {
+      const state = play([turn(1, 'A', 2), tee(1, 'C'), tee(1, 'B')]);
+      expect(turnOf(state)).toEqual({ hole: 1, up: 'C', onTee: true, upNext: ['B'] });
+    });
+
+    it('puts a ball in play from its first stroke when the tee sensor missed it', () => {
+      const named = play([turn(1, 'A', 2), stroke(1, 'B')]);
+      expect(turnOf(named)).toEqual({ hole: 1, up: 'B', onTee: true, upNext: ['C'] });
+      const other = play([turn(1, 'A', 2), stroke(1, 'C')]);
+      expect(turnOf(other)).toEqual({ hole: 1, up: 'C', onTee: true, upNext: ['B'] });
+    });
+
+    it('still lets a ball that strokes take over from a ball in play', () => {
+      const state = play([tee(1, 'A'), stroke(1, 'A'), tee(1, 'C'), stroke(1, 'C')]);
+      expect(turnOf(state)).toEqual({ hole: 1, up: 'C', onTee: true, upNext: ['A', 'B'] });
+    });
+
+    it('waits for the first ball of the next hole at its tee', () => {
+      const hole1 = [turn(1, 'A', 2), turn(1, 'B', 3), turn(1, 'C', 2)];
+      expect(turnOf(play(hole1))).toEqual({ hole: 2, up: 'A', onTee: false, upNext: ['B', 'C'] });
+      expect(turnOf(play([hole1, tee(2, 'A')]))).toMatchObject({ up: 'A', onTee: true });
+    });
+
+    it('counts a ball put on the next tee before its hole is done as early there', () => {
+      // A goes on to the hole 2 tee while B and C still play hole 1.
+      const ahead = [turn(1, 'A', 2), tee(2, 'A'), tee(1, 'C')];
+      expect(turnOf(play(ahead))).toEqual({ hole: 1, up: 'C', onTee: true, upNext: ['B'] });
+      const next = play([ahead, holeOut(1, 'C', 2), turn(1, 'B', 2)]);
+      expect(turnOf(next)).toEqual({ hole: 2, up: 'A', onTee: true, upNext: ['C', 'B'] });
+    });
+
+    it('leaves the hole of a ball that goes on to the next tee, and waits for the next ball', () => {
+      const state = play([tee(1, 'A'), stroke(1, 'A'), tee(2, 'A')]);
+      expect(holeOf(state, 'A', 1).finish).toBe('left');
+      expect(turnOf(state)).toEqual({ hole: 1, up: 'B', onTee: false, upNext: ['C'] });
+    });
+
+    it('waits for the next ball once the ball in play reaches the cap', () => {
+      // OPEN: Cap reached
+      const cap3: GameRules = { strokeCap: 3 };
+      const three = [stroke(1, 'A'), stroke(1, 'A'), stroke(1, 'A')];
+      const capped = play([tee(1, 'A'), three], { rules: cap3 });
+      expect(turnOf(capped)).toEqual({ hole: 1, up: 'B', onTee: false, upNext: ['C'] });
+      const early = play([tee(1, 'A'), three.slice(1), tee(1, 'B'), three[0]], { rules: cap3 });
+      expect(turnOf(early)).toEqual({ hole: 1, up: 'B', onTee: true, upNext: ['C'] });
+    });
+
+    it('waits for the next ball once a fix to the cap finishes the hole', () => {
+      const cap3: GameRules = { strokeCap: 3 };
+      const fixed = [tee(1, 'A'), stroke(1, 'A'), fix(1, 'A', 3)];
+      expect(turnOf(play(fixed, { rules: cap3 }))).toMatchObject({ up: 'B', onTee: false });
+      expect(turnOf(play([fixed, tee(1, 'B')], { rules: cap3 }))).toMatchObject({
+        up: 'B',
+        onTee: true,
+      });
+    });
+
+    it('keeps the ball in play through a fix on its own hole', () => {
+      const state = play([tee(1, 'A'), stroke(1, 'A'), stroke(1, 'A'), fix(1, 'A', 1)]);
+      expect(turnOf(state)).toMatchObject({ up: 'A', onTee: true });
+    });
+
+    it('does not give the turn to a holed ball put back on the tee', () => {
+      const state = play([turn(1, 'A', 2), tee(1, 'A')]);
+      expect(turnOf(state)).toEqual({ hole: 1, up: 'B', onTee: false, upNext: ['C'] });
+    });
+
+    it('has nobody up once the round has ended', () => {
+      const state = play([tee(1, 'A'), stroke(1, 'A'), ended()]);
+      expect(turnOf(state)).toEqual({ hole: null, up: null, onTee: false, upNext: [] });
+    });
+
+    it('gives the same turn whatever order the events arrive in, and with repeats', () => {
+      const events = sequence([turn(1, 'A', 2), tee(1, 'C'), stroke(1, 'C'), tee(1, 'B')]);
+      const expected = gameState(round, events, rules);
+      expect(expected).toMatchObject({ activeBall: 'C', activeOnTee: true });
+      expect(gameState(round, [...events].reverse(), rules)).toEqual(expected);
+      expect(gameState(round, [...events, events[4], events.at(-1)!], rules)).toEqual(expected);
     });
   });
 

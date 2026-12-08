@@ -8,7 +8,9 @@ export interface TurnControls {
   ball: BallId | null;
   hole: number | null;
   strokes: number;
+  /** The up ball waits for its tee (or the round has not started). */
   canTee: boolean;
+  canTeeOther: boolean;
   canSense: boolean;
   canHoleInOne: boolean;
   /** The ball after the live one, if it has not played this hole yet. */
@@ -18,7 +20,10 @@ export interface TurnControls {
   canToLastTurn: boolean;
   /** Empty when the control cannot send. */
   events: {
+    /** The up ball on the current hole's tee (the first ball on tee 1 before the round). */
     tee: SensorEvent[];
+    /** The ball after the up one: a swap while waiting, an early tee while a ball plays. */
+    teeOther: SensorEvent[];
     stroke: SensorEvent[];
     holed: SensorEvent[];
     twoHolesInOne: SensorEvent[];
@@ -38,12 +43,13 @@ export function turnControls(
     hole: null,
     strokes: 0,
     canTee: false,
+    canTeeOther: false,
     canSense: false,
     canHoleInOne: false,
     nextUp: null,
     previous: null,
     canToLastTurn: false,
-    events: { tee: [], stroke: [], holed: [], twoHolesInOne: [], toCap: [] },
+    events: { tee: [], teeOther: [], stroke: [], holed: [], twoHolesInOne: [], toCap: [] },
   };
   if (!game || !round) return none;
 
@@ -69,16 +75,30 @@ export function turnControls(
       : null;
 
   const turn = live ? { hole: hole!, ball: ball! } : null;
-  const tee: SensorEvent[] =
-    !disabled && !started && round.balls[0] && round.course.holes[0]
-      ? [{ type: 'ballAtTee', hole: round.course.holes[0].number, ball: round.balls[0].id }]
-      : [];
+  const firstHole = round.course.holes[0]?.number;
+  const teeOf = (b: BallId | undefined, on: number | null | undefined): SensorEvent[] =>
+    b !== undefined && on != null ? [{ type: 'ballAtTee', hole: on, ball: b }] : [];
+  const tee = disabled
+    ? []
+    : !started
+      ? teeOf(round.balls[0]?.id, firstHole)
+      : live && !game.activeOnTee
+        ? teeOf(ball!, hole)
+        : [];
+  const teeOther = disabled
+    ? []
+    : !started
+      ? teeOf(round.balls[1]?.id, firstHole)
+      : live
+        ? teeOf(after, hole)
+        : [];
   const canHoleInOne = live && strokes === 0;
   return {
     ball,
     hole,
     strokes,
     canTee: tee.length > 0,
+    canTeeOther: teeOther.length > 0,
     canSense: live,
     canHoleInOne,
     nextUp: live ? nextUp : null,
@@ -86,6 +106,7 @@ export function turnControls(
     canToLastTurn: !disabled && game.status !== 'ended',
     events: {
       tee,
+      teeOther,
       stroke: turn ? [{ type: 'stroke', ...turn }] : [],
       holed: turn ? [{ type: 'ballHoled', ...turn }] : [],
       twoHolesInOne:

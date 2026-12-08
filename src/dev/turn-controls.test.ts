@@ -18,13 +18,39 @@ function game(events: SensorEvent[]) {
 }
 
 describe('turnControls', () => {
-  it('offers only Ball on tee 1 before the round', () => {
+  it('offers only a ball on tee 1 before the round', () => {
     const turn = turnControls(game([]), round, on);
     expect(turn.canTee).toBe(true);
     expect(turn.events.tee).toEqual([{ type: 'ballAtTee', hole: 1, ball: a }]);
     expect(turn.canSense).toBe(false);
     expect(turn.canHoleInOne).toBe(false);
     expect(turn.canToLastTurn).toBe(true);
+  });
+
+  it('puts the second ball on tee 1 instead, before the round', () => {
+    const turn = turnControls(game([]), round, on);
+    expect(turn.events.teeOther).toEqual([{ type: 'ballAtTee', hole: 1, ball: b }]);
+  });
+
+  it('offers Tee for the ball the app waits for, or another ball in its place', () => {
+    const waiting = game([
+      { type: 'ballAtTee', hole: 1, ball: a },
+      { type: 'ballHoled', hole: 1, ball: a },
+    ]);
+    expect(waiting).toMatchObject({ activeBall: b, activeOnTee: false });
+    const turn = turnControls(waiting, round, on);
+    expect(turn.canTee).toBe(true);
+    expect(turn.events.tee).toEqual([{ type: 'ballAtTee', hole: 1, ball: b }]);
+    expect(turn.events.teeOther).toEqual([{ type: 'ballAtTee', hole: 1, ball: c }]);
+    // A stroke without a tee still plays the waiting ball.
+    expect(turn.canSense).toBe(true);
+  });
+
+  it('offers only an early tee for the next ball once the up ball is on the tee', () => {
+    const turn = turnControls(game([{ type: 'ballAtTee', hole: 1, ball: a }]), round, on);
+    expect(turn.canTee).toBe(false);
+    expect(turn.events.tee).toEqual([]);
+    expect(turn.events.teeOther).toEqual([{ type: 'ballAtTee', hole: 1, ball: b }]);
   });
 
   it('offers a hole in one, and two in a row, on a live ball with no strokes', () => {
@@ -100,6 +126,7 @@ describe('turnControls', () => {
       expect(turn.canHoleInOne).toBe(false);
       expect(turn.canToLastTurn).toBe(false);
       expect(turn.events.holed).toEqual([]);
+      expect(turn.canTeeOther).toBe(false);
     }
     expect(turnControls(null, null, on).canTee).toBe(false);
   });
