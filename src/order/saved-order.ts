@@ -1,0 +1,123 @@
+// What is kept of Order across relaunches, checked when it is read back.
+
+import { isExpiry } from './card';
+import { isOnMenu } from './menu';
+import { DAY_OVER, deliverPast, isLeftOpen } from './tab';
+import { isTable } from './table-code';
+import type {
+  Cents,
+  OrderLine,
+  OrderMoney,
+  OrderState,
+  PaymentCard,
+  PlacedOrder,
+  Tab,
+  TableMark,
+} from './types';
+
+export type SavedOrder = Pick<
+  OrderState,
+  'cart' | 'cards' | 'cardId' | 'tab' | 'table' | 'tableMark'
+>;
+
+type Raw = Record<string, unknown>;
+
+const isRaw = (value: unknown): value is Raw => typeof value === 'object' && value !== null;
+const isCents = (value: unknown): value is Cents => Number.isInteger(value) && Number(value) >= 0;
+const isHole = (value: unknown): value is number => Number.isInteger(value) && Number(value) >= 0;
+const isTime = (value: unknown): value is number => Number.isFinite(value);
+
+/** null when any entry is not right. */
+function listOf<T>(value: unknown, read: (entry: unknown) => T | null): T[] | null {
+  if (!Array.isArray(value)) return null;
+  const entries = value.map(read);
+  return entries.every((entry) => entry !== null) ? (entries as T[]) : null;
+}
+
+function lineFrom(value: unknown): OrderLine | null {
+  if (!isRaw(value) || !isOnMenu(value.item)) return null;
+  const { item, count } = value;
+  return Number.isInteger(count) && Number(count) >= 1 ? { item, count: Number(count) } : null;
+}
+
+function linesFrom(value: unknown): OrderLine[] | null {
+  const lines = listOf(value, lineFrom);
+  return lines && new Set(lines.map((line) => line.item)).size === lines.length ? lines : null;
+}
+
+function cardFrom(value: unknown): PaymentCard | null {
+  if (!isRaw(value)) return null;
+  const { id, brand, last4, expires } = value;
+  if (typeof id !== 'string' || (brand !== 'visa' && brand !== 'mastercard')) return null;
+  if (typeof last4 !== 'string' || !/^\d{4}$/.test(last4)) return null;
+  if (typeof expires !== 'string' || !isExpiry(expires)) return null;
+  return { id, brand, last4, expires };
+}
+
+function moneyFrom(value: unknown): OrderMoney | null {
+  if (!isRaw(value)) return null;
+  const { subtotal, discount, tax, total } = value;
+  if (!isCents(subtotal) || !isCents(discount) || !isCents(tax) || !isCents(total)) return null;
+  return { subtotal, discount, tax, total };
+}
+
+function placedFrom(value: unknown): PlacedOrder | null {
+  if (!isRaw(value)) return null;
+  const { id, at, freeItem, table, hole, delivered } = value;
+  const lines = linesFrom(value.lines);
+  const money = moneyFrom(value.money);
+  if (typeof id !== 'string' || !isTime(at) || !lines?.length || !money) return null;
+  if (freeItem !== null && !isOnMenu(freeItem)) return null;
+  if (table !== null && !isTable(table)) return null;
+  if (hole !== null && !isHole(hole)) return null;
+  return { id, at, lines, money, freeItem, table, hole, delivered: delivered === true };
+}
+
+function tabFrom(value: unknown, now: number): Tab | null {
+  if (!isRaw(value)) return null;
+  const card = cardFrom(value.card);
+  const orders = listOf(value.orders, placedFrom);
+  if (!card || !orders?.length) return null;
+  const tab = { card, orders };
+  return isLeftOpen(tab, now) ? null : deliverPast(tab, now, null);
+}
+
+function markFrom(value: unknown): TableMark | null {
+  if (!isRaw(value) || !isTime(value.at) || !isRaw(value.holes)) return null;
+  const { at, joinCode } = value;
+  if (joinCode !== null && typeof joinCode !== 'string') return null;
+  const holes = Object.entries(value.holes).filter((entry): entry is [string, number] =>
+    isHole(entry[1]),
+  );
+  return { at, joinCode, holes: Object.fromEntries(holes) };
+}
+
+export function writeOrder(state: SavedOrder): string {
+  const { cart, cards, cardId, tab, table, tableMark } = state;
+  return JSON.stringify({ cart, cards, cardId, tab, table, tableMark });
+}
+
+/** Only the parts that are right; a table from another day is let go, like the tab. */
+export function readOrder(json: string | null, now: number): Partial<SavedOrder> {
+  let raw: unknown;
+  try {
+    raw = json && JSON.parse(json);
+  } catch {
+    return {};
+  }
+  if (!isRaw(raw)) return {};
+  const saved: Partial<SavedOrder> = { tab: tabFrom(raw.tab, now) };
+  const cart = linesFrom(raw.cart);
+  if (cart) saved.cart = cart;
+  const cards = listOf(raw.cards, cardFrom);
+  if (cards?.length) {
+    saved.cards = cards;
+    saved.cardId = (cards.find((card) => card.id === raw.cardId) ?? cards[0]).id;
+  }
+  const tableMark = markFrom(raw.tableMark);
+  if (isTable(raw.table) && tableMark && now - tableMark.at <= DAY_OVER) {
+    saved.table = raw.table;
+    saved.tableMark = tableMark;
+  }
+  return saved;
+}

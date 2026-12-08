@@ -32,6 +32,7 @@ import {
   type DevOption,
 } from './dev-ui';
 import { nameOf } from './format';
+import { OrderSection } from './order-section';
 import { RoundReadout } from './round-readout';
 import { liveStrokes, turnControls } from './turn-controls';
 import { useSimulator } from './use-simulator';
@@ -267,6 +268,8 @@ export function DevPanel() {
             />
           </DevRow>
         </DevSection>
+
+        <OrderSection />
 
         <DevSection title="Venue">
           <DevRow first label="Venue">

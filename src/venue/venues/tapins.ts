@@ -72,6 +72,7 @@ export const tapins: Venue = {
       },
     },
   },
-  rules: { strokeCap: 9 },
+  // OPEN: Sales tax
+  rules: { strokeCap: 9, salesTaxPercent: 8 },
   features: { order: true, coupon: true, stats: true },
 };

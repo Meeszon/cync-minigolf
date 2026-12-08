@@ -62,6 +62,11 @@ describe('venue configs', () => {
       expect(venue.rules.strokeCap).toBe(9);
     });
 
+    it('has a sales tax in percent', () => {
+      expect(venue.rules.salesTaxPercent).toBeGreaterThanOrEqual(0);
+      expect(venue.rules.salesTaxPercent).toBeLessThan(20);
+    });
+
     it('sets every feature flag', () => {
       expect(venue.features).toEqual({
         order: expect.any(Boolean),

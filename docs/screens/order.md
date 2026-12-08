@@ -1,0 +1,73 @@
+# Order
+
+Drinks and snacks, brought to the hole you are on or to a table, on one tab you pay at the end. Built from All screens (Order · drinks & snacks, Hole-in-one coupon, Order · at a table, Order · the tab) and the walkthrough's Order page, which are the same screen. "Tab (ideas)" and "Order at a table" are not the spec. Sizes are the artboard's (390 × 844, CYNC); colours and type come from the venue's theme.
+
+## Getting there
+
+- The nav's Order tab on Join, the round and Return balls. Order sits left in the nav: the page glides in from the left over the screen you came from, and back out to it. The nav keeps that screen's look, with Order lit and the centre as the way back.
+- The cart, the tab and the table live in a store, so they are there when you come back.
+- In a round: from going on to the round until it ends. Anywhere else only a table works.
+- A hole in one that comes in while Order is open is skipped (CONTEXT).
+- "Order your drink" on the coupon opens Order on Drinks.
+
+## Menu and Your order
+
+One screen, two layers. The header buttons and the nav hold still on the swap.
+
+- Header: Help ⇄ Back in the same left circle; "Order" ⇄ "Your order" glides half as far as the content; the map pin top right (Bring it to) fades out on Your order (200 ms). The header scrolls away with the content.
+- Glide, sideways: out 12 in 140 ms, in from 24 in 260 ms after 80 ms. The nav fades out on Your order (200 ms).
+
+### Menu
+
+- Content from 130, 24 at the sides, over a fade mask (top 54; a soft fade from 280 to 64 above the bottom).
+- Title "Drinks & snacks" (24/34) and a 15/21 line at 75%: "Brought straight to whichever hole you’re on." / "Brought to table 12." / "Scan the code on your table to order."
+- Drinks · Snacks · Sweets: 56 high, radius 22, 6 padding; a white 44-high thumb, radius 16, slides in 300 ms; labels 12 caps, a dark copy clipped to the thumb. The list comes in from its side (24, 260 ms).
+- Cards: 168 high, radius 24, gap 12, 18 padding, a 156 picture at the right. Name 17/22, detail 13/18 at 85%, price 20/24 ("Free" and the struck price under the coupon).
+- Stepper, 124 × 44, bottom left: a white + that slides 80 right and goes clear once there is one, while − and the count fade in (180 ms; + moves in 220 ms). Numbers tick 4 up or down in 180 ms. The list ends with 220 of space.
+- White pill, 56 high, 122 above the bottom, only with something in the order (opacity 200 ms, rise 8 in 320 ms): the count in an ink circle, "View order" ("Add to tab" with a tab open), the subtotal.
+
+### Status (in the title's place)
+
+The title rises after 60 ms, the line after 150, the tile pops after 240.
+
+- On its way: "Order’s in." / "Being prepared, we’ll bring it out." or "Being prepared for table 12." ("Being prepared" shimmers, 2.4 s). A 64 tile, radius 20, with the first item's picture and a count badge, opens the Receipt.
+- Delivered: "Tab’s open." / "$X so far. Pay at the end." The tile shows a receipt and opens Your tab.
+- Closed: "Tab closed." / "Thanks! Paid $X." until the next order.
+
+### Coupon ticket
+
+Under the title while the round's coupon is unused; not a button. 342 × 96, radius 20, notches at x 76, a 76 stub in the player's print colour with a cup. "On the house" / "Free drink" / "Pick any drink, it’s on us" → "On your Lemonade"; its dashed circle fills with the print colour and a check. Lands from −14 at .97 scale (460 ms after 120). It covers one drink, the priciest in the order.
+
+### Your order
+
+- Lines 96 high, radius 24: an 80 picture, name, price, − n + with 40 buttons. Emptying the order glides back to the menu.
+- Money: Subtotal, Coupon if any, Sales tax, a line, Total (24/30). The same fade, gone 164 above the bottom.
+- First order: "Opens a tab. Pay once, when you’re done." (bottom 180); a 64 tile (bottom 108) "Open a tab on / Visa 4242 ›" opens the cards; "Open tab · $X" (bottom 40).
+- With a tab: the tile says "On your tab / Visa 4242" with the total after this order and opens Your tab; "Add to tab · $X". "Free" in place of $0.
+- Nowhere to bring it: the button says "Scan your table" and opens the scanner.
+- Busy: a spinner, about 1.1 s (600 ms when it is free).
+- Declined: "**Card declined.** Nothing was held. Try another card." in the note's place and a 2 px white ring on the tile; tapping the note opens the cards.
+
+## Sheets
+
+The app's sheet, at most the screen − 80 high.
+
+- **Open a tab on:** cards only, 64-high rows: a white 40 brand circle, "Visa •••• 4242", "Expires 08/28", a radio tick; "Add a card" with a dashed circle; Cancel.
+- **Add a card** (in the same sheet): number in fours, MM/YY, CVC, ZIP; 52-high fields, radius 16; "Saved on this phone for your next order."; Add card / Back. A first digit 2 or 5 is Mastercard, else Visa. Only the brand, last four and expiry are kept.
+- **Receipt:** "Today, 7:54 PM · Table 12", the lines, the coupon, Subtotal, Sales tax, Total, "On your tab · Visa •••• 4242", Done.
+- **Your tab:** "On Visa •••• 4242"; per order its time (· Table N), Being prepared or Delivered, and its items; "So far, incl. tax"; Close tab / Keep ordering.
+- **Close tab:** "Tip once, for everything on the tab"; No tip / 15 / 18 / 20% with amounts, 18% at first, on the subtotal minus the coupon; Tab so far, Tip (18%), Total; Pay $X / Back.
+- **Tab closed:** "2 orders this round", every line, Subtotal, Coupon, Sales tax, Tip, Paid; "Visa •••• 4242 · receipt sent to your email"; Done.
+- **Bring it to:** "Where you’re playing / We follow your ball, hole by hole" and "At a table / Scan the code on your table" ("Table 12 / Scan again to change table"); Cancel. Outside a round it is "Your table" with only the table, or "Table 12 / We bring your order to this table" and Done. Picking a table opens the scanner after 220 ms.
+
+## Table scanner
+
+A layer over the screen (opacity 240 ms, rise 24 in 360 ms): × and "Your table", Join's camera window, "Point at the code on your table." On a find the corners close, a white pill says "Table 12" with "We’ll bring your order here.", and it goes back after 1.3 s.
+
+## Rules
+
+- The first order opens a tab on a card: held, not charged. Later orders go on it; one tip and one payment when you close it. Staff close a tab left open at the end of the day.
+- An order is being prepared until it is delivered: 9 s in the fake service, or one more hole played, or 90 min.
+- A table holds until your ball is on the next tee; then orders follow your ball again. A table's code scanned with the phone's own camera opens Order with the table set.
+- Money is in cents. Sales tax is per venue (8%), on the subtotal minus the coupon.
+- The coupon is the round's: any phone, once. It is redeemed with the order that uses it, never by an order that is declined.

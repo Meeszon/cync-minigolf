@@ -82,6 +82,7 @@ interface VenueBrand {
 /** Course and par come with the round from the round service. */
 interface VenueRules {
   strokeCap: number;
+  salesTaxPercent: number;
 }
 
 export interface VenueFeatures {
