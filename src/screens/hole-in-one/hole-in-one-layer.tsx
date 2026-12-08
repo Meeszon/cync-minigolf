@@ -88,6 +88,8 @@ export const HoleInOneLayer = memo(function HoleInOneLayer({
       accessibilityElementsHidden={!run}
     >
       <MomentCanvas
+        // Fresh per moment: with unchanged props the idle canvas never drew a later one's motion.
+        key={run?.id ?? 'idle'}
         clock={clock}
         backAt={backAt}
         reduced={reduced}

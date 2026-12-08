@@ -85,8 +85,6 @@ export const MomentCanvas = memo(function MomentCanvas({
         color={holeInOneColors.dim}
         opacity={dimOpacity}
       />
-      {/* Mounted before any moment: when the dial lends a ball that is already still (a stroke,
-          then the cup), the clock starts a frame or two after the moment arrives. */}
       {art ? (
         <Group>
           <Circle
