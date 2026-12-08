@@ -140,12 +140,13 @@ export function fillNames() {
   }
 }
 
-export async function freshRound(here: StripScreen, ballCount: number) {
+export async function freshRound(here: StripScreen, ballCount: number, toRound = false) {
   if (here !== 'join') {
     router.dismissTo('/');
     await new Promise((resolve) => setTimeout(resolve, BACK_MS));
   }
   await joinNewRound(ballCount);
+  if (toRound) setTimeout(() => void skipToRound(), PICK_MS);
 }
 
 const ON_ROUND_MS = 400;

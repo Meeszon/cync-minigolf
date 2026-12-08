@@ -251,11 +251,17 @@ function JoinActions() {
         <DevAction
           compact
           grow
-          label="Open round"
-          accessibilityLabel="Open a new simulated round without joining it"
-          onPress={() => void startRoundOnly(ballCount).then(setOpened)}
+          label="→ Round"
+          accessibilityLabel="New round, straight to the round"
+          onPress={() => void freshRound('join', ballCount, true)}
         />
       </Pair>
+      <DevAction
+        compact
+        label="Open round"
+        accessibilityLabel="Open a new simulated round without joining it"
+        onPress={() => void startRoundOnly(ballCount).then(setOpened)}
+      />
       {openCode ? (
         <DevText size={16} mono weight="700" color={devColors.text} style={styles.code}>
           {`Code ${openCode}`}
