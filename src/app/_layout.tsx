@@ -12,6 +12,7 @@ import { cssGradient } from '@/components/ground';
 import { glideStackOptions } from '@/components/motion';
 import { DevTools } from '@/dev/dev-tools';
 import { roundStore } from '@/round/app-round';
+import { OrderLayer } from '@/screens/order/order-layer';
 import { useLoadedVenue } from '@/theme/fonts/use-loaded-venue';
 import { ThemeProvider } from '@/theme/theme-provider';
 import { useVenueStore } from '@/venue/venue-store';
@@ -64,11 +65,15 @@ export default function RootLayout() {
             <Stack.Screen name="pick-ball" options={glide} />
             <Stack.Screen name="round" options={glide} />
             <Stack.Screen name="group" options={glide} />
-            <Stack.Screen name="order" options={glide} />
+            <Stack.Screen
+              name="order"
+              options={{ presentation: 'transparentModal', animation: 'none' }}
+            />
             <Stack.Screen name="results" options={glide} />
             <Stack.Screen name="share" options={glide} />
             <Stack.Screen name="return-balls" options={glide} />
           </Stack>
+          <OrderLayer />
           <DevTools />
         </ThemeProvider>
       </KeyboardProvider>

@@ -5,7 +5,7 @@ import { Screen } from '@/components/screen/screen';
 import { orderStore } from '@/order/app-order';
 import { roundStore, useRound } from '@/round/app-round';
 import { BackToJoin } from '@/screens/back-to-join';
-import { orderFrom } from '@/screens/order/order-route';
+import { useOrderCover } from '@/screens/order/use-order-cover';
 import { roundKey } from '@/screens/round/round-key';
 import { RoundScreen } from '@/screens/round/round-screen';
 import { useRoundCover } from '@/screens/round/use-round-cover';
@@ -14,7 +14,9 @@ import { useRoundExit } from '@/screens/round/use-round-exit';
 /** Round not started and In round (docs/screens/in-round.md). */
 export default function RoundRoute() {
   const glide = useGlideScreen();
-  const { focused, covered, open } = useRoundCover(glide);
+  const cover = useRoundCover(glide);
+  const order = useOrderCover(glide);
+  const covered = cover.covered || order.covered;
   const status = useRound((s) => s.joinStatus);
   const round = useRound((s) => s.round);
   const game = useRound((s) => s.game);
@@ -22,11 +24,12 @@ export default function RoundRoute() {
   const you = useRound((s) => s.claimedBall);
   const { onFixingChange, onMomentChange } = useRoundExit({
     ended: game?.status === 'ended',
-    focused,
+    focused: cover.focused && !order.covered,
     glide,
   });
+  const { open } = cover;
   const onGroup = useCallback(() => open(1, '/group'), [open]);
-  const onOrder = useCallback(() => open(-1, orderFrom('round')), [open]);
+  const onOrder = order.open;
   const onOrderDrink = useCallback(() => {
     orderStore.getState().setCategory('drinks');
     onOrder();

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { simulatorControls, useRound } from '@/round/app-round';
 import { AUTOPLAY_SPEEDS } from '@/round/simulator';
+import { closeOrder } from '@/screens/order/order-page';
 import { useVenueStore } from '@/venue/venue-store';
 
 import {
@@ -331,7 +332,11 @@ export function AlwaysActions() {
         compact
         label="Panel"
         accessibilityLabel="Open the dev panel"
-        onPress={() => router.push('/dev/panel')}
+        onPress={() => {
+          // The panel is a route, under the Order layer.
+          closeOrder();
+          router.push('/dev/panel');
+        }}
       />
       <DevAction
         compact

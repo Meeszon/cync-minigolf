@@ -13,6 +13,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -47,6 +48,10 @@ export interface GlideScreen {
   reduceMotion: boolean;
   /** Calls `navigate` at once; this content glides out as the next screen's glides in. */
   go: (dir: GlideDirection, navigate: () => void) => void;
+  /** A layer comes over this screen without a route change: the content glides out. */
+  cover: (dir: GlideDirection) => void;
+  /** The layer has gone: the content glides back in. */
+  uncover: (dir: GlideDirection) => void;
 }
 
 const GlideContext = createContext<GlideScreen | null>(null);
@@ -120,9 +125,44 @@ export function useGlideScreen(): GlideScreen {
     [gone, outDir, reduceMotion],
   );
 
+  const cover = useCallback(
+    (dir: GlideDirection) => {
+      const { glide, glideReduced } = motion;
+      outDir.set(dir);
+      gone.set(
+        withTiming(1, {
+          ...evenWhenReduced,
+          duration: reduceMotion ? glideReduced.out : glide.out,
+          easing: bezier(motion.easing.out),
+        }),
+      );
+    },
+    [gone, outDir, reduceMotion],
+  );
+
+  const uncover = useCallback(
+    (dir: GlideDirection) => {
+      const { glide, glideReduced } = motion;
+      inDir.set(dir);
+      gone.set(0);
+      shown.set(0);
+      shown.set(
+        withDelay(
+          reduceMotion ? glideReduced.gap : glide.gap,
+          withTiming(1, {
+            ...evenWhenReduced,
+            duration: reduceMotion ? glideReduced.in : glide.in,
+            easing: bezier(motion.easing.out),
+          }),
+        ),
+      );
+    },
+    [gone, inDir, reduceMotion, shown],
+  );
+
   return useMemo(
-    () => ({ shown, gone, inDir, outDir, reduceMotion, go }),
-    [go, gone, inDir, outDir, reduceMotion, shown],
+    () => ({ shown, gone, inDir, outDir, reduceMotion, go, cover, uncover }),
+    [cover, go, gone, inDir, outDir, reduceMotion, shown, uncover],
   );
 }
 

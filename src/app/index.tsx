@@ -7,7 +7,7 @@ import { Screen } from '@/components/screen/screen';
 import { useOrder } from '@/order/app-order';
 import { roundStore, useRound } from '@/round/app-round';
 import { JoinScreen } from '@/screens/join/join-screen';
-import { openJoinedRound } from '@/screens/open-joined-round';
+import { useOrderCover } from '@/screens/order/use-order-cover';
 
 const FRESH_AFTER_MS = 600;
 
@@ -27,26 +27,17 @@ export default function JoinRoute() {
     if (result !== 'joined') joiningHere.current = false;
     return result;
   }, []);
-  // Opened from a table's code meanwhile, Order is on top and leads to the round itself.
-  const onJoined = useCallback(() => {
-    if (navigation.isFocused()) glide.go(1, () => router.push('/pick-ball'));
-  }, [glide, navigation]);
+  const onJoined = useCallback(() => glide.go(1, () => router.push('/pick-ball')), [glide]);
   const couponWaits = useOrder((s) => s.round?.coupon ?? false);
-  const onOrder = useCallback(
-    () =>
-      glide.go(-1, () => {
-        setCameraLive(false);
-        router.push('/order');
-      }),
-    [glide],
-  );
+  const order = useOrderCover(glide);
 
   // Joined elsewhere (a resumed round, the dev panel): Pick your ball is pushed under the round
   // so the round's group button has it to go back to.
   useEffect(() => {
     if (status === 'idle') joiningHere.current = false;
     if (status === 'joined' && !joiningHere.current && navigation.isFocused()) {
-      openJoinedRound(router.push);
+      router.push('/pick-ball');
+      if (roundStore.getState().enteredRound) router.push('/round');
     }
   }, [navigation, status]);
 
@@ -89,9 +80,9 @@ export default function JoinRoute() {
         key={fresh}
         join={join}
         onJoined={onJoined}
-        onOrder={onOrder}
+        onOrder={order.open}
         orderBadge={couponWaits}
-        cameraLive={cameraLive}
+        cameraLive={cameraLive && !order.covered}
       />
       <BallWarmup />
     </GlideProvider>

@@ -1,6 +1,6 @@
 import { gameState, type Round, type RoundEvent } from '@/domain';
 
-import { couponPrint, orderCentre, orderExit, orderFrom } from './order-route';
+import { couponPrint, orderCentre } from './order-route';
 
 const round: Round = {
   joinCode: '1234',
@@ -44,12 +44,6 @@ const ended = play([
   { type: 'ballHoled', hole: 2, ball: 'B' },
 ]);
 
-describe('orderFrom', () => {
-  it('says where Order came from', () => {
-    expect(orderFrom('round')).toEqual({ pathname: '/order', params: { from: 'round' } });
-  });
-});
-
 describe('orderCentre', () => {
   it("is Join's ring outside a round, and before going on to it", () => {
     expect(orderCentre({ round: null, game: null, enteredRound: false })).toEqual({ kind: 'join' });
@@ -57,53 +51,21 @@ describe('orderCentre', () => {
   });
 
   it("is the round's hole ring, not yet a button's look before it starts", () => {
-    expect(orderCentre({ round, game: onHole2, enteredRound: true }, 'round')).toMatchObject({
+    expect(orderCentre({ round, game: onHole2, enteredRound: true })).toMatchObject({
       kind: 'round',
       hole: 2,
       holes: 2,
       started: true,
     });
-    expect(orderCentre({ round, game: notStarted, enteredRound: true }, 'round')).toMatchObject({
+    expect(orderCentre({ round, game: notStarted, enteredRound: true })).toMatchObject({
       kind: 'round',
       hole: 1,
       started: false,
     });
   });
 
-  it("keeps the round's ring over a round that ended meanwhile; the flag over Return balls", () => {
-    expect(orderCentre({ round, game: ended, enteredRound: true }, 'round').kind).toBe('round');
-    expect(orderCentre({ round, game: ended, enteredRound: true }, 'returnBalls').kind).toBe(
-      'roundOver',
-    );
-    // Opened by a table's code over a finished round.
+  it('is the flag once the round is over', () => {
     expect(orderCentre({ round, game: ended, enteredRound: true }).kind).toBe('roundOver');
-  });
-});
-
-describe('orderExit', () => {
-  it('goes back to the screen under it', () => {
-    const exit = (under: string) => orderExit({ under, status: 'joined', ballsReturned: false });
-    expect(exit('round')).toBe('back');
-    expect(exit('return-balls')).toBe('back');
-    expect(orderExit({ under: 'index', status: 'idle', ballsReturned: false })).toBe('join');
-  });
-
-  it('leaves for Join when the desk closed the round while Order was open', () => {
-    expect(orderExit({ under: 'return-balls', status: 'joined', ballsReturned: true })).toBe(
-      'leave',
-    );
-  });
-
-  it('goes to Join once the round is gone', () => {
-    expect(orderExit({ under: 'round', status: 'idle', ballsReturned: false })).toBe('join');
-    expect(orderExit({ under: 'round', status: 'wrongCode', ballsReturned: false })).toBe('join');
-  });
-
-  it('opened cold, leads to Join, or into a round that resumed meanwhile', () => {
-    expect(orderExit({ under: undefined, status: 'resuming', ballsReturned: false })).toBe('join');
-    expect(orderExit({ under: undefined, status: 'joined', ballsReturned: false })).toBe('enter');
-    expect(orderExit({ under: 'index', status: 'joined', ballsReturned: false })).toBe('enter');
-    expect(orderExit({ under: 'index', status: 'resuming', ballsReturned: false })).toBe('back');
   });
 });
 

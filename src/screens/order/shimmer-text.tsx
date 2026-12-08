@@ -16,6 +16,8 @@ import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 import type { TextVariant } from '@/theme/typography';
 
+import { useLayerShown } from './layer-shown';
+
 /** The light's width and the way it goes per sweep, in text widths. */
 const SHIMMER = { sweep: 2400, dim: 0.62, light: 0.75, travel: 2.5 } as const;
 
@@ -50,8 +52,10 @@ export function ShimmerText({ children, variant, color }: ShimmerTextProps) {
 function Light({ tint }: { tint: string }) {
   const [width, setWidth] = useState(0);
   const sweep = useSharedValue(0);
+  const shown = useLayerShown();
 
   useEffect(() => {
+    if (!shown) return;
     sweep.set(
       withRepeat(
         withTiming(1, { ...evenWhenReduced, duration: SHIMMER.sweep, easing: Easing.linear }),
@@ -59,7 +63,7 @@ function Light({ tint }: { tint: string }) {
       ),
     );
     return () => cancelAnimation(sweep);
-  }, [sweep]);
+  }, [shown, sweep]);
 
   const light = useAnimatedStyle(() => ({
     transform: [{ translateX: width * (sweep.get() * SHIMMER.travel - SHIMMER.light) }],
