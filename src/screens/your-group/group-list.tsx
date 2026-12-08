@@ -1,7 +1,6 @@
 import { useEffect, useMemo, type ComponentProps } from 'react';
 import { StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
-  useAnimatedKeyboard,
   useAnimatedReaction,
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -13,7 +12,12 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import type { BallArt } from '@/components/ball';
-import { GlideSwapView, useGlideSwap, type GlideDirection } from '@/components/motion';
+import {
+  GlideSwapView,
+  useGlideSwap,
+  useKeyboardHeight,
+  type GlideDirection,
+} from '@/components/motion';
 import { PlayerRow, rowSeatMark } from '@/components/players/player-row';
 import { TitleBlock } from '@/components/screen/title-block';
 import { NAME_MAX_LENGTH } from '@/domain';
@@ -283,7 +287,7 @@ const PICK_TITLE_TOP = PICK_LAYOUT.titleTop;
 function useListLift(geometry: GroupGeometry, focusedRow: SharedValue<number>, visible: boolean) {
   const theme = useTheme();
   const { height } = useWindowDimensions();
-  const keyboard = useAnimatedKeyboard();
+  const keyboard = useKeyboardHeight();
   const { rowHeight, rowGap, keyboardGap } = theme.layout;
   const row = useSharedValue(-1);
   const active = useDerivedValue(() => visible);
@@ -295,20 +299,20 @@ function useListLift(geometry: GroupGeometry, focusedRow: SharedValue<number>, v
         row.set(-1);
         return;
       }
-      const moving = keyboard.height.get() > 0 && before !== null && before >= 0;
+      const moving = keyboard.get() > 0 && before !== null && before >= 0;
       row.set(moving ? withTiming(next, { duration: 250 }) : next);
     },
   );
   // Once the keyboard is down and Your group has gone, no row is being typed in.
   useAnimatedReaction(
-    () => keyboard.height.get() <= 0 && !active.get(),
+    () => keyboard.get() <= 0 && !active.get(),
     (idle) => {
       if (idle && focusedRow.get() >= 0) focusedRow.set(-1);
     },
   );
 
   const lift = useDerivedValue(() => {
-    const kb = keyboard.height.get();
+    const kb = keyboard.get();
     const i = row.get();
     if (kb <= 0 || i < 0) return 0;
     const bottom =

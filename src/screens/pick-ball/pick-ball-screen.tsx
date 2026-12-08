@@ -2,8 +2,8 @@ import { Canvas } from '@shopify/react-native-skia';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
+import { useKeyboardHandler } from 'react-native-keyboard-controller';
 import Animated, {
-  useAnimatedKeyboard,
   useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
@@ -19,7 +19,7 @@ import { Ball, SeatBall, useBallArt } from '@/components/ball';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { TextField } from '@/components/fields/text-field';
-import { bezier, GlideView, useGlideSwap } from '@/components/motion';
+import { bezier, GlideView, useGlideSwap, useKeyboardHeight } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { HELP_BUTTON_LABEL, HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
@@ -33,6 +33,7 @@ import { GROUP_COPY, type GroupRow } from '../your-group/group-flow';
 import { GroupList, useGroupGeometry, yourSeatSpot } from '../your-group/group-list';
 import { useGroupNames } from '../your-group/use-group-names';
 import { ColorRing } from './color-ring';
+import { KEYBOARD_DOWN, liftOnTheWay } from './keyboard-travel';
 import {
   isAway,
   isGrouping,
@@ -381,7 +382,8 @@ function useKeyboardLift({
 }) {
   const { height } = useWindowDimensions();
   const theme = useTheme();
-  const keyboard = useAnimatedKeyboard();
+  const keyboard = useKeyboardHeight();
+  const travel = useSharedValue(KEYBOARD_DOWN);
   const blockHeight = useSharedValue(0);
   const gap = theme.layout.keyboardGap;
   // The room TextField keeps for its error line under the field.
@@ -392,11 +394,25 @@ function useKeyboardLift({
   }, [error, errorShown]);
 
   const lift = useDerivedValue(() => {
-    const kb = keyboard.height.get();
-    if (kb <= 0 || blockHeight.get() === 0) return 0;
+    if (blockHeight.get() === 0) return 0;
+    const { toHeight } = travel.get();
     const bottom = nameTop + blockHeight.get() - errorRoom * (1 - error.get());
-    return Math.max(0, bottom + gap - (height - kb));
+    const restingLift = toHeight > 0 ? Math.max(0, bottom + gap - (height - toHeight)) : 0;
+    return liftOnTheWay(travel.get(), keyboard.get(), restingLift);
   });
+  useKeyboardHandler(
+    {
+      onStart: (event) => {
+        'worklet';
+        travel.set({
+          fromHeight: keyboard.get(),
+          toHeight: event.height,
+          fromLift: lift.get(),
+        });
+      },
+    },
+    [],
+  );
 
   const ballLift = useDerivedValue(() => Math.min(lift.get(), Math.max(0, ballRoom)));
   useAnimatedReaction(

@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { loadGlyphFont, preloadBallArt } from '@/components/ball';
@@ -52,19 +53,21 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={styles.root}>
-      <ThemeProvider venue={venue}>
-        <StatusBar style="light" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundImage: ground } }}>
-          <Stack.Screen name="index" options={glide} />
-          <Stack.Screen name="pick-ball" options={glide} />
-          <Stack.Screen name="round" options={glide} />
-          <Stack.Screen name="group" options={glide} />
-          <Stack.Screen name="results" options={glide} />
-          <Stack.Screen name="share" options={glide} />
-          <Stack.Screen name="return-balls" options={glide} />
-        </Stack>
-        <DevTools />
-      </ThemeProvider>
+      <KeyboardProvider>
+        <ThemeProvider venue={venue}>
+          <StatusBar style="light" />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundImage: ground } }}>
+            <Stack.Screen name="index" options={glide} />
+            <Stack.Screen name="pick-ball" options={glide} />
+            <Stack.Screen name="round" options={glide} />
+            <Stack.Screen name="group" options={glide} />
+            <Stack.Screen name="results" options={glide} />
+            <Stack.Screen name="share" options={glide} />
+            <Stack.Screen name="return-balls" options={glide} />
+          </Stack>
+          <DevTools />
+        </ThemeProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

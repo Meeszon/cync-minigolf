@@ -13,5 +13,6 @@ export { GlideSwapView } from './glide-swap-view';
 export { reducedDelay, useTimeline } from './timeline';
 export { FadeSwapView, useFadeSwap } from './use-fade-swap';
 export { useGlideSwap } from './use-glide-swap';
+export { useKeyboardHeight } from './use-keyboard-height';
 export { useSharedValues } from './use-shared-values';
 export { useShake } from './use-shake';
