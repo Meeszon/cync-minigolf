@@ -2,13 +2,13 @@
 
 const QUARTER = Math.PI / 2;
 
-/** Half the angle left out at the top so nothing is within `gap` of the circle's top point. */
+/** Half the angle to leave out, so nothing is within `gap` of the circle's top point. */
 export function gapHalfAngle(gap: number, radius: number): number {
   'worklet';
   return gap > 0 ? 2 * Math.asin(Math.min(1, gap / (2 * radius))) : 0;
 }
 
-export interface GapArcs {
+interface GapArcs {
   /** From the gap's right end to 3 o'clock; empty when closed. */
   head: string;
   headOffset: number;
@@ -17,11 +17,7 @@ export interface GapArcs {
   tailOffset: number;
 }
 
-/**
- * The dashed circle (centre `c, c`, radius `r`) with `half` radians left out either side of its
- * top. Its dashes sit where a whole circle's do (that starts at 3 o'clock and runs clockwise), so
- * they stay put while the gap opens and closes and only the ends trim.
- */
+/** Offset so the dashes sit where a whole circle's do: as the gap moves, only its ends trim. */
 export function gapArcs(c: number, r: number, half: number, period: number): GapArcs {
   'worklet';
   const wrap = (d: number) => ((d % period) + period) % period;

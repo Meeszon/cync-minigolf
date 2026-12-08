@@ -24,7 +24,7 @@ import {
   stepSpin,
 } from './spin';
 
-export interface BallSpinControls {
+interface BallSpinControls {
   /** Lets the finger spin the ball (true) or not; a running spin carries on. */
   setEnabled: (on: boolean) => void;
   /** Rolls home over `seconds` while a motion takes the ball elsewhere. */

@@ -34,7 +34,7 @@ export const googleFontFaces = {
   HankenGrotesk_900Black,
 } as const;
 
-export type GoogleFontFace = keyof typeof googleFontFaces;
+type GoogleFontFace = keyof typeof googleFontFaces;
 
 /** Licensed faces, each with the free stand-in used when the file is not on this machine. */
 export const licensedFontFaces = {
@@ -47,7 +47,7 @@ export const licensedFontFaces = {
   'AreaNormal-Extrablack': 'HankenGrotesk_900Black',
 } as const satisfies Record<string, GoogleFontFace>;
 
-export type LicensedFontFace = keyof typeof licensedFontFaces;
+type LicensedFontFace = keyof typeof licensedFontFaces;
 
 export type FontFace = GoogleFontFace | LicensedFontFace;
 
@@ -74,7 +74,7 @@ export function resolveFontFace(face: FontFace, licensed: LicensedFontAssets): R
 }
 
 /** Drawn by Skia from the file for the ball print, never registered for text. */
-export const ballOnlyFontFaces = { Unbounded_800ExtraBold } as const;
+const ballOnlyFontFaces = { Unbounded_800ExtraBold } as const;
 
 export type BallFontFace = FontFace | keyof typeof ballOnlyFontFaces;
 

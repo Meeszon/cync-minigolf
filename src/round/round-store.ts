@@ -58,7 +58,7 @@ export interface RoundState {
   setRules(rules: GameRules): void;
 }
 
-export interface RoundStoreOptions {
+interface RoundStoreOptions {
   service: RoundService;
   /** AsyncStorage in the app. */
   storage: KeyValueStorage;
@@ -224,10 +224,7 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
 }
 
 /** The first copy of a `seq` wins. Returns the same array when nothing is new. */
-export function mergeEvents(
-  events: readonly RoundEvent[],
-  incoming: readonly RoundEvent[],
-): RoundEvent[] {
+function mergeEvents(events: readonly RoundEvent[], incoming: readonly RoundEvent[]): RoundEvent[] {
   const seen = new Set(events.map((e) => e.seq));
   const fresh = incoming.filter((e) => {
     if (seen.has(e.seq)) return false;

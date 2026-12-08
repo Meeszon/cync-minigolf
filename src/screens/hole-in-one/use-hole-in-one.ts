@@ -29,7 +29,7 @@ export interface PlayingMoment {
   content: MomentContent;
 }
 
-export interface HoleInOneState {
+interface HoleInOneState {
   /** The game as shown: the turn held on the ball that holed until its moment lets go. */
   shownGame: GameState;
   moment: PlayingMoment | null;

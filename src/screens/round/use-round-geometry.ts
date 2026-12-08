@@ -25,6 +25,7 @@ export function useRoundGeometry({
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const headerBottom = useHeaderBottom();
+  const navTop = height - insets.bottom - theme.round.navHeight;
 
   const geometry = useMemo(
     () =>
@@ -32,15 +33,13 @@ export function useRoundGeometry({
         width,
         height,
         headerBottom,
-        navTop: height - insets.bottom - theme.round.navHeight,
+        navTop,
         players,
         layout: theme.round,
         fix: theme.fix,
       }),
-    [headerBottom, height, insets.bottom, players, theme.fix, theme.round, width],
+    [headerBottom, height, navTop, players, theme.fix, theme.round, width],
   );
-
-  const navTop = height - insets.bottom - theme.round.navHeight;
 
   const momentLayout = useMemo<MomentLayout>(() => {
     const inset = theme.layout.screenInset;

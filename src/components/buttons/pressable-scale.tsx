@@ -15,7 +15,7 @@ import { bezier, evenWhenReduced } from '../motion/easing';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export interface PressableScaleProps extends Omit<PressableProps, 'style' | 'children'> {
+interface PressableScaleProps extends Omit<PressableProps, 'style' | 'children'> {
   /** How far it shrinks while pressed. */
   press?: 'pill' | 'round' | 'none';
   /** A fill that fades in while pressed. */

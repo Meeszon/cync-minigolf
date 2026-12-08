@@ -1,7 +1,7 @@
 import { gameState, type RoundEvent } from '@/domain';
 
 import { autoplayScript, simulatedRound } from './autoplay';
-import { courseFor, simulatedCourse } from './course';
+import { courseFor } from './course';
 
 const rules = { strokeCap: 9 };
 
@@ -24,7 +24,7 @@ const seeds = Array.from({ length: 60 }, (_, i) => i + 1);
 describe('simulatedRound', () => {
   it('has the made-up course, the asked number of balls and a 4-digit join code', () => {
     const round = simulatedRound(7, 5);
-    expect(round.course).toBe(simulatedCourse);
+    expect(round.course).toBe(courseFor(18));
     expect(round.balls).toHaveLength(5);
     expect(new Set(round.balls.map((b) => b.id)).size).toBe(5);
     expect(round.joinCode).toMatch(/^\d{4}$/);
@@ -37,7 +37,7 @@ describe('simulatedRound', () => {
 
   it('has the 9-hole course when asked', () => {
     expect(simulatedRound(7, 5, 9).course).toBe(courseFor(9));
-    expect(simulatedRound(7, 5, 18).course).toBe(simulatedCourse);
+    expect(simulatedRound(7, 5, 18).course).toBe(courseFor(18));
   });
 
   it('keeps 2 to 6 balls', () => {
@@ -48,10 +48,9 @@ describe('simulatedRound', () => {
 
 describe('the course', () => {
   it('has 18 holes with pars from 2 to 4', () => {
-    expect(simulatedCourse.holes.map((h) => h.number)).toEqual(
-      Array.from({ length: 18 }, (_, i) => i + 1),
-    );
-    for (const hole of simulatedCourse.holes) {
+    const { holes } = courseFor(18);
+    expect(holes.map((h) => h.number)).toEqual(Array.from({ length: 18 }, (_, i) => i + 1));
+    for (const hole of holes) {
       expect(hole.par).toBeGreaterThanOrEqual(2);
       expect(hole.par).toBeLessThanOrEqual(4);
     }

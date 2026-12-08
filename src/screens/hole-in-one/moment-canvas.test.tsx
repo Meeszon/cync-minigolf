@@ -52,10 +52,7 @@ const art = {
 } as unknown as BallArt;
 const content = {
   ball: 'red',
-  hole: 3,
   seat: 0,
-  name: 'Alex',
-  glyph: '1',
   print: '#C0392B',
   fill: '#E57368',
   aceLine: 'Alex aced hole 3',

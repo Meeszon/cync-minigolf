@@ -21,7 +21,7 @@ import { useShake } from '../motion/use-shake';
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 /** When each step of the code-accepted sequence starts, in ms after the code is right. */
-export const ACCEPTED = {
+const ACCEPTED = {
   /** Between one box turning white and the next. */
   stagger: 50,
   merge: 420,

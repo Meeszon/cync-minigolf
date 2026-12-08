@@ -88,7 +88,6 @@ export function Toast({ message, bottom, style }: ToastProps) {
           exiting={FadeOut.duration(theme.motion.toast.out).reduceMotion(ReduceMotion.Never)}
           accessibilityRole="alert"
           style={[
-            styles.card,
             {
               maxWidth: theme.layout.toastMaxWidth,
               backgroundColor: theme.colors.card,
@@ -114,7 +113,6 @@ const styles = StyleSheet.create({
     zIndex: 6,
     alignItems: 'center',
   },
-  card: {},
   centre: {
     textAlign: 'center',
   },

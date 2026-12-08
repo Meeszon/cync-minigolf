@@ -8,8 +8,6 @@ export const scoresLayout = {
   headPadTop: 8,
   headGap: 8,
   headDot: 32,
-  headRing: 2,
-  headRingGap: 2,
   namePadX: 2,
   boxPad: 8,
   boxRadius: 20,

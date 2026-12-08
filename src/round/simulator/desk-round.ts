@@ -14,7 +14,7 @@ export interface DeskRound {
 export const DESK_ROUND_DEFAULTS = { joinCode: '1234', ballCount: 4, speed: 1 } as const;
 
 /** Build settings as text (`EXPO_PUBLIC_SIM_*`); one unset or invalid takes its default. */
-export interface DeskRoundSettings {
+interface DeskRoundSettings {
   joinCode?: string;
   speed?: string;
   seed?: string;

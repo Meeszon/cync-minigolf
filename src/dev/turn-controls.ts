@@ -3,7 +3,7 @@
 import type { BallId, GameState, Round } from '@/domain';
 import type { SensorEvent } from '@/round/simulator';
 
-export interface TurnControls {
+interface TurnControls {
   /** Null outside a live turn or with no simulated round. */
   ball: BallId | null;
   hole: number | null;

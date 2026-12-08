@@ -5,13 +5,11 @@ import type { RankRow } from '@/components/ranking/rank-list';
 import { colorsOf, type BallId, type GameState, type HoleScore, type Round } from '@/domain';
 
 /** One ball on the dial; its seat is its place in the group, fixed for the round. */
-export interface DialBallView {
+interface DialBallView {
   ball: BallId;
   seat: number;
-  print: string;
   /** The putt count while it is live ("0": the venue's logo), else the initial. */
   glyph: string;
-  initial: string;
   strokes: Readonly<Record<number, number>>;
 }
 
@@ -104,9 +102,7 @@ export function roundView(game: GameState, round: Round): RoundView {
     return {
       ball: b.id,
       seat,
-      print: colorsOf(b.colorName).print,
       glyph: !started ? '0' : inSpot ? String(scoreOn(b.id)?.strokes ?? 0) : initial,
-      initial,
       strokes: Object.fromEntries(holes.map((h) => [h.hole, h.strokes])),
     };
   });

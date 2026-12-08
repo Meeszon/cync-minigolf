@@ -1,4 +1,4 @@
-export type DockSide = 'left' | 'right';
+type DockSide = 'left' | 'right';
 
 export interface Dock {
   side: DockSide;
@@ -14,7 +14,7 @@ export interface DockArea {
   inset: number;
 }
 
-export interface DockSize {
+interface DockSize {
   width: number;
   height: number;
 }

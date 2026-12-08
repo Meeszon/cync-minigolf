@@ -282,7 +282,7 @@ autoplay.
 
 | Component | API | Used later by |
 |---|---|---|
-| `BallDial` (`components/dial/ball-dial.tsx`) | new: `lend(seat, onStill(pose))`, `giveBack(seat)`. The seat's shadow follows its pose's opacity. `DIAL_PITCH`, `DIAL_PRINT_SCALE` exported. | |
+| `BallDial` (`components/dial/ball-dial.tsx`) | new: `lend(seat, onStill(pose))`; the moment shows it again itself (pose opacity). The seat's shadow follows its pose's opacity. `DIAL_PITCH`, `DIAL_PRINT_SCALE` exported. | |
 | `DialCircle` | new: `hidden` (fades out 240 ms ease-out after 60, back 300 ms ease-out; reduced 200 ms both ways, no delay) | |
 | `Ball` | the cup is now the walkthrough's flat cup, a Skia runtime shader (`cup-shader.ts`), sized with the hole. `cupLip` per venue. | the ball spike |
 | `hole-in-one.ts` (`components/ball/`) | the drop's worklets (`holeOpening`, `holeClosing`, `holeLook`, `holeSink`, `holeShadow`, `HOLE_CLOSE_AT`), shared with the ball spike | |

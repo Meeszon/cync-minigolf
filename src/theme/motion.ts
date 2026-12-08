@@ -6,16 +6,7 @@ export const motion = {
     sheet: [0.32, 0.72, 0, 1],
     pop: [0.34, 1.56, 0.64, 1],
   },
-  duration: {
-    fast: 160,
-    exit: 200,
-    base: 280,
-    enter: 380,
-    swap: 460,
-    sheetIn: 500,
-    sheetOut: 340,
-    travel: 760,
-  },
+  duration: { fast: 160, base: 280, swap: 460 },
   press: { pill: 0.97, round: 0.95 },
   /** Titles go `title` times as far. */
   glide: { out: 140, in: 260, gap: 80, away: 12, from: 24, title: 0.5 },

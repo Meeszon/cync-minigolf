@@ -1,7 +1,8 @@
 // What Scores shows, picked and worded from the game state.
 
 import { initialOf } from '@/components/ball/initial';
-import type { ScoreCell, ScoreColumn, ScoreRow } from '@/components/scores/score-grid';
+import type { ScoreColumn, ScoreRow } from '@/components/scores/score-grid';
+import type { ScoreCell } from '@/components/scores/score-tile';
 import { colorsOf, type BallId, type GameState, type HoleScore, type Round } from '@/domain';
 
 import { formatVsPar } from './round-view';

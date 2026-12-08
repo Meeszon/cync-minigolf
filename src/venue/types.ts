@@ -67,7 +67,7 @@ export interface VenueBall {
   seatMark: BallMark;
 }
 
-export interface VenueBrand {
+interface VenueBrand {
   appName: string;
   colors: VenueColors;
   gradients: {
@@ -80,7 +80,7 @@ export interface VenueBrand {
 }
 
 /** Course and par come with the round from the round service. */
-export interface VenueRules {
+interface VenueRules {
   strokeCap: number;
 }
 

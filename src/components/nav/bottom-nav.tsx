@@ -18,7 +18,7 @@ import { Icon } from '../icon';
 import { bezier, evenWhenReduced } from '../motion/easing';
 import { NumberRing } from './number-ring';
 
-export type NavCentre =
+type NavCentre =
   | { kind: 'join' }
   /** The round is over and this phone has not left it yet. */
   | { kind: 'roundOver'; label: string }

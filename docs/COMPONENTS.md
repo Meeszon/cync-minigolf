@@ -12,7 +12,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 ## Screen and navigation
 
 - `Screen`: `screen/screen.tsx`, `ground.tsx`. The venue's gradient ground behind every screen.
-- `ScreenHeader`: `screen/screen-header.tsx`. Header row: round button each side, title between; title swaps, title-as-switch with chevron, and the hole stepper (`HeaderStepper`, Fix).
+- `ScreenHeader`: `screen/screen-header.tsx`. Header row: round button each side, title between; title swaps, title-as-switch with chevron, and the hole stepper (`HeaderStepper` in `screen/header-stepper.tsx`, Fix).
 - `HeaderSwap`: `screen/header-swap.tsx`. Two header buttons in one place, cross-fading. Join, Round, Results.
 - `BottomNav` + `NumberRing`: `nav/bottom-nav.tsx`, `nav/number-ring.tsx`. Order · centre · Stats; the centre is Join's ring, the round's hole-number ring (taps Hole ⇄ Scores) or the finished round's flag ring; `useBottomNavSpace` for content above Join's nav. Join, Not started, Round, Scores, HIO, Return balls.
 - `TitleBlock`: `screen/title-block.tsx`. Centred heading with an optional line under it (`titleVariant`). Pick, Name, Group, Group in round, Return balls.
@@ -46,7 +46,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `useBallSpin`: `ball/use-ball-spin.ts`, `ball/spin.ts`. A finger spins a ball (its pose's extra turn), with fling and settle to the logo. Your name.
 - `BallDot`: `ball/ball-dot.tsx`. Flat ball circle with the initial, for lists. Round, Scores, Results.
 - `CentredGlyph`: `centred-glyph.tsx`. A lone letter or digit exactly centred in every venue's font; never set an initial with a lineHeight (`centredNumberStyle` for two-digit numbers).
-- `BallDial`: `dial/ball-dial.tsx`, `dial/dial-motion.ts`. All the round's balls on one canvas; rolls, putt tumbles, and `lend`/`giveBack` of a ball to another canvas. Round, HIO.
+- `BallDial`: `dial/ball-dial.tsx`, `dial/dial-motion.ts`. All the round's balls on one canvas; rolls, putt tumbles, and `lend` of a ball to another canvas. Round, HIO.
 - Dial layout: `dial/dial-layout.ts`. Slot angles and `planTurn` (balls only ever roll one way round). Round.
 - `DialCircle`: `dial/dial-circle.tsx`. The dashed line the balls roll along. Round, HIO.
 - Cup: `ball/cup-shader.ts`, `ball/hole-in-one.ts`. The cup shader and drop timing for a hole in one. HIO.
@@ -55,12 +55,12 @@ Paths below are under `src/components/` unless they start with `screens/`.
 
 - `PlayerRow`: `players/player-row.tsx`. Player card with seat ball, name and tag, or an inline name field. Group, Group in round.
 - `RankList`: `ranking/rank-list.tsx`. Ranked players with a gliding highlight on the active row; edit mode for Fix. Round, Fix.
-- `ScoreGrid`: `scores/score-grid.tsx`, `score-grid-layout.ts`, `heat.ts`. The heat grid of holes × players. Scores.
+- `ScoreGrid`: `scores/score-grid.tsx`, `score-tile.tsx`, `score-grid-mask.tsx`, `score-grid-layout.ts`, `heat.ts`. The heat grid of holes × players. Scores.
 
 ## Motion
 
 - Glide transition: `motion/glide-screen.tsx`, stack options in `app/_layout.tsx`. The push between screens (`useGlideScreen`, `GlideProvider`, `GlideView`). Join stays mounted under the round's screens (Back and leaving go down to it with `dismissTo`).
-- Motion helpers: `motion/`. `bezier`, `evenWhenReduced`, `useTimeline`, `useShake`, `useGlideSwap` / `GlideSwapView`, `useFadeSwap` / `FadeSwapView`.
+- Motion helpers: `motion/`. `bezier`, `evenWhenReduced`, `useTimeline`, `useShake`, `useGlideSwap` / `GlideSwapView`, `useFadeSwap` / `FadeSwapView`, `useKeyboardHeight`.
 - Haptics: `motion/haptics.ts`. `haptics.tick / soft / tap / thud / success / error`, the app's only haptics (DECISIONS › Haptics): at most one per 150 ms (success and error win over a quieter one), silent with the app not in front; `roundHaptics` names the round's on top. The only importer of `expo-haptics` (ESLint).
 
 ## Screen-only parts
@@ -70,11 +70,11 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `screens/your-group/`: Your group's rows and naming, the list, and Your group during the round (`group-round-screen.tsx`).
 - `screens/round/`: Not started, In round, Scores and Fix a score as one screen (`round-screen.tsx`); header, hole view, dial runner, Scores layer, Fix state, `TeeCircle`, `InstructionSheet`. Pure, tested logic in `*-view.ts`, `dial-plan.ts`, `round-layout.ts`.
 - `screens/hole-in-one/`: `HoleInOneLayer` + `useHoleInOne` and the `Coupon`; plan in `moment-plan.ts`, what shows in `hole-in-one-view.ts`.
-- `screens/results/`: `PodiumCard`, `RaceCard`, `LeaderboardCard`, `Crown`, `Fireworks`, `FlyLayer` (`carry.tsx`), `ResultsHeader`, `CloseResultsSheet`.
+- `screens/results/`: `PodiumCard`, `RaceCard`, `LeaderboardCard`, `Crown`, `Fireworks`, `FlyLayer` (`carry.tsx`), `StepTrack`, `ScorecardCover`, `ResultsHeader`, `CloseResultsSheet`; the steps, fireworks and swipe in `use-*.ts`.
 - `screens/return-balls/`: Return balls; what it says in `return-balls-view.ts`.
 - `screens/share/`: Share, over Results (`share-screen.tsx`); what the cards say in `share-view.ts`, the phone's camera, Photos and share sheet in `share-actions.ts`.
   - `CardCarousel` (`card-carousel.tsx`): the swipe carousel, one position for cards and dots; tap a side card, Adjustable for VoiceOver.
-  - `Paper`, `PaperHead`, `TotalsList`, `PaperGrid`, `DashedRule` (`scorecard-paper.tsx`): the paper scorecard and its parts; only the paper is captured.
+  - `Paper`, `PaperHead`, `TotalsList`, `PaperGrid` (`scorecard-paper.tsx`): the paper scorecard and its parts; only the paper is captured.
   - `TotalsCard`, `HolesCard`, `PhotoCard` (`scorecards.tsx`): the three cards.
   - `SaveButton` (`save-button.tsx`): the header's Save to Photos, with the tick once saved.
   - `ShareGlyph` (`share-icons.tsx`): download and swap icons, until they join `Icon`.

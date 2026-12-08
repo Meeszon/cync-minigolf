@@ -15,14 +15,14 @@ const LIGHT_GROUND = (() => {
 /** How far round the hole the cup's image reaches, in ball radii (its halo). */
 export const CUP_MARGIN = 1.25;
 /** How deep the white band reaches, in ball radii. */
-export const CUP_BAND = 0.6;
+const CUP_BAND = 0.6;
 /** Lip line widths are in units of a 56 pt ball radius. */
 const CUP_UNIT = 56;
 /**
  * Screen pixels every edge fades over, computed from the drawn size since runtime shaders have
  * no fwidth. One pixel reads hard on a 3× screen.
  */
-export const CUP_SOFT = 1.5;
+const CUP_SOFT = 1.5;
 
 const f = (x: number) => x.toFixed(6);
 

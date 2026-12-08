@@ -24,7 +24,7 @@ export interface BallArt {
 
 let effect: SkRuntimeEffect | null = null;
 
-export function ballEffect(): SkRuntimeEffect {
+function ballEffect(): SkRuntimeEffect {
   if (!effect) {
     effect = Skia.RuntimeEffect.Make(ballShaderSource(dimpleRadius(dimpleCentres().length)));
     if (!effect) throw new Error('The ball shader did not compile.');

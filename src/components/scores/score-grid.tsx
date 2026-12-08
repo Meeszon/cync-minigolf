@@ -1,6 +1,5 @@
-import MaskedViewClass from '@react-native-masked-view/masked-view';
-import { memo, type ComponentType, type ReactElement } from 'react';
-import { ScrollView, StyleSheet, View, type ViewProps } from 'react-native';
+import { memo } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -11,16 +10,12 @@ import Animated, {
 import { useTheme } from '@/theme/theme-provider';
 
 import { BallDot } from '../ball/ball-dot';
-import { CentredGlyph } from '../centred-glyph';
 import { Pill } from '../pill';
 import { ThemedText } from '../themed-text';
-import { heatTile, scoresColors } from './heat';
-import { edgeFades, scoresLayout, type ScoreGridMetrics } from './score-grid-layout';
-
-// Its typings predate React 19's class component types.
-const MaskedView = MaskedViewClass as unknown as ComponentType<
-  ViewProps & { maskElement: ReactElement }
->;
+import { scoresColors } from './heat';
+import { scoresLayout, type ScoreGridMetrics } from './score-grid-layout';
+import { EdgeMask, MaskedView } from './score-grid-mask';
+import { ScoreTile, type ScoreCell } from './score-tile';
 
 export interface ScoreColumn {
   key: string;
@@ -35,14 +30,6 @@ export interface ScoreColumn {
   /** Still to play the current hole. */
   pending: boolean;
   accessibilityLabel: string;
-}
-
-export interface ScoreCell {
-  key: string;
-  state: 'empty' | 'playing' | 'done';
-  strokes: number | null;
-  /** A phone fixed this score. */
-  fixed: boolean;
 }
 
 export interface ScoreRow {
@@ -148,68 +135,6 @@ export const ScoreGrid = memo(function ScoreGrid({
     </ScrollView>
   );
 });
-
-function EdgeMask({ x, metrics }: { x: SharedValue<number>; metrics: ScoreGridMetrics }) {
-  return (
-    <View style={StyleSheet.absoluteFill}>
-      <MaskStrip x={x} metrics={metrics} lead={0} height={scoresLayout.headHeight} />
-      <MaskStrip
-        x={x}
-        metrics={metrics}
-        lead={scoresLayout.holeColumn}
-        height={metrics.boxHeight}
-      />
-      <MaskStrip x={x} metrics={metrics} lead={0} />
-    </View>
-  );
-}
-
-function MaskStrip({
-  x,
-  metrics,
-  lead,
-  height,
-}: {
-  x: SharedValue<number>;
-  metrics: ScoreGridMetrics;
-  lead: number;
-  height?: number;
-}) {
-  const { fadeStart, fadeEnd } = scoresLayout;
-  const { maxScroll } = metrics;
-  const fades = { start: fadeStart, end: fadeEnd };
-  // A solid layer over each gradient edge sets how much of the fade shows.
-  const startSolid = useAnimatedStyle(() => ({
-    opacity: 1 - edgeFades(x.get(), maxScroll, fades).start,
-  }));
-  const endSolid = useAnimatedStyle(() => ({
-    opacity: 1 - edgeFades(x.get(), maxScroll, fades).end,
-  }));
-  return (
-    <View style={[styles.maskRow, height === undefined ? styles.grow : { height }]}>
-      <View style={{ width: lead }} />
-      <View style={{ width: fadeStart }}>
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            { backgroundImage: 'linear-gradient(90deg, transparent, black)' },
-          ]}
-        />
-        <Animated.View style={[StyleSheet.absoluteFill, styles.solid, startSolid]} />
-      </View>
-      <View style={[styles.solid, styles.grow]} />
-      <View style={{ width: fadeEnd }}>
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            { backgroundImage: 'linear-gradient(90deg, black, transparent)' },
-          ]}
-        />
-        <Animated.View style={[StyleSheet.absoluteFill, styles.solid, endSolid]} />
-      </View>
-    </View>
-  );
-}
 
 const HoleColumn = memo(function HoleColumn({
   rows,
@@ -360,7 +285,7 @@ const GridRow = memo(
         {row.current ? <RowBand x={x} /> : null}
         {row.cells.map((cell) => (
           <View key={cell.key} style={[styles.centre, { width: metrics.columnWidth }]}>
-            <Tile cell={cell} current={row.current} metrics={metrics} />
+            <ScoreTile cell={cell} current={row.current} metrics={metrics} />
           </View>
         ))}
       </View>
@@ -389,66 +314,6 @@ function RowBand({ x }: { x: SharedValue<number> }) {
         ends,
       ]}
     />
-  );
-}
-
-function Tile({
-  cell,
-  current,
-  metrics,
-}: {
-  cell: ScoreCell;
-  current: boolean;
-  metrics: ScoreGridMetrics;
-}) {
-  const theme = useTheme();
-  const playing = cell.state === 'playing';
-  const heat =
-    cell.state === 'done' && cell.strokes !== null
-      ? heatTile(cell.strokes, scoresColors, theme.colors.ink, theme.colors.text)
-      : null;
-  const fill =
-    heat?.fill ??
-    (playing ? 'transparent' : current ? scoresColors.emptyCurrent : scoresColors.empty);
-  const color = heat?.color ?? theme.colors.text;
-  return (
-    <View
-      style={[
-        styles.tile,
-        {
-          height: metrics.tileHeight,
-          borderRadius: metrics.tileRadius,
-          backgroundColor: fill,
-        },
-        playing && {
-          borderWidth: scoresLayout.tileEdge,
-          borderStyle: 'dashed',
-          borderColor: theme.colors.text,
-        },
-      ]}
-    >
-      {cell.strokes !== null && cell.state !== 'empty' ? (
-        <CentredGlyph variant={metrics.largeTiles ? 'tileValueLarge' : 'tileValue'} color={color}>
-          {String(cell.strokes)}
-        </CentredGlyph>
-      ) : null}
-      {cell.fixed && cell.state !== 'empty' ? (
-        <View
-          pointerEvents="none"
-          style={[
-            styles.fixedDot,
-            {
-              top: scoresLayout.fixedDotInset - (playing ? scoresLayout.tileEdge : 0),
-              right: scoresLayout.fixedDotInset - (playing ? scoresLayout.tileEdge : 0),
-              width: scoresLayout.fixedDot,
-              height: scoresLayout.fixedDot,
-              borderRadius: scoresLayout.fixedDot / 2,
-              backgroundColor: color,
-            },
-          ]}
-        />
-      ) : null}
-    </View>
   );
 }
 
@@ -539,14 +404,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tile: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  fixedDot: {
-    position: 'absolute',
-  },
   total: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -566,14 +423,5 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  maskRow: {
-    flexDirection: 'row',
-  },
-  solid: {
-    backgroundColor: 'black',
-  },
-  grow: {
-    flex: 1,
   },
 });

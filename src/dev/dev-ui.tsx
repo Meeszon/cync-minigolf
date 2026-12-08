@@ -18,7 +18,7 @@ export const devColors = {
 
 export const devMono = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
-export const DEV_ROW = 44;
+const DEV_ROW = 44;
 
 type Tone = 'default' | 'accent' | 'danger';
 

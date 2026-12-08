@@ -10,15 +10,16 @@ import { namesToFill, seatToTake, type StripScreen } from './strip-plan';
 import { liveStrokes } from './turn-controls';
 
 /** Wait after rejoining before the holing is sent, so the remounted round screen sees it. */
-export const REPLAY_DELAY_MS = 900;
+const REPLAY_DELAY_MS = 900;
 
 const store = () => roundStore.getState();
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function sense(events: readonly SensorEvent[]) {
   for (const event of events) simulatorControls.sense(event);
 }
 
-export interface NewRound {
+interface NewRound {
   ballCount: number;
   holes: HoleCount;
 }
@@ -89,17 +90,17 @@ export async function couponHoleInOne(): Promise<boolean> {
     setCouponFeature(true);
     const code = simulatorControls.getStatus()?.joinCode;
     if (!code) return false;
-    let wait = 0;
+    let settle = 0;
     if (simulatorControls.takeBackCoupon() && store().joinStatus === 'joined') {
       await store().join(code);
-      wait = REPLAY_DELAY_MS;
+      settle = REPLAY_DELAY_MS;
     }
     const tee = turnTee();
     if (tee.length > 0) {
       sense(tee);
-      wait = Math.max(wait, LANDING_MS);
+      settle = Math.max(settle, LANDING_MS);
     }
-    await new Promise((resolve) => setTimeout(resolve, wait));
+    await wait(settle);
     const now = store().game;
     const ball = now?.activeBall;
     const hole = now?.currentHole;
@@ -115,7 +116,7 @@ export async function couponHoleInOne(): Promise<boolean> {
 /** Closes the panel first: a moment made under it would play out unseen. */
 export async function senseFromPanel(events: readonly SensorEvent[]) {
   router.back();
-  await new Promise((resolve) => setTimeout(resolve, BACK_MS));
+  await wait(BACK_MS);
   sense(events);
 }
 
@@ -158,24 +159,24 @@ export function fillNames() {
   }
 }
 
-export async function freshRound(here: StripScreen, setup: NewRound, toRound = false) {
+async function joinFrom(here: StripScreen, setup: NewRound) {
   if (here !== 'join') {
     router.dismissTo('/');
-    await new Promise((resolve) => setTimeout(resolve, BACK_MS));
+    await wait(BACK_MS);
   }
   await joinNewRound(setup);
+}
+
+export async function freshRound(here: StripScreen, setup: NewRound, toRound = false) {
+  await joinFrom(here, setup);
   if (toRound) setTimeout(() => void skipToRound(), PICK_MS);
 }
 
 const ON_ROUND_MS = 400;
 
 export async function finishedRound(here: StripScreen, setup: NewRound) {
-  if (here !== 'join') {
-    router.dismissTo('/');
-    await new Promise((resolve) => setTimeout(resolve, BACK_MS));
-  }
-  await joinNewRound(setup);
-  await new Promise((resolve) => setTimeout(resolve, PICK_MS));
+  await joinFrom(here, setup);
+  await wait(PICK_MS);
   if (!(await skipToRound())) return;
   setTimeout(() => simulatorControls.playToEnd(), ON_ROUND_MS);
 }

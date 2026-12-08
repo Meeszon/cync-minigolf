@@ -357,7 +357,7 @@ function normalize(events: readonly RoundEvent[]): RoundEvent[] {
 /** Ties share a rank (1, 1, 3) and keep group order; no tie-break. */
 function rank(scores: readonly BallScore[]): RankEntry[] {
   const sorted = [...scores].sort((a, b) => a.vsPar - b.vsPar);
-  return sorted.map((score, i) => {
+  return sorted.map((score) => {
     const firstTied = sorted.findIndex((other) => other.vsPar === score.vsPar);
     return { ball: score.ball, rank: firstTied + 1, total: score.total, vsPar: score.vsPar };
   });

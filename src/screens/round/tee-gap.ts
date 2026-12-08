@@ -8,12 +8,12 @@ import type { RoundPhaseName } from './use-round-phase';
 import type { TeeCue } from './use-tee-cue';
 
 /** CSS ease-out, applied per keyframe step as a CSS animation does. */
-export function teeEaseOut(x: number): number {
+function teeEaseOut(x: number): number {
   'worklet';
   return cubicBezier(0, 0, 0.58, 1, x);
 }
 
-/** The landing flash, as parts of its run: it holds until `hold`, peaks at `peak`, then fades out. */
+/** The landing flash, as parts of its run: it holds, peaks, then fades out. */
 export const TEE_FLASH = { hold: 0.55, peak: 0.7 } as const;
 
 /** How far the flash has taken the tee away, 0–1. */
@@ -23,7 +23,6 @@ export function flashGone(ring: number): number {
   return ring <= peak ? 0 : teeEaseOut(Math.min(1, (ring - peak) / (1 - peak)));
 }
 
-/** The ring's stroke; `base` is its resting opacity, `width` and `landed` its strokes. */
 export function ringStroke(
   shown: number,
   ring: number,
@@ -44,7 +43,7 @@ export function ringStroke(
   return { strokeOpacity: shown * (1 - flashGone(ring)), strokeWidth: landed };
 }
 
-/** How much of the dial's gap is open: in with the tee's fade, shut with the flash's fade out. */
+/** How much of the dial's gap is open, 0–1. */
 export function gapOpen(shown: number, ring: number): number {
   'worklet';
   return shown * (1 - flashGone(ring));
@@ -70,15 +69,12 @@ export interface TeeTiming {
 }
 
 /** null leaves that value's move in flight alone. */
-export interface TeeMove {
+interface TeeMove {
   shown: TeeTiming | null;
   ring: TeeTiming | null;
 }
 
-/**
- * The tee comes in with who's up, as the ball that played clears the spot, and goes with the
- * landing flash. `now` is how much of it shows (`gapOpen`), so an interruption carries on from there.
- */
+/** `now`: how much of the tee shows (`gapOpen`), so an interruption carries on from there. */
 export function teeMove(
   from: TeeMode | null,
   to: TeeMode,

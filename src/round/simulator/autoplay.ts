@@ -22,7 +22,7 @@ export type AutoplayStep =
   | { kind: 'ballsReturned'; delay: number };
 
 /** For tests and the debug readout. */
-export interface PlannedPlay {
+interface PlannedPlay {
   hole: number;
   ball: BallId;
   /** Including any the sensor missed. */
@@ -32,7 +32,7 @@ export interface PlannedPlay {
   missed: ('tee' | 'stroke' | 'holed')[];
 }
 
-export interface AutoplayScript {
+interface AutoplayScript {
   steps: AutoplayStep[];
   plays: PlannedPlay[];
 }

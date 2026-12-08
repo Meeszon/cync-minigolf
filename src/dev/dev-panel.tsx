@@ -1,12 +1,11 @@
 import { router } from 'expo-router';
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { roundStore, simulatorControls, useRound } from '@/round/app-round';
-import { AUTOPLAY_SPEEDS, type AutoplaySpeed, type HoleCount } from '@/round/simulator';
+import { AUTOPLAY_SPEEDS, type HoleCount } from '@/round/simulator';
 import { useVenueStore } from '@/venue/venue-store';
-import { venueIds, venues } from '@/venue/venues';
 
 import {
   couponHoleInOne,
@@ -19,6 +18,7 @@ import {
   setCouponFeature,
   startRoundOnly,
 } from './dev-actions';
+import { BALL_COUNTS, HOLE_COUNTS, VENUES, type Play } from './dev-options';
 import {
   DevAction,
   DevActions,
@@ -34,22 +34,16 @@ import {
 import { nameOf } from './format';
 import { RoundReadout } from './round-readout';
 import { liveStrokes, turnControls } from './turn-controls';
+import { useSimulator } from './use-simulator';
 
-const BALL_COUNTS: DevOption<number>[] = [2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n}` }));
-const HOLE_COUNTS: DevOption<HoleCount>[] = [
-  { value: 9, label: '9' },
-  { value: 18, label: '18' },
-];
-type Play = 'pause' | AutoplaySpeed;
 const PLAY_OPTIONS: DevOption<Play>[] = [
   { value: 'pause', label: 'Pause' },
   ...AUTOPLAY_SPEEDS.map((speed) => ({ value: speed, label: `${speed}×` })),
 ];
-const VENUES = venueIds.map((id) => ({ value: id, label: venues[id].name }));
 
 export function DevPanel() {
   const insets = useSafeAreaInsets();
-  const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);
+  const sim = useSimulator();
   const joinStatus = useRound((s) => s.joinStatus);
   const joinCode = useRound((s) => s.joinCode);
   const connection = useRound((s) => s.connection);
@@ -332,7 +326,7 @@ export function DevPanel() {
 
 function Summary() {
   const game = useRound((s) => s.game);
-  const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);
+  const sim = useSimulator();
   const cells: [string, string][] = [
     ['hole', game?.currentHole != null ? String(game.currentHole) : '–'],
     ['live', game?.activeBall ? `${nameOf(game, game.activeBall)} (${liveStrokes(game)})` : '–'],

@@ -1,7 +1,5 @@
 // Pure worklets: they run on the UI thread every frame, and in unit tests.
 
-export type EasingFn = (x: number) => number;
-
 export function clamp01(x: number): number {
   'worklet';
   return x < 0 ? 0 : x > 1 ? 1 : x;

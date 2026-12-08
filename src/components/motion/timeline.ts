@@ -8,6 +8,7 @@ export function reducedDelay(ms: number): number {
 /** Timed steps, dropped on unmount or `clear`, so a sequence never runs on a screen that is gone. */
 export function useTimeline(reduceMotion: boolean) {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const mounted = useRef(true);
 
   const clear = useCallback(() => {
     timers.current.forEach(clearTimeout);
@@ -16,6 +17,8 @@ export function useTimeline(reduceMotion: boolean) {
 
   const later = useCallback(
     (ms: number, step: () => void) => {
+      // A caller that awaited something may come back after the screen has gone.
+      if (!mounted.current) return;
       const timer = setTimeout(
         () => {
           timers.current = timers.current.filter((t) => t !== timer);
@@ -28,7 +31,13 @@ export function useTimeline(reduceMotion: boolean) {
     [reduceMotion],
   );
 
-  useEffect(() => clear, [clear]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clear();
+    };
+  }, [clear]);
 
   return { later, clear };
 }

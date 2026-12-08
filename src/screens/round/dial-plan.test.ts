@@ -38,7 +38,6 @@ function input(
     balls: Object.entries(balls).map(([ball, b], seat): DialBallInput => ({
       ball,
       seat,
-      initial: b.initial,
       strokes: b.strokes ?? {},
       glyph:
         phase === 'wait'

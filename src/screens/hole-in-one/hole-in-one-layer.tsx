@@ -17,8 +17,8 @@ import { useMomentClock } from './use-moment-clock';
 import { useMomentRun, type MomentStepHandler } from './use-moment-run';
 
 export interface HoleInOneHandle {
-  /** As a tap on Keep playing, once the coupon has landed; false when there is none to tap. */
-  keepPlaying: () => boolean;
+  /** As a tap on Keep playing; nothing until the coupon has landed. */
+  keepPlaying: () => void;
 }
 
 interface HoleInOneLayerProps {
@@ -63,9 +63,7 @@ export const HoleInOneLayer = memo(function HoleInOneLayer({
     handle,
     () => ({
       keepPlaying: () => {
-        if (!tappable) return false;
-        onBack();
-        return true;
+        if (tappable) onBack();
       },
     }),
     [tappable, onBack],

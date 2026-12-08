@@ -124,7 +124,7 @@ export function SheetTitle({
   );
 }
 
-/** Running text under a large SheetTitle. */
+/** Running text under a SheetTitle. */
 export function SheetLine({ children }: { children: string }) {
   const theme = useTheme();
   return (

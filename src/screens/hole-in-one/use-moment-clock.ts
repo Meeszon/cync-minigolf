@@ -200,6 +200,7 @@ export function useMomentClock(
       running.set(true);
     });
     frame.setActive(true);
+    // Once per run: the shared values and the frame callback never change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runId]);
 

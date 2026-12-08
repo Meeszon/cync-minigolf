@@ -55,7 +55,6 @@ export const LiveLabel = memo(function LiveLabel({
   live,
   onTee,
   top,
-  firstDelay,
   landing,
   makingRoom,
   momentsPassed,
@@ -64,7 +63,6 @@ export const LiveLabel = memo(function LiveLabel({
   live: string | null;
   onTee: boolean;
   top: number;
-  firstDelay: number;
   landing: boolean;
   makingRoom: boolean;
   /** The label comes in again after each moment, even for the same player. */
@@ -81,7 +79,7 @@ export const LiveLabel = memo(function LiveLabel({
   const [mountedLive] = useState(live !== null);
   const entering =
     landing && turns.count <= 1
-      ? labelIn(firstDelay, start.labelDuration, turnLabel.from)
+      ? labelIn(start.label, start.labelDuration, turnLabel.from)
       : labelIn(turnLabel.delay, turnLabel.duration, turnLabel.from);
   // Gone before the next name starts in, so two names never show at once.
   const exiting = labelOut(turnLabel.out, reduceMotion ? 0 : turnLabel.lift);

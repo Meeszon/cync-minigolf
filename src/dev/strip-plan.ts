@@ -29,7 +29,7 @@ export function seatToTake(players: readonly Player[], claimed: BallId | null): 
   return players.find((p) => !p.claimed)?.ball ?? null;
 }
 
-export const DEV_NAMES = ['Dev', 'Alex', 'Sam', 'Robin', 'Jesse', 'Tyler'];
+const DEV_NAMES = ['Dev', 'Alex', 'Sam', 'Robin', 'Jesse', 'Tyler'];
 
 export function namesToFill(players: readonly Player[]): { ball: BallId; name: string }[] {
   const used = new Set(players.filter((p) => p.named).map((p) => p.name));

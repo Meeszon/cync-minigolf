@@ -16,6 +16,7 @@ import { useTheme } from '@/theme/theme-provider';
 import type { FixCell } from './fix-view';
 import { ROUND_COPY } from './round-copy';
 import type { RoundView } from './round-view';
+import type { RoundPhaseName } from './use-round-phase';
 
 /** The players in turn order, with the highlight on whoever's turn it is. */
 export const PlayerList = memo(function PlayerList({
@@ -28,7 +29,7 @@ export const PlayerList = memo(function PlayerList({
   onStep,
 }: {
   view: RoundView;
-  phase: 'wait' | 'landing' | 'live';
+  phase: RoundPhaseName;
   bottom: number;
   /** Fix a score: each row's stepper in place of its count. */
   editing: boolean;

@@ -84,7 +84,6 @@ export function HoleDial({
         live={view.live}
         onTee={view.onTee}
         top={geometry.labelTop}
-        firstDelay={theme.motion.start.label}
         landing={phase === 'landing'}
         makingRoom={makingRoom}
         momentsPassed={momentsPassed}

@@ -8,7 +8,7 @@ const FREQUENCY = 6;
 export const DIMPLE_MAP_WIDTH = 512;
 export const DIMPLE_MAP_HEIGHT = 256;
 
-export type Direction = [number, number, number];
+type Direction = [number, number, number];
 
 export function dimpleCentres(frequency = FREQUENCY): Direction[] {
   const g = (1 + Math.sqrt(5)) / 2;
@@ -88,7 +88,7 @@ export function packUnit(x: number): number {
   return Math.round(127.5 + 127.5 * x);
 }
 
-export interface DimpleMap {
+interface DimpleMap {
   /** Per half: the image is twice this wide. */
   width: number;
   height: number;

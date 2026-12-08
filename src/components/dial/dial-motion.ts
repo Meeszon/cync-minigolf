@@ -156,7 +156,7 @@ export function stepTrack(t: DialTrack, now: number): boolean {
 }
 
 /** The print centre's view z must be below this before a new print may show. */
-export const PRINT_AWAY = -0.5;
+const PRINT_AWAY = -0.5;
 
 /**
  * A new print swaps in only while the old one is round the back. `facing` is the print centre's

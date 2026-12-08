@@ -147,7 +147,7 @@ export function cupCentreY(layout: MomentLayout): number {
   return layout.ballY + C * layout.radius;
 }
 
-export interface BallFrame {
+interface BallFrame {
   /** The open hole's radius, in ball radii (0: none). */
   hole: number;
   /** The ball's centre above the ground, in radii (1: resting). */
@@ -185,7 +185,7 @@ export function ballAt(kind: MomentKind, reduced: boolean, t: number): BallFrame
   };
 }
 
-export interface RingFrame {
+interface RingFrame {
   rx: number;
   ry: number;
   width: number;
@@ -239,7 +239,7 @@ export function dimAt(kind: MomentKind, reduced: boolean, t: number, back: numbe
   return M.dim * easeInOutCubic(w / M.dimIn) * (1 - lift);
 }
 
-export interface CouponFrame {
+interface CouponFrame {
   /** Its centre, and its scale. */
   x: number;
   y: number;
@@ -299,7 +299,7 @@ export function couponAt(
   };
 }
 
-export interface LetterFrame {
+interface LetterFrame {
   opacity: number;
   /** Below its place, in points (negative: above, as it leaves). */
   y: number;

@@ -2,7 +2,7 @@ import type { TextStyle } from 'react-native';
 
 import type { FontFace } from './font-faces';
 
-export interface FontMetrics {
+interface FontMetrics {
   unitsPerEm: number;
   /** hhea: the line box iOS lays a line out in. */
   ascender: number;

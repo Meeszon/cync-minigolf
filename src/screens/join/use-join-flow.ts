@@ -15,10 +15,10 @@ export const JOIN_TIMING = {
   clear: 560,
   /** After the boxes start turning white. */
   next: 1000,
-  /** A scanned QR: the corners close on it, then its digits type in this far apartâ€¦ */
+  /** A scanned QR: the corners close on it, then its digits type in this far apart… */
   scanLock: 300,
   scanDigit: 110,
-  /** â€¦and the verdict comes this long after the last digit. */
+  /** …and the verdict comes this long after the last digit. */
   scanVerdict: 450,
   /** A wrong QR is probably still in view: don't retry it for this long. */
   scanRetry: 3000,

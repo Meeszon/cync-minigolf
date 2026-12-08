@@ -13,7 +13,7 @@ export function draftKey(ball: BallId, hole: number): string {
 }
 
 /** What a ball's score on a hole can be fixed to. */
-export interface FixLimits {
+interface FixLimits {
   editable: boolean;
   min: number;
   max: number;

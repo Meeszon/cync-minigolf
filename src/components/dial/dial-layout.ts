@@ -3,7 +3,7 @@
 
 import type { BallId } from '@/domain';
 
-export type DialSlot = 'live' | 'next' | 'previous' | 'under';
+type DialSlot = 'live' | 'next' | 'previous' | 'under';
 
 export const SLOT_ANGLE: Readonly<Record<DialSlot, number>> = {
   live: 0,
@@ -18,7 +18,7 @@ export interface DialSpot {
   rest: number;
 }
 
-export interface DialMove {
+interface DialMove {
   ball: BallId;
   from: DialSpot;
   to: DialSpot;
@@ -35,7 +35,7 @@ export function slotAngle(from: number, slot: DialSlot): number {
   return at + 360 * Math.floor((from - at) / 360);
 }
 
-export function restFor(slot: DialSlot, angle: number): number {
+function restFor(slot: DialSlot, angle: number): number {
   switch (slot) {
     case 'live':
       return angle;
@@ -53,7 +53,7 @@ export function spotFor(slot: DialSlot): DialSpot {
   return { angle, rest: restFor(slot, angle) };
 }
 
-export interface DialTurn {
+interface DialTurn {
   balls: readonly BallId[];
   live: BallId | null;
   next: BallId | null;
@@ -101,6 +101,7 @@ export function yawAt(spot: DialSpot, perDegree: number): number {
 }
 
 export function dialPoint(cx: number, cy: number, radius: number, angle: number) {
+  'worklet';
   const a = (angle * Math.PI) / 180;
   return { x: cx + radius * Math.sin(a), y: cy - radius * Math.cos(a) };
 }

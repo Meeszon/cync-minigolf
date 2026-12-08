@@ -11,12 +11,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/theme-provider';
 
-import { PressableScale } from '../buttons/pressable-scale';
 import { Icon } from '../icon';
 import {
   bezier,
   evenWhenReduced,
-  FadeSwapView,
   glideInY,
   glideOutY,
   GlideView,
@@ -25,6 +23,7 @@ import {
   type GlideDirection,
 } from '../motion';
 import { ThemedText } from '../themed-text';
+import { Stepper, type HeaderStepper } from './header-stepper';
 
 interface ScreenHeaderProps {
   left?: ReactNode;
@@ -43,18 +42,6 @@ interface ScreenHeaderProps {
   /** ‹ and › either side of the title; the title takes no tap meanwhile. */
   stepper?: HeaderStepper;
   right?: ReactNode;
-}
-
-export interface HeaderStepper {
-  shown: boolean;
-  /** Read when `shown` changes: swap without motion. */
-  instant?: boolean;
-  canPrevious: boolean;
-  canNext: boolean;
-  onPrevious: () => void;
-  onNext: () => void;
-  previousLabel: string;
-  nextLabel: string;
 }
 
 /** Keeps a missing side button's space, so the title stays centred. */
@@ -80,6 +67,7 @@ export function ScreenHeader({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const titleHeight = theme.layout.iconButtonSize;
+  const stepping = stepper?.shown ?? false;
   const titleText = (
     <>
       {altTitle !== undefined ? (
@@ -89,16 +77,9 @@ export function ScreenHeader({
           {title}
         </ThemedText>
       )}
-      {chevron ? (
-        <Chevron
-          over={altTitle !== undefined && showAlt}
-          hidden={stepper?.shown ?? false}
-          instant={stepper?.instant ?? false}
-        />
-      ) : null}
+      {chevron ? <Chevron over={altTitle !== undefined && showAlt} hidden={stepping} /> : null}
     </>
   );
-  const stepping = stepper?.shown ?? false;
   return (
     <View
       style={[
@@ -201,80 +182,7 @@ function TitlePair({
   );
 }
 
-/** An unseen copy of the title sits between the arrows, so they keep their distance at any width. */
-function Stepper({ stepper, title }: { stepper: HeaderStepper; title: string }) {
-  const theme = useTheme();
-  const fix = theme.fix;
-  return (
-    <FadeSwapView
-      shown={stepper.shown}
-      late
-      instant={stepper.instant}
-      pointerEvents="box-none"
-      style={[styles.stepper, { gap: fix.stepGap }]}
-    >
-      <StepArrow
-        icon="chevronLeft"
-        label={stepper.previousLabel}
-        on={stepper.canPrevious}
-        onPress={stepper.onPrevious}
-      />
-      <ThemedText
-        variant="header"
-        numberOfLines={1}
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={[styles.title, styles.ghost, { minWidth: fix.stepTitleMin }]}
-      >
-        {title}
-      </ThemedText>
-      <StepArrow
-        icon="chevronRight"
-        label={stepper.nextLabel}
-        on={stepper.canNext}
-        onPress={stepper.onNext}
-      />
-    </FadeSwapView>
-  );
-}
-
-function StepArrow({
-  icon,
-  label,
-  on,
-  onPress,
-}: {
-  icon: 'chevronLeft' | 'chevronRight';
-  label: string;
-  on: boolean;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  const fix = theme.fix;
-  return (
-    <PressableScale
-      press="round"
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled: !on }}
-      disabled={!on}
-      onPress={onPress}
-      style={[
-        styles.arrow,
-        {
-          width: fix.stepButton,
-          height: theme.layout.iconButtonSize,
-          opacity: on ? 1 : fix.disabled,
-        },
-      ]}
-    >
-      <Icon name={icon} size={fix.stepIcon} color={theme.colors.text} />
-    </PressableScale>
-  );
-}
-
-function Chevron({ over, hidden, instant }: { over: boolean; hidden: boolean; instant: boolean }) {
+function Chevron({ over, hidden }: { over: boolean; hidden: boolean }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const turn = useSharedValue(over ? 180 : 0);
@@ -291,7 +199,7 @@ function Chevron({ over, hidden, instant }: { over: boolean; hidden: boolean; in
     );
   }, [over, reduceMotion, theme.motion, turn]);
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get()}deg` }] }));
-  const fade = useFadeSwap(!hidden, { instant });
+  const fade = useFadeSwap(!hidden);
   return (
     <Animated.View style={[styles.chevron, fade]} pointerEvents="none">
       <Animated.View style={[{ opacity: theme.roundFade.chevron }, style]}>
@@ -340,19 +248,6 @@ const styles = StyleSheet.create({
   },
   pair: {
     alignItems: 'center',
-  },
-  stepper: {
-    ...StyleSheet.absoluteFill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ghost: {
-    opacity: 0,
-  },
-  arrow: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   alt: {
     position: 'absolute',

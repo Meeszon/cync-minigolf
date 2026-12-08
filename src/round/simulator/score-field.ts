@@ -10,7 +10,11 @@ export function simulatedField(course: Course, seed: number): ScoreField {
   const mean = par + 0.2 * holes + random.between(-0.5, 0.5);
   const sd = Math.sqrt(holes * 0.75 + holes * holes * 0.03);
   const totals: { strokes: number; players: number }[] = [];
-  for (let strokes = Math.max(holes, Math.floor(mean - 3.5 * sd)); strokes <= mean + 3.5 * sd; strokes++) {
+  for (
+    let strokes = Math.max(holes, Math.floor(mean - 3.5 * sd));
+    strokes <= mean + 3.5 * sd;
+    strokes++
+  ) {
     const share = phi((strokes + 0.5 - mean) / sd) - phi((strokes - 0.5 - mean) / sd);
     const count = Math.round(players * share);
     if (count > 0) totals.push({ strokes, players: count });

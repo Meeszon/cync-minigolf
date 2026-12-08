@@ -138,10 +138,7 @@ describe('momentContent', () => {
     const game = play([named('A', 'Alex'), allAtTee(1), holeOut(1, 'A', 1)]);
     expect(momentContent(game, round, { ball: 'A', hole: 1 }, 'later')).toEqual({
       ball: 'A',
-      hole: 1,
       seat: 0,
-      name: 'Alex',
-      glyph: '1',
       print: '#0B6FD8',
       fill: '#6EB0F5',
       aceLine: 'Alex aced hole 1',

@@ -10,19 +10,18 @@ import {
 } from '@/components/dial/dial-layout';
 import type { BallId } from '@/domain';
 
-export type DialPhase = 'wait' | 'landing' | 'live';
+import type { RoundPhaseName } from './use-round-phase';
 
 export interface DialBallInput {
   ball: BallId;
   seat: number;
   /** What it shows now: its count while live ("0": the logo), else the initial. */
   glyph: string;
-  initial: string;
   strokes: Readonly<Record<number, number>>;
 }
 
 export interface DialInput {
-  phase: DialPhase;
+  phase: RoundPhaseName;
   hole: number;
   /** Who is up. */
   live: BallId | null;
@@ -58,7 +57,7 @@ export type DialCommand =
   /** Prints to show in turn, each the next time the print faces away. */
   | { kind: 'glyphs'; seat: number; queue: string[] };
 
-export interface DialTimings {
+interface DialTimings {
   /** The landing's roll starts this long after the ball is placed. */
   landingRoll: number;
   /** Two players: the ball that just played is parked after this long. */

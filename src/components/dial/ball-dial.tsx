@@ -1,4 +1,4 @@
-import { BlurMask, Canvas, Circle, Group, type SkImage } from '@shopify/react-native-skia';
+import { Canvas } from '@shopify/react-native-skia';
 import { useIsFocused } from 'expo-router';
 import {
   forwardRef,
@@ -8,12 +8,10 @@ import {
   useImperativeHandle,
   useMemo,
   useRef,
-  useState,
   type ForwardedRef,
 } from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import {
-  useDerivedValue,
   useFrameCallback,
   useReducedMotion,
   useSharedValue,
@@ -23,9 +21,9 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { useTheme } from '@/theme/theme-provider';
 
-import { Ball, glyphPrint, restingPose, type BallArt, type BallPose } from '../ball';
+import { glyphPrint, restingPose, type BallArt, type BallPose } from '../ball';
 import { ballRotation } from '../ball/sphere';
-import { rollPerDegree, yawAt, type DialSpot } from './dial-layout';
+import { dialPoint, rollPerDegree, yawAt, type DialSpot } from './dial-layout';
 import {
   newTrack,
   placeTrack,
@@ -35,11 +33,13 @@ import {
   stepTrack,
   type DialTrack,
 } from './dial-motion';
+import { DialSeat, type DialGeometry } from './dial-seat';
+import { useSeatGlyphs } from './use-seat-glyphs';
 
-export const DIAL_SEATS = 6;
+export { DIAL_PRINT_SCALE } from './dial-seat';
 
-export const DIAL_PRINT_SCALE = 0.671 / 0.62;
-const PRINT_SCALE = DIAL_PRINT_SCALE;
+const DIAL_SEATS = 6;
+
 /** Seen a little from above; every pose has pitch = restPitch, so a ball at rest shows its print straight on. */
 export const DIAL_PITCH = 0.35;
 /** Every ball rolls as if this radius, whatever its drawn size. */
@@ -53,13 +53,6 @@ export interface DialBall {
   color: string;
 }
 
-export interface DialGeometry {
-  cx: number;
-  cy: number;
-  radius: number;
-  size: number;
-}
-
 export interface BallDialHandle {
   /** With a glyph, that shows at once too. */
   place: (seat: number, spot: DialSpot, glyph?: string) => void;
@@ -70,10 +63,9 @@ export interface BallDialHandle {
   glyphs: (seat: number, queue: readonly string[]) => void;
   /**
    * Calls `onStill` once the ball is still, so another canvas can take it over from exactly where
-   * it is. The taker hides it here (pose opacity) once it draws it itself.
+   * it is. The taker hides it here (pose opacity) while it draws it itself.
    */
   lend: (seat: number, onStill: (pose: SharedValue<BallPose>) => void) => void;
-  giveBack: (seat: number) => void;
 }
 
 interface BallDialProps {
@@ -114,24 +106,7 @@ export const BallDial = memo(
     const perDegree = rollPerDegree(geometry.radius, ROLL_RADIUS);
     const nudge = theme.motion.putt.nudge;
 
-    // One batch per `glyphs` call; a stale batch's reveal is ignored.
-    const [shown, setShown] = useState<string[]>(() => Array(DIAL_SEATS).fill('0'));
-    const queues = useRef<string[][]>(Array.from({ length: DIAL_SEATS }, () => []));
-    const batches = useRef<number[]>(Array(DIAL_SEATS).fill(0));
-    const show = useCallback((seat: number, glyph: string) => {
-      setShown((now) => (now[seat] === glyph ? now : now.map((g, i) => (i === seat ? glyph : g))));
-    }, []);
-    const reveal = useCallback(
-      (seat: number, batch: number, all: boolean) => {
-        if (batch !== batches.current[seat]) return;
-        const queue = queues.current[seat];
-        const glyph = all ? queue.at(-1) : queue[0];
-        if (glyph === undefined) return;
-        queues.current[seat] = all ? [] : queue.slice(1);
-        show(seat, glyph);
-      },
-      [show],
-    );
+    const { shown, showNow, enqueue, reveal } = useSeatGlyphs(DIAL_SEATS);
 
     const write = useCallback(
       (seat: number) => {
@@ -139,10 +114,10 @@ export const BallDial = memo(
         const t = tracks.get()[seat];
         const g = geo.get();
         const p = poses[seat].get();
-        const a = (t.angle * Math.PI) / 180;
+        const at = dialPoint(g.cx, g.cy, g.radius, t.angle);
         const push = t.nudge * g.size;
-        p.x = g.cx + g.radius * Math.sin(a) + push * Math.cos(t.heading);
-        p.y = g.cy - g.radius * Math.cos(a) - push * Math.sin(t.heading);
+        p.x = at.x + push * Math.cos(t.heading);
+        p.y = at.y - push * Math.sin(t.heading);
         p.size = g.size;
         p.yaw = t.yaw;
         p.turnX = t.axisX;
@@ -255,11 +230,7 @@ export const BallDial = memo(
     const place = useCallback(
       (seat: number, spot: DialSpot, glyph?: string) => {
         const clear = glyph !== undefined;
-        if (clear) {
-          batches.current[seat] += 1;
-          queues.current[seat] = [];
-          show(seat, glyph);
-        }
+        if (clear) showNow(seat, glyph);
         scheduleOnUI(
           (s: number, angle: number, y: number, drop: boolean) => {
             'worklet';
@@ -274,7 +245,7 @@ export const BallDial = memo(
           clear,
         );
       },
-      [perDegree, show, tracks, write],
+      [perDegree, showNow, tracks, write],
     );
 
     useImperativeHandle(
@@ -319,13 +290,10 @@ export const BallDial = memo(
         },
         glyphs(seat, queue) {
           if (queue.length === 0) return;
-          batches.current[seat] += 1;
           if (reduceMotion) {
-            queues.current[seat] = [];
-            show(seat, queue[queue.length - 1]);
+            showNow(seat, queue[queue.length - 1]);
             return;
           }
-          queues.current[seat] = [...queue];
           scheduleOnUI(
             (s: number, n: number, batch: number) => {
               'worklet';
@@ -335,7 +303,7 @@ export const BallDial = memo(
             },
             seat,
             queue.length,
-            batches.current[seat],
+            enqueue(seat, queue),
           );
           wake();
         },
@@ -347,15 +315,8 @@ export const BallDial = memo(
           }, seat);
           wake();
         },
-        giveBack(seat) {
-          scheduleOnUI((s: number) => {
-            'worklet';
-            poses[s].get().opacity = 1;
-            poses[s].modify();
-          }, seat);
-        },
       }),
-      [lending, nudge, perDegree, place, poses, reduceMotion, show, tracks, wake],
+      [enqueue, lending, nudge, perDegree, place, reduceMotion, showNow, tracks, wake],
     );
 
     return (
@@ -380,53 +341,3 @@ export const BallDial = memo(
     );
   }),
 );
-
-interface DialSeatProps {
-  art: BallArt;
-  seat: number;
-  color: string;
-  print: SkImage | null;
-  pose: SharedValue<BallPose>;
-  geo: SharedValue<DialGeometry>;
-  tracks: SharedValue<DialTrack[]>;
-  shadowColor: string;
-  shadow: { shadowX: number; shadowY: number; shadowBlur: number; ball: number };
-}
-
-const DialSeat = memo(function DialSeat({
-  art,
-  seat,
-  color,
-  print,
-  pose,
-  geo,
-  tracks,
-  shadowColor,
-  shadow,
-}: DialSeatProps) {
-  const centre = useDerivedValue(() => {
-    // Follows the roll, not the putt's nudge.
-    pose.get();
-    const t = tracks.get()[seat];
-    const g = geo.get();
-    const k = g.size / shadow.ball;
-    const a = (t.angle * Math.PI) / 180;
-    return {
-      x: g.cx + g.radius * Math.sin(a) + shadow.shadowX * k,
-      y: g.cy - g.radius * Math.cos(a) + shadow.shadowY * k,
-    };
-  });
-  const cx = useDerivedValue(() => centre.get().x);
-  const cy = useDerivedValue(() => centre.get().y);
-  const r = useDerivedValue(() => geo.get().size / 2);
-  const blur = useDerivedValue(() => (shadow.shadowBlur * geo.get().size) / shadow.ball);
-  const opacity = useDerivedValue(() => pose.get().opacity);
-  return (
-    <Group>
-      <Circle cx={cx} cy={cy} r={r} color={shadowColor} opacity={opacity}>
-        <BlurMask blur={blur} style="normal" />
-      </Circle>
-      <Ball art={art} color={color} pose={pose} printScale={PRINT_SCALE} print={print} />
-    </Group>
-  );
-});

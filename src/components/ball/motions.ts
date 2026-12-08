@@ -30,7 +30,7 @@ export type BallMotion =
   | { type: 'fromSeat'; to: BallSpot };
 
 // In seconds.
-export const RISE = { fade: [0.02, 0.2], move: 0.36, glide: 0.92, spin: 1.06 } as const;
+const RISE = { fade: [0.02, 0.2], move: 0.36, glide: 0.92, spin: 1.06 } as const;
 export const RISE_BACK = { glide: 0.62, spin: 0.7, fadeOut: [0.7, 0.84], end: 0.9 } as const;
 export const SEAT = { to: 1.0, from: 0.8 } as const;
 /** The logo tipped a touch towards you. */

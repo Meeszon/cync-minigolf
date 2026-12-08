@@ -17,7 +17,7 @@ interface RunningMotion {
   motion: BallMotion;
 }
 
-export interface BallMotionControls {
+interface BallMotionControls {
   /** Starts from wherever the ball is now, replacing any running motion. */
   play: (motion: BallMotion, onDone?: () => void) => void;
   stop: () => void;

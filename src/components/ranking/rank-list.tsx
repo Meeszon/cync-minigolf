@@ -51,7 +51,7 @@ interface RankListProps {
 }
 
 /** How long the highlight takes to glide `rows` rows. */
-export function highlightDuration(
+function highlightDuration(
   rows: number,
   timing: { base: number; perRow: number; max: number },
 ): number {

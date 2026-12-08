@@ -14,7 +14,7 @@ export interface HapticFrame {
   onTee: boolean;
 }
 
-export interface RoundBeat {
+interface RoundBeat {
   haptic: RoundHaptic;
   /** Ms from the change to the landing it marks. */
   delay: number;

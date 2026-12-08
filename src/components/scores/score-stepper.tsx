@@ -8,7 +8,7 @@ import { PressableScale } from '../buttons/pressable-scale';
 import { Icon } from '../icon';
 import { haptics } from '../motion/haptics';
 
-export interface ScoreStepperProps {
+interface ScoreStepperProps {
   /** Null shows a dash. */
   strokes: number | null;
   /** What − and + step from (0 for a dash). */

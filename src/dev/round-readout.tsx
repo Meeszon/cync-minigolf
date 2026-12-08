@@ -2,8 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useRound } from '@/round/app-round';
 
-import { DevButton } from './dev-button';
-import { DevText, devColors, devMono } from './dev-ui';
+import { DevAction, DevText, devColors, devMono } from './dev-ui';
 import { formatEvent, formatHole, formatVsPar, nameOf } from './format';
 
 function Caption({ children }: { children: string }) {
@@ -72,7 +71,7 @@ export function RoundReadout() {
                   {line(`  ${tags.join(', ')}`)}
                 </View>
                 {!player.claimed && claimedBall === null ? (
-                  <DevButton label="Claim" onPress={() => void claimBall(score.ball)} />
+                  <DevAction label="Claim" onPress={() => void claimBall(score.ball)} />
                 ) : null}
               </View>
               {line(`  1-9   ${front.map((c) => c.padEnd(3)).join('')}`)}

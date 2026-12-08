@@ -2,7 +2,7 @@
 
 import { JOIN_CODE_LENGTH } from './join-code';
 
-export type JoinError = 'wrongCode' | 'unreachable';
+type JoinError = 'wrongCode' | 'unreachable';
 
 export interface JoinFlowState {
   mode: 'scan' | 'code';

@@ -131,19 +131,17 @@ export function PlayerRow({
           />
         ) : null}
         {joined ? null : (
-          <>
-            <Animated.View
-              style={[
-                StyleSheet.absoluteFill,
-                {
-                  borderRadius: theme.radii.lg,
-                  backgroundColor: colors.fieldFocused,
-                  boxShadow: `inset 0 0 0 1.5px ${colors.fieldRingFocused}`,
-                },
-                layer,
-              ]}
-            />
-          </>
+          <Animated.View
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                borderRadius: theme.radii.lg,
+                backgroundColor: colors.fieldFocused,
+                boxShadow: `inset 0 0 0 1.5px ${colors.fieldRingFocused}`,
+              },
+              layer,
+            ]}
+          />
         )}
       </Animated.View>
       <View

@@ -81,11 +81,8 @@ export function holdTurn(game: GameState, round: Round, hio: HoleInOne): GameSta
 
 export interface MomentContent {
   ball: BallId;
-  hole: number;
   /** The ball's seat on the dial. */
   seat: number;
-  name: string;
-  glyph: string;
   print: string;
   fill: string;
   aceLine: string;
@@ -108,10 +105,7 @@ export function momentContent(
   const aceLine = `${name} aced hole ${hio.hole}`;
   return {
     ball: hio.ball,
-    hole: hio.hole,
     seat,
-    name,
-    glyph: '1',
     print: colors.print,
     fill: colors.fill,
     aceLine,
@@ -150,21 +144,21 @@ function turnsDone(game: GameState): number {
 }
 
 /** waiting: its ball still settling on the dial; passed: the turn moved on, finishing. */
-export type MomentStage = 'waiting' | 'playing' | 'passed';
+type MomentStage = 'waiting' | 'playing' | 'passed';
 
-export interface QueuedMoment {
+interface QueuedMoment {
   id: number;
   hio: HoleInOne;
   kind: MomentKind;
 }
 
-export interface Moments {
+interface Moments {
   current: (QueuedMoment & { stage: MomentStage }) | null;
   queue: QueuedMoment[];
   nextId: number;
 }
 
-export type MomentsAction =
+type MomentsAction =
   | { type: 'found'; found: readonly { hio: HoleInOne; kind: MomentKind }[] }
   | { type: 'started' | 'passed' | 'ended'; id: number };
 
