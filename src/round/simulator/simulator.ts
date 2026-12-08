@@ -12,6 +12,7 @@ import {
   type AutoplayStep,
   type SensorEvent,
 } from './autoplay';
+import type { HoleCount } from './course';
 import type { DeskRound } from './desk-round';
 import { randomSeed } from './random';
 
@@ -25,6 +26,7 @@ export interface SimulatorStatus {
   joinCode: string;
   seed: number;
   ballCount: number;
+  holes: HoleCount;
   speed: AutoplaySpeed;
   playing: boolean;
   stepsDone: number;
@@ -49,6 +51,7 @@ export interface SimulatorOptions {
 export interface Simulation {
   seed: number;
   ballCount: number;
+  holes: HoleCount;
   round: Round;
   script: AutoplayStep[];
   events: RoundEvent[];
@@ -68,6 +71,8 @@ interface SavedSimulation {
   joinCode?: string;
   seed: number;
   ballCount: number;
+  /** Missing in rounds saved before 9-hole rounds: 18. */
+  holes?: HoleCount;
   events: RoundEvent[];
   stepsDone: number;
   claims: [BallId, PhoneId][];
@@ -111,9 +116,13 @@ export class Simulator {
   }
 
   /** Autoplay waits, paused. `joinCode` defaults to one made from the seed. */
-  start(seed: number, ballCount: number, joinCode?: string): Round {
+  start(
+    seed: number,
+    ballCount: number,
+    { joinCode, holes = 18 }: { joinCode?: string; holes?: HoleCount } = {},
+  ): Round {
     this.clear();
-    const sim = this.build(seed, ballCount, joinCode);
+    const sim = this.build(seed, ballCount, holes, joinCode);
     this.current = sim;
     this.changed();
     return sim.round;
@@ -127,7 +136,7 @@ export class Simulator {
       if (e.type === 'playerJoined') held.add(e.ball);
       else if (e.type === 'playerReleased') held.delete(e.ball);
     }
-    const next = this.build(sim.seed, sim.ballCount, sim.round.joinCode);
+    const next = this.build(sim.seed, sim.ballCount, sim.holes, sim.round.joinCode);
     next.events = events;
     next.stepsDone = sim.stepsDone;
     next.claims = new Map([...sim.claims].filter(([ball]) => held.has(ball)));
@@ -150,7 +159,7 @@ export class Simulator {
     if (!desk || code !== desk.joinCode) return;
     const sim = this.sim;
     if (sim && sim.round.joinCode === code && !sim.endedBy) return;
-    this.start(desk.seed ?? randomSeed(), desk.ballCount, desk.joinCode);
+    this.start(desk.seed ?? randomSeed(), desk.ballCount, { joinCode: desk.joinCode });
   }
 
   /** The group starts playing once a phone has its ball, so nobody has to press play. */
@@ -314,6 +323,7 @@ export class Simulator {
           joinCode: sim.round.joinCode,
           seed: sim.seed,
           ballCount: sim.ballCount,
+          holes: sim.holes,
           speed: sim.speed,
           playing: sim.playing,
           stepsDone: sim.stepsDone,
@@ -333,12 +343,13 @@ export class Simulator {
     return this.saving;
   }
 
-  private build(seed: number, ballCount: number, joinCode?: string): Simulation {
-    const seeded = simulatedRound(seed, ballCount);
+  private build(seed: number, ballCount: number, holes: HoleCount, joinCode?: string): Simulation {
+    const seeded = simulatedRound(seed, ballCount, holes);
     const round = joinCode ? { ...seeded, joinCode } : seeded;
     return {
       seed,
       ballCount: round.balls.length,
+      holes,
       round,
       script: autoplayScript({ seed, round, strokeCap: this.strokeCap }).steps,
       events: [],
@@ -366,6 +377,7 @@ export class Simulator {
       joinCode: sim.round.joinCode,
       seed: sim.seed,
       ballCount: sim.ballCount,
+      holes: sim.holes,
       events: sim.events,
       stepsDone: sim.stepsDone,
       claims: [...sim.claims],
@@ -389,7 +401,7 @@ export class Simulator {
       saved = null;
     }
     if (!saved || saved.version !== 1 || this.touched) return;
-    const sim = this.build(saved.seed, saved.ballCount, saved.joinCode);
+    const sim = this.build(saved.seed, saved.ballCount, saved.holes === 9 ? 9 : 18, saved.joinCode);
     sim.events = saved.events;
     sim.stepsDone = Math.min(saved.stepsDone, sim.script.length);
     sim.claims = new Map(saved.claims);

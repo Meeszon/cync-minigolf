@@ -1,4 +1,4 @@
-export { simulatedCourse } from './course';
+export { courseFor, simulatedCourse, type HoleCount } from './course';
 export { createSimulator } from './create-simulator';
 export { DESK_ROUND_DEFAULTS, deskRoundFrom, type DeskRound } from './desk-round';
 export {

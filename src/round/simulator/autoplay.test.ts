@@ -1,7 +1,7 @@
 import { gameState, type RoundEvent } from '@/domain';
 
 import { autoplayScript, simulatedRound } from './autoplay';
-import { simulatedCourse } from './course';
+import { courseFor, simulatedCourse } from './course';
 
 const rules = { strokeCap: 9 };
 
@@ -35,6 +35,11 @@ describe('simulatedRound', () => {
     expect(simulatedRound(42, 4).joinCode).not.toBe(simulatedRound(43, 4).joinCode);
   });
 
+  it('has the 9-hole course when asked', () => {
+    expect(simulatedRound(7, 5, 9).course).toBe(courseFor(9));
+    expect(simulatedRound(7, 5, 18).course).toBe(simulatedCourse);
+  });
+
   it('keeps 2 to 6 balls', () => {
     expect(simulatedRound(1, 1).balls).toHaveLength(2);
     expect(simulatedRound(1, 9).balls).toHaveLength(6);
@@ -49,6 +54,36 @@ describe('the course', () => {
     for (const hole of simulatedCourse.holes) {
       expect(hole.par).toBeGreaterThanOrEqual(2);
       expect(hole.par).toBeLessThanOrEqual(4);
+    }
+  });
+});
+
+describe('the 9-hole course', () => {
+  it('has 9 holes with pars from 2 to 4, a front nine of par 24 to 30', () => {
+    const { holes } = courseFor(9);
+    expect(holes.map((h) => h.number)).toEqual(Array.from({ length: 9 }, (_, i) => i + 1));
+    for (const hole of holes) {
+      expect(hole.par).toBeGreaterThanOrEqual(2);
+      expect(hole.par).toBeLessThanOrEqual(4);
+    }
+    const par = holes.reduce((sum, h) => sum + h.par, 0);
+    expect(par).toBeGreaterThanOrEqual(24);
+    expect(par).toBeLessThanOrEqual(30);
+  });
+
+  it('is played to the end, every hole by every ball', () => {
+    for (const seed of seeds.slice(0, 20)) {
+      const round = simulatedRound(seed, 4, 9);
+      const { steps, plays } = autoplayScript({ seed, round, strokeCap: rules.strokeCap });
+      expect(plays).toHaveLength(9 * round.balls.length);
+      expect(steps.at(-1)?.kind).toBe('ballsReturned');
+      const events: RoundEvent[] = [];
+      for (const step of steps) {
+        if (step.kind === 'event') events.push({ ...step.event, seq: events.length + 1 });
+      }
+      const state = gameState(round, events, rules);
+      expect(state.status).toBe('ended');
+      for (const score of state.scores) expect(score.holesPlayed).toBe(9);
     }
   });
 });

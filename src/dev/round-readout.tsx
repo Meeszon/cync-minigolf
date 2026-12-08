@@ -76,7 +76,9 @@ export function RoundReadout() {
                 ) : null}
               </View>
               {line(`  1-9   ${front.map((c) => c.padEnd(3)).join('')}`)}
-              {line(`  10-18 ${back.map((c) => c.padEnd(3)).join('')}`)}
+              {back.length > 0
+                ? line(`  10-${9 + back.length} ${back.map((c) => c.padEnd(3)).join('')}`)
+                : null}
             </View>
           );
         })}

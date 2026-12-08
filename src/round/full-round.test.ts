@@ -52,3 +52,18 @@ it('opens a fresh round at the same code once the last one is left', async () =>
   expect(store.getState().game).toMatchObject({ status: 'notStarted', ballsReturned: false });
   expect(controls.getStatus()).toMatchObject({ playing: false, stepsDone: 0 });
 });
+
+it('plays a whole 9-hole round started from the dev tools', async () => {
+  const { store, controls } = setup();
+  const round = controls.startRound({ seed: 5, ballCount: 3, holes: 9 });
+  await store.getState().join(round.joinCode);
+  const ball = store.getState().game!.players[0].ball;
+  await store.getState().claimBall(ball);
+  controls.play(20);
+
+  await waitFor(() => store.getState().game!.status === 'ended', 10 * MINUTE);
+  const { game } = store.getState();
+  expect(store.getState().round!.course.holes).toHaveLength(9);
+  for (const score of game!.scores) expect(score.holesPlayed).toBe(9);
+  await waitFor(() => store.getState().game!.ballsReturned, 2 * MINUTE);
+});

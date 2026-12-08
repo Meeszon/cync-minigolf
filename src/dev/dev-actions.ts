@@ -3,7 +3,7 @@
 import { router } from 'expo-router';
 
 import { roundStore, simulatorControls } from '@/round/app-round';
-import type { SensorEvent } from '@/round/simulator';
+import type { HoleCount, SensorEvent } from '@/round/simulator';
 import { useVenueStore } from '@/venue/venue-store';
 
 import { namesToFill, seatToTake, type StripScreen } from './strip-plan';
@@ -18,16 +18,21 @@ export function sense(events: readonly SensorEvent[]) {
   for (const event of events) simulatorControls.sense(event);
 }
 
-export async function joinNewRound(ballCount: number) {
+export interface NewRound {
+  ballCount: number;
+  holes: HoleCount;
+}
+
+export async function joinNewRound(setup: NewRound) {
   await store().leave();
-  const round = simulatorControls.startRound({ ballCount });
+  const round = simulatorControls.startRound(setup);
   await store().join(round.joinCode);
 }
 
 /** Starts a round without joining it, to join by its code; returns that code. */
-export async function startRoundOnly(ballCount: number): Promise<string> {
+export async function startRoundOnly(setup: NewRound): Promise<string> {
   await store().leave();
-  return simulatorControls.startRound({ ballCount }).joinCode;
+  return simulatorControls.startRound(setup).joinCode;
 }
 
 export async function resetRound() {
@@ -153,23 +158,23 @@ export function fillNames() {
   }
 }
 
-export async function freshRound(here: StripScreen, ballCount: number, toRound = false) {
+export async function freshRound(here: StripScreen, setup: NewRound, toRound = false) {
   if (here !== 'join') {
     router.dismissTo('/');
     await new Promise((resolve) => setTimeout(resolve, BACK_MS));
   }
-  await joinNewRound(ballCount);
+  await joinNewRound(setup);
   if (toRound) setTimeout(() => void skipToRound(), PICK_MS);
 }
 
 const ON_ROUND_MS = 400;
 
-export async function finishedRound(here: StripScreen, ballCount: number) {
+export async function finishedRound(here: StripScreen, setup: NewRound) {
   if (here !== 'join') {
     router.dismissTo('/');
     await new Promise((resolve) => setTimeout(resolve, BACK_MS));
   }
-  await joinNewRound(ballCount);
+  await joinNewRound(setup);
   await new Promise((resolve) => setTimeout(resolve, PICK_MS));
   if (!(await skipToRound())) return;
   setTimeout(() => simulatorControls.playToEnd(), ON_ROUND_MS);

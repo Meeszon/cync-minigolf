@@ -9,7 +9,7 @@ import {
   type StrokeEvent,
 } from '@/domain';
 
-import { simulatedCourse } from './course';
+import { courseFor, type HoleCount } from './course';
 import { createRandom, type Random } from './random';
 
 export type SensorEvent =
@@ -78,7 +78,7 @@ const GAP = {
 const MAX_GAP = 120_000;
 
 /** 2–6 balls in a seeded order and a 4-digit join code. */
-export function simulatedRound(seed: number, ballCount: number): Round {
+export function simulatedRound(seed: number, ballCount: number, holes: HoleCount = 18): Round {
   const random = createRandom(seed ^ 0x5eed);
   const count = Math.min(6, Math.max(2, Math.round(ballCount)));
   const joinCode = String(random.int(0, 9999)).padStart(4, '0');
@@ -86,7 +86,7 @@ export function simulatedRound(seed: number, ballCount: number): Round {
     .shuffle(ballColors)
     .slice(0, count)
     .map((color) => ({ id: color.name.toLowerCase(), colorName: color.name }));
-  return { joinCode, course: simulatedCourse, balls };
+  return { joinCode, course: courseFor(holes), balls };
 }
 
 export function autoplayScript(options: {

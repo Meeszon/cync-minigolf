@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { roundStore, simulatorControls, useRound } from '@/round/app-round';
-import { AUTOPLAY_SPEEDS, type AutoplaySpeed } from '@/round/simulator';
+import { AUTOPLAY_SPEEDS, type AutoplaySpeed, type HoleCount } from '@/round/simulator';
 import { useVenueStore } from '@/venue/venue-store';
 import { venueIds, venues } from '@/venue/venues';
 
@@ -36,6 +36,10 @@ import { RoundReadout } from './round-readout';
 import { liveStrokes, turnControls } from './turn-controls';
 
 const BALL_COUNTS: DevOption<number>[] = [2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n}` }));
+const HOLE_COUNTS: DevOption<HoleCount>[] = [
+  { value: 9, label: '9' },
+  { value: 18, label: '18' },
+];
 type Play = 'pause' | AutoplaySpeed;
 const PLAY_OPTIONS: DevOption<Play>[] = [
   { value: 'pause', label: 'Pause' },
@@ -56,6 +60,7 @@ export function DevPanel() {
   const setVenueId = useVenueStore((s) => s.setVenueId);
   const couponOn = useVenueStore((s) => s.featureOverrides.coupon !== false);
   const [ballCount, setBallCount] = useState(4);
+  const [holes, setHoles] = useState<HoleCount>(18);
   const [typedCode, setTypedCode] = useState('');
 
   const ended = sim?.endedBy != null;
@@ -91,7 +96,9 @@ export function DevPanel() {
         <DevSection
           title="Round"
           detail={
-            sim ? `sim ${sim.joinCode} · ${sim.ballCount} balls · seed ${sim.seed}` : 'no sim'
+            sim
+              ? `sim ${sim.joinCode} · ${sim.ballCount} balls · ${sim.holes} holes · seed ${sim.seed}`
+              : 'no sim'
           }
         >
           <DevRow
@@ -107,15 +114,23 @@ export function DevPanel() {
               onChange={setBallCount}
             />
           </DevRow>
+          <DevRow label="Holes">
+            <DevSegmented
+              accessibilityLabel="Holes"
+              options={HOLE_COUNTS}
+              value={holes}
+              onChange={setHoles}
+            />
+          </DevRow>
           <DevActions>
             <DevAction
               tone="accent"
               label="Join a new simulated round"
-              onPress={() => void joinNewRound(ballCount)}
+              onPress={() => void joinNewRound({ ballCount, holes })}
             />
             <DevAction
               label="Open a round, join it by its code"
-              onPress={() => void startRoundOnly(ballCount)}
+              onPress={() => void startRoundOnly({ ballCount, holes })}
             />
           </DevActions>
           <DevActions>

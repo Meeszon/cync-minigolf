@@ -152,6 +152,21 @@ describe('SimulatorControls', () => {
       expect(state.ranking).toHaveLength(5);
     });
 
+    it('plays a whole 9-hole round to the end and the balls returned', async () => {
+      const { service, controls, scheduler, round } = setupSimulator({ seed: 8, holes: 9 });
+      const { events } = collect((await joinAs(service, round.joinCode)).session);
+      expect(round.course.holes).toHaveLength(9);
+      expect(controls.getStatus()).toMatchObject({ holes: 9 });
+      controls.play(20);
+      scheduler.runAll();
+
+      expect(events.at(-1)?.type).toBe('roundEnded');
+      const state = gameState(round, events, rules);
+      expect(state.status).toBe('ended');
+      expect(state.ballsReturned).toBe(true);
+      for (const score of state.scores) expect(score.holesPlayed).toBe(9);
+    });
+
     it('lets other phones join and name their balls, leaving this phone its seat', async () => {
       let mostJoined = 0;
       for (let seed = 1; seed <= 10; seed++) {
@@ -255,6 +270,22 @@ describe('SimulatorControls', () => {
       controls.sense({ type: 'ballHoled', hole: last, ball: game.activeBall! });
       expect(gameState(round, events, rules).status).toBe('ended');
       expect(controls.playToLastTurn()).toBe(false);
+    });
+  });
+
+  describe('the dev turn controls on a 9-hole round', () => {
+    it('play to the next hole, to the last turn on hole 9, and to the end', async () => {
+      const { service, controls, round } = setupSimulator({ seed: 2, ballCount: 3, holes: 9 });
+      const { events } = collect((await joinAs(service, round.joinCode)).session);
+      controls.playToNextHole();
+      expect(gameState(round, events, rules).currentHole).toBe(2);
+      expect(controls.playToLastTurn()).toBe(true);
+      const game = gameState(round, events, rules);
+      expect(game).toMatchObject({ status: 'playing', currentHole: 9, upNext: [] });
+      expect(controls.playToEnd()).toBe(true);
+      const ended = gameState(round, events, rules);
+      expect(ended.status).toBe('ended');
+      for (const score of ended.scores) expect(score.holesPlayed).toBe(9);
     });
   });
 

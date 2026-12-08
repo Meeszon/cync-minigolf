@@ -1,18 +1,21 @@
 import type { RoundEvent } from '@/domain';
 
 import type { PhoneId, RoundService, RoundSession } from '../round-service';
-import { createSimulator } from '../simulator';
+import { createSimulator, type HoleCount } from '../simulator';
 import { memoryStorage } from '../storage';
 import { createManualScheduler } from './manual-scheduler';
 
 /** A simulator with a round started, on a manual clock and in memory. */
-export function setupSimulator(options: { seed?: number; ballCount?: number } = {}) {
+export function setupSimulator(
+  options: { seed?: number; ballCount?: number; holes?: HoleCount } = {},
+) {
   const scheduler = createManualScheduler();
   const storage = memoryStorage();
   const { service, controls } = createSimulator({ scheduler, storage });
   const round = controls.startRound({
     seed: options.seed ?? 1,
     ballCount: options.ballCount ?? 4,
+    holes: options.holes,
   });
   return { scheduler, storage, service, controls, round };
 }

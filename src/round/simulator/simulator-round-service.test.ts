@@ -249,6 +249,17 @@ describe('SimulatorRoundService', () => {
       expect(relaunched.controls.getStatus()).toMatchObject({ joinCode: round.joinCode, speed: 5 });
     });
 
+    it('keeps a 9-hole round 9 holes', async () => {
+      const { service, storage, round } = setupSimulator({ seed: 4, holes: 9 });
+      await joinAs(service, round.joinCode);
+      await service.flush();
+
+      const relaunched = createSimulator({ scheduler: createManualScheduler(), storage });
+      const result = await joinAs(relaunched.service, round.joinCode);
+      expect(result.session.round.course.holes).toHaveLength(9);
+      expect(relaunched.controls.getStatus()).toMatchObject({ holes: 9 });
+    });
+
     it('carries on autoplaying where it was', async () => {
       const { service, controls, storage, scheduler, round } = setupSimulator({ seed: 4 });
       const { session } = await joinAs(service, round.joinCode);

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DevStrip } from './dev-strip';
+import { useStripStore } from './strip-store';
 
 const metrics = {
   frame: { x: 0, y: 0, width: 375, height: 812 },
@@ -145,5 +146,29 @@ describe('DevStrip', () => {
 
     await act(() => app.roundStore.getState().join(code));
     expect(app.roundStore.getState().joinStatus).toBe('joined');
+  });
+
+  it('starts a 9-hole round on Join once 9 is picked next to the balls, and keeps the pick', async () => {
+    mockPath = '/';
+    const AsyncStorage = jest.requireMock('@react-native-async-storage/async-storage');
+    await act(() => app.roundStore.getState().leave());
+    await render(<DevStrip />, { wrapper });
+    expect(screen.getByLabelText('Holes: 18').props.accessibilityState.checked).toBe(true);
+
+    await fireEvent.press(screen.getByLabelText('Balls: 2'));
+    await fireEvent.press(screen.getByLabelText('Holes: 9'));
+    expect(useStripStore.getState()).toMatchObject({ ballCount: 2, holes: 9 });
+    expect(JSON.parse(AsyncStorage.setItem.mock.calls.at(-1)[1])).toMatchObject({
+      ballCount: 2,
+      holes: 9,
+    });
+
+    await fireEvent.press(screen.getByLabelText('Open a new simulated round without joining it'));
+    expect(app.simulatorControls.getStatus()).toMatchObject({ ballCount: 2, holes: 9 });
+    await act(() => app.roundStore.getState().join(app.simulatorControls.getStatus().joinCode));
+    expect(app.roundStore.getState().round.course.holes).toHaveLength(9);
+
+    await act(async () => useStripStore.getState().setHoles(18));
+    await act(async () => useStripStore.getState().setBallCount(4));
   });
 });

@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { simulatorControls, useRound } from '@/round/app-round';
-import { AUTOPLAY_SPEEDS, type AutoplaySpeed } from '@/round/simulator';
+import { AUTOPLAY_SPEEDS, type AutoplaySpeed, type HoleCount } from '@/round/simulator';
 import { useVenueStore } from '@/venue/venue-store';
 import { venueIds, venues } from '@/venue/venues';
 
@@ -50,6 +50,10 @@ const PLAY_OPTIONS: DevOption<Play>[] = [
   ...AUTOPLAY_SPEEDS.map((speed) => ({ value: speed, label: `${speed}×` })),
 ];
 const BALL_COUNTS: DevOption<number>[] = [2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n}` }));
+const HOLE_COUNTS: DevOption<HoleCount>[] = [
+  { value: 9, label: '9' },
+  { value: 18, label: '18' },
+];
 const VENUES = venueIds.map((id) => ({ value: id, label: venues[id].name }));
 
 function useKeyboardHeight(): number {
@@ -217,28 +221,48 @@ function Pair({ children }: { children: ReactNode }) {
   return <View style={styles.pair}>{children}</View>;
 }
 
-function BallCount() {
+/** Read on press, so a pick made just before counts. */
+function newRound() {
+  const { ballCount, holes } = useStripStore.getState();
+  return { ballCount, holes };
+}
+
+function RoundSetup() {
   const ballCount = useStripStore((s) => s.ballCount);
   const setBallCount = useStripStore((s) => s.setBallCount);
+  const holes = useStripStore((s) => s.holes);
+  const setHoles = useStripStore((s) => s.setHoles);
   return (
-    <DevSegmented
-      compact
-      accessibilityLabel="Balls"
-      options={BALL_COUNTS}
-      value={ballCount}
-      onChange={setBallCount}
-    />
+    <Pair>
+      <View style={styles.balls}>
+        <DevSegmented
+          compact
+          accessibilityLabel="Balls"
+          options={BALL_COUNTS}
+          value={ballCount}
+          onChange={setBallCount}
+        />
+      </View>
+      <View style={styles.holes}>
+        <DevSegmented
+          compact
+          accessibilityLabel="Holes"
+          options={HOLE_COUNTS}
+          value={holes}
+          onChange={setHoles}
+        />
+      </View>
+    </Pair>
   );
 }
 
 function JoinActions() {
-  const ballCount = useStripStore((s) => s.ballCount);
   const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);
   const [opened, setOpened] = useState<string | null>(null);
   const openCode = opened && sim?.joinCode === opened ? opened : null;
   return (
     <>
-      <BallCount />
+      <RoundSetup />
       <Pair>
         <DevAction
           compact
@@ -246,21 +270,21 @@ function JoinActions() {
           tone="accent"
           label="New round"
           accessibilityLabel="Join a new simulated round"
-          onPress={() => void freshRound('join', ballCount)}
+          onPress={() => void freshRound('join', newRound())}
         />
         <DevAction
           compact
           grow
           label="→ Round"
           accessibilityLabel="New round, straight to the round"
-          onPress={() => void freshRound('join', ballCount, true)}
+          onPress={() => void freshRound('join', newRound(), true)}
         />
       </Pair>
       <DevAction
         compact
         label="Open round"
         accessibilityLabel="Open a new simulated round without joining it"
-        onPress={() => void startRoundOnly(ballCount).then(setOpened)}
+        onPress={() => void startRoundOnly(newRound()).then(setOpened)}
       />
       {openCode ? (
         <DevText size={16} mono weight="700" color={devColors.text} style={styles.code}>
@@ -415,10 +439,9 @@ function GroupActions() {
 }
 
 function ResultsActions() {
-  const ballCount = useStripStore((s) => s.ballCount);
   return (
     <>
-      <BallCount />
+      <RoundSetup />
       <Pair>
         <DevAction
           compact
@@ -426,7 +449,7 @@ function ResultsActions() {
           tone="accent"
           label="New round"
           accessibilityLabel="Join a new simulated round"
-          onPress={() => void freshRound('results', ballCount)}
+          onPress={() => void freshRound('results', newRound())}
         />
         <DevAction compact grow label="Back to Join" onPress={backToJoin} />
       </Pair>
@@ -435,7 +458,7 @@ function ResultsActions() {
         tone="accent"
         label="Finished round"
         accessibilityLabel="A new simulated round, played to the end, on to Results"
-        onPress={() => void finishedRound('results', ballCount)}
+        onPress={() => void finishedRound('results', newRound())}
       />
     </>
   );
@@ -531,6 +554,12 @@ const styles = StyleSheet.create({
   pair: {
     flexDirection: 'row',
     gap: 4,
+  },
+  balls: {
+    flex: 5,
+  },
+  holes: {
+    flex: 3,
   },
   code: {
     textAlign: 'center',

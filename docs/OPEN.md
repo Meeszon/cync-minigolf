@@ -55,7 +55,7 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 - **Hole in one on Scores** (designer): shown only as the solid white tile, as the walkthrough; CONTEXT speaks of a flag. Is there meant to be one?
 - **Skipped hole on Scores** (designer): a hole left with no strokes is an empty tile, like a hole not reached. Should it look different (a dash) so players know to fix it?
 - **Fixed-score dot** (designer): Scores (on the tile) and In round (by the count) show the walkthrough's small dot on any fixed score for the rest of the round. Keep it, or show it only while fixing?
-- **9-hole courses on Scores** (phone check): the taller 9-hole rows are built, but the simulator only has the 18-hole course, so they have never been seen on the phone.
+- **9-hole courses on Scores** (phone check): the taller 9-hole rows are built but have not been seen on the phone yet. The simulator now has a made-up 9-hole course: pick 9 next to the balls on the dev strip's Join (or in the dev panel's Round section), then New round or → Round.
 
 ## Fix a score
 
