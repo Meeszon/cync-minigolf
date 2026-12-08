@@ -176,7 +176,9 @@ ball, when the moment gives it back.
   cubic, fading, its line from 4.4 to 1.
 - 1.385 (`closeAt`): the hole starts to close.
 - From 0: the label under the ball fades out (220 ms ease-out) and drops 6 (360 ms on `out`).
-  The dial line fades out (300 ms ease-out). Both stay out until the turn passes.
+  The dial line fades out as the hole opens: 240 ms ease-out from 60 ms, out by 0.30
+  (`motion.holeInOne.dialDelay`, `dialOut`; the lines' own opacity, on the UI thread). Both stay
+  out until the turn passes.
 
 **A later one**
 - 1.385–1.625: the hole shuts (ease-in cubic). The second ripple, a 40 × 20 puff, goes out at
@@ -216,7 +218,7 @@ ball, when the moment gives it back.
 it is, and the dial runs its normal plan: every ball rolls one place on (760 ms on `move`), the
 next player's ball rolls onto the tee, and the hidden ball rolls away out of sight. The label
 comes back with the next name (in from 4 below, 240 ms on, as on any turn), and the dial line
-fades back. The list's highlight glides to the next player. 0.86 s after the pass the moment is
+fades back (300 ms ease-out from the pass, `dialBack`; Reduce Motion 200 ms). The list's highlight glides to the next player. 0.86 s after the pass the moment is
 over and the dial has its ball back. If that ball is still on the tee (it has the next turn too),
 it fades back in over 0.3 s instead of popping up, and the label comes in again.
 
@@ -281,7 +283,7 @@ autoplay.
 | Component | API | Used later by |
 |---|---|---|
 | `BallDial` (`components/dial/ball-dial.tsx`) | new: `lend(seat, onStill(pose))`, `giveBack(seat)`. The seat's shadow follows its pose's opacity. `DIAL_PITCH`, `DIAL_PRINT_SCALE` exported. | |
-| `DialCircle` | new: `hidden` (fades out, 300 ms ease-out; reduced 200 ms) | |
+| `DialCircle` | new: `hidden` (fades out 240 ms ease-out after 60, back 300 ms ease-out; reduced 200 ms both ways, no delay) | |
 | `Ball` | the cup is now the walkthrough's flat cup, a Skia runtime shader (`cup-shader.ts`), sized with the hole. `cupLip` per venue. | the ball spike |
 | `hole-in-one.ts` (`components/ball/`) | the drop's worklets (`holeOpening`, `holeClosing`, `holeLook`, `holeSink`, `holeShadow`, `HOLE_CLOSE_AT`), shared with the ball spike | |
 | `PrimaryButton` | new: `height` (60 here) | |

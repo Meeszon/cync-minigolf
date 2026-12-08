@@ -1,16 +1,23 @@
 import { memo, useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
-  useAnimatedStyle,
+  ReduceMotion,
+  useAnimatedProps,
+  useDerivedValue,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 import { useTheme } from '@/theme/theme-provider';
 
 import { bezier, evenWhenReduced } from '../motion/easing';
+import { gapArcs, gapHalfAngle } from './dial-gap';
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 /** Matches Blink's CSS dashed border: under 3 px, dashes 3× the width and gaps 2×. */
 function cssDashes(width: number): [number, number] {
@@ -22,8 +29,10 @@ interface DialCircleProps {
   cx: number;
   cy: number;
   radius: number;
-  /** Leave out the part within this distance of its top point (round the tee). */
-  gap?: number;
+  /** Leave out the part within this distance of its top point (round the tee)… */
+  gap: number;
+  /** …this much of it: 0 closed, 1 the full gap. The ends trim; the dashes stay put. */
+  open: SharedValue<number>;
   hidden?: boolean;
 }
 
@@ -32,7 +41,8 @@ export const DialCircle = memo(function DialCircle({
   cx,
   cy,
   radius,
-  gap = 0,
+  gap,
+  open,
   hidden = false,
 }: DialCircleProps) {
   const theme = useTheme();
@@ -40,52 +50,52 @@ export const DialCircle = memo(function DialCircle({
   const shown = useSharedValue(hidden ? 0 : 1);
   useEffect(() => {
     const { holeInOne, reducedFade, cssEaseOut } = theme.motion;
+    const fade = withTiming(hidden ? 0 : 1, {
+      ...evenWhenReduced,
+      duration: reduceMotion ? reducedFade : hidden ? holeInOne.dialOut : holeInOne.dialBack,
+      easing: bezier(cssEaseOut),
+    });
     shown.set(
-      withTiming(hidden ? 0 : 1, {
-        ...evenWhenReduced,
-        duration: reduceMotion ? reducedFade : holeInOne.dialFade,
-        easing: bezier(cssEaseOut),
-      }),
+      hidden && !reduceMotion ? withDelay(holeInOne.dialDelay, fade, ReduceMotion.Never) : fade,
     );
   }, [hidden, reduceMotion, shown, theme.motion]);
-  const fadeStyle = useAnimatedStyle(() => ({ opacity: shown.get() }));
   const width = theme.round.dialLineWidth;
   const r = radius - width / 2;
   const size = 2 * radius;
   const dashes = cssDashes(width);
-  const half = gap > 0 ? 2 * Math.asin(Math.min(1, gap / (2 * radius))) : 0;
-  const point = (a: number) => [radius + r * Math.sin(a), radius - r * Math.cos(a)];
-  const [x1, y1] = point(half);
-  const [x2, y2] = point(2 * Math.PI - half);
+  const period = dashes[0] + dashes[1];
+  const half = gapHalfAngle(gap, radius);
+  const arcs = useDerivedValue(() => gapArcs(radius, r, half * open.get(), period));
+  const headProps = useAnimatedProps(() => ({
+    d: arcs.get().head,
+    strokeDashoffset: arcs.get().headOffset,
+    strokeOpacity: shown.get(),
+  }));
+  const tailProps = useAnimatedProps(() => ({
+    d: arcs.get().tail,
+    strokeDashoffset: arcs.get().tailOffset,
+    strokeOpacity: shown.get(),
+  }));
   return (
-    <Animated.View
+    <View
       pointerEvents="none"
-      style={[
-        styles.box,
-        { left: cx - radius, top: cy - radius, width: size, height: size },
-        fadeStyle,
-      ]}
+      style={[styles.box, { left: cx - radius, top: cy - radius, width: size, height: size }]}
     >
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none">
-        {gap > 0 ? (
-          <Path
-            d={`M${x1} ${y1} A${r} ${r} 0 1 1 ${x2} ${y2}`}
-            stroke={theme.colors.dialLine}
-            strokeWidth={width}
-            strokeDasharray={dashes}
-          />
-        ) : (
-          <Circle
-            cx={radius}
-            cy={radius}
-            r={r}
-            stroke={theme.colors.dialLine}
-            strokeWidth={width}
-            strokeDasharray={dashes}
-          />
-        )}
+        <AnimatedPath
+          stroke={theme.colors.dialLine}
+          strokeWidth={width}
+          strokeDasharray={dashes}
+          animatedProps={headProps}
+        />
+        <AnimatedPath
+          stroke={theme.colors.dialLine}
+          strokeWidth={width}
+          strokeDasharray={dashes}
+          animatedProps={tailProps}
+        />
       </Svg>
-    </Animated.View>
+    </View>
   );
 });
 

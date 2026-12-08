@@ -9,16 +9,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
-import { cubicBezier } from '@/components/ball/easing';
 import { useTheme } from '@/theme/theme-provider';
 
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+import { TEE_FLASH, teeEaseOut } from './tee-gap';
 
-/** CSS ease-out, applied per keyframe step as a CSS animation does. */
-function easeOut(x: number): number {
-  'worklet';
-  return cubicBezier(0, 0, 0.58, 1, x);
-}
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const { hold, peak } = TEE_FLASH;
 
 interface TeeCircleProps {
   x: number;
@@ -51,15 +47,15 @@ export const TeeCircle = memo(function TeeCircle({ x, y, scale, landing }: TeeCi
   const tee = theme.roundFade.tee;
   const animatedProps = useAnimatedProps(() => {
     const p = t.get();
-    if (p <= 0.55) return { strokeOpacity: tee, strokeWidth: teeStroke };
-    if (p <= 0.7) {
-      const k = easeOut((p - 0.55) / 0.15);
+    if (p <= hold) return { strokeOpacity: tee, strokeWidth: teeStroke };
+    if (p <= peak) {
+      const k = teeEaseOut((p - hold) / (peak - hold));
       return {
         strokeOpacity: tee + (1 - tee) * k,
         strokeWidth: teeStroke + (teeStrokeLanded - teeStroke) * k,
       };
     }
-    const k = easeOut((p - 0.7) / 0.3);
+    const k = teeEaseOut((p - peak) / (1 - peak));
     return { strokeOpacity: 1 - k, strokeWidth: teeStrokeLanded };
   });
 

@@ -57,7 +57,10 @@ export const motion = {
   roundEnd: 900,
   fix: { out: 200, in: 280, delay: 60, lift: 8 },
   holeInOne: {
-    dialFade: 300,
+    /** The dial line goes as the hole opens under the ball (0.06–0.30 s) and is back with the pass. */
+    dialDelay: 60,
+    dialOut: 240,
+    dialBack: 300,
     labelFade: 220,
     labelSlide: 360,
     labelDrop: 6,

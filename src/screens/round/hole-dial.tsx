@@ -12,6 +12,8 @@ import { LiveLabel } from './live-label';
 import type { RoundGeometry } from './round-layout';
 import type { RoundView } from './round-view';
 import { TeeCircle } from './tee-circle';
+import { gapMode } from './tee-gap';
+import { teeWaitEasing, useDialGap } from './use-dial-gap';
 import type { RoundPhaseName } from './use-round-phase';
 import { useTeeCue } from './use-tee-cue';
 
@@ -43,10 +45,12 @@ export function HoleDial({
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const cue = useTeeCue(phase, view.live, view.onTee, reduceMotion, theme.motion);
+  const gap = useDialGap(gapMode(phase, cue, flash), reduceMotion, theme.motion);
   const teeWait = useMemo(() => {
     const { teeWait: wait, reducedFade } = theme.motion;
     return FadeIn.duration(reduceMotion ? reducedFade : wait.fade)
       .delay(reduceMotion ? 0 : wait.delay)
+      .easing(teeWaitEasing)
       .reduceMotion(ReduceMotion.Never);
   }, [reduceMotion, theme.motion]);
   const dialBalls = useMemo<DialBall[]>(
@@ -63,7 +67,8 @@ export function HoleDial({
         cx={geometry.cx}
         cy={geometry.cy}
         radius={geometry.radius}
-        gap={phase === 'live' && cue === 'off' ? 0 : theme.round.dialGap}
+        gap={theme.round.dialGap}
+        open={gap}
         hidden={makingRoom}
       />
       <BallDial
