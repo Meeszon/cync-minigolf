@@ -158,7 +158,7 @@ export function DevAction({
       ]}
     >
       <DevText
-        size={compact ? 13 : 14}
+        size={compact ? 12 : 14}
         weight="500"
         color={selected ? '#fff' : color}
         numberOfLines={1}
@@ -209,7 +209,7 @@ export function DevSegmented<T extends string | number>({
             hitSlop={{ top: 4, bottom: 4 }}
             style={[styles.segment, compact && styles.segmentCompact, selected && styles.segmentOn]}
           >
-            <DevText size={compact ? 13 : 14} weight={selected ? '600' : '400'}>
+            <DevText size={compact ? 12 : 14} weight={selected ? '600' : '400'}>
               {option.label}
             </DevText>
           </Pressable>
@@ -287,8 +287,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actionCompact: {
-    minHeight: 40,
-    paddingHorizontal: 8,
+    minHeight: 32,
+    paddingHorizontal: 6,
     borderRadius: 6,
   },
   grow: {
@@ -313,9 +313,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   segmentCompact: {
+    minHeight: 28,
     flexGrow: 1,
     minWidth: 0,
-    paddingHorizontal: 4,
+    paddingHorizontal: 2,
     borderRadius: 5,
   },
   segmentOn: {

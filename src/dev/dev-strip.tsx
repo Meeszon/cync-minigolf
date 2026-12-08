@@ -39,7 +39,7 @@ import { stripScreen, type StripScreen } from './strip-plan';
 import { liveStrokes, turnControls } from './turn-controls';
 
 const WIDTH = 232;
-const TAB = { width: 52, height: 44 };
+const TAB = { width: 44, height: 32 };
 const DRAG_SLOP = 6;
 /** Keeps the screens' primary buttons clear. */
 const BOTTOM_CLEAR = 128;
@@ -94,7 +94,7 @@ export function DevStrip() {
     [height, insets.bottom, insets.top, keyboard, width],
   );
   const sizeWidth = collapsed ? TAB.width : WIDTH;
-  const sizeHeight = collapsed ? TAB.height : measured || 300;
+  const sizeHeight = collapsed ? TAB.height : measured || 160;
   const side = savedDock?.side ?? 'right';
   const y = savedDock?.y ?? headerBottom + 8;
 
@@ -152,7 +152,7 @@ export function DevStrip() {
             }}
             style={styles.tabButton}
           >
-            <DevText size={12} weight="700" color={devColors.secondary}>
+            <DevText size={11} weight="700" color={devColors.secondary}>
               DEV
             </DevText>
           </Pressable>
@@ -199,10 +199,10 @@ function StripBar({ screen, onFold }: { screen: StripScreen; onFold: () => void 
   return (
     <View style={styles.bar}>
       <View style={styles.barText}>
-        <DevText size={12} mono color={devColors.text} numberOfLines={1}>
+        <DevText size={11} mono color={devColors.text} numberOfLines={1}>
           {`${SCREEN_NAMES[screen]} · ${turn}`}
         </DevText>
-        <DevText size={11} mono color={devColors.secondary} numberOfLines={1}>
+        <DevText size={10} mono color={devColors.secondary} numberOfLines={1}>
           {sim
             ? `${sim.joinCode} · cpn ${sim.coupon} · ${sim.playing ? `▶${sim.speed}×` : '❚❚'}`
             : 'no simulated round'}
@@ -347,19 +347,19 @@ function RoundActions() {
           disabled={!turn.canTeeOther}
           onPress={() => sense(turn.events.teeOther)}
         />
-      </Pair>
-      <DevAction
-        compact
-        tone="accent"
-        label="Coupon HIO"
-        accessibilityLabel="Coupon hole in one"
-        disabled={!playing}
-        onPress={() => void couponHoleInOne()}
-      />
-      <Pair>
         <DevAction
           compact
           grow
+          tone="accent"
+          label="HIO"
+          accessibilityLabel="Coupon hole in one"
+          disabled={!playing}
+          onPress={() => void couponHoleInOne()}
+        />
+      </Pair>
+      <Pair>
+        <DevAction
+          compact
           tone="danger"
           label="End"
           accessibilityLabel="End the round (desk)"
@@ -368,25 +368,26 @@ function RoundActions() {
         />
         <DevAction
           compact
-          grow
           tone="accent"
           label="Finish"
           accessibilityLabel="Play the rest of the round at once"
           disabled={!playing}
           onPress={() => simulatorControls.playToEnd()}
         />
+        <View style={styles.fill}>
+          <DevSegmented
+            compact
+            accessibilityLabel="Autoplay"
+            options={PLAY_OPTIONS}
+            value={play}
+            disabled={!sim}
+            onChange={(value) => {
+              if (value === 'pause') simulatorControls.pause();
+              else simulatorControls.play(value);
+            }}
+          />
+        </View>
       </Pair>
-      <DevSegmented
-        compact
-        accessibilityLabel="Autoplay"
-        options={PLAY_OPTIONS}
-        value={play}
-        disabled={!sim}
-        onChange={(value) => {
-          if (value === 'pause') simulatorControls.pause();
-          else simulatorControls.play(value);
-        }}
-      />
     </>
   );
 }
@@ -461,31 +462,29 @@ function AlwaysActions() {
   const venueId = useVenueStore((s) => s.venueId);
   const setVenueId = useVenueStore((s) => s.setVenueId);
   return (
-    <View style={styles.always}>
-      <DevSegmented
+    <View style={[styles.pair, styles.always]}>
+      <View style={styles.fill}>
+        <DevSegmented
+          compact
+          accessibilityLabel="Venue"
+          options={VENUES}
+          value={venueId}
+          onChange={setVenueId}
+        />
+      </View>
+      <DevAction
         compact
-        accessibilityLabel="Venue"
-        options={VENUES}
-        value={venueId}
-        onChange={setVenueId}
+        label="Panel"
+        accessibilityLabel="Open the dev panel"
+        onPress={() => router.push('/dev/panel')}
       />
-      <Pair>
-        <DevAction
-          compact
-          grow
-          label="Panel"
-          accessibilityLabel="Open the dev panel"
-          onPress={() => router.push('/dev/panel')}
-        />
-        <DevAction
-          compact
-          grow
-          tone="danger"
-          label="Reset"
-          accessibilityLabel="Reset: leave and forget the simulated round"
-          onPress={() => void resetRound()}
-        />
-      </Pair>
+      <DevAction
+        compact
+        tone="danger"
+        label="Reset"
+        accessibilityLabel="Reset: leave and forget the simulated round"
+        onPress={() => void resetRound()}
+      />
     </View>
   );
 }
@@ -538,9 +537,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   always: {
-    gap: 4,
-    marginTop: 4,
-    paddingTop: 6,
+    paddingTop: 4,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: devColors.separator,
   },
