@@ -186,7 +186,7 @@ describe('Results', () => {
         [19, 2, '2nd'],
       ]);
       expect(board.axisLabel).toBe('Total strokes · 100 players');
-      expect(board.intro).toBe('Everyone who played here in the last 30 days.');
+      expect(board.intro).toBe('Everyone here in the last 30 days.');
     });
 
     it('stacks players on the same total on one flag, yours on top', () => {

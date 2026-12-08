@@ -296,7 +296,7 @@ export function leaderboardOf(
 
   const ticks: number[] = [];
   for (let t = Math.ceil(lo / 5) * 5; t <= hi; t += 5) ticks.push(t);
-  const intro = `Everyone who played here in the last ${field.days} days.`;
+  const intro = `Everyone here in the last ${field.days} days.`;
   const said = players
     .map(
       (p) =>
