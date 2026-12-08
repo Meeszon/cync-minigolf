@@ -124,13 +124,13 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
 
 ## Differences
 
-- The walkthrough's last button is "Save my round" (M3); the board's post-save label "Home" is
+- The walkthrough's last button is "Save my round", which the app does not have; the board's post-save label "Home" is
   used. Home and × (once confirmed) glide on to Return balls, or straight to Join a round (leaving the round) when
   the balls are already in (`return-balls.md`).
-- Share glides to the Share page, pulled forward from M3 (`docs/screens/share.md`).
+- Share glides to the Share page, built ahead of M2 (`docs/screens/share.md`).
 - The walkthrough's close warning ("Close without saving?": "You won't be able to open these
   results again. Save your round to keep them.", Save my round / Close without saving) offers
-  saving, which is M3. Ours keeps its first line, drops saving, and says what comes next; Home
+  saving, which the app does not have. Ours keeps its first line, drops saving, and says what comes next; Home
   does not ask (see DECISIONS).
 - The walkthrough's Results header keeps the × on every step; the chevron back on the later
   steps is the owner's (7 Dec).

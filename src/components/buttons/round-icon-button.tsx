@@ -22,7 +22,7 @@ export function RoundIconButton({
   variant = 'tinted',
 }: RoundIconButtonProps) {
   const theme = useTheme();
-  const size = theme.layout.iconButtonSize;
+  const look = useRoundButtonLook(variant);
   const white = variant === 'white';
   return (
     <PressableScale
@@ -33,21 +33,28 @@ export function RoundIconButton({
       disabled={disabled}
       onPress={onPress}
       hitSlop={4}
-      style={[
-        styles.button,
-        {
-          width: size,
-          height: size,
-          borderRadius: theme.radii.pill,
-          borderColor: white ? theme.colors.primaryFill : theme.colors.buttonEdge,
-          backgroundColor: white ? theme.colors.primaryFill : theme.colors.buttonFill,
-          opacity: disabled ? 0.4 : 1,
-        },
-      ]}
+      style={[look, { opacity: disabled ? 0.4 : 1 }]}
     >
       <Icon name={icon} size={20} color={white ? theme.colors.ink : theme.colors.text} />
     </PressableScale>
   );
+}
+
+/** The round button's circle, for anything that should sit in the header looking like one. */
+export function useRoundButtonLook(variant: RoundIconButtonProps['variant'] = 'tinted') {
+  const theme = useTheme();
+  const size = theme.layout.iconButtonSize;
+  const white = variant === 'white';
+  return [
+    styles.button,
+    {
+      width: size,
+      height: size,
+      borderRadius: theme.radii.pill,
+      borderColor: white ? theme.colors.primaryFill : theme.colors.buttonEdge,
+      backgroundColor: white ? theme.colors.primaryFill : theme.colors.buttonFill,
+    },
+  ];
 }
 
 const styles = StyleSheet.create({

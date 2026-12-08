@@ -31,8 +31,7 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 - **Spec pages for the onboarding screens** (owner): Join, Pick your ball, Your name and Your group have no page in `docs/screens/`, so their motion lives only as values in the code. Write them (from the walkthrough) or accept the code as their spec. Your name's spin the ball is written up in DECISIONS (Spin the ball) for now.
 - **Help copy** (designer/venue): written by us, to confirm. Every ? opens a `HelpSheet` (caps label, a few lines, Got it); the words are in `src/screens/help-copy.ts`:
   - The words for every screen are in that file; read them there or on the phone.
-  - Results' close warning (`screens/results/close-results-sheet.tsx`): "Close results?", "You won’t be able to open these results again.", "Next, bring your balls back to the front desk." (while the balls are out), Close results / Stay. The walkthrough's version offers Save my round (M3).
-- **Profile** (designer): the designs put a Profile button on Join a round and Return balls; it waits for Save my round (M3). Help now has that top-right corner (owner, 8 Dec), so the do-nothing Profile button is gone from both, and their top left is empty (Join's typing state keeps its back). Say where Profile goes, and what the top left should be.
+  - Results' close warning (`screens/results/close-results-sheet.tsx`): "Close results?", "You won’t be able to open these results again.", "Next, bring your balls back to the front desk." (while the balls are out), Close results / Stay. The walkthrough's version offers Save my round, which this app does not have (DECISIONS: No Profile, no Save my round).
 - **Join's header while typing** (designer): not designed. Built: the top left is a chevron back (owner, 7 Dec), fading in while typing; Help stays top right in both states (owner, 8 Dec). Confirm.
 - **Join's camera after typing** (designer): the walkthrough turns the camera back on when you leave typing. Built: it stays off until the window is tapped again, as the owner asked for the camera on arrival.
 - **QR contents** (designer of the receipt, backend): not decided. The app takes the last run of exactly 4 digits in the QR, so a bare code and a link with the code both work.
@@ -78,7 +77,7 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 
 ## Results
 
-- **Save my round and Share on Results** (M3): the walkthrough's last button is "Save my round". Built: "Home" (the board's post-save label). Share opens the Share page (`docs/screens/share.md`).
+- **Home on Results** (designer): the walkthrough's last button is "Save my round", which this app does not have (DECISIONS: No Profile, no Save my round). Built: "Home" (the board's post-save label). Share opens the Share page (`docs/screens/share.md`). Confirm the label.
 - **Leaderboard field** (backend, designer): the real numbers (the venue's last 30 days) need the backend; the simulator makes them up. Is the group meant to be in the field? Built: it is not, so "1st" means fewer strokes than everyone in the field.
 - **Ties on the podium** (designer): not designed. Built: tied players share the place number, the block height and the crown; the headline is "It’s a tie!" for any tie (a single winner gets "Mike takes it!").
 - **Leaderboard tooltips** (designer): the walkthrough shows a bar's count on a tap. Not built.

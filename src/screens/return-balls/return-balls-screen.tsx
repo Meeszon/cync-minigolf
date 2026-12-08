@@ -9,6 +9,7 @@ import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { HELP_BUTTON_LABEL, HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { TitleBlock } from '@/components/screen/title-block';
+import { VenueBadge } from '@/components/venue-badge';
 import type { GameState, Round } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -39,6 +40,7 @@ export function ReturnBallsScreen({ game, round, onReturned }: ReturnBallsScreen
   return (
     <Screen testID="return-balls-screen">
       <ScreenHeader
+        left={<VenueBadge />}
         title="Return balls"
         right={<RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={help.show} />}
       />

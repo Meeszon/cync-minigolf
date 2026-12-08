@@ -22,6 +22,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `Icon`: `icon.tsx`. The canvas's stroke icons.
 - `ThemedText`: `themed-text.tsx`. Text in a theme type style.
 - `VenueLogo`: `venue-logo.tsx`. The venue's logo mark.
+- `VenueBadge`: `venue-badge.tsx`. The venue's mark in the round button's circle (`useRoundButtonLook`), not a button; a header's top left. Join, Return balls.
 
 ## Buttons and inputs
 

@@ -22,8 +22,9 @@ The screen counts nothing. `src/screens/return-balls/return-balls-view.ts` words
 
 ## Layout
 
-- **Header**: `ScreenHeader` "Return balls", Help (the small ?) on the right, the left empty
-  (OPEN: Profile; the designs' Profile button waits for Save my round, M3). Help opens the `HelpSheet`: RETURN BALLS, then
+- **Header**: `ScreenHeader` "Return balls", the venue's mark (`VenueBadge`, not a button) on the
+  left where the designs had Profile (DECISIONS: No Profile, no Save my round), Help (the small ?)
+  on the right. Help opens the `HelpSheet`: RETURN BALLS, then
   "Bring every ball back to the front desk. They check them in." / "Once they have, your
   round is closed and this phone is ready for the next one." (OPEN: Help copy).
 - **Content**: between the header's bottom and 16 over the nav, centred as one column, 28 between

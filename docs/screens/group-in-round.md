@@ -217,7 +217,7 @@ differs from the walkthrough, and why:
 | `useGroupNames` | new: `rules` (`ROUND_NAMING`: your own row too, an emptied field keeps its name) | |
 | `group-flow.ts` | new: `NamingRules`, `ONBOARDING_NAMING`, `ROUND_NAMING`, `isNameField`, `seatFieldLabel`, `GROUP_ROUND_COPY`; `commitName` and `nextEmptySeat` take the rules | pure, tested |
 | `PlayerRow` | new: a field's `tag` (after the pen); a `filled` field hides its light fill while typed in | |
-| `Sheet` | new: `SheetTitle size="large"` (display 700 24/30, at most 320), `SheetLine` (16/22, 85%, at most 300, 10 under) | Results' close warning, Save my round |
+| `Sheet` | new: `SheetTitle size="large"` (display 700 24/30, at most 320), `SheetLine` (16/22, 85%, at most 300, 10 under) | Results' close warning |
 | `Icon` | new: `dismiss` (× at 2.2), `question` (a bare ?) | |
 | Text variants | new: `sheetHeading` (display 700 24/30) | |
 | `RoundScreen` | new: `covered` (a page over it: a hole in one's moment is skipped) | |

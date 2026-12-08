@@ -12,12 +12,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { CodeBoxes } from '@/components/code/code-boxes';
 import { Keypad } from '@/components/code/keypad';
-import { bezier, FadeSwapView, GlideView } from '@/components/motion';
+import { bezier, GlideView } from '@/components/motion';
 import { BottomNav } from '@/components/nav/bottom-nav';
+import { HeaderSwap } from '@/components/screen/header-swap';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { HELP_BUTTON_LABEL, HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { ThemedText } from '@/components/themed-text';
+import { VenueBadge } from '@/components/venue-badge';
 import type { JoinStatus } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -81,9 +83,11 @@ export function JoinScreen({ join, onJoined, cameraLive = true }: JoinScreenProp
     <Screen testID="join-screen">
       <ScreenHeader
         left={
-          <FadeSwapView shown={typing} late>
-            <RoundIconButton icon="back" label="Back" onPress={flow.closeCode} />
-          </FadeSwapView>
+          <HeaderSwap
+            swapped={typing}
+            before={<VenueBadge />}
+            after={<RoundIconButton icon="back" label="Back" onPress={flow.closeCode} />}
+          />
         }
         title="Join a round"
         right={<RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={help.show} />}

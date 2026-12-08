@@ -49,7 +49,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 
 1. **M1, core loop**: Join → Pick ball → Your name → Your group → Round not started → In round → Scores → Fix a score → Hole in one → Results (podium, against par, leaderboard) → Return balls. Runs against the simulator, fully animated, on a real phone.
 2. **M2, Order and Stats**: Order is the full flow with a fake checkout. Stats uses the version on the All screens page and App walkthrough (Hole stats and Course stats); the "Stats (ideas)" page is not the spec.
-3. **M3, Share and Save my round**: the UI, with stubbed auth until there is a backend.
+3. **M3, Share**: the share scorecards, built ahead of M2. No Profile and no Save my round (below).
 
 **Out of scope:** Side bet (scrapped), and the BLE version page (dead for now).
 
@@ -164,7 +164,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **The leaderboard's field comes from the round service.** `RoundSession.scoreField()` gives players per total on the course over the last 30 days; the simulator makes one up per course and seed (about 1,100 to 1,450 players). A place in the field is 1 + the players with fewer strokes (`fieldPlace`); the group is not in the field, and tied totals share a place.
 - **Ties share the podium.** Tied players share the place number, the block height and the crown; the headline is "It’s a tie!" for any tie, so it stays on one line. Not designed (OPEN: Ties on the podium).
 - **"You" is the claimed ball.** The leaderboard labels the flag with this phone's ball "You · 12th".
-- **Home, not Save my round.** The last button is the board's post-save "Home": saving is M3. Home and × lead on to Return balls (4.12).
+- **Home, not Save my round.** The last button is the board's post-save "Home": the app has no saving (No Profile, no Save my round). Home and × lead on to Return balls (4.12).
 - **The podium fits short screens** by taking points off the blocks (the same shares, never under 55%) rather than scrolling.
 - **Fireworks are Skia, closed form.** Each spark's place is worked out from its burst's time (no simulation), so a frame hitch never leaves a spark behind; they cut holes for the cards and buttons over them as the walkthrough does. Off under Reduce Motion.
 - **Dev: Finish and Finished round.** The dev strip's Finish (round) plays the rest of the round at once (`playToEnd`, the balls not returned); Finished round (Results) starts a new round, joins it, goes on to the round and finishes it, so Results comes again.
@@ -205,8 +205,8 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 **Results: back and the close warning (step 4.13.4, 2026-12-07):**
 
 - **Back on the later steps.** On against par and the leaderboard the header's × becomes a chevron back ("Back") to the step before, the owner's ask (the walkthrough keeps × on every step). It is the same step change as a swipe back or a tap on the bar, so the flyers and the cross-fade are the same. The icons cross-fade with the header's own swap (`HeaderSwap`, now shared in `components/screen/header-swap.tsx`).
-- **× asks first.** The walkthrough's × opens "Close without saving?" while the round is not saved. Saving is M3, so ours is the same idea without it: the help sheets' style (caps label, lines, no separate title), "Close results" to go on as × did, "Stay" to close the sheet. The line about the balls shows only while they are out (with them in, closing leaves for Join a round). The words are ours (OPEN: Help copy).
-- **Home does not ask.** The leaderboard's Home is the plain way on; only × (from the podium, before the other steps are seen) asks. In the walkthrough Home is Save my round, which opens the save sheet instead.
+- **× asks first.** The walkthrough's × opens "Close without saving?" while the round is not saved. The app has no saving, so ours is the same idea without it: the help sheets' style (caps label, lines, no separate title), "Close results" to go on as × did, "Stay" to close the sheet. The line about the balls shows only while they are out (with them in, closing leaves for Join a round). The words are ours (OPEN: Help copy).
+- **Home does not ask.** The leaderboard's Home is the plain way on; only × (from the podium, before the other steps are seen) asks. In the walkthrough Home is Save my round, which opens a save sheet; the app has none.
 - **"You won’t be able to open these results again"** holds in the app: Return balls has no way back, and leaving for Join lets go of the round. The one exception is a relaunch on Return balls, which comes back on Results (OPEN: Return balls after a relaunch).
 
 **Help sheets and the top-right gap (step 4.13.1 and 4.13.2, 2026-12-07):**
@@ -221,7 +221,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 
 - **The camera is off on arrival**, also once it is allowed (owner, 7 Dec): the window shows the camera-off state ("Enable camera") until it is tapped. The walkthrough always arrives on Camera off and its only way on is that tap; what it does not show is the off state after permission is given. Ours is the same window and words either way; a tap turns the camera on at once when allowed, asks iOS the first time, and opens Settings after a no (coming back allowed then turns it on, as that tap asked for it).
 - **It goes off again** when typing starts, when Join is covered (`cameraLive`), and when the app goes to the background (not on "inactive", which iOS's own prompt causes). Back on the window it stays off until tapped again; the walkthrough's board turns it back on after typing, the owner asked for off. The picture fades out over the same 300 ms as it fades in, instead of cutting.
-- **Back while typing.** The typing state's top left is the chevron back ("Back", the app's `back` icon, as on Pick your ball), not in the walkthrough, whose way back is the number pad's left key (kept too). Both run the same scan ⇄ type glide. Help stays top right in both states (2026-12-08; the do-nothing Profile button is gone), and only Back fades in.
+- **Back while typing.** The typing state's top left is the chevron back ("Back", the app's `back` icon, as on Pick your ball), not in the walkthrough, whose way back is the number pad's left key (kept too). Both run the same scan ⇄ type glide. Help stays top right in both states (2026-12-08), and Back cross-fades with the venue's mark in the top left (No Profile, no Save my round).
 - **"Type the 4-digit code on your receipt." on one line.** At the board's 16 pt with the scan line's 40 pt sides it needs about 292 pt in Lexend and 303 pt in Area (Tap Ins) but has 295 on the 13 mini, so it wrapped. It now runs out to the screen's 24 pt sides (327 pt) on one line, and shrinks to at most 85% should a font still not fit.
 
 **Haptics in round (2026-12-08):** subtle but fun (owner). A buzz confirms something seen land on screen, at the moment it lands, and is rare enough to mean something: about one tap per hole for you, more only for a hole in one. Named by intent in `components/motion/haptics.ts` (`roundHaptics`). Nothing plays while Scores, Fix a score or a page is over the round (the hole in one moment skips there too); under Reduce Motion each fires at once with the jump.
@@ -236,3 +236,8 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 | The coupon lands in the Order tab | light impact | The ticket is put away, with the dot. |
 | Strokes, holing out, others' turns, vs par, the round ending | none | Many times a hole for every player: noise. The player feels their own putt. |
 | Fix a score steppers | selection (already there) | Unchanged. |
+
+**No Profile, no Save my round (owner, 2026-12-08):**
+
+- **Never in this app.** The designs' Profile button (Join a round, Return balls) and Results' Save my round (with its sign-in: Apple, Google, email) are dropped for good, not waiting for a backend. M3 is just Share, already built. Results' last button stays "Home"; the close warning says nothing about saving.
+- **The venue's mark top left.** Join a round and Return balls had Help top right and nothing on the left. The left now shows a `VenueBadge`: the venue's small mark (its seat-ball mark) inside a circle that looks exactly like the round header buttons (`useRoundButtonLook`: same size, fill and edge), so the header is balanced against the ? and the title stays centred. It is not a button (no press, hidden from VoiceOver: the title says where you are). On Join it cross-fades with Back while typing (`HeaderSwap`).

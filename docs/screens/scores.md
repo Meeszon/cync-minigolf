@@ -191,7 +191,7 @@ touch), so a swap never waits for anything to be built and there is no empty fra
 
 | Component | API | Used later by |
 |---|---|---|
-| `ScoreGrid` (`components/scores/score-grid.tsx`) | `columns` (`ScoreColumn`: name, initial, colour, active, vs par, place, first, pending), `rows` (`ScoreRow`: hole, current, later, `cells`, a `signature` so a row redraws only when it changes), `metrics` (`scoreGridMetrics`) | Fix a score (4.7), Results (M3 share cards) |
+| `ScoreGrid` (`components/scores/score-grid.tsx`) | `columns` (`ScoreColumn`: name, initial, colour, active, vs par, place, first, pending), `rows` (`ScoreRow`: hole, current, later, `cells`, a `signature` so a row redraws only when it changes), `metrics` (`scoreGridMetrics`) | Fix a score (4.7) |
 | `scoreGridMetrics`, `edgeFades` (`score-grid-layout.ts`) | The sizes for a width, a height, holes and players; the edge fades at a scroll offset | |
 | `heatTile` (`heat.ts`) | A finished hole's fill and text colour | Share cards |
 | `Pill` (`components/pill.tsx`) | `label`, `filled`, `variant`, `height`, `padX`, `minWidth`, `color` | "You" tag, vs par on Results |
