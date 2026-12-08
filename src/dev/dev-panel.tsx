@@ -15,6 +15,7 @@ import {
   replayLastHoleInOne,
   resetRound,
   sense,
+  senseFromPanel,
   setCouponFeature,
   startRoundOnly,
 } from './dev-actions';
@@ -216,7 +217,7 @@ export function DevPanel() {
               tone="accent"
               label="Hole in one"
               disabled={!turn.canHoleInOne}
-              onPress={() => sense(turn.events.holed)}
+              onPress={() => void senseFromPanel(turn.events.holed)}
             />
             <DevAction
               tone="accent"
@@ -231,12 +232,15 @@ export function DevPanel() {
               tone="accent"
               label="Two holes in one"
               disabled={turn.events.twoHolesInOne.length === 0}
-              onPress={() => sense(turn.events.twoHolesInOne)}
+              onPress={() => void senseFromPanel(turn.events.twoHolesInOne)}
             />
             <DevAction
               label="Replay last hole in one"
               disabled={!sim || (game?.holesInOne.length ?? 0) === 0}
-              onPress={() => void replayLastHoleInOne()}
+              onPress={() => {
+                router.back();
+                void replayLastHoleInOne();
+              }}
             />
           </DevActions>
           <DevRow label="Coupon feature" detail="Off: a first hole in one without the coupon">

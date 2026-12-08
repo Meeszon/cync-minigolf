@@ -107,6 +107,13 @@ export async function couponHoleInOne(): Promise<boolean> {
   }
 }
 
+/** Closes the panel first: a moment made under it would play out unseen. */
+export async function senseFromPanel(events: readonly SensorEvent[]) {
+  router.back();
+  await new Promise((resolve) => setTimeout(resolve, BACK_MS));
+  sense(events);
+}
+
 /** The first ball on tee 1 before the round, or the up ball the app waits for. */
 function turnTee(): SensorEvent[] {
   const { round, game } = store();
