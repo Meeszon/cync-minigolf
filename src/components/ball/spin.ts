@@ -61,6 +61,8 @@ export interface SpinState {
   /** Settling the long way round, to keep rolling the way it was going. */
   longWay: boolean;
   glide: HomeGlide | null;
+  /** Radians turned by the finger and its coasting since the ball last rested; not the glide. */
+  rolled: number;
 }
 
 export function restingSpin(): SpinState {
@@ -74,6 +76,7 @@ export function restingSpin(): SpinState {
     settling: false,
     longWay: false,
     glide: null,
+    rolled: 0,
   };
 }
 
@@ -136,11 +139,6 @@ export function releaseSpin(s: SpinState, now: number): void {
   if (now - s.movedAt > SPIN.holdMs) s.w = [0, 0, 0];
 }
 
-function turnBy(s: SpinState, v: Vec3): void {
-  'worklet';
-  s.q = quatNormalize(quatMultiply(quatFromVector(v), s.q));
-}
-
 const dot = (a: Vec3, b: Vec3) => {
   'worklet';
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -155,6 +153,18 @@ const scaled = (v: Vec3, k: number): Vec3 => {
   'worklet';
   return [v[0] * k, v[1] * k, v[2] * k];
 };
+
+function turnBy(s: SpinState, v: Vec3): void {
+  'worklet';
+  s.q = quatNormalize(quatMultiply(quatFromVector(v), s.q));
+  s.rolled += length(v);
+}
+
+/** Whole turns rolled since the ball last rested. */
+export function spinTurns(s: SpinState): number {
+  'worklet';
+  return Math.floor(s.rolled / TAU);
+}
 
 function stepGlide(s: SpinState, dt: number): void {
   'worklet';

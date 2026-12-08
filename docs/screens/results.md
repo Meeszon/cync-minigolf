@@ -116,6 +116,7 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
   left to right, 110 ms apart.
 - **Full scorecard**: in 300 ms fade and 380 ms rise of 24 points, out in 200 ms.
 - **Reduce Motion**: no reveal, replay, flyers or fireworks; a step fades in over 200 ms.
+- **Haptics** (DECISIONS, Haptics): a soft one as each block but the winner's lands, a success as the crown lands (at once under Reduce Motion), a tick as each new step lands.
 
 ## States
 

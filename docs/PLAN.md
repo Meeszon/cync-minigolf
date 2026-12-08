@@ -55,7 +55,7 @@ For each screen: build it against the All screens artboard, take the motion from
     5. Your name: spin the ball with a finger, as in the walkthrough.
 14. A turn starts on the tee (owner, 8 Dec):
     1. Rule and simulator: the ball up is in play once it is on the tee; early and other balls, the stroke fallback; autoplay and the dev strip put balls down.
-    2. Screen and motion: who's up with an empty spot while waiting, the roll in once the ball is on the tee.
+    2. Screen and motion: who's up with an empty spot while waiting, the roll in once the ball is on the tee. Built (phone check pending).
 
 ### 5. M1 done when
 - A whole round autoplays from Join to Return balls on the 13 mini, with no dev-panel help.

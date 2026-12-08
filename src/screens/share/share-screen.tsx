@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
-import { GlideView } from '@/components/motion';
+import { GlideView, haptics } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { Toast, useToast } from '@/components/toast';
@@ -89,6 +89,7 @@ export function ShareScreen({ view, onClose }: ShareScreenProps) {
       const uri = await capture();
       if ((await saveCard(uri)) === 'denied') return toast.show(SHARE_COPY.noPhotosAccess);
       setSaved(true);
+      later(haptics.tap, reduceMotion ? 0 : SHARE.saved.popIn);
       later(() => setSaved(false), SHARE.saved.hold);
     });
 

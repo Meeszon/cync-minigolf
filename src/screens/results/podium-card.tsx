@@ -15,9 +15,10 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { BallDot } from '@/components/ball/ball-dot';
-import { bezier, useSharedValues } from '@/components/motion';
+import { bezier, haptics, useSharedValues } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -76,6 +77,7 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
       shine.set(0);
       if (reduceMotion) {
         [...blocks, ...faces, crownIn, head].forEach((v) => v.set(1));
+        haptics.success();
         return 0;
       }
       const out = bezier(theme.motion.easing.out);
@@ -85,13 +87,29 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
         const tb = P.start + seqOf(column, view.columns.length) * P.step;
         const tf = tb + P.faceAfter;
         blocks[i].set(0);
-        blocks[i].set(withDelay(tb, withTiming(1, { duration: P.blockGrow, easing: grow })));
+        // The places below first land softly; the winner's moment is the crown.
+        const soft = !column.winner;
+        blocks[i].set(
+          withDelay(
+            tb,
+            withTiming(1, { duration: P.blockGrow, easing: grow }, (done) => {
+              if (done && soft) scheduleOnRN(haptics.soft);
+            }),
+          ),
+        );
         faces[i].set(0);
         faces[i].set(withDelay(tf, withTiming(1, { duration: P.faceIn, easing: out })));
         if (column.winner) end = Math.max(end, tf + P.crownAfter + P.crownIn);
       });
       crownIn.set(0);
-      crownIn.set(withDelay(end - P.crownIn, withTiming(1, { duration: P.crownIn, easing: out })));
+      crownIn.set(
+        withDelay(
+          end - P.crownIn,
+          withTiming(1, { duration: P.crownIn, easing: out }, (done) => {
+            if (done) scheduleOnRN(haptics.success);
+          }),
+        ),
+      );
       head.set(0);
       head.set(withDelay(end, withTiming(1, { duration: P.headIn, easing: out })));
       shine.set(

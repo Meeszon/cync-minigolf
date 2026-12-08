@@ -44,6 +44,7 @@ The screen counts nothing. `src/screens/return-balls/return-balls-view.ts` words
 - **Out**: the Glide forward to Join a round as soon as the balls are in. The round is left once
   this screen has unmounted, so it never shows empty.
 - The screen itself does not move. **Reduce Motion**: the Glide's own reduced fade.
+- **Haptics** (DECISIONS, Haptics): a success as the desk takes the balls back while this screen shows.
 
 ## States
 

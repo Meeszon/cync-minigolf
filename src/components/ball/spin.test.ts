@@ -9,6 +9,7 @@ import {
   releaseSpin,
   restingSpin,
   SPIN,
+  spinTurns,
   stepSpin,
   type SpinState,
 } from './spin';
@@ -143,5 +144,16 @@ describe('spinning the ball', () => {
     glideSpinHome(s, 0.5);
     grabSpin(s, 2000);
     expect(s.dragging).toBe(false);
+  });
+
+  it('counts the whole turns the finger rolls it, but not the glide home', () => {
+    const s = restingSpin();
+    const end = drag(s, 2 * Math.PI * 50 * 1.5, 0, 90);
+    run(s, 0.5);
+    expect(spinTurns(s)).toBe(1);
+    releaseSpin(s, end + 1000);
+    glideSpinHome(s, 0.5);
+    run(s, 0.4);
+    expect(spinTurns(s)).toBe(1);
   });
 });

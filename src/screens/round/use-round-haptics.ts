@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { roundHaptics, type RoundHaptic } from '@/components/motion/haptics';
-import { highlightDuration } from '@/components/ranking/rank-list';
 import type { BallId } from '@/domain';
 import type { motion as motionTokens } from '@/theme/motion';
 
@@ -12,7 +11,7 @@ export interface HapticFrame {
   phase: RoundPhaseName;
   hole: number;
   live: BallId | null;
-  activeRow: number | null;
+  onTee: boolean;
 }
 
 export interface RoundBeat {
@@ -35,20 +34,14 @@ export function roundBeat(
     return { haptic: yours ? 'yourTurn' : 'landing', delay };
   }
   if (now.phase !== 'live' || before.phase !== 'live') return null;
-  if (yours && before.live !== you) {
-    const rows =
-      before.activeRow === null || now.activeRow === null
-        ? 0
-        : Math.abs(now.activeRow - before.activeRow);
-    const delay = reduced || rows === 0 ? 0 : highlightDuration(rows, motion.highlight);
-    return { haptic: 'yourTurn', delay };
-  }
+  // The turn starts on the tee: a ball rolling into the live spot, never one only named.
+  const rollsIn = now.live !== null && now.onTee && (!before.onTee || now.live !== before.live);
+  const rolled = reduced ? 0 : motion.dial.travel;
+  if (yours && rollsIn) return { haptic: 'yourTurn', delay: rolled };
   if (now.hole !== before.hole) {
     return { haptic: 'newHole', delay: reduced ? 0 : motion.navRing.number };
   }
-  if (now.live !== null && now.live !== before.live) {
-    return { haptic: 'turn', delay: reduced ? 0 : motion.dial.travel };
-  }
+  if (rollsIn) return { haptic: 'turn', delay: rolled };
   return null;
 }
 
@@ -63,9 +56,9 @@ export function useRoundHaptics(
   const last = useRef(frame);
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { phase, hole, live, activeRow } = frame;
+  const { phase, hole, live, onTee } = frame;
   useEffect(() => {
-    const now = { phase, hole, live, activeRow };
+    const now = { phase, hole, live, onTee };
     const beat = roundBeat(last.current, now, you, motion, reduced);
     last.current = now;
     if (!beat || quiet) return;
@@ -81,7 +74,7 @@ export function useRoundHaptics(
       pending.current = null;
       play();
     }, beat.delay);
-  }, [activeRow, hole, live, motion, phase, quiet, reduced, you]);
+  }, [hole, live, motion, onTee, phase, quiet, reduced, you]);
 
   useEffect(
     () => () => {

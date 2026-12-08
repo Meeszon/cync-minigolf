@@ -15,18 +15,18 @@ export function useRoundDial(
   // Per seat: a roll or park still waiting. A newer move of the same ball cancels it.
   const waiting = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
-  const { phase, hole, live, next, balls } = input;
+  const { phase, hole, live, onTee, next, balls } = input;
   useEffect(() => {
     const handle = dial.current;
     if (!handle) return;
     const step = planDial(
       memory.current,
-      { phase, hole, live, next, balls },
+      { phase, hole, live, onTee, next, balls },
       { landingRoll: motion.start.roll, park: motion.dial.park },
     );
     memory.current = step.memory;
     for (const command of step.commands) run(handle, command, waiting.current, motion);
-  }, [balls, dial, hole, live, motion, next, phase]);
+  }, [balls, dial, hole, live, motion, next, onTee, phase]);
 
   useEffect(() => {
     const timers = waiting.current;

@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { memo, useMemo } from 'react';
 import { StyleSheet, Text, View, type AccessibilityActionEvent } from 'react-native';
 
@@ -7,6 +6,7 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { PressableScale } from '../buttons/pressable-scale';
 import { Icon } from '../icon';
+import { haptics } from '../motion/haptics';
 
 export interface ScoreStepperProps {
   /** Null shows a dash. */
@@ -42,7 +42,7 @@ export const ScoreStepper = memo(function ScoreStepper({
   const canMore = editable && value < max;
   const step = (delta: -1 | 1) => {
     if (delta < 0 ? !canLess : !canMore) return;
-    void Haptics.selectionAsync();
+    haptics.tick();
     onStep(delta);
   };
   const onAction = (event: AccessibilityActionEvent) => {

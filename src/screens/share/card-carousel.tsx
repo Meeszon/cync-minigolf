@@ -18,7 +18,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { GlideView, bezier } from '@/components/motion';
+import { GlideView, bezier, haptics } from '@/components/motion';
 import { useTheme } from '@/theme/theme-provider';
 
 import { SHARE } from './share-layout';
@@ -54,6 +54,7 @@ export function CardCarousel({
   const pos = useSharedValue(0);
   const target = useSharedValue(0);
   const start = useSharedValue(0);
+  const landed = useSharedValue(0);
 
   const centreY = (height - SHARE.dotsRoom) / 2;
   const tallest = Math.max(...heights);
@@ -71,6 +72,15 @@ export function CardCarousel({
     () => target.get(),
     (now, before) => {
       if (now !== before) scheduleOnRN(setIndex, now as CardIndex);
+    },
+  );
+  // Ticks as the spring brings a new card home, not when the finger lets go.
+  useAnimatedReaction(
+    () => (Math.abs(pos.get() - target.get()) < 0.05 ? target.get() : landed.get()),
+    (now) => {
+      if (now === landed.get()) return;
+      landed.set(now);
+      scheduleOnRN(haptics.tick);
     },
   );
   useAnimatedReaction(

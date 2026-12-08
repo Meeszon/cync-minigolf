@@ -1,4 +1,5 @@
 export { bezier, evenWhenReduced } from './easing';
+export { haptics, roundHaptics, type Haptic, type RoundHaptic } from './haptics';
 export { glideInY, glideOutY, type GlideDirection } from './glide';
 export {
   GlideProvider,
@@ -13,4 +14,4 @@ export { reducedDelay, useTimeline } from './timeline';
 export { FadeSwapView, useFadeSwap } from './use-fade-swap';
 export { useGlideSwap } from './use-glide-swap';
 export { useSharedValues } from './use-shared-values';
-export { shakeHaptic, useShake } from './use-shake';
+export { useShake } from './use-shake';

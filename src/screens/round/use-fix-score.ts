@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { haptics } from '@/components/motion/haptics';
 import type { BallId, GameState, Round } from '@/domain';
 
 import {
@@ -71,14 +72,24 @@ export function useFixScore(options: {
     const { game, cap, onFix, onFailed, state: s } = latest.current;
     if (!s.open) return;
     setState({ ...s, open: false, instant: false });
-    for (const fix of fixesToSend(game, s.draft, cap)) {
+    const fixes = fixesToSend(game, s.draft, cap);
+    if (fixes.length === 0) return;
+    const sent = fixes.map((fix) =>
       onFix(fix).then(
         (result) => {
           if (!result.ok) onFailed();
+          return result.ok;
         },
-        () => onFailed(),
-      );
-    }
+        () => {
+          onFailed();
+          return false;
+        },
+      ),
+    );
+    // One tap once the whole save has landed; a failure has its toast instead.
+    void Promise.all(sent).then((oks) => {
+      if (oks.every(Boolean)) haptics.tap();
+    });
   }, []);
 
   const step = useCallback(

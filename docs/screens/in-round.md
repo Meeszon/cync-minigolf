@@ -21,7 +21,8 @@ Every number on the screen comes from `gameState` (`src/domain`). The screen cou
 |---|---|
 | Not started / In round / ended | `game.status` |
 | "Hole N", the nav number | `game.currentHole` (1 before the round starts) |
-| Whose turn (the live ball, the highlight, "Name / TO PUTT") | `game.activeBall` |
+| Who's up (the name under the spot, the highlight) | `game.activeBall` |
+| Whether that ball is in the live spot ("TO PUTT") or awaited (an empty spot, the tee, "PLACE YOUR BALL") | `game.activeOnTee` |
 | The ball after it on the dial (next up) | `game.upNext[0]` |
 | Row order | `game.turnOrder` (new: hole 1 in group order, later holes in the order the balls first played hole 1, see DECISIONS › Turn order) |
 | A row's strokes, the live ball's count | `game.scores[ball].holes[currentHole].strokes` |
@@ -191,6 +192,56 @@ The label: the old name goes at once; the new one fades in from 4 px below, 360 
 240 ms. The highlight glides to the new row: `min(620, 380 + 50 × (rows moved − 1))` ms on
 `cubic-bezier(.32,.72,0,1)`. The holed row dims to 60% (320 ms ease) and its vs par shows.
 
+A turn starts on the tee (DECISIONS › A turn starts on the tee), so this whole pass happens in
+two halves, with the wait (6a) between them, unless the next ball was already put down early.
+
+### 6a. Waiting for the ball on the tee (`activeOnTee: false`)
+
+When the ball in play is done, the next ball is up but not in play until it is put on the tee.
+Not designed (OPEN: Waiting for the ball); built from Round not started's parts, so every turn
+starts like the round did.
+
+- **The ball that played rolls off** to the left (0 → −54°, 760 ms, as in 6) and the ball after
+  it under the screen goes under. **The live spot stays empty**: the up ball waits at next up
+  (54°, just past the right edge) showing its initial. No ball is on screen.
+- **The tee comes back**: the dashed white tee circle (as Not started: radius 70 × scale, 2.5 px
+  at 50%, dashes 4.62 / 6.38) fades in on the empty spot, 420 ms ease after 380 ms (the leaving
+  ball is clear of the spot by then; `motion.teeWait`). The dial circle opens its gap round it
+  (82) as the wait starts.
+- **The label names who's up**: the name comes in as for any turn (360 ms ease-out after 240,
+  from 4 px below), and the cue under it reads PLACE YOUR BALL instead of TO PUTT (the same
+  style). Not started's sentence under the tee is not used: it sits where the name goes.
+- **The highlight goes to the up player's row at once** (the usual glide): the row says who's up,
+  as the name does. Its count shows 0; VoiceOver reads "up next, to put the ball on the tee", and
+  the spot reads "Name is up: place the ball in the white circle".
+- No haptic while waiting.
+
+**On the tee (`activeOnTee` false → true, the same ball):** the up ball rolls into the spot from
+54°, 760 ms on `cubic-bezier(.45,0,.2,1)` (the dial's roll), its initial turning into its count
+round the back; the ball after it rolls round to 54°, out of sight. The tee circle flashes as the
+ball lands, exactly as on the round's first tee (1226 ms: holds until 55%, fully white and 4 px
+at 70%, faded by 100%), and 1660 ms after the roll starts it is gone and the dial circle closes
+its gap. The cue cross-fades to TO PUTT (out 100 ms, in 160 ms after 80, the buttons' label
+swap). The name and the highlight stay.
+
+**Another ball put down while waiting (a swap):** the new ball rolls in from wherever it is (the
+same 760 ms roll), with the tee's flash. The name swaps to it (the old name goes at once, the new
+one comes in 360 ms ease-out after 240 ms, with TO PUTT) and the highlight glides to its row. The
+ball that was named stays at next up if it is next in the order; if not, it is put under the
+screen without motion (rolling there would take it across the live spot).
+
+**Put down early:** when the ball in play finishes and the next ball is already on the tee, there
+is no wait: the turn passes in one go, as in 6.
+
+**Stroke fallback:** a stroke from an awaited ball (the tee missed it), or from another ball,
+rolls that ball in as above; it tumbles as it rolls in, showing its count.
+
+**The up ball changes while waiting** (a fix puts it at the cap): the spot stays empty; the new
+up ball rolls round to next up out of sight and the name swaps.
+
+Under Reduce Motion the balls jump, the tee fades in at once (200 ms) and goes as the ball lands
+(no flash).
+
 ### 7. The cap reached
 
 At 9 strokes (`strokeCap`) the ball counts as finished (`finish: 'capped'`) and the turn passes as
@@ -201,14 +252,15 @@ now it looks like any finished hole.
 ### 8. Moving to the next hole
 
 When the last ball is done with a hole, `currentHole` goes up and the first ball in turn order
-becomes live. "Hole N" changes in place; the nav number rolls up to the new hole (the column of
+is up, awaited on the new tee (6a): the last ball rolls off, the spot stays empty with the tee
+until the first ball is put down. "Hole N" changes in place; the nav number rolls up to the new hole (the column of
 numbers slides 50 per hole, 460 ms `cubic-bezier(.23,1,.32,1)`). The rows go back to "–" (the
 new live ball shows 0) at full opacity (320 ms), and the highlight glides back up to the first
 row (the longer glide, up to 620 ms). The dial does what it does for any turn.
 
 If the ball that finished the hole is also first on the next one (the sensor took balls out of
-turn on hole 1), nothing rolls: it tumbles once, and its count starts again (the logo) round the
-back.
+turn on hole 1), it rolls off like any other, is parked at next up 820 ms later, and rolls back
+in, its count started again (the logo), once it is on the new tee.
 
 ### 9. A ranking change
 
@@ -221,8 +273,10 @@ as the vs par numbers. The ranking itself (`game.ranking`) is for Results and Sc
 A new entry in `game.holesInOne` while this screen is showing the hole plays the Hole in one
 moment over the screen (docs/screens/hole-in-one.md). The hole opens under the ball and the ball
 drops in. The round's first one also gets the coupon; a later one gets "Hole in one!" in the
-venue's text colour. The screen holds the turn on that ball until the moment passes it on, and then
-the dial rolls as on any turn. A relaunch does not replay old ones.
+venue's text colour. The screen holds the turn on that ball, in the spot, until the moment passes it on, and then
+the dial rolls as on any turn (the next ball is usually awaited: 6a). A hole in one from a ball
+that was still awaited (the tee missed it) first rolls it in, and the moment starts once it is
+still. A relaunch does not replay old ones.
 
 ### 11. The round ending
 
@@ -279,7 +333,7 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 | Component | API | Used later by |
 |---|---|---|
 | `Sheet` (`components/sheet/sheet.tsx`) | `open`, `onClose`, `labelledBy`, children; `SheetTitle`. Scrim + floating card, the venue's sheet gradient; rises 500 ms / falls 340 ms on the sheet curve; reduced: fades. | Your group during the round's help, Results' close warning, Order's sheets |
-| `TeeCircle` (`screens/round/tee-circle.tsx`) | `size`, `landing` (plays the flash), `visible` | Not started only |
+| `TeeCircle` (`screens/round/tee-circle.tsx`) | `x`, `y`, `scale`, `landing` (plays the flash) | Not started, and the empty live spot while a ball is awaited (`useTeeCue`) |
 | `DialCircle` (`components/dial/dial-circle.tsx`) | `radius`, `gap` (the cut round the tee), `hidden` (Hole in one fades it) | Round, Hole in one |
 | `BallDial` (`components/dial/ball-dial.tsx`) | `balls` (id, colour, glyph), `live`, `next`, `previous`, `phase`, geometry; a `spin(ball)` handle for a putt. 3D `Ball`s on one Skia canvas, moved by one UI-thread frame callback that does nothing at rest. | Round; the Hole in one moment takes the live ball from it (`lend`, `giveBack`) |
 | `RankList` (`components/ranking/rank-list.tsx`) | `title`, `column`, `rows` (name, initial, colour, value, note, done, bold), `active` (highlight row or null), `visible` | Results' leaderboard (value = total, note = vs par) |
@@ -301,6 +355,9 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
   Coupon HIO (the coupon moment, whatever the round has had), Next hole, Last turn, Replay, End,
   and autoplay's ❚❚ / 1× / 5× / 20×.
 - Turns passing, new holes, the end: Autoplay 1×, 5× or 20×; End: balls returned / desk.
+- Waiting for the ball, on the tee, a swap, early: pause autoplay; after Holed the dev strip shows
+  Tee (the up ball onto the tee) and Other (the ball after it: a swap while waiting; while a ball
+  plays, an early tee, so the next Holed passes straight on).
 - A late joiner: Autoplay until the round is on, then Leave and join the code again from Join a
   round (or "New round, join it on Join"), through every step to Join the round.
 - Another phone joining mid-round: Phones joining › Phone joins (while there is an open seat).

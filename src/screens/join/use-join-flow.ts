@@ -1,8 +1,7 @@
 import { useCallback, useReducer, useRef } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import * as Haptics from 'expo-haptics';
 
-import { shakeHaptic, useTimeline } from '@/components/motion';
+import { haptics, useTimeline } from '@/components/motion';
 import type { JoinStatus } from '@/round';
 
 import { joinCodeFromQr } from './join-code';
@@ -59,11 +58,11 @@ export function useJoinFlow({ join, onJoined, reduceMotion }: UseJoinFlowOptions
         send({ type: 'verdict', result });
         if (result === 'joined') {
           AccessibilityInfo.announceForAccessibility('Code accepted. Joining the round.');
-          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          haptics.success();
           later(JOIN_TIMING.next, onJoined);
           return;
         }
-        shakeHaptic();
+        haptics.error();
         onWrong?.();
         later(JOIN_TIMING.clear, () => send({ type: 'reset' }));
       });

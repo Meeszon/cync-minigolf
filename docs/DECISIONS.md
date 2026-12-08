@@ -229,14 +229,16 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 | Event | Haptic | Why |
 |---|---|---|
 | First ball lands on the tee (round starts) | light impact, as the roll ends | Once per round, every phone: the round is on. Your turn instead if it is your ball. |
-| The highlight lands on this phone's ball | medium impact, as the glide ends | The one cue worth feeling with the phone in hand: you're up. |
-| Anyone else's ball rolls into the live spot | soft impact, as the roll ends | A small beat for each new player up (owner, 2026-12-08). A new hole gets its tick instead. |
-| A new hole | selection tick, as the nav number rolls in | A detent for a chapter turning. Your turn wins if you go first. |
+| This phone's ball lands in the live spot | medium impact, as the roll in after the tee ends (760 ms after `activeOnTee` turns true) | The one cue worth feeling with the phone in hand: you're up. A turn starts on the tee, so not when you are only named, and not on the highlight. |
+| Anyone else's ball rolls into the live spot | soft impact, as the roll in after the tee ends | A small beat for each new player up (owner, 2026-12-08). Nothing while the app waits for a ball. A new hole gets its tick instead when a ball rolls in with it (put down early). |
+| A new hole | selection tick, as the nav number rolls in | A detent for a chapter turning. Its first ball is awaited, so its roll in gets its own beat later; your turn wins if your ball comes in with the hole. |
 | Hole in one: the ball drops in | medium impact | The plop, with the first ripple. |
 | Hole in one: "Hole in one!" pops | success notification | The cheer, with the letters (no drop under Reduce Motion: this only). |
 | The coupon lands in the Order tab | light impact | The ticket is put away, with the dot. |
 | Strokes, holing out, vs par, the round ending | none | Many times a hole for every player: noise. The player feels their own putt. |
 | Fix a score steppers | selection (already there) | Unchanged. |
+
+The round's haptics are part of the app's one haptics system: see Haptics (below).
 
 **No Profile, no Save my round (owner, 2026-12-08):**
 
@@ -251,4 +253,44 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **Stroke fallback.** A ball that strokes is in play from that stroke, put on the tee or not (the tee sensor missed it), and takes over from a ball in play, as before. A ball that has stroked counts as put down.
 - A ball already done with the hole put back on its tee takes no turn. A ball at the cap counts as done; a fix to the cap finishes the hole the same way. `roundEnded` ends every turn.
 - **State.** `activeBall` stays who is up (the name the screen shows, the ranking highlight); `activeOnTee` says whether that ball is in play (true) or awaited (false). `upNext` is the rest of the suggested order. Balls put down early are not exposed: nothing on screen shows them.
+- **The screen (step 4.14.2).** While a ball is awaited the live spot is empty: the ball that played rolls off, the up ball waits at next up (out of sight), and the spot shows Round not started's dashed tee circle (fades in 420 ms after 380 ms) with the dial's gap round it. The label names who's up with PLACE YOUR BALL under the name in place of TO PUTT; the highlight is on their row at once (it says who's up, like the name). On the tee the ball rolls in with the dial's 760 ms roll, the tee flashes and goes as on the round's first tee, and the cue cross-fades to TO PUTT. A swap rolls the new ball in and swaps the name; an early ball passes straight on; a hole in one's held turn has its ball in the spot. Details: docs/screens/in-round.md › 6a.
 - **Simulator.** Autoplay puts each ball on the tee at its turn, 2–5 s (at 1×) after the ball before it is done, so the wait shows. About 15% of turns another ball than the named one is put down; about 10% the next ball is put down early, after one of the putting ball's strokes. The dev strip's round row is Tee (the up ball, when awaited) or Stroke, Holed, and Other (the ball after the up one: a swap while waiting, an early tee while a ball plays).
+
+**Haptics (owner, 2026-12-08):** one small vocabulary for the whole app, in `components/motion/haptics.ts` (`haptics`). `roundHaptics` (Haptics in round) keeps its names and plays them on these six.
+
+| Name | iOS | Means |
+|---|---|---|
+| `tick` | selection | A value changed by one step: a stepper, a dial, a page snapping. |
+| `soft` | soft impact | Something landed that is about someone else: another player's ball rolls in, a friend joins. |
+| `tap` | light impact | Something you did settled, or the round moved on: your ball rises, a fix saved, the coupon put away, saved to Photos. |
+| `thud` | medium impact | About you, and it matters: your turn, your ball drops in the cup. |
+| `success` | success notification | Peak moments only, about 4–5 a visit: joined, hole in one, winner crowned, round closed. |
+| `error` | error notification | Refused: a wrong code, a ball taken, every shake. |
+
+- **Haptics confirm, never decorate.** None on ordinary buttons, navigation, sheets opening, the bottom nav, Close or Back, or scrolling.
+- **On the landing.** Each fires as its motion lands (the ball settles, the card snaps, the block lands), not on the touch or as the event arrives.
+- **Never two within 150 ms.** The module drops a haptic that comes less than 150 ms after the last one played. A `success` or `error` still plays over a quieter one in that window, but never over each other; a dropped one does not hold the window open.
+- **Silent when the app is not in front.** Nothing plays while the app is inactive (covered by iOS: Control Center, a call, a system prompt) or in the background.
+- **One home.** Only `haptics.ts` imports `expo-haptics`; ESLint (`no-restricted-imports`) refuses it anywhere else.
+
+| Screen | Moment | Haptic |
+|---|---|---|
+| Join | A wrong code: the boxes shake | `error` |
+| Join | The code is accepted, typed or scanned | `success` |
+| Pick your ball | Choosing a ball on the ring | `tick` |
+| Pick your ball | Your ball rises | `tap` |
+| Pick your ball | The ball was taken by someone else | `error` |
+| Your name | No name: the field shakes | `error` |
+| Your name | Each whole turn of the ball spun with a finger (including its coast and settle; not while Continue or Back rolls it home) | `tick` |
+| Your group, Group in round | A friend's ball drops into a seat live, as it lands | `soft` |
+| In round | First ball lands on the tee · your turn · another player's ball rolls in · a new hole (Haptics in round) | `tap` · `thud` · `soft` · `tick` |
+| Fix a score | A stepper steps | `tick` |
+| Fix a score | The fix is saved | `tap`, once every fix Done sent has come back ok (nothing on failure: the toast) |
+| Hole in one | The ball drops in · "Hole in one!" · the coupon lands in Order | `thud` · `success` · `tap` |
+| Results | The 3rd and 2nd place blocks land (any place but the winner's) | `soft` each |
+| Results | The crown lands on the winner (at once under Reduce Motion) | `success` |
+| Results | A step lands: podium, against par, leaderboard (by swipe, segment or button) | `tick` |
+| Share | The carousel brings a card home | `tick` |
+| Share | Saved to Photos, as the check pops in | `tap` |
+| Return balls | The desk closes the round while it shows | `success` |
+| Everywhere | Strokes, other players holing, the against-par race while it plays, buttons, sheets, nav | none |

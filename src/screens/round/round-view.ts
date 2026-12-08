@@ -20,8 +20,10 @@ export interface RoundView {
   /** 1 before the round starts. */
   hole: number;
   holes: number;
-  /** Null before the round starts. */
+  /** Who is up; null before the round starts. */
   live: BallId | null;
+  /** False while the app waits for `live` to be put on the tee: the live spot is empty. */
+  onTee: boolean;
   next: BallId | null;
   liveName: string | null;
   liveStrokes: number;
@@ -51,6 +53,7 @@ export function roundView(game: GameState, round: Round): RoundView {
     round.course.holes[0]?.number ??
     1;
   const live = started ? game.activeBall : null;
+  const onTee = live !== null && game.activeOnTee;
   const next = live ? (game.upNext[0] ?? null) : null;
   const order = started ? game.turnOrder : round.balls.map((b) => b.id);
 
@@ -72,11 +75,13 @@ export function roundView(game: GameState, round: Round): RoundView {
     const value = shows ? String(strokes) : '–';
     const valueLabel = !started
       ? 'not started'
-      : isLive
-        ? `putting now, ${strokesLabel(strokes)}`
-        : shows
-          ? `${aced(ball) ? 'hole in one, ' : ''}${strokesLabel(strokes)} this hole`
-          : 'still to play this hole';
+      : isLive && !onTee
+        ? 'up next, to put the ball on the tee'
+        : isLive
+          ? `putting now, ${strokesLabel(strokes)}`
+          : shows
+            ? `${aced(ball) ? 'hole in one, ' : ''}${strokesLabel(strokes)} this hole`
+            : 'still to play this hole';
     return {
       key: ball,
       name,
@@ -93,14 +98,14 @@ export function roundView(game: GameState, round: Round): RoundView {
   });
 
   const balls = round.balls.map((b, seat) => {
-    const isLive = b.id === live;
+    const inSpot = b.id === live && onTee;
     const initial = initialOf(playerOf(b.id)?.name ?? b.colorName);
     const holes = game.scores.find((s) => s.ball === b.id)?.holes ?? [];
     return {
       ball: b.id,
       seat,
       print: colorsOf(b.colorName).print,
-      glyph: !started ? '0' : isLive ? String(scoreOn(b.id)?.strokes ?? 0) : initial,
+      glyph: !started ? '0' : inSpot ? String(scoreOn(b.id)?.strokes ?? 0) : initial,
       initial,
       strokes: Object.fromEntries(holes.map((h) => [h.hole, h.strokes])),
     };
@@ -112,6 +117,7 @@ export function roundView(game: GameState, round: Round): RoundView {
     hole,
     holes: round.course.holes.length,
     live,
+    onTee,
     next,
     liveName: live ? (playerOf(live)?.name ?? null) : null,
     liveStrokes: live ? (scoreOn(live)?.strokes ?? 0) : 0,

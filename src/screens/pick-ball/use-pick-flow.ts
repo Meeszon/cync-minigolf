@@ -1,8 +1,7 @@
-import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { AccessibilityInfo, Keyboard } from 'react-native';
 
-import { shakeHaptic, useTimeline } from '@/components/motion';
+import { haptics, useTimeline } from '@/components/motion';
 import { cleanName, type BallId, type Player } from '@/domain';
 import type { SendResult } from '@/round';
 
@@ -98,7 +97,7 @@ export function usePickFlow({
         return;
       }
       toast.hide();
-      if (send({ type: 'select', ball })) void Haptics.selectionAsync();
+      if (send({ type: 'select', ball })) haptics.tick();
     },
     [send, toast],
   );
@@ -107,7 +106,7 @@ export function usePickFlow({
     (ball: BallId) => {
       const player = round.current.players.find((p) => p.ball === ball);
       if (!send({ type: 'rise', name: nameForField(player) })) return;
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      haptics.tap();
       hero.rise(ball);
       later(PICK_TIMING.landed, () => send({ type: 'landed' }));
     },
@@ -137,7 +136,7 @@ export function usePickFlow({
       return;
     }
     send({ type: 'refused' });
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    haptics.error();
     toast.show(claimRefusedMessage(result.reason, seat));
   }, [claimBall, releaseBall, rise, send, toast]);
 
@@ -178,7 +177,7 @@ export function usePickFlow({
     if (!ball || current.current.phase !== 'name') return;
     if (cleanName(current.current.name) === '') {
       send({ type: 'noName' });
-      shakeHaptic();
+      haptics.error();
       AccessibilityInfo.announceForAccessibility(MESSAGES.noName);
       return;
     }

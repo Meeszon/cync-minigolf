@@ -61,6 +61,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 
 - Glide transition: `motion/glide-screen.tsx`, stack options in `app/_layout.tsx`. The push between screens (`useGlideScreen`, `GlideProvider`, `GlideView`). Join stays mounted under the round's screens (Back and leaving go down to it with `dismissTo`).
 - Motion helpers: `motion/`. `bezier`, `evenWhenReduced`, `useTimeline`, `useShake`, `useGlideSwap` / `GlideSwapView`, `useFadeSwap` / `FadeSwapView`.
+- Haptics: `motion/haptics.ts`. `haptics.tick / soft / tap / thud / success / error`, the app's only haptics (DECISIONS › Haptics): at most one per 150 ms (success and error win over a quieter one), silent with the app not in front; `roundHaptics` names the round's on top. The only importer of `expo-haptics` (ESLint).
 
 ## Screen-only parts
 

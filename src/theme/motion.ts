@@ -48,6 +48,8 @@ export const motion = {
     textDrop: 8,
     afterSheet: 280,
   },
+  /** The tee circle in the empty live spot while the app waits for the up ball. */
+  teeWait: { delay: 380, fade: 420 },
   navRing: { dashes: 420, number: 460 },
   sheet: { in: 500, out: 340, scrimIn: 400, scrimOut: 340 },
   instructionAuto: 420,

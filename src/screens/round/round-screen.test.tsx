@@ -5,7 +5,7 @@ import { createRoundStore, type RoundStore } from '@/round/round-store';
 import { createSimulator } from '@/round/simulator';
 import { memoryStorage } from '@/round/storage';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
-import { roundHaptics } from '@/components/motion/haptics';
+import { haptics, roundHaptics } from '@/components/motion/haptics';
 import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
 import { HELP_COPY } from '@/screens/help-copy';
 import { providersFor } from '@/testing/providers';
@@ -80,6 +80,14 @@ jest.mock('@/screens/hole-in-one/hole-in-one-layer', () => {
   return { HoleInOneLayer: FakeLayer };
 });
 jest.mock('@/components/motion/haptics', () => ({
+  haptics: {
+    tick: jest.fn(),
+    soft: jest.fn(),
+    tap: jest.fn(),
+    thud: jest.fn(),
+    success: jest.fn(),
+    error: jest.fn(),
+  },
   roundHaptics: {
     landing: jest.fn(),
     yourTurn: jest.fn(),
@@ -209,6 +217,11 @@ describe('RoundScreen', () => {
     // The line under the tee goes (hidden from VoiceOver as it fades).
     expect(screen.queryByText(ROUND_COPY.wait)).toBeNull();
 
+    // The label is hidden from VoiceOver (the spot says it); the sheet's title has the same words.
+    const hidden = { includeHiddenElements: true };
+    const sheetTitles = screen.queryAllByText(ROUND_COPY.teeCue, hidden).length;
+    const teeCues = () => screen.queryAllByText(ROUND_COPY.teeCue, hidden).length - sheetTitles;
+
     // A putt tumbles the live ball.
     dialCalls.length = 0;
     await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
@@ -216,20 +229,35 @@ describe('RoundScreen', () => {
       { kind: 'glyphs', seat: 0 },
       { kind: 'spin', seat: 0 },
     ]);
-    // Holed: the turn passes, three balls roll (in, off, and round to next up).
+    // Holed: the ball rolls off and the spot stays empty; the next player is named, and asked to
+    // put their ball down.
     dialCalls.length = 0;
     await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: first }));
+    expect(dialCalls.filter((c) => c.kind === 'roll').map((c) => c.seat)).toEqual([0]);
+    // Holed in 1 on a par 2: its row shows −1.
+    expect(screen.getByText('−1')).toBeOnTheScreen();
+    const second = store.getState().round!.balls[1].id;
+    const name = store.getState().game!.players.find((p) => p.ball === second)!.name;
+    await wait(1000);
+    expect(screen.getAllByText(name).length).toBeGreaterThanOrEqual(1);
+    expect(teeCues()).toBe(1);
+    expect(screen.getByLabelText(`${name} is up: place the ball in the white circle`)).toBeTruthy();
+
+    // On the tee: it rolls in from next up, the ball after it round to next up.
+    dialCalls.length = 0;
+    await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: second }));
     expect(
       dialCalls
         .filter((c) => c.kind === 'roll')
         .map((c) => c.seat)
         .sort(),
-    ).toEqual([0, 1, 2]);
-    // Holed in 1 on a par 2: its row shows −1.
-    expect(screen.getByText('−1')).toBeOnTheScreen();
+    ).toEqual([1, 2]);
+    await wait(1000);
+    expect(screen.getByText(ROUND_COPY.cue, hidden)).toBeOnTheScreen();
+    expect(teeCues()).toBe(0);
   });
 
-  it("taps as the highlight lands on this phone's ball, and not while Scores shows", async () => {
+  it('taps as your ball lands in the spot after the tee, and not while Scores shows', async () => {
     const { simulator, store } = await setup({ ballCount: 3 });
     const [first, second, third] = store.getState().round!.balls.map((b) => b.id);
     await render(<Connected store={store} you={second} />, { wrapper: providersFor() });
@@ -241,11 +269,16 @@ describe('RoundScreen', () => {
     // A stroke first, so the hole is not a hole in one.
     await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
     await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: first }));
-    // Not as the turn passes: as the highlight's glide lands on the row.
-    await wait(300);
+    // Named, but the turn starts on the tee: nothing yet.
+    await wait(3000);
     expect(roundHaptics.yourTurn).not.toHaveBeenCalled();
-    await wait(500);
+    await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: second }));
+    // As the roll into the spot ends.
+    await wait(700);
+    expect(roundHaptics.yourTurn).not.toHaveBeenCalled();
+    await wait(100);
     expect(roundHaptics.yourTurn).toHaveBeenCalledTimes(1);
+    expect(roundHaptics.turn).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Hole 1, show scores' }));
     await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: second }));
@@ -367,10 +400,13 @@ describe('RoundScreen', () => {
       expect(screen.getByText(FIX_COPY.undo(1))).toBeOnTheScreen();
       // Nothing is sent until Done.
       expect(strokesOf(store, first, 1)).toMatchObject({ strokes: 2, fixed: false });
+      expect(haptics.tap).not.toHaveBeenCalled();
 
       await fireEvent.press(screen.getByRole('button', { name: FIX_COPY.done }));
       await wait(400);
       expect(strokesOf(store, first, 1)).toMatchObject({ strokes: 1, fixed: true });
+      // A tap once the save has come back.
+      expect(haptics.tap).toHaveBeenCalledTimes(1);
       expect(screen.queryByText(FIX_COPY.title)).toBeNull();
       expect(screen.getByLabelText('Players on hole 1')).toBeOnTheScreen();
     });
@@ -384,6 +420,7 @@ describe('RoundScreen', () => {
       await fireEvent.press(screen.getByRole('button', { name: FIX_COPY.cancel }));
       await wait(400);
       expect(strokesOf(store, first, 1)).toMatchObject({ strokes: 2, fixed: false });
+      expect(haptics.tap).not.toHaveBeenCalled();
     });
 
     it('from Scores, the pen goes back to the hole with the editor open', async () => {

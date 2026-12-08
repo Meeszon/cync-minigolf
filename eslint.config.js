@@ -3,6 +3,15 @@ const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 const prettierConfig = require('eslint-config-prettier/flat');
 
+const noDevTools = {
+  group: ['@/dev', '@/dev/*'],
+  message: 'Product code does not import the dev tools (src/dev).',
+};
+const oneHapticsHome = {
+  name: 'expo-haptics',
+  message: 'Haptics go through @/components/motion/haptics, the one place that calls expo-haptics.',
+};
+
 module.exports = defineConfig([
   expoConfig,
   prettierConfig,
@@ -19,21 +28,24 @@ module.exports = defineConfig([
     },
   },
   {
-    // The dev tools stay out of the product: only they and their routes import them.
+    // The dev tools stay out of the product: only they and their routes import them. Haptics
+    // have one home.
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/dev/**', 'src/app/dev/**'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['@/dev', '@/dev/*'],
-              message: 'Product code does not import the dev tools (src/dev).',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { paths: [oneHapticsHome], patterns: [noDevTools] }],
+    },
+  },
+  {
+    files: ['src/dev/**', 'src/app/dev/**'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [oneHapticsHome] }],
+    },
+  },
+  {
+    files: ['src/components/motion/haptics.ts', 'src/components/motion/haptics.test.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [noDevTools] }],
     },
   },
   {
@@ -43,6 +55,7 @@ module.exports = defineConfig([
       'no-restricted-imports': [
         'error',
         {
+          paths: [oneHapticsHome],
           patterns: [
             {
               group: ['@/dev/*', '!@/dev/dev-tools'],

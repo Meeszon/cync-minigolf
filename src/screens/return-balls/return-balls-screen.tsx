@@ -1,9 +1,9 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { FlatBall, useBallArt } from '@/components/ball';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
-import { GlideView } from '@/components/motion';
+import { GlideView, haptics } from '@/components/motion';
 import { BottomNav, useBottomNavSpace } from '@/components/nav/bottom-nav';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
@@ -33,8 +33,12 @@ export function ReturnBallsScreen({ game, round, onReturned }: ReturnBallsScreen
   const view = useMemo(() => returnBallsView(game, round), [game, round]);
   const help = useHelpSheet();
 
+  // Only the desk closing it while this screen shows is the moment; a round already over is not.
+  const openAtStart = useRef(!game.ballsReturned);
   useEffect(() => {
-    if (game.ballsReturned) onReturned();
+    if (!game.ballsReturned) return;
+    if (openAtStart.current) haptics.success();
+    onReturned();
   }, [game.ballsReturned, onReturned]);
 
   return (

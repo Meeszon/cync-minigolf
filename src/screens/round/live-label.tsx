@@ -1,7 +1,10 @@
 import { memo, useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
+  FadeIn,
+  FadeOut,
   LayoutAnimationConfig,
+  ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -31,10 +34,14 @@ function labelIn(delay: number, duration: number, from: number) {
   };
 }
 
-/** The live player's name and "TO PUTT" under the ball; shown at once if the round was on. */
+/**
+ * Who's up under the live spot: the name, then "TO PUTT", or "PLACE YOUR BALL" while the app
+ * waits for that ball on the tee. Shown at once if the round was on.
+ */
 export const LiveLabel = memo(function LiveLabel({
   name,
   live,
+  onTee,
   top,
   firstDelay,
   landing,
@@ -43,6 +50,7 @@ export const LiveLabel = memo(function LiveLabel({
 }: {
   name: string | null;
   live: string | null;
+  onTee: boolean;
   top: number;
   firstDelay: number;
   landing: boolean;
@@ -82,14 +90,36 @@ export const LiveLabel = memo(function LiveLabel({
           <ThemedText variant="title" numberOfLines={1} style={styles.centre}>
             {name}
           </ThemedText>
-          <ThemedText variant="cue" style={[styles.centre, { marginTop: theme.round.labelCueGap }]}>
-            {ROUND_COPY.cue}
-          </ThemedText>
+          <Cue text={onTee ? ROUND_COPY.cue : ROUND_COPY.teeCue} gap={theme.round.labelCueGap} />
         </Animated.View>
       </LayoutAnimationConfig>
     </Animated.View>
   );
 });
+
+/** A new cue cross-fades in place, as a button's label does. */
+function Cue({ text, gap }: { text: string; gap: number }) {
+  const theme = useTheme();
+  const { labelSwap } = theme.motion;
+  return (
+    <View style={[styles.cue, { marginTop: gap, height: theme.text.cue.lineHeight }]}>
+      <LayoutAnimationConfig skipEntering>
+        <Animated.View
+          key={text}
+          style={styles.cueText}
+          entering={FadeIn.duration(labelSwap.in)
+            .delay(labelSwap.gap)
+            .reduceMotion(ReduceMotion.Never)}
+          exiting={FadeOut.duration(labelSwap.out).reduceMotion(ReduceMotion.Never)}
+        >
+          <ThemedText variant="cue" numberOfLines={1} style={styles.centre}>
+            {text}
+          </ThemedText>
+        </Animated.View>
+      </LayoutAnimationConfig>
+    </View>
+  );
+}
 
 // Back at once as the turn passes: the next name comes in on its own.
 function useMakingRoomStyle(makingRoom: boolean) {
@@ -142,5 +172,12 @@ const styles = StyleSheet.create({
   },
   centre: {
     textAlign: 'center',
+  },
+  cue: {
+    alignSelf: 'stretch',
+  },
+  cueText: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
   },
 });

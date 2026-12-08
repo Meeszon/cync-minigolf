@@ -46,7 +46,7 @@ interface RoundScreenProps {
   onMomentChange?: (busy: boolean) => void;
   /** A page is over this screen: the round goes on underneath, but hole in one moments skip. */
   covered?: boolean;
-  /** This phone's ball: the highlight landing on it gives a tap. */
+  /** This phone's ball: it landing in the live spot gives the your-turn haptic. */
   you?: BallId | null;
 }
 
@@ -122,12 +122,19 @@ export function RoundScreen({
   const dial = useRef<BallDialHandle>(null);
   useRoundDial(
     dial,
-    { phase, hole: view.hole, live: view.live, next: view.next, balls: view.balls },
+    {
+      phase,
+      hole: view.hole,
+      live: view.live,
+      onTee: view.onTee,
+      next: view.next,
+      balls: view.balls,
+    },
     theme.motion,
   );
 
   useRoundHaptics(
-    { phase, hole: view.hole, live: view.live, activeRow: view.activeRow },
+    { phase, hole: view.hole, live: view.live, onTee: view.onTee },
     you,
     showScores || editing || covered,
     theme.motion,

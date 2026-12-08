@@ -81,7 +81,24 @@ describe('roundView', () => {
     expect(view.rows[1]).toMatchObject({ value: '0', bold: true });
     expect(view.activeRow).toBe(1);
     expect(view.balls[0].glyph).toBe('B');
-    expect(view.balls[1].glyph).toBe('0');
+  });
+
+  it('waiting for the up ball on the tee: named and highlighted, its ball not in the spot yet', () => {
+    const steps: Step[] = [
+      ['tee', 1, 'blue'],
+      ['stroke', 1, 'blue'],
+      ['holed', 1, 'blue'],
+    ];
+    const waiting = play(...steps);
+    expect(waiting).toMatchObject({ live: 'red', onTee: false, liveName: 'Red' });
+    expect(waiting.activeRow).toBe(1);
+    expect(waiting.rows[1].valueLabel).toBe('up next, to put the ball on the tee');
+    expect(waiting.balls[1].glyph).toBe('R');
+
+    const teed = play(...steps, ['tee', 1, 'red']);
+    expect(teed).toMatchObject({ live: 'red', onTee: true });
+    expect(teed.rows[1].valueLabel).toBe('putting now, 0 strokes');
+    expect(teed.balls[1].glyph).toBe('0');
   });
 
   it('a new hole: the rows start again in the order hole 1 was first played', () => {

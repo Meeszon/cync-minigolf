@@ -8,6 +8,8 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { haptics } from '../motion/haptics';
+
 import type { BallPose } from './pose';
 import {
   applySpin,
@@ -18,6 +20,7 @@ import {
   releaseSpin,
   resetSpin,
   restingSpin,
+  spinTurns,
   stepSpin,
 } from './spin';
 
@@ -32,7 +35,7 @@ export interface BallSpinControls {
 
 /**
  * A finger turns the ball (the pose's extra turn) on the UI thread; the frame callback runs only
- * while it is spinning or can be spun.
+ * while it is spinning or can be spun. Each whole turn ticks, but not the glide home.
  */
 export function useBallSpin(pose: SharedValue<BallPose>) {
   const spin = useSharedValue(restingSpin());
@@ -50,7 +53,9 @@ export function useBallSpin(pose: SharedValue<BallPose>) {
       if (!enabled.get()) scheduleOnRN(sleep);
       return;
     }
+    const turns = spinTurns(s);
     stepSpin(s, (info.timeSincePreviousFrame ?? 16) / 1000);
+    if (spinTurns(s) > turns) scheduleOnRN(haptics.tick);
     applySpin(s, pose.get());
     pose.modify();
   }, false);

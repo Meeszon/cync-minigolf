@@ -15,13 +15,14 @@ import Animated, {
   withTiming,
   type AnimatedStyle,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { useTheme } from '@/theme/theme-provider';
 
 import { FlatBall, type BallArt } from '../ball';
 import { useFieldFocus } from '../fields/use-field-focus';
 import { Icon } from '../icon';
-import { bezier } from '../motion';
+import { bezier, haptics } from '../motion';
 import { ThemedText } from '../themed-text';
 
 type AnimatedViewStyle = StyleProp<AnimatedStyle<StyleProp<ViewStyle>>>;
@@ -243,7 +244,8 @@ export function rowSeatMark(ball: number, mark: number): number {
 // Pick your ball's seat mark as a share of the ball; a venue's seatMark.size scales it.
 const SEAT_MARK = 0.46;
 
-// Only a row that turns joined after it first showed fades in; one joined from the start shows.
+// Only a row that turns joined after it first showed fades in, with a soft haptic as it lands; one
+// joined from the start shows.
 function useArrival(joined: boolean, reduceMotion: boolean) {
   const theme = useTheme();
   const { arrival } = theme.motion;
@@ -253,7 +255,11 @@ function useArrival(joined: boolean, reduceMotion: boolean) {
   useEffect(() => {
     if (joined && !was.current) {
       shown.set(0);
-      shown.set(withTiming(1, { duration: arrival.duration, easing: bezier(arrival.easing) }));
+      shown.set(
+        withTiming(1, { duration: arrival.duration, easing: bezier(arrival.easing) }, (done) => {
+          if (done) scheduleOnRN(haptics.soft);
+        }),
+      );
     }
     was.current = joined;
   }, [arrival, joined, shown]);

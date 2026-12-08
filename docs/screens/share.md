@@ -81,6 +81,7 @@ ink. Padding 22 / 18 / 16.
   fades back (200 ms). VoiceOver hears "Saved to Photos".
 - **Reduce Motion**: no lay-down, the cards jump to their place, the photo shows at once; the page
   glide is a fade.
+- **Haptics** (DECISIONS, Haptics): a tick as the spring brings a new card home, a tap as the saved tick pops in.
 
 ## Actions
 

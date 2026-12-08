@@ -118,6 +118,7 @@ A simulated (later a real) phone claims an open seat: that row turns locked in p
 no remount): the field goes, the name and tag come in from 4 below (450 ms), the ball comes up to
 full (300 ms). Anything typed in that seat is dropped (the seat is theirs now). A phone letting go
 of its ball (`playerReleased`) turns its row back into an open seat.
+A soft haptic plays as the row lands (as on Your group; DECISIONS, Haptics).
 
 ### 7. The turn passing, a hole in one, the round ending, while it is open
 

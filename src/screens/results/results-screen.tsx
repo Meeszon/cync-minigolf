@@ -24,7 +24,7 @@ import { PrimaryButton } from '@/components/buttons/primary-button';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { TextButton } from '@/components/buttons/text-button';
 import { Ground } from '@/components/ground';
-import { GlideView, bezier, useSharedValues } from '@/components/motion';
+import { GlideView, bezier, haptics, useSharedValues } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { ScoreGrid } from '@/components/scores/score-grid';
@@ -192,7 +192,10 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
       board.current?.enter(landAt);
       if (yourFieldPlace !== undefined && yourFieldPlace <= 3) void startFireworks(landAt, true);
     }
-    setTimeout(() => (busy.current = false), landAt);
+    setTimeout(() => {
+      busy.current = false;
+      haptics.tick();
+    }, landAt);
   };
 
   const crossFade = (from: Step, to: Step, dir: 1 | -1) => {
