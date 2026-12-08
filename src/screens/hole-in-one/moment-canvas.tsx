@@ -85,7 +85,9 @@ export const MomentCanvas = memo(function MomentCanvas({
         color={holeInOneColors.dim}
         opacity={dimOpacity}
       />
-      {art && content ? (
+      {/* Mounted before any moment: when the dial lends a ball that is already still (a stroke,
+          then the cup), the clock starts a frame or two after the moment arrives. */}
+      {art ? (
         <Group>
           <Circle
             cx={shadowX}
@@ -98,7 +100,7 @@ export const MomentCanvas = memo(function MomentCanvas({
           </Circle>
           <Ball
             art={art}
-            color={content.print}
+            color={content?.print ?? IDLE_COLOR}
             pose={pose}
             printScale={DIAL_PRINT_SCALE}
             print={print}
@@ -107,14 +109,14 @@ export const MomentCanvas = memo(function MomentCanvas({
             rect={ring0Rect}
             style="stroke"
             strokeWidth={ring0Width}
-            color={content.fill}
+            color={content?.fill ?? IDLE_COLOR}
             opacity={ring0Opacity}
           />
           <Oval
             rect={ring1Rect}
             style="stroke"
             strokeWidth={ring1Width}
-            color={content.fill}
+            color={content?.fill ?? IDLE_COLOR}
             opacity={ring1Opacity}
           />
         </Group>
@@ -122,6 +124,9 @@ export const MomentCanvas = memo(function MomentCanvas({
     </Canvas>
   );
 });
+
+// Never seen: the pose is off screen or faded out between moments.
+const IDLE_COLOR = '#000000';
 
 function ovalRect(r: { rx: number; ry: number }, cx: number, cy: number) {
   'worklet';

@@ -133,3 +133,34 @@ describe.each(['later', 'coupon'] as const)('MomentCanvas, %s', (kind) => {
     expect(rect.y + rect.height).toBeGreaterThan(layout.ballY);
   });
 });
+
+describe('MomentCanvas between moments', () => {
+  // A stroke, then the cup: the dial's ball is already still, so the clock starts a frame or two
+  // after the moment arrives. Its ball and ripples must already be on the canvas by then.
+  it('has the ball, its cup and the ripples mounted before a moment comes in', async () => {
+    drawn.length = 0;
+    const props = {
+      clock: makeMutable(-1),
+      backAt: makeMutable(-1),
+      reduced: false,
+      handed: makeMutable(false),
+      pose: makeMutable(restingPose(-1000, -1000, layout.radius * 2, { restPitch: 0.35 })),
+      kind: 'later' as const,
+      layout,
+      art,
+      width: 375,
+      height: 812,
+    };
+    const { rerender } = await render(
+      <MomentCanvas {...props} active={false} content={undefined} />,
+      { wrapper: providersFor() },
+    );
+    const before = drawn.map((d) => d.type);
+    expect(before.filter((t) => t === 'Shader')).toHaveLength(2);
+    expect(before.filter((t) => t === 'Oval')).toHaveLength(2);
+
+    drawn.length = 0;
+    await rerender(<MomentCanvas {...props} active content={content} />);
+    expect(drawn.map((d) => d.type)).toEqual(before);
+  });
+});
