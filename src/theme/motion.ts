@@ -21,6 +21,7 @@ export const motion = {
   glide: { out: 140, in: 260, gap: 80, away: 12, from: 24, title: 0.5 },
   /** Reduced motion: opacity only. */
   glideReduced: { out: 120, in: 180, gap: 60 },
+  /** A label swapping in place; `gap` counts from the old one starting out. */
   labelSwap: { out: 100, in: 160, gap: 80 },
   arrival: { duration: 450, easing: [0.2, 0.8, 0.2, 1], from: 4, ball: 300 },
   toast: { in: 280, hold: 2600, out: 200, from: 8 },
@@ -30,6 +31,10 @@ export const motion = {
   reducedFade: 200,
   dial: { travel: 760, park: 820 },
   putt: { oneTurn: 760, twoTurns: 980, twoTurnChance: 0.3, nudge: 0.03 },
+  /**
+   * Who's up comes in as one beat as the ball that played clears the live spot: the name, and while
+   * that ball is awaited the tee with the dial's gap. CSS ease-out.
+   */
   turnLabel: { duration: 360, delay: 240, from: 4 },
   highlight: { base: 380, perRow: 50, max: 620 },
   rowFade: 320,
@@ -48,12 +53,8 @@ export const motion = {
     textDrop: 8,
     afterSheet: 280,
   },
-  /**
-   * The tee circle in the empty live spot while the app waits for the up ball, and the dial's gap
-   * round it: both come in `delay` after the turn passes (the leaving ball is past the spot) over
-   * `fade` on `easing`. The gap closes over the last `close` of the next ball's roll in.
-   */
-  teeWait: { delay: 240, fade: 240, easing: [0.23, 1, 0.32, 1], close: 300 },
+  /** The tee and its gap go with the landing flash (`start.ring`), or over `out` with no ball. */
+  tee: { out: 200 },
   navRing: { dashes: 420, number: 460 },
   sheet: { in: 500, out: 340, scrimIn: 400, scrimOut: 340 },
   instructionAuto: 420,

@@ -1,11 +1,10 @@
 import { memo, useMemo, type RefObject } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import type { BallArt } from '@/components/ball';
 import { BallDial, type BallDialHandle, type DialBall } from '@/components/dial/ball-dial';
 import { DialCircle } from '@/components/dial/dial-circle';
-import { bezier } from '@/components/motion/easing';
 import { colorsOf, type Round } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -13,9 +12,9 @@ import { LiveLabel } from './live-label';
 import type { RoundGeometry } from './round-layout';
 import type { RoundView } from './round-view';
 import { TeeCircle } from './tee-circle';
-import { gapMode } from './tee-gap';
-import { useDialGap } from './use-dial-gap';
+import { teeMode } from './tee-gap';
 import type { RoundPhaseName } from './use-round-phase';
+import { useTee } from './use-tee';
 import { useTeeCue } from './use-tee-cue';
 
 /** The dial, the tee (before the round, and while each ball is awaited), and who's up. */
@@ -46,14 +45,7 @@ export function HoleDial({
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const cue = useTeeCue(phase, view.live, view.onTee, reduceMotion, theme.motion);
-  const gap = useDialGap(gapMode(phase, cue, flash), reduceMotion, theme.motion);
-  const teeWait = useMemo(() => {
-    const { teeWait: wait, reducedFade } = theme.motion;
-    return FadeIn.duration(reduceMotion ? reducedFade : wait.fade)
-      .delay(reduceMotion ? 0 : wait.delay)
-      .easing(bezier(wait.easing))
-      .reduceMotion(ReduceMotion.Never);
-  }, [reduceMotion, theme.motion]);
+  const tee = useTee(teeMode(phase, cue, flash), reduceMotion, theme.motion);
   const dialBalls = useMemo<DialBall[]>(
     () => round.balls.map((b, seat) => ({ seat, color: colorsOf(b.colorName).print })),
     [round],
@@ -69,7 +61,7 @@ export function HoleDial({
         cy={geometry.cy}
         radius={geometry.radius}
         gap={theme.round.dialGap}
-        open={gap}
+        open={tee.gap}
         hidden={makingRoom}
       />
       <BallDial
@@ -79,19 +71,13 @@ export function HoleDial({
         geometry={dialGeometry}
         style={{ bottom: canvasBottom }}
       />
-      {phase !== 'live' ? (
-        <TeeCircle x={geometry.cx} y={geometry.spotY} scale={geometry.scale} landing={flash} />
-      ) : cue !== 'off' ? (
-        // Fades in with the dial's gap as the ball that played rolls clear of the spot.
-        <Animated.View entering={teeWait} pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <TeeCircle
-            x={geometry.cx}
-            y={geometry.spotY}
-            scale={geometry.scale}
-            landing={cue === 'landing'}
-          />
-        </Animated.View>
-      ) : null}
+      <TeeCircle
+        x={geometry.cx}
+        y={geometry.spotY}
+        scale={geometry.scale}
+        shown={tee.shown}
+        ring={tee.ring}
+      />
       <LiveBall view={view} geometry={geometry} />
       <LiveLabel
         name={view.liveName}

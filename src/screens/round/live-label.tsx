@@ -59,7 +59,10 @@ export const LiveLabel = memo(function LiveLabel({
   momentsPassed: number;
 }) {
   const theme = useTheme();
-  const { turnLabel, start } = theme.motion;
+  const reduceMotion = useReducedMotion();
+  const { turnLabel, start, labelSwap, dial } = theme.motion;
+  // The cue only changes under one name as that ball rolls onto the tee: TO PUTT comes in on its landing.
+  const swapAt = reduceMotion ? 0 : dial.travel - labelSwap.gap;
   const awayStyle = useMakingRoomStyle(makingRoom);
   const [turns, setTurns] = useState({ live, count: live ? 1 : 0 });
   if (turns.live !== live) setTurns({ live, count: turns.count + (live ? 1 : 0) });
@@ -90,15 +93,19 @@ export const LiveLabel = memo(function LiveLabel({
           <ThemedText variant="title" numberOfLines={1} style={styles.centre}>
             {name}
           </ThemedText>
-          <Cue text={onTee ? ROUND_COPY.cue : ROUND_COPY.teeCue} gap={theme.round.labelCueGap} />
+          <Cue
+            text={onTee ? ROUND_COPY.cue : ROUND_COPY.teeCue}
+            gap={theme.round.labelCueGap}
+            delay={swapAt}
+          />
         </Animated.View>
       </LayoutAnimationConfig>
     </Animated.View>
   );
 });
 
-/** A new cue cross-fades in place, as a button's label does. */
-function Cue({ text, gap }: { text: string; gap: number }) {
+/** A new cue cross-fades in place, as a button's label does, `delay` on. */
+function Cue({ text, gap, delay }: { text: string; gap: number; delay: number }) {
   const theme = useTheme();
   const { labelSwap } = theme.motion;
   return (
@@ -108,9 +115,9 @@ function Cue({ text, gap }: { text: string; gap: number }) {
           key={text}
           style={styles.cueText}
           entering={FadeIn.duration(labelSwap.in)
-            .delay(labelSwap.gap)
+            .delay(delay + labelSwap.gap)
             .reduceMotion(ReduceMotion.Never)}
-          exiting={FadeOut.duration(labelSwap.out).reduceMotion(ReduceMotion.Never)}
+          exiting={FadeOut.duration(labelSwap.out).delay(delay).reduceMotion(ReduceMotion.Never)}
         >
           <ThemedText variant="cue" numberOfLines={1} style={styles.centre}>
             {text}

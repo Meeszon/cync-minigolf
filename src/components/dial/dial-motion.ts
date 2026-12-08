@@ -1,9 +1,12 @@
 // The roll and the putt's tumble run independently, so a putt never stops a ball rolling in and a
 // turn passing never freezes a tumble.
 
+import { motion } from '@/theme/motion';
+
 import { clamp01, cubicBezier, easeInOutCubic, easeOutCubic } from '../ball/easing';
 
 const TAU = 2 * Math.PI;
+const [M1, M2, M3, M4] = motion.easing.move;
 
 /** Angles in degrees; times in ms (frame timestamps). */
 export interface DialTrack {
@@ -130,7 +133,7 @@ export function stepTrack(t: DialTrack, now: number): boolean {
   if (t.rolling) {
     if (t.rollStart < 0) t.rollStart = now;
     const u = t.rollDuration > 0 ? clamp01((now - t.rollStart) / t.rollDuration) : 1;
-    t.angle = t.rollFrom + (t.rollTo - t.rollFrom) * cubicBezier(0.45, 0, 0.2, 1, u);
+    t.angle = t.rollFrom + (t.rollTo - t.rollFrom) * cubicBezier(M1, M2, M3, M4, u);
     t.yaw = t.yawFrom + (t.yawTo - t.yawFrom) * easeInOutCubic(u);
     if (u >= 1) {
       t.angle = t.rollTo;

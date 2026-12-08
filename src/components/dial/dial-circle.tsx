@@ -8,7 +8,7 @@ import Animated, {
   useSharedValue,
   withDelay,
   withTiming,
-  type SharedValue,
+  type DerivedValue,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
@@ -32,7 +32,7 @@ interface DialCircleProps {
   /** Leave out the part within this distance of its top point (round the tee)… */
   gap: number;
   /** …this much of it: 0 closed, 1 the full gap. The ends trim; the dashes stay put. */
-  open: SharedValue<number>;
+  open: DerivedValue<number>;
   hidden?: boolean;
 }
 

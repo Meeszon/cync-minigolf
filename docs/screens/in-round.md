@@ -131,11 +131,10 @@ Any sensor event starts the round (DECISIONS). On this screen, in the walkthroug
 - 820 ms: the label comes in (420 ms ease-out, from 4 px below).
 - 880 ms (840 after the roll starts): the list comes in (opacity 420 ms ease, up from 24 px over
   560 ms on `cubic-bezier(.23,1,.32,1)`), the highlight already on the live ball.
-- The dial circle's gap closes under the ball as it rolls in: its two ends grow back together
-  over the roll's last 300 ms (460 → 760 ms after the roll starts, CSS ease-out,
-  `motion.teeWait.close`), so it is shut exactly as the ball lands: never open under a landed
-  ball, never shut before the ball is near. The ring's flash keeps its own timing. The dashes
-  stay put; only the ends move.
+- The dial circle's gap goes with the tee: its two ends grow back together over the ring's fade
+  out (70% → 100% of the flash, 858 → 1226 ms after the roll starts, the flash's own ease-out),
+  so the line closes in round the landed ball as the ring goes. It is read off the ring's own
+  value, so the two never drift (6b). The dashes stay put; only the ends move.
 - 1700 ms (1660 after the roll starts): the tee ring is gone and the Fix a score pen shows.
 
 ### 4. Your turn, someone else's turn
@@ -193,8 +192,9 @@ stroke and the cup at once), the ball tumbles as it rolls off: first its final c
 the back, then its initial.
 
 The label: the old name goes at once; the new one fades in from 4 px below, 360 ms ease-out after
-240 ms. The highlight glides to the new row: `min(620, 380 + 50 × (rows moved − 1))` ms on
-`cubic-bezier(.32,.72,0,1)`. The holed row dims to 60% (320 ms ease) and its vs par shows.
+240 ms (once the ball that played has cleared the spot). The highlight glides to the new row:
+`min(620, 380 + 50 × (rows moved − 1))` ms on `cubic-bezier(.32,.72,0,1)`. The holed row dims to
+60% (320 ms ease) and its vs par shows. The whole turn as one timeline: 6b.
 
 A turn starts on the tee (DECISIONS › A turn starts on the tee), so this whole pass happens in
 two halves, with the wait (6a) between them, unless the next ball was already put down early.
@@ -208,13 +208,12 @@ starts like the round did.
 - **The ball that played rolls off** to the left (0 → −54°, 760 ms, as in 6) and the ball after
   it under the screen goes under. **The live spot stays empty**: the up ball waits at next up
   (54°, just past the right edge) showing its initial. No ball is on screen.
-- **The tee comes back**: the dashed white tee circle (as Not started: radius 70 × scale, 2.5 px
-  at 50%, dashes 4.62 / 6.38) fades in on the empty spot, 240 ms after 240 ms on
-  `cubic-bezier(.23,1,.32,1)` (`motion.teeWait`): by 240 ms the leaving ball's trailing edge is
-  past the spot's centre, and it clears the tee ring about 10 ms later. The dial circle opens its
-  gap round it (82) with it, in the ball's wake: the two ends pull back from closed to the full
-  gap on the same delay, duration and curve (one token, so they read as one thing). The dashes
-  stay where they are; only the ends trim.
+- **The tee comes back** with the name, on the turn's beat: the dashed white tee circle (as Not
+  started: radius 70 × scale, 2.5 px at 50%, dashes 4.62 / 6.38) fades in on the empty spot,
+  360 ms CSS ease-out after 240 ms (`motion.turnLabel`, the label's own timing): at 240 ms the
+  leaving ball is about to clear the tee ring (it does at about 250 ms). The dial circle opens its
+  gap round it (82) on the same value, in the ball's wake: the two ends pull back from closed to
+  the full gap as the ring fades in. The dashes stay where they are; only the ends trim.
 - **The label names who's up**: the name comes in as for any turn (360 ms ease-out after 240,
   from 4 px below), and the cue under it reads PLACE YOUR BALL instead of TO PUTT (the same
   style). Not started's sentence under the tee is not used: it sits where the name goes.
@@ -227,13 +226,13 @@ starts like the round did.
 54°, 760 ms on `cubic-bezier(.45,0,.2,1)` (the dial's roll), its initial turning into its count
 round the back; the ball after it rolls round to 54°, out of sight. The tee circle flashes as the
 ball lands, exactly as on the round's first tee (1226 ms: holds until 55%, fully white and 4 px
-at 70%, faded by 100%); the dial circle's gap closes under the ball as it rolls in (460 → 760
-ms, CSS ease-out: shut as the ball lands, as on the first tee), and 1660 ms after the roll starts
-the ring is gone. The cue cross-fades to TO PUTT (out 100 ms, in 160 ms after 80, the buttons' label
-swap). The name and the highlight stay.
+at 70%, faded by 100%); the dial circle's gap shuts with the ring's fade out (858 → 1226 ms, as on
+the first tee). The cue cross-fades to TO PUTT on the landing: PLACE YOUR BALL out over 100 ms from
+680 ms, TO PUTT in over 160 ms from 760 ms (the buttons' label swap, moved to the landing, with the
+haptic). The name and the highlight stay.
 
 **Another ball put down while waiting (a swap):** the new ball rolls in from wherever it is (the
-same 760 ms roll), with the tee's flash. The name swaps to it (the old name goes at once, the new
+same 760 ms roll), with the tee's flash and the gap shutting with it. The name swaps to it (the old name goes at once, the new
 one comes in 360 ms ease-out after 240 ms, with TO PUTT) and the highlight glides to its row. The
 ball that was named stays at next up if it is next in the order; if not, it is put under the
 screen without motion (rolling there would take it across the live spot).
@@ -247,14 +246,60 @@ rolls that ball in as above; it tumbles as it rolls in, showing its count.
 **The up ball changes while waiting** (a fix puts it at the cap): the spot stays empty; the new
 up ball rolls round to next up out of sight and the name swaps.
 
-Under Reduce Motion the balls jump, the tee fades in at once (200 ms) and goes as the ball lands
-(no flash). The gap does the same: it opens over 200 ms with the tee and shuts at once as the
-ball jumps in.
+Under Reduce Motion the balls jump, the tee and its gap fade in at once (200 ms) and fade out as
+the ball jumps in (200 ms, no flash); the cue cross-fades at once.
 
-The gap follows the tee from wherever it is (one shared value, 0 closed to 1 full, read by the
-dial's paths on the UI thread), so a swap or an early tee mid-fade never jumps. If the tee goes
-without a ball landing (the up ball gone), the gap closes over 300 ms ease-out rather than
-snapping (`screens/round/tee-gap.ts`).
+### 6b. The turn's choreography
+
+One set of rules for every turn (DECISIONS › Dial choreography). The balls lead: they are the
+only thing that moves position on the dial (760 ms on `move`). Who's up comes in as one beat once
+the ball that played has cleared the spot (240 ms, then 360 ms CSS ease-out: the name, and while
+the ball is awaited the tee and its gap). The landing is the beat everything reacts to (the
+haptic, TO PUTT, the ring's flash). The tee and the dial's gap are one thing on one pair of
+UI-thread values (`useTee`: the tee's fade, and the flash's progress; the gap is read off both,
+`screens/round/tee-gap.ts`), so they never drift. Times are ms from the event; "CSS ease-out" is
+`cubic-bezier(0,0,.58,1)`.
+
+**The turn passes, the next ball awaited (also a new hole, and after a hole in one's pass):**
+
+| ms | What | How |
+|---|---|---|
+| 0–760 | The ball that played rolls off left (0 → −54°); the up ball rolls round to next up, out of sight | `move` |
+| 0 | The old name goes; the highlight glides to the up row; the holed row dims | highlight 380–620 ms on `sheet`; dim 320 ms ease |
+| 0–460 | New hole only: the nav number rolls up | `out`; haptic `tick` at 460 |
+| ~250 | The leaving ball clears the tee ring | |
+| 240–600 | The name with PLACE YOUR BALL comes in from 4 below; the tee fades in; the gap opens | 360 ms CSS ease-out, all three |
+
+**The ball put on the tee:**
+
+| ms | What | How |
+|---|---|---|
+| 0–760 | The up ball rolls in (54° → 0); the ball after it round to next up | `move` |
+| 0–674 | The tee ring holds (50%, 2.5 px) | the flash: 1226 ms, linear |
+| 674–858 | It brightens to white and 4 px as the ball comes in | CSS ease-out |
+| 680–780 | PLACE YOUR BALL out | 100 ms |
+| 760 | The ball lands: haptic (`thud` yours, `soft` another's); TO PUTT in over 160 ms | |
+| 858–1226 | The ring fades out and the gap shuts with it | CSS ease-out, one value |
+
+**A swap while waiting:** as on the tee, but the name is new: the old name goes at once and the
+new one comes in with TO PUTT (240–600 ms, as any turn), and the highlight glides.
+
+**Put down early (no wait):** the turn passes in one go: the ball that played rolls off as the
+next rolls in (0–760 ms), the name with TO PUTT on the beat (240–600 ms), the highlight at 0, the
+haptic at 760. No tee, no gap.
+
+**The round's first tee** (3, from `teeGo`): the roll and the flash start together at 40 ms, so
+the ball lands at 800 and the gap shuts with the ring's fade out at 898–1266; the label at 820
+(420 ms ease-out), the list at 880; the pen at 1700.
+
+**A hole in one:** the label fades out (220 ms ease-out, drops 6) and the dial line fades out as
+the hole opens (240 ms ease-out from 60 ms); both come back at the pass (the line over 300 ms, the
+label with the next name on the beat), and the next turn plays as above (hole-in-one.md).
+
+**Interruptions** carry on from what shows: a tee coming back fades from whatever is visible (a
+flash or a fade out cut short); a ball put down mid fade in lets the fade finish under its flash;
+if the tee goes without a ball landing (the up ball gone, the round over), it fades out over
+200 ms (`motion.tee.out`) and the gap shuts with it.
 
 ### 7. The cap reached
 
@@ -326,7 +371,10 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 - The balls jump to their new places and turns; no tumble. The count or initial changes at once.
 - The highlight jumps; the label appears at once.
 - The sheet fades in and out (200 ms) instead of rising; the scrim fades.
-- The round starting: the text fades; the list fades in (200 ms, no slide); the ring flash is cut.
+- The round starting: the text fades; the list fades in (200 ms, no slide); the ring flash is cut:
+  the tee and its gap fade out (200 ms) as the ball jumps in.
+- Waiting for the ball: the tee and its gap fade in (200 ms) at once and fade out (200 ms) as the
+  ball jumps in; the cue cross-fades at once.
 - The nav ring and its number change at once.
 - The Glide is opacity only (as everywhere).
 
@@ -347,8 +395,8 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 | Component | API | Used later by |
 |---|---|---|
 | `Sheet` (`components/sheet/sheet.tsx`) | `open`, `onClose`, `labelledBy`, children; `SheetTitle`. Scrim + floating card, the venue's sheet gradient; rises 500 ms / falls 340 ms on the sheet curve; reduced: fades. | Your group during the round's help, Results' close warning, Order's sheets |
-| `TeeCircle` (`screens/round/tee-circle.tsx`) | `x`, `y`, `scale`, `landing` (plays the flash) | Not started, and the empty live spot while a ball is awaited (`useTeeCue`) |
-| `DialCircle` (`components/dial/dial-circle.tsx`) | `radius`, `gap` (the cut round the tee), `open` (a shared value: how much of the gap, 0–1, `useDialGap`), `hidden` (Hole in one fades it: out 240 ms ease-out after 60, back 300 ms; reduced 200 ms) | Round, Hole in one |
+| `TeeCircle` (`screens/round/tee-circle.tsx`) | `x`, `y`, `scale`, `shown` and `ring` (`useTee`'s values: its fade, the landing flash) | Not started, and the empty live spot while a ball is awaited (`useTeeCue`) |
+| `DialCircle` (`components/dial/dial-circle.tsx`) | `radius`, `gap` (the cut round the tee), `open` (a UI-thread value: how much of the gap, 0–1, `useTee`'s `gap`), `hidden` (Hole in one fades it: out 240 ms ease-out after 60, back 300 ms; reduced 200 ms) | Round, Hole in one |
 | `BallDial` (`components/dial/ball-dial.tsx`) | `balls` (id, colour, glyph), `live`, `next`, `previous`, `phase`, geometry; a `spin(ball)` handle for a putt. 3D `Ball`s on one Skia canvas, moved by one UI-thread frame callback that does nothing at rest. | Round; the Hole in one moment takes the live ball from it (`lend`, `giveBack`) |
 | `RankList` (`components/ranking/rank-list.tsx`) | `title`, `column`, `rows` (name, initial, colour, value, note, done, bold), `active` (highlight row or null), `visible` | Results' leaderboard (value = total, note = vs par) |
 | `BallDot` | (existing) | Scores header, Results |

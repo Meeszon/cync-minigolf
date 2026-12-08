@@ -1,64 +1,32 @@
-import { memo, useEffect } from 'react';
+import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedProps,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedProps, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
 import { useTheme } from '@/theme/theme-provider';
 
-import { teeEaseOut } from './tee-gap';
+import { ringStroke } from './tee-gap';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-/** The flash, as parts of `start.ring`: it holds until `hold`, peaks at `peak`, then fades out. */
-const [hold, peak] = [0.55, 0.7];
 
 interface TeeCircleProps {
   x: number;
   y: number;
   /** Smaller with 5 and 6 players. */
   scale: number;
-  /** A ball is landing on it: it flashes and goes. */
-  landing: boolean;
+  /** Its fade and its landing flash (`useTee`). */
+  shown: SharedValue<number>;
+  ring: SharedValue<number>;
 }
 
-/** The dashed tee circle the first ball rolls onto. */
-export const TeeCircle = memo(function TeeCircle({ x, y, scale, landing }: TeeCircleProps) {
+/** The dashed tee circle each ball rolls onto. */
+export const TeeCircle = memo(function TeeCircle({ x, y, scale, shown, ring }: TeeCircleProps) {
   const theme = useTheme();
-  const reduceMotion = useReducedMotion();
   const { ball, teeRadius, teeStroke, teeStrokeLanded, teeDash } = theme.round;
-  const t = useSharedValue(0);
-
-  useEffect(() => {
-    if (!landing) {
-      t.set(0);
-      return;
-    }
-    t.set(
-      reduceMotion
-        ? 1
-        : withTiming(1, { duration: theme.motion.start.ring, easing: Easing.linear }),
-    );
-  }, [landing, reduceMotion, t, theme.motion.start.ring]);
-
-  const tee = theme.roundFade.tee;
-  const animatedProps = useAnimatedProps(() => {
-    const p = t.get();
-    if (p <= hold) return { strokeOpacity: tee, strokeWidth: teeStroke };
-    if (p <= peak) {
-      const k = teeEaseOut((p - hold) / (peak - hold));
-      return {
-        strokeOpacity: tee + (1 - tee) * k,
-        strokeWidth: teeStroke + (teeStrokeLanded - teeStroke) * k,
-      };
-    }
-    const k = teeEaseOut((p - peak) / (1 - peak));
-    return { strokeOpacity: 1 - k, strokeWidth: teeStrokeLanded };
-  });
+  const base = theme.roundFade.tee;
+  const animatedProps = useAnimatedProps(() =>
+    ringStroke(shown.get(), ring.get(), base, teeStroke, teeStrokeLanded),
+  );
 
   const size = ball * scale;
   return (

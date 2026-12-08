@@ -218,7 +218,7 @@ ball, when the moment gives it back.
 it is, and the dial runs its normal plan: every ball rolls one place on (760 ms on `move`), the
 next player's ball rolls onto the tee, and the hidden ball rolls away out of sight. The label
 comes back with the next name (in from 4 below, 240 ms on, as on any turn), and the dial line
-fades back (300 ms ease-out from the pass, `dialBack`; Reduce Motion 200 ms). The list's highlight glides to the next player. 0.86 s after the pass the moment is
+fades back (300 ms ease-out from the pass, `dialBack`; Reduce Motion 200 ms). The list's highlight glides to the next player. With the next ball awaited (as usual), the tee and the dial's gap come in on the turn's beat, with the name (240 ms on, 360 ms CSS ease-out), so the line is nearly back before its gap opens round the tee (in-round.md › 6b). 0.86 s after the pass the moment is
 over and the dial has its ball back. If that ball is still on the tee (it has the next turn too),
 it fades back in over 0.3 s instead of popping up, and the label comes in again.
 
