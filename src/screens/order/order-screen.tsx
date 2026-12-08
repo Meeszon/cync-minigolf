@@ -16,7 +16,10 @@ import { OrderSheets, type OrderSheet } from './order-sheets';
 import { whereLabel } from './order-view';
 import { SideGlideView } from './side-glide-view';
 import { TableScanner } from './table-scanner';
+import { useAfterOpening, useBuilt } from './use-built';
 import { YourOrder } from './your-order';
+
+const BUILD_AFTER_MS = 500;
 
 interface OrderScreenProps {
   centre: NavCentre;
@@ -39,6 +42,9 @@ export function OrderScreen({ centre, onBack, onStats, couponPrint }: OrderScree
   const orderY = useSharedValue(0);
 
   if (reviewing && empty) setReviewing(false);
+  const opened = useAfterOpening(BUILD_AFTER_MS);
+  const yourOrderBuilt = useBuilt(reviewing || opened);
+  const scannerBuilt = useBuilt(scanning);
 
   const backToMenu = () => {
     if (!orderStore.getState().placing) setReviewing(false);
@@ -71,13 +77,15 @@ export function OrderScreen({ centre, onBack, onStats, couponPrint }: OrderScree
           place={reviewing ? 0 : 1}
           style={StyleSheet.absoluteFill}
         >
-          <YourOrder
-            scrollY={orderY}
-            onCards={() => setSheet('cards')}
-            onTab={() => setSheet('tab')}
-            onScan={scan}
-            onPlaced={placed}
-          />
+          {yourOrderBuilt ? (
+            <YourOrder
+              scrollY={orderY}
+              onCards={() => setSheet('cards')}
+              onTab={() => setSheet('tab')}
+              onScan={scan}
+              onPlaced={placed}
+            />
+          ) : null}
         </SideGlideView>
       </GlideView>
       <OrderHeader
@@ -94,7 +102,7 @@ export function OrderScreen({ centre, onBack, onStats, couponPrint }: OrderScree
       </FadeSwapView>
       <HelpSheet copy={HELP_COPY.order} open={help.open} onClose={help.hide} />
       <OrderSheets sheet={sheet} onSheet={setSheet} onScan={scan} />
-      <TableScanner open={scanning} onClose={() => setScanning(false)} />
+      {scannerBuilt ? <TableScanner open={scanning} onClose={() => setScanning(false)} /> : null}
     </Screen>
   );
 }

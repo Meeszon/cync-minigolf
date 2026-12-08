@@ -71,9 +71,17 @@ describe('receiptView', () => {
 describe('the tab', () => {
   it('shows each order with its time and whether it came', () => {
     expect(tabGroups(tab).map((g) => [g.time, g.delivered, g.lines.length])).toEqual([
-      ['7:54 PM · Table 12', true, 2],
+      ['7:54 PM · Table 12', true, 3],
       ['8:05 AM', false, 2],
     ]);
+  });
+
+  it('takes the free drink off on the order it paid for', () => {
+    expect(tabGroups(tab)[0].lines.at(-1)).toMatchObject({
+      name: 'Coupon · Free drink',
+      price: '−$4.00',
+    });
+    expect(tabGroups(tab)[1].lines.some((line) => line.key === 'coupon')).toBe(false);
   });
 
   it('tips on what was bought, less the coupon', () => {
@@ -186,5 +194,32 @@ describe('yourOrderView', () => {
   it('asks for a table with nowhere to bring it', () => {
     const view = yourOrderView({ cart, tab: null, table: null, round: null }, money);
     expect(view.button).toBe('Scan your table');
+  });
+});
+
+describe('a free drink in Your order', () => {
+  const placed = { tab: null, table: null, round: { hole: 3, coupon: true } };
+  const money = (count: number) => ({
+    subtotal: 400 * count,
+    discount: 400,
+    tax: 0,
+    total: 400 * (count - 1),
+    freeItem: 'lemonade' as const,
+  });
+
+  it('is free, with its price struck', () => {
+    const [line] = yourOrderView(
+      { ...placed, cart: [{ item: 'lemonade', count: 1 }] },
+      money(1),
+    ).lines;
+    expect([line.price, line.was]).toEqual(['Free', '$4.00']);
+  });
+
+  it('counts the others in the line', () => {
+    const [line] = yourOrderView(
+      { ...placed, cart: [{ item: 'lemonade', count: 2 }] },
+      money(2),
+    ).lines;
+    expect([line.price, line.was]).toEqual(['$4.00', '$8.00']);
   });
 });

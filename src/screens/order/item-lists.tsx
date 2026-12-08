@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { MENU } from '@/order/menu';
@@ -7,17 +6,14 @@ import type { MenuCategoryId } from '@/order/types';
 import { ItemCard } from './item-card';
 import { menuLayout } from './order-menu-layout';
 import { SideGlideView } from './side-glide-view';
+import { useAfterOpening } from './use-built';
 import type { Place } from './use-side-glide';
 
 const AFTER_OPENING_MS = 500;
 
 /** The other categories mount once the page has come in, so their pictures are ready on a tap. */
 export function ItemLists({ active }: { active: MenuCategoryId }) {
-  const [all, setAll] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setAll(true), AFTER_OPENING_MS);
-    return () => clearTimeout(timer);
-  }, []);
+  const all = useAfterOpening(AFTER_OPENING_MS);
 
   const index = MENU.findIndex((category) => category.id === active);
   return (

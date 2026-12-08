@@ -38,17 +38,23 @@ export const lineViews = (lines: readonly OrderLine[]): LineView[] =>
     price: usd(lineTotal(line)),
   }));
 
-export function receiptView(order: PlacedOrder) {
-  const { subtotal, discount, tax, total } = order.money;
+/** An order's lines, and the coupon's line when it paid for one. */
+export function orderLineViews(order: PlacedOrder): LineView[] {
+  const { discount } = order.money;
   const coupon = {
     key: 'coupon',
     count: '',
     name: 'Coupon · Free drink',
     price: minusUsd(discount),
   };
+  return [...lineViews(order.lines), ...(discount > 0 ? [coupon] : [])];
+}
+
+export function receiptView(order: PlacedOrder) {
+  const { subtotal, tax, total } = order.money;
   return {
     when: `Today, ${orderTime(order)}`,
-    lines: [...lineViews(order.lines), ...(discount > 0 ? [coupon] : [])],
+    lines: orderLineViews(order),
     sums: [
       { label: 'Subtotal', amount: usd(subtotal) },
       { label: 'Sales tax', amount: usd(tax) },

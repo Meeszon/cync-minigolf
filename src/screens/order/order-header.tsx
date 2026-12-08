@@ -9,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
-import { bezier, evenWhenReduced, FadeSwapView, GlideView } from '@/components/motion';
+import { bezier, evenWhenReduced, GlideView } from '@/components/motion';
 import { HeaderSwap } from '@/components/screen/header-swap';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
@@ -60,16 +60,14 @@ export function OrderHeader({
     >
       <HeaderSwap
         swapped={reviewing}
-        before={<RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={onHelp} />}
+        before={<RoundIconButton icon="mapPin" label={whereLabel} onPress={onWhere} />}
         after={<RoundIconButton icon="back" label="Back to the menu" onPress={onBack} />}
       />
       <GlideView k={theme.motion.glide.title} pointerEvents="none" style={styles.titles}>
         <Title place={reviewing ? -1 : 0}>Order</Title>
         <Title place={reviewing ? 0 : 1}>Your order</Title>
       </GlideView>
-      <FadeSwapView shown={!reviewing}>
-        <RoundIconButton icon="mapPin" label={whereLabel} onPress={onWhere} />
-      </FadeSwapView>
+      <RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={onHelp} />
     </Animated.View>
   );
 }

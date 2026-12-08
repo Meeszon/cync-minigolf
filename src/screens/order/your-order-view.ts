@@ -27,12 +27,13 @@ export function yourOrderView(
     lines: cart.map(({ item, count }): YourOrderLineView => {
       const { name, price } = itemOf(item);
       const free = money.freeItem === item;
+      const full = price * count;
       return {
         item,
         name,
         count,
-        price: free ? 'Free' : usd(price),
-        was: free ? usd(price) : null,
+        price: free ? orFree(full - price) : usd(full),
+        was: free ? usd(full) : null,
       };
     }),
     sums: [

@@ -1,7 +1,14 @@
 import { tabMoney, tipOf, usd } from '@/order/money';
 import type { ClosedTab, MenuItemId, OrderLine, Tab } from '@/order/types';
 
-import { lineViews, minusUsd, orderTime, type LineView, type SumView } from './receipt-view';
+import {
+  lineViews,
+  minusUsd,
+  orderLineViews,
+  orderTime,
+  type LineView,
+  type SumView,
+} from './receipt-view';
 
 export const FIRST_TIP = 18;
 const TIPS = [0, 15, FIRST_TIP, 20] as const;
@@ -24,7 +31,7 @@ export const tabGroups = (tab: Tab): TabGroup[] =>
     id: order.id,
     time: orderTime(order),
     delivered: order.delivered,
-    lines: lineViews(order.lines),
+    lines: orderLineViews(order),
   }));
 
 export const tipOptions = (tab: Tab): TipOption[] =>

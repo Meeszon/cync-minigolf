@@ -14,7 +14,7 @@ Drinks and snacks, brought to the hole you are on or to a table, on one tab you 
 
 One screen, two layers. The header buttons and the nav hold still on the swap.
 
-- Header: Help ⇄ Back in the same left circle; "Order" ⇄ "Your order" glides half as far as the content; the map pin top right (Bring it to) fades out on Your order (200 ms). The header scrolls away with the content.
+- Header: the map pin (Bring it to) ⇄ Back in the same left circle; "Order" ⇄ "Your order" glides half as far as the content; Help top right, as on every screen (owner, 8 Dec: the board has Help left and the pin right). The header scrolls away with the content.
 - Glide, sideways: out 12 in 140 ms, in from 24 in 260 ms after 80 ms. The nav fades out on Your order (200 ms).
 
 ### Menu
