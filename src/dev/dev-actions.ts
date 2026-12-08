@@ -24,10 +24,10 @@ export async function joinNewRound(ballCount: number) {
   await store().join(round.joinCode);
 }
 
-/** Starts a round without joining it, to join by its code. */
-export async function startRoundOnly(ballCount: number) {
+/** Starts a round without joining it, to join by its code; returns that code. */
+export async function startRoundOnly(ballCount: number): Promise<string> {
   await store().leave();
-  simulatorControls.startRound({ ballCount });
+  return simulatorControls.startRound({ ballCount }).joinCode;
 }
 
 export async function resetRound() {
@@ -140,13 +140,12 @@ export function fillNames() {
   }
 }
 
-export async function freshRound(here: StripScreen, ballCount: number, toRound = false) {
+export async function freshRound(here: StripScreen, ballCount: number) {
   if (here !== 'join') {
     router.dismissTo('/');
     await new Promise((resolve) => setTimeout(resolve, BACK_MS));
   }
   await joinNewRound(ballCount);
-  if (toRound) setTimeout(() => void skipToRound(), PICK_MS);
 }
 
 const ON_ROUND_MS = 400;
@@ -160,12 +159,6 @@ export async function finishedRound(here: StripScreen, ballCount: number) {
   await new Promise((resolve) => setTimeout(resolve, PICK_MS));
   if (!(await skipToRound())) return;
   setTimeout(() => simulatorControls.playToEnd(), ON_ROUND_MS);
-}
-
-export async function rejoinRound(): Promise<boolean> {
-  const code = simulatorControls.getStatus()?.joinCode;
-  if (!code) return false;
-  return (await store().join(code)) === 'joined';
 }
 
 export function backToJoin() {

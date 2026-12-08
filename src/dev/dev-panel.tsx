@@ -113,7 +113,7 @@ export function DevPanel() {
               onPress={() => void joinNewRound(ballCount)}
             />
             <DevAction
-              label="New round, join it on Join"
+              label="Open a round, join it by its code"
               onPress={() => void startRoundOnly(ballCount)}
             />
           </DevActions>

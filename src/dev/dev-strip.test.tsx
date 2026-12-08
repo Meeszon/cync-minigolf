@@ -90,11 +90,11 @@ describe('DevStrip', () => {
     expect(app.simulatorControls.getStatus().playing).toBe(false);
   });
 
-  it('shows the round’s actions on the round, without Two', async () => {
+  it('shows the round’s actions on the round, with only the coupon hole in one', async () => {
     await joinedRound();
     await render(<DevStrip />, { wrapper });
     expect(screen.getByLabelText('Coupon hole in one')).toBeTruthy();
-    expect(screen.getByLabelText('Hole in one')).toBeTruthy();
+    expect(screen.queryByLabelText('Hole in one')).toBeNull();
     expect(screen.queryByLabelText('Next hole')).toBeNull();
     expect(screen.queryByLabelText('Redeem the coupon on another phone')).toBeNull();
     expect(screen.queryByLabelText('Two holes in one')).toBeNull();
@@ -111,5 +111,21 @@ describe('DevStrip', () => {
     mockPath = '/dev/panel';
     await view.rerender(<DevStrip />);
     expect(screen.queryByLabelText('Open the dev panel')).toBeNull();
+  });
+
+  it('opens a round on Join without joining it, and shows its code', async () => {
+    mockPath = '/';
+    await act(() => app.roundStore.getState().leave());
+    await render(<DevStrip />, { wrapper });
+    expect(screen.queryByText(/Rejoin/)).toBeNull();
+
+    await fireEvent.press(screen.getByLabelText('Open a new simulated round without joining it'));
+    const code = app.simulatorControls.getStatus().joinCode;
+    expect(code).toMatch(/^\d{4}$/);
+    expect(screen.getByText(`Code ${code}`)).toBeTruthy();
+    expect(app.roundStore.getState().joinStatus).not.toBe('joined');
+
+    await act(() => app.roundStore.getState().join(code));
+    expect(app.roundStore.getState().joinStatus).toBe('joined');
   });
 });

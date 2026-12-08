@@ -26,10 +26,10 @@ import {
   fillNames,
   finishedRound,
   freshRound,
-  rejoinRound,
   resetRound,
   sense,
   skipToRound,
+  startRoundOnly,
 } from './dev-actions';
 import { DevAction, DevSegmented, DevText, devColors, type DevOption } from './dev-ui';
 import { clampDock, dockAfterDrag, dockX, type DockArea } from './dock';
@@ -234,6 +234,8 @@ function BallCount() {
 function JoinActions() {
   const ballCount = useStripStore((s) => s.ballCount);
   const sim = useSyncExternalStore(simulatorControls.subscribeStatus, simulatorControls.getStatus);
+  const [opened, setOpened] = useState<string | null>(null);
+  const openCode = opened && sim?.joinCode === opened ? opened : null;
   return (
     <>
       <BallCount />
@@ -249,18 +251,16 @@ function JoinActions() {
         <DevAction
           compact
           grow
-          label="→ Round"
-          accessibilityLabel="New round, straight to the round"
-          onPress={() => void freshRound('join', ballCount, true)}
+          label="Open round"
+          accessibilityLabel="Open a new simulated round without joining it"
+          onPress={() => void startRoundOnly(ballCount).then(setOpened)}
         />
       </Pair>
-      <DevAction
-        compact
-        label={sim ? `Rejoin ${sim.joinCode}` : 'Rejoin'}
-        accessibilityLabel="Join the simulated round again"
-        disabled={!sim}
-        onPress={() => void rejoinRound()}
-      />
+      {openCode ? (
+        <DevText size={16} mono weight="700" color={devColors.text} style={styles.code}>
+          {`Code ${openCode}`}
+        </DevText>
+      ) : null}
     </>
   );
 }
@@ -334,25 +334,14 @@ function RoundActions() {
           onPress={() => sense(turn.events.holed)}
         />
       </Pair>
-      <Pair>
-        <DevAction
-          compact
-          grow
-          tone="accent"
-          label="Hole in one"
-          disabled={!turn.canHoleInOne}
-          onPress={() => sense(turn.events.holed)}
-        />
-        <DevAction
-          compact
-          grow
-          tone="accent"
-          label="Coupon HIO"
-          accessibilityLabel="Coupon hole in one"
-          disabled={!playing}
-          onPress={() => void couponHoleInOne()}
-        />
-      </Pair>
+      <DevAction
+        compact
+        tone="accent"
+        label="Coupon HIO"
+        accessibilityLabel="Coupon hole in one"
+        disabled={!playing}
+        onPress={() => void couponHoleInOne()}
+      />
       <Pair>
         <DevAction
           compact
@@ -529,6 +518,10 @@ const styles = StyleSheet.create({
   pair: {
     flexDirection: 'row',
     gap: 4,
+  },
+  code: {
+    textAlign: 'center',
+    paddingVertical: 2,
   },
   always: {
     gap: 4,
