@@ -45,6 +45,13 @@ export const HELP_COPY = {
       'Here you can change your own name and the names you added.',
     ],
   },
+  order: {
+    label: 'Order',
+    lines: [
+      'Pick what you like. We bring it to the hole you’re on, or to your table: tap the pin up here and scan its code.',
+      'Your first order opens a tab on your card. Order as often as you like and pay once, when you’re done.',
+    ],
+  },
   returnBalls: {
     label: 'Return balls',
     lines: [

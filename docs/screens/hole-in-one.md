@@ -91,8 +91,7 @@ the bottom. On the 13 mini (35 shorter) the gap between the line and the buttons
 
 The coupon kind plays as described above. The buttons take a tap once the ticket has landed.
 Either one drops the ticket into the Order tab (whose dot pops), and the turn passes.
-"Order your drink" would open Order, which is M2, so for now it does what "Keep playing" does
-(OPEN: Order your drink). The prize is always the free drink (OPEN: Coupon prize).
+"Order your drink" does what "Keep playing" does, then opens Order on Drinks as the ticket lands. The prize is always the free drink (OPEN: Coupon prize).
 The header's pen still takes a tap over the coupon: it does what "Keep playing" does (owner, 8 Dec),
 and Fix a score does not open. Before the ticket has landed, a tap on it does nothing.
 
@@ -261,8 +260,7 @@ autoplay.
 - **The prize is always the free drink.** The walkthrough draws a drink (65%) or a snack (35%)
   at random. CONTEXT speaks of a free drink, and a prize must be the same on every phone, so it
   belongs in the round's data, not a random draw on one phone. OPEN: Coupon prize.
-- **"Order your drink" keeps playing.** The walkthrough opens Order, which is M2. OPEN: Order
-  your drink.
+- **"Order your drink" opens Order** on Drinks once the ticket lands, as in the walkthrough.
 - **The turn is held in the view, not the game.** The walkthrough passes the turn itself only
   after the moment. Here the game passes it at once (the sensors go on), and the screen shows the
   turn held (`holdTurn`), so nothing that happens meanwhile is lost.

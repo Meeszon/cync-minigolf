@@ -37,6 +37,9 @@ interface RoundScreenProps {
   game: GameState;
   round: Round;
   onGroup: () => void;
+  onOrder?: () => void;
+  /** Order your drink, on the coupon. */
+  onOrderDrink?: () => void;
   /** The venue's stroke cap: a fixed score goes no higher. */
   strokeCap: number;
   onFix?: (fix: ScoreFix) => Promise<{ ok: boolean }>;
@@ -57,6 +60,8 @@ export function RoundScreen({
   game,
   round,
   onGroup,
+  onOrder,
+  onOrderDrink,
   strokeCap,
   onFix = sendNothing,
   onFixingChange,
@@ -100,7 +105,8 @@ export function RoundScreen({
     game,
     round,
     features,
-    skipped: showScores || editing || covered || phase !== 'live',
+    skipped: showScores || editing || phase !== 'live',
+    covered,
   });
   useEffect(() => onMomentChange?.(hio.busy), [hio.busy, onMomentChange]);
   const { makingRoom, couponTakeover, momentsPassed } = useMomentStage(hio.step);
@@ -110,6 +116,10 @@ export function RoundScreen({
     if (couponTakeover) momentLayer.current?.keepPlaying();
     else openFix();
   }, [couponTakeover, openFix]);
+
+  const orderDrink = useCallback(() => {
+    if (!editing) onOrderDrink?.();
+  }, [editing, onOrderDrink]);
 
   const view = useMemo(() => roundView(hio.shownGame, round), [hio.shownGame, round]);
   const scores = useMemo(() => scoresView(game, round), [game, round]);
@@ -195,6 +205,7 @@ export function RoundScreen({
         style={navAway}
         inert={couponTakeover}
         orderBadge={hio.badge}
+        onOrder={editing ? undefined : onOrder}
         centre={{
           kind: 'round',
           hole: view.hole,
@@ -214,6 +225,8 @@ export function RoundScreen({
         layout={layout.momentLayout}
         roundOver={game.status === 'ended'}
         onStep={hio.onStep}
+        onOrder={features.order ? orderDrink : undefined}
+        covered={covered}
       />
 
       <InstructionSheet open={sheetOpen} onClose={closeSheet} />

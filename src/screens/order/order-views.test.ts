@@ -1,0 +1,190 @@
+import type { ClosedTab, PlacedOrder, Tab } from '@/order/types';
+
+import { placeView } from './place-view';
+import { clockTime, receiptView } from './receipt-view';
+import { refusedCopy } from './refused-view';
+import { allLines, closedView, closingView, tabGroups, tipOptions } from './tab-view';
+import { yourOrderView } from './your-order-view';
+
+const card = { id: 'c', brand: 'visa', last4: '4242', expires: '08/28' } as const;
+const at = (h: number, m: number) => new Date(2026, 11, 8, h, m).getTime();
+
+const first: PlacedOrder = {
+  id: 'o1',
+  at: at(19, 54),
+  lines: [
+    { item: 'cola', count: 2 },
+    { item: 'lemonade', count: 1 },
+  ],
+  money: { subtotal: 1100, discount: 400, tax: 56, total: 756 },
+  freeItem: 'lemonade',
+  table: 12,
+  hole: 3,
+  delivered: true,
+};
+const second: PlacedOrder = {
+  id: 'o2',
+  at: at(8, 5),
+  lines: [
+    { item: 'beer', count: 2 },
+    { item: 'cola', count: 1 },
+  ],
+  money: { subtotal: 1650, discount: 0, tax: 132, total: 1782 },
+  freeItem: null,
+  table: null,
+  hole: 5,
+  delivered: false,
+};
+const tab: Tab = { card, orders: [first, second] };
+
+describe('clockTime', () => {
+  it('is 12-hour', () => {
+    expect(clockTime(at(0, 7))).toBe('12:07 AM');
+    expect(clockTime(at(12, 0))).toBe('12:00 PM');
+    expect(clockTime(at(19, 54))).toBe('7:54 PM');
+  });
+});
+
+describe('receiptView', () => {
+  it('lists the order, the coupon and the money', () => {
+    const view = receiptView(first);
+    expect(view.when).toBe('Today, 7:54 PM · Table 12');
+    expect(view.lines.map((l) => [l.count, l.name, l.price])).toEqual([
+      ['2×', 'Coca-Cola', '$7.00'],
+      ['1×', 'Lemonade', '$4.00'],
+      ['', 'Coupon · Free drink', '−$4.00'],
+    ]);
+    expect(view.sums).toEqual([
+      { label: 'Subtotal', amount: '$11.00' },
+      { label: 'Sales tax', amount: '$0.56' },
+    ]);
+    expect(view.total).toBe('$7.56');
+  });
+
+  it('has no table or coupon line without them', () => {
+    const view = receiptView(second);
+    expect(view.when).toBe('Today, 8:05 AM');
+    expect(view.lines).toHaveLength(2);
+  });
+});
+
+describe('the tab', () => {
+  it('shows each order with its time and whether it came', () => {
+    expect(tabGroups(tab).map((g) => [g.time, g.delivered, g.lines.length])).toEqual([
+      ['7:54 PM · Table 12', true, 2],
+      ['8:05 AM', false, 2],
+    ]);
+  });
+
+  it('tips on what was bought, less the coupon', () => {
+    // (1100 - 400 + 1650) = 2350.
+    expect(tipOptions(tab)).toEqual([
+      { percent: 0, label: 'No tip', amount: '$0' },
+      { percent: 15, label: '15%', amount: '$3.53' },
+      { percent: 18, label: '18%', amount: '$4.23' },
+      { percent: 20, label: '20%', amount: '$4.70' },
+    ]);
+    expect(closingView(tab, 18)).toEqual({
+      sums: [
+        { label: 'Tab so far', amount: '$25.38' },
+        { label: 'Tip (18%)', amount: '$4.23' },
+      ],
+      total: 2961,
+    });
+    expect(closingView(tab, 0).sums[1]).toEqual({ label: 'Tip', amount: '$0.00' });
+  });
+
+  it('adds up the same item across orders', () => {
+    expect(allLines(tab)).toEqual([
+      { item: 'cola', count: 3 },
+      { item: 'lemonade', count: 1 },
+      { item: 'beer', count: 2 },
+    ]);
+  });
+
+  it('says what was paid once closed', () => {
+    const closed: ClosedTab = { tab, tipPercent: 18, tip: 423, total: 2961 };
+    const view = closedView(closed);
+    expect(view.orders).toBe('2 orders this round');
+    expect(view.sums.map((s) => s.label)).toEqual(['Subtotal', 'Coupon', 'Sales tax', 'Tip (18%)']);
+    expect(view.sums[1].amount).toBe('−$4.00');
+    expect(view.paid).toBe('$29.61');
+  });
+
+  it('counts one order outside a round', () => {
+    const one = { ...first, hole: null };
+    const view = closedView({ tab: { card, orders: [one] }, tipPercent: 0, tip: 0, total: 756 });
+    expect(view.orders).toBe('1 order');
+  });
+});
+
+describe('placeView', () => {
+  it('offers the hole or a table in a round', () => {
+    expect(placeView(true, null)).toMatchObject({ title: 'Bring it to', close: 'Cancel' });
+    expect(placeView(true, 12).rows[1]).toMatchObject({
+      title: 'Table 12',
+      line: 'Scan again to change table',
+    });
+  });
+
+  it('has only the table outside a round', () => {
+    expect(placeView(false, null).rows).toEqual([
+      { place: 'table', title: 'At a table', line: 'Scan the code on your table' },
+    ]);
+    expect(placeView(false, 12)).toMatchObject({
+      title: 'Your table',
+      close: 'Done',
+      rows: [{ title: 'Table 12', line: 'We bring your order to this table', info: true }],
+    });
+  });
+});
+
+describe('refusedCopy', () => {
+  it('says why, and that nothing was held', () => {
+    expect(refusedCopy('declined', 'order')).toEqual({
+      title: 'Card declined.',
+      line: 'Nothing was held. Try another card.',
+    });
+    expect(refusedCopy('couponUsed', 'order').line).toBe('Someone in your group got it first.');
+    expect(refusedCopy('unreachable', 'order')).toEqual({
+      title: 'No connection.',
+      line: 'Nothing was held. Try again.',
+    });
+    expect(refusedCopy('declined', 'payment').line).toBe('Nothing was paid. Try another card.');
+  });
+});
+
+describe('yourOrderView', () => {
+  const money = {
+    subtotal: 1100,
+    discount: 400,
+    tax: 56,
+    total: 756,
+    freeItem: 'lemonade' as const,
+  };
+  const cart = first.lines;
+
+  it('marks the free drink and opens a tab', () => {
+    const view = yourOrderView(
+      { cart, tab: null, table: null, round: { hole: 3, coupon: true } },
+      money,
+    );
+    expect(view.lines[1]).toMatchObject({ name: 'Lemonade', price: 'Free', was: '$4.00' });
+    expect(view.sums.map((s) => s.label)).toEqual(['Subtotal', 'Coupon', 'Sales tax']);
+    expect(view.button).toBe('Open tab · $7.56');
+    expect(view.tabAfter).toBeNull();
+  });
+
+  it('adds to an open tab, and says Free for nothing to pay', () => {
+    const free = { ...money, subtotal: 400, tax: 0, total: 0 };
+    const view = yourOrderView({ cart, tab, table: 12, round: null }, free);
+    expect(view.button).toBe('Add to tab · Free');
+    expect(view.total).toBe('Free');
+    expect(view.tabAfter).toBe('$25.38');
+  });
+
+  it('asks for a table with nowhere to bring it', () => {
+    const view = yourOrderView({ cart, tab: null, table: null, round: null }, money);
+    expect(view.button).toBe('Scan your table');
+  });
+});

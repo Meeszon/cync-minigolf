@@ -146,7 +146,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **The dim is the walkthrough's.** `rgb(7,22,12)` at 80% over everything (header and nav too) behind the coupon, the same in every venue (OPEN: Hole in one colours per venue). A later one never dims.
 - **Reduce Motion: fades only.** The ball fades out where it stands (no hole, no drop, no ripples); everything else fades in place in 200 ms; the nav and the label only fade. The walkthrough's `calm` mode still drops the ball.
 - **No haptics** at first (the walkthrough implies none); now see Haptics in round.
-- **"Order your drink" keeps playing** until Order exists (M2; OPEN: Order your drink).
+- **"Order your drink"** ends the moment as Keep playing does and opens Order on Drinks as the ticket lands in the Order tab. If that hole in one ended the round, Results waits until Order closes.
 
 **Hole in one after the first phone check (2026-12-06):**
 

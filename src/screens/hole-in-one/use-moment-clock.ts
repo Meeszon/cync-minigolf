@@ -48,13 +48,14 @@ export function sinceBack(clock: number, back: number): number {
 interface MomentClockOptions {
   layout: MomentLayout;
   roundOver: boolean;
+  covered: boolean;
   report: (id: number, step: RunStep) => void;
 }
 
 /** The moment's one UI-thread clock: moves the lent ball's pose and reports each step once. */
 export function useMomentClock(
   run: MomentRun | null,
-  { layout, roundOver, report }: MomentClockOptions,
+  { layout, roundOver, covered, report }: MomentClockOptions,
 ) {
   const runId = run?.id ?? -1;
   const kind = run?.kind ?? 'later';
@@ -86,7 +87,14 @@ export function useMomentClock(
     [report],
   );
 
-  const buzz = useCallback((haptic: RoundHaptic) => roundHaptics[haptic](), []);
+  const quiet = useRef(covered);
+  useEffect(() => {
+    quiet.current = covered;
+  }, [covered]);
+  const buzz = useCallback((haptic: RoundHaptic) => {
+    // The ticket landing is what opens Order: its tap still plays.
+    if (!quiet.current || haptic === 'stored') roundHaptics[haptic]();
+  }, []);
 
   // Only without a dial to lend the ball, which never happens on the round screen.
   const fallback = useMemo(

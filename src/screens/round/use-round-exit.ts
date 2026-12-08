@@ -5,7 +5,7 @@ import type { GlideScreen } from '@/components/motion';
 import { motion } from '@/theme/motion';
 
 /**
- * Goes to Results once the round is over; it waits while Fix a score or Your group is open or a
+ * Goes to Results once the round is over; it waits while Fix a score, Your group or Order is open or a
  * moment plays, so a fix or name being made is not lost and the moment is seen to its end.
  */
 export function useRoundExit({
@@ -26,8 +26,11 @@ export function useRoundExit({
     if (!ended || fixing || moment || !focused || leaving.current) return;
     const timer = setTimeout(
       () => {
-        leaving.current = true;
-        glide.go(1, () => router.replace('/results'));
+        // Not taken while a page is being opened: it goes once that page has closed.
+        glide.go(1, () => {
+          leaving.current = true;
+          router.replace('/results');
+        });
       },
       endedOnArrival.current ? 0 : motion.roundEnd,
     );

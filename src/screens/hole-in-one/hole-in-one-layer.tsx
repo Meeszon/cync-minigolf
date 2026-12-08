@@ -30,6 +30,10 @@ interface HoleInOneLayerProps {
   /** The ball is not given back on the tee (Results comes next). */
   roundOver: boolean;
   onStep: MomentStepHandler;
+  /** After Order your drink, as the ticket lands in the Order tab. */
+  onOrder?: () => void;
+  /** A page is over the round: no haptics. */
+  covered?: boolean;
 }
 
 /** The Hole in one moment over the whole round screen, driven by one UI-thread clock. */
@@ -41,32 +45,40 @@ export const HoleInOneLayer = memo(function HoleInOneLayer({
   layout,
   roundOver,
   onStep,
+  onOrder,
+  covered = false,
 }: HoleInOneLayerProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
 
-  const { run, tappable, passed, report, takeTap } = useMomentRun(moment, dial, onStep);
+  const { run, tappable, passed, report, takeTap } = useMomentRun(moment, dial, onStep, onOrder);
   const { clock, backAt, handed, pose, times, markBack } = useMomentClock(run, {
     layout,
     roundOver,
+    covered,
     report,
   });
 
-  const onBack = useCallback(() => {
-    const id = takeTap();
-    if (id === null) return;
-    markBack();
-    onStep(id, 'back');
-  }, [takeTap, markBack, onStep]);
+  const putAway = useCallback(
+    (then: 'play' | 'order') => {
+      const id = takeTap(then);
+      if (id === null) return;
+      markBack();
+      onStep(id, 'back');
+    },
+    [takeTap, markBack, onStep],
+  );
+  const keepPlaying = useCallback(() => putAway('play'), [putAway]);
+  const orderDrink = useCallback(() => putAway('order'), [putAway]);
   useImperativeHandle(
     handle,
     () => ({
       keepPlaying: () => {
-        if (tappable) onBack();
+        if (tappable) keepPlaying();
       },
     }),
-    [tappable, onBack],
+    [tappable, keepPlaying],
   );
 
   const kind = run?.kind ?? 'later';
@@ -139,7 +151,8 @@ export const HoleInOneLayer = memo(function HoleInOneLayer({
           subTop={insets.top + holeInOneLayout.subTop}
           bottom={insets.bottom}
           tappable={tappable}
-          onBack={onBack}
+          onKeepPlaying={keepPlaying}
+          onOrder={orderDrink}
         />
       ) : null}
     </View>

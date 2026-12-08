@@ -26,6 +26,10 @@ The words the code, the contract and the designs share. When code names somethin
 
 **Coupon**: the first hole in one of a round earns one coupon for a free drink. It belongs to the round, not to a phone: any phone in the round can redeem it, once.
 
+**Tab**: what this phone's orders go on. The first order opens it on a card (held, not charged), later orders are added, and it is paid once, with one tip, when it is closed. Staff close a tab left open at the end of the day.
+
+**Table**: where an order is brought instead of the hole you are on, set by scanning the code on the table. It holds until your ball is on the next tee.
+
 **Venue**: a minigolf business the app is branded for (CYNC, PAR, Tap Ins). A venue has a brand (colours, fonts, logo), rules (stroke cap, course) and features (Order, coupon, Stats, each on or off). Each venue ships as its own app.
 
 **Course**: the holes of the venue, in order, each with a number and a par. It comes from the round service. Until the real course exists, a made-up 18-hole course stands in (the dev tools can start a round on a made-up 9-hole one).

@@ -19,6 +19,9 @@ import { venues } from '@/venue/venues';
 
 void SplashScreen.preventAutoHideAsync();
 
+// A table's code can open the app on Order: Join is then under it.
+export const unstable_settings = { anchor: 'index' };
+
 export default function RootLayout() {
   const venueId = useVenueStore((state) => state.venueId);
   const venue = useLoadedVenue(venueId);
@@ -61,6 +64,7 @@ export default function RootLayout() {
             <Stack.Screen name="pick-ball" options={glide} />
             <Stack.Screen name="round" options={glide} />
             <Stack.Screen name="group" options={glide} />
+            <Stack.Screen name="order" options={glide} />
             <Stack.Screen name="results" options={glide} />
             <Stack.Screen name="share" options={glide} />
             <Stack.Screen name="return-balls" options={glide} />

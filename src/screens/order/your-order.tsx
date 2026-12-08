@@ -1,0 +1,204 @@
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  scrollTo,
+  useAnimatedRef,
+  useAnimatedScrollHandler,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
+import { scheduleOnUI } from 'react-native-worklets';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { FadeSwapView, haptics } from '@/components/motion';
+import { useHeaderBottom } from '@/components/screen/screen-header';
+import { ThemedText } from '@/components/themed-text';
+import { useOrder } from '@/order/app-order';
+import { cartMoney } from '@/order/cart';
+import { useTheme } from '@/theme/theme-provider';
+
+import { BusyButton } from './busy-button';
+import { EdgeFade } from './edge-fade';
+import { Rule, SumRows, TotalRow } from './money-rows';
+import { RefusedNote } from './refused-note';
+import { TabTile } from './tab-tile';
+import { TickingNumber } from './ticking-number';
+import { useKept } from './use-kept';
+import { yourOrderLayout as layout } from './your-order-layout';
+import { YourOrderLine } from './your-order-line';
+import { yourOrderView } from './your-order-view';
+
+interface YourOrderProps {
+  onCards: () => void;
+  onTab: () => void;
+  onScan: () => void;
+  onPlaced: () => void;
+  /** Told how far the list is scrolled, for the header. */
+  scrollY?: SharedValue<number>;
+}
+
+export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrderProps) {
+  const theme = useTheme();
+  const top = useHeaderBottom() + layout.top;
+  const { bottom, side } = useEdges();
+  const current = useOrder((s) => s);
+  const filled = current.cart.length > 0;
+  // Once the order is empty this glides away looking as it did.
+  const order = useKept(current, filled);
+  const money = cartMoney(order);
+  const view = yourOrderView(order, money);
+  const [listRef, onScroll] = useListScroll(filled, scrollY);
+  // The store's refusal can be about closing the tab instead.
+  const [failed, setFailed] = useState(false);
+  if (failed && current.refused === null) setFailed(false);
+  const refused = failed ? order.refused : null;
+  const card = order.tab?.card ?? order.cards.find((c) => c.id === order.cardId) ?? order.cards[0];
+  const room = refused ? layout.refusedRoom : order.tab ? 0 : layout.noteRoom;
+
+  const step = (change: () => void) => {
+    haptics.tick();
+    change();
+  };
+  const place = async () => {
+    if (view.nowhere) {
+      onScan();
+      return;
+    }
+    setFailed(false);
+    if (await order.place()) {
+      haptics.tap();
+      onPlaced();
+    } else {
+      haptics.error();
+      setFailed(true);
+    }
+  };
+
+  return (
+    <View
+      style={StyleSheet.absoluteFill}
+      pointerEvents={order.placing || !filled ? 'none' : 'box-none'}
+    >
+      <EdgeFade
+        top={layout.fadeTop}
+        bottomGone={bottom('fadeGone')}
+        bottomFull={bottom('fadeFull')}
+      >
+        <Animated.ScrollView
+          ref={listRef}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingTop: top,
+            paddingHorizontal: theme.layout.screenInset,
+            paddingBottom: bottom('end') + room,
+            gap: layout.gap,
+          }}
+        >
+          {view.lines.map((line) => (
+            <YourOrderLine
+              key={line.item}
+              line={line}
+              onAdd={() => step(() => order.add(line.item))}
+              onRemove={() => step(() => order.remove(line.item))}
+            />
+          ))}
+          <View
+            style={[
+              styles.money,
+              { borderRadius: theme.radii.xl, backgroundColor: theme.colors.listBox },
+            ]}
+          >
+            <SumRows sums={view.sums} />
+            <Rule />
+            <TotalRow label="Total">
+              <TickingNumber value={money.total} text={view.total} variant="sheetHeading" />
+            </TotalRow>
+          </View>
+        </Animated.ScrollView>
+      </EdgeFade>
+
+      <FadeSwapView
+        shown={!order.tab && !refused}
+        style={[styles.opens, { bottom: bottom('note') }]}
+      >
+        <ThemedText variant="couponLine" color={theme.colors.textSecondary}>
+          Opens a tab. Pay once, when you’re done.
+        </ThemedText>
+      </FadeSwapView>
+      {refused ? (
+        <RefusedNote
+          reason={refused}
+          during="order"
+          onCards={onCards}
+          style={[side, { bottom: bottom('note') }]}
+        />
+      ) : null}
+      <View style={[side, { bottom: bottom('tile') }]}>
+        <TabTile
+          card={card}
+          tabAfter={view.tabAfter}
+          ringed={refused === 'declined'}
+          onPress={order.tab ? onTab : onCards}
+        />
+      </View>
+      <BusyButton
+        label={view.button}
+        busy={order.placing}
+        busyLabel="Placing your order"
+        onPress={() => void place()}
+        style={[side, { bottom: bottom('button') }]}
+        testID="order-place"
+      />
+    </View>
+  );
+}
+
+function useEdges() {
+  const { layout: shared } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { fromBottom, buttonAboveBar, buttonMin } = layout;
+  const shift = Math.max(insets.bottom + buttonAboveBar, buttonMin) - fromBottom.button;
+  return {
+    bottom: (part: keyof typeof fromBottom) => fromBottom[part] + shift,
+    side: { position: 'absolute', left: shared.screenInset, right: shared.screenInset } as const,
+  };
+}
+
+/** A new order starts at the top of the list. */
+function useListScroll(filled: boolean, scrollY?: SharedValue<number>) {
+  const ref = useAnimatedRef<Animated.ScrollView>();
+  const own = useSharedValue(0);
+  const y = scrollY ?? own;
+  const onScroll = useAnimatedScrollHandler((event) => {
+    y.set(event.contentOffset.y);
+  });
+  const wasFilled = useRef(filled);
+  useEffect(() => {
+    const refilled = filled && !wasFilled.current;
+    wasFilled.current = filled;
+    if (!refilled) return;
+    scheduleOnUI(() => {
+      'worklet';
+      scrollTo(ref, 0, 0, false);
+      y.set(0);
+    });
+  }, [filled, ref, y]);
+  return [ref, onScroll] as const;
+}
+
+const styles = StyleSheet.create({
+  money: {
+    marginTop: layout.moneyTop,
+    paddingTop: 14,
+    paddingHorizontal: 18,
+    paddingBottom: 16,
+    gap: 10,
+  },
+  opens: {
+    position: 'absolute',
+    left: 30,
+    right: 30,
+  },
+});

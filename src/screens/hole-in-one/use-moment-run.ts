@@ -26,6 +26,7 @@ export function useMomentRun(
   moment: PlayingMoment | null,
   dial: RefObject<BallDialHandle | null>,
   onStep: MomentStepHandler,
+  onOrder?: () => void,
 ) {
   const reduceMotion = useReducedMotion();
   const [run, setRun] = useState<MomentRun | null>(null);
@@ -33,6 +34,11 @@ export function useMomentRun(
   // Touches stop at the layer until the turn passes (the coupon's buttons take them once landed).
   const [passed, setPassed] = useState(false);
   const tapped = useRef(false);
+  const ordering = useRef(false);
+  const openOrder = useRef(onOrder);
+  useEffect(() => {
+    openOrder.current = onOrder;
+  }, [onOrder]);
 
   const report = useCallback(
     (id: number, step: RunStep) => {
@@ -43,6 +49,10 @@ export function useMomentRun(
         setTappable(false);
       }
       onStep(id, step);
+      if (step === 'dropped' && ordering.current) {
+        ordering.current = false;
+        openOrder.current?.();
+      }
     },
     [onStep],
   );
@@ -57,6 +67,7 @@ export function useMomentRun(
     const begin = (source: SharedValue<BallPose> | null) => {
       if (cancelled) return;
       tapped.current = false;
+      ordering.current = false;
       setTappable(false);
       setPassed(false);
       setRun({ id: momentId, kind, reduced: reduceMotion, source });
@@ -74,12 +85,16 @@ export function useMomentRun(
   }, [momentId]);
 
   /** The first tap on a coupon button: shuts the buttons and returns the run's id (else null). */
-  const takeTap = useCallback((): number | null => {
-    if (!run || tapped.current) return null;
-    tapped.current = true;
-    setTappable(false);
-    return run.id;
-  }, [run]);
+  const takeTap = useCallback(
+    (then: 'play' | 'order'): number | null => {
+      if (!run || tapped.current) return null;
+      tapped.current = true;
+      ordering.current = then === 'order';
+      setTappable(false);
+      return run.id;
+    },
+    [run],
+  );
 
   return { run, tappable, passed, report, takeTap };
 }

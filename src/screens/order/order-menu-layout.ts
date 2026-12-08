@@ -1,0 +1,56 @@
+/** Artboard points; `nav` is measured up from the top of the nav. */
+export const menuLayout = {
+  belowHeader: 32,
+  headerGone: 160,
+  nav: { fadeGone: -42, fadeFull: 174, pill: 16, listEnd: 114 },
+  status: { indent: 6, height: 59, lineGap: 4, tileGap: 12 },
+  tile: { size: 64, top: 2, radius: 20, picture: 56, icon: 26 },
+  badge: { size: 24, padX: 7, offset: -4 },
+  segments: { above: 36, below: 18, height: 56, radius: 22, pad: 6, thumbRadius: 16 },
+  card: {
+    height: 168,
+    radius: 24,
+    gap: 12,
+    pad: 18,
+    words: 196,
+    picture: 156,
+    pictureRight: 4,
+    detailGap: 2,
+    priceGap: 10,
+    wasGap: 8,
+  },
+  stepper: { width: 124, button: 44, icon: 18 },
+  pill: { padLeft: 8, padRight: 22, gap: 12, count: 40, countPad: 10 },
+} as const;
+
+export const ticketLayout = {
+  above: 20,
+  height: 96,
+  radius: 20,
+  stub: 76,
+  notch: 8,
+  holesX: 70,
+  holesFrom: 12,
+  holesGap: 9,
+  holes: 9,
+  hole: 1.4,
+  cup: 41,
+  cupLeft: 18,
+  cupTop: 27,
+  textLeft: 94,
+  textRight: 56,
+  lineGap: 4,
+  mark: 28,
+  markRight: 16,
+  check: 16,
+} as const;
+
+export const menuColors = {
+  line: 'rgba(255,255,255,0.75)',
+  struck: 'rgba(255,255,255,0.65)',
+  stepButton: 'rgba(255,255,255,0.14)',
+  thumbShadow: '0 2px 8px rgba(0,0,0,0.12)',
+  pillShadow: '0 8px 24px rgba(0,0,0,0.28)',
+  ticketShadow: '0 8px 16px rgba(0,0,0,0.18)',
+  ticketDash: '#9AA59E',
+} as const;

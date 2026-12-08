@@ -4,8 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BallWarmup } from '@/components/ball';
 import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
+import { useOrder } from '@/order/app-order';
 import { roundStore, useRound } from '@/round/app-round';
 import { JoinScreen } from '@/screens/join/join-screen';
+import { openJoinedRound } from '@/screens/open-joined-round';
 
 const FRESH_AFTER_MS = 600;
 
@@ -25,15 +27,26 @@ export default function JoinRoute() {
     if (result !== 'joined') joiningHere.current = false;
     return result;
   }, []);
-  const onJoined = useCallback(() => glide.go(1, () => router.push('/pick-ball')), [glide]);
+  // Opened from a table's code meanwhile, Order is on top and leads to the round itself.
+  const onJoined = useCallback(() => {
+    if (navigation.isFocused()) glide.go(1, () => router.push('/pick-ball'));
+  }, [glide, navigation]);
+  const couponWaits = useOrder((s) => s.round?.coupon ?? false);
+  const onOrder = useCallback(
+    () =>
+      glide.go(-1, () => {
+        setCameraLive(false);
+        router.push('/order');
+      }),
+    [glide],
+  );
 
   // Joined elsewhere (a resumed round, the dev panel): Pick your ball is pushed under the round
   // so the round's group button has it to go back to.
   useEffect(() => {
     if (status === 'idle') joiningHere.current = false;
     if (status === 'joined' && !joiningHere.current && navigation.isFocused()) {
-      router.push('/pick-ball');
-      if (roundStore.getState().enteredRound) router.push('/round');
+      openJoinedRound(router.push);
     }
   }, [navigation, status]);
 
@@ -72,7 +85,14 @@ export default function JoinRoute() {
 
   return (
     <GlideProvider value={glide}>
-      <JoinScreen key={fresh} join={join} onJoined={onJoined} cameraLive={cameraLive} />
+      <JoinScreen
+        key={fresh}
+        join={join}
+        onJoined={onJoined}
+        onOrder={onOrder}
+        orderBadge={couponWaits}
+        cameraLive={cameraLive}
+      />
       <BallWarmup />
     </GlideProvider>
   );

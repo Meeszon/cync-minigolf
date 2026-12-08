@@ -63,12 +63,15 @@ export function useHoleInOne({
   round,
   features,
   skipped,
+  covered,
 }: {
   game: GameState;
   round: Round;
   features: VenueFeatures;
   /** Not on the hole view (Scores, Fix a score or Your group open). */
   skipped: boolean;
+  /** A page is over the round. */
+  covered: boolean;
 }): HoleInOneState {
   const active = useAppActive();
   // Those already in the game on mount (a relaunch) are never played.
@@ -88,7 +91,11 @@ export function useHoleInOne({
     setAtOnce(finishedAtOnce(lastGame, game));
   }
 
-  const cannot = skipped || !active || atOnce;
+  useEffect(() => {
+    if (covered) dispatch({ type: 'covered' });
+  }, [covered]);
+
+  const cannot = skipped || covered || !active || atOnce;
   useEffect(() => {
     const fresh = unseenHolesInOne(seen, game.holesInOne);
     if (fresh.length === 0 || cannot) return;

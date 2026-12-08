@@ -71,12 +71,22 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 
 ## Hole in one
 
-- **Order your drink** (M2): the coupon's primary button opens Order in the walkthrough. Until Order exists it does what Keep playing does.
 - **Coupon without Order** (venue, designer): a venue with the coupon but no Order has nowhere to use it. Built: the moment still plays and the ticket drops towards the nav's centre, with no dot. Does such a venue exist (Features per venue)? If so, how is the coupon used?
 - **Ripple colour on Hole in one** (designer): since the phone check no text takes the player's colour, but the two ripples still do (the walkthrough's). Keep them, or make them white too?
 - **Hole in one colours per venue** (designer): the dim (`rgb(7,22,12)` at 80%) and the ticket's ink are the walkthrough's CYNC colours, used for every venue. Should PAR and Tap Ins have their own?
 - **A hole in one skipped** (designer): one that comes in on Scores, with Fix a score or Your group open, or with the app in the background never plays, even after you return (CONTEXT). A skipped first one still gives the coupon. Should it play when you come back instead?
 - **The aced ball's next turn** (designer): if the ball that holed in one also has the next turn (first on the next hole), it fades back in on the tee as the moment ends, without the usual roll. Not designed; fine?
+
+## Order
+
+- **Menu photos** (designer): only five bottle photos exist and they could not be taken from the canvas. Built: flat drawings for all 17 items (`screens/order/item-picture.tsx`). Real photos per item, per venue?
+- **Menu per venue** (venue, backend): one made-up menu with prices for every venue. The real menu and prices come from the venue's till.
+- **Sales tax** (venue): 8% for every venue (`salesTaxPercent`), on the subtotal minus the coupon. Each venue's real rate?
+- **Table code contents** (backend): what the QR on a table holds is a guess: a bare number, or a link with `table=12` or `/table/12` (`order/table-code.ts`).
+- **Table icon** (designer): the design has none; ours is a plain drawn table.
+- **Payments** (backend): a fake checkout. Real card holding, declines and receipts by email need a payment provider and an EAS dev build. Only a card's brand, last four and expiry are kept on the phone.
+- **Delivery** (backend): an order counts as delivered after 9 s in the fake bar, one more hole played, or 90 min. The real bar should say so.
+- **Order dot on Join** (designer): the coupon dot shows only while a round is going, so on Join almost never. Fine?
 
 ## Results
 

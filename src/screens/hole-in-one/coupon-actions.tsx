@@ -17,7 +17,8 @@ interface CouponActionsProps extends ClockProps {
   subTop: number;
   bottom: number;
   tappable: boolean;
-  onBack: () => void;
+  onKeepPlaying: () => void;
+  onOrder: () => void;
 }
 
 /** The line under the coupon, and its two buttons; either drops the coupon into Order. */
@@ -29,7 +30,8 @@ export const CouponActions = memo(function CouponActions({
   subTop,
   bottom,
   tappable,
-  onBack,
+  onKeepPlaying,
+  onOrder,
 }: CouponActionsProps) {
   const theme = useTheme();
   const sub = useAnimatedStyle(() => {
@@ -77,10 +79,10 @@ export const CouponActions = memo(function CouponActions({
           primary,
         ]}
       >
-        {/* OPEN: Order your drink. It keeps playing until Order exists (M2). */}
         <PrimaryButton
           label={HIO_COPY.order}
-          onPress={onBack}
+          onPress={onOrder}
+          testID="coupon-order"
           height={holeInOneLayout.buttonHeight}
         />
       </Animated.View>
@@ -90,7 +92,7 @@ export const CouponActions = memo(function CouponActions({
       >
         <TextButton
           label={HIO_COPY.keepPlaying}
-          onPress={onBack}
+          onPress={onKeepPlaying}
           testID="coupon-keep-playing"
           height={holeInOneLayout.secondaryHeight}
         />

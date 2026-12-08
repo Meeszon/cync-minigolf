@@ -22,10 +22,19 @@ interface ReturnBallsScreenProps {
   round: Round;
   /** The desk has the balls back: the round is over for this phone. */
   onReturned: () => void;
+  onOrder?: () => void;
+  /** Order is over this screen: the desk closing the round waits until it is gone. */
+  covered?: boolean;
 }
 
 /** Home after Results while the group's balls are still out; no button, the desk ends it. */
-export function ReturnBallsScreen({ game, round, onReturned }: ReturnBallsScreenProps) {
+export function ReturnBallsScreen({
+  game,
+  round,
+  onReturned,
+  onOrder,
+  covered = false,
+}: ReturnBallsScreenProps) {
   const theme = useTheme();
   const art = useBallArt();
   const headerBottom = useHeaderBottom();
@@ -37,9 +46,13 @@ export function ReturnBallsScreen({ game, round, onReturned }: ReturnBallsScreen
   const openAtStart = useRef(!game.ballsReturned);
   useEffect(() => {
     if (!game.ballsReturned) return;
+    if (covered) {
+      openAtStart.current = false;
+      return;
+    }
     if (openAtStart.current) haptics.success();
     onReturned();
-  }, [game.ballsReturned, onReturned]);
+  }, [covered, game.ballsReturned, onReturned]);
 
   return (
     <Screen testID="return-balls-screen">
@@ -78,7 +91,7 @@ export function ReturnBallsScreen({ game, round, onReturned }: ReturnBallsScreen
         </View>
         <TitleBlock title="Return your balls" titleVariant="titleSmall" line={view.line} />
       </GlideView>
-      <BottomNav centre={{ kind: 'roundOver', label: view.navLabel }} />
+      <BottomNav centre={{ kind: 'roundOver', label: view.navLabel }} onOrder={onOrder} />
       <HelpSheet copy={HELP_COPY.returnBalls} open={help.open} onClose={help.hide} />
     </Screen>
   );

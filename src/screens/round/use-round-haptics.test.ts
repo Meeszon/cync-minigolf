@@ -1,6 +1,13 @@
+import { act, renderHook } from '@testing-library/react-native';
+
+import { roundHaptics } from '@/components/motion/haptics';
 import { motion } from '@/theme/motion';
 
-import { roundBeat, type HapticFrame } from './use-round-haptics';
+import { roundBeat, useRoundHaptics, type HapticFrame } from './use-round-haptics';
+
+jest.mock('@/components/motion/haptics', () => ({
+  roundHaptics: { soft: jest.fn(), turn: jest.fn(), yourTurn: jest.fn(), newHole: jest.fn() },
+}));
 
 const live = (patch: Partial<HapticFrame> = {}): HapticFrame => ({
   phase: 'live',
@@ -80,5 +87,41 @@ describe('roundBeat', () => {
     const before = live();
     expect(roundBeat(before, live(), 'b', motion, false)).toBeNull();
     expect(roundBeat(before, live({ live: null, onTee: false }), 'a', motion, false)).toBeNull();
+  });
+});
+
+const waitingFrame: HapticFrame = { phase: 'live', hole: 1, live: 'c', onTee: false };
+const rolledIn: HapticFrame = { ...waitingFrame, onTee: true };
+
+describe('useRoundHaptics', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.clearAllMocks();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  async function setup() {
+    return renderHook(
+      ({ frame, quiet }: { frame: HapticFrame; quiet: boolean }) =>
+        useRoundHaptics(frame, 'b', quiet, motion),
+      { initialProps: { frame: waitingFrame, quiet: false } },
+    );
+  }
+
+  it('plays a beat as its ball lands', async () => {
+    const { rerender } = await setup();
+    await rerender({ frame: rolledIn, quiet: false });
+    await act(async () => jest.advanceTimersByTimeAsync(motion.dial.travel));
+    expect(roundHaptics.turn).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops a beat still on its way once the round goes quiet (a page over it)', async () => {
+    const { rerender } = await setup();
+    await rerender({ frame: rolledIn, quiet: false });
+    await rerender({ frame: rolledIn, quiet: true });
+    await act(async () => jest.advanceTimersByTimeAsync(motion.dial.travel));
+    await rerender({ frame: rolledIn, quiet: false });
+    await act(async () => jest.advanceTimersByTimeAsync(motion.dial.travel));
+    expect(roundHaptics.turn).not.toHaveBeenCalled();
   });
 });

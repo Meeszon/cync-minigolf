@@ -74,6 +74,19 @@ export const textVariants = {
   chartAxisBold: { role: 'body', weight: 600, size: 12, lineHeight: 16 },
   chartValue: { role: 'body', weight: 600, size: 13, lineHeight: 16 },
   navNumber: { role: 'display', weight: 500, size: 20, lineHeight: 20, letterSpacing: -0.5 },
+  orderRow: { role: 'body', weight: 400, size: 15, lineHeight: 20 },
+  orderRowBold: { role: 'body', weight: 600, size: 15, lineHeight: 20 },
+  orderNoteBold: { role: 'body', weight: 600, size: 13, lineHeight: 18 },
+  orderLineName: { role: 'body', weight: 600, size: 16, lineHeight: 21 },
+  orderCount: { role: 'display', weight: 500, size: 15, lineHeight: 20, letterSpacing: 0 },
+  /** Drawn with `CentredGlyph`. */
+  cardBrand: { role: 'body', weight: 700, size: 10, lineHeight: 10, letterSpacing: 0 },
+  orderSum: { role: 'display', weight: 700, size: 20, lineHeight: 24, letterSpacing: 0 },
+  orderTitle: { role: 'display', weight: 500, size: 24, lineHeight: 34, letterSpacing: 0 },
+  itemName: { role: 'body', weight: 600, size: 17, lineHeight: 22 },
+  itemCount: { role: 'display', weight: 500, size: 16, lineHeight: 20, letterSpacing: 0 },
+  ticketTitle: { role: 'display', weight: 700, size: 18, lineHeight: 22, letterSpacing: 0 },
+  pillAmount: { role: 'body', weight: 500, size: 15, lineHeight: 20 },
 } as const satisfies Record<string, TextVariantSpec>;
 
 export type TextVariant = keyof typeof textVariants;

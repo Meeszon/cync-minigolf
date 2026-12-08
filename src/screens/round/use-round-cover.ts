@@ -1,25 +1,30 @@
-import { router, useIsFocused, usePathname } from 'expo-router';
+import { router, useIsFocused, usePathname, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import type { GlideScreen } from '@/components/motion';
+import type { GlideDirection, GlideScreen } from '@/components/motion';
 
-/** Whether a page (Your group) is over the round, and the button that pushes it. */
+/** Whether a page (Your group, Order) is over the round, and what pushes one. */
 export function useRoundCover(glide: GlideScreen) {
   const focused = useIsFocused();
-  const [groupOpen, setGroupOpen] = useState(false);
+  // From the tap on, so nothing starts in the frames before the page is there.
+  const [opened, setOpened] = useState(false);
   const [wasFocused, setWasFocused] = useState(focused);
   if (wasFocused !== focused) {
     setWasFocused(focused);
-    if (focused) setGroupOpen(false);
+    if (focused) setOpened(false);
   }
   // A hole in one made from the dev panel isn't skipped: its moment starts as the panel closes.
   const devRouteOnTop = usePathname().startsWith('/dev');
-  const covered = !focused && (groupOpen || !devRouteOnTop);
+  const covered = opened || (!focused && !devRouteOnTop);
 
-  const openGroup = useCallback(() => {
-    setGroupOpen(true);
-    glide.go(1, () => router.push('/group'));
-  }, [glide]);
+  const open = useCallback(
+    (dir: GlideDirection, page: Href) =>
+      glide.go(dir, () => {
+        setOpened(true);
+        router.push(page);
+      }),
+    [glide],
+  );
 
-  return { focused, covered, openGroup };
+  return { focused, covered, open };
 }

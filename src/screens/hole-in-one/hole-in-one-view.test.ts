@@ -248,4 +248,14 @@ describe('moments (the queue)', () => {
     const state = moments(emptyMoments(), { type: 'found', found: [a] });
     expect(moments(state, { type: 'passed', id: 99 })).toBe(state);
   });
+
+  it('drops what has not started once a page covers the round; one playing goes on', () => {
+    let state = moments(emptyMoments(), { type: 'found', found: [a, b] });
+    expect(moments(state, { type: 'covered' })).toMatchObject({ current: null, queue: [] });
+    state = moments(state, { type: 'started', id: state.current!.id });
+    const covered = moments(state, { type: 'covered' });
+    expect(covered.current).toEqual(state.current);
+    expect(covered.queue).toEqual([]);
+    expect(moments(covered, { type: 'covered' })).toBe(covered);
+  });
 });

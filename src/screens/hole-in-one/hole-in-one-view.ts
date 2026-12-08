@@ -160,7 +160,9 @@ interface Moments {
 
 type MomentsAction =
   | { type: 'found'; found: readonly { hio: HoleInOne; kind: MomentKind }[] }
-  | { type: 'started' | 'passed' | 'ended'; id: number };
+  | { type: 'started' | 'passed' | 'ended'; id: number }
+  /** A page came over the round: what has not started never plays. */
+  | { type: 'covered' };
 
 export function emptyMoments(): Moments {
   return { current: null, queue: [], nextId: 1 };
@@ -176,6 +178,10 @@ export function moments(state: Moments, action: MomentsAction): Moments {
     return { current: { ...first, stage: 'waiting' }, queue: rest, nextId };
   }
   const { current } = state;
+  if (action.type === 'covered') {
+    if (current?.stage === 'waiting') return { ...state, current: null, queue: [] };
+    return state.queue.length > 0 ? { ...state, queue: [] } : state;
+  }
   if (!current || current.id !== action.id) return state;
   if (action.type === 'started') return { ...state, current: { ...current, stage: 'playing' } };
   if (action.type === 'passed') return { ...state, current: { ...current, stage: 'passed' } };

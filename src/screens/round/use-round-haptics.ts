@@ -61,6 +61,10 @@ export function useRoundHaptics(
     const now = { phase, hole, live, onTee };
     const beat = roundBeat(last.current, now, you, motion, reduced);
     last.current = now;
+    if (quiet && pending.current) {
+      clearTimeout(pending.current);
+      pending.current = null;
+    }
     if (!beat || quiet) return;
     // A newer beat replaces one still on its way, so fast play never stacks buzzes.
     if (pending.current) clearTimeout(pending.current);
