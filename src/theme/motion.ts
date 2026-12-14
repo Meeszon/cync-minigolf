@@ -65,7 +65,12 @@ export const motion = {
     /** A card turning white or back as it becomes or stops being the nearest: CSS ease-out. */
     colour: 160,
     dial: { out: 140, in: 280, delay: 170 },
+    /** iOS's scroll deceleration per ms, between 'fast' (0.99) and 'normal' (0.998). */
+    deceleration: 0.995,
+    /** The caption cross-fade: the new one in (`out`) rising `captionDrift`, the old out (CSS ease-out). */
     caption: 200,
+    captionOut: 160,
+    captionDrift: 4,
     chip: { duration: 200, scale: 0.92 },
     count: { duration: 200, from: -6, opacity: 0.2 },
   },

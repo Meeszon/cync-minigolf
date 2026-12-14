@@ -5,6 +5,8 @@ import { AppState } from 'react-native';
 export type Haptic = 'tick' | 'soft' | 'tap' | 'thud' | 'success' | 'error';
 
 export const HAPTIC_GAP_MS = 150;
+/** The hole picker's rail only: a `tick` per card passed may follow this soon (DECISIONS › Haptics). */
+export const RAIL_TICK_GAP_MS = 40;
 
 const LOUD: readonly Haptic[] = ['success', 'error'];
 
@@ -20,11 +22,11 @@ const play: Record<Haptic, () => Promise<void>> = {
 let last: { haptic: Haptic; at: number } | null = null;
 
 /** Dropped with the app not in front, or too soon after the last one (unless louder than it). */
-function buzz(haptic: Haptic) {
+function buzz(haptic: Haptic, gap = HAPTIC_GAP_MS) {
   const state = AppState.currentState;
   if (state === 'background' || state === 'inactive') return;
   const now = Date.now();
-  if (last && now - last.at < HAPTIC_GAP_MS) {
+  if (last && now - last.at < gap) {
     const wins = LOUD.includes(haptic) && !LOUD.includes(last.haptic);
     if (!wins) return;
   }
@@ -46,6 +48,9 @@ export const haptics = {
   /** Refused. */
   error: () => buzz('error'),
 };
+
+/** A `tick` for each card the hole picker's rail passes, like a picker wheel's detents. */
+export const railTick = () => buzz('tick', RAIL_TICK_GAP_MS);
 
 /** For tests. */
 export function resetHapticGate() {

@@ -8,6 +8,7 @@ import {
   type TextStyle,
 } from 'react-native';
 import Animated, {
+  LayoutAnimationConfig,
   interpolateColor,
   useAnimatedReaction,
   useAnimatedRef,
@@ -16,15 +17,17 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withTiming,
+  type EntryExitAnimationFunction,
   type SharedValue,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Icon } from '@/components/icon';
-import { bezier, evenWhenReduced, haptics } from '@/components/motion';
+import { bezier, evenWhenReduced, railTick } from '@/components/motion';
 import { MaskedView } from '@/components/scores/score-grid-mask';
 import { ThemedText } from '@/components/themed-text';
+import { motion } from '@/theme/motion';
 import { useTheme } from '@/theme/theme-provider';
 
 import { FIX_COPY } from './fix-copy';
@@ -45,7 +48,7 @@ interface HoleRailProps {
   onGoTo: (hole: number) => void;
 }
 
-/** The hole picker in the dial's place: played holes snap to the centre one at a time. */
+/** The hole picker in the dial's place: played holes coast and snap to the centre, a tick each. */
 export const HoleRail = memo(function HoleRail({
   shown,
   instant,
@@ -76,9 +79,9 @@ export const HoleRail = memo(function HoleRail({
   /** A tapped card the rail is gliding to; the cards it passes are not landings. */
   const aimed = useSharedValue(-1);
   const landed = useSharedValue(index);
-  /** The card nearest the centre, white while it is; the list follows on landing. */
+  /** The card nearest the centre: white, ticked and captioned live; the list follows on landing. */
   const near = useSharedValue(index);
-  /** Colours switch without the cross-fade, as on opening. */
+  /** Colours switch without the cross-fade and with no tick, as on opening. */
   const instantColour = useSharedValue(false);
 
   const latest = useRef({ cards, onGoTo, shown });
@@ -88,9 +91,10 @@ export const HoleRail = memo(function HoleRail({
   const land = (i: number) => {
     const { cards, onGoTo, shown } = latest.current;
     const card = cards[i];
-    if (!shown || !card) return;
-    haptics.tick();
-    onGoTo(card.hole);
+    if (shown && card) onGoTo(card.hole);
+  };
+  const pass = () => {
+    if (latest.current.shown) railTick();
   };
 
   const onScroll = useAnimatedScrollHandler({
@@ -108,7 +112,9 @@ export const HoleRail = memo(function HoleRail({
   useAnimatedReaction(
     () => railNearest(x.get(), slot, reachable, near.get(), nearSlack),
     (i) => {
-      if (i !== near.get()) near.set(i);
+      if (i === near.get()) return;
+      near.set(i);
+      if (!instantColour.get()) scheduleOnRN(pass);
     },
   );
   useAnimatedReaction(
@@ -216,8 +222,7 @@ export const HoleRail = memo(function HoleRail({
             horizontal
             showsHorizontalScrollIndicator={false}
             snapToInterval={slot}
-            decelerationRate="fast"
-            disableIntervalMomentum
+            decelerationRate={theme.motion.holePicker.deceleration}
             scrollEventThrottle={16}
             onScroll={onScroll}
             contentOffset={startOffset}
@@ -256,7 +261,7 @@ export const HoleRail = memo(function HoleRail({
           />
         </Svg>
       </View>
-      <RailCaption caption={caption} />
+      <RailCaption cards={cards} landed={caption} index={index} near={near} />
     </Animated.View>
   );
 });
@@ -401,28 +406,68 @@ function railNumberStyle({ fontFamily, fontSize, fontWeight }: TextStyle): TextS
   };
 }
 
-/** Each caption fades in as it comes. */
-function RailCaption({ caption }: { caption: FixCaption }) {
+function captionIn(duration: number, from: number): EntryExitAnimationFunction {
+  const easing = bezier(motion.easing.out);
+  return () => {
+    'worklet';
+    const curve = { ...evenWhenReduced, duration, easing };
+    return {
+      initialValues: { opacity: 0, transform: [{ translateY: from }] },
+      animations: {
+        opacity: withTiming(1, curve),
+        transform: [{ translateY: withTiming(0, curve) }],
+      },
+    };
+  };
+}
+
+function captionOut(duration: number, to: number): EntryExitAnimationFunction {
+  const easing = bezier(motion.cssEaseOut);
+  return () => {
+    'worklet';
+    const curve = { ...evenWhenReduced, duration, easing };
+    return {
+      initialValues: { opacity: 1, transform: [{ translateY: 0 }] },
+      animations: {
+        opacity: withTiming(0, curve),
+        transform: [{ translateY: withTiming(to, curve) }],
+      },
+    };
+  };
+}
+
+/** The centred card's caption, live with the white; the old one fades out as the new one comes. */
+function RailCaption({
+  cards,
+  landed,
+  index,
+  near,
+}: {
+  cards: readonly FixCard[];
+  /** The landed hole's, until the rail moves. */
+  landed: FixCaption;
+  index: number;
+  near: SharedValue<number>;
+}) {
   const theme = useTheme();
   const { rail } = theme.fix;
+  const reduceMotion = useReducedMotion();
   const color = theme.colors.textSecondary;
-  const opacity = useSharedValue(1);
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    opacity.set(0);
-    opacity.set(
-      withTiming(1, {
-        ...evenWhenReduced,
-        duration: theme.motion.holePicker.caption,
-        easing: bezier(theme.motion.cssEase),
-      }),
-    );
-  }, [caption, opacity, theme.motion]);
-  const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+  const [live, setLive] = useState(index);
+  useAnimatedReaction(
+    () => near.get(),
+    (i, was) => {
+      if (was !== null && i !== was) scheduleOnRN(setLive, i);
+    },
+  );
+  const caption = cards[live]?.caption ?? landed;
+
+  const { caption: inMs, captionOut: outMs, captionDrift } = theme.motion.holePicker;
+  const drift = reduceMotion ? 0 : captionDrift;
+  const [entering, exiting] = useMemo(
+    () => [captionIn(inMs, drift), captionOut(outMs, -drift)],
+    [inMs, outMs, drift],
+  );
 
   const line =
     caption === 'changed' ? (
@@ -445,16 +490,19 @@ function RailCaption({ caption }: { caption: FixCaption }) {
     );
 
   return (
-    <Animated.View
-      accessibilityLiveRegion="polite"
-      style={[
-        styles.caption,
-        { minHeight: rail.captionHeight, paddingHorizontal: rail.captionInset },
-        fade,
-      ]}
-    >
-      {line}
-    </Animated.View>
+    <LayoutAnimationConfig skipEntering>
+      <View
+        accessibilityLiveRegion="polite"
+        style={[
+          styles.caption,
+          { minHeight: rail.captionHeight, paddingHorizontal: rail.captionInset },
+        ]}
+      >
+        <Animated.View key={caption} entering={entering} exiting={exiting}>
+          {line}
+        </Animated.View>
+      </View>
+    </LayoutAnimationConfig>
   );
 }
 

@@ -74,8 +74,13 @@ list's heading (`roundGeometry().introTop / introBottom`), full width.
   number cross-fade to centred (160, CSS ease-out) and the one before fades back. The next card
   takes over 4 past half way, so a finger resting there does not flicker it. On opening the
   colours are set without the cross-fade.
+- A `tick` each time a new card becomes the nearest, at the moment its colour flips: while
+  dragging, coasting and snapping, and on a tapped card's glide (one per card passed). At most one
+  per 40 ms; ticks in between are dropped, not queued. None on opening, none for a drag that ends
+  where it began.
 - **Caption** under the rail (at least 44 tall, 32 in from each side, Lexend 15/22 at 85%,
-  centred):
+  centred), live with the white card (each card carries its caption, so the list need not
+  re-render):
   - on the hole being played, nothing changed: "**Playing now.** Swipe back to fix an earlier
     hole." (on hole 1: "**Playing now.** Fix a score with − and +.");
   - on an earlier hole, nothing changed: "Fix a score with − and +.";
@@ -109,11 +114,12 @@ out of sight); the caller may name the hole to open on.
 
 ### 2. Picking a hole
 
-Swipe the rail: iOS's own paging snaps it one hole at a time, even on a hard flick
-(`snapToInterval` 76, `decelerationRate` fast, `disableIntervalMomentum`), and it stops at the hole
-being played (later cards show and bounce into view, but cannot be reached). A tap on a played card
-glides it to the centre. The centred card's colour follows the finger; when the rail lands on a new
-hole: a `tick`, then the title, the list and the caption follow it. The draft is kept per hole, so changes on hole 3
+Swipe the rail: a flick carries on with iOS's own momentum across as many holes as it has in it
+(`decelerationRate` 0.995, between iOS's fast and normal) and settles on a hole
+(`snapToInterval` 76); a gentle drag settles on the nearest. It stops at the hole being played,
+rubber-banding at that end (later cards show but cannot be reached). A tap on a played card glides
+it to the centre. The white card, its `tick` and the caption follow the nearest card all the way;
+when the rail lands on a new hole the title and the list follow it. The draft is kept per hole, so changes on hole 3
 survive a look at hole 5. VoiceOver reads the rail as one adjustable control ("Hole to fix: 3";
 swipe up or down).
 
@@ -158,8 +164,8 @@ still count.
 ### 9. Reduce Motion
 
 No scale or movement anywhere: the cards keep their size (they still fade by distance and still
-cross-fade their colour), the rail
-fades in and out over 200 ms, a tapped card jumps to the centre, the count and chip only fade.
+cross-fade their colour), the rail fades in and out over 200 ms, a flick still coasts (it is the
+user's own gesture), a tapped card jumps to the centre, the caption, count and chip only fade.
 
 ## Motion
 
@@ -173,7 +179,8 @@ Closing:
 - the rail fades out (180, CSS ease-out) and settles to scale 0.98; the steppers fade (200);
 - 170 ms: the dial fades back in (280, `out`); the counts and highlight fade in (280).
 
-While open: each caption fades in (200); Back to n pops in (opacity 0, scale 0.92 → 1, 200,
+While open: captions cross-fade in place: the new one fades in rising 4 (200, `out`) as the old
+fades out rising 4 (160, CSS ease-out); Back to n pops in (opacity 0, scale 0.92 → 1, 200,
 `out`; pressed: scale 0.94, fill 20%); the count pops on − / + / Back to n (from 6 above at 20%,
 200, `out`).
 
@@ -201,9 +208,14 @@ The ground, the header row, the list's box and the nav never move or fade.
   meanwhile, and then the game's count is the one to go back to.
 - **The colour** switches 4 past half way instead of at it, so it cannot flicker under a resting
   finger.
-- **The list, title and caption** follow the centred hole on landing, not live (the board updates
-  them while scrolling): one hole a swipe lands within a few hundred ms, and re-rendering the list
-  on the JS thread mid-swipe would cost the rail frames. The card's colour is live.
+- **The list and title** follow the centred hole on landing, not live (the board updates them while
+  scrolling): re-rendering the list on the JS thread mid-swipe would cost the rail frames. The
+  card's colour and the caption are live.
+- **Momentum** (owner, 14 Dec): a flick coasts across several holes and settles, in place of the
+  board's one hole per swipe (`scroll-snap-stop: always`), so the rail feels physical.
+- **A tick per card passed** (owner, 14 Dec), like a picker wheel, in place of one on landing.
+- **The caption** cross-fades with a 4 drift, the old one fading out too (the board only fades the
+  new one in).
 
 ## Shared components
 

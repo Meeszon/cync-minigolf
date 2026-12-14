@@ -1,5 +1,5 @@
 export { bezier, evenWhenReduced } from './easing';
-export { haptics, roundHaptics, type Haptic, type RoundHaptic } from './haptics';
+export { haptics, railTick, roundHaptics, type Haptic, type RoundHaptic } from './haptics';
 export { glideInY, glideOutY, type GlideDirection } from './glide';
 export {
   GlideProvider,

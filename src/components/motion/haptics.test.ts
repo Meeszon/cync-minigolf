@@ -1,7 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import { AppState } from 'react-native';
 
-import { HAPTIC_GAP_MS, haptics, resetHapticGate, roundHaptics } from './haptics';
+import {
+  HAPTIC_GAP_MS,
+  RAIL_TICK_GAP_MS,
+  haptics,
+  railTick,
+  resetHapticGate,
+  roundHaptics,
+} from './haptics';
 
 jest.mock('expo-haptics', () => ({
   selectionAsync: jest.fn(() => Promise.resolve()),
@@ -96,4 +103,16 @@ it('keeps the round names on the vocabulary', () => {
   jest.advanceTimersByTime(HAPTIC_GAP_MS);
   roundHaptics.newHole();
   expect(selection).toHaveBeenCalledTimes(1);
+});
+
+it("lets the rail's ticks come 40 ms apart, dropping the ones in between", () => {
+  railTick();
+  jest.advanceTimersByTime(RAIL_TICK_GAP_MS - 1);
+  railTick();
+  expect(selection).toHaveBeenCalledTimes(1);
+  jest.advanceTimersByTime(1);
+  railTick();
+  expect(selection).toHaveBeenCalledTimes(2);
+  haptics.tap();
+  expect(impact).not.toHaveBeenCalled();
 });

@@ -48,6 +48,8 @@ export interface FixCard {
   now: boolean;
   /** A score on it was fixed, or is changed here and not sent yet. */
   fixed: boolean;
+  /** The caption with this card centred; the rail shows it as the card turns white. */
+  caption: FixCaption;
 }
 
 export type FixCaption = 'playing' | 'playingFirst' | 'earlier' | 'changed';
@@ -132,6 +134,14 @@ export function fixView(
   });
 
   const pending = new Set(fixesToSend(game, draft, cap).map((fix) => fix.hole));
+  const captionOf = (number: number): FixCaption =>
+    pending.has(number)
+      ? 'changed'
+      : number !== game.currentHole
+        ? 'earlier'
+        : range.last > range.first
+          ? 'playing'
+          : 'playingFirst';
   const cards: FixCard[] = round.course.holes.map(({ number }) => ({
     hole: number,
     reachable: number >= range.first && number <= range.last,
@@ -139,15 +149,9 @@ export function fixView(
     fixed:
       pending.has(number) ||
       game.scores.some((s) => s.holes.some((h) => h.hole === number && h.fixed)),
+    caption: captionOf(number),
   }));
-
-  const caption: FixCaption = pending.has(hole)
-    ? 'changed'
-    : hole !== game.currentHole
-      ? 'earlier'
-      : range.last > range.first
-        ? 'playing'
-        : 'playingFirst';
+  const caption = captionOf(hole);
 
   return { hole, first: range.first, last: range.last, cells, cards, caption };
 }

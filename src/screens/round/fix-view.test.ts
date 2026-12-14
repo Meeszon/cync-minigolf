@@ -192,9 +192,9 @@ describe('fixView', () => {
   it('cards: played holes reachable, the hole being played is Now, a pending change dots it', () => {
     const v = view(midRound(), 1, { [draftKey('red', 1)]: 5 });
     expect(v.cards).toEqual([
-      { hole: 1, reachable: true, now: false, fixed: true },
-      { hole: 2, reachable: true, now: true, fixed: false },
-      { hole: 3, reachable: false, now: false, fixed: false },
+      { hole: 1, reachable: true, now: false, fixed: true, caption: 'changed' },
+      { hole: 2, reachable: true, now: true, fixed: false, caption: 'playing' },
+      { hole: 3, reachable: false, now: false, fixed: false, caption: 'earlier' },
     ]);
   });
 

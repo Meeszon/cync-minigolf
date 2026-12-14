@@ -237,7 +237,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 | The coupon lands in the Order tab | light impact | The ticket is put away, with the dot. |
 | Strokes, holing out, vs par, the round ending | none | Many times a hole for every player: noise. The player feels their own putt. |
 | Fix a score steppers | selection (already there) | Unchanged. |
-| Hole picker: the rail lands on a new hole | selection tick, on the snap's landing | A page snap. None while dragging, none for cards passed on the way to a tapped one. |
+| Hole picker: each card the rail passes | selection tick, as it becomes the nearest (its colour flips) | Owner, 14 Dec: like a picker wheel, felt on the drag, the coast and a tapped card's glide; at most one per 40 ms. Nothing more on landing. |
 
 The round's haptics are part of the app's one haptics system: see Haptics (below).
 
@@ -271,6 +271,7 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Haptics confirm, never decorate.** None on ordinary buttons, navigation, sheets opening, the bottom nav, Close or Back, or scrolling.
 - **On the landing.** Each fires as its motion lands (the ball settles, the card snaps, the block lands), not on the touch or as the event arrives.
 - **Never two within 150 ms.** The module drops a haptic that comes less than 150 ms after the last one played. A `success` or `error` still plays over a quieter one in that window, but never over each other; a dropped one does not hold the window open.
+- **One exception: the hole picker's rail** (owner, 2026-12-14). It ticks for each card it passes, like a picker wheel (`railTick`), down to 40 ms apart; faster ones are dropped, not queued. Only the rail uses it.
 - **Silent when the app is not in front.** Nothing plays while the app is inactive (covered by iOS: Control Center, a call, a system prompt) or in the background.
 - **One home.** Only `haptics.ts` imports `expo-haptics`; ESLint (`no-restricted-imports`) refuses it anywhere else.
 
@@ -286,6 +287,7 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 | Your group, Group in round | A friend's ball drops into a seat live, as it lands | `soft` |
 | In round | First ball lands on the tee · your turn · another player's ball rolls in · a new hole (Haptics in round) | `tap` · `thud` · `soft` · `tick` |
 | Fix a score | A stepper steps | `tick` |
+| Fix a score | Each card the hole rail passes, by finger, coast or a tapped card's glide (40 ms floor) | `tick` |
 | Fix a score | The fix is saved | `tap`, once every fix Done sent has come back ok (nothing on failure: the toast) |
 | Hole in one | The ball drops in · "Hole in one!" · the coupon lands in Order | `thud` · `success` · `tap` |
 | Results | The 3rd and 2nd place blocks land (any place but the winner's) | `soft` each |
