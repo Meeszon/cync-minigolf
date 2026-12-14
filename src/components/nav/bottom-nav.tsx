@@ -1,6 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -17,7 +16,8 @@ import { PressableScale } from '../buttons/pressable-scale';
 import { Icon, type IconName } from '../icon';
 import { bezier, evenWhenReduced } from '../motion/easing';
 import { useFadeSwap } from '../motion/use-fade-swap';
-import { NumberRing } from './number-ring';
+import { CupFlag, CupNumber, CupPlus, NavCup } from './nav-cup';
+import { useNavPress, useTabOpacity } from './nav-motion';
 
 export type NavCentre =
   | { kind: 'join' }
@@ -49,14 +49,18 @@ interface BottomNavProps {
 
 /** Join's and Return balls' nav: how far its top stands above the screen's bottom edge. */
 export function useBottomNavSpace(): number {
-  const theme = useTheme();
-  const insets = useSafeAreaInsets();
-  return navBottom(insets.bottom, theme.spacing.md) + theme.layout.navHeight;
+  return useNavBottom(false) + useTheme().layout.navHeight;
 }
 
-// The artboards' nav sits 4 into the home bar's area, never closer than 16 to the edge.
-function navBottom(insetBottom: number, minimum: number): number {
-  return Math.max(insetBottom - 4, minimum);
+/**
+ * How far the nav's bottom stands above the screen's. The artboards put the round's on the home
+ * bar's area and the others 4 into it, never closer than 16 to the edge; every nav is lifted from there.
+ */
+export function useNavBottom(inRound: boolean): number {
+  const theme = useTheme();
+  const { bottom } = useSafeAreaInsets();
+  const base = inRound ? bottom : Math.max(bottom - 4, theme.spacing.md);
+  return base + theme.layout.navLift;
 }
 
 /** Order and Stats show only when the venue has them; once a round has started, Scores takes Stats' place. */
@@ -72,9 +76,9 @@ export function BottomNav({
   orderBadge: couponWaits = false,
 }: BottomNavProps) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const { features } = theme.venue;
   const inRound = centre.kind === 'round';
+  const bottom = useNavBottom(inRound);
   const tab = inRound ? theme.round.navTab : theme.layout.navTabSize;
   const tabOpacity = inRound ? theme.roundFade.tab : inactiveTabOpacity;
   const onOrderPage = active === 'order';
@@ -92,7 +96,7 @@ export function BottomNav({
         {
           left: theme.layout.screenInset,
           right: theme.layout.screenInset,
-          bottom: inRound ? insets.bottom : navBottom(insets.bottom, theme.spacing.md),
+          bottom,
           height: inRound ? theme.round.navHeight : theme.layout.navHeight,
         },
         style,
@@ -119,7 +123,6 @@ export function BottomNav({
         <CentreTab
           centre={centre}
           selected={!active}
-          opacity={active ? tabOpacity : 1}
           onPress={active ? onCentre : inRound && centre.started ? centre.onPress : undefined}
         />
       </View>
@@ -161,19 +164,35 @@ function NavTab({
   onPress?: () => void;
   children: ReactNode;
 }) {
-  const fade = useTabOpacity(open ? 1 : dim);
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const opacity = useTabOpacity(open ? 1 : dim);
+  const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+  const { pressed, onPressIn, onPressOut } = useNavPress();
+  const dipped = theme.layout.navIconPressed;
+  const dip = useAnimatedStyle(() => {
+    const p = pressed.get();
+    return {
+      opacity: 1 - (1 - dipped.opacity) * p,
+      transform: [{ scale: reduceMotion ? 1 : 1 - (1 - dipped.scale) * p }],
+    };
+  });
   return (
     <PressableScale
-      press="round"
+      press="none"
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: open }}
       disabled={open || !onPress}
       testID={testID}
       onPress={onPress}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
       style={[styles.tab, { width: size, height: size }, fade]}
     >
-      {children}
+      <Animated.View pointerEvents="none" style={[styles.icon, dip]}>
+        {children}
+      </Animated.View>
     </PressableScale>
   );
 }
@@ -187,22 +206,6 @@ function SwapIcon({ name, shown, late }: { name: IconName; shown: boolean; late?
       <Icon name={name} size={24} color={theme.colors.text} />
     </Animated.View>
   );
-}
-
-/** Lighting up and dimming fade; the first value shows at once. */
-function useTabOpacity(to: number) {
-  const theme = useTheme();
-  const opacity = useSharedValue(to);
-  useEffect(() => {
-    opacity.set(
-      withTiming(to, {
-        ...evenWhenReduced,
-        duration: theme.motion.navTab,
-        easing: bezier(theme.motion.cssEaseOut),
-      }),
-    );
-  }, [opacity, theme.motion, to]);
-  return useAnimatedStyle(() => ({ opacity: opacity.get() }));
 }
 
 function OrderBadge({ shown }: { shown: boolean }) {
@@ -247,82 +250,39 @@ function OrderBadge({ shown }: { shown: boolean }) {
 interface CentreTabProps {
   centre: NavCentre;
   selected: boolean;
-  opacity: number;
   onPress?: () => void;
 }
 
-function CentreTab({ centre, selected, opacity, onPress }: CentreTabProps) {
+// A hole doesn't shrink when pressed: the dish deepens and its glyph sinks.
+function CentreTab({ centre, selected, onPress }: CentreTabProps) {
   const theme = useTheme();
-  const size = centre.kind === 'round' ? theme.round.navCentre : theme.layout.navCentreSize;
-  const fade = useTabOpacity(opacity);
+  const size = theme.layout.navCentreSize;
+  const { pressed, onPressIn, onPressOut } = useNavPress();
   return (
     <PressableScale
-      press={onPress ? 'round' : 'none'}
+      press="none"
       accessibilityRole="tab"
       accessibilityLabel={centre.kind === 'join' ? 'Join a round' : centre.label}
       accessibilityState={{ selected }}
       disabled={!onPress}
       testID="nav-centre"
       onPress={onPress}
-      style={[styles.tab, { width: size, height: size }, fade]}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
+      style={[styles.tab, { width: size, height: size }]}
     >
-      {centre.kind === 'join' ? (
-        <JoinRing />
-      ) : centre.kind === 'roundOver' ? (
-        <RoundOverRing />
-      ) : (
-        <NumberRing hole={centre.hole} holes={centre.holes} started={centre.started} />
-      )}
+      <NavCup dimmed={!selected} pressed={pressed}>
+        {centre.kind === 'join' ? (
+          <CupPlus />
+        ) : centre.kind === 'roundOver' ? (
+          <CupFlag />
+        ) : (
+          <CupNumber hole={centre.hole} holes={centre.holes} />
+        )}
+      </NavCup>
     </PressableScale>
   );
 }
-
-function JoinRing() {
-  const theme = useTheme();
-  const dash = (2 * Math.PI * 24) / 32;
-  return (
-    <Svg width={50} height={50} viewBox="0 0 50 50" fill="none">
-      <Circle
-        cx={25}
-        cy={25}
-        r={24}
-        stroke={theme.colors.text}
-        strokeWidth={2}
-        strokeDasharray={[dash, dash]}
-        transform="rotate(-90 25 25)"
-      />
-      <Path
-        d="M25 18.583v12.834M18.583 25h12.834"
-        stroke={theme.colors.text}
-        strokeWidth={1.833}
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
-}
-
-function RoundOverRing() {
-  const theme = useTheme();
-  const { navRing, navRingRadius, navRingStroke } = theme.round;
-  const centre = navRing / 2;
-  return (
-    <View style={[styles.tab, { width: navRing, height: navRing }]}>
-      <Svg width={navRing} height={navRing} style={StyleSheet.absoluteFill}>
-        <Circle
-          cx={centre}
-          cy={centre}
-          r={navRingRadius}
-          stroke={theme.colors.text}
-          strokeWidth={navRingStroke}
-          fill="none"
-        />
-      </Svg>
-      <Icon name="flag" size={FLAG_SIZE} color={theme.colors.text} />
-    </View>
-  );
-}
-
-const FLAG_SIZE = 22;
 
 const styles = StyleSheet.create({
   badge: {

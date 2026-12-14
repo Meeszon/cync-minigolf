@@ -91,10 +91,10 @@ just above the nav as on the artboard. A row never gets nearer its tile than 2; 
 much shorter than the 13 mini would the card scroll up and down as well. A 9-hole card fits with
 room to spare and keeps its rows.
 
-The bottom nav is the round's: Order, the Number ring, **Scores** (Lucide `list-ordered`, 24,
-stroke 2). On Scores the Scores tab is lit (opacity 1, selected) and the ring dims to 70%; on the
-hole it is the other way round. Both fade over 200 ms, CSS ease-out. The ring is always the outline
-ring (it no longer fills white on Scores).
+The bottom nav is the round's: Order, the cup, **Scores** (Lucide `list-ordered`, 24,
+stroke 2). On Scores the Scores tab is lit (opacity 1, selected) and the cup's number dims to 55%
+and its collar to 50% (the dish stays); on the hole it is the other way round. Both fade over
+180 ms, CSS ease-out (DECISIONS › The nav's centre).
 
 ## States
 
@@ -102,7 +102,7 @@ ring (it no longer fills white on Scores).
 
 Before the round starts the right tab is Stats, which does nothing from the round (Stats is not
 opened from inside a round); as the round starts it cross-fades to Scores. Once on, the Scores tab
-opens Scores and the ring goes back to the hole. With the hole picker open, the Scores tab closes
+opens Scores and the cup goes back to the hole. With the hole picker open, the Scores tab closes
 it first (sending what was changed, docs/screens/fix-score.md). Scores opens on the same scroll
 position it was left at (it stays mounted). Order's own nav (over the round) has the same Scores
 tab: it opens Scores under Order as Order closes.
@@ -175,8 +175,8 @@ No current hole, no ringed head, nothing faded; Results comes 900 ms after, as f
 Nothing moves, scales or spins; opacity and colour still fade (the walkthrough's rule):
 - the swap is opacity only: the leaving view out in 120 ms, the coming one in over 180 ms from 60;
   the titles the same;
-- the tabs' and the ring's opacity, the vs par toggle's colours and the tiles' fills fade as
-  always (200 ms);
+- the tabs' and the cup's opacity, the vs par toggle's colours and the tiles' fills fade as
+  always (180 / 200 ms);
 - scrolling is the finger's, as always.
 
 ## Motion
@@ -187,7 +187,7 @@ Glide's own timings, `GL`):
 - the card fades in from 24 to the right, 260 ms from 80 ms, same curve;
 - the title: "Hole N" out 6 to the left, "Scores" in from 12 to the right (half as far), same times;
 - the pen cross-fades to vs par (the header swap: out 200 ms, in 280 ms after 60);
-- the Scores tab lights up and the ring dims, 200 ms CSS ease-out.
+- the Scores tab lights up and the cup dims, 180 ms CSS ease-out.
 
 Scores → hole mirrors it: the card out 12 to the right, the hole in from 24 on the left, the titles
 likewise. The ground never moves or dims. Both views stay mounted the whole time (the hidden one at
@@ -231,5 +231,5 @@ no empty frame either way.
 | `ScreenHeader` | `sideTitle` + `onSide` (a page beside: the titles glide sideways), `open` (the chevron turned over) | Hole picker (the title opens it) |
 | `HeaderToggle` (`components/screen/header-toggle.tsx`) | `icon`, `iconSize`, `label`, `on`, `onPress`: a header round button that stays on, colours cross-fading | |
 | `BottomNav` | `active: 'scores'` + `onScores`: the Scores tab in a started round | Order (its nav over the round) |
-| `NumberRing` | the number centred in every venue's font (DECISIONS › Number ring centred) | |
+| `NavCup` (`nav/nav-cup.tsx`) | the nav's centre; the number centred in every venue's font (DECISIONS › The nav's centre) | |
 | `BallDot` | new: `outline` (a 2 px white ring 2 outside) | Results |

@@ -78,7 +78,7 @@ describe('createTheme', () => {
     expect(cync.initial.letterSpacing).toBe(0);
     const tapins = createTheme(venues.tapins, {}).text;
     // Tap Ins' display type keeps its own tracking (0.035em; caps 0.1em); its body takes the board's.
-    expect(tapins.navNumber.letterSpacing).toBe(0.7);
+    expect(tapins.navNumber.letterSpacing).toBe(0.77);
     expect(tapins.sheetTitle.letterSpacing).toBe(1.4);
     expect(tapins.cue.letterSpacing).toBe(1.8);
   });

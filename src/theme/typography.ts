@@ -76,7 +76,7 @@ export const textVariants = {
   chartAxis: { role: 'body', weight: 400, size: 12, lineHeight: 16 },
   chartAxisBold: { role: 'body', weight: 600, size: 12, lineHeight: 16 },
   chartValue: { role: 'body', weight: 600, size: 13, lineHeight: 16 },
-  navNumber: { role: 'display', weight: 500, size: 20, lineHeight: 20, letterSpacing: -0.5 },
+  navNumber: { role: 'display', weight: 500, size: 22, lineHeight: 22, letterSpacing: -0.5 },
   orderRow: { role: 'body', weight: 400, size: 15, lineHeight: 20 },
   orderRowBold: { role: 'body', weight: 600, size: 15, lineHeight: 20 },
   orderNoteBold: { role: 'body', weight: 600, size: 13, lineHeight: 18 },

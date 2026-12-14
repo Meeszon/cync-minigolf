@@ -6,7 +6,7 @@ Course stats: every round finished at the venue today, this week or this month. 
 
 - Only outside a round (owner, 14 Dec): the Stats tab in Join's nav, and after the round in Return balls' nav. In a round the nav's right tab is Scores.
 - Only when the venue has Stats (`features.stats`); otherwise the tab is not there and nothing opens it.
-- A route (`/stats`, `?from=returnBalls` after the round) that glides in from the right, where Stats sits in the nav, like the app's other pages (`glideStackOptions`); the screen under it glides out to the left. The nav keeps the look of the screen it came from with Stats lit: Join's ring, or the round-over ring after the round. The centre leads back (the glide reversed).
+- A route (`/stats`, `?from=returnBalls` after the round) that glides in from the right, where Stats sits in the nav, like the app's other pages (`glideStackOptions`); the screen under it glides out to the left. The nav keeps the look of the screen it came from with Stats lit: Join's cup (+), or the cup with the flag after the round. The centre leads back (the glide reversed).
 - Order opens over Stats from the nav, as over any screen (`useOrderCover`).
 - Return balls under Stats: if the desk takes the balls back meanwhile, Return balls waits until Stats is gone, then goes on to Join (it does that for any cover).
 
@@ -39,7 +39,7 @@ There is no backend (OPEN: Stats data). Two sources, in `src/stats/`:
   - Your group: the place in a pill of the ball's light colour (min 28 wide, 22 high, 6 padding, ink 600, centred from the font's metrics); tied, a 14 node of their colour with a 2 px white ring.
   - Stretch: 48 high (40 at the tail, fading out downwards), a dashed 2 px line at 28% white in the rail column (4 on, 4 off), two bars 6 high (72% wide at 8% white, 48% at 6%), "+N" right (13/16, 60%).
   - Nobody finished a round in the period: one row, "No rounds finished yet today." (this week / this month), not designed.
-- Nav: Order · centre · Stats (lit). The centre is Join's ring or the round-over ring and leads back.
+- Nav: Order · centre · Stats (lit). The centre is Join's cup or the flag's and leads back; its glyph and collar dim.
 
 ## Motion
 

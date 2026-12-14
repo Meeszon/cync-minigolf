@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useNavBottom } from '@/components/nav/bottom-nav';
 import { scoreGridMetrics, scoresLayout } from '@/components/scores/score-grid-layout';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { holeInOneLayout } from '@/screens/hole-in-one/hole-in-one-layout';
@@ -25,7 +26,8 @@ export function useRoundGeometry({
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const headerBottom = useHeaderBottom();
-  const navTop = height - insets.bottom - theme.round.navHeight;
+  const navBottom = useNavBottom(true);
+  const navTop = height - navBottom - theme.round.navHeight;
 
   const geometry = useMemo(
     () =>
@@ -51,13 +53,13 @@ export function useRoundGeometry({
       radius: geometry.ballSize / 2,
       couponY: insets.top + holeInOneLayout.couponCentre,
       orderX: orderTab ? inset + side / 2 : width / 2,
-      orderY: height - insets.bottom - theme.round.navHeight / 2,
+      orderY: height - navBottom - theme.round.navHeight / 2,
     };
   }, [
     orderTab,
     geometry,
     height,
-    insets.bottom,
+    navBottom,
     insets.top,
     theme.layout.screenInset,
     theme.round,

@@ -46,9 +46,12 @@ export const motion = {
   },
   /** The tee and its gap go with the landing flash (`start.ring`), or over `out` with no ball. */
   tee: { out: 200 },
-  navRing: { dashes: 420, number: 460 },
-  /** A nav tab lighting up or dimming; a header toggle's colours. */
-  navTab: 200,
+  /** The hole number rolling in the nav's cup. */
+  navRing: { number: 460 },
+  /** A nav tab lighting up or dimming, the cup's number and collar with it. CSS ease-out. */
+  navTab: 180,
+  /** A nav tab pressed and let go. CSS ease-out. */
+  navPress: { in: 90, out: 200 },
   toggle: 200,
   sheet: { in: 500, out: 340, scrimIn: 400, scrimOut: 340 },
   instructionAuto: 420,

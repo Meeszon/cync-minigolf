@@ -101,7 +101,11 @@ describe('BottomNav', () => {
   });
 
   describe('layout', () => {
-    type Host = { type: string; props: Record<string, unknown>; children: (Host | string)[] | null };
+    type Host = {
+      type: string;
+      props: Record<string, unknown>;
+      children: (Host | string)[] | null;
+    };
 
     function cells(): Host[] {
       const find = (node: Host): Host | undefined => {
@@ -130,7 +134,7 @@ describe('BottomNav', () => {
       await setup(props);
       const inRound = (props.centre ?? round).kind === 'round';
       const tab = inRound ? roundLayout.navTab : layout.navTabSize;
-      const centre = inRound ? roundLayout.navCentre : layout.navCentreSize;
+      const centre = layout.navCentreSize;
       const [left, middle, right] = cells();
       expect(cells()).toHaveLength(3);
       for (const [cell, size, ids] of [

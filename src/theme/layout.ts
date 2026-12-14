@@ -24,8 +24,49 @@ export const layout = {
   /** Below the safe area (54 on the artboards, whose status bar is 47). */
   headerOffset: 7,
   navHeight: 76,
-  navCentreSize: 76,
+  /** Every nav, in a round too: how far the row stands above where the artboards put it. */
+  navLift: 8,
+  navCentreSize: 88,
   navTabSize: 64,
+  /** The centre: a cup seen from above, radii in the 88 square. */
+  navCup: {
+    dish: 34,
+    /** Black, from the centre out; the focal point sits low, so the top inner edge is darkest. */
+    dishStops: [
+      [0, 0.13],
+      [0.5, 0.16],
+      [0.75, 0.22],
+      [0.9, 0.31],
+      [1, 0.42],
+    ],
+    dishFocusY: 0.62,
+    /** Pressed: each stop × 1.25 + 0.02 (at most 0.62), the focal point lower. */
+    pressedStops: [
+      [0, 0.1825],
+      [0.5, 0.22],
+      [0.75, 0.295],
+      [0.9, 0.4075],
+      [1, 0.545],
+    ],
+    pressedFocusY: 0.7,
+    collar: 38,
+    /** White, by radius: nothing inside the dish. */
+    collarStops: [
+      [34, 0.075],
+      [35.5, 0.06],
+      [38, 0],
+    ],
+    plus: 14,
+    plusStroke: 1.85,
+    flag: 22,
+    /** While a side tab is open. */
+    dimGlyph: 0.55,
+    dimCollar: 0.5,
+    pressedGlyph: 0.85,
+    sink: 1,
+  },
+  /** A side tab's icon while pressed; the cell never scales. */
+  navIconPressed: { scale: 0.96, opacity: 0.7 },
   codeBoxWidth: 64,
   codeBoxHeight: 76,
   codeBoxGap: 14,
@@ -95,10 +136,6 @@ export const roundLayout = {
   noteWidth: 36,
   navHeight: 72,
   navCentreColumn: 140,
-  navCentre: 72,
-  navRing: 50,
-  navRingRadius: 24,
-  navRingStroke: 2,
   orderBadge: 8,
   orderBadgeInset: 10,
   navTab: 56,

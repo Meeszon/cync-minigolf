@@ -34,8 +34,8 @@ The screen counts nothing. `src/screens/return-balls/return-balls-view.ts` words
 - **Title block**: `TitleBlock` with "Return your balls" (display 700, 30/36, −0.4) and the line
   (body 16/22, 85% white) 12 under it: "Don’t forget to bring all four back to the front desk
   before you leave."
-- **Nav**: Join's nav (76 tall, tabs 64 at 45%); the centre is the full ring (50, stroke 2) with
-  the flag, not a button. Order and Stats do nothing yet.
+- **Nav**: Join's nav (76 tall, tabs 64 at 45%); the centre is the cup with the flag (DECISIONS ›
+  The nav's centre), not a button. Order and Stats do nothing yet.
 
 ## Motion
 
