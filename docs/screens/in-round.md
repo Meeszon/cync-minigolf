@@ -37,7 +37,7 @@ Every number on the screen comes from `gameState` (`src/domain`). The screen cou
 Header (the shared `ScreenHeader`): the Your group button (left), "Hole N" with a chevron
 (centre), the Fix a score pen (right). "Hole N" and the pen open the hole picker; while it is open
 the title follows the centred hole, the chevron turns over (180°, 280 ms out-curve) and a white ✓
-takes the pen's place (docs/screens/fix-score.md). Until the round is live, Help (the ?) holds the
+takes the pen's place, an × (close without saving) Your group's (docs/screens/fix-score.md). Until the round is live, Help (the ?) holds the
 pen's place, and the two cross-fade when it goes live (the shared header swap: out 200 ms, in
 280 ms after 60), so the corner is never empty, from Your group's ? straight through. The chevron
 (at 80%) shows, and the title takes a tap, from the same moment.
@@ -393,10 +393,10 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
   goes on underneath; a hole in one meanwhile skips its moment, and Results waits for it to close.
 - The Scores tab (right in the nav) glides Scores in from the right once the round is on; the
   Number ring glides the hole back (docs/screens/scores.md).
-- "Hole N" and the pen open the hole picker on this screen; ✓, the title, the ring and the Scores
-  tab close it (docs/screens/fix-score.md).
-- Order (left in the nav) opens Order over the round (docs/screens/order.md). Stats is not opened
-  from a round.
+- "Hole N" and the pen open the hole picker on this screen; ✓, the title, the ring, the Scores
+  tab and Order close it and send; × closes it and sends nothing (docs/screens/fix-score.md).
+- Order (left in the nav) opens Order over the round (docs/screens/order.md), with the hole
+  picker open too: it saves the picker's changes first. Stats is not opened from a round.
 - The round ending → Results → Return balls → Join a round.
 - There is no swipe back (as on every Glide screen).
 

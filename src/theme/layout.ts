@@ -108,11 +108,13 @@ export const roundLayout = {
 /** Artboard points. */
 export const fixLayout = {
   disabled: 0.3,
-  stepperButton: 44,
-  stepperCircle: 36,
-  stepperIcon: 16,
-  stepperValue: 30,
+  stepperButton: 52,
+  stepperCircle: 44,
+  stepperIcon: 18,
+  stepperValue: 34,
   stepperPull: 8,
+  /** A list row while fixing, as far as the rail's cards and caption keep their room. */
+  rowHeight: 52,
   /** Drawn: no font has a dash on centre. */
   dashWidth: 9,
   dashHeight: 2.5,

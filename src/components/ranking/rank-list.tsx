@@ -5,6 +5,7 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/theme-provider';
@@ -48,6 +49,8 @@ interface RankListProps {
   editing?: boolean;
   /** Read when `editing` changes: swap without motion (the list is out of sight). */
   editInstant?: boolean;
+  /** The rows grow to this while `editing`, so the editors have room. */
+  editRowHeight?: number;
 }
 
 /** How long the highlight takes to glide `rows` rows. */
@@ -67,14 +70,35 @@ export const RankList = memo(function RankList({
   accessibilityLabel,
   editing = false,
   editInstant = false,
+  editRowHeight,
 }: RankListProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const { round } = theme;
-  const step = round.rowHeight + round.rowGap;
-  const boxHeight = rows.length * round.rowHeight + Math.max(0, rows.length - 1) * round.rowGap;
+  const { rowGap } = round;
+  const count = rows.length;
 
-  const y = useSharedValue(active === null ? 0 : active * step);
+  const rowHeight = editing ? (editRowHeight ?? round.rowHeight) : round.rowHeight;
+  const rowH = useSharedValue(rowHeight);
+  useEffect(() => {
+    if (editInstant || reduceMotion) rowH.set(rowHeight);
+    else
+      rowH.set(
+        withTiming(rowHeight, {
+          ...evenWhenReduced,
+          duration: theme.motion.holePicker.railIn,
+          easing: bezier(theme.motion.easing.out),
+        }),
+      );
+    // `editInstant` is read when the height changes; it starts nothing by itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rowHeight]);
+  const box = useAnimatedStyle(() => ({
+    height: count * rowH.get() + Math.max(0, count - 1) * rowGap,
+  }));
+
+  // In rows, so it stays on its row as the rows grow.
+  const y = useSharedValue(active ?? 0);
   const shown = useSharedValue(active === null ? 0 : 1);
   const lastActive = useRef(active);
 
@@ -85,16 +109,19 @@ export const RankList = memo(function RankList({
       shown.set(withTiming(0, { ...evenWhenReduced, duration: theme.motion.reducedFade }));
       return;
     }
-    const to = active * step;
     const duration = highlightDuration(
       before === null ? 1 : Math.abs(active - before),
       theme.motion.highlight,
     );
     // From no highlight it starts on its row; after that it glides.
-    if (before === null || reduceMotion) y.set(to);
+    if (before === null || reduceMotion) y.set(active);
     else
       y.set(
-        withTiming(to, { ...evenWhenReduced, duration, easing: bezier(theme.motion.easing.sheet) }),
+        withTiming(active, {
+          ...evenWhenReduced,
+          duration,
+          easing: bezier(theme.motion.easing.sheet),
+        }),
       );
     shown.set(
       withTiming(1, {
@@ -103,11 +130,12 @@ export const RankList = memo(function RankList({
         easing: bezier(theme.motion.cssEase),
       }),
     );
-  }, [active, reduceMotion, shown, step, theme.motion, y]);
+  }, [active, reduceMotion, shown, theme.motion, y]);
 
   const highlight = useAnimatedStyle(() => ({
+    height: rowH.get(),
     opacity: shown.get(),
-    transform: [{ translateY: y.get() }],
+    transform: [{ translateY: y.get() * (rowH.get() + rowGap) }],
   }));
   // While editing nobody is to putt here: the highlight fades with the counts.
   const reading = useFadeSwap(!editing, { instant: editInstant });
@@ -139,13 +167,12 @@ export const RankList = memo(function RankList({
           overflow: 'hidden',
         }}
       >
-        <View style={{ height: boxHeight }}>
+        <Animated.View style={box}>
           <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, reading]}>
             <Animated.View
               style={[
                 styles.highlight,
                 {
-                  height: round.rowHeight,
                   borderRadius: round.rowRadius,
                   backgroundColor: theme.colors.highlight,
                 },
@@ -158,19 +185,21 @@ export const RankList = memo(function RankList({
               <Row
                 key={key}
                 {...row}
+                height={rowH}
                 current={i === active}
                 editing={editing}
                 editInstant={editInstant}
               />
             ))}
           </View>
-        </View>
+        </Animated.View>
       </View>
     </View>
   );
 });
 
 type RowProps = Omit<RankRow, 'key'> & {
+  height: SharedValue<number>;
   current: boolean;
   editing: boolean;
   editInstant: boolean;
@@ -187,6 +216,7 @@ const Row = memo(function Row({
   bold,
   marked = false,
   editor,
+  height,
   current,
   editing,
   editInstant,
@@ -207,7 +237,7 @@ const Row = memo(function Row({
     );
   }, [dim, done, opacity, reduceMotion, theme.motion]);
 
-  const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+  const fade = useAnimatedStyle(() => ({ height: height.get(), opacity: opacity.get() }));
 
   const { fix } = theme;
   // The note and count, and the editor in their place, share one box at the row's right: as wide
@@ -229,7 +259,6 @@ const Row = memo(function Row({
       style={[
         styles.row,
         {
-          height: round.rowHeight,
           paddingHorizontal: round.rowPad,
           gap: round.rowInnerGap,
           borderRadius: round.rowRadius,

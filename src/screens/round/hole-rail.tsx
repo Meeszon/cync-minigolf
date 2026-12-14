@@ -482,10 +482,14 @@ function RailCaption({
       </View>
     ) : (
       <ThemedText variant="intro" color={color} style={styles.centreText}>
-        {caption === 'earlier' ? null : (
-          <Text style={theme.text.introBold}>{FIX_COPY.playing} </Text>
+        {caption === 'swipeBack' ? (
+          <>
+            <Text style={theme.text.introBold}>{FIX_COPY.swipeBack[0]}</Text>
+            {` ${FIX_COPY.swipeBack[1]}`}
+          </>
+        ) : (
+          FIX_COPY.useSteppers
         )}
-        {caption === 'playing' ? FIX_COPY.swipeBack : FIX_COPY.useSteppers}
       </ThemedText>
     );
 

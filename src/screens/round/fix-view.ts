@@ -52,7 +52,8 @@ export interface FixCard {
   caption: FixCaption;
 }
 
-export type FixCaption = 'playing' | 'playingFirst' | 'earlier' | 'changed';
+/** `swipeBack` on the hole being played with an earlier one to go to; else `steppers`. */
+export type FixCaption = 'swipeBack' | 'steppers' | 'changed';
 
 export interface FixView {
   /** The centred hole. */
@@ -137,11 +138,9 @@ export function fixView(
   const captionOf = (number: number): FixCaption =>
     pending.has(number)
       ? 'changed'
-      : number !== game.currentHole
-        ? 'earlier'
-        : range.last > range.first
-          ? 'playing'
-          : 'playingFirst';
+      : number === game.currentHole && range.last > range.first
+        ? 'swipeBack'
+        : 'steppers';
   const cards: FixCard[] = round.course.holes.map(({ number }) => ({
     hole: number,
     reachable: number >= range.first && number <= range.last,

@@ -1,4 +1,4 @@
-import type { fixLayout, roundLayout } from '@/theme/layout';
+import { fixLayout, type roundLayout } from '@/theme/layout';
 
 export interface RoundGeometry {
   blockTop: number;
@@ -16,7 +16,9 @@ export interface RoundGeometry {
   /** listTop is the heading row's top. */
   listBottom: number;
   listTop: number;
-  /** Fix a score's intro is centred in this band. */
+  /** A list row while fixing. */
+  fixRowHeight: number;
+  /** Fix a score's rail is centred in this band, above the list's fixing rows. */
   introTop: number;
   introBottom: number;
 }
@@ -32,9 +34,9 @@ export function roundGeometry(options: {
   navTop: number;
   players: number;
   layout: typeof roundLayout;
-  fix?: Pick<typeof fixLayout, 'introGap'>;
+  fix?: Pick<typeof fixLayout, 'introGap' | 'rowHeight' | 'rail'>;
 }): RoundGeometry {
-  const { width, height, headerBottom, navTop, players, layout, fix = { introGap: 24 } } = options;
+  const { width, height, headerBottom, navTop, players, layout, fix = fixLayout } = options;
   const n = Math.max(2, Math.min(6, players));
   const blockTop = headerBottom + layout.blockTop;
   const blockBottom = Math.min(height, navTop) - layout.blockBottom;
@@ -44,8 +46,18 @@ export function roundGeometry(options: {
   const scale = layout.ballScale[n] ?? 1;
   const spotY = origin + layout.spot;
   const listBottom = blockBottom - share;
-  const box = layout.boxPad * 2 + n * layout.rowHeight + (n - 1) * layout.rowGap;
-  const listTop = listBottom - box - layout.headingGap - layout.headingHeight;
+  const topOf = (row: number) =>
+    listBottom -
+    (layout.boxPad * 2 + n * row + (n - 1) * layout.rowGap) -
+    layout.headingGap -
+    layout.headingHeight;
+  const listTop = topOf(layout.rowHeight);
+  // The rail may lose its padding to the rows, never its cards or caption.
+  const { rail } = fix;
+  const railNeeds = rail.pad + rail.slotHeight + rail.captionHeight;
+  const spare = listTop - fix.introGap - blockTop - railNeeds;
+  const grow = Math.max(0, Math.min(fix.rowHeight - layout.rowHeight, Math.floor(spare / n)));
+  const fixRowHeight = layout.rowHeight + grow;
   return {
     blockTop,
     blockBottom,
@@ -60,7 +72,8 @@ export function roundGeometry(options: {
     waitTextTop: Math.round(spotY + (layout.ball / 2) * scale + layout.waitTextGap),
     listBottom,
     listTop,
+    fixRowHeight,
     introTop: blockTop,
-    introBottom: listTop - fix.introGap,
+    introBottom: topOf(fixRowHeight) - fix.introGap,
   };
 }

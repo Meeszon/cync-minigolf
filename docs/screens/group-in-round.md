@@ -96,8 +96,8 @@ same way and closes back to Scores.
 
 ### 4. Fix a score
 
-Fix a score puts × in the group button's place, so the page cannot be opened while a score is
-being fixed.
+Fix a score puts its × (close without saving) in the group button's place, so the page cannot be
+opened while a score is being fixed.
 
 ### 5. Who has a phone, open seats, naming mid-round
 

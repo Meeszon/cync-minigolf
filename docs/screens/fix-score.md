@@ -3,7 +3,8 @@
 Fix a score lives on the round's screen (`/round`), on the hole view. "Hole N" (the title) or the
 pen opens the **hole picker**: a scrub rail of hole cards in the dial's place, − the count + on
 every row of the list, and a **Back to n** chip on a row whose count was changed here. The ✓, the
-title or the nav's ring closes it and sends what was changed. No cancel, no pop-up, no new screen.
+title, the nav's ring, Scores or Order closes it and sends what was changed; the × closes it and
+sends nothing. No pop-up, no new screen.
 
 Sources: the `Ranking` board's 10 Dec "hole-picker prototype r6" (In round), `WIP-EditPutts`,
 transcribed in the design brief (`design-canvas/project/BRIEF-10dec-round-and-stats.md` › B).
@@ -31,7 +32,7 @@ state `use-fix-score.ts`; the rail `hole-rail.tsx`, its per-frame math `hole-rai
 | A dash | no strokes, where that is not a count (a skipped hole, a ball still to play the hole) |
 | − / + limits | `fixLimits` (below), the cap from the venue's rules (`strokeCap`) |
 | Back to n | shows while the draft differs from the game; n is the game's count now ("–" for no score) |
-| The caption | the centred hole: a change on it, the hole being played (and whether it is the first), or an earlier hole |
+| The caption | the centred hole: a change on it, the hole being played with an earlier one to go to, or any other hole |
 
 **Limits** (`fixLimits`):
 
@@ -48,7 +49,8 @@ state `use-fix-score.ts`; the rail `hole-rail.tsx`, its per-frame math `hole-rai
 
 **Header** (Round A's `RoundHeader`; listed here so the picker reads whole): the title "Hole N"
 follows the centred hole, its chevron turned 180° while open; the pen becomes a white ✓ (44 round,
-venue ink check). Your group stays. No ×.
+venue ink check) and Your group an × (`dismiss`, "Close without saving"), both with the header
+swap.
 
 **The rail**, where the dial was: centred in the band from the hole block's top to 24 above the
 list's heading (`roundGeometry().introTop / introBottom`), full width.
@@ -81,25 +83,29 @@ list's heading (`roundGeometry().introTop / introBottom`), full width.
 - **Caption** under the rail (at least 44 tall, 32 in from each side, Lexend 15/22 at 85%,
   centred), live with the white card (each card carries its caption, so the list need not
   re-render):
-  - on the hole being played, nothing changed: "**Playing now.** Swipe back to fix an earlier
-    hole." (on hole 1: "**Playing now.** Fix a score with − and +.");
-  - on an earlier hole, nothing changed: "Fix a score with − and +.";
+  - on the hole being played, nothing changed: "**Swipe** back to fix an earlier hole." (on
+    hole 1, with nothing to swipe back to: "Fix a score with − and +.");
+  - on an earlier hole, nothing changed: "Fix a score with − and +." (the same line as hole 1's,
+    so going from one to the other does not cross-fade);
   - something changed on the centred hole: "Tap ↺ to put a score back." (↺ the 14 px undo icon).
 
-**The list** keeps its place and size (`RankList`) and follows the centred hole. Per row: the dot
-and the name (no bold, no dimmed row while open); in place of the vs par and the count, the
-stepper (`ScoreStepper`): − (a 44 button with a 36 circle, white 12%, a 16 icon at 2.4), the count
-30 wide (display 700 16, centred from the font's metrics; a dash is a drawn 9 × 2.5 bar), + likewise.
-The stepper reaches 8 into the row's right padding. No dot under the count while open. The turn
+**The list** keeps its bottom (`RankList`) and follows the centred hole; its rows grow from 44 to
+52 (`fixLayout.rowHeight`), up, as far as the rail keeps its cards and caption
+(`roundGeometry().fixRowHeight`: the rail may lose its 30 padding to them). Per row: the dot and
+the name (no bold, no dimmed row while open); in place of the vs par and the count, the stepper
+(`ScoreStepper`): − (a 52 button with a 44 circle, white 12%, an 18 icon at 2.4), the count 34 wide
+(display 700 16, centred from the font's metrics; a dash is a drawn 9 × 2.5 bar), + likewise. The
+stepper reaches 8 into the row's right padding (the circle 8 from the row's edge). No dot under the count while open. The turn
 highlight fades out.
 
 **Back to n**, before the stepper when the row's count differs from the game's: a 28 tall pill
-(44 tall to the touch), 8 left and 10 right padding, white 12%, the undo icon (14) and n (display
+(52 tall to the touch), 8 left and 10 right padding, white 12%, the undo icon (14) and n (display
 500 13, tabular) 4 apart, at 85%. With no score, n is a drawn 7 × 2 bar. The row's name gives way
 to it. VoiceOver: "Undo Sam's fix, back to 3" ("… back to no score").
 
-**The 13 mini**: the band is 35 shorter; the rail and caption (212) centre in what is left (6
-players, the tightest: 225).
+**The 13 mini**: the band is 35 shorter; the rail and caption (212) centre in what is left. With 6
+players, the tightest, the rows grow to 51 and the band is 183: the rail's padding overhangs it by
+15 each side, its cards and caption keep their room.
 
 **Reading list**: a score a phone fixed on the hole being played shows a 5 px dot at 85%, 6 to the
 left of its vs par, on the row's middle (unchanged). Scores' tiles show their dot.
@@ -135,13 +141,19 @@ Drops that player's change on the centred hole: the count goes back to the game'
 chip goes. No haptic. n is the game's count as it is now, so a fix from another phone meanwhile is
 what it goes back to.
 
-### 5. Closing (✓, the title, the ring)
+### 5. Closing (✓, the title, the ring, Scores, Order)
 
 The picker closes and every drafted score that differs from the game's as it is now goes out, each
 as its own fix (`fixesToSend`: held to the limits as they are now, so a 0 on a hole finished
 meanwhile goes out as 1). A `tap` once every fix has come back ok; a fix the service turns down
 shows a toast ("A fixed score did not save. Try again."). With nothing changed, closing just
-closes. The steppers fade out holding the numbers they had. A fix never makes or takes a hole in
+closes. The steppers fade out holding the numbers they had. Order opens once the picker has
+closed; it stays closed when Order goes.
+
+### 5a. Close without saving (×)
+
+The picker closes and nothing is sent; the next open starts from the game. No haptic. The steppers
+fade out holding the draft's numbers, as on ✓, so nothing jumps as they go. A fix never makes or takes a hole in
 one moment (DECISIONS › Hole in one), and the live ball's new count shows on the dial with its
 usual tumble.
 
@@ -171,12 +183,14 @@ user's own gesture), a tapped card jumps to the centre, the caption, count and c
 
 Opening:
 - 0 ms: the dial, its balls and the name under the live ball fade out (140, CSS ease-out); the
-  list's counts and the highlight fade out (200);
+  list's counts and the highlight fade out (200); the rows grow to the fixing height (300, `out`),
+  the list's top going up; Your group and the pen cross-fade to × and ✓;
 - 0 ms: the rail fades in from 0, scale 0.96 and 6 above to its place (300, `out`), already
   centred on the open hole; the steppers fade in from 60 ms (280).
 
 Closing:
-- the rail fades out (180, CSS ease-out) and settles to scale 0.98; the steppers fade (200);
+- the rail fades out (180, CSS ease-out) and settles to scale 0.98; the steppers fade (200); the
+  rows shrink back (300, `out`);
 - 170 ms: the dial fades back in (280, `out`); the counts and highlight fade in (280).
 
 While open: captions cross-fade in place: the new one fades in rising 4 (200, `out`) as the old
@@ -184,7 +198,7 @@ fades out rising 4 (160, CSS ease-out); Back to n pops in (opacity 0, scale 0.92
 `out`; pressed: scale 0.94, fill 20%); the count pops on − / + / Back to n (from 6 above at 20%,
 200, `out`).
 
-The ground, the header row, the list's box and the nav never move or fade.
+The ground, the header row, the list's bottom and the nav never move or fade.
 
 ## Reaching each state (dev panel)
 
@@ -223,7 +237,7 @@ The ground, the header row, the list's box and the nav never move or fade.
 |---|---|---|
 | `HoleRail` (`screens/round/hole-rail.tsx`) | `shown`, `instant`, `top`/`bottom` band, `cards`, `hole`, `caption`, `onGoTo` | |
 | `ScoreStepper` (`components/scores/score-stepper.tsx`) | `strokes` (null: dash), `value`, `min`, `max`, `editable`, `onStep(±1)`, `accessibilityLabel`, `name`, `back` (Back to n: `to`, `label`, `onPress`) | the count pops on its own changes |
-| `RankList` | a row's `editor` now sets the trailing width (the name gives way to Back to n) | |
+| `RankList` | a row's `editor` now sets the trailing width (the name gives way to Back to n); `editRowHeight`: the rows grow to it while `editing` | |
 | `useFadeSwap` / `FadeSwapView` | new: `timing` (`out`, `in`, `delay`) | the dial's 140 / 280 after 170 |
 | `PressableScale` | new: `press="chip"` (0.94) | |
 | `Icon` | new: `undo` | |

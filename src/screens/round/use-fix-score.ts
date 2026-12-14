@@ -32,6 +32,8 @@ export interface FixScore {
   start: (options?: { hole?: number; fromScores?: boolean }) => void;
   /** Closes and sends the draft. */
   done: () => void;
+  /** Closes and sends nothing. */
+  cancel: () => void;
   goTo: (hole: number) => void;
   bump: (ball: BallId, delta: -1 | 1) => void;
   /** Drops that ball's draft on the centred hole. */
@@ -98,6 +100,11 @@ export function useFixScore(options: {
     });
   }, []);
 
+  const cancel = useCallback(
+    () => setState((s) => (s.open ? { ...s, open: false, instant: false } : s)),
+    [],
+  );
+
   const goTo = useCallback((hole: number) => {
     const { game, round } = latest.current;
     const to = clampHole(hole, fixRange(game, round));
@@ -124,5 +131,15 @@ export function useFixScore(options: {
     [viewHole],
   );
 
-  return { open: state.open, instant: state.instant, view, start, done, goTo, bump, restore };
+  return {
+    open: state.open,
+    instant: state.instant,
+    view,
+    start,
+    done,
+    cancel,
+    goTo,
+    bump,
+    restore,
+  };
 }

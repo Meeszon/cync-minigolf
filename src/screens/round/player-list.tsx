@@ -25,6 +25,7 @@ export const PlayerList = memo(function PlayerList({
   bottom,
   editing,
   editInstant,
+  editRowHeight,
   cells,
   onStep,
   onRestore,
@@ -35,6 +36,7 @@ export const PlayerList = memo(function PlayerList({
   /** The hole picker: each row's stepper in place of its count. */
   editing: boolean;
   editInstant: boolean;
+  editRowHeight: number;
   cells: readonly FixCell[];
   onStep: (ball: string, delta: -1 | 1) => void;
   onRestore: (ball: string) => void;
@@ -126,6 +128,7 @@ export const PlayerList = memo(function PlayerList({
         active={visible ? view.activeRow : null}
         editing={editing}
         editInstant={editInstant}
+        editRowHeight={editRowHeight}
         accessibilityLabel={
           view.status === 'notStarted'
             ? 'Players, round not started'

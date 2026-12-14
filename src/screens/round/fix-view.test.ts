@@ -119,7 +119,7 @@ describe('fixLimits', () => {
 describe('fixView', () => {
   it('the hole being played: the live ball from 0, the others still to play it as dashes', () => {
     const v = view(midRound(), 2);
-    expect(v).toMatchObject({ hole: 2, first: 1, last: 2, caption: 'playing' });
+    expect(v).toMatchObject({ hole: 2, first: 1, last: 2, caption: 'swipeBack' });
     expect(v.cells.map((c) => c.strokes)).toEqual([1, null, null]);
     expect(v.cells.map((c) => c.limits.editable)).toEqual([true, false, false]);
     expect(v.cells[0].limits.min).toBe(0);
@@ -127,20 +127,20 @@ describe('fixView', () => {
 
   it('an earlier hole: every finished score, from 1', () => {
     const v = view(midRound(), 1);
-    expect(v).toMatchObject({ hole: 1, caption: 'earlier' });
+    expect(v).toMatchObject({ hole: 1, caption: 'steppers' });
     expect(v.cells.map((c) => c.strokes)).toEqual([2, 3, 4]);
     expect(v.cells.every((c) => c.limits.editable && c.limits.min === 1)).toBe(true);
   });
 
   it('on hole 1 there is no earlier hole to point at', () => {
     const v = view(play(...allAtTee(1), ['stroke', 1, 'blue']), 1);
-    expect(v.caption).toBe('playingFirst');
+    expect(v.caption).toBe('steppers');
   });
 
   it('after the round no hole is being played', () => {
     const game = play(...allAtTee(1), ...holeOut(1, 'blue', 2), ['ended']);
     const v = view(game, 1);
-    expect(v.caption).toBe('earlier');
+    expect(v.caption).toBe('steppers');
     expect(v.cards.some((c) => c.now)).toBe(false);
   });
 
@@ -158,7 +158,7 @@ describe('fixView', () => {
   it('a draft equal to the game is no change', () => {
     const v = view(midRound(), 1, { [draftKey('red', 1)]: 3 });
     expect(v.cells[1].changed).toBe(false);
-    expect(v.caption).toBe('earlier');
+    expect(v.caption).toBe('steppers');
   });
 
   it('a score a phone fixed is no change here, and dots its card', () => {
@@ -193,8 +193,8 @@ describe('fixView', () => {
     const v = view(midRound(), 1, { [draftKey('red', 1)]: 5 });
     expect(v.cards).toEqual([
       { hole: 1, reachable: true, now: false, fixed: true, caption: 'changed' },
-      { hole: 2, reachable: true, now: true, fixed: false, caption: 'playing' },
-      { hole: 3, reachable: false, now: false, fixed: false, caption: 'earlier' },
+      { hole: 2, reachable: true, now: true, fixed: false, caption: 'swipeBack' },
+      { hole: 3, reachable: false, now: false, fixed: false, caption: 'steppers' },
     ]);
   });
 

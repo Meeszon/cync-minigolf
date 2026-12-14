@@ -136,9 +136,15 @@ export function RoundScreen({
     else onOpenFix();
   }, [closeFix, editing, onOpenFix]);
 
+  // Order saves the draft, as ✓ does, and the picker stays closed when Order goes.
+  const order = useCallback(() => {
+    closeFix();
+    onOrder?.();
+  }, [closeFix, onOrder]);
   const orderDrink = useCallback(() => {
-    if (!editing) onOrderDrink?.();
-  }, [editing, onOrderDrink]);
+    closeFix();
+    onOrderDrink?.();
+  }, [closeFix, onOrderDrink]);
 
   const view = useMemo(() => roundView(hio.shownGame, round), [hio.shownGame, round]);
   const scores = useMemo(() => scoresView(game, round, { vsPar }), [game, round, vsPar]);
@@ -226,7 +232,7 @@ export function RoundScreen({
         orderBadge={hio.badge}
         active={showScores ? 'scores' : undefined}
         onCentre={toHole}
-        onOrder={editing ? undefined : onOrder}
+        onOrder={onOrder ? order : undefined}
         onScores={started ? toScores : undefined}
         centre={{
           kind: 'round',

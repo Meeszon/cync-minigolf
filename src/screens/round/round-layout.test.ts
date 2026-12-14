@@ -24,12 +24,14 @@ describe('roundGeometry', () => {
     expect(g.listTop).toBe(462);
   });
 
-  it('gives the Fix a score intro the room above the list (24 clear of it)', () => {
+  it('grows the rows while fixing and gives the rail the room above them (24 clear)', () => {
     const four = roundGeometry({ ...artboard, players: 4 });
+    expect(four.fixRowHeight).toBe(52);
     expect(four.introTop).toBe(114);
-    expect(four.introBottom).toBe(462 - 24);
-    // Six players on the 13 mini: the tightest, and still room for the intro's 28 + 12 + 44 + 8
-    // + two lines of 22.
+    // 4 rows 8 taller lift the list's top 32.
+    expect(four.introBottom).toBe(462 - 32 - 24);
+    // Six players on the 13 mini, the tightest: the rows grow only as far as the rail's cards and
+    // caption keep their room (its padding may go).
     const six = roundGeometry({
       ...artboard,
       width: 375,
@@ -38,7 +40,21 @@ describe('roundGeometry', () => {
       navTop: 706,
       players: 6,
     });
-    expect(six.introBottom - six.introTop).toBeGreaterThan(28 + 12 + 44 + 44 + 8);
+    expect(six.fixRowHeight).toBe(51);
+    expect(six.introBottom - six.introTop).toBeGreaterThanOrEqual(30 + 108 + 44);
+  });
+
+  it('keeps the list rows as they are on a phone with no room to spare', () => {
+    // 375 × 667, no notch: the rail already loses its padding.
+    const se = roundGeometry({
+      ...artboard,
+      width: 375,
+      height: 667,
+      headerBottom: 71,
+      navTop: 595,
+      players: 6,
+    });
+    expect(se.fixRowHeight).toBe(44);
   });
 
   it('makes the ball smaller and sits it higher with six players', () => {

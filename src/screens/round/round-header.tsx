@@ -43,7 +43,13 @@ export function RoundHeader({
   // OPEN: Not started header.
   return (
     <ScreenHeader
-      left={<RoundIconButton icon="group" label={ROUND_COPY.group} onPress={onGroup} />}
+      left={
+        <HeaderSwap
+          swapped={editing}
+          before={<RoundIconButton icon="group" label={ROUND_COPY.group} onPress={onGroup} />}
+          after={<RoundIconButton icon="dismiss" label={FIX_COPY.cancel} onPress={fix.cancel} />}
+        />
+      }
       title={`Hole ${shownHole}`}
       titleKey="hole"
       titleDir={vsPar ? 1 : -1}
