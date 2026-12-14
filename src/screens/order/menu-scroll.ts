@@ -1,7 +1,10 @@
-/** The tabs scroll up with the content until they reach `stuck`, then stay there. */
-export function tabsTopAt(scrollY: number, restTop: number, stuck: number): number {
+/**
+ * Where the tabs stand in the scroll's content: at their rest place, which scrolls natively, until
+ * they reach `stuck` on screen; from there they are held. A pull past the top takes them along.
+ */
+export function tabsAt(scrollY: number, restTop: number, stuck: number): number {
   'worklet';
-  return Math.max(restTop - scrollY, stuck);
+  return restTop + Math.max(0, scrollY - (restTop - stuck));
 }
 
 /** How much of the fade under the tabs shows: none at rest, so the first card is never dimmed. */

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useDerivedValue,
@@ -16,7 +16,10 @@ import { menuLayout } from './order-menu-layout';
 const SEAM = 1;
 
 interface MenuMaskProps {
+  /** On the screen. */
   edges: Edges;
+  scrollY: SharedValue<number>;
+  /** In the content, as the tabs stand. */
   tabsTop: SharedValue<number>;
   /** How much of the fade under the tabs shows, 0 to 1. */
   strength: SharedValue<number>;
@@ -24,30 +27,37 @@ interface MenuMaskProps {
 }
 
 /**
- * The screen's edge fades, with the content hidden from just above the tabs to their bottom, then
- * easing back in under them. Masks only: the ground shows through, never a colour band.
+ * Inside the scroll, around everything but the tabs: the screen's edge fades, with the content
+ * hidden from just above the tabs to their bottom, then easing back in under them. The cut round
+ * the tabs is placed in the content as the tabs are, so it scrolls natively with them until they
+ * stick. Masks only: the ground shows through, never a colour band.
  */
-export function MenuMask({ edges, tabsTop, strength, children }: MenuMaskProps) {
+export function MenuMask({ edges, scrollY, tabsTop, strength, children }: MenuMaskProps) {
+  const { height } = useWindowDimensions();
   const { aboveTabs, fade } = menuLayout.sticky;
   const tabs = SEGMENTS.height;
   const above = useDerivedValue(() => tabsTop.get() - aboveTabs);
   const below = useDerivedValue(() => tabsTop.get() + tabs + fade - SEAM);
   const fadeAt = useAnimatedStyle(() => ({ transform: [{ translateY: tabsTop.get() + tabs }] }));
   const solid = useAnimatedStyle(() => ({ opacity: 1 - strength.get() }));
+  const screen = (
+    <View style={{ height }}>
+      <FadeEdges {...edges} />
+    </View>
+  );
   return (
     <MaskedView
-      style={StyleSheet.absoluteFill}
       maskElement={
         <View style={StyleSheet.absoluteFill}>
-          <Window edge={above} keep="above">
-            <FadeEdges {...edges} />
+          <Window edge={above} keep="above" scrollY={scrollY}>
+            {screen}
           </Window>
           <Animated.View style={[styles.fade, { height: fade }, fadeAt]}>
             <View style={[StyleSheet.absoluteFill, fades.in]} />
             <Animated.View style={[StyleSheet.absoluteFill, styles.solid, solid]} />
           </Animated.View>
-          <Window edge={below} keep="below">
-            <FadeEdges {...edges} />
+          <Window edge={below} keep="below" scrollY={scrollY}>
+            {screen}
           </Window>
         </View>
       }
@@ -60,20 +70,24 @@ export function MenuMask({ edges, tabsTop, strength, children }: MenuMaskProps) 
 interface WindowProps {
   edge: SharedValue<number>;
   keep: 'above' | 'below';
+  scrollY: SharedValue<number>;
+  /** A screen high, kept where the screen is in the content. */
   children: ReactNode;
 }
 
-/** Shows its screen-sized child only above or below `edge`, moved by transforms alone. */
-function Window({ edge, keep, children }: WindowProps) {
+/** Shows its child only above or below `edge`, moved by transforms alone. */
+function Window({ edge, keep, scrollY, children }: WindowProps) {
   const frame = useAnimatedStyle(() => ({ transform: [{ translateY: edge.get() }] }));
-  const still = useAnimatedStyle(() => ({ transform: [{ translateY: -edge.get() }] }));
+  const onScreen = useAnimatedStyle(() => ({
+    transform: [{ translateY: scrollY.get() - edge.get() }],
+  }));
   const [outer, inner] =
     keep === 'above'
       ? [styles.aboveFrame, styles.aboveChild]
       : [styles.belowFrame, styles.belowChild];
   return (
     <Animated.View style={[outer, frame]}>
-      <Animated.View style={[inner, still]}>{children}</Animated.View>
+      <Animated.View style={[inner, onScreen]}>{children}</Animated.View>
     </Animated.View>
   );
 }
@@ -88,7 +102,7 @@ const styles = StyleSheet.create({
   solid: {
     backgroundColor: 'black',
   },
-  // A screen high, its bottom edge at the top of the screen until moved down to `edge`.
+  // As high as the content, its bottom edge at the content's top until moved down to `edge`.
   aboveFrame: {
     position: 'absolute',
     left: 0,
@@ -102,13 +116,15 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     top: '100%',
-    height: '100%',
   },
   belowFrame: {
     ...StyleSheet.absoluteFill,
     overflow: 'hidden',
   },
   belowChild: {
-    ...StyleSheet.absoluteFill,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
   },
 });

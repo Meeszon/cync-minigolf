@@ -30,7 +30,7 @@ interface OrderMenuProps {
   onReview: () => void;
 }
 
-/** The title, the coupon and the cards scroll as one under the header; the tabs stick under it. */
+/** The title, the coupon, the tabs and the cards scroll as one under the header; the tabs stick under it. */
 export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProps) {
   const theme = useTheme();
   const headerBottom = useHeaderBottom();
@@ -51,6 +51,7 @@ export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProp
   const {
     ref,
     onScroll,
+    scrollY,
     onStatusLayout,
     contentTop,
     listsMinHeight,
@@ -70,8 +71,16 @@ export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProp
 
   return (
     <>
-      <View testID="order-menu" style={styles.fill}>
-        {/* First, so VoiceOver reads the tabs before the cards. */}
+      <Animated.ScrollView
+        ref={ref}
+        testID="order-menu"
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        scrollsToTop={!away}
+        showsVerticalScrollIndicator={false}
+        style={styles.fill}
+      >
+        {/* In the content, so they scroll natively until they stick; first, for VoiceOver. */}
         <Animated.View
           pointerEvents="box-none"
           style={[styles.tabs, { left: inset, right: inset }, tabsStyle]}
@@ -85,18 +94,11 @@ export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProp
             bottomGone: navSpace + nav.fadeGone,
             bottomFull: navSpace + nav.fadeFull,
           }}
+          scrollY={scrollY}
           tabsTop={tabsTop}
           strength={strength}
         >
-          <Animated.ScrollView
-            ref={ref}
-            onScroll={onScroll}
-            scrollEventThrottle={16}
-            scrollsToTop={!away}
-            showsVerticalScrollIndicator={false}
-            style={styles.fill}
-            contentContainerStyle={{ paddingTop: contentTop, paddingHorizontal: inset }}
-          >
+          <View style={{ paddingTop: contentTop, paddingHorizontal: inset }}>
             <View onLayout={onStatusLayout}>
               <OrderStatus view={statusView({ tab, paid, table, round })} onOpen={onOpen} />
             </View>
@@ -116,9 +118,9 @@ export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProp
             >
               <ItemLists active={category} lift={lift} />
             </View>
-          </Animated.ScrollView>
+          </View>
         </MenuMask>
-      </View>
+      </Animated.ScrollView>
       <OrderPill money={money} tabOpen={tab !== null} onPress={onReview} />
     </>
   );

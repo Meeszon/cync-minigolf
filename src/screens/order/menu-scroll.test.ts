@@ -1,12 +1,15 @@
-import { backToTabs, fadeStrength, tabsTopAt } from './menu-scroll';
+import { backToTabs, fadeStrength, tabsAt } from './menu-scroll';
 
 describe('menu scroll', () => {
-  it('scrolls the tabs up until they stick, and down with a pull past the top', () => {
-    expect(tabsTopAt(0, 344, 113)).toBe(344);
-    expect(tabsTopAt(100, 344, 113)).toBe(244);
-    expect(tabsTopAt(231, 344, 113)).toBe(113);
-    expect(tabsTopAt(600, 344, 113)).toBe(113);
-    expect(tabsTopAt(-20, 344, 113)).toBe(364);
+  it('leaves the tabs at their place in the content until they stick, then holds them', () => {
+    const onScreen = (y: number) => tabsAt(y, 344, 113) - y;
+    expect(tabsAt(0, 344, 113)).toBe(344);
+    expect(tabsAt(100, 344, 113)).toBe(344);
+    expect(tabsAt(-20, 344, 113)).toBe(344);
+    expect(onScreen(-20)).toBe(364);
+    expect(onScreen(100)).toBe(244);
+    expect(onScreen(231)).toBe(113);
+    expect(onScreen(600)).toBe(113);
   });
 
   it('grows the fade under the tabs in over the first stretch of scroll', () => {

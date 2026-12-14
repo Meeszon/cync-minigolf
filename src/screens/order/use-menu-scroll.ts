@@ -14,7 +14,7 @@ import { useHeaderBottom } from '@/components/screen/screen-header';
 import { SEGMENTS } from '@/components/segmented-tabs';
 import type { MenuCategoryId } from '@/order/types';
 
-import { backToTabs, fadeStrength, tabsTopAt } from './menu-scroll';
+import { backToTabs, fadeStrength, tabsAt } from './menu-scroll';
 import { menuLayout } from './order-menu-layout';
 import { TICKET_ROOM } from './use-ticket-motion';
 
@@ -40,7 +40,8 @@ export function useMenuScroll(couponOpen: SharedValue<number>) {
   const restTop = useDerivedValue(
     () => contentTop + statusHeight.get() + TICKET_ROOM * couponOpen.get() + segments.above,
   );
-  const tabsTop = useDerivedValue(() => tabsTopAt(y.get(), restTop.get(), stuck));
+  // One value for the tabs and the mask's cut round them, so the two never disagree.
+  const tabsTop = useDerivedValue(() => tabsAt(y.get(), restTop.get(), stuck));
   const strength = useDerivedValue(() => fadeStrength(y.get(), sticky.grows));
 
   const onScroll = useAnimatedScrollHandler((event) => {
@@ -68,9 +69,11 @@ export function useMenuScroll(couponOpen: SharedValue<number>) {
   return {
     ref,
     onScroll,
+    scrollY: y,
     contentTop,
     /** The lists fill the screen under the stuck tabs, so a short one still scrolls them there. */
     listsMinHeight: window.height - stuck - SEGMENTS.height,
+    /** In the content. */
     tabsTop,
     tabsStyle,
     strength,

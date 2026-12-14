@@ -20,7 +20,7 @@ One screen, two layers. The header buttons and the nav hold still on the swap.
 
 ### Menu
 
-- Content from 130, 24 at the sides. Sticky tabs, Mask (owner, 14 Dec, from the prototypes): the header row holds still; the title or status, the coupon and the cards scroll as one, and the tabs ride up with them until they stand 12 under the header, then stick there. One mask over the scroll, no colour bands (the ground shows through):
+- Content from 130, 24 at the sides. Sticky tabs, Mask (owner, 14 Dec, from the prototypes): the header row holds still; the title or status, the coupon and the cards scroll as one, and the tabs ride up with them until they stand 12 under the header, then stick there. The tabs and the mask's cut round them sit in the scroll's content, so they scroll natively until the tabs stick; only then does the scroll hold them. One mask over the scroll, no colour bands (the ground shows through):
   - under the header: gone at the header's bottom, whole at the title's top at rest (cosine), so nothing shows behind the buttons;
   - from 12 above the tabs to their bottom nothing shows, moving with the tabs, so their fill never has a card behind it; stuck, that hides all between the header and the tabs;
   - under the tabs a 48 cosine fade that grows in over the first 40 of scroll, so a resting first card is never dimmed;
