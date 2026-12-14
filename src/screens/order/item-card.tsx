@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -37,12 +38,18 @@ export function ItemCard({
   onRemove,
 }: ItemCardProps) {
   const theme = useTheme();
+  const roomy = useRoomWithoutMinus(count, theme.motion.orderMenu.stepper.fade);
   return (
     <View style={[styles.card, { backgroundColor: theme.colors.listBox }]}>
       <View style={styles.picture} pointerEvents="none">
         <ItemPicture item={item} size={card.picture} />
       </View>
-      <View style={styles.words} accessible accessibilityRole="text" accessibilityLabel={label}>
+      <View
+        style={[styles.words, { marginRight: roomy ? PLUS_ONLY : STEPPER }]}
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={label}
+      >
         <ThemedText variant="orderLineName" numberOfLines={1}>
           {name}
         </ThemedText>
@@ -71,16 +78,38 @@ export function ItemCard({
           ) : null}
         </View>
       </View>
-      <ItemStepper
-        id={item}
-        name={name}
-        count={count}
-        countLabel={countLabel}
-        onAdd={onAdd}
-        onRemove={onRemove}
-      />
+      <View style={styles.stepper}>
+        <ItemStepper
+          id={item}
+          name={name}
+          count={count}
+          countLabel={countLabel}
+          onAdd={onAdd}
+          onRemove={onRemove}
+        />
+      </View>
     </View>
   );
+}
+
+const { button, count: countWidth } = card.stepper;
+const PLUS_ONLY = button;
+const STEPPER = 2 * button + countWidth;
+
+/** At 0 the words run up to the +; they give the room back before − fades in, and take it after − has faded out. */
+function useRoomWithoutMinus(count: number, fadeMs: number): boolean {
+  const [roomy, setRoomy] = useState(count === 0);
+  const [prevCount, setPrevCount] = useState(count);
+  if (count !== prevCount) {
+    setPrevCount(count);
+    if (count > 0 && roomy) setRoomy(false);
+  }
+  useEffect(() => {
+    if (count > 0) return;
+    const timer = setTimeout(() => setRoomy(true), fadeMs);
+    return () => clearTimeout(timer);
+  }, [count, fadeMs]);
+  return roomy;
 }
 
 const styles = StyleSheet.create({
@@ -99,6 +128,13 @@ const styles = StyleSheet.create({
   words: {
     flex: 1,
     minWidth: 0,
+  },
+  stepper: {
+    position: 'absolute',
+    right: card.pad,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
   },
   detail: {
     marginTop: card.detailGap,
