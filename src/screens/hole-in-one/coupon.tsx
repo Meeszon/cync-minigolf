@@ -1,12 +1,12 @@
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
-import Svg, { Circle, ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
+import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 
 import { ThemedText } from '@/components/themed-text';
 import type { ViewStyle } from 'react-native';
 
-import { holeInOneColors, holeInOneLayout } from './hole-in-one-layout';
+import { holeInOneColors, holeInOneLayout, tearHoles } from './hole-in-one-layout';
 import { HIO_COPY } from './hole-in-one-view';
 
 /** A rounded rect with a half-round notch top and bottom at the stub's edge. */
@@ -29,11 +29,15 @@ interface CouponProps {
 /** The free-drink ticket. The paper and its shadow are drawn once; only the sheen moves. */
 export const Coupon = memo(function Coupon({ print, sheenStyle }: CouponProps) {
   const { coupon } = holeInOneLayout;
-  const outline = ticketPath(coupon.width, coupon.height, coupon.radius, coupon.stub, coupon.notch);
-  const holes = Array.from(
-    { length: coupon.holes },
-    (_, i) => coupon.holesFrom + i * coupon.holesGap,
-  );
+  const r = coupon.hole;
+  // Punched through the paper, so the tear line shows what is behind the ticket.
+  const outline =
+    ticketPath(coupon.width, coupon.height, coupon.radius, coupon.stub, coupon.notch) +
+    tearHoles(coupon.height, coupon.notch, coupon.tearGap)
+      .map(
+        (y) => `M${coupon.stub - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`,
+      )
+      .join('');
   return (
     <View
       accessible
@@ -52,17 +56,12 @@ export const Coupon = memo(function Coupon({ print, sheenStyle }: CouponProps) {
       >
         <Defs>
           <ClipPath id="hio-ticket">
-            <Path d={outline} />
+            <Path d={outline} clipRule="evenodd" />
           </ClipPath>
         </Defs>
         <G clipPath="url(#hio-ticket)">
           <Rect width={coupon.width} height={coupon.height} fill={holeInOneColors.paper} />
           <Rect width={coupon.stub} height={coupon.height} fill={print} />
-        </G>
-        <G fill={holeInOneColors.perforation}>
-          {holes.map((y) => (
-            <Circle key={y} cx={coupon.holesX} cy={y} r={coupon.hole} />
-          ))}
         </G>
         <G
           transform={`translate(${coupon.iconX} ${coupon.height / 2}) scale(${coupon.iconScale})`}

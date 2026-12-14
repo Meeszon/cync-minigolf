@@ -20,10 +20,7 @@ export const holeInOneLayout = {
     radius: 18,
     stub: 80,
     notch: 10,
-    holesX: 74,
-    holesFrom: 18,
-    holesGap: 10,
-    holes: 13,
+    tearGap: 10,
     hole: 1.6,
     iconX: 37,
     iconScale: 0.3,
@@ -46,6 +43,12 @@ export const holeInOneColors = {
   onDimSoft: 'rgba(255,255,255,0.85)',
   ink: '#16201A',
   muted: '#5C6B61',
-  perforation: 'rgba(255,255,255,0.55)',
   sheen: 'rgba(110,176,245,0.35)',
 } as const;
+
+/** The tear line's holes: on the seam between the two notches, evenly spaced, a gap clear of each notch. */
+export function tearHoles(height: number, notch: number, gap: number): number[] {
+  const count = Math.floor((height - 2 * notch) / gap) - 1;
+  const first = (height - (count - 1) * gap) / 2;
+  return Array.from({ length: count }, (_, i) => first + i * gap);
+}
