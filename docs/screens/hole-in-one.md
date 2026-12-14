@@ -70,9 +70,12 @@ the bottom. On the 13 mini (35 shorter) the gap between the line and the buttons
   drawn over it.
 - The ticket: 290 × 150, radius 18, white, with a `0 8 11 rgba(0,0,0,0.16)` shadow. It is
   centred on the ball's x, 283 (330) from the top. Its stub is 80 wide in the ball's `print`,
-  with a half-round notch (10) top and bottom and a tear line between them on the seam: holes
-  (1.6) punched through the paper, 10 apart, a gap clear of each notch (`tearHoles`); the Order
-  ticket does the same (1.5, 8 apart). Owner, 14 Dec: the dots go where you'd rip. The glass on the stub is white, at 0.3 of its 24-unit art, centred on
+  with a half-round notch (10) top and bottom and a tear line between them on the seam: 8 holes
+  (radius 3) punched through the paper, 15 apart, centred, as clear of each notch as of each other
+  (`tearHoles`); the Order ticket does the same (6 holes, radius 2.5, 12 apart). Owner, 14 Dec:
+  the dots go where you'd rip, fewer and bigger. The shadow has the notches and holes too (SVG
+  layers that fall off as the blur does, `TicketPaper`), so through them you see the shaded ground,
+  not a flat shadow. The glass on the stub is white, at 0.3 of its 24-unit art, centred on
   (37, 75). From 100 to 16 from the right: "ON THE HOUSE" (Lexend 600 11, caps, `#5C6B61`), 8
   under it "Free drink" (display 700 26/30, `#16201A`), 6 under that "Use it today" (Lexend 13/18,
   `#5C6B61`).

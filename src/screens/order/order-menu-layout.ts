@@ -36,8 +36,9 @@ export const ticketLayout = {
   radius: 20,
   stub: 76,
   notch: 8,
-  tearGap: 8,
-  hole: 1.5,
+  tearGap: 12,
+  hole: 2.5,
+  shadow: { y: 8, blur: 16, opacity: 0.18 },
   cup: 41,
   cupLeft: 18,
   cupTop: 27,
@@ -54,6 +55,5 @@ export const menuColors = {
   struck: 'rgba(255,255,255,0.65)',
   stepButton: 'rgba(255,255,255,0.14)',
   pillShadow: '0 8px 24px rgba(0,0,0,0.28)',
-  ticketShadow: '0 8px 16px rgba(0,0,0,0.18)',
   ticketDash: '#9AA59E',
 } as const;

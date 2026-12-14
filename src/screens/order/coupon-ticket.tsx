@@ -1,14 +1,15 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
-import Svg, { Circle, Defs, G, Mask, Rect } from 'react-native-svg';
+import Svg, { Circle } from 'react-native-svg';
 
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
+import { TicketPaper } from '@/components/ticket/ticket-paper';
 import type { MenuItemId } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
-import { holeInOneColors, tearHoles } from '../hole-in-one/hole-in-one-layout';
+import { holeInOneColors } from '../hole-in-one/hole-in-one-layout';
 import { HIO_COPY } from '../hole-in-one/hole-in-one-view';
 import { enterFrom } from './enter-from';
 import { menuColors, ticketLayout } from './order-menu-layout';
@@ -69,28 +70,17 @@ export function CouponTicket({ shown, motion, print, freeItem }: CouponTicketPro
 }
 
 const Paper = memo(function Paper({ width, print }: { width: number; print: string }) {
-  const t = ticketLayout;
+  const shape = useMemo(() => ({ ...ticketLayout, width }), [width]);
   return (
     <>
-      <View style={styles.shadow} />
-      <Svg width={width} height={t.height}>
-        <Defs>
-          <Mask id="order-ticket">
-            <Rect width={width} height={t.height} rx={t.radius} fill="white" />
-            <Circle cx={t.stub} cy={0} r={t.notch} fill="black" />
-            <Circle cx={t.stub} cy={t.height} r={t.notch} fill="black" />
-            {tearHoles(t.height, t.notch, t.tearGap).map((y) => (
-              <Circle key={y} cx={t.stub} cy={y} r={t.hole} fill="black" />
-            ))}
-          </Mask>
-        </Defs>
-        <G mask="url(#order-ticket)">
-          <Rect width={width} height={t.height} fill={holeInOneColors.paper} />
-          <Rect width={t.stub} height={t.height} fill={print} />
-        </G>
-      </Svg>
+      <TicketPaper
+        shape={shape}
+        shadow={ticketLayout.shadow}
+        paper={holeInOneColors.paper}
+        print={print}
+      />
       <View style={styles.cup}>
-        <Icon name="cup" size={t.cup} color={holeInOneColors.paper} />
+        <Icon name="cup" size={ticketLayout.cup} color={holeInOneColors.paper} />
       </View>
     </>
   );
@@ -155,11 +145,6 @@ const styles = StyleSheet.create({
   ticket: {
     marginTop: ticketLayout.above,
     height: ticketLayout.height,
-  },
-  shadow: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: ticketLayout.radius,
-    boxShadow: menuColors.ticketShadow,
   },
   cup: {
     position: 'absolute',

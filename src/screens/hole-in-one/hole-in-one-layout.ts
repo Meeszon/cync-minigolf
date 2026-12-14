@@ -20,15 +20,15 @@ export const holeInOneLayout = {
     radius: 18,
     stub: 80,
     notch: 10,
-    tearGap: 10,
-    hole: 1.6,
+    tearGap: 15,
+    hole: 3,
     iconX: 37,
     iconScale: 0.3,
     textLeft: 100,
     textRight: 16,
     prizeGap: 8,
     useGap: 6,
-    shadow: '0 8px 11px rgba(0,0,0,0.16)',
+    shadow: { y: 8, blur: 11, opacity: 0.16 },
     sheenWidth: 60,
     sheenFrom: -80,
     sheenSkew: '-20deg',
@@ -45,10 +45,3 @@ export const holeInOneColors = {
   muted: '#5C6B61',
   sheen: 'rgba(110,176,245,0.35)',
 } as const;
-
-/** The tear line's holes: on the seam between the two notches, evenly spaced, a gap clear of each notch. */
-export function tearHoles(height: number, notch: number, gap: number): number[] {
-  const count = Math.floor((height - 2 * notch) / gap) - 1;
-  const first = (height - (count - 1) * gap) / 2;
-  return Array.from({ length: count }, (_, i) => first + i * gap);
-}

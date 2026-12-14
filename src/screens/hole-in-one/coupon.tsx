@@ -1,24 +1,14 @@
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
-import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
+import { G, Path } from 'react-native-svg';
 
 import { ThemedText } from '@/components/themed-text';
+import { TicketPaper } from '@/components/ticket/ticket-paper';
 import type { ViewStyle } from 'react-native';
 
-import { holeInOneColors, holeInOneLayout, tearHoles } from './hole-in-one-layout';
+import { holeInOneColors, holeInOneLayout } from './hole-in-one-layout';
 import { HIO_COPY } from './hole-in-one-view';
-
-/** A rounded rect with a half-round notch top and bottom at the stub's edge. */
-function ticketPath(w: number, h: number, r: number, stub: number, notch: number): string {
-  const a = stub - notch;
-  const b = stub + notch;
-  return [
-    `M${r} 0H${a}A${notch} ${notch} 0 0 0 ${b} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}`,
-    `V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${b}A${notch} ${notch} 0 0 0 ${a} ${h}`,
-    `H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`,
-  ].join('');
-}
 
 interface CouponProps {
   /** The ball's logo colour, for the stub. */
@@ -29,15 +19,6 @@ interface CouponProps {
 /** The free-drink ticket. The paper and its shadow are drawn once; only the sheen moves. */
 export const Coupon = memo(function Coupon({ print, sheenStyle }: CouponProps) {
   const { coupon } = holeInOneLayout;
-  const r = coupon.hole;
-  // Punched through the paper, so the tear line shows what is behind the ticket.
-  const outline =
-    ticketPath(coupon.width, coupon.height, coupon.radius, coupon.stub, coupon.notch) +
-    tearHoles(coupon.height, coupon.notch, coupon.tearGap)
-      .map(
-        (y) => `M${coupon.stub - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`,
-      )
-      .join('');
   return (
     <View
       accessible
@@ -45,24 +26,12 @@ export const Coupon = memo(function Coupon({ print, sheenStyle }: CouponProps) {
       accessibilityLabel={`${HIO_COPY.prize}, ${HIO_COPY.onTheHouse.toLowerCase()}`}
       style={{ width: coupon.width, height: coupon.height }}
     >
-      <View
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { borderRadius: coupon.radius, boxShadow: coupon.shadow }]}
-      />
-      <Svg
-        width={coupon.width}
-        height={coupon.height}
-        viewBox={`0 0 ${coupon.width} ${coupon.height}`}
+      <TicketPaper
+        shape={coupon}
+        shadow={coupon.shadow}
+        paper={holeInOneColors.paper}
+        print={print}
       >
-        <Defs>
-          <ClipPath id="hio-ticket">
-            <Path d={outline} clipRule="evenodd" />
-          </ClipPath>
-        </Defs>
-        <G clipPath="url(#hio-ticket)">
-          <Rect width={coupon.width} height={coupon.height} fill={holeInOneColors.paper} />
-          <Rect width={coupon.stub} height={coupon.height} fill={print} />
-        </G>
         <G
           transform={`translate(${coupon.iconX} ${coupon.height / 2}) scale(${coupon.iconScale})`}
           fill={holeInOneColors.paper}
@@ -74,7 +43,7 @@ export const Coupon = memo(function Coupon({ print, sheenStyle }: CouponProps) {
           <Path d="M-46 -40H46L34 62H-34Z" />
           <Path d="M8 -40 24 -82H52" fill="none" />
         </G>
-      </Svg>
+      </TicketPaper>
       <View
         pointerEvents="none"
         style={[
