@@ -15,7 +15,7 @@ import { useCamera } from '@/components/camera/use-camera';
 import { CodeBoxes } from '@/components/code/code-boxes';
 import { Keypad } from '@/components/code/keypad';
 import { bezier, GlideView } from '@/components/motion';
-import { BottomNav } from '@/components/nav/bottom-nav';
+import { BottomNav, useBottomNavSpace } from '@/components/nav/bottom-nav';
 import { HeaderSwap } from '@/components/screen/header-swap';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
@@ -27,6 +27,13 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { HELP_COPY } from '../help-copy';
 import { useJoinFlow } from './use-join-flow';
+
+const UNDER_HEADER = 70;
+const MIN_UNDER_HEADER = 40;
+const LINE_ABOVE = 30;
+const LINE_HEIGHT = 44;
+const LINE_BELOW = 34;
+const MIN_ABOVE_NAV = 40;
 
 const ERRORS = {
   wrongCode: "That code doesn't match a round. Check your receipt.",
@@ -55,7 +62,7 @@ export function JoinScreen({
 }: JoinScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const flow = useJoinFlow({ join, onJoined, reduceMotion });
   const { state } = flow;
@@ -69,11 +76,15 @@ export function JoinScreen({
 
   // Artboard points, measured from the header and the window.
   const headerBottom = useHeaderBottom();
-  const windowSize = Math.min(318, width - 72);
-  const windowTop = headerBottom + 70;
-  const lineTop = windowTop + windowSize + 22;
-  const boxesTop = lineTop + 70;
+  const navSpace = useBottomNavSpace();
   const { codeBoxHeight } = theme.layout;
+  const windowSize = Math.min(318, width - 72);
+  // A short screen gives up some of the gap under the header, never the gaps around the line.
+  const stack = windowSize + LINE_ABOVE + LINE_HEIGHT + LINE_BELOW + codeBoxHeight;
+  const room = height - navSpace - headerBottom - stack - MIN_ABOVE_NAV;
+  const windowTop = headerBottom + Math.max(MIN_UNDER_HEADER, Math.min(UNDER_HEADER, room));
+  const lineTop = windowTop + windowSize + LINE_ABOVE;
+  const boxesTop = lineTop + LINE_HEIGHT + LINE_BELOW;
   const lineShift = headerBottom + 58 - lineTop;
   const boxesShift = headerBottom + 108 - boxesTop;
   const errorTop =
@@ -126,7 +137,7 @@ export function JoinScreen({
         </Animated.View>
 
         <Animated.View
-          style={[styles.absolute, styles.line, { top: lineTop, height: 44 }, motion.line]}
+          style={[styles.absolute, styles.line, { top: lineTop, height: LINE_HEIGHT }, motion.line]}
           pointerEvents="none"
         >
           <Animated.View style={[StyleSheet.absoluteFill, motion.lineA]}>
