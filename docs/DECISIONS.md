@@ -48,7 +48,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 ## Scope and milestones
 
 1. **M1, core loop**: Join → Pick ball → Your name → Your group → Round not started → In round → Scores → Fix a score → Hole in one → Results (podium, against par, leaderboard) → Return balls. Runs against the simulator, fully animated, on a real phone.
-2. **M2, Order and Stats**: Order is the full flow with a fake checkout. Stats uses the version on the All screens page and App walkthrough (Hole stats and Course stats); the "Stats (ideas)" page is not the spec.
+2. **M2, Order and Stats**: Order is the full flow with a fake checkout. Stats uses the version on the All screens page and App walkthrough; outside a round only Course stats (owner, 14 Dec, below); the "Stats (ideas)" page is not the spec.
 3. **M3, Share**: the share scorecards, built ahead of M2. No Profile and no Save my round (below).
 
 **Out of scope:** Side bet (scrapped), and the BLE version page (dead for now).
@@ -237,6 +237,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 | The coupon lands in the Order tab | light impact | The ticket is put away, with the dot. |
 | Strokes, holing out, vs par, the round ending | none | Many times a hole for every player: noise. The player feels their own putt. |
 | Fix a score steppers | selection (already there) | Unchanged. |
+| Hole picker: the rail lands on a new hole | selection tick, on the snap's landing | A page snap. None while dragging, none for cards passed on the way to a tapped one. |
 
 The round's haptics are part of the app's one haptics system: see Haptics (below).
 
@@ -307,3 +308,24 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Hole in one:** unchanged. The dial line fades out as the hole opens and back at the pass (300 ms), then the tee and gap come in on the next turn's beat as on any turn.
 
 **Keyboard (2026-12-08):** `react-native-keyboard-controller` replaces Reanimated's deprecated `useAnimatedKeyboard`, which guessed the keyboard's place from a fixed curve; the library reads the real keyboard each frame (`useKeyboardHeight`). On Your name the lift is spread over the keyboard's whole way: following its edge, the field stood still for most of it (about 291 of 336 pt on the 13 mini) and was then shoved up. The resting places are unchanged. Your group still follows the edge.
+
+**Scores page and hole picker (10 Dec design, built 14 Dec):** the designer's 10 Dec boards and the owner's 14 Dec decisions (design brief › A and B). The rail itself: docs/screens/fix-score.md.
+
+- **Scores is its own page in a round.** The nav's right tab is Scores (Lucide `list-ordered`); it glides Scores in from the right with the app's sideways glide (`SideGlideView`, now shared in `components/motion`, as Order's two layers) and the hole glides away left. The Number ring always goes back to the hole and is always the outline ring (no white fill). On Scores the Scores tab is lit and the ring sits at 70%; both fade over 200 ms. The title and ring no longer roll the two in place.
+- **No Stats in a round.** Before the round starts the right slot keeps the Stats icon, which does nothing from the round, and cross-fades to Scores as the round starts (OPEN: Stats before the round). Order over a started round has the same Scores tab: Scores shown or not lives in `round-page.ts`, outside the round screen, so Order's tab can set it as Order closes.
+- **Scores' header.** The title is "Scores", or "vs par" while vs par is on; no chevron, not a button. The vs par toggle (`HeaderToggle`, Lucide `diff`) takes the pen's place with the header's own swap (out 200, in 280 after 60) rather than the board's 100 / 180-after-80 fades, so every header button swap in the app keeps one timing.
+- **vs par on Scores.** A finished tile shows strokes − par and is heated on the same five fills by it (−2 or better the brightest, +2 and worse the darkest); a live tile keeps its count. The logic is `heatOf` in `scores-view.ts`; the tiles' fills cross-fade (a Reanimated CSS transition, 200 ms) and the grid does not fade. VoiceOver reads a row's vs par ("Blue 1 under par").
+- **A played row opens the hole picker.** A tap on the row of a hole played or being played goes back to the hole with the picker open on that hole (`fix.start({ hole, fromScores: true })`); the picker's parts swap without motion there, as the hole view glides in whole. Rows of holes not reached, and every row after the round, take no tap.
+- **The header on the hole.** "Hole N ⌄" and the pen open the hole picker. While it is open the title follows the centred hole, the chevron turns over (280 ms) and a white ✓ takes the pen's place. The old ×, the ‹ › stepper in the title (and `ScreenHeader`'s stepper support) are gone: there is no cancel. ✓, the title, the ring and the Scores tab all close it and send. The title shows its chevron and takes a tap from when the round is live, with the pen.
+- **Unchanged rules.** A hole in one's moment plays on the hole view only (skipped while Scores shows or the picker is open). Over the coupon the pen and the title are Keep playing, so the picker never opens behind it. Results waits while the picker is open. No new haptics.
+- **Fixed-score dot kept** (was OPEN): the 10 Dec boards keep it on Scores' tiles and add it to the rail's cards (a hole with any fixed score); the list hides it only while the rail is open.
+
+**Stats (owner's decisions 14 Dec, built 14 Dec):** design brief › C. Spec: docs/screens/stats.md.
+
+- **Outside a round only.** Stats opens from Join's nav and after the round from Return balls' nav; in a round the right tab is Scores. It is a route that glides in from the right (`glideStackOptions`), with the nav of the screen it came from, Stats lit, and the centre as the way back.
+- **Course stats only.** The title is not a switch; there is no Hole stats and no 18-hole strip (they belong to the hole being played).
+- **The data is generated** until a backend has the venue's history (OPEN: Stats data): a venue's finished rounds per day for 30 days, seeded by venue and date, so a relaunch shows the same numbers. This phone's own finished rounds are added: kept on the phone when a round ends (`src/stats/stats-store.ts`, fed from `round/app-round.ts`), because the round store forgets the round once the phone leaves it for Join. Your group is the phone's last finished round at the venue.
+- **Ranking.** One entry per player's round, by vs par; ties share a place, shown once (a dot on the line after); on the same score your group comes first, then the earlier round, then player order. The best five others are shown, then your group at its places, with dashed stretches for the rest. The crown goes on the first place-1 row only (the walkthrough's rule).
+- **Formats.** avg vs par to one decimal with a real minus and no signed zero ("0.0"); a round's vs par "−2", "0", "+4" (the board's, not the round's "E"); counts "1,284", from 10 000 "12.3k".
+- **Shared parts.** The period switch is `SegmentedTabs` in `components/` (Order's category tabs, made generic; Order still has its own copy until it moves over). The crown moved from Results to `components/crown/`. The header follows Order's arrangement (Help right; OPEN: Stats header buttons).
+- **Motion and haptics.** Counts up from 0 on open (900 ms from 80 ms, ease-out quart), 450 ms between periods; the thumb slides 300 ms; the rail settles on a period change (0.3 → 1, 6 px, 260 ms). Reduce Motion: values just change. One `tick` when the thumb lands on a new period; nothing on open, nav or scroll.

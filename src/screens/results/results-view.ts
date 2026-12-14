@@ -1,4 +1,5 @@
 import { initialOf } from '@/components/ball/initial';
+import { crownHeight } from '@/components/crown/crown-shape';
 import {
   colorsOf,
   fieldPlace,
@@ -8,8 +9,6 @@ import {
   type Round,
   type ScoreField,
 } from '@/domain';
-
-import { crownHeight } from './results-layout';
 
 export interface ResultsPlayer {
   ball: BallId;

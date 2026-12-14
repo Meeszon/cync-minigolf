@@ -52,6 +52,13 @@ export const HELP_COPY = {
       'Your first order opens a tab on your card. Order as often as you like and pay once, when you’re done.',
     ],
   },
+  stats: {
+    label: 'Course stats',
+    lines: [
+      'Every round finished here today, this week or this month: how many, the average score against par, and the holes in one.',
+      'The leaderboard ranks each player’s round against par. Once your round is over, your group shows up at its places.',
+    ],
+  },
   returnBalls: {
     label: 'Return balls',
     lines: [

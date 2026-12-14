@@ -37,6 +37,7 @@ interface JoinScreenProps {
   join: (code: string) => Promise<JoinStatus>;
   onJoined: () => void;
   onOrder?: () => void;
+  onStats?: () => void;
   /** The round's coupon waits in Order. */
   orderBadge?: boolean;
   /** False while the screen is covered (or still gliding in): the camera goes off. */
@@ -48,6 +49,7 @@ export function JoinScreen({
   join,
   onJoined,
   onOrder,
+  onStats,
   orderBadge,
   cameraLive = true,
 }: JoinScreenProps) {
@@ -178,6 +180,7 @@ export function JoinScreen({
           inert={typing || state.busy || state.accepted}
           orderBadge={orderBadge}
           onOrder={onOrder}
+          onStats={onStats}
         />
 
         <Animated.View

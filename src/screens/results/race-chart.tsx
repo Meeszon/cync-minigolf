@@ -20,9 +20,10 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { BallDot } from '@/components/ball/ball-dot';
+import { Crown } from '@/components/crown/crown';
+import { crownHeight } from '@/components/crown/crown-shape';
 import { ThemedText } from '@/components/themed-text';
 
-import { Crown } from './crown';
 import {
   RACE,
   axisLabelAt,
@@ -33,7 +34,7 @@ import {
   type RaceGeometry,
   type RaceHeads,
 } from './race-plan';
-import { RESULTS, crownHeight } from './results-layout';
+import { RESULTS } from './results-layout';
 import type { RaceView } from './results-view';
 
 const SMALL_CROWN = { width: 18, edge: 3 };

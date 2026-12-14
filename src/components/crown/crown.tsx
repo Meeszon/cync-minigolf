@@ -2,10 +2,8 @@ import { Canvas, Group, LinearGradient, Path, Rect, Skia, vec } from '@shopify/r
 import { useMemo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import { CROWN_BOX, crownHeight } from './results-layout';
+import { CROWN_BOX, CROWN_GOLD, CROWN_PATH, crownHeight } from './crown-shape';
 
-const CROWN_PATH = 'M4 9l7.5 6.5L18 3l6.5 12.5L32 9l-3 16H7z';
-const CROWN_GOLD = '#F2B33D';
 const SHINE = { from: -14, travel: 64, width: 12 };
 
 interface CrownProps {

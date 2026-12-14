@@ -6,7 +6,7 @@ export const menuLayout = {
   status: { indent: 6, height: 59, lineGap: 4, tileGap: 12 },
   tile: { size: 64, top: 2, radius: 20, picture: 56, icon: 26 },
   badge: { size: 24, padX: 7, offset: -4 },
-  segments: { above: 36, below: 18, height: 56, radius: 22, pad: 6, thumbRadius: 16 },
+  segments: { above: 36, below: 18 },
   card: {
     height: 168,
     radius: 24,
@@ -49,7 +49,6 @@ export const menuColors = {
   line: 'rgba(255,255,255,0.75)',
   struck: 'rgba(255,255,255,0.65)',
   stepButton: 'rgba(255,255,255,0.14)',
-  thumbShadow: '0 2px 8px rgba(0,0,0,0.12)',
   pillShadow: '0 8px 24px rgba(0,0,0,0.28)',
   ticketShadow: '0 8px 16px rgba(0,0,0,0.18)',
   ticketDash: '#9AA59E',

@@ -3,6 +3,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useStore } from 'zustand';
 
+import { followFinishedRounds } from '@/stats/app-stats';
 import { useVenueStore } from '@/venue/venue-store';
 import { venues } from '@/venue/venues';
 
@@ -31,6 +32,8 @@ export const roundStore = createRoundStore({
 });
 
 useVenueStore.subscribe(() => roundStore.getState().setRules(venueRules()));
+
+followFinishedRounds(roundStore);
 
 export function useRound<T>(selector: (state: RoundState) => T): T {
   return useStore(roundStore, selector);

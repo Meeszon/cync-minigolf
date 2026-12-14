@@ -8,6 +8,7 @@ import { useOrder } from '@/order/app-order';
 import { roundStore, useRound } from '@/round/app-round';
 import { JoinScreen } from '@/screens/join/join-screen';
 import { useOrderCover } from '@/screens/order/use-order-cover';
+import { useTheme } from '@/theme/theme-provider';
 
 const FRESH_AFTER_MS = 600;
 
@@ -30,6 +31,8 @@ export default function JoinRoute() {
   const onJoined = useCallback(() => glide.go(1, () => router.push('/pick-ball')), [glide]);
   const couponWaits = useOrder((s) => s.round?.coupon ?? false);
   const order = useOrderCover(glide);
+  const statsOn = useTheme().venue.features.stats;
+  const openStats = useCallback(() => glide.go(1, () => router.push('/stats')), [glide]);
 
   // Joined elsewhere (a resumed round, the dev panel): Pick your ball is pushed under the round
   // so the round's group button has it to go back to.
@@ -81,6 +84,7 @@ export default function JoinRoute() {
         join={join}
         onJoined={onJoined}
         onOrder={order.open}
+        onStats={statsOn ? openStats : undefined}
         orderBadge={couponWaits}
         cameraLive={cameraLive && !order.covered}
       />

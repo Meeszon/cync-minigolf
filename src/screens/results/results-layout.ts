@@ -83,12 +83,6 @@ export const RESULTS = {
   closeSheet: { buttonGap: 10, leaveAfter: 120 },
 } as const;
 
-export const CROWN_BOX = { width: 36, height: 28 } as const;
-
-export function crownHeight(width: number): number {
-  return Math.round((width * CROWN_BOX.height) / CROWN_BOX.width);
-}
-
 /** The stage's height before it is measured: the body less the track and the buttons under it. */
 export function stageHeightIn(body: number, buttonHeight: number): number {
   const { track, buttonTop, textButtonTop, textButtonHeight } = RESULTS;

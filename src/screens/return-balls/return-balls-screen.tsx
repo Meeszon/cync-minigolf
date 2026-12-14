@@ -23,6 +23,7 @@ interface ReturnBallsScreenProps {
   /** The desk has the balls back: the round is over for this phone. */
   onReturned: () => void;
   onOrder?: () => void;
+  onStats?: () => void;
   /** Order is over this screen: the desk closing the round waits until it is gone. */
   covered?: boolean;
 }
@@ -33,6 +34,7 @@ export function ReturnBallsScreen({
   round,
   onReturned,
   onOrder,
+  onStats,
   covered = false,
 }: ReturnBallsScreenProps) {
   const theme = useTheme();
@@ -91,7 +93,11 @@ export function ReturnBallsScreen({
         </View>
         <TitleBlock title="Return your balls" titleVariant="titleSmall" line={view.line} />
       </GlideView>
-      <BottomNav centre={{ kind: 'roundOver', label: view.navLabel }} onOrder={onOrder} />
+      <BottomNav
+        centre={{ kind: 'roundOver', label: view.navLabel }}
+        onOrder={onOrder}
+        onStats={onStats}
+      />
       <HelpSheet copy={HELP_COPY.returnBalls} open={help.open} onClose={help.hide} />
     </Screen>
   );

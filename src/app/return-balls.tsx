@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
@@ -8,6 +8,7 @@ import { BackToJoin } from '@/screens/back-to-join';
 import { useOrderCover } from '@/screens/order/use-order-cover';
 import { ReturnBallsScreen } from '@/screens/return-balls/return-balls-screen';
 import { useLeaveToJoin } from '@/screens/use-leave-to-join';
+import { useTheme } from '@/theme/theme-provider';
 
 /** Return balls (docs/screens/return-balls.md). */
 export default function ReturnBallsRoute() {
@@ -26,6 +27,11 @@ export default function ReturnBallsRoute() {
     }, []),
   );
   const onReturned = useLeaveToJoin(glide, leaveRound);
+  const statsOn = useTheme().venue.features.stats;
+  const openStats = useCallback(
+    () => glide.go(1, () => router.push({ pathname: '/stats', params: { from: 'returnBalls' } })),
+    [glide],
+  );
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
   if (!round || !game) return <Screen>{null}</Screen>;
@@ -37,6 +43,7 @@ export default function ReturnBallsRoute() {
         round={round}
         onReturned={onReturned}
         onOrder={order.open}
+        onStats={statsOn ? openStats : undefined}
         covered={unfocused || order.covered}
       />
     </GlideProvider>

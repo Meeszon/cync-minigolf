@@ -12,14 +12,15 @@ Paths below are under `src/components/` unless they start with `screens/`.
 ## Screen and navigation
 
 - `Screen`: `screen/screen.tsx`, `ground.tsx`. The venue's gradient ground behind every screen.
-- `ScreenHeader`: `screen/screen-header.tsx`. Header row: round button each side, title between; title swaps, title-as-switch with chevron, and the hole stepper (`HeaderStepper` in `screen/header-stepper.tsx`, Fix).
+- `ScreenHeader`: `screen/screen-header.tsx`. Header row: round button each side, title between; title swaps, title-as-switch with a chevron that turns over (`open`), and a page beside's title gliding in sideways (`sideTitle` + `onSide`, Scores).
 - `HeaderSwap`: `screen/header-swap.tsx`. Two header buttons in one place, cross-fading. Join, Round, Results.
-- `BottomNav` + `NumberRing`: `nav/bottom-nav.tsx`, `nav/number-ring.tsx`. Order · centre · Stats; the centre is Join's ring, the round's hole-number ring (taps Hole ⇄ Scores) or the finished round's flag ring; `useBottomNavSpace` for content above Join's nav; `active="order"` lights Order and makes the centre the way back. Join, Not started, Round, Scores, HIO, Return balls, Order.
+- `HeaderToggle`: `screen/header-toggle.tsx`. A header round button that stays on (white, ink icon), its colours cross-fading. Scores' vs par.
+- `BottomNav` + `NumberRing`: `nav/bottom-nav.tsx`, `nav/number-ring.tsx`. Order · centre · Stats, with Scores in Stats' place once a round has started (`onScores`); the centre is Join's ring, the round's hole-number ring (always the outline ring) or the finished round's flag ring; `useBottomNavSpace` for content above Join's nav; `active` (`'order'`, `'stats'`, `'scores'`) lights that tab and makes the centre the way back (`onCentre`). Join, Not started, Round, Scores, HIO, Return balls, Order, Stats.
 - `TitleBlock`: `screen/title-block.tsx`. Centred heading with an optional line under it (`titleVariant`). Pick, Name, Group, Group in round, Return balls.
 - `Sheet` + `SheetTitle` + `SheetLine`: `sheet/sheet.tsx`. Floating card over a scrim (and over the header); always mounted, built on Reanimated (not @gorhom/bottom-sheet, see DECISIONS). Not started, Group in round, Results, Order. At most the screen − 80 high; `SheetSteps` (`sheet/sheet-steps.tsx`) swaps steps in place, `SheetScroll` scrolls a long one, `lift` keeps a form above the keyboard (`use-sheet-lift.ts`).
 - `HelpSheet` + `useHelpSheet`: `sheet/help-sheet.tsx`. What a header's ? opens: caps label, a few lines, Got it; the copy is data in `screens/help-copy.ts`. Join, Pick, Name, Group, Not started, Group in round, Return balls.
 - `Toast` + `useToast`: `toast.tsx`. Short note above the primary button, read by VoiceOver.
-- `Icon`: `icon.tsx`. The canvas's stroke icons (Order adds `mapPin`, `table`, `receipt`, `cup`).
+- `Icon`: `icon.tsx`. The canvas's stroke icons (Order adds `mapPin`, `table`, `receipt`, `cup`; Scores `listOrdered`, `diff`).
 - `ScanWindow` + `useCamera`: `camera/scan-window.tsx`, `camera/use-camera.ts`. The camera window with its corner marks, and the camera's permission and on/off. Join, Order's table scanner.
 - `ThemedText`: `themed-text.tsx`. Text in a theme type style.
 - `VenueLogo`: `venue-logo.tsx`. The venue's logo mark.
@@ -32,6 +33,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `TextButton`: `buttons/text-button.tsx`. Label-only quiet button. HIO, Results.
 - `RoundIconButton`: `buttons/round-icon-button.tsx`. 44 px round icon button; `variant="white"` for Fix's Done.
 - `Pill`: `pill.tsx`. Small rounded label, filled or clear. Scores.
+- `SegmentedTabs`: `segmented-tabs.tsx`. A row of tabs with the sliding white thumb and an ink copy of the labels clipped to it (Order's category tabs, made generic). Stats.
 - `TextField` + `useFieldFocus`: `fields/text-field.tsx`, `fields/use-field-focus.ts`. Text field with focus ring and error shake. Name.
 - `CodeBoxes`: `code/code-boxes.tsx`. One box per code digit, with shake and accepted animation. Join.
 - `Keypad`: `code/keypad.tsx`. 3 × 4 number pad. Join.
@@ -56,12 +58,13 @@ Paths below are under `src/components/` unless they start with `screens/`.
 
 - `PlayerRow`: `players/player-row.tsx`. Player card with seat ball, name and tag, or an inline name field. Group, Group in round.
 - `RankList`: `ranking/rank-list.tsx`. Ranked players with a gliding highlight on the active row; edit mode for Fix. Round, Fix.
+- `Crown`: `crown/crown.tsx`, shape and `crownHeight` in `crown/crown-shape.ts`. The gold crown, with an optional shine. Results, Stats.
 - `ScoreGrid`: `scores/score-grid.tsx`, `score-tile.tsx`, `score-grid-mask.tsx`, `score-grid-layout.ts`, `heat.ts`. The heat grid of holes × players. Scores.
 
 ## Motion
 
 - Glide transition: `motion/glide-screen.tsx`, stack options in `app/_layout.tsx`. The push between screens (`useGlideScreen`, `GlideProvider`, `GlideView`). Join stays mounted under the round's screens (Back and leaving go down to it with `dismissTo`).
-- Motion helpers: `motion/`. `bezier`, `evenWhenReduced`, `useTimeline`, `useShake`, `useGlideSwap` / `GlideSwapView`, `useFadeSwap` / `FadeSwapView`, `useKeyboardHeight`.
+- Motion helpers: `motion/`. `bezier`, `evenWhenReduced`, `useTimeline`, `useShake`, `useGlideSwap` / `GlideSwapView`, `useSideGlide` / `SideGlideView` (layers side by side: Order's menu and Your order, the hole and Scores), `useFadeSwap` / `FadeSwapView`, `useKeyboardHeight`.
 - Haptics: `motion/haptics.ts`. `haptics.tick / soft / tap / thud / success / error`, the app's only haptics (DECISIONS › Haptics): at most one per 150 ms (success and error win over a quieter one), silent with the app not in front; `roundHaptics` names the round's on top. The only importer of `expo-haptics` (ESLint).
 
 ## Screen-only parts
@@ -69,9 +72,9 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `screens/join/`: the Join flow.
 - `screens/pick-ball/`: Pick your ball, Your name and Your group as one screen; flow, seat layout, hero ball, colour ring (`color-ring.tsx`).
 - `screens/your-group/`: Your group's rows and naming, the list, and Your group during the round (`group-round-screen.tsx`).
-- `screens/round/`: Not started, In round, Scores and Fix a score as one screen (`round-screen.tsx`); header, hole view, dial runner, Scores layer, Fix state, `TeeCircle`, `InstructionSheet`. Pure, tested logic in `*-view.ts`, `dial-plan.ts`, `round-layout.ts`.
+- `screens/round/`: Not started, In round, Scores and Fix a score as one screen (`round-screen.tsx`); header, hole view, dial runner, Scores layer (Scores shown or not in `round-page.ts`, so Order's Scores tab can open it), Fix state, `TeeCircle`, `InstructionSheet`. Pure, tested logic in `*-view.ts`, `dial-plan.ts`, `round-layout.ts`.
 - `screens/hole-in-one/`: `HoleInOneLayer` + `useHoleInOne` and the `Coupon`; plan in `moment-plan.ts`, what shows in `hole-in-one-view.ts`.
-- `screens/results/`: `PodiumCard`, `RaceCard`, `LeaderboardCard`, `Crown`, `Fireworks`, `FlyLayer` (`carry.tsx`), `StepTrack`, `ScorecardCover`, `ResultsHeader`, `CloseResultsSheet`; the steps, fireworks and swipe in `use-*.ts`.
+- `screens/results/`: `PodiumCard`, `RaceCard`, `LeaderboardCard`, `Fireworks`, `FlyLayer` (`carry.tsx`), `StepTrack`, `ScorecardCover`, `ResultsHeader`, `CloseResultsSheet`; the steps, fireworks and swipe in `use-*.ts`.
 - `screens/return-balls/`: Return balls; what it says in `return-balls-view.ts`.
 - `screens/share/`: Share, over Results (`share-screen.tsx`); what the cards say in `share-view.ts`, the phone's camera, Photos and share sheet in `share-actions.ts`.
   - `CardCarousel` (`card-carousel.tsx`): the swipe carousel, one position for cards and dots; tap a side card, Adjustable for VoiceOver.
@@ -79,7 +82,8 @@ Paths below are under `src/components/` unless they start with `screens/`.
   - `TotalsCard`, `HolesCard`, `PhotoCard` (`scorecards.tsx`): the three cards.
   - `SaveButton` (`save-button.tsx`): the header's Save to Photos, with the tick once saved.
   - `ShareGlyph` (`share-icons.tsx`): download and swap icons, until they join `Icon`.
-- `screens/order/`: Order (`order-screen.tsx`), a layer kept alive over the screens (`OrderLayer` in `app/_layout.tsx`; `openOrder` / `closeOrder` in `order-page.ts`; a screen opens it with `useOrderCover`, which uses `GlideScreen.cover` / `uncover`): the menu (`order-menu.tsx`, `order-status.tsx`, `coupon-ticket.tsx`, `category-tabs.tsx`, `item-card.tsx`, `item-stepper.tsx`, `order-pill.tsx`), Your order (`your-order.tsx`), the sheets (`order-sheets.tsx`: cards and Add a card, receipt, the tab, Bring it to) and `TableScanner`. Shared within Order: `EdgeFade`, `TickingNumber`, `ShimmerText`, `ItemPicture` (a photo from `assets/order/`, else a drawing), `SideGlideView`, `useKept`. What it says in the tested `*-view.ts`; navigation in `order-route.ts`. The cart, tab and cards are in `src/order/`.
+- `screens/order/`: Order (`order-screen.tsx`), a layer kept alive over the screens (`OrderLayer` in `app/_layout.tsx`; `openOrder` / `closeOrder` in `order-page.ts`; a screen opens it with `useOrderCover`, which uses `GlideScreen.cover` / `uncover`): the menu (`order-menu.tsx`, `order-status.tsx`, `coupon-ticket.tsx`, `category-tabs.tsx`, `item-card.tsx`, `item-stepper.tsx`, `order-pill.tsx`), Your order (`your-order.tsx`), the sheets (`order-sheets.tsx`: cards and Add a card, receipt, the tab, Bring it to) and `TableScanner`. Shared within Order: `EdgeFade`, `TickingNumber`, `ShimmerText`, `ItemPicture` (a photo from `assets/order/`, else a drawing), `useKept`. What it says in the tested `*-view.ts`; navigation in `order-route.ts`. The cart, tab and cards are in `src/order/`.
+- `screens/stats/`: Course stats (`stats-screen.tsx`, route `app/stats.tsx`), outside a round: `StatsHeader` (scrolls away), `StatNumbers` with `CountUp`, `RankRail` (rows, place marks, stretches); what it shows in the tested `stats-view.ts`, sizes and timings in `stats-layout.ts`. Uses Order's `EdgeFade`. The data is in `src/stats/`: the generated venue history, this phone's finished rounds (`stats-store.ts`, fed from `round/app-round.ts`) and `courseStats`.
 - `screens/back-to-join.tsx`: sends you back down to Join when the round is gone.
 - `screens/use-leave-to-join.ts`: glides on to Join and lets go of the round once the screen is gone. Results, Return balls.
 

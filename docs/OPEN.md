@@ -54,14 +54,13 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 - **Scores on hole 1** (designer): places count only holes everyone has finished, so until hole 1 is settled everyone is "1st" with a filled pill (as drawn). Or should no place show until then?
 - **Hole in one on Scores** (designer): shown only as the solid white tile, as the walkthrough; CONTEXT speaks of a flag. Is there meant to be one?
 - **Skipped hole on Scores** (designer): a hole left with no strokes is an empty tile, like a hole not reached. Should it look different (a dash) so players know to fix it?
-- **Fixed-score dot** (designer): Scores (on the tile) and In round (by the count) show the walkthrough's small dot on any fixed score for the rest of the round. Keep it, or show it only while fixing?
+- **Stats before the round** (designer): the 10 Dec board shows the Stats icon in the round's right slot until the round starts; Stats is no longer opened from inside a round. Built: the Stats icon shows there but does nothing, and cross-fades to the Scores tab as the round starts. Or hide the slot until then?
 - **9-hole courses on Scores** (phone check): the taller 9-hole rows are built but have not been seen on the phone yet. The simulator now has a made-up 9-hole course: pick 9 next to the balls on the dev strip's Join (or in the dev panel's Round section), then New round or → Round.
 
 ## Fix a score
 
-- **Fix a score, Undo** (designer, backend): "Undo changes on hole N" drops this phone's unsent changes. The walkthrough also puts earlier fixes back to the sensor's count, which the game state no longer has once fixed (and would undo another phone's fix). Keep the narrower Undo, or should the contract keep the sensor's count?
-- **Fix a score, the same score fixed on two phones** (designer): a stepper changed here keeps this phone's number when another phone's fix arrives, and Done sends it over the other (last fix wins). Fine, or show the other phone's fix?
-- **Fix a score, slow or failed sends** (backend, designer): Done closes at once and the counts come from the game once the fixes come back (instant with the simulator). Over a network the old count could show for a moment; a turned-down fix shows a toast and is lost. Keep the editor open until confirmed? Retry?
+- **Fix a score, the same score fixed on two phones** (designer): a stepper changed here keeps this phone's number when another phone's fix arrives, and closing the hole picker sends it over the other (last fix wins). Back to n goes back to the other phone's count. Fine, or show the other phone's fix?
+- **Fix a score, slow or failed sends** (backend, designer): the hole picker closes at once and the counts come from the game once the fixes come back (instant with the simulator). Over a network the old count could show for a moment; a turned-down fix shows a toast and is lost. Keep the picker open until confirmed? Retry?
 - **Fix a score, live ball before its tee** (backend): a fix on the hole being played counts only once a sensor has seen the ball there. If the tee sensor missed the live ball and it has no strokes yet, a + is ignored (the count goes back).
 
 ## Your group during the round
@@ -111,6 +110,13 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 ## Return balls
 
 - **Return balls after a relaunch** (designer): the app comes back on Results (the round is still joined) and Home brings Return balls back. Should it come back on Return balls itself?
+
+## Stats
+
+- **Stats header buttons** (designer): the board has Help left and Profile right; the app has no Profile and puts Help right on every screen. Built: the venue's mark left (as on Join and Return balls), "Course stats", Help right. Confirm, or pick a left button.
+- **Hole stats and the strip outside a round** (designer): the owner keeps Stats out of the round, so Hole stats and the 18-hole strip (which belong to the hole being played) are not built and the title is not a switch. Are they gone for good, or do they come back somewhere (Results, Scores)?
+- **Stats data** (backend): no venue history exists. Built: rounds generated per venue and day, seeded by date (`src/stats/venue-history.ts`), plus this phone's own finished rounds kept on the phone. The backend decides where the venue's finished rounds come from, how far back, and whether a player's round counts once per player or once per round.
+- **Empty period** (designer): early in the day nobody may have finished a round. Built: zeros and one line in the rail, "No rounds finished yet today." Not designed.
 
 ## Code
 
