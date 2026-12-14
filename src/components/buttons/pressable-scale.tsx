@@ -7,6 +7,7 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withTiming,
+  type AnimatedStyle,
 } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/theme-provider';
@@ -20,7 +21,7 @@ interface PressableScaleProps extends Omit<PressableProps, 'style' | 'children'>
   press?: 'pill' | 'round' | 'chip' | 'none';
   /** A fill that fades in while pressed. */
   pressedFill?: string;
-  style?: StyleProp<ViewStyle>;
+  style?: StyleProp<AnimatedStyle<ViewStyle>>;
   children?: ReactNode;
 }
 

@@ -16,7 +16,7 @@ import { useTheme } from '@/theme/theme-provider';
 import { PressableScale } from '../buttons/pressable-scale';
 import { Icon, type IconName } from '../icon';
 import { bezier, evenWhenReduced } from '../motion/easing';
-import { FadeSwapView } from '../motion/use-fade-swap';
+import { useFadeSwap } from '../motion/use-fade-swap';
 import { NumberRing } from './number-ring';
 
 export type NavCentre =
@@ -101,7 +101,6 @@ export function BottomNav({
       <View style={styles.cell}>
         {features.order ? (
           <NavTab
-            icon="order"
             label={
               orderBadge ? 'Order food and drinks, free coupon waiting' : 'Order food and drinks'
             }
@@ -111,6 +110,7 @@ export function BottomNav({
             testID="nav-order"
             onPress={onOrder}
           >
+            <Icon name="order" size={24} color={theme.colors.text} />
             <OrderBadge shown={orderBadge} />
           </NavTab>
         ) : null}
@@ -124,39 +124,26 @@ export function BottomNav({
         />
       </View>
       <View style={styles.cell}>
-        {features.stats ? (
-          <FadeSwapView shown={!scoresTab}>
-            <NavTab
-              icon="stats"
-              label="Stats"
-              size={tab}
-              dim={tabOpacity}
-              open={active === 'stats'}
-              testID="nav-stats"
-              onPress={onStats}
-            />
-          </FadeSwapView>
-        ) : null}
-        {inRound ? (
-          <FadeSwapView shown={scoresTab} late style={styles.over}>
-            <NavTab
-              icon="listOrdered"
-              label="Scores"
-              size={tab}
-              dim={tabOpacity}
-              open={active === 'scores'}
-              testID="nav-scores"
-              onPress={onScores}
-            />
-          </FadeSwapView>
+        {features.stats || scoresTab ? (
+          <NavTab
+            label={scoresTab ? 'Scores' : 'Stats'}
+            size={tab}
+            dim={tabOpacity}
+            open={active === (scoresTab ? 'scores' : 'stats')}
+            testID={scoresTab ? 'nav-scores' : 'nav-stats'}
+            onPress={scoresTab ? onScores : onStats}
+          >
+            <SwapIcon name="stats" shown={!scoresTab} />
+            <SwapIcon name="listOrdered" shown={scoresTab} late />
+          </NavTab>
         ) : null}
       </View>
     </Animated.View>
   );
 }
 
+// The tab is its cell's only child, so the cell centres its fixed size.
 function NavTab({
-  icon,
   label,
   size,
   dim,
@@ -165,7 +152,6 @@ function NavTab({
   onPress,
   children,
 }: {
-  icon: IconName;
   label: string;
   size: number;
   dim: number;
@@ -173,25 +159,32 @@ function NavTab({
   open: boolean;
   testID: string;
   onPress?: () => void;
-  children?: ReactNode;
+  children: ReactNode;
 }) {
-  const theme = useTheme();
   const fade = useTabOpacity(open ? 1 : dim);
   return (
-    <Animated.View style={fade}>
-      <PressableScale
-        press="round"
-        accessibilityRole="tab"
-        accessibilityLabel={label}
-        accessibilityState={{ selected: open }}
-        disabled={open || !onPress}
-        testID={testID}
-        onPress={onPress}
-        style={[styles.tab, { width: size, height: size }]}
-      >
-        <Icon name={icon} size={24} color={theme.colors.text} />
-        {children}
-      </PressableScale>
+    <PressableScale
+      press="round"
+      accessibilityRole="tab"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: open }}
+      disabled={open || !onPress}
+      testID={testID}
+      onPress={onPress}
+      style={[styles.tab, { width: size, height: size }, fade]}
+    >
+      {children}
+    </PressableScale>
+  );
+}
+
+/** Stats and Scores share one tab; only the icon cross-fades. */
+function SwapIcon({ name, shown, late }: { name: IconName; shown: boolean; late?: boolean }) {
+  const theme = useTheme();
+  const fade = useFadeSwap(shown, { late });
+  return (
+    <Animated.View pointerEvents="none" style={[styles.icon, fade]}>
+      <Icon name={name} size={24} color={theme.colors.text} />
     </Animated.View>
   );
 }
@@ -263,26 +256,24 @@ function CentreTab({ centre, selected, opacity, onPress }: CentreTabProps) {
   const size = centre.kind === 'round' ? theme.round.navCentre : theme.layout.navCentreSize;
   const fade = useTabOpacity(opacity);
   return (
-    <Animated.View style={fade}>
-      <PressableScale
-        press={onPress ? 'round' : 'none'}
-        accessibilityRole="tab"
-        accessibilityLabel={centre.kind === 'join' ? 'Join a round' : centre.label}
-        accessibilityState={{ selected }}
-        disabled={!onPress}
-        testID="nav-centre"
-        onPress={onPress}
-        style={[styles.tab, { width: size, height: size }]}
-      >
-        {centre.kind === 'join' ? (
-          <JoinRing />
-        ) : centre.kind === 'roundOver' ? (
-          <RoundOverRing />
-        ) : (
-          <NumberRing hole={centre.hole} holes={centre.holes} started={centre.started} />
-        )}
-      </PressableScale>
-    </Animated.View>
+    <PressableScale
+      press={onPress ? 'round' : 'none'}
+      accessibilityRole="tab"
+      accessibilityLabel={centre.kind === 'join' ? 'Join a round' : centre.label}
+      accessibilityState={{ selected }}
+      disabled={!onPress}
+      testID="nav-centre"
+      onPress={onPress}
+      style={[styles.tab, { width: size, height: size }, fade]}
+    >
+      {centre.kind === 'join' ? (
+        <JoinRing />
+      ) : centre.kind === 'roundOver' ? (
+        <RoundOverRing />
+      ) : (
+        <NumberRing hole={centre.hole} holes={centre.holes} started={centre.started} />
+      )}
+    </PressableScale>
   );
 }
 
@@ -351,7 +342,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  over: {
+  icon: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
