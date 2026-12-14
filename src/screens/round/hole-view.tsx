@@ -80,8 +80,8 @@ export function HoleView({
       <HoleRail
         shown={editing}
         instant={fix.instant}
-        top={geometry.introTop}
-        bottom={geometry.introBottom}
+        top={geometry.railTop}
+        captionTop={geometry.captionTop}
         cards={fix.view.cards}
         hole={fix.view.hole}
         caption={fix.view.caption}

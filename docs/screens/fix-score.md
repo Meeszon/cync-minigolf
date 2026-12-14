@@ -50,8 +50,8 @@ follows the centred hole, its chevron turned 180° while open; the pen becomes a
 venue ink check) and Your group an × (`dismiss`, "Close without saving"), both with the header
 swap.
 
-**The rail**, where the dial was: centred in the band from the hole block's top to 24 above the
-list's heading (`roundGeometry().introTop / introBottom`), full width.
+**The rail**, where the dial was: it and its caption centred together in the band from the hole
+block's top to 24 above the list's heading (`roundGeometry().railTop`), full width.
 - A horizontal scroller, 30 above and below its cards. Each card sits in a 76 × 108 slot; the
   first and last slots are centred by side room of half the width less 38.
 - Edge mask: the rail fades out to both sides (transparent → solid at 22% and 78% → transparent).
@@ -59,7 +59,8 @@ list's heading (`roundGeometry().introTop / introBottom`), full width.
   90%.
 - Card 64 × 92, radius 18, a centred column 8 apart: the hole number on a 30 tall line (display
   700 30, tabular, line-height 1: the font's own line box centred on it, as a browser does, so no
-  per-font offset), then the tag line (9 px, 600, caps, 0.9 tracking, 75%, 12 tall): "Now" on the
+  per-font offset; the text keeps that box's height, 37.2 in Unbounded, as iOS clips a text to its
+  frame and Yoga would squeeze it to the 30 line, cutting off the round bottoms), then the tag line (9 px, 600, caps, 0.9 tracking, 75%, 12 tall): "Now" on the
   hole being played. On every other card the tag line is empty and 0 tall, the gap stays, so the
   number sits 6 lower: its line at 21–51 on the Now card, 27–57 on the rest.
   - centred: white, the number in the venue ink;
@@ -79,7 +80,8 @@ list's heading (`roundGeometry().introTop / introBottom`), full width.
   per 40 ms; ticks in between are dropped, not queued. None on opening, none for a drag that ends
   where it began.
 - **Caption** under the rail (at least 44 tall, 32 in from each side, Lexend 15/22 at 85%,
-  centred), live with the white card (each card carries its caption, so the list need not
+  centred), its line halfway between the cards' bottom and the list's heading for every player
+  count (`roundGeometry().captionTop`), live with the white card (each card carries its caption, so the list need not
   re-render):
   - on the hole being played: "**Swipe** back to fix an earlier hole." (on hole 1, with nothing
     to swipe back to: "Fix a score with − and +.");
@@ -98,7 +100,9 @@ highlight fades out.
 
 **The 13 mini**: the band is 35 shorter; the rail and caption (212) centre in what is left. With 6
 players, the tightest, the rows grow to 51 and the band is 183: the rail's padding overhangs it by
-15 each side, its cards and caption keep their room.
+15 each side, its cards and caption keep their room. The caption's line sits 73 (2 players), 63,
+53, 43 and 35/34 (6) from both the cards and the heading; it may overlap the rail's bottom padding,
+which still takes the swipes.
 
 **Reading list**: a score a phone fixed on the hole being played shows a 5 px dot at 85%, 6 to the
 left of its vs par, on the row's middle (unchanged). Scores' tiles show their dot.

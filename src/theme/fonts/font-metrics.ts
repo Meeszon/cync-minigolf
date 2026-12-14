@@ -64,6 +64,17 @@ export function capCentreOffset(metrics: FontMetrics): number {
 }
 
 /**
+ * The font's own line box. A Text in a box shorter than this is measured and drawn only as tall
+ * as the box on iOS, which cuts its glyphs off at the bottom; giving it this height keeps them.
+ */
+export function lineBoxHeight({ fontFamily, fontSize = 14 }: TextStyle): number | undefined {
+  const metrics = metricsOf(fontFamily);
+  if (!metrics) return undefined;
+  const { unitsPerEm, ascender, descender } = metrics;
+  return Math.round(((ascender - descender) / unitsPerEm) * fontSize * 100) / 100;
+}
+
+/**
  * Centres a lone capital in any font. No lineHeight: one under the font's own box makes iOS skip
  * RN's centring offset. No letter-spacing: iOS adds it after the last letter too.
  */

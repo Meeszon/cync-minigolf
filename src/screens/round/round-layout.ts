@@ -18,9 +18,11 @@ export interface RoundGeometry {
   listTop: number;
   /** A list row while fixing. */
   fixRowHeight: number;
-  /** Fix a score's rail is centred in this band, above the list's fixing rows. */
-  introTop: number;
-  introBottom: number;
+  /** The list's top (its heading's) with the fixing rows. */
+  fixListTop: number;
+  /** Fix a score's rail (its padding included) and its caption's box. */
+  railTop: number;
+  captionTop: number;
 }
 
 /**
@@ -58,6 +60,14 @@ export function roundGeometry(options: {
   const spare = listTop - fix.introGap - blockTop - railNeeds;
   const grow = Math.max(0, Math.min(fix.rowHeight - layout.rowHeight, Math.floor(spare / n)));
   const fixRowHeight = layout.rowHeight + grow;
+  const fixListTop = topOf(fixRowHeight);
+  // The cards stay where rail and caption would centre together; the caption goes halfway between
+  // them and the list, as that gap changes with the player count.
+  const railHeight = rail.pad * 2 + rail.slotHeight;
+  const band = fixListTop - fix.introGap - blockTop;
+  const railTop = Math.round(blockTop + (band - railHeight - rail.captionHeight) / 2);
+  const cardsBottom = railTop + rail.pad + (rail.slotHeight + rail.cardHeight) / 2;
+  const captionTop = Math.round((cardsBottom + fixListTop - rail.captionHeight) / 2);
   return {
     blockTop,
     blockBottom,
@@ -73,7 +83,8 @@ export function roundGeometry(options: {
     listBottom,
     listTop,
     fixRowHeight,
-    introTop: blockTop,
-    introBottom: topOf(fixRowHeight) - fix.introGap,
+    fixListTop,
+    railTop,
+    captionTop,
   };
 }

@@ -5,6 +5,7 @@ import {
   centredGlyphStyle,
   centredNumberStyle,
   fontMetrics,
+  lineBoxHeight,
 } from './font-metrics';
 
 describe('fontMetrics', () => {
@@ -85,5 +86,16 @@ describe('centredNumberStyle', () => {
       centredNumberStyle({ fontFamily: 'Fraunces_500Medium', fontSize: 20, letterSpacing: 0.7 })
         .transform,
     ).toEqual([{ translateX: 0.35 }, { translateY: -0.23 }]);
+  });
+});
+
+describe('lineBoxHeight', () => {
+  it("is the font file's ascender to descender, taller than a line-height 1 number", () => {
+    expect(lineBoxHeight({ fontFamily: 'Unbounded_700Bold', fontSize: 30 })).toBe(37.2);
+    expect(lineBoxHeight({ fontFamily: 'Fraunces_700Bold', fontSize: 30 })).toBe(36.99);
+  });
+
+  it('leaves an unknown font to measure itself', () => {
+    expect(lineBoxHeight({ fontFamily: 'System', fontSize: 30 })).toBeUndefined();
   });
 });

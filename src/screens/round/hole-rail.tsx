@@ -26,6 +26,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { bezier, evenWhenReduced, railTick } from '@/components/motion';
 import { MaskedView } from '@/components/scores/score-grid-mask';
 import { ThemedText } from '@/components/themed-text';
+import { lineBoxHeight } from '@/theme/fonts/font-metrics';
 import { motion } from '@/theme/motion';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -37,9 +38,9 @@ interface HoleRailProps {
   shown: boolean;
   /** Read when `shown` changes: no motion, as the hole view is out of sight. */
   instant: boolean;
-  /** The band it is centred in. */
+  /** Screen y of the rail's top and of the caption's (`roundGeometry`). */
   top: number;
-  bottom: number;
+  captionTop: number;
   cards: readonly FixCard[];
   /** The centred hole. */
   hole: number;
@@ -52,7 +53,7 @@ export const HoleRail = memo(function HoleRail({
   shown,
   instant,
   top,
-  bottom,
+  captionTop,
   cards,
   hole,
   caption,
@@ -205,7 +206,7 @@ export const HoleRail = memo(function HoleRail({
       pointerEvents={shown ? 'box-none' : 'none'}
       accessibilityElementsHidden={!shown}
       importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
-      style={[styles.band, { top, height: Math.max(0, bottom - top) }, wrapper]}
+      style={[styles.band, { top }, wrapper]}
     >
       <View
         accessible
@@ -260,7 +261,13 @@ export const HoleRail = memo(function HoleRail({
           />
         </Svg>
       </View>
-      <RailCaption cards={cards} landed={caption} index={index} near={near} />
+      <RailCaption
+        cards={cards}
+        landed={caption}
+        index={index}
+        near={near}
+        gap={captionTop - top - railHeight}
+      />
     </Animated.View>
   );
 });
@@ -391,13 +398,16 @@ const RailCard = memo(function RailCard({
 
 /**
  * No lineHeight and no offset: the font's own line box centred in the 30 pt line is where a
- * browser puts a line-height 1 number, in every venue font.
+ * browser puts a line-height 1 number, in every venue font. It keeps that box's height, or iOS
+ * cuts the number to the 30 line.
  */
-function railNumberStyle({ fontFamily, fontSize, fontWeight }: TextStyle): TextStyle {
+function railNumberStyle(base: TextStyle): TextStyle {
+  const { fontFamily, fontSize, fontWeight } = base;
   return {
     fontFamily,
     fontSize,
     fontWeight,
+    height: lineBoxHeight(base),
     letterSpacing: 0,
     textAlign: 'center',
     includeFontPadding: false,
@@ -441,12 +451,15 @@ function RailCaption({
   landed,
   index,
   near,
+  gap,
 }: {
   cards: readonly FixCard[];
   /** The landed hole's, until the rail moves. */
   landed: FixCaption;
   index: number;
   near: SharedValue<number>;
+  /** Under the rail; below 0 it overlaps the rail's padding, which keeps the swipes there. */
+  gap: number;
 }) {
   const theme = useTheme();
   const { rail } = theme.fix;
@@ -485,9 +498,10 @@ function RailCaption({
     <LayoutAnimationConfig skipEntering>
       <View
         accessibilityLiveRegion="polite"
+        pointerEvents="none"
         style={[
           styles.caption,
-          { minHeight: rail.captionHeight, paddingHorizontal: rail.captionInset },
+          { marginTop: gap, minHeight: rail.captionHeight, paddingHorizontal: rail.captionInset },
         ]}
       >
         <Animated.View key={caption} entering={entering} exiting={exiting}>
@@ -503,7 +517,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    justifyContent: 'center',
   },
   mask: {
     flex: 1,
