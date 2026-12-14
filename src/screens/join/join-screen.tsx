@@ -28,12 +28,12 @@ import { useTheme } from '@/theme/theme-provider';
 import { HELP_COPY } from '../help-copy';
 import { useJoinFlow } from './use-join-flow';
 
-const UNDER_HEADER = 70;
-const MIN_UNDER_HEADER = 40;
+/** The share of the free space above the stack: a touch over the middle reads as centred. */
+const ABOVE_SHARE = 0.45;
+const MIN_UNDER_HEADER = 32;
 const LINE_ABOVE = 30;
 const LINE_HEIGHT = 44;
 const LINE_BELOW = 34;
-const MIN_ABOVE_NAV = 40;
 
 const ERRORS = {
   wrongCode: "That code doesn't match a round. Check your receipt.",
@@ -79,10 +79,10 @@ export function JoinScreen({
   const navSpace = useBottomNavSpace();
   const { codeBoxHeight } = theme.layout;
   const windowSize = Math.min(318, width - 72);
-  // A short screen gives up some of the gap under the header, never the gaps around the line.
+  // The window, its line and the boxes centre as one stack between the header and the nav.
   const stack = windowSize + LINE_ABOVE + LINE_HEIGHT + LINE_BELOW + codeBoxHeight;
-  const room = height - navSpace - headerBottom - stack - MIN_ABOVE_NAV;
-  const windowTop = headerBottom + Math.max(MIN_UNDER_HEADER, Math.min(UNDER_HEADER, room));
+  const free = height - navSpace - headerBottom - stack;
+  const windowTop = headerBottom + Math.max(MIN_UNDER_HEADER, free * ABOVE_SHARE);
   const lineTop = windowTop + windowSize + LINE_ABOVE;
   const boxesTop = lineTop + LINE_HEIGHT + LINE_BELOW;
   const lineShift = headerBottom + 58 - lineTop;
