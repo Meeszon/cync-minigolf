@@ -1,7 +1,6 @@
 export const ROUND_COPY = {
   first: 'Who’s first?',
-  /** Balanced on two lines: on one, the cue's tracked caps run edge to edge on a small phone. */
-  firstCue: 'Place your ball\nin the white circle',
+  firstCue: 'Place your ball in the white circle.',
   firstLabel: 'Who’s first? Place your ball in the white circle.',
   cue: 'To putt',
   teeCue: 'Place your ball',

@@ -86,9 +86,9 @@ tracking, each number nudged to its optical centre). The row stands 8 above the 
   4.62 / 6.38 with round caps.
 - The dial circle has a gap round the tee: nothing within 82 of the circle's top point.
 - It looks like a tee wait between turns (6a) (owner, 14 Dec): the label under the spot, in the
-  same place and styles as a turn's, reads "Who's first?" (the name's style) over "PLACE YOUR
-  BALL / IN THE WHITE CIRCLE" (the cue's caps, on two balanced lines: on one line the cue's
-  tracked caps measure 320 of the 327 a 375-wide phone leaves, edge to edge). VoiceOver reads
+  same place as a turn's, reads "Who's first?" (the name's style) over "Place your ball in the
+  white circle." in the subtext style (Lexend 16/22, secondary), like the rest of the app's
+  subtexts (owner: not the cue's caps). VoiceOver reads
   "Who's first? Place your ball in the white circle."
 - The spot stays empty and no ball shows: all balls wait out of sight under the screen (at 180°),
   showing the venue logo. Unlike a turn, no ball waits at next up, as nobody is up yet.

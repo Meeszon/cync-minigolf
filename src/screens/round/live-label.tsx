@@ -120,7 +120,8 @@ export const LiveLabel = memo(function LiveLabel({
           </ThemedText>
           {waiting ? (
             <ThemedText
-              variant="cue"
+              variant="body"
+              color={theme.colors.textSecondary}
               style={[styles.centre, { marginTop: theme.round.labelCueGap }]}
             >
               {ROUND_COPY.firstCue}
