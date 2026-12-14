@@ -20,9 +20,14 @@ One screen, two layers. The header buttons and the nav hold still on the swap.
 
 ### Menu
 
-- Content from 130, 24 at the sides. The header, title or status, coupon and tabs hold still (owner, 14 Dec); only the cards scroll, each category on its own. They go under the tabs through a fade mask: gone at the tabs' bottom edge, whole 14 below it, 4 above a resting first card; a soft fade from 280 to 64 above the bottom. When the coupon's room opens or closes the list's top moves with it.
+- Content from 130, 24 at the sides. Sticky tabs, Mask (owner, 14 Dec, from the prototypes): the header row holds still; the title or status, the coupon and the cards scroll as one, and the tabs ride up with them until they stand 12 under the header, then stick there. One mask over the scroll, no colour bands (the ground shows through):
+  - under the header: gone at the header's bottom, whole at the title's top at rest (cosine), so nothing shows behind the buttons;
+  - from 12 above the tabs to their bottom nothing shows, moving with the tabs, so their fill never has a card behind it; stuck, that hides all between the header and the tabs;
+  - under the tabs a 48 cosine fade that grows in over the first 40 of scroll, so a resting first card is never dimmed;
+  - at the bottom: whole down to 200 above the bottom (just over the View order pill), gone at the nav's icons (64).
+- The coupon's room opens and closes in the scroll; the tabs' resting place moves with it. A tap on the status bar scrolls to the top.
 - Title "Drinks & snacks" (24/34) and a 15/21 line at 75%: "Brought straight to whichever hole you’re on." / "Brought to table 12." / "Scan the code on your table to order."
-- Drinks · Snacks · Sweets: 56 high, radius 22, 6 padding; a white 44-high thumb, radius 16, slides in 300 ms; labels 12 caps, a dark copy clipped to the thumb. The list comes in from its side (24, 260 ms), at its top; the one leaving keeps its place as it goes.
+- Drinks · Snacks · Sweets: 56 high, radius 22, 6 padding; a white 44-high thumb, radius 16, slides in 300 ms; labels 12 caps, a dark copy clipped to the thumb. The list comes in from its side (24, 260 ms). Switching with the tabs stuck puts the new list just under them (they stay stuck), the leaving one going from where it was; at rest nothing scrolls. A short list still leaves room to scroll the tabs to stuck.
 - Cards: 104 high, radius 24, gap 12, 12 padding: an 88 picture at the left, standing 4 into the bottom padding, then name 16/21, detail 13/18 at 75%, price 16/20 ("Free" and the struck price beside it under the coupon). A photo where there is one (the five bottles: square, the bottle cut off at its bottom, no shadow, as on the board), else a drawing; photos are fetched into the image cache shortly after launch.
 - Stepper, 110 × 40, at the right: − (40, glass), the count (30), + (40). At 0 only a white + with an ink icon; once there is one − and the count fade in and + cross-fades to glass (180 ms). Numbers tick 4 up or down in 180 ms. The list ends with 220 of space.
 - White pill, 56 high, 122 above the bottom, only with something in the order (opacity 200 ms, rise 8 in 320 ms): the count in an ink circle, "View order" ("Add to tab" with a tab open), the subtotal.

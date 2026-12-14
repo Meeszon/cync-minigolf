@@ -13,7 +13,9 @@ import { motion } from '@/theme/motion';
 import { couponLanding } from './coupon-landing';
 import { ticketLayout } from './order-menu-layout';
 
-const ROOM = ticketLayout.above + ticketLayout.height;
+export const TICKET_ROOM = ticketLayout.above + ticketLayout.height;
+
+export type TicketMotion = ReturnType<typeof useTicketMotion>;
 
 /** The room under the title opens and closes; the ticket lands in it. `away`: nobody sees it. */
 export function useTicketMotion(shown: boolean, away: boolean) {
@@ -50,7 +52,9 @@ export function useTicketMotion(shown: boolean, away: boolean) {
 
   const { from, scale } = motion.orderMenu.ticket;
   return {
-    room: useAnimatedStyle(() => ({ height: ROOM * room.get() })),
+    /** How far the room is open, 0 to 1. */
+    open: room,
+    room: useAnimatedStyle(() => ({ height: TICKET_ROOM * room.get() })),
     ticket: useAnimatedStyle(() => {
       const left = reduceMotion ? 0 : 1 - land.get();
       return {

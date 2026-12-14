@@ -1,20 +1,25 @@
 import { StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useBottomNavSpace } from '@/components/nav/bottom-nav';
 import { useHeaderBottom } from '@/components/screen/screen-header';
+import { SEGMENTS } from '@/components/segmented-tabs';
 import { useOrder } from '@/order/app-order';
 import { cartMoney } from '@/order/cart';
+import type { MenuCategoryId } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
 import { CategoryTabs } from './category-tabs';
 import { CouponTicket } from './coupon-ticket';
-import { EdgeFade } from './edge-fade';
 import { ItemLists } from './item-lists';
+import { MenuMask } from './menu-mask';
 import { menuLayout } from './order-menu-layout';
 import { OrderPill } from './order-pill';
 import { OrderStatus } from './order-status';
 import { statusView, type StatusTile } from './order-view';
+import { useMenuScroll } from './use-menu-scroll';
+import { useTicketMotion } from './use-ticket-motion';
 
 interface OrderMenuProps {
   /** Your order is over it. */
@@ -25,7 +30,7 @@ interface OrderMenuProps {
   onReview: () => void;
 }
 
-/** The title, the coupon and the tabs hold still; only the cards scroll, under the tabs. */
+/** The title, the coupon and the cards scroll as one under the header; the tabs stick under it. */
 export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProps) {
   const theme = useTheme();
   const headerBottom = useHeaderBottom();
@@ -41,35 +46,78 @@ export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProp
     })),
   );
   const money = useOrder(cartMoney);
+  const coupon = round?.coupon ?? false;
+  const ticket = useTicketMotion(coupon, away);
+  const {
+    ref,
+    onScroll,
+    onStatusLayout,
+    contentTop,
+    listsMinHeight,
+    tabsTop,
+    tabsStyle,
+    strength,
+    lift,
+    leave,
+  } = useMenuScroll(ticket.open);
   const { nav, segments } = menuLayout;
+  const inset = theme.layout.screenInset;
+
+  const pick = (next: MenuCategoryId) => {
+    if (next !== category) leave(category);
+    setCategory(next);
+  };
 
   return (
     <>
-      <View
-        testID="order-menu"
-        style={[styles.fill, { paddingTop: headerBottom + menuLayout.belowHeader }]}
-      >
-        <View style={{ paddingHorizontal: theme.layout.screenInset }}>
-          <OrderStatus view={statusView({ tab, paid, table, round })} onOpen={onOpen} />
-          <CouponTicket
-            shown={round?.coupon ?? false}
-            away={away}
-            print={couponPrint ?? theme.colors.ink}
-            freeItem={money.freeItem}
-          />
-          <View style={{ marginTop: segments.above }}>
-            <CategoryTabs active={category} onPick={setCategory} />
-          </View>
-        </View>
-        <View style={styles.fill}>
-          <EdgeFade
-            top={segments.fade}
-            bottomGone={navSpace + nav.fadeGone}
-            bottomFull={navSpace + nav.fadeFull}
+      <View testID="order-menu" style={styles.fill}>
+        {/* First, so VoiceOver reads the tabs before the cards. */}
+        <Animated.View
+          pointerEvents="box-none"
+          style={[styles.tabs, { left: inset, right: inset }, tabsStyle]}
+        >
+          <CategoryTabs active={category} onPick={pick} />
+        </Animated.View>
+        <MenuMask
+          edges={{
+            topGone: headerBottom,
+            topFull: contentTop,
+            bottomGone: navSpace + nav.fadeGone,
+            bottomFull: navSpace + nav.fadeFull,
+          }}
+          tabsTop={tabsTop}
+          strength={strength}
+        >
+          <Animated.ScrollView
+            ref={ref}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            scrollsToTop={!away}
+            showsVerticalScrollIndicator={false}
+            style={styles.fill}
+            contentContainerStyle={{ paddingTop: contentTop, paddingHorizontal: inset }}
           >
-            <ItemLists active={category} away={away} />
-          </EdgeFade>
-        </View>
+            <View onLayout={onStatusLayout}>
+              <OrderStatus view={statusView({ tab, paid, table, round })} onOpen={onOpen} />
+            </View>
+            <CouponTicket
+              shown={coupon}
+              motion={ticket}
+              print={couponPrint ?? theme.colors.ink}
+              freeItem={money.freeItem}
+            />
+            <View style={{ height: segments.above + SEGMENTS.height }} />
+            <View
+              style={{
+                minHeight: listsMinHeight,
+                paddingTop: segments.below,
+                paddingBottom: navSpace + nav.listEnd,
+              }}
+            >
+              <ItemLists active={category} lift={lift} />
+            </View>
+          </Animated.ScrollView>
+        </MenuMask>
       </View>
       <OrderPill money={money} tabOpen={tab !== null} onPress={onReview} />
     </>
@@ -79,5 +127,10 @@ export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProp
 const styles = StyleSheet.create({
   fill: {
     flex: 1,
+  },
+  tabs: {
+    position: 'absolute',
+    top: 0,
+    zIndex: 1,
   },
 });

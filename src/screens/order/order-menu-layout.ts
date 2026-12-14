@@ -2,12 +2,16 @@
 export const menuLayout = {
   belowHeader: 32,
   headerGone: 160,
-  nav: { fadeGone: -42, fadeFull: 174, pill: 16, listEnd: 114 },
+  nav: { fadeGone: -42, fadeFull: 94, pill: 16, listEnd: 114 },
   status: { indent: 6, height: 59, lineGap: 4, tileGap: 12 },
   tile: { size: 64, top: 2, radius: 20, picture: 56, icon: 26 },
   badge: { size: 24, padX: 7, offset: -4 },
-  /** Under the tabs the cards fade out over `fade`, whole again before the first card. */
-  segments: { above: 36, below: 18, fade: 14 },
+  segments: { above: 36, below: 18 },
+  /**
+   * The tabs stick `aboveTabs` under the header, with the content hidden from there to their
+   * bottom; under them it eases back in over `fade`, a fade that grows in over the first `grows` of scroll.
+   */
+  sticky: { aboveTabs: 12, fade: 48, grows: 40 },
   pill: { padLeft: 8, padRight: 22, gap: 12, count: 40, countPad: 10 },
 } as const;
 
