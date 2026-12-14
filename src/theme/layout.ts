@@ -127,7 +127,9 @@ export const fixLayout = {
     card: 64,
     cardHeight: 92,
     radius: 18,
-    numberHeight: 34,
+    /** The number's line (line-height 1), the gap, the tag's line: on cards with no tag, 0 tall. */
+    numberHeight: 30,
+    gap: 8,
     tagHeight: 12,
     tagOpacity: 0.75,
     ring: 1,
@@ -136,6 +138,8 @@ export const fixLayout = {
     fadeOver: 230,
     shrink: 0.3,
     fade: 0.55,
+    /** How far past half way the centre goes before the next card takes the colour. */
+    nearSlack: 4,
     triangleWidth: 12,
     triangleHeight: 7,
     triangleTop: 22,

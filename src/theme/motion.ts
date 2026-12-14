@@ -62,6 +62,8 @@ export const motion = {
     railFrom: -6,
     railScaleIn: 0.96,
     railScaleOut: 0.98,
+    /** A card turning white or back as it becomes or stops being the nearest: CSS ease-out. */
+    colour: 160,
     dial: { out: 140, in: 280, delay: 170 },
     caption: 200,
     chip: { duration: 200, scale: 0.92 },

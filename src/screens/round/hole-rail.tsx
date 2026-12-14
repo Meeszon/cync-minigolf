@@ -1,5 +1,12 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+  type TextStyle,
+} from 'react-native';
 import Animated, {
   interpolateColor,
   useAnimatedReaction,
@@ -18,11 +25,10 @@ import { Icon } from '@/components/icon';
 import { bezier, evenWhenReduced, haptics } from '@/components/motion';
 import { MaskedView } from '@/components/scores/score-grid-mask';
 import { ThemedText } from '@/components/themed-text';
-import { centredNumberStyle } from '@/theme/fonts/font-metrics';
 import { useTheme } from '@/theme/theme-provider';
 
 import { FIX_COPY } from './fix-copy';
-import { railCentred, railFade, railRestingAt } from './hole-rail-frame';
+import { railFade, railNearest, railRestingAt } from './hole-rail-frame';
 import type { FixCaption, FixCard } from './fix-view';
 
 interface HoleRailProps {
@@ -70,6 +76,10 @@ export const HoleRail = memo(function HoleRail({
   /** A tapped card the rail is gliding to; the cards it passes are not landings. */
   const aimed = useSharedValue(-1);
   const landed = useSharedValue(index);
+  /** The card nearest the centre, white while it is; the list follows on landing. */
+  const near = useSharedValue(index);
+  /** Colours switch without the cross-fade, as on opening. */
+  const instantColour = useSharedValue(false);
 
   const latest = useRef({ cards, onGoTo, shown });
   useEffect(() => {
@@ -88,12 +98,19 @@ export const HoleRail = memo(function HoleRail({
     onBeginDrag: () => {
       dragging.set(true);
       aimed.set(-1);
+      instantColour.set(false);
     },
     onEndDrag: () => dragging.set(false),
     onMomentumBegin: () => coasting.set(true),
     onMomentumEnd: () => coasting.set(false),
   });
-  const { slot } = rail;
+  const { slot, nearSlack } = rail;
+  useAnimatedReaction(
+    () => railNearest(x.get(), slot, reachable, near.get(), nearSlack),
+    (i) => {
+      if (i !== near.get()) near.set(i);
+    },
+  );
   useAnimatedReaction(
     () => (dragging.get() || coasting.get() ? -1 : railRestingAt(x.get(), slot, reachable)),
     (i) => {
@@ -119,6 +136,7 @@ export const HoleRail = memo(function HoleRail({
     if (!shown || (!opening && index === landed.get())) return;
     landed.set(index);
     aimed.set(index);
+    instantColour.set(opening);
     dragging.set(false);
     coasting.set(false);
     scrollTo(index, !opening && !reduceMotion);
@@ -128,6 +146,7 @@ export const HoleRail = memo(function HoleRail({
   const pick = (i: number) => {
     if (i === landed.get()) return;
     aimed.set(i);
+    instantColour.set(false);
     scrollTo(i, !reduceMotion);
   };
   const stepBy = (by: 1 | -1) => {
@@ -210,6 +229,9 @@ export const HoleRail = memo(function HoleRail({
                 card={card}
                 i={i}
                 x={x}
+                near={near}
+                centred={i === index}
+                instantColour={instantColour}
                 left={side + i * slot}
                 still={reduceMotion}
                 onPress={card.reachable ? () => pick(i) : undefined}
@@ -243,6 +265,9 @@ const RailCard = memo(function RailCard({
   card,
   i,
   x,
+  near,
+  centred,
+  instantColour,
   left,
   still,
   onPress,
@@ -250,50 +275,69 @@ const RailCard = memo(function RailCard({
   card: FixCard;
   i: number;
   x: SharedValue<number>;
+  near: SharedValue<number>;
+  /** Read once, for the colour it starts in. */
+  centred: boolean;
+  instantColour: SharedValue<boolean>;
   left: number;
   still: boolean;
   onPress?: () => void;
 }) {
   const theme = useTheme();
   const rail = theme.fix.rail;
-  const number = useMemo(() => centredNumberStyle(theme.text.railNumber), [theme]);
+  const number = useMemo(() => railNumberStyle(theme.text.railNumber), [theme]);
   const { slot } = rail;
   const fills = [theme.colors.stepperFill, theme.colors.primaryFill];
   const inks = [theme.colors.text, theme.colors.ink];
   const reachable = card.reachable;
+  const later = theme.colors.placeholder;
+  const curve = useMemo(
+    () => ({
+      ...evenWhenReduced,
+      duration: theme.motion.holePicker.colour,
+      easing: bezier(theme.motion.cssEaseOut),
+    }),
+    [theme],
+  );
+
+  const lit = useSharedValue(centred ? 1 : 0);
+  useAnimatedReaction(
+    () => near.get() === i,
+    (on, was) => {
+      if (was === null || on === was) return;
+      lit.set(instantColour.get() ? Number(on) : withTiming(Number(on), curve));
+    },
+  );
 
   const frame = useAnimatedStyle(() => {
     const f = railFade(i * slot - x.get(), rail, still);
     return { opacity: f.opacity, transform: [{ scale: f.scale }] };
   });
   const fill = useAnimatedStyle(() =>
-    reachable
-      ? { backgroundColor: interpolateColor(railCentred(i * slot - x.get(), slot), [0, 1], fills) }
-      : {},
+    reachable ? { backgroundColor: interpolateColor(lit.get(), [0, 1], fills) } : {},
   );
   const ink = useAnimatedStyle(() =>
-    reachable
-      ? { color: interpolateColor(railCentred(i * slot - x.get(), slot), [0, 1], inks) }
-      : {},
+    reachable ? { color: interpolateColor(lit.get(), [0, 1], inks) } : {},
   );
   const dot = useAnimatedStyle(() =>
-    reachable
-      ? { backgroundColor: interpolateColor(railCentred(i * slot - x.get(), slot), [0, 1], inks) }
-      : {},
+    reachable ? { backgroundColor: interpolateColor(lit.get(), [0, 1], inks) } : {},
   );
-  const later = theme.colors.placeholder;
 
   return (
-    <Animated.View
-      style={[styles.slot, { left, top: rail.pad, width: slot, height: rail.slotHeight }, frame]}
-    >
+    <View style={[styles.slot, { left, top: rail.pad, width: slot, height: rail.slotHeight }]}>
       <Pressable disabled={!onPress} onPress={onPress} accessible={false}>
         <Animated.View
           style={[
             styles.card,
-            { width: rail.card, height: rail.cardHeight, borderRadius: rail.radius },
+            {
+              width: rail.card,
+              height: rail.cardHeight,
+              borderRadius: rail.radius,
+              gap: rail.gap,
+            },
             reachable ? null : { borderWidth: rail.ring, borderColor: theme.colors.cardRing },
             fill,
+            frame,
           ]}
         >
           <View style={[styles.centre, { height: rail.numberHeight }]}>
@@ -304,7 +348,7 @@ const RailCard = memo(function RailCard({
               {String(card.hole)}
             </Animated.Text>
           </View>
-          <View style={[styles.centre, { height: rail.tagHeight }]}>
+          <View style={[styles.centre, { height: card.now ? rail.tagHeight : 0 }]}>
             {card.now ? (
               <Animated.Text
                 allowFontScaling={false}
@@ -337,9 +381,25 @@ const RailCard = memo(function RailCard({
           ) : null}
         </Animated.View>
       </Pressable>
-    </Animated.View>
+    </View>
   );
 });
+
+/**
+ * No lineHeight and no offset: the font's own line box centred in the 30 pt line is where a
+ * browser puts a line-height 1 number, in every venue font.
+ */
+function railNumberStyle({ fontFamily, fontSize, fontWeight }: TextStyle): TextStyle {
+  return {
+    fontFamily,
+    fontSize,
+    fontWeight,
+    letterSpacing: 0,
+    textAlign: 'center',
+    includeFontPadding: false,
+    fontVariant: ['tabular-nums'],
+  };
+}
 
 /** Each caption fades in as it comes. */
 function RailCaption({ caption }: { caption: FixCaption }) {

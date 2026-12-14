@@ -13,10 +13,21 @@ export function railFade(dx: number, rail: RailFade, still: boolean) {
   return { scale: still ? 1 : 1 - rail.shrink * t, opacity: 1 - rail.fade * t };
 }
 
-/** How far a card has turned white: 1 centred, 0 a slot or more away. */
-export function railCentred(dx: number, slot: number) {
+/**
+ * The card nearest the centre at `offset`, of the first `count`. It stays `was` until the centre is
+ * `slack` past the half-way point, so a finger resting there does not flicker the colours.
+ */
+export function railNearest(
+  offset: number,
+  slot: number,
+  count: number,
+  was: number,
+  slack: number,
+) {
   'worklet';
-  return Math.max(0, 1 - Math.abs(dx) / slot);
+  const i = Math.max(0, Math.min(count - 1, Math.round(offset / slot)));
+  if (i === was || was < 0 || was >= count) return i;
+  return Math.abs(offset - was * slot) > slot / 2 + slack ? i : was;
 }
 
 /** The card the rail rests on at `offset`, or -1 between cards. */

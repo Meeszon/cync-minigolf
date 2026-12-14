@@ -1,4 +1,4 @@
-import { railCentred, railFade, railRestingAt } from './hole-rail-frame';
+import { railFade, railNearest, railRestingAt } from './hole-rail-frame';
 
 const rail = { fadeOver: 230, shrink: 0.3, fade: 0.55 };
 
@@ -17,11 +17,23 @@ describe('railFade', () => {
   });
 });
 
-describe('railCentred', () => {
-  it('is white at the centre, clear a slot away', () => {
-    expect(railCentred(0, 76)).toBe(1);
-    expect(railCentred(38, 76)).toBe(0.5);
-    expect(railCentred(-100, 76)).toBe(0);
+describe('railNearest', () => {
+  it('names the card nearest the centre, held to the cards that can be reached', () => {
+    expect(railNearest(0, 76, 4, 0, 4)).toBe(0);
+    expect(railNearest(152, 76, 4, 0, 4)).toBe(2);
+    expect(railNearest(-60, 76, 4, 0, 4)).toBe(0);
+    expect(railNearest(600, 76, 4, 3, 4)).toBe(3);
+  });
+
+  it('keeps the card it had until the centre is past half way by the slack', () => {
+    expect(railNearest(40, 76, 4, 0, 4)).toBe(0);
+    expect(railNearest(42.5, 76, 4, 0, 4)).toBe(1);
+    expect(railNearest(36, 76, 4, 1, 4)).toBe(1);
+    expect(railNearest(33.5, 76, 4, 1, 4)).toBe(0);
+  });
+
+  it('starts over when the card it had can no longer be reached', () => {
+    expect(railNearest(76, 76, 2, 5, 4)).toBe(1);
   });
 });
 

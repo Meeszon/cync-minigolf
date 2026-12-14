@@ -57,19 +57,23 @@ list's heading (`roundGeometry().introTop / introBottom`), full width.
 - Edge mask: the rail fades out to both sides (transparent → solid at 22% and 78% → transparent).
 - A white triangle above the centre card: 12 wide, 7 tall, pointing down, 22 from the rail's top,
   90%.
-- Card 64 × 92, radius 18: the hole number (display 700 30, tabular, centred on its 34 box from
-  the font's metrics, `centredNumberStyle`), under it a 12 tall tag line (9 px, 600, caps,
-  0.9 tracking, 75%): "Now" on the hole being played. The tag line is there on every card, so the
-  numbers line up.
+- Card 64 × 92, radius 18, a centred column 8 apart: the hole number on a 30 tall line (display
+  700 30, tabular, line-height 1: the font's own line box centred on it, as a browser does, so no
+  per-font offset), then the tag line (9 px, 600, caps, 0.9 tracking, 75%, 12 tall): "Now" on the
+  hole being played. On every other card the tag line is empty and 0 tall, the gap stays, so the
+  number sits 6 lower: its line at 21–51 on the Now card, 27–57 on the rest.
   - centred: white, the number in the venue ink;
   - played, not centred: white 12%, white number;
   - later holes: no fill, a 1 px ring at 18%, the number at 50%; they take no tap and the rail
     cannot reach them (it stops at the hole being played);
   - a hole with a fixed score (or one changed here): a 5 px dot 8 from the top right, in the
     number's colour.
-- Every scroll frame, on the UI thread: t = min(1, distance from the centre / 230); scale
-  1 − 0.3 t, opacity 1 − 0.55 t. A card's fill and number turn from played to centred over the
-  last slot of travel, so the white card follows the finger.
+- Every scroll frame, on the UI thread: t = min(1, distance from the centre / 230); the card
+  scales 1 − 0.3 t, opacity 1 − 0.55 t.
+- Colour: the card nearest the centre is the centred one, live as the rail scrolls; its fill and
+  number cross-fade to centred (160, CSS ease-out) and the one before fades back. The next card
+  takes over 4 past half way, so a finger resting there does not flicker it. On opening the
+  colours are set without the cross-fade.
 - **Caption** under the rail (at least 44 tall, 32 in from each side, Lexend 15/22 at 85%,
   centred):
   - on the hole being played, nothing changed: "**Playing now.** Swipe back to fix an earlier
@@ -105,9 +109,11 @@ out of sight); the caller may name the hole to open on.
 
 ### 2. Picking a hole
 
-Swipe the rail: it snaps one hole at a time, mandatory, and stops at the hole being played. A tap
-on a played card glides it to the centre. When the rail lands on a new hole: a `tick`, then the
-title, the list and the caption follow it. The draft is kept per hole, so changes on hole 3
+Swipe the rail: iOS's own paging snaps it one hole at a time, even on a hard flick
+(`snapToInterval` 76, `decelerationRate` fast, `disableIntervalMomentum`), and it stops at the hole
+being played (later cards show and bounce into view, but cannot be reached). A tap on a played card
+glides it to the centre. The centred card's colour follows the finger; when the rail lands on a new
+hole: a `tick`, then the title, the list and the caption follow it. The draft is kept per hole, so changes on hole 3
 survive a look at hole 5. VoiceOver reads the rail as one adjustable control ("Hole to fix: 3";
 swipe up or down).
 
@@ -151,7 +157,8 @@ still count.
 
 ### 9. Reduce Motion
 
-No scale or movement anywhere: the cards keep their size (they still fade by distance), the rail
+No scale or movement anywhere: the cards keep their size (they still fade by distance and still
+cross-fade their colour), the rail
 fades in and out over 200 ms, a tapped card jumps to the centre, the count and chip only fade.
 
 ## Motion
@@ -192,9 +199,11 @@ The ground, the header row, the list's box and the nav never move or fade.
 - **Back to n's n** is the game's count, not the count when the row was first touched (the board):
   the draft is not sent until closing, so they are the same unless another phone fixed it
   meanwhile, and then the game's count is the one to go back to.
-- **The centred card's colour** turns over the last slot of travel instead of switching when the
-  centre passes half way, so the white card never pops mid-swipe.
-- **The tag line** is kept on every card, so the numbers line up.
+- **The colour** switches 4 past half way instead of at it, so it cannot flicker under a resting
+  finger.
+- **The list, title and caption** follow the centred hole on landing, not live (the board updates
+  them while scrolling): one hole a swipe lands within a few hundred ms, and re-rendering the list
+  on the JS thread mid-swipe would cost the rail frames. The card's colour is live.
 
 ## Shared components
 
