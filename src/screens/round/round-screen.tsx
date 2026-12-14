@@ -12,7 +12,7 @@ import { Toast, useToast } from '@/components/toast';
 import type { BallId, GameState, Round } from '@/domain';
 import { HoleInOneLayer, type HoleInOneHandle } from '@/screens/hole-in-one/hole-in-one-layer';
 import { useHoleInOne } from '@/screens/hole-in-one/use-hole-in-one';
-import { useTheme } from '@/theme/theme-provider';
+import { useTheme, useVenue } from '@/theme/theme-provider';
 import { useVenueFeatures } from '@/venue/venue-store';
 
 import { FIX_COPY } from './fix-copy';
@@ -25,6 +25,7 @@ import { setScoresShown, useRoundPage } from './round-page';
 import { navLabel, roundView } from './round-view';
 import { ScoresLayer } from './scores-layer';
 import { scoresView } from './scores-view';
+import { useCourseNote } from './use-course-note';
 import { useFixScore } from './use-fix-score';
 import { useMomentStage } from './use-moment-stage';
 import { useNavAway } from './use-nav-away';
@@ -75,6 +76,8 @@ export function RoundScreen({
   const toast = useToast();
   const showToast = toast.show;
   const features = useVenueFeatures();
+  const { courses } = useVenue();
+  useCourseNote(round, game, courses, showToast);
 
   const { phase, sheetOpen, openSheet, closeSheet } = useRoundPhase(
     game.status,

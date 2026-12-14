@@ -2,6 +2,7 @@ import type {
   BallId,
   BallScore,
   Coupon,
+  CourseId,
   GameRules,
   GameState,
   HoleFinish,
@@ -13,6 +14,7 @@ import type {
   RoundEvent,
   RunningScore,
 } from './types';
+import { cardEvents, courseInPlay } from './courses';
 
 interface HoleTrack {
   strokes: number;
@@ -47,12 +49,40 @@ interface Fold {
   coupon: Coupon | null;
 }
 
-/** A pure fold over every event of the round, in any order; each `seq` applies once. */
+/**
+ * A pure fold over every event of the round, in any order; each `seq` applies once. With several
+ * courses, the card of the course in play (`courseInPlay`), or of `on`; each keeps its own card.
+ */
 export function gameState(
   round: Round,
   events: readonly RoundEvent[],
   rules: GameRules,
+  on?: CourseId,
 ): GameState {
+  const courses = round.courses ?? [];
+  if (courses.length < 2) return cardState(round, events, rules);
+  const sorted = normalize(events);
+  const id = on ?? courseInPlay(round, sorted).id;
+  const cards = courses.map((c) => {
+    const onCard = cardEvents(round, sorted, c.id!);
+    return { onCard, game: cardState({ ...round, course: c }, onCard, rules) };
+  });
+  const game =
+    cards[courses.findIndex((c) => c.id === id)]?.game ?? cardState(round, sorted, rules);
+  // A coupon earned on another card stays given: the first earned wins.
+  const earned = cards
+    .filter((card) => card.game.coupon)
+    .map(({ game: { coupon }, onCard }) => ({
+      coupon: coupon!,
+      seq: onCard.find(
+        (e) => e.type === 'ballHoled' && e.ball === coupon!.ball && e.hole === coupon!.hole,
+      )!.seq,
+    }))
+    .sort((a, b) => a.seq - b.seq)[0];
+  return { ...game, coupon: earned?.coupon ?? null };
+}
+
+function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules): GameState {
   const holes = round.course.holes;
   const order = round.balls.map((b) => b.id);
   const fold: Fold = {

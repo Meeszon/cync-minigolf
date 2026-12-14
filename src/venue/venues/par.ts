@@ -9,8 +9,7 @@ const fern: VenueCourse = {
   name: 'Fern',
   line: 'Our friendly course. Gentle slopes, good for a first round.',
   skill: 2,
-  holes: 18,
-  par: 50,
+  pars: [2, 3, 2, 3, 4, 2, 3, 3, 2, 3, 2, 4, 3, 2, 3, 4, 2, 3],
   island: require('../../../assets/courses/fern.png'),
   colors: {
     ink: '#166645',
@@ -31,8 +30,7 @@ const slate: VenueCourse = {
   name: 'Slate',
   line: 'Our tricky course. Tight corners and long putts.',
   skill: 3,
-  holes: 18,
-  par: 56,
+  pars: [3, 3, 2, 4, 3, 3, 4, 2, 3, 3, 4, 3, 2, 4, 3, 3, 4, 3],
   island: require('../../../assets/courses/slate.png'),
   colors: {
     ink: '#1E4558',
@@ -78,6 +76,6 @@ export const par: Venue = {
   // OPEN: Sales tax
   rules: { strokeCap: 9, salesTaxPercent: 8 },
   features: { order: true, coupon: true, stats: true },
-  // OPEN: PAR courses
+  // OPEN: Switching course mid-round
   courses: [fern, slate],
 };

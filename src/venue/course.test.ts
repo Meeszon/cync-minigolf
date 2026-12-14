@@ -1,4 +1,12 @@
-import { courseOf, hasCourses, withCourse } from './course';
+import {
+  courseOf,
+  groundCourse,
+  hasCourses,
+  holesOf,
+  parOf,
+  roundCourses,
+  withCourse,
+} from './course';
 import { venues } from './venues';
 
 const { par, cync } = venues;
@@ -39,11 +47,28 @@ describe('courses', () => {
 
   it('gives each course its own ground and the facts the board shows', () => {
     const courses = par.courses ?? [];
-    expect(courses.map((c) => [c.name, c.holes, c.par, c.skill])).toEqual([
+    expect(courses.map((c) => [c.name, holesOf(c), parOf(c), c.skill])).toEqual([
       ['Fern', 18, 50, 2],
       ['Slate', 18, 56, 3],
     ]);
     const grounds = courses.map((c) => c.gradients.ground.colors.join());
     expect(new Set(grounds).size).toBe(courses.length);
+  });
+
+  it('gives a round the courses with their holes and pars, PAR only', () => {
+    const [fern, slate] = roundCourses(par);
+    expect(fern.id).toBe('fern');
+    expect(slate.holes).toHaveLength(18);
+    expect(slate.holes[0]).toEqual({ number: 1, par: 3 });
+    expect(slate.holes.reduce((sum, h) => sum + h.par, 0)).toBe(56);
+    expect(roundCourses(cync)).toEqual([]);
+  });
+
+  it('grounds the app on the round’s course while in one, else on the pick', () => {
+    const [fern, slate] = roundCourses(par);
+    const round = { joinCode: '1', course: slate, courses: [fern, slate], balls: [] };
+    expect(groundCourse(round, 'fern')).toBe('slate');
+    expect(groundCourse(null, 'fern')).toBe('fern');
+    expect(groundCourse({ ...round, course: { holes: [] } }, 'fern')).toBe('fern');
   });
 });

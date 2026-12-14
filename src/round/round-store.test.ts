@@ -333,4 +333,45 @@ describe('the round store', () => {
       expect(storage.data.get(JOIN_CODE_KEY)).toBeUndefined();
     });
   });
+
+  describe('on a venue with several courses', () => {
+    const fern = { id: 'fern', holes: fakeRound.course.holes };
+    const slate = {
+      id: 'slate',
+      holes: [
+        { number: 1, par: 3 },
+        { number: 2, par: 4 },
+      ],
+    };
+    const parRound: Round = { ...fakeRound, course: fern, courses: [fern, slate] };
+
+    async function joinPar(pickedCourse: string | null) {
+      const { service, push } = fakeService(parRound);
+      const store = createRoundStore({ service, storage: memoryStorage(), rules, pickedCourse });
+      await store.getState().join(parRound.joinCode);
+      return { store, push };
+    }
+
+    it('shows the pick until a ball lands on a tee', async () => {
+      const { store } = await joinPar('slate');
+      expect(store.getState().round?.course).toBe(slate);
+      store.getState().setPickedCourse('fern');
+      expect(store.getState().round?.course).toBe(fern);
+    });
+
+    it('moves to the course of the tee a ball lands on, keeping the round’s screen', async () => {
+      const { store, push } = await joinPar('fern');
+      const before = store.getState().round!;
+      push({ seq: 1, type: 'ballAtTee', hole: 1, ball: 'red', course: 'slate' });
+      const { round, game } = store.getState();
+      expect(round?.course).toBe(slate);
+      expect(round?.balls).toBe(before.balls);
+      expect(game?.scores[0].holes[0].par).toBe(3);
+
+      push({ seq: 2, type: 'stroke', hole: 1, ball: 'red', course: 'slate' });
+      expect(store.getState().round).toBe(round);
+      store.getState().setPickedCourse('fern');
+      expect(store.getState().round?.course).toBe(slate);
+    });
+  });
 });

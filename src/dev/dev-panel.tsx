@@ -18,6 +18,7 @@ import {
   setCouponFeature,
   startRoundOnly,
 } from './dev-actions';
+import { CourseTee } from './course-tee';
 import { BALL_COUNTS, HOLE_COUNTS, VENUES, type Play } from './dev-options';
 import {
   DevAction,
@@ -219,6 +220,11 @@ export function DevPanel() {
               }}
             />
           </DevActions>
+          {round?.courses?.length ? (
+            <DevRow label="Course" detail="A ball on that course's tee: the round moves to it">
+              <CourseTee onTee={(events) => void senseFromPanel(events)} />
+            </DevRow>
+          ) : null}
         </DevSection>
 
         <DevSection title="Hole in one · coupon" detail={`coupon ${sim?.coupon ?? 'none'}`}>

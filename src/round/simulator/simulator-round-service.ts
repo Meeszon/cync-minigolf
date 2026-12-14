@@ -110,8 +110,10 @@ export class SimulatorRoundService implements RoundService {
           simulator.emit(sim, { type: 'couponRedeemed' });
           return { ok: true };
         }),
-      scoreField: () =>
-        Promise.resolve(simulator.sim === sim ? simulatedField(sim.round.course, sim.seed) : null),
+      scoreField: (id) => {
+        const course = sim.round.courses?.find((c) => c.id === id) ?? sim.round.course;
+        return Promise.resolve(simulator.sim === sim ? simulatedField(course, sim.seed) : null);
+      },
       close: () => {
         for (const listener of mine) sim.listeners.delete(listener);
         mine.clear();

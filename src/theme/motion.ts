@@ -20,6 +20,8 @@ export const motion = {
   cssEase: [0.25, 0.1, 0.25, 1],
   cssEaseOut: [0, 0, 0.58, 1],
   reducedFade: 200,
+  /** The ground cross-fading to another course's. */
+  ground: 700,
   dial: { travel: 760, park: 820 },
   putt: { oneTurn: 760, twoTurns: 980, twoTurnChance: 0.3, nudge: 0.03 },
   /**

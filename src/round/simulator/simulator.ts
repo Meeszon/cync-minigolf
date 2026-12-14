@@ -1,6 +1,16 @@
 // Shared core behind SimulatorRoundService (what the app joins) and SimulatorControls (dev tools).
 
-import { gameState, type BallId, type GameState, type Round, type RoundEvent } from '@/domain';
+import {
+  courseInPlay,
+  gameState,
+  startingOn,
+  type BallId,
+  type Course,
+  type CourseId,
+  type GameState,
+  type Round,
+  type RoundEvent,
+} from '@/domain';
 
 import type { PhoneId, RoundListener } from '../round-service';
 import { systemScheduler, type Scheduler } from '../scheduler';
@@ -46,6 +56,10 @@ export interface SimulatorOptions {
   strokeCap?: number;
   /** Its code always joins a round, which plays itself once a phone claims a ball. */
   deskRound?: DeskRound;
+  /** The venue's courses (PAR), read as a round is made. */
+  courses?: () => readonly Course[];
+  /** The phone's pick: the course the group plays until a ball is put on another's tee. */
+  pickedCourse?: () => CourseId | null;
 }
 
 export interface Simulation {
@@ -93,6 +107,8 @@ export class Simulator {
   private readonly storage: KeyValueStorage | null;
   private readonly strokeCap: number;
   private readonly deskRound: DeskRound | null;
+  private readonly courses: () => readonly Course[];
+  private readonly pickedCourse: () => CourseId | null;
   /** A round was started or reset before the saved one came back: the saved one is stale. */
   private touched = false;
   private timer: { cancel: () => void; dueAt: number } | null = null;
@@ -108,6 +124,8 @@ export class Simulator {
     this.storage = options.storage ?? null;
     this.strokeCap = options.strokeCap ?? 9;
     this.deskRound = options.deskRound ?? null;
+    this.courses = options.courses ?? (() => []);
+    this.pickedCourse = options.pickedCourse ?? (() => null);
     this.ready = this.restore();
   }
 
@@ -171,7 +189,14 @@ export class Simulator {
   }
 
   emit(sim: Simulation, event: UnsequencedEvent) {
-    const sequenced = { ...event, seq: sim.events.length + 1 } as RoundEvent;
+    const sensed = 'hole' in event && event.type !== 'scoreFixed' && !event.course;
+    // Every sensor knows its course: one sent without plays the course the group is on.
+    const course = sensed ? courseInPlay(this.played(sim), sim.events).id : undefined;
+    const sequenced = {
+      ...event,
+      ...(course && { course }),
+      seq: sim.events.length + 1,
+    } as RoundEvent;
     sim.events.push(sequenced);
     for (const listener of [...sim.listeners]) listener.onEvents([sequenced]);
     this.changed();
@@ -205,7 +230,12 @@ export class Simulator {
   }
 
   game(sim: Simulation): GameState {
-    return gameState(sim.round, sim.events, { strokeCap: this.strokeCap });
+    return gameState(this.played(sim), sim.events, { strokeCap: this.strokeCap });
+  }
+
+  /** The round as the phone starts it: on its pick. */
+  played(sim: Simulation): Round {
+    return startingOn(sim.round, this.pickedCourse());
   }
 
   couponOf(sim: Simulation): SimulatorStatus['coupon'] {
@@ -345,7 +375,12 @@ export class Simulator {
 
   private build(seed: number, ballCount: number, holes: HoleCount, joinCode?: string): Simulation {
     const seeded = simulatedRound(seed, ballCount, holes);
-    const round = joinCode ? { ...seeded, joinCode } : seeded;
+    const courses = this.courses().map((c) => ({ ...c, holes: c.holes.slice(0, holes) }));
+    const round: Round = {
+      ...seeded,
+      ...(joinCode && { joinCode }),
+      ...(courses.length > 1 && { course: courses[0], courses }),
+    };
     return {
       seed,
       ballCount: round.balls.length,

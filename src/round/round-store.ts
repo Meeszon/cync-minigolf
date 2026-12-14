@@ -3,8 +3,11 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import {
+  courseInPlay,
   gameState,
+  startingOn,
   type BallId,
+  type CourseId,
   type GameRules,
   type GameState,
   type Round,
@@ -32,6 +35,7 @@ export interface RoundState {
   joinStatus: JoinStatus;
   connection: 'offline' | ConnectionStatus;
   joinCode: string | null;
+  /** On the course in play: the phone's pick until a ball lands on a tee (`courseInPlay`). */
   round: Round | null;
   /** Ordered by `seq`, each `seq` once. */
   events: RoundEvent[];
@@ -39,8 +43,10 @@ export interface RoundState {
   claimedBall: BallId | null;
   /** Saved, so a relaunch goes back to the round screen rather than to Your group. */
   enteredRound: boolean;
+  /** On the round's course. */
   scoreField: ScoreField | null;
   rules: GameRules;
+  pickedCourse: CourseId | null;
 
   join(code: string): Promise<JoinStatus>;
   resume(): Promise<JoinStatus>;
@@ -56,6 +62,7 @@ export interface RoundState {
   /** True: on to the round screen; false: back to Your group. */
   setEnteredRound(entered: boolean): Promise<void>;
   setRules(rules: GameRules): void;
+  setPickedCourse(id: CourseId | null): void;
 }
 
 interface RoundStoreOptions {
@@ -63,6 +70,7 @@ interface RoundStoreOptions {
   /** AsyncStorage in the app. */
   storage: KeyValueStorage;
   rules: GameRules;
+  pickedCourse?: CourseId | null;
   newPhoneId?: () => PhoneId;
 }
 
@@ -82,6 +90,8 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
   const { service, storage } = options;
   const newPhoneId = options.newPhoneId ?? randomPhoneId;
   let session: RoundSession | null = null;
+  /** The round as joined; `round` is it on the course in play. */
+  let joined: Round | null = null;
   let unsubscribe: (() => void) | null = null;
   /** Bumped by every join and leave, so a join that finishes late is dropped. */
   let attempt = 0;
@@ -99,17 +109,30 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
     session?.close();
     unsubscribe = null;
     session = null;
+    joined = null;
   };
 
   return createStore<RoundState>()((set, get) => {
-    const derive = (round: Round | null, events: RoundEvent[], rules: GameRules) =>
-      round ? gameState(round, events, rules) : null;
+    /** The same `round` while its course stays, a new one (and no score field) when it moves. */
+    const derive = (
+      events: RoundEvent[],
+      { rules, pickedCourse } = get(),
+    ): Pick<RoundState, 'round' | 'game'> & Partial<Pick<RoundState, 'scoreField'>> => {
+      if (!joined) return { round: null, game: null };
+      const start = startingOn(joined, pickedCourse);
+      const course = courseInPlay(start, events);
+      const { round: was } = get();
+      const same = was !== null && was.balls === joined.balls && was.course === course;
+      const round = same ? was : course === start.course ? start : { ...start, course };
+      const game = gameState(start, events, rules);
+      return same ? { round, game } : { round, game, scoreField: null };
+    };
 
     const receive = (incoming: readonly RoundEvent[]) => {
-      const { round, events, rules } = get();
+      const { events } = get();
       const merged = mergeEvents(events, incoming);
       if (merged === events) return;
-      set({ events: merged, game: derive(round, merged, rules) });
+      set({ events: merged, ...derive(merged) });
     };
 
     const connect = async (code: string, status: 'joining' | 'resuming'): Promise<JoinStatus> => {
@@ -133,20 +156,19 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
         return get().joinStatus;
       }
       session = result.session;
-      const round = session.round;
+      joined = session.round;
       set({
         enteredRound: entered,
         joinStatus: 'joined',
-        joinCode: round.joinCode,
-        round,
+        joinCode: joined.joinCode,
         claimedBall: result.claimedBall,
-        game: derive(round, [], get().rules),
+        ...derive([]),
       });
       unsubscribe = session.subscribe({
         onEvents: receive,
         onConnection: (connection) => set({ connection }),
       });
-      await storage.setItem(JOIN_CODE_KEY, round.joinCode);
+      await storage.setItem(JOIN_CODE_KEY, joined.joinCode);
       return 'joined';
     };
 
@@ -158,6 +180,7 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
       joinStatus: 'idle',
       connection: 'offline',
       rules: options.rules,
+      pickedCourse: options.pickedCourse ?? null,
 
       join: (code) => connect(code.trim(), 'joining'),
 
@@ -209,15 +232,20 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
       redeemCoupon: () => send((s) => s.redeemCoupon()),
 
       async loadScoreField() {
+        const { round, scoreField } = get();
         const s = session;
-        if (!s || get().scoreField) return;
-        const field = await s.scoreField().catch(() => null);
-        if (s === session && field) set({ scoreField: field });
+        if (!s || !round || scoreField) return;
+        const field = await s.scoreField(round.course.id).catch(() => null);
+        if (s === session && field && get().round === round) set({ scoreField: field });
       },
 
       setRules(rules) {
-        const { round, events } = get();
-        set({ rules, game: derive(round, events, rules) });
+        set({ rules, ...derive(get().events, { ...get(), rules }) });
+      },
+
+      setPickedCourse(pickedCourse) {
+        if (pickedCourse === get().pickedCourse) return;
+        set({ pickedCourse, ...derive(get().events, { ...get(), pickedCourse }) });
       },
     };
   });

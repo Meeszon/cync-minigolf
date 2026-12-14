@@ -1,6 +1,11 @@
 import { gameState } from '@/domain';
 
+import { roundCourses } from '@/venue/course';
+import { venues } from '@/venue/venues';
+
+import { createManualScheduler } from '../testing/manual-scheduler';
 import { collect, joinAs, setupSimulator } from '../testing/simulator-setup';
+import { createSimulator } from './create-simulator';
 
 const rules = { strokeCap: 9 };
 
@@ -428,6 +433,44 @@ describe('SimulatorControls', () => {
       controls.sense({ type: 'ballHoled', hole: 1, ball: b });
       game = gameState(again.session.round, events, rules);
       expect(game.coupon).toEqual({ ball: b, hole: 1, redeemed: false });
+    });
+  });
+
+  describe('on PAR', () => {
+    function setupPar(holes: 9 | 18 = 18) {
+      let picked: string | null = 'slate';
+      const { service, controls } = createSimulator({
+        scheduler: createManualScheduler(),
+        courses: () => roundCourses(venues.par),
+        pickedCourse: () => picked,
+      });
+      const round = controls.startRound({ seed: 3, ballCount: 2, holes });
+      return { service, controls, round, pick: (id: string) => (picked = id) };
+    }
+
+    it('makes the round with the venue’s courses, cut to the holes asked for', () => {
+      const { round } = setupPar(9);
+      expect(round.courses?.map((c) => [c.id, c.holes.length])).toEqual([
+        ['fern', 9],
+        ['slate', 9],
+      ]);
+      expect(round.course).toBe(round.courses?.[0]);
+    });
+
+    it('puts a sensor event without a course on the course the group is on', async () => {
+      const { service, controls, round, pick } = setupPar();
+      const { events } = collect((await joinAs(service, round.joinCode)).session);
+      controls.sense({ type: 'ballAtTee', hole: 1, ball: round.balls[0].id });
+      pick('fern');
+      controls.sense({ type: 'stroke', hole: 1, ball: round.balls[0].id });
+      controls.sense({ type: 'ballAtTee', hole: 1, ball: round.balls[1].id, course: 'fern' });
+      controls.sense({ type: 'stroke', hole: 1, ball: round.balls[1].id });
+      expect(events.map((e) => 'course' in e && e.course)).toEqual([
+        'slate',
+        'slate',
+        'fern',
+        'fern',
+      ]);
     });
   });
 });

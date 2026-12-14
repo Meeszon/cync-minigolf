@@ -2,7 +2,10 @@ import { gameState, type RoundEvent } from '@/domain';
 import type { SensorEvent } from '@/round/simulator';
 import { simulatedRound } from '@/round/simulator/autoplay';
 
-import { liveStrokes, turnControls } from './turn-controls';
+import { roundCourses } from '@/venue/course';
+import { venues } from '@/venue/venues';
+
+import { courseTee, liveStrokes, turnControls } from './turn-controls';
 
 const rules = { strokeCap: 9 };
 const round = simulatedRound(1, 3);
@@ -129,5 +132,36 @@ describe('turnControls', () => {
       expect(turn.canTeeOther).toBe(false);
     }
     expect(turnControls(null, null, on).canTee).toBe(false);
+  });
+});
+
+describe('courseTee', () => {
+  const courses = roundCourses(venues.par);
+  const par = { ...round, course: courses[0], courses };
+  const cardOf = (events: SensorEvent[], course: string) =>
+    gameState(
+      par,
+      events.map((e, i) => ({ ...e, seq: i + 1 }) as RoundEvent),
+      rules,
+      course,
+    );
+
+  it('puts the first ball on tee 1 of a course not started', () => {
+    expect(courseTee(cardOf([], 'slate'), par, 'slate')).toEqual([
+      { type: 'ballAtTee', hole: 1, ball: a, course: 'slate' },
+    ]);
+  });
+
+  it('puts the up ball of that course’s card on its tee', () => {
+    const played: SensorEvent[] = [
+      { type: 'ballAtTee', hole: 1, ball: a, course: 'slate' },
+      { type: 'ballHoled', hole: 1, ball: a, course: 'slate' },
+    ];
+    expect(courseTee(cardOf(played, 'slate'), par, 'slate')).toEqual([
+      { type: 'ballAtTee', hole: 1, ball: b, course: 'slate' },
+    ]);
+    expect(courseTee(cardOf(played, 'fern'), par, 'fern')).toEqual([
+      { type: 'ballAtTee', hole: 1, ball: a, course: 'fern' },
+    ]);
   });
 });

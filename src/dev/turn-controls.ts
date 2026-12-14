@@ -1,6 +1,6 @@
 // Shared by the panel and the strip, so both enable the same buttons and send the same events.
 
-import type { BallId, GameState, Round } from '@/domain';
+import type { BallId, CourseId, GameState, Round } from '@/domain';
 import type { SensorEvent } from '@/round/simulator';
 
 interface TurnControls {
@@ -131,4 +131,21 @@ export function liveStrokes(game: GameState): number {
   if (ball === null || hole === null) return 0;
   const score = game.scores.find((s) => s.ball === ball);
   return score?.holes.find((h) => h.hole === hole)?.strokes ?? 0;
+}
+
+/**
+ * A ball put down on `course`'s tee, `card` being that course's own game: its up ball, or the first
+ * ball on tee 1 of a card not started. Empty once the card has ended.
+ */
+export function courseTee(card: GameState, round: Round, course: CourseId): SensorEvent[] {
+  const first = round.courses?.find((c) => c.id === course)?.holes[0]?.number;
+  if (card.status === 'notStarted') {
+    const ball = round.balls[0]?.id;
+    return ball !== undefined && first !== undefined
+      ? [{ type: 'ballAtTee', hole: first, ball, course }]
+      : [];
+  }
+  const { activeBall: ball, currentHole: hole } = card;
+  if (card.status !== 'playing' || ball === null || hole === null) return [];
+  return [{ type: 'ballAtTee', hole, ball, course }];
 }

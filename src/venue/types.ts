@@ -1,3 +1,4 @@
+import type { CourseId } from '@/domain';
 import type { BallFontFace, FontFace } from '@/theme/fonts/font-faces';
 
 export type VenueId = 'cync' | 'par' | 'tapins';
@@ -93,17 +94,17 @@ export interface VenueFeatures {
   stats: boolean;
 }
 
-export type CourseId = string;
+export type { CourseId };
 
-/** A course the group picks before its balls (PAR); the app takes on its ground once picked. */
+/** A course of a venue with several (PAR): the round plays the one the balls are put down on. */
 export interface VenueCourse {
   id: CourseId;
   name: string;
   line: string;
   /** Of `SKILL_LEVELS`. */
   skill: number;
-  holes: number;
-  par: number;
+  /** Per hole, from hole 1. */
+  pars: readonly number[];
   /** A transparent cutout; every course's is cropped alike. */
   island: number;
   colors: VenueColors;
@@ -118,6 +119,6 @@ export interface Venue {
   brand: VenueBrand;
   rules: VenueRules;
   features: VenueFeatures;
-  /** Two or more: the group picks one. None: the venue has one course and no picker. */
+  /** Two or more: the phone picks one to show, a tee decides. None: one course and no picker. */
   courses?: readonly VenueCourse[];
 }

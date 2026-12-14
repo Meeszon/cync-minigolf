@@ -1,6 +1,6 @@
 // How the app reaches a round: raw events only; the app derives state with `gameState`.
 
-import type { BallId, Round, RoundEvent, ScoreField } from '@/domain';
+import type { BallId, CourseId, Round, RoundEvent, ScoreField } from '@/domain';
 
 /** Made up once by the app and kept across relaunches. */
 export type PhoneId = string;
@@ -57,8 +57,8 @@ export interface RoundSession {
   fixScore(hole: number, ball: BallId, strokes: number): Promise<SendResult>;
   /** Any phone, once per round, and only after a hole in one earned it. */
   redeemCoupon(): Promise<SendResult>;
-  /** null when it cannot be had. */
-  scoreField(): Promise<ScoreField | null>;
+  /** On `course`, the round's own without; null when it cannot be had. */
+  scoreField(course?: CourseId): Promise<ScoreField | null>;
   /** The phone stays in the round and can join again. */
   close(): void;
 }

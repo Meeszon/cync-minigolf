@@ -2,12 +2,14 @@
 
 import { router } from 'expo-router';
 
+import { gameState, type CourseId } from '@/domain';
+
 import { roundStore, simulatorControls } from '@/round/app-round';
 import type { HoleCount, SensorEvent } from '@/round/simulator';
 import { useVenueStore } from '@/venue/venue-store';
 
 import { namesToFill, seatToTake, type StripScreen } from './strip-plan';
-import { liveStrokes } from './turn-controls';
+import { courseTee, liveStrokes } from './turn-controls';
 
 /** Wait after rejoining before the holing is sent, so the remounted round screen sees it. */
 const REPLAY_DELAY_MS = 900;
@@ -72,6 +74,12 @@ export async function replayLastHoleInOne(): Promise<boolean> {
     wasIn ? REPLAY_DELAY_MS : 0,
   );
   return true;
+}
+
+/** A ball put down on `course`'s tee: the round moves to that course, as it would on site. */
+export function courseTeeEvents(course: CourseId): SensorEvent[] {
+  const { round, events, rules } = store();
+  return round ? courseTee(gameState(round, events, rules, course), round, course) : [];
 }
 
 /** The round screen plays no moment until the first tee landing is over. */

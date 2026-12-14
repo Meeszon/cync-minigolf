@@ -25,7 +25,7 @@ import { HELP_BUTTON_LABEL, HelpSheet, useHelpSheet } from '@/components/sheet/h
 import { ThemedText } from '@/components/themed-text';
 import { centredNumberStyle } from '@/theme/fonts/font-metrics';
 import { ThemeProvider, useTheme } from '@/theme/theme-provider';
-import { withCourse } from '@/venue/course';
+import { holesOf, parOf, withCourse } from '@/venue/course';
 import { SKILL_LEVELS, type CourseId, type VenueCourse } from '@/venue/types';
 
 import { HELP_COPY } from '../help-copy';
@@ -219,10 +219,10 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
             {(course) => <Pips skill={course.skill} />}
           </Fact>
           <Fact label="Holes" courses={courses} pos={pos} still={reduceMotion}>
-            {(course) => <FactNumber value={course.holes} />}
+            {(course) => <FactNumber value={holesOf(course)} />}
           </Fact>
           <Fact label="Par" courses={courses} pos={pos} still={reduceMotion}>
-            {(course) => <FactNumber value={course.par} />}
+            {(course) => <FactNumber value={parOf(course)} />}
           </Fact>
         </View>
 

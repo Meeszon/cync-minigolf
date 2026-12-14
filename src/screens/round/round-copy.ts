@@ -15,4 +15,5 @@ export const ROUND_COPY = {
     open ? `Hole ${hole}, close the hole picker` : `Hole ${hole}, pick a hole to fix`,
   backToHole: (hole: number) => `Back to hole ${hole}`,
   rowHint: 'Opens this hole to fix a score',
+  playingCourse: (course: string) => `Playing ${course} now`,
 } as const;

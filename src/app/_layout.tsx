@@ -11,12 +11,12 @@ import { loadGlyphFont, preloadBallArt } from '@/components/ball';
 import { cssGradient } from '@/components/ground';
 import { glideStackOptions } from '@/components/motion';
 import { DevTools } from '@/dev/dev-tools';
-import { roundStore } from '@/round/app-round';
+import { roundStore, useRound } from '@/round/app-round';
 import { OrderLayer } from '@/screens/order/order-layer';
 import { useLoadedVenue } from '@/theme/fonts/use-loaded-venue';
 import { ThemeProvider } from '@/theme/theme-provider';
 import { useCourse } from '@/venue/app-course';
-import { withCourse } from '@/venue/course';
+import { groundCourse, withCourse } from '@/venue/course';
 import { useVenueStore } from '@/venue/venue-store';
 import { venues } from '@/venue/venues';
 
@@ -28,9 +28,11 @@ export const unstable_settings = { anchor: 'index' };
 export default function RootLayout() {
   const venueId = useVenueStore((state) => state.venueId);
   const loaded = useLoadedVenue(venueId);
-  const courseId = useCourse((state) => state.courseId);
+  const picked = useCourse((state) => state.courseId);
   const courseReady = useCourse((state) => state.ready);
-  // The picked course's colours, so every screen plays on its ground.
+  const round = useRound((state) => state.round);
+  const courseId = groundCourse(round, picked);
+  // The course's colours, so every screen plays on its ground.
   const venue = useMemo(
     () => (loaded && courseReady ? withCourse(loaded, courseId) : null),
     [courseId, courseReady, loaded],

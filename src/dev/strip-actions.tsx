@@ -7,6 +7,7 @@ import { AUTOPLAY_SPEEDS } from '@/round/simulator';
 import { closeOrder } from '@/screens/order/order-page';
 import { useVenueStore } from '@/venue/venue-store';
 
+import { CourseTee } from './course-tee';
 import {
   backToJoin,
   couponHoleInOne,
@@ -171,6 +172,7 @@ function RoundActions() {
 
   return (
     <>
+      <CourseTee compact onTee={sense} />
       <Pair>
         {turn.canTee ? (
           <DevAction

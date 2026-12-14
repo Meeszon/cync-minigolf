@@ -1,17 +1,18 @@
 # Pick your course
 
-PAR only: the group picks one of the venue's two courses, swiped as floating islands, before Pick your ball. Built from the board `PickCourse` (canvas, chosen 7 Dec "F8b") as transcribed in the brief of 14 Dec. Sizes are the artboard's (390 × 844), measured from the header's bottom (98) where they sit under it.
+PAR only: the player picks one of the venue's two courses, swiped as floating islands, before Pick your ball. The pick is a preview, not a lock: the round plays the course whose tee a ball lands on (DECISIONS › PAR: the course follows the tee). Built from the board `PickCourse` (canvas, chosen 7 Dec "F8b") as transcribed in the brief of 14 Dec. Sizes are the artboard's (390 × 844), measured from the header's bottom (98) where they sit under it.
 
 ## Getting there
 
 - After Join when the venue has courses (`course-flow.ts`, `firstPickRoute`); a resumed or dev-joined round pushes it under Pick your ball. Other venues go straight to Pick your ball.
 - Back (top left) leaves the round to Join, once the screen has gone (as Pick your ball's Back did). Pick your ball's Back now glides back here.
-- Play Fern / Play Slate keeps the pick (`courseStore.pick`) and glides on to Pick your ball. From then the whole app plays on that course's ground.
-- Opens on the course in play: the last one picked on this phone, Fern before any.
+- Play Fern / Play Slate keeps the pick (`courseStore.pick`) and glides on to Pick your ball. From then the whole app plays on that course's ground, and the round shows that course's holes and par, until a ball lands on a tee.
+- A ball landing on the other course's tee (at the start or mid-round) moves the round, the ground (a 700 ms cross-fade) and the saved pick to that course; mid-round the round screen says "Playing Slate now". A pick made after a tee has decided changes nothing until the next tee.
+- Opens on the saved pick: the last course picked on this phone or played to by a tee, Fern before any.
 
 ## The courses
 
-In `src/venue/venues/par.ts` (sample facts, OPEN: PAR courses):
+In `src/venue/venues/par.ts` (sample facts; holes and par are counted from each course's `pars`, which the round plays):
 
 | | Fern | Slate |
 |---|---|---|

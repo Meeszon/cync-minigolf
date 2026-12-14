@@ -5,7 +5,11 @@ export interface Hole {
   par: number;
 }
 
+export type CourseId = string;
+
 export interface Course {
+  /** Where the venue has more than one (PAR): sensor events name it. */
+  id?: CourseId;
   holes: readonly Hole[];
 }
 
@@ -17,7 +21,10 @@ export interface Ball {
 
 export interface Round {
   joinCode: string;
+  /** Played until a ball lands on a tee of another of `courses`. */
   course: Course;
+  /** The venue's courses (PAR), each with its own card; none where it has one. */
+  courses?: readonly Course[];
   /** 2–6 balls in group order. */
   balls: readonly Ball[];
 }
@@ -35,22 +42,24 @@ interface EventBase {
   seq: number;
 }
 
-export interface BallAtTeeEvent extends EventBase {
+/** `course`: the sensor's course, where the venue has more than one. */
+interface SensorBase extends EventBase {
+  hole: number;
+  ball: BallId;
+  course?: CourseId;
+}
+
+/** On another course's tee, it moves the round to that course. */
+export interface BallAtTeeEvent extends SensorBase {
   type: 'ballAtTee';
-  hole: number;
-  ball: BallId;
 }
 
-export interface StrokeEvent extends EventBase {
+export interface StrokeEvent extends SensorBase {
   type: 'stroke';
-  hole: number;
-  ball: BallId;
 }
 
-export interface BallHoledEvent extends EventBase {
+export interface BallHoledEvent extends SensorBase {
   type: 'ballHoled';
-  hole: number;
-  ball: BallId;
 }
 
 /** At least 1 on a hole the ball is done with; 0 only while it is still playing the hole. */
