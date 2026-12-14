@@ -29,9 +29,9 @@ Paths below are under `src/components/` unless they start with `screens/`.
 ## Buttons and inputs
 
 - `PressableScale`: `buttons/pressable-scale.tsx`. The shared press feedback under every button.
-- `PrimaryButton`: `buttons/primary-button.tsx`. White pill; dimmed state still takes a tap so the screen can say what is missing.
+- `PrimaryButton`: `buttons/primary-button.tsx`. White pill; dimmed state still takes a tap so the screen can say what is missing. `labelContent` draws a label driven from outside (Pick your course's scroll-driven cross-fade) while `label` stays what VoiceOver reads.
 - `TextButton`: `buttons/text-button.tsx`. Label-only quiet button. HIO, Results.
-- `RoundIconButton`: `buttons/round-icon-button.tsx`. 44 px round icon button; `variant="white"` for Fix's Done.
+- `RoundIconButton`: `buttons/round-icon-button.tsx`. 44 px round icon button; `variant="white"` for Fix's Done; `tint` lays an (animated) fill and edge over the look, e.g. mixing between two grounds.
 - `Pill`: `pill.tsx`. Small rounded label, filled or clear. Scores.
 - `SegmentedTabs`: `segmented-tabs.tsx`. A row of tabs with the sliding white thumb and an ink copy of the labels clipped to it (Order's category tabs, made generic). Stats.
 - `TextField` + `useFieldFocus`: `fields/text-field.tsx`, `fields/use-field-focus.ts`. Text field with focus ring and error shake. Name.
@@ -70,6 +70,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 ## Screen-only parts
 
 - `screens/join/`: the Join flow.
+- `screens/pick-course/`: Pick your course (PAR only, `pick-course-screen.tsx`, route `app/pick-course.tsx`): the islands' pager, the grounds' cross-fade, the facts tiles; the motion maths in the tested `pick-course-view.ts`, sizes in `pick-course-layout.ts`, which step comes after Join in `course-flow.ts`. The course data and the picked course are in `src/venue/` (`course.ts`, `course-store.ts`, `app-course.ts`).
 - `screens/pick-ball/`: Pick your ball, Your name and Your group as one screen; flow, seat layout, hero ball, colour ring (`color-ring.tsx`).
 - `screens/your-group/`: Your group's rows and naming, the list, and Your group during the round (`group-round-screen.tsx`).
 - `screens/round/`: Not started, In round, Scores and Fix a score as one screen (`round-screen.tsx`); header, hole view, dial runner, Scores layer (Scores shown or not in `round-page.ts`, so Order's Scores tab can open it), Fix state, `TeeCircle` and `LiveLabel` (who's up, or "Who's first?" before the round), `InstructionSheet` (the header's ? before the round). Pure, tested logic in `*-view.ts`, `dial-plan.ts`, `round-layout.ts`.

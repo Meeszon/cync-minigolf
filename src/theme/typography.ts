@@ -96,6 +96,9 @@ export const textVariants = {
   statsPlace: { role: 'body', weight: 500, size: 13, lineHeight: 16 },
   statsPlaceMine: { role: 'body', weight: 600, size: 13, lineHeight: 16 },
   statsScore: { role: 'display', weight: 500, size: 16, lineHeight: 20, letterSpacing: 0 },
+  /** A course's facts on Pick your course: Skill, Holes, Par. */
+  factLabel: { role: 'body', weight: 400, size: 13, lineHeight: 16 },
+  factValue: { role: 'display', weight: 600, size: 20, lineHeight: 24, letterSpacing: 0 },
 } as const satisfies Record<string, TextVariantSpec>;
 
 export type TextVariant = keyof typeof textVariants;

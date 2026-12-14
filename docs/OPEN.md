@@ -21,6 +21,10 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 - **Features per venue** (venue): Order, the coupon and Stats are on for all three venues. Does any venue go without one?
 - **Venue app names** (venue): assumed "CYNC Minigolf", "PAR Minigolf" and "Tap Ins at the Greenhouse" (the walkthrough's share text). Confirm for the store listings.
 
+- **PAR courses** (owner, backend): the app builds Pick your course for PAR (Fern, Slate; `venues/par.ts`, the brief's sample facts). The round's holes and pars still come with the joined round (DECISIONS: Rules), and the simulator's round is always its 18-hole par-50 course, so Slate's tiles say par 56 while the round plays par 50. Built: the picked course sets the app's ground and colours only. Open: does the course come with the receipt's round (then the picker only confirms it, or goes), or does the phone pick it and tell the round service (then the round's course must follow the pick, and every phone in the group must agree)? The pick is kept on the phone (`venue.course`), not per round: the next round opens on it.
+- **PAR's ground before a pick** (designer): PAR now plays on Fern's ground everywhere until a course is picked (Join included); the old dark PAR green (#2A4C39) is gone. The courses' sheet tones and cup colours are derived as the other venues' are (sheet = the ground's top × 1.12 and × 0.95; cup edge = the ground's middle a little lighter); confirm.
+- **Slate's island shadow** (designer): Slate's cutout has a soft shadow baked in (a dark, semi-transparent pool under the island, the "water" in previews); Fern's has none. Both also get the brief's shared drop shadow. Supply a Fern with the same baked shadow, or a Slate without.
+
 ## Builds, release and tests
 
 - **Licensed fonts in EAS builds** (owner): the fonts are gitignored, so cloud builds won't get them (and Tap Ins' ball numbers fall back to Fraunces). Solve before the first EAS build: an `.easignore`, or the files kept somewhere private.

@@ -9,6 +9,13 @@ export const HELP_COPY = {
       'Any of you can join on your own phone. Whoever has the app keeps score for the balls nobody joined.',
     ],
   },
+  pickCourse: {
+    label: 'Your course',
+    lines: [
+      'Swipe to see each course, then tap Play to start your round on it.',
+      'Skill shows how tricky a course is: three dots is our hardest.',
+    ],
+  },
   pickBall: {
     label: 'Your ball',
     lines: [

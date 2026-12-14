@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
@@ -26,6 +26,8 @@ interface PrimaryButtonProps {
   height?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** Drawn instead of the label (which VoiceOver still reads), for a label driven from outside. */
+  labelContent?: ReactNode;
 }
 
 /** A new label cross-fades in place, so it reads as the same button. */
@@ -37,6 +39,7 @@ export function PrimaryButton({
   height,
   style,
   testID,
+  labelContent,
 }: PrimaryButtonProps) {
   const theme = useTheme();
   const { labelSwap } = theme.motion;
@@ -75,20 +78,22 @@ export function PrimaryButton({
         ]}
       >
         <View style={[styles.labelBox, { height: theme.text.button.lineHeight }]}>
-          <LayoutAnimationConfig skipEntering>
-            <Animated.View
-              key={label}
-              style={styles.label}
-              entering={FadeIn.duration(labelSwap.in)
-                .delay(labelSwap.gap)
-                .reduceMotion(ReduceMotion.Never)}
-              exiting={FadeOut.duration(labelSwap.out).reduceMotion(ReduceMotion.Never)}
-            >
-              <ThemedText variant="button" color={theme.colors.ink} numberOfLines={1}>
-                {label}
-              </ThemedText>
-            </Animated.View>
-          </LayoutAnimationConfig>
+          {labelContent ?? (
+            <LayoutAnimationConfig skipEntering>
+              <Animated.View
+                key={label}
+                style={styles.label}
+                entering={FadeIn.duration(labelSwap.in)
+                  .delay(labelSwap.gap)
+                  .reduceMotion(ReduceMotion.Never)}
+                exiting={FadeOut.duration(labelSwap.out).reduceMotion(ReduceMotion.Never)}
+              >
+                <ThemedText variant="button" color={theme.colors.ink} numberOfLines={1}>
+                  {label}
+                </ThemedText>
+              </Animated.View>
+            </LayoutAnimationConfig>
+          )}
         </View>
       </PressableScale>
     </Animated.View>

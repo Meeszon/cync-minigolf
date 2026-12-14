@@ -52,6 +52,16 @@ describe('venue configs', () => {
       expect(Number.isFinite(typeface.capsTracking)).toBe(true);
     });
 
+    it('has valid colours and gradients for each course', () => {
+      for (const course of venue.courses ?? []) {
+        expect(Object.keys(course.colors).sort()).toEqual(Object.keys(venue.brand.colors).sort());
+        Object.values(course.colors).forEach((color) => expect(color).toMatch(colorPattern));
+        expectValidGradient(course.gradients.ground);
+        expectValidGradient(course.gradients.sheet);
+        expect(course.island).toBeDefined();
+      }
+    });
+
     it('has a logo with a size', () => {
       expect(venue.brand.logo.source).toBeDefined();
       expect(venue.brand.logo.width).toBeGreaterThan(0);

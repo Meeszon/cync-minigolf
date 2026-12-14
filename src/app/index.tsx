@@ -8,6 +8,7 @@ import { useOrder } from '@/order/app-order';
 import { roundStore, useRound } from '@/round/app-round';
 import { JoinScreen } from '@/screens/join/join-screen';
 import { useOrderCover } from '@/screens/order/use-order-cover';
+import { firstPickRoute } from '@/screens/pick-course/course-flow';
 import { useTheme } from '@/theme/theme-provider';
 
 const FRESH_AFTER_MS = 600;
@@ -28,20 +29,26 @@ export default function JoinRoute() {
     if (result !== 'joined') joiningHere.current = false;
     return result;
   }, []);
-  const onJoined = useCallback(() => glide.go(1, () => router.push('/pick-ball')), [glide]);
+  const venue = useTheme().venue;
+  const pickFirst = firstPickRoute(venue);
+  const onJoined = useCallback(() => glide.go(1, () => router.push(pickFirst)), [glide, pickFirst]);
   const couponWaits = useOrder((s) => s.round?.coupon ?? false);
   const order = useOrderCover(glide);
-  const statsOn = useTheme().venue.features.stats;
+  const statsOn = venue.features.stats;
   const openStats = useCallback(() => glide.go(1, () => router.push('/stats')), [glide]);
 
-  // Joined elsewhere (a resumed round, the dev panel): Pick your ball is pushed under the round
-  // so the round's group button has it to go back to.
+  // Joined elsewhere (a resumed round, the dev panel): the pick screens are pushed under the round
+  // so the round's group button has them to go back to.
   useEffect(() => {
     if (status === 'idle') joiningHere.current = false;
     if (status === 'joined' && !joiningHere.current && navigation.isFocused()) {
-      router.push('/pick-ball');
-      if (roundStore.getState().enteredRound) router.push('/round');
+      const entered = roundStore.getState().enteredRound;
+      router.push(pickFirst);
+      if (entered && pickFirst !== '/pick-ball') router.push('/pick-ball');
+      if (entered) router.push('/round');
     }
+    // The venue's flow as it stands when the round arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigation, status]);
 
   useFocusEffect(

@@ -67,13 +67,15 @@ export interface VenueBall {
   seatMark: BallMark;
 }
 
+export interface VenueGradients {
+  ground: Gradient;
+  sheet: Gradient;
+}
+
 interface VenueBrand {
   appName: string;
   colors: VenueColors;
-  gradients: {
-    ground: Gradient;
-    sheet: Gradient;
-  };
+  gradients: VenueGradients;
   type: Readonly<Record<TextRole, Typeface>>;
   logo: VenueLogo;
   ball: VenueBall;
@@ -91,10 +93,31 @@ export interface VenueFeatures {
   stats: boolean;
 }
 
+export type CourseId = string;
+
+/** A course the group picks before its balls (PAR); the app takes on its ground once picked. */
+export interface VenueCourse {
+  id: CourseId;
+  name: string;
+  line: string;
+  /** Of `SKILL_LEVELS`. */
+  skill: number;
+  holes: number;
+  par: number;
+  /** A transparent cutout; every course's is cropped alike. */
+  island: number;
+  colors: VenueColors;
+  gradients: VenueGradients;
+}
+
+export const SKILL_LEVELS = 3;
+
 export interface Venue {
   id: VenueId;
   name: string;
   brand: VenueBrand;
   rules: VenueRules;
   features: VenueFeatures;
+  /** Two or more: the group picks one. None: the venue has one course and no picker. */
+  courses?: readonly VenueCourse[];
 }

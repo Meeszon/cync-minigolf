@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -15,6 +15,8 @@ import { roundStore } from '@/round/app-round';
 import { OrderLayer } from '@/screens/order/order-layer';
 import { useLoadedVenue } from '@/theme/fonts/use-loaded-venue';
 import { ThemeProvider } from '@/theme/theme-provider';
+import { useCourse } from '@/venue/app-course';
+import { withCourse } from '@/venue/course';
 import { useVenueStore } from '@/venue/venue-store';
 import { venues } from '@/venue/venues';
 
@@ -25,7 +27,14 @@ export const unstable_settings = { anchor: 'index' };
 
 export default function RootLayout() {
   const venueId = useVenueStore((state) => state.venueId);
-  const venue = useLoadedVenue(venueId);
+  const loaded = useLoadedVenue(venueId);
+  const courseId = useCourse((state) => state.courseId);
+  const courseReady = useCourse((state) => state.ready);
+  // The picked course's colours, so every screen plays on its ground.
+  const venue = useMemo(
+    () => (loaded && courseReady ? withCourse(loaded, courseId) : null),
+    [courseId, courseReady, loaded],
+  );
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -62,6 +71,7 @@ export default function RootLayout() {
           <StatusBar style="light" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundImage: ground } }}>
             <Stack.Screen name="index" options={glide} />
+            <Stack.Screen name="pick-course" options={glide} />
             <Stack.Screen name="pick-ball" options={glide} />
             <Stack.Screen name="round" options={glide} />
             <Stack.Screen name="group" options={glide} />

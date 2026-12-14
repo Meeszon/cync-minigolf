@@ -8,7 +8,9 @@ import { roundStore, useRound } from '@/round/app-round';
 import { BackToJoin } from '@/screens/back-to-join';
 import { seatsFor } from '@/screens/pick-ball/pick-flow';
 import { PickBallScreen } from '@/screens/pick-ball/pick-ball-screen';
+import { pickBallBack } from '@/screens/pick-course/course-flow';
 import { groupRows } from '@/screens/your-group/group-flow';
+import { useVenue } from '@/theme/theme-provider';
 
 /** Pick your ball, Your name and Your group, as one screen. */
 export default function PickBallRoute() {
@@ -35,13 +37,18 @@ export default function PickBallRoute() {
   );
   // The round is left only once this screen has gone, so it never shows empty on the way out.
   const leaving = useRef(false);
+  const backTo = pickBallBack(useVenue());
   const onLeave = useCallback(
     () =>
       glide.go(-1, () => {
+        if (backTo === 'course') {
+          router.dismissTo('/pick-course');
+          return;
+        }
         leaving.current = true;
         router.dismissTo('/');
       }),
-    [glide],
+    [backTo, glide],
   );
   useEffect(
     () => () => {

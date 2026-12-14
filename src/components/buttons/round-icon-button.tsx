@@ -1,4 +1,5 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import type { AnimatedStyle } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/theme-provider';
 
@@ -12,6 +13,8 @@ interface RoundIconButtonProps {
   onPress?: () => void;
   disabled?: boolean;
   variant?: 'tinted' | 'white';
+  /** Over the look: e.g. a fill and edge that follow a scroll between grounds. */
+  tint?: StyleProp<AnimatedStyle<ViewStyle>>;
 }
 
 export function RoundIconButton({
@@ -20,6 +23,7 @@ export function RoundIconButton({
   onPress,
   disabled = false,
   variant = 'tinted',
+  tint,
 }: RoundIconButtonProps) {
   const theme = useTheme();
   const look = useRoundButtonLook(variant);
@@ -33,7 +37,7 @@ export function RoundIconButton({
       disabled={disabled}
       onPress={onPress}
       hitSlop={4}
-      style={[look, { opacity: disabled ? 0.4 : 1 }]}
+      style={[look, { opacity: disabled ? 0.4 : 1 }, tint]}
     >
       <Icon name={icon} size={20} color={white ? theme.colors.ink : theme.colors.text} />
     </PressableScale>
