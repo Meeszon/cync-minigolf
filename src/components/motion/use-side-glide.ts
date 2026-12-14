@@ -7,8 +7,9 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 
-import { bezier, evenWhenReduced } from '@/components/motion';
 import { motion } from '@/theme/motion';
+
+import { bezier, evenWhenReduced } from './easing';
 
 /** Where a layer is: showing (0), or away to the left or right of the one that shows. */
 export type Place = -1 | 0 | 1;

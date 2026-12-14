@@ -5,9 +5,8 @@ import type { MenuCategoryId } from '@/order/types';
 
 import { ItemCard } from './item-card';
 import { menuLayout } from './order-menu-layout';
-import { SideGlideView } from './side-glide-view';
+import { SideGlideView, type Place } from '@/components/motion';
 import { useAfterOpening } from './use-built';
-import type { Place } from './use-side-glide';
 
 const AFTER_OPENING_MS = 500;
 

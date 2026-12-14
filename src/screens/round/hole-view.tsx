@@ -1,14 +1,14 @@
 import type { RefObject } from 'react';
-import { StyleSheet } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
 
 import type { BallArt } from '@/components/ball';
 import type { BallDialHandle } from '@/components/dial/ball-dial';
-import { FadeSwapView, useGlideSwap } from '@/components/motion';
+import { FadeSwapView } from '@/components/motion';
+import { motion } from '@/theme/motion';
 import type { Round } from '@/domain';
 
-import { FixIntro } from './fix-intro';
 import { HoleDial } from './hole-dial';
+import { HoleRail } from './hole-rail';
 import { InfoButton } from './info-button';
 import { Dimmed, PlayerList } from './player-list';
 import type { RoundGeometry } from './round-layout';
@@ -19,7 +19,6 @@ import { WaitText } from './wait-text';
 
 /** The hole (dial, label, list). Stays mounted and up to date while Scores shows. */
 export function HoleView({
-  shown,
   dial,
   art,
   round,
@@ -36,7 +35,6 @@ export function HoleView({
   momentsPassed,
   couponTakeover,
 }: {
-  shown: boolean;
   dial: RefObject<BallDialHandle | null>;
   art: BallArt | null;
   round: Round;
@@ -53,17 +51,13 @@ export function HoleView({
   momentsPassed: number;
   couponTakeover: boolean;
 }) {
-  const style = useGlideSwap(shown, shown ? -1 : 1);
   const editing = fix.open;
   return (
-    <Animated.View
-      pointerEvents={shown ? 'box-none' : 'none'}
-      accessibilityElementsHidden={!shown}
-      importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
-      style={[StyleSheet.absoluteFill, style]}
-    >
+    <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
       <FadeSwapView
         shown={!editing}
+        late
+        timing={motion.holePicker.dial}
         instant={fix.instant}
         pointerEvents="box-none"
         style={StyleSheet.absoluteFill}
@@ -83,15 +77,15 @@ export function HoleView({
       </FadeSwapView>
       <WaitText waiting={phase === 'wait'} top={geometry.waitTextTop} />
       <InfoButton shown={infoShown} x={geometry.cx} y={geometry.spotY} onPress={onInfo} />
-      <FixIntro
+      <HoleRail
         shown={editing}
         instant={fix.instant}
         top={geometry.introTop}
         bottom={geometry.introBottom}
+        cards={fix.view.cards}
         hole={fix.view.hole}
-        canUndo={fix.view.canUndo}
-        hint={fix.view.hint}
-        onUndo={fix.undo}
+        caption={fix.view.caption}
+        onGoTo={fix.goTo}
       />
       <Dimmed dimmed={couponTakeover}>
         <PlayerList
@@ -102,8 +96,9 @@ export function HoleView({
           editInstant={fix.instant}
           cells={fix.view.cells}
           onStep={fix.bump}
+          onRestore={fix.restore}
         />
       </Dimmed>
-    </Animated.View>
+    </View>
   );
 }

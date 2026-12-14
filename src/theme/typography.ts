@@ -37,6 +37,10 @@ export const textVariants = {
   listNameLive: { role: 'body', weight: 700, size: 16, lineHeight: 22 },
   listValue: { role: 'display', weight: 700, size: 16, lineHeight: 20, letterSpacing: 0 },
   listNote: { role: 'body', weight: 500, size: 16, lineHeight: 20 },
+  railNumber: { role: 'display', weight: 700, size: 30, lineHeight: 34, letterSpacing: 0 },
+  railTag: { role: 'body', weight: 600, size: 9, lineHeight: 12, caps: true, letterSpacing: 0.9 },
+  introBold: { role: 'body', weight: 600, size: 15, lineHeight: 22 },
+  chipCount: { role: 'display', weight: 500, size: 13, lineHeight: 16, letterSpacing: 0 },
   sheetHeading: { role: 'display', weight: 700, size: 24, lineHeight: 30, letterSpacing: 0 },
   sheetTitle: {
     role: 'display',
@@ -87,6 +91,13 @@ export const textVariants = {
   itemCount: { role: 'display', weight: 500, size: 16, lineHeight: 20, letterSpacing: 0 },
   ticketTitle: { role: 'display', weight: 700, size: 18, lineHeight: 22, letterSpacing: 0 },
   pillAmount: { role: 'body', weight: 500, size: 15, lineHeight: 20 },
+  statValue: { role: 'display', weight: 700, size: 29, lineHeight: 29, letterSpacing: -1 },
+  statValueLarge: { role: 'display', weight: 700, size: 42, lineHeight: 42, letterSpacing: -1.5 },
+  /** The board's Lexend 300, which the app does not load. */
+  statLabel: { role: 'body', weight: 400, size: 17, lineHeight: 22, letterSpacing: -0.4 },
+  statsPlace: { role: 'body', weight: 500, size: 13, lineHeight: 16 },
+  statsPlaceMine: { role: 'body', weight: 600, size: 13, lineHeight: 16 },
+  statsScore: { role: 'display', weight: 500, size: 16, lineHeight: 20, letterSpacing: 0 },
 } as const satisfies Record<string, TextVariantSpec>;
 
 export type TextVariant = keyof typeof textVariants;

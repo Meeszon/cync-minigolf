@@ -2,13 +2,13 @@ import { gameState, type BallId, type GameState, type Round, type RoundEvent } f
 
 import {
   bumpDraft,
+  clampHole,
   draftKey,
   fixesToSend,
   fixLimits,
   fixRange,
   fixView,
-  stepHole,
-  undoHole,
+  restoreBall,
   type FixDraft,
 } from './fix-view';
 
@@ -68,7 +68,7 @@ const midRound = (...more: Step[]) =>
 const view = (game: GameState, hole: number, draft: FixDraft = {}) =>
   fixView(game, round, { hole, draft, cap });
 
-describe('fixRange and stepHole', () => {
+describe('fixRange and clampHole', () => {
   it('runs from the first hole to the one being played', () => {
     expect(fixRange(midRound(), round)).toEqual({ first: 1, last: 2 });
   });
@@ -78,11 +78,11 @@ describe('fixRange and stepHole', () => {
     expect(fixRange(game, round)).toEqual({ first: 1, last: 2 });
   });
 
-  it('steps within the range', () => {
+  it('holds a hole to the range', () => {
     const range = { first: 1, last: 4 };
-    expect(stepHole(2, -1, range)).toBe(1);
-    expect(stepHole(1, -1, range)).toBe(1);
-    expect(stepHole(4, 1, range)).toBe(4);
+    expect(clampHole(2, range)).toBe(2);
+    expect(clampHole(0, range)).toBe(1);
+    expect(clampHole(5, range)).toBe(4);
   });
 });
 
@@ -119,52 +119,83 @@ describe('fixLimits', () => {
 describe('fixView', () => {
   it('the hole being played: the live ball from 0, the others still to play it as dashes', () => {
     const v = view(midRound(), 2);
-    expect(v).toMatchObject({ hole: 2, canPrevious: true, canNext: false, canUndo: false });
+    expect(v).toMatchObject({ hole: 2, first: 1, last: 2, caption: 'playing' });
     expect(v.cells.map((c) => c.strokes)).toEqual([1, null, null]);
     expect(v.cells.map((c) => c.limits.editable)).toEqual([true, false, false]);
     expect(v.cells[0].limits.min).toBe(0);
-    expect(v.hint).toBe('Use ‹ › to fix an earlier hole.');
   });
 
   it('an earlier hole: every finished score, from 1', () => {
     const v = view(midRound(), 1);
-    expect(v).toMatchObject({ hole: 1, canPrevious: false, canNext: true });
+    expect(v).toMatchObject({ hole: 1, caption: 'earlier' });
     expect(v.cells.map((c) => c.strokes)).toEqual([2, 3, 4]);
     expect(v.cells.every((c) => c.limits.editable && c.limits.min === 1)).toBe(true);
   });
 
   it('on hole 1 there is no earlier hole to point at', () => {
     const v = view(play(...allAtTee(1), ['stroke', 1, 'blue']), 1);
-    expect(v.hint).toBe('');
-    expect(v.canPrevious).toBe(false);
+    expect(v.caption).toBe('playingFirst');
   });
 
-  it('shows the draft over the game, held to its limits, with the dot and Undo', () => {
+  it('after the round no hole is being played', () => {
+    const game = play(...allAtTee(1), ...holeOut(1, 'blue', 2), ['ended']);
+    const v = view(game, 1);
+    expect(v.caption).toBe('earlier');
+    expect(v.cards.some((c) => c.now)).toBe(false);
+  });
+
+  it('shows the draft over the game, held to its limits, with Back to the game’s count', () => {
     const draft = { [draftKey('red', 1)]: 2, [draftKey('pink', 1)]: 40 };
-    const v = view(midRound(), 1, draft);
+    const v = view(midRound(['named', 'red', 'Sam']), 1, draft);
     expect(v.cells.map((c) => c.strokes)).toEqual([2, 2, 9]);
     expect(v.cells.map((c) => c.changed)).toEqual([false, true, true]);
-    expect(v.canUndo).toBe(true);
-    expect(v.cells[1].accessibilityLabel).toBe('Red, hole 1: 2 strokes, changed');
+    expect(v.cells.map((c) => c.back)).toEqual(['2', '3', '4']);
+    expect(v.cells[1].backLabel).toBe('Undo Sam’s fix, back to 3');
+    expect(v.cells[1].accessibilityLabel).toBe('Sam, hole 1: 2 strokes, changed');
+    expect(v.caption).toBe('changed');
   });
 
   it('a draft equal to the game is no change', () => {
     const v = view(midRound(), 1, { [draftKey('red', 1)]: 3 });
     expect(v.cells[1].changed).toBe(false);
-    expect(v.canUndo).toBe(false);
+    expect(v.caption).toBe('earlier');
   });
 
-  it('a score a phone fixed keeps its dot', () => {
+  it('a score a phone fixed is no change here, and dots its card', () => {
     const v = view(midRound(['fix', 1, 'pink', 3]), 1);
-    expect(v.cells.map((c) => c.changed)).toEqual([false, false, true]);
+    expect(v.cells.map((c) => c.changed)).toEqual([false, false, false]);
     expect(v.cells[2].strokes).toBe(3);
+    expect(v.cards.map((c) => c.fixed)).toEqual([true, false, false]);
   });
 
-  it('a skipped hole shows a dash that can be filled in', () => {
+  it('a skipped hole shows a dash that can be filled in, and goes back to no score', () => {
     // Blue went on to hole 2 without playing hole 1.
     const game = play(['tee', 1, 'blue'], ['tee', 1, 'red'], ['tee', 2, 'blue']);
-    const cell = view(game, 1).cells[0];
-    expect(cell).toMatchObject({ strokes: null, value: 0, limits: { editable: true, min: 1 } });
+    const cell = view(game, 1, { [draftKey('blue', 1)]: 1 }).cells[0];
+    expect(view(game, 1).cells[0]).toMatchObject({
+      strokes: null,
+      value: 0,
+      limits: { editable: true, min: 1 },
+    });
+    expect(cell).toMatchObject({ strokes: 1, changed: true, back: null });
+    expect(cell.backLabel).toBe('Undo Blue’s fix, back to no score');
+  });
+
+  it('the live ball at 0 goes back to 0, not to no score', () => {
+    const game = play(...allAtTee(1), ['stroke', 1, 'blue']);
+    const cell = view(game, 1, { [draftKey('blue', 1)]: 3 }).cells[0];
+    expect(cell).toMatchObject({ strokes: 3, back: '1' });
+    const fresh = play(...allAtTee(1));
+    expect(view(fresh, 1, { [draftKey('blue', 1)]: 1 }).cells[0].back).toBe('0');
+  });
+
+  it('cards: played holes reachable, the hole being played is Now, a pending change dots it', () => {
+    const v = view(midRound(), 1, { [draftKey('red', 1)]: 5 });
+    expect(v.cards).toEqual([
+      { hole: 1, reachable: true, now: false, fixed: true },
+      { hole: 2, reachable: true, now: true, fixed: false },
+      { hole: 3, reachable: false, now: false, fixed: false },
+    ]);
   });
 
   it('follows the names in the game', () => {
@@ -205,10 +236,18 @@ describe('bumpDraft', () => {
   });
 });
 
-describe('undoHole', () => {
-  it('drops what was typed on that hole only', () => {
-    const draft = { [draftKey('red', 1)]: 2, [draftKey('red', 11)]: 4, [draftKey('blue', 2)]: 0 };
-    expect(undoHole(draft, 1)).toEqual({ [draftKey('red', 11)]: 4, [draftKey('blue', 2)]: 0 });
+describe('restoreBall', () => {
+  it('drops that ball’s change on that hole only', () => {
+    const draft = { [draftKey('red', 1)]: 2, [draftKey('red', 2)]: 4, [draftKey('blue', 1)]: 0 };
+    expect(restoreBall(draft, 'red', 1)).toEqual({
+      [draftKey('red', 2)]: 4,
+      [draftKey('blue', 1)]: 0,
+    });
+  });
+
+  it('hands the same draft back when there is nothing to drop', () => {
+    const draft = { [draftKey('red', 1)]: 2 };
+    expect(restoreBall(draft, 'blue', 1)).toBe(draft);
   });
 });
 
@@ -226,7 +265,7 @@ describe('fixesToSend', () => {
     ]);
   });
 
-  it('holds a draft to the limits as they are when Done is tapped', () => {
+  it('holds a draft to the limits as they are when the picker closes', () => {
     // Blue set to 0 while playing hole 2, then it holed: a finished hole keeps at least 1.
     const draft = { [draftKey('blue', 2)]: 0 };
     const game = midRound(['stroke', 2, 'blue'], ['holed', 2, 'blue']);

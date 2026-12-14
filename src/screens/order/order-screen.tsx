@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import type Animated from 'react-native-reanimated';
 import { useSharedValue } from 'react-native-reanimated';
 
-import { FadeSwapView, GlideView } from '@/components/motion';
+import { FadeSwapView, GlideView, SideGlideView } from '@/components/motion';
 import { BottomNav, type NavCentre } from '@/components/nav/bottom-nav';
 import { Screen } from '@/components/screen/screen';
 import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
@@ -14,7 +14,6 @@ import { OrderHeader } from './order-header';
 import { OrderMenu } from './order-menu';
 import { OrderSheets, type OrderSheet } from './order-sheets';
 import { whereLabel } from './order-view';
-import { SideGlideView } from './side-glide-view';
 import { TableScanner } from './table-scanner';
 import { useAfterOpening, useBuilt } from './use-built';
 import { YourOrder } from './your-order';
@@ -25,12 +24,13 @@ interface OrderScreenProps {
   centre: NavCentre;
   onBack: () => void;
   onStats?: () => void;
+  onScores?: () => void;
   /** Print colour of the player who earned the coupon. */
   couponPrint: string | null;
 }
 
 /** The menu and Your order, two layers under one header and nav. */
-export function OrderScreen({ centre, onBack, onStats, couponPrint }: OrderScreenProps) {
+export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: OrderScreenProps) {
   const empty = useOrder((state) => state.cart.length === 0);
   const where = useOrder(whereLabel);
   const help = useHelpSheet();
@@ -98,7 +98,13 @@ export function OrderScreen({ centre, onBack, onStats, couponPrint }: OrderScree
         onWhere={() => setSheet('place')}
       />
       <FadeSwapView shown={!reviewing} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-        <BottomNav centre={centre} active="order" onCentre={onBack} onStats={onStats} />
+        <BottomNav
+          centre={centre}
+          active="order"
+          onCentre={onBack}
+          onStats={onStats}
+          onScores={onScores}
+        />
       </FadeSwapView>
       <HelpSheet copy={HELP_COPY.order} open={help.open} onClose={help.hide} />
       <OrderSheets sheet={sheet} onSheet={setSheet} onScan={scan} />

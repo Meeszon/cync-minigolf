@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -32,7 +32,7 @@ export interface RankRow {
   bold: boolean;
   /** A score a phone fixed: a dot left of the note. */
   marked?: boolean;
-  /** Takes the note and count's place while the list is `editing`. */
+  /** Takes the note and count's place while the list is `editing`; the name gives way to it. */
   editor?: ReactNode;
 }
 
@@ -213,7 +213,11 @@ const Row = memo(function Row({
   // The note and count, and the editor in their place, share one box at the row's right: as wide
   // as whichever shows (the name gives way), each right-aligned, so neither moves as they swap.
   const readingWidth = round.noteWidth - round.rowPad + round.rowInnerGap + round.valueWidth;
-  const editorWidth = fix.stepperButton * 2 + fix.stepperValue - fix.stepperPull;
+  const [editorMeasured, setEditorMeasured] = useState(0);
+  const editorWidth = Math.max(
+    fix.stepperButton * 2 + fix.stepperValue - fix.stepperPull,
+    editorMeasured - fix.stepperPull,
+  );
   const swaps = editor !== undefined;
 
   return (
@@ -286,7 +290,9 @@ const Row = memo(function Row({
             instant={editInstant}
             style={[styles.editor, { right: -fix.stepperPull }]}
           >
-            {editor}
+            <View onLayout={(e) => setEditorMeasured(Math.ceil(e.nativeEvent.layout.width))}>
+              {editor}
+            </View>
           </FadeSwapView>
         ) : null}
       </View>

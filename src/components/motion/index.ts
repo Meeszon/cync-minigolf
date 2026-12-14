@@ -11,6 +11,8 @@ export {
 } from './glide-screen';
 export { GlideSwapView } from './glide-swap-view';
 export { reducedDelay, useTimeline } from './timeline';
+export { SideGlideView } from './side-glide-view';
+export { useSideGlide, type Place } from './use-side-glide';
 export { FadeSwapView, useFadeSwap } from './use-fade-swap';
 export { useGlideSwap } from './use-glide-swap';
 export { useKeyboardHeight } from './use-keyboard-height';

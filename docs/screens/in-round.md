@@ -35,10 +35,12 @@ Every number on the screen comes from `gameState` (`src/domain`). The screen cou
 ## Layout
 
 Header (the shared `ScreenHeader`): the Your group button (left), "Hole N" with a chevron
-(centre), the Fix a score pen (right). Until the round is live, Help (the ?) holds the pen's
-place, and the two cross-fade when it goes live (the shared header swap: out 200 ms, in 280 ms
-after 60), so the corner is never empty, from Your group's ? straight through. The chevron is
-hidden until then (opacity 0, then 0.8).
+(centre), the Fix a score pen (right). "Hole N" and the pen open the hole picker; while it is open
+the title follows the centred hole, the chevron turns over (180°, 280 ms out-curve) and a white ✓
+takes the pen's place (docs/screens/fix-score.md). Until the round is live, Help (the ?) holds the
+pen's place, and the two cross-fade when it goes live (the shared header swap: out 200 ms, in
+280 ms after 60), so the corner is never empty, from Your group's ? straight through. The chevron
+(at 80%) shows, and the title takes a tap, from the same moment.
 
 Help opens the `HelpSheet`: THE ROUND, then "Put the first ball in the white circle
 on the tee. The round starts by itself." / "Your ball counts every stroke. Play the hole out,
@@ -72,7 +74,8 @@ label and the list shrink about evenly (a layout choice for the smaller phone; o
 size everything is where the walkthrough puts it).
 
 Bottom nav, the round's version: 72 tall at the safe area's bottom, columns `1fr 140 1fr`,
-Order and Stats 56 square at 70%, and the **Number ring** in the centre (72 square button, a
+Order and Scores (Lucide `list-ordered`; Stats until the round starts, doing nothing) 56 square at
+70%, and the **Number ring** in the centre (72 square button, a
 50 px ring of 2 px white, the hole number inside in display 500 20, −0.5 tracking, each number
 nudged to its optical centre with the walkthrough's `NB_OPTICAL` table).
 
@@ -90,8 +93,9 @@ nudged to its optical centre with the walkthrough's `NB_OPTICAL` table).
   shown once the instruction sheet has been put away.
 - No label, no list (the list is laid out but hidden: opacity 0, 24 lower). All balls wait out of
   sight under the screen (at 180°), showing the venue logo.
-- Nav ring: dashed (16 dashes, half dash, half gap: 4.71 / 4.71), number 1. Not a button yet
-  (it will swap to Scores once the round is on).
+- Nav ring: dashed (16 dashes, half dash, half gap: 4.71 / 4.71), number 1. Not a button. The
+  right tab is Stats, doing nothing (Stats is not opened from a round); it cross-fades to Scores
+  as the round starts (the shared fade swap).
 
 ### 2. The instruction video sheet (Not started only)
 
@@ -123,7 +127,7 @@ Any sensor event starts the round (DECISIONS). On this screen, in the walkthroug
 - 0 ms: the first live ball is placed, without motion, at the next-up spot (54°); the next-up ball
   just under the right edge (180°); the others where they go. The text fades out (260 ms
   ease) and drops 8 px (360 ms `cubic-bezier(.23,1,.32,1)`). The (i) goes. The nav ring's dashes
-  close into a solid ring (420 ms, same curve). The chevron shows.
+  close into a solid ring (420 ms, same curve). Stats cross-fades to the Scores tab.
 - 40 ms: the live ball rolls onto the tee: 760 ms along the dial on `cubic-bezier(.45,0,.2,1)`,
   turning as far as it travels (an ease-in-out cubic over the same 760 ms).
 - The tee ring flashes as the ball lands: over 1226 ms ease-out it holds (50%, 2.5 px) until 55%,
@@ -135,7 +139,8 @@ Any sensor event starts the round (DECISIONS). On this screen, in the walkthroug
   out (70% → 100% of the flash, 858 → 1226 ms after the roll starts, the flash's own ease-out),
   so the line closes in round the landed ball as the ring goes. It is read off the ring's own
   value, so the two never drift (6b). The dashes stay put; only the ends move.
-- 1700 ms (1660 after the roll starts): the tee ring is gone and the Fix a score pen shows.
+- 1700 ms (1660 after the roll starts): the tee ring is gone, the Fix a score pen shows and the
+  chevron with it.
 
 ### 4. Your turn, someone else's turn
 
@@ -386,8 +391,12 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 - The Your group button (top left): Your group during the round, a page pushed over this screen
   with the Glide (docs/screens/group-in-round.md); × or Back to the round glides back. The round
   goes on underneath; a hole in one meanwhile skips its moment, and Results waits for it to close.
-- The title and the nav ring swap to Scores once the round is on (docs/screens/scores.md).
-- The pen opens Fix a score on this screen (docs/screens/fix-score.md). Order and Stats (M2): not built; they do nothing yet.
+- The Scores tab (right in the nav) glides Scores in from the right once the round is on; the
+  Number ring glides the hole back (docs/screens/scores.md).
+- "Hole N" and the pen open the hole picker on this screen; ✓, the title, the ring and the Scores
+  tab close it (docs/screens/fix-score.md).
+- Order (left in the nav) opens Order over the round (docs/screens/order.md). Stats is not opened
+  from a round.
 - The round ending → Results → Return balls → Join a round.
 - There is no swipe back (as on every Glide screen).
 
@@ -401,8 +410,8 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 | `BallDial` (`components/dial/ball-dial.tsx`) | `balls` (id, colour, glyph), `live`, `next`, `previous`, `phase`, geometry; a `spin(ball)` handle for a putt. 3D `Ball`s on one Skia canvas, moved by one UI-thread frame callback that does nothing at rest. | Round; the Hole in one moment takes the live ball from it (`lend`) |
 | `RankList` (`components/ranking/rank-list.tsx`) | `title`, `column`, `rows` (name, initial, colour, value, note, done, bold), `active` (highlight row or null), `visible` | Results' leaderboard (value = total, note = vs par) |
 | `BallDot` | (existing) | Scores header, Results |
-| `BottomNav` centre `{ kind: 'round', hole, holes, started }` | The Number ring: dashed before the round, solid in play, the number rolling | Scores (filled white), Hole in one, Return balls |
-| `ScreenHeader` | new: `titleKey` (a title that changes without the swap, "Hole 2"), `onTitlePress` + `chevron` | Scores (the Hole N ⇄ Scores roll), Fix (the stepper) |
+| `BottomNav` centre `{ kind: 'round', hole, holes, started, onPress }` | The Number ring: dashed before the round, solid in play, the number rolling, always the outline ring; `onPress` closes the hole picker | Scores (`active: 'scores'`, the ring dims and leads back), Hole in one, Return balls, Order |
+| `ScreenHeader` | new: `titleKey` (a title that changes without the swap, "Hole 2"), `onTitlePress` + `chevron` + `open` | Scores (`sideTitle`), the hole picker (the title opens it) |
 | Ball glyph prints (`components/ball/glyphs.ts`) | `glyphPrint(venue, text)`: a digit or initial in the venue's display font (Unbounded 800, New Kansas Bold for Tap Ins), cached per face | Results' podium balls, Return balls |
 
 ## Reaching each state (dev panel)

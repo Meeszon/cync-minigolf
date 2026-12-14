@@ -9,6 +9,7 @@ import Animated, {
 
 import { bezier, evenWhenReduced, GlideProvider, type GlideScreen } from '@/components/motion';
 import { useRound } from '@/round/app-round';
+import { setScoresShown } from '@/screens/round/round-page';
 import { motion } from '@/theme/motion';
 
 import { preloadItemPhotos } from './item-picture';
@@ -18,6 +19,11 @@ import { couponPrint, orderCentre } from './order-route';
 import { OrderScreen } from './order-screen';
 
 const PRELOAD_AFTER_MS = 600;
+
+function openScores() {
+  setScoresShown(true);
+  closeOrder();
+}
 
 /** Order over whatever screen is showing; built once, then only shown and hidden. */
 export function OrderLayer() {
@@ -61,7 +67,14 @@ const OrderPage = memo(function OrderPage() {
     () => orderCentre({ round, game, enteredRound }),
     [enteredRound, game, round],
   );
-  return <OrderScreen centre={centre} onBack={closeOrder} couponPrint={couponPrint(round, game)} />;
+  return (
+    <OrderScreen
+      centre={centre}
+      onBack={closeOrder}
+      onScores={openScores}
+      couponPrint={couponPrint(round, game)}
+    />
+  );
 });
 
 const fadeDuration = (reduced: boolean) => (reduced ? motion.glideReduced.in : motion.glide.in);

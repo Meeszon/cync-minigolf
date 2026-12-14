@@ -3,6 +3,7 @@
 import { initialOf } from '@/components/ball/initial';
 import { colorsOf, type BallId, type GameState, type HoleScore, type Round } from '@/domain';
 
+import { FIX_COPY } from './fix-copy';
 import { lastHolePlayed } from './round-view';
 
 /** The strokes a player has set, per ball and hole (`draftKey`), not sent yet. */
@@ -19,7 +20,7 @@ interface FixLimits {
   max: number;
 }
 
-/** One player's stepper on the hole being fixed. */
+/** One player's stepper on the centred hole. */
 export interface FixCell {
   ball: BallId;
   name: string;
@@ -30,20 +31,36 @@ export interface FixCell {
   /** The number − and + start from (0 for a dash). */
   value: number;
   limits: FixLimits;
-  /** The small dot: a score a phone fixed, or one changed here and not sent yet. */
+  /** The draft differs from the game: Back to n shows. */
   changed: boolean;
+  /** Back to n's n, the game's count; null for no score. */
+  back: string | null;
+  backLabel: string;
   accessibilityLabel: string;
 }
 
-export interface FixView {
+/** One card on the rail. */
+export interface FixCard {
   hole: number;
-  canPrevious: boolean;
-  canNext: boolean;
+  /** Played (or being played): it can be centred. */
+  reachable: boolean;
+  /** The hole being played. */
+  now: boolean;
+  /** A score on it was fixed, or is changed here and not sent yet. */
+  fixed: boolean;
+}
+
+export type FixCaption = 'playing' | 'playingFirst' | 'earlier' | 'changed';
+
+export interface FixView {
+  /** The centred hole. */
+  hole: number;
+  first: number;
+  last: number;
   /** In the hole's turn order. */
   cells: FixCell[];
-  /** Something on this hole was changed here: "Undo changes on hole N" shows. */
-  canUndo: boolean;
-  hint: string;
+  cards: FixCard[];
+  caption: FixCaption;
 }
 
 /** From the first hole to the one being played (or the last played). */
@@ -53,9 +70,8 @@ export function fixRange(game: GameState, round: Round): { first: number; last: 
   return { first, last };
 }
 
-/** A hole number moved by `delta`, held to the range. */
-export function stepHole(hole: number, delta: number, range: { first: number; last: number }) {
-  return Math.max(range.first, Math.min(range.last, hole + delta));
+export function clampHole(hole: number, range: { first: number; last: number }) {
+  return Math.max(range.first, Math.min(range.last, hole));
 }
 
 /**
@@ -80,7 +96,7 @@ export function fixView(
 ): FixView {
   const { draft, cap } = options;
   const range = fixRange(game, round);
-  const hole = stepHole(options.hole, 0, range);
+  const hole = clampHole(options.hole, range);
 
   const cells: FixCell[] = game.turnOrder.map((ball) => {
     const name = game.players.find((p) => p.ball === ball)?.name ?? '';
@@ -94,9 +110,10 @@ export function fixView(
         ? Math.max(limits.min, Math.min(limits.max, typed))
         : game0;
     // A ball still playing shows its count (0 too); elsewhere no strokes is a dash.
-    const strokes = value > 0 || (limits.editable && limits.min === 0) ? value : null;
-    const drafted = limits.editable && typed !== undefined && value !== game0;
-    const changed = drafted || (score?.fixed ?? false);
+    const counts = (n: number) => n > 0 || (limits.editable && limits.min === 0);
+    const strokes = counts(value) ? value : null;
+    const changed = limits.editable && typed !== undefined && value !== game0;
+    const back = counts(game0) ? String(game0) : null;
     const said =
       strokes === null ? (limits.editable ? 'no strokes' : 'still to play') : strokesSaid(value);
     return {
@@ -108,18 +125,31 @@ export function fixView(
       value,
       limits,
       changed,
+      back,
+      backLabel: FIX_COPY.back(name, back),
       accessibilityLabel: `${name}, hole ${hole}: ${said}${changed ? ', changed' : ''}`,
     };
   });
 
-  return {
-    hole,
-    canPrevious: hole > range.first,
-    canNext: hole < range.last,
-    cells,
-    canUndo: hasChanges(game, draft, hole, cap),
-    hint: range.last > range.first ? 'Use ‹ › to fix an earlier hole.' : '',
-  };
+  const pending = new Set(fixesToSend(game, draft, cap).map((fix) => fix.hole));
+  const cards: FixCard[] = round.course.holes.map(({ number }) => ({
+    hole: number,
+    reachable: number >= range.first && number <= range.last,
+    now: number === game.currentHole,
+    fixed:
+      pending.has(number) ||
+      game.scores.some((s) => s.holes.some((h) => h.hole === number && h.fixed)),
+  }));
+
+  const caption: FixCaption = pending.has(hole)
+    ? 'changed'
+    : hole !== game.currentHole
+      ? 'earlier'
+      : range.last > range.first
+        ? 'playing'
+        : 'playingFirst';
+
+  return { hole, first: range.first, last: range.last, cells, cards, caption };
 }
 
 /** The draft with a ball's strokes on a hole moved by `delta`, within its limits. */
@@ -140,9 +170,11 @@ export function bumpDraft(
   return { ...draft, [key]: to };
 }
 
-export function undoHole(draft: FixDraft, hole: number): FixDraft {
-  const suffix = `@${hole}`;
-  return Object.fromEntries(Object.entries(draft).filter(([key]) => !key.endsWith(suffix)));
+/** The draft without a ball's change on a hole: back to the game's count. */
+export function restoreBall(draft: FixDraft, ball: BallId, hole: number): FixDraft {
+  const key = draftKey(ball, hole);
+  if (!(key in draft)) return draft;
+  return Object.fromEntries(Object.entries(draft).filter(([k]) => k !== key));
 }
 
 /** A fix to send: the ball's strokes on the hole are to be `strokes`. */
@@ -152,7 +184,7 @@ export interface ScoreFix {
   strokes: number;
 }
 
-/** What Done sends, held to today's limits: a hole finished meanwhile no longer takes 0. */
+/** What closing sends, held to today's limits: a hole finished meanwhile no longer takes 0. */
 export function fixesToSend(game: GameState, draft: FixDraft, cap: number): ScoreFix[] {
   const fixes: ScoreFix[] = [];
   for (const score of game.scores) {
@@ -167,8 +199,4 @@ export function fixesToSend(game: GameState, draft: FixDraft, cap: number): Scor
     }
   }
   return fixes;
-}
-
-function hasChanges(game: GameState, draft: FixDraft, hole: number, cap: number): boolean {
-  return fixesToSend(game, draft, cap).some((fix) => fix.hole === hole);
 }

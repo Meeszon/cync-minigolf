@@ -10,6 +10,7 @@ import Animated, {
 import { useTheme } from '@/theme/theme-provider';
 
 import { BallDot } from '../ball/ball-dot';
+import { PressableScale } from '../buttons/pressable-scale';
 import { Pill } from '../pill';
 import { ThemedText } from '../themed-text';
 import { scoresColors } from './heat';
@@ -38,6 +39,8 @@ export interface ScoreRow {
   current: boolean;
   /** Not reached yet. */
   later: boolean;
+  /** Played or being played, in a round still on: a tap can open it to fix a score. */
+  fixable: boolean;
   /** In the columns' order. */
   cells: ScoreCell[];
   accessibilityLabel: string;
@@ -50,6 +53,9 @@ interface ScoreGridProps {
   rows: readonly ScoreRow[];
   metrics: ScoreGridMetrics;
   accessibilityLabel: string;
+  /** A fixable row takes a tap; keep it the same function, or every row redraws. */
+  onRowPress?: (hole: number) => void;
+  rowHint?: string;
 }
 
 export const ScoreGrid = memo(function ScoreGrid({
@@ -57,6 +63,8 @@ export const ScoreGrid = memo(function ScoreGrid({
   rows,
   metrics,
   accessibilityLabel,
+  onRowPress,
+  rowHint,
 }: ScoreGridProps) {
   const x = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
@@ -81,7 +89,15 @@ export const ScoreGrid = memo(function ScoreGrid({
         }}
       >
         {rows.map((row) => (
-          <GridRow key={row.hole} row={row} signature={row.signature} metrics={metrics} x={x} />
+          <GridRow
+            key={row.hole}
+            row={row}
+            signature={row.signature}
+            metrics={metrics}
+            x={x}
+            onPress={row.fixable ? onRowPress : undefined}
+            hint={rowHint}
+          />
         ))}
       </View>
       <Totals columns={columns} metrics={metrics} />
@@ -262,22 +278,33 @@ const GridRow = memo(
     row,
     metrics,
     x,
+    onPress,
+    hint,
   }: {
     row: ScoreRow;
     signature: string;
     metrics: ScoreGridMetrics;
     x: SharedValue<number>;
+    onPress?: (hole: number) => void;
+    hint?: string;
   }) {
     return (
-      <View
+      <PressableScale
+        press="none"
+        pressedFill={onPress ? scoresColors.rowPressed : undefined}
+        disabled={!onPress}
+        onPress={() => onPress?.(row.hole)}
         accessible
+        accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={row.accessibilityLabel}
+        accessibilityHint={onPress ? hint : undefined}
         accessibilityState={{ selected: row.current }}
         style={[
           styles.line,
           {
             height: metrics.rowHeight,
             gap: metrics.columnGap,
+            borderRadius: scoresLayout.bandRadius,
             marginTop: row.hole === metrics.splitBefore ? scoresLayout.splitGap : 0,
           },
         ]}
@@ -288,10 +315,15 @@ const GridRow = memo(
             <ScoreTile cell={cell} current={row.current} metrics={metrics} />
           </View>
         ))}
-      </View>
+      </PressableScale>
     );
   },
-  (a, b) => a.signature === b.signature && a.x === b.x && a.metrics === b.metrics,
+  (a, b) =>
+    a.signature === b.signature &&
+    a.x === b.x &&
+    a.metrics === b.metrics &&
+    a.onPress === b.onPress &&
+    a.hint === b.hint,
 );
 
 /** Its left end rounds in step with the hole column's piece fading out. */

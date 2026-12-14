@@ -8,4 +8,10 @@ export const ROUND_COPY = {
   fixScore: 'Fix a score',
   info: 'Watch how it works',
   scores: 'Scores',
+  vsPar: 'vs par',
+  vsParButton: 'Show scores against par',
+  holeTitle: (hole: number, open: boolean) =>
+    open ? `Hole ${hole}, close the hole picker` : `Hole ${hole}, pick a hole to fix`,
+  backToHole: (hole: number) => `Back to hole ${hole}`,
+  rowHint: 'Opens this hole to fix a score',
 } as const;

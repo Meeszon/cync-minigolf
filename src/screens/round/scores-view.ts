@@ -38,7 +38,13 @@ export function cellOf(score: HoleScore | undefined, live: boolean): ScoreCell['
   return live || score.strokes > 0 ? 'playing' : 'empty';
 }
 
-export function scoresView(game: GameState, round: Round): ScoresView {
+/** 1 (the brightest) to 5: by strokes, or with vs par on by strokes − par (−2 or better is 1). */
+export function heatOf(strokes: number, par: number, vsPar: boolean): number {
+  return Math.max(1, Math.min(5, vsPar ? strokes - par + 3 : strokes));
+}
+
+/** With `vsPar`, a finished tile shows and is coloured by its vs par; a live tile keeps its count. */
+export function scoresView(game: GameState, round: Round, { vsPar = false } = {}): ScoresView {
   const playing = game.status === 'playing';
   const current = playing ? game.currentHole : null;
   const live = playing ? game.activeBall : null;
@@ -79,15 +85,20 @@ export function scoresView(game: GameState, round: Round): ScoresView {
     };
   });
 
-  const rows: ScoreRow[] = round.course.holes.map(({ number: hole }) => {
+  const rows: ScoreRow[] = round.course.holes.map(({ number: hole, par }) => {
     const cells: ScoreCell[] = order.map((ball) => {
       const score = scoreOf(ball)?.holes.find((h) => h.hole === hole);
       const isLive = ball === live && hole === current;
       const state = cellOf(score, isLive);
+      const strokes = state === 'empty' ? null : (score?.strokes ?? 0);
+      const done = state === 'done' && strokes !== null;
       return {
         key: ball,
         state,
-        strokes: state === 'empty' ? null : (score?.strokes ?? 0),
+        strokes,
+        label:
+          strokes === null ? null : done && vsPar ? formatVsPar(strokes - par) : String(strokes),
+        heat: done ? heatOf(strokes, par, vsPar) : null,
         fixed: score?.fixed ?? false,
       };
     });
@@ -96,6 +107,7 @@ export function scoresView(game: GameState, round: Round): ScoresView {
         const name = columns[i]?.name ?? '';
         if (cell.state === 'empty') return `${name} not played`;
         if (cell.state === 'playing') return `${name} ${cell.strokes} so far`;
+        if (vsPar && cell.strokes !== null) return `${name} ${vsParSaid(cell.strokes - par)}`;
         return `${name} ${cell.strokes}`;
       })
       .join(', ');
@@ -103,11 +115,14 @@ export function scoresView(game: GameState, round: Round): ScoresView {
       hole,
       current: hole === current,
       later: current !== null && hole > current,
+      fixable: current !== null && hole <= current,
       cells,
       accessibilityLabel: `Hole ${hole}${hole === current ? ', being played' : ''}: ${said}`,
       signature: [
         hole === current ? 'c' : current !== null && hole > current ? 'l' : 'p',
-        ...cells.map((c) => `${c.key}:${c.state}:${c.strokes ?? ''}:${c.fixed ? 'f' : ''}`),
+        ...cells.map(
+          (c) => `${c.key}:${c.state}:${c.label ?? ''}:${c.heat ?? ''}:${c.fixed ? 'f' : ''}`,
+        ),
       ].join('|'),
     };
   });

@@ -1,86 +1,96 @@
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { HeaderSwap } from '@/components/screen/header-swap';
+import { HeaderToggle } from '@/components/screen/header-toggle';
 import { ScreenHeader } from '@/components/screen/screen-header';
 import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
 
-import { FIX_COPY } from './fix-intro';
+import { FIX_COPY } from './fix-copy';
 import { ROUND_COPY } from './round-copy';
 import type { FixScore } from './use-fix-score';
 
+const VS_PAR_ICON = 18;
+
 /**
- * While a score is being fixed, ×, the hole stepper and ✓ take the header's places. Until the
- * round is live, Help holds Fix a score's place, so the corner is never empty.
+ * The hole and Scores, side by side under one header. Until the round is live, Help holds the
+ * pen's place, so the corner is never empty.
  */
 export function RoundHeader({
   fix,
   hole,
-  started,
   live,
   showScores,
-  switchLabel,
-  onToggleScores,
+  vsPar,
+  onVsPar,
+  onTitle,
   onGroup,
   onHelp,
   onOpenFix,
 }: {
   fix: FixScore;
   hole: number;
-  started: boolean;
   live: boolean;
   showScores: boolean;
-  switchLabel: string;
-  onToggleScores: () => void;
+  vsPar: boolean;
+  onVsPar: () => void;
+  /** "Hole N": opens and closes the hole picker. */
+  onTitle: () => void;
   onGroup: () => void;
   onHelp: () => void;
   onOpenFix: () => void;
 }) {
   const editing = fix.open;
+  const shownHole = editing ? fix.view.hole : hole;
   // OPEN: Not started header.
   return (
     <ScreenHeader
-      left={
-        <HeaderSwap
-          swapped={editing}
-          before={<RoundIconButton icon="group" label={ROUND_COPY.group} onPress={onGroup} />}
-          after={<RoundIconButton icon="close" label={FIX_COPY.cancel} onPress={fix.cancel} />}
-        />
-      }
-      title={`Hole ${editing ? fix.view.hole : hole}`}
+      left={<RoundIconButton icon="group" label={ROUND_COPY.group} onPress={onGroup} />}
+      title={`Hole ${shownHole}`}
       titleKey="hole"
-      chevron={started}
-      altTitle={ROUND_COPY.scores}
-      showAlt={showScores}
-      onTitlePress={started ? onToggleScores : undefined}
-      titleAccessibilityLabel={switchLabel}
-      stepper={{
-        shown: editing,
-        canPrevious: fix.view.canPrevious,
-        canNext: fix.view.canNext,
-        onPrevious: () => fix.step(-1),
-        onNext: () => fix.step(1),
-        previousLabel: FIX_COPY.previous,
-        nextLabel: FIX_COPY.next,
-      }}
+      titleDir={vsPar ? 1 : -1}
+      chevron={live}
+      open={editing}
+      onTitlePress={live ? onTitle : undefined}
+      titleAccessibilityLabel={ROUND_COPY.holeTitle(shownHole, editing)}
+      sideTitle={vsPar ? ROUND_COPY.vsPar : ROUND_COPY.scores}
+      onSide={showScores}
       right={
         <HeaderSwap
-          swapped={editing}
+          swapped={showScores}
           before={
             <HeaderSwap
-              swapped={live}
+              swapped={editing}
               before={
-                <RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={onHelp} />
+                <HeaderSwap
+                  swapped={live}
+                  before={
+                    <RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={onHelp} />
+                  }
+                  after={
+                    <RoundIconButton
+                      icon="fixScore"
+                      label={ROUND_COPY.fixScore}
+                      onPress={onOpenFix}
+                    />
+                  }
+                />
               }
               after={
-                <RoundIconButton icon="fixScore" label={ROUND_COPY.fixScore} onPress={onOpenFix} />
+                <RoundIconButton
+                  icon="check"
+                  variant="white"
+                  label={FIX_COPY.done}
+                  onPress={fix.done}
+                />
               }
             />
           }
           after={
-            <RoundIconButton
-              icon="check"
-              variant="white"
-              label={FIX_COPY.done}
-              onPress={fix.done}
+            <HeaderToggle
+              icon="diff"
+              iconSize={VS_PAR_ICON}
+              label={ROUND_COPY.vsParButton}
+              on={vsPar}
+              onPress={onVsPar}
             />
           }
         />

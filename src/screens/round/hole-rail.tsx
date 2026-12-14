@@ -1,0 +1,445 @@
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Animated, {
+  interpolateColor,
+  useAnimatedReaction,
+  useAnimatedRef,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
+import { scheduleOnRN } from 'react-native-worklets';
+
+import { Icon } from '@/components/icon';
+import { bezier, evenWhenReduced, haptics } from '@/components/motion';
+import { MaskedView } from '@/components/scores/score-grid-mask';
+import { ThemedText } from '@/components/themed-text';
+import { centredNumberStyle } from '@/theme/fonts/font-metrics';
+import { useTheme } from '@/theme/theme-provider';
+
+import { FIX_COPY } from './fix-copy';
+import { railCentred, railFade, railRestingAt } from './hole-rail-frame';
+import type { FixCaption, FixCard } from './fix-view';
+
+interface HoleRailProps {
+  shown: boolean;
+  /** Read when `shown` changes: no motion, as the hole view is out of sight. */
+  instant: boolean;
+  /** The band it is centred in. */
+  top: number;
+  bottom: number;
+  cards: readonly FixCard[];
+  /** The centred hole. */
+  hole: number;
+  caption: FixCaption;
+  onGoTo: (hole: number) => void;
+}
+
+/** The hole picker in the dial's place: played holes snap to the centre one at a time. */
+export const HoleRail = memo(function HoleRail({
+  shown,
+  instant,
+  top,
+  bottom,
+  cards,
+  hole,
+  caption,
+  onGoTo,
+}: HoleRailProps) {
+  const theme = useTheme();
+  const rail = theme.fix.rail;
+  const reduceMotion = useReducedMotion();
+  const { width } = useWindowDimensions();
+  const reachable = cards.filter((c) => c.reachable).length;
+  const index = Math.max(
+    0,
+    cards.findIndex((c) => c.hole === hole),
+  );
+  const side = width / 2 - rail.slot / 2;
+  const railHeight = rail.pad * 2 + rail.slotHeight;
+
+  const scroller = useAnimatedRef<Animated.ScrollView>();
+  const [startOffset] = useState(() => ({ x: index * rail.slot, y: 0 }));
+  const x = useSharedValue(index * rail.slot);
+  const dragging = useSharedValue(false);
+  const coasting = useSharedValue(false);
+  /** A tapped card the rail is gliding to; the cards it passes are not landings. */
+  const aimed = useSharedValue(-1);
+  const landed = useSharedValue(index);
+
+  const latest = useRef({ cards, onGoTo, shown });
+  useEffect(() => {
+    latest.current = { cards, onGoTo, shown };
+  });
+  const land = (i: number) => {
+    const { cards, onGoTo, shown } = latest.current;
+    const card = cards[i];
+    if (!shown || !card) return;
+    haptics.tick();
+    onGoTo(card.hole);
+  };
+
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => x.set(e.contentOffset.x),
+    onBeginDrag: () => {
+      dragging.set(true);
+      aimed.set(-1);
+    },
+    onEndDrag: () => dragging.set(false),
+    onMomentumBegin: () => coasting.set(true),
+    onMomentumEnd: () => coasting.set(false),
+  });
+  const { slot } = rail;
+  useAnimatedReaction(
+    () => (dragging.get() || coasting.get() ? -1 : railRestingAt(x.get(), slot, reachable)),
+    (i) => {
+      if (i < 0 || i === landed.get()) return;
+      const aim = aimed.get();
+      if (aim >= 0 && i !== aim) return;
+      aimed.set(-1);
+      landed.set(i);
+      scheduleOnRN(land, i);
+    },
+  );
+
+  const scrollTo = (i: number, animated: boolean) => {
+    if (!animated) x.set(i * slot);
+    scroller.current?.scrollTo({ x: i * slot, animated });
+  };
+
+  // Centred on the open hole without motion; after that it follows a hole set from elsewhere.
+  const wasShown = useRef(shown);
+  useEffect(() => {
+    const opening = shown && !wasShown.current;
+    wasShown.current = shown;
+    if (!shown || (!opening && index === landed.get())) return;
+    landed.set(index);
+    aimed.set(index);
+    dragging.set(false);
+    coasting.set(false);
+    scrollTo(index, !opening && !reduceMotion);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown, index]);
+
+  const pick = (i: number) => {
+    if (i === landed.get()) return;
+    aimed.set(i);
+    scrollTo(i, !reduceMotion);
+  };
+  const stepBy = (by: 1 | -1) => {
+    const i = landed.get() + by;
+    if (i >= 0 && i < reachable) pick(i);
+  };
+
+  const opacity = useSharedValue(shown ? 1 : 0);
+  const scale = useSharedValue(1);
+  const lift = useSharedValue(0);
+  useEffect(() => {
+    const { holePicker: hp, easing, cssEaseOut, reducedFade } = theme.motion;
+    if (instant) {
+      opacity.set(shown ? 1 : 0);
+      scale.set(1);
+      lift.set(0);
+      return;
+    }
+    if (shown) {
+      const curve = {
+        ...evenWhenReduced,
+        duration: reduceMotion ? reducedFade : hp.railIn,
+        easing: bezier(easing.out),
+      };
+      if (opacity.get() < 0.01) {
+        scale.set(reduceMotion ? 1 : hp.railScaleIn);
+        lift.set(reduceMotion ? 0 : hp.railFrom);
+      }
+      opacity.set(withTiming(1, curve));
+      scale.set(withTiming(1, curve));
+      lift.set(withTiming(0, curve));
+    } else {
+      const curve = {
+        ...evenWhenReduced,
+        duration: reduceMotion ? reducedFade : hp.railOut,
+        easing: bezier(cssEaseOut),
+      };
+      opacity.set(withTiming(0, curve));
+      if (!reduceMotion) scale.set(withTiming(hp.railScaleOut, curve));
+    }
+    // `instant` is read when `shown` changes; it starts nothing by itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown]);
+  const wrapper = useAnimatedStyle(() => ({
+    opacity: opacity.get(),
+    transform: [{ translateY: lift.get() }, { scale: scale.get() }],
+  }));
+
+  return (
+    <Animated.View
+      pointerEvents={shown ? 'box-none' : 'none'}
+      accessibilityElementsHidden={!shown}
+      importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
+      style={[styles.band, { top, height: Math.max(0, bottom - top) }, wrapper]}
+    >
+      <View
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={FIX_COPY.rail(hole)}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={(e) => stepBy(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
+        style={{ height: railHeight }}
+      >
+        <MaskedView style={StyleSheet.absoluteFill} maskElement={<View style={styles.mask} />}>
+          <Animated.ScrollView
+            ref={scroller}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={slot}
+            decelerationRate="fast"
+            disableIntervalMomentum
+            scrollEventThrottle={16}
+            onScroll={onScroll}
+            contentOffset={startOffset}
+            contentContainerStyle={{ width: width - slot + reachable * slot, height: railHeight }}
+          >
+            {cards.map((card, i) => (
+              <RailCard
+                key={card.hole}
+                card={card}
+                i={i}
+                x={x}
+                left={side + i * slot}
+                still={reduceMotion}
+                onPress={card.reachable ? () => pick(i) : undefined}
+              />
+            ))}
+          </Animated.ScrollView>
+        </MaskedView>
+        <Svg
+          width={rail.triangleWidth}
+          height={rail.triangleHeight}
+          viewBox={`0 0 ${rail.triangleWidth} ${rail.triangleHeight}`}
+          pointerEvents="none"
+          style={[
+            styles.triangle,
+            { top: rail.triangleTop, left: (width - rail.triangleWidth) / 2 },
+          ]}
+        >
+          <Path
+            d={`M0 0H${rail.triangleWidth}L${rail.triangleWidth / 2} ${rail.triangleHeight}Z`}
+            fill={theme.colors.text}
+            opacity={rail.triangleOpacity}
+          />
+        </Svg>
+      </View>
+      <RailCaption caption={caption} />
+    </Animated.View>
+  );
+});
+
+const RailCard = memo(function RailCard({
+  card,
+  i,
+  x,
+  left,
+  still,
+  onPress,
+}: {
+  card: FixCard;
+  i: number;
+  x: SharedValue<number>;
+  left: number;
+  still: boolean;
+  onPress?: () => void;
+}) {
+  const theme = useTheme();
+  const rail = theme.fix.rail;
+  const number = useMemo(() => centredNumberStyle(theme.text.railNumber), [theme]);
+  const { slot } = rail;
+  const fills = [theme.colors.stepperFill, theme.colors.primaryFill];
+  const inks = [theme.colors.text, theme.colors.ink];
+  const reachable = card.reachable;
+
+  const frame = useAnimatedStyle(() => {
+    const f = railFade(i * slot - x.get(), rail, still);
+    return { opacity: f.opacity, transform: [{ scale: f.scale }] };
+  });
+  const fill = useAnimatedStyle(() =>
+    reachable
+      ? { backgroundColor: interpolateColor(railCentred(i * slot - x.get(), slot), [0, 1], fills) }
+      : {},
+  );
+  const ink = useAnimatedStyle(() =>
+    reachable
+      ? { color: interpolateColor(railCentred(i * slot - x.get(), slot), [0, 1], inks) }
+      : {},
+  );
+  const dot = useAnimatedStyle(() =>
+    reachable
+      ? { backgroundColor: interpolateColor(railCentred(i * slot - x.get(), slot), [0, 1], inks) }
+      : {},
+  );
+  const later = theme.colors.placeholder;
+
+  return (
+    <Animated.View
+      style={[styles.slot, { left, top: rail.pad, width: slot, height: rail.slotHeight }, frame]}
+    >
+      <Pressable disabled={!onPress} onPress={onPress} accessible={false}>
+        <Animated.View
+          style={[
+            styles.card,
+            { width: rail.card, height: rail.cardHeight, borderRadius: rail.radius },
+            reachable ? null : { borderWidth: rail.ring, borderColor: theme.colors.cardRing },
+            fill,
+          ]}
+        >
+          <View style={[styles.centre, { height: rail.numberHeight }]}>
+            <Animated.Text
+              allowFontScaling={false}
+              style={[number, { color: reachable ? theme.colors.text : later }, ink]}
+            >
+              {String(card.hole)}
+            </Animated.Text>
+          </View>
+          <View style={[styles.centre, { height: rail.tagHeight }]}>
+            {card.now ? (
+              <Animated.Text
+                allowFontScaling={false}
+                style={[
+                  theme.text.railTag,
+                  styles.tag,
+                  { color: theme.colors.text, opacity: rail.tagOpacity },
+                  ink,
+                ]}
+              >
+                {FIX_COPY.now}
+              </Animated.Text>
+            ) : null}
+          </View>
+          {card.fixed ? (
+            <Animated.View
+              style={[
+                styles.dot,
+                {
+                  top: rail.dotInset,
+                  right: rail.dotInset,
+                  width: theme.fix.dot,
+                  height: theme.fix.dot,
+                  borderRadius: theme.fix.dot / 2,
+                  backgroundColor: reachable ? theme.colors.text : later,
+                },
+                dot,
+              ]}
+            />
+          ) : null}
+        </Animated.View>
+      </Pressable>
+    </Animated.View>
+  );
+});
+
+/** Each caption fades in as it comes. */
+function RailCaption({ caption }: { caption: FixCaption }) {
+  const theme = useTheme();
+  const { rail } = theme.fix;
+  const color = theme.colors.textSecondary;
+  const opacity = useSharedValue(1);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    opacity.set(0);
+    opacity.set(
+      withTiming(1, {
+        ...evenWhenReduced,
+        duration: theme.motion.holePicker.caption,
+        easing: bezier(theme.motion.cssEase),
+      }),
+    );
+  }, [caption, opacity, theme.motion]);
+  const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+
+  const line =
+    caption === 'changed' ? (
+      <View style={styles.inline}>
+        <ThemedText variant="intro" color={color}>
+          {`${FIX_COPY.putBack[0]} `}
+        </ThemedText>
+        <Icon name="undo" size={rail.captionIcon} color={color} />
+        <ThemedText variant="intro" color={color}>
+          {` ${FIX_COPY.putBack[1]}`}
+        </ThemedText>
+      </View>
+    ) : (
+      <ThemedText variant="intro" color={color} style={styles.centreText}>
+        {caption === 'earlier' ? null : (
+          <Text style={theme.text.introBold}>{FIX_COPY.playing} </Text>
+        )}
+        {caption === 'playing' ? FIX_COPY.swipeBack : FIX_COPY.useSteppers}
+      </ThemedText>
+    );
+
+  return (
+    <Animated.View
+      accessibilityLiveRegion="polite"
+      style={[
+        styles.caption,
+        { minHeight: rail.captionHeight, paddingHorizontal: rail.captionInset },
+        fade,
+      ]}
+    >
+      {line}
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  band: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    justifyContent: 'center',
+  },
+  mask: {
+    flex: 1,
+    backgroundImage: 'linear-gradient(90deg, transparent, black 22%, black 78%, transparent)',
+  },
+  triangle: {
+    position: 'absolute',
+  },
+  slot: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  card: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  centre: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tag: {
+    textAlign: 'center',
+  },
+  dot: {
+    position: 'absolute',
+  },
+  caption: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  centreText: {
+    textAlign: 'center',
+  },
+});

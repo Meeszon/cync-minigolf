@@ -17,7 +17,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 interface PressableScaleProps extends Omit<PressableProps, 'style' | 'children'> {
   /** How far it shrinks while pressed. */
-  press?: 'pill' | 'round' | 'none';
+  press?: 'pill' | 'round' | 'chip' | 'none';
   /** A fill that fades in while pressed. */
   pressedFill?: string;
   style?: StyleProp<ViewStyle>;

@@ -58,6 +58,39 @@ describe('BottomNav', () => {
     expect(screen.getByLabelText('Order food and drinks')).toBeTruthy();
   });
 
+  it('on Stats, lights Stats and leads back from the centre', async () => {
+    const onStats = jest.fn();
+    const { onCentre } = await setup({ centre: { kind: 'join' }, active: 'stats', onStats });
+    const stats = screen.getByTestId('nav-stats');
+    expect(stats.props.accessibilityState).toMatchObject({ selected: true, disabled: true });
+    await fireEvent.press(stats);
+    expect(onStats).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId('nav-centre'));
+    expect(onCentre).toHaveBeenCalledTimes(1);
+  });
+
+  it('in a round that has started, Scores takes the right tab; lit on Scores', async () => {
+    const onScores = jest.fn();
+    const onStats = jest.fn();
+    await setup({ centre: { ...round, started: false }, onScores, onStats });
+    expect(screen.queryByRole('tab', { name: 'Scores' })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Stats' })).toBeTruthy();
+    await screen.unmount();
+
+    const { onCentre } = await setup({ onScores, onStats });
+    expect(screen.queryByRole('tab', { name: 'Stats' })).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Scores' }));
+    expect(onScores).toHaveBeenCalledTimes(1);
+    await screen.unmount();
+
+    await setup({ onScores, active: 'scores', onCentre });
+    expect(screen.getByRole('tab', { name: 'Scores' }).props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+    await fireEvent.press(screen.getByTestId('nav-centre'));
+    expect(onCentre).toHaveBeenCalledTimes(1);
+  });
+
   it("calls the round's ring only once the round has started", async () => {
     const onPress = jest.fn();
     await setup({ centre: { ...round, started: false, onPress } });

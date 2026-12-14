@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import Animated, {
@@ -14,8 +14,9 @@ import { inactiveTabOpacity } from '@/theme/colors';
 import { useTheme } from '@/theme/theme-provider';
 
 import { PressableScale } from '../buttons/pressable-scale';
-import { Icon } from '../icon';
+import { Icon, type IconName } from '../icon';
 import { bezier, evenWhenReduced } from '../motion/easing';
+import { FadeSwapView } from '../motion/use-fade-swap';
 import { NumberRing } from './number-ring';
 
 export type NavCentre =
@@ -28,19 +29,18 @@ export type NavCentre =
       holes: number;
       started: boolean;
       label: string;
-      /** Scores is showing. */
-      filled?: boolean;
-      /** Not a button before the round starts. */
+      /** While the round's own page shows; not a button before the round starts. */
       onPress?: () => void;
     };
 
 interface BottomNavProps {
   centre: NavCentre;
   /** The tab that is open; the centre then leads back. */
-  active?: 'order';
+  active?: 'order' | 'stats' | 'scores';
   onCentre?: () => void;
   onOrder?: () => void;
   onStats?: () => void;
+  onScores?: () => void;
   style?: AnimatedStyle<ViewStyle>;
   inert?: boolean;
   /** The round's coupon waits in Order. */
@@ -59,13 +59,14 @@ function navBottom(insetBottom: number, minimum: number): number {
   return Math.max(insetBottom - 4, minimum);
 }
 
-/** Order and Stats show only when the venue has them. */
+/** Order and Stats show only when the venue has them; once a round has started, Scores takes Stats' place. */
 export function BottomNav({
   centre,
   active,
   onCentre,
   onOrder,
   onStats,
+  onScores,
   style,
   inert = false,
   orderBadge: couponWaits = false,
@@ -79,6 +80,7 @@ export function BottomNav({
   const onOrderPage = active === 'order';
   const orderBadge = couponWaits && !onOrderPage;
   const centreColumn = inRound ? { width: theme.round.navCentreColumn, flex: 0 } : null;
+  const scoresTab = inRound && centre.started;
 
   return (
     <Animated.View
@@ -98,21 +100,19 @@ export function BottomNav({
     >
       <View style={styles.cell}>
         {features.order ? (
-          <PressableScale
-            press="round"
-            accessibilityRole="tab"
-            accessibilityLabel={
+          <NavTab
+            icon="order"
+            label={
               orderBadge ? 'Order food and drinks, free coupon waiting' : 'Order food and drinks'
             }
-            accessibilityState={{ selected: onOrderPage }}
-            disabled={onOrderPage}
+            size={tab}
+            dim={tabOpacity}
+            open={onOrderPage}
             testID="nav-order"
             onPress={onOrder}
-            style={[styles.tab, { width: tab, height: tab, opacity: onOrderPage ? 1 : tabOpacity }]}
           >
-            <Icon name="order" size={24} color={theme.colors.text} />
             <OrderBadge shown={orderBadge} />
-          </PressableScale>
+          </NavTab>
         ) : null}
       </View>
       <View style={[styles.cell, centreColumn]}>
@@ -125,19 +125,91 @@ export function BottomNav({
       </View>
       <View style={styles.cell}>
         {features.stats ? (
-          <PressableScale
-            press="round"
-            accessibilityRole="tab"
-            accessibilityLabel="Stats"
-            onPress={onStats}
-            style={[styles.tab, { width: tab, height: tab, opacity: tabOpacity }]}
-          >
-            <Icon name="stats" size={24} color={theme.colors.text} />
-          </PressableScale>
+          <FadeSwapView shown={!scoresTab}>
+            <NavTab
+              icon="stats"
+              label="Stats"
+              size={tab}
+              dim={tabOpacity}
+              open={active === 'stats'}
+              testID="nav-stats"
+              onPress={onStats}
+            />
+          </FadeSwapView>
+        ) : null}
+        {inRound ? (
+          <FadeSwapView shown={scoresTab} late style={styles.over}>
+            <NavTab
+              icon="listOrdered"
+              label="Scores"
+              size={tab}
+              dim={tabOpacity}
+              open={active === 'scores'}
+              testID="nav-scores"
+              onPress={onScores}
+            />
+          </FadeSwapView>
         ) : null}
       </View>
     </Animated.View>
   );
+}
+
+function NavTab({
+  icon,
+  label,
+  size,
+  dim,
+  open,
+  testID,
+  onPress,
+  children,
+}: {
+  icon: IconName;
+  label: string;
+  size: number;
+  dim: number;
+  /** Its page shows: lit, and not a button. */
+  open: boolean;
+  testID: string;
+  onPress?: () => void;
+  children?: ReactNode;
+}) {
+  const theme = useTheme();
+  const fade = useTabOpacity(open ? 1 : dim);
+  return (
+    <Animated.View style={fade}>
+      <PressableScale
+        press="round"
+        accessibilityRole="tab"
+        accessibilityLabel={label}
+        accessibilityState={{ selected: open }}
+        disabled={open || !onPress}
+        testID={testID}
+        onPress={onPress}
+        style={[styles.tab, { width: size, height: size }]}
+      >
+        <Icon name={icon} size={24} color={theme.colors.text} />
+        {children}
+      </PressableScale>
+    </Animated.View>
+  );
+}
+
+/** Lighting up and dimming fade; the first value shows at once. */
+function useTabOpacity(to: number) {
+  const theme = useTheme();
+  const opacity = useSharedValue(to);
+  useEffect(() => {
+    opacity.set(
+      withTiming(to, {
+        ...evenWhenReduced,
+        duration: theme.motion.navTab,
+        easing: bezier(theme.motion.cssEaseOut),
+      }),
+    );
+  }, [opacity, theme.motion, to]);
+  return useAnimatedStyle(() => ({ opacity: opacity.get() }));
 }
 
 function OrderBadge({ shown }: { shown: boolean }) {
@@ -189,30 +261,28 @@ interface CentreTabProps {
 function CentreTab({ centre, selected, opacity, onPress }: CentreTabProps) {
   const theme = useTheme();
   const size = centre.kind === 'round' ? theme.round.navCentre : theme.layout.navCentreSize;
+  const fade = useTabOpacity(opacity);
   return (
-    <PressableScale
-      press={onPress ? 'round' : 'none'}
-      accessibilityRole="tab"
-      accessibilityLabel={centre.kind === 'join' ? 'Join a round' : centre.label}
-      accessibilityState={{ selected }}
-      disabled={!onPress}
-      testID="nav-centre"
-      onPress={onPress}
-      style={[styles.tab, { width: size, height: size, opacity }]}
-    >
-      {centre.kind === 'join' ? (
-        <JoinRing />
-      ) : centre.kind === 'roundOver' ? (
-        <RoundOverRing />
-      ) : (
-        <NumberRing
-          hole={centre.hole}
-          holes={centre.holes}
-          started={centre.started}
-          filled={centre.filled}
-        />
-      )}
-    </PressableScale>
+    <Animated.View style={fade}>
+      <PressableScale
+        press={onPress ? 'round' : 'none'}
+        accessibilityRole="tab"
+        accessibilityLabel={centre.kind === 'join' ? 'Join a round' : centre.label}
+        accessibilityState={{ selected }}
+        disabled={!onPress}
+        testID="nav-centre"
+        onPress={onPress}
+        style={[styles.tab, { width: size, height: size }]}
+      >
+        {centre.kind === 'join' ? (
+          <JoinRing />
+        ) : centre.kind === 'roundOver' ? (
+          <RoundOverRing />
+        ) : (
+          <NumberRing hole={centre.hole} holes={centre.holes} started={centre.started} />
+        )}
+      </PressableScale>
+    </Animated.View>
   );
 }
 
@@ -278,6 +348,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tab: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  over: {
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
   },

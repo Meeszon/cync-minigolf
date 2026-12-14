@@ -27,15 +27,17 @@ export const PlayerList = memo(function PlayerList({
   editInstant,
   cells,
   onStep,
+  onRestore,
 }: {
   view: RoundView;
   phase: RoundPhaseName;
   bottom: number;
-  /** Fix a score: each row's stepper in place of its count. */
+  /** The hole picker: each row's stepper in place of its count. */
   editing: boolean;
   editInstant: boolean;
   cells: readonly FixCell[];
   onStep: (ball: string, delta: -1 | 1) => void;
+  onRestore: (ball: string) => void;
 }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -93,15 +95,19 @@ export const PlayerList = memo(function PlayerList({
           min={cell.limits.min}
           max={cell.limits.max}
           editable={cell.limits.editable}
-          changed={cell.changed}
           onStep={(delta) => onStep(cell.ball, delta)}
           accessibilityLabel={cell.accessibilityLabel}
           name={cell.name}
+          back={
+            cell.changed
+              ? { to: cell.back, label: cell.backLabel, onPress: () => onRestore(cell.ball) }
+              : null
+          }
         />
       ) : undefined;
       return editing ? { ...row, done: false, bold: false, editor } : { ...row, editor };
     });
-  }, [cells, editing, onStep, phase, view.rows]);
+  }, [cells, editing, onRestore, onStep, phase, view.rows]);
   return (
     <Animated.View
       pointerEvents={visible ? 'auto' : 'none'}

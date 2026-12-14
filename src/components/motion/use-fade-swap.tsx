@@ -19,17 +19,20 @@ interface FadeSwapOptions {
   lift?: number;
   /** Read when `shown` changes: jump without motion (for a layer that is out of sight). */
   instant?: boolean;
+  /** In place of Fix a score's own timings; `delay` is how late a `late` part comes in. */
+  timing?: { out: number; in: number; delay: number };
 }
 
 /** Parts that cross-fade in place; the fades overlap so the place is never empty. */
 export function useFadeSwap(shown: boolean, options: FadeSwapOptions = {}) {
-  const { late = false, lift = 0, instant = false } = options;
+  const { late = false, lift = 0, instant = false, timing } = options;
   const reduceMotion = useReducedMotion();
   const opacity = useSharedValue(shown ? 1 : 0);
   const y = useSharedValue(0);
 
   useEffect(() => {
-    const { fix, reducedFade, cssEase, cssEaseOut, easing } = motion;
+    const { reducedFade, cssEase, cssEaseOut, easing } = motion;
+    const pace = timing ?? motion.fix;
     const travel = reduceMotion ? 0 : lift;
     const to = shown ? 1 : 0;
     if (instant) {
@@ -45,17 +48,17 @@ export function useFadeSwap(shown: boolean, options: FadeSwapOptions = {}) {
       return;
     }
     if (shown) {
-      const delay = late ? fix.delay : 0;
-      const timing = { ...evenWhenReduced, duration: fix.in, easing: bezier(easing.out) };
+      const delay = late ? pace.delay : 0;
+      const curve = { ...evenWhenReduced, duration: pace.in, easing: bezier(easing.out) };
       y.set(travel);
-      opacity.set(withDelay(delay, withTiming(1, timing)));
-      y.set(withDelay(delay, withTiming(0, timing)));
+      opacity.set(withDelay(delay, withTiming(1, curve)));
+      y.set(withDelay(delay, withTiming(0, curve)));
     } else {
-      const timing = { ...evenWhenReduced, duration: fix.out, easing: bezier(cssEaseOut) };
-      opacity.set(withTiming(0, timing));
-      y.set(withTiming(travel, timing));
+      const curve = { ...evenWhenReduced, duration: pace.out, easing: bezier(cssEaseOut) };
+      opacity.set(withTiming(0, curve));
+      y.set(withTiming(travel, curve));
     }
-    // `late`, `lift` and `instant` are read when `shown` changes; they start nothing by themselves.
+    // The options are read when `shown` changes; they start nothing by themselves.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown]);
 

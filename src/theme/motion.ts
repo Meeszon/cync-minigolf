@@ -7,7 +7,7 @@ export const motion = {
     pop: [0.34, 1.56, 0.64, 1],
   },
   duration: { fast: 160, base: 280, swap: 460 },
-  press: { pill: 0.97, round: 0.95 },
+  press: { pill: 0.97, round: 0.95, chip: 0.94 },
   /** Titles go `title` times as far. */
   glide: { out: 140, in: 260, gap: 80, away: 12, from: 24, title: 0.5 },
   /** Reduced motion: opacity only. */
@@ -47,11 +47,26 @@ export const motion = {
   /** The tee and its gap go with the landing flash (`start.ring`), or over `out` with no ball. */
   tee: { out: 200 },
   navRing: { dashes: 420, number: 460 },
+  /** A nav tab lighting up or dimming; a header toggle's colours. */
+  navTab: 200,
+  toggle: 200,
   sheet: { in: 500, out: 340, scrimIn: 400, scrimOut: 340 },
   instructionAuto: 420,
   info: { delay: 200, fade: 320, slide: 420, from: 8, scale: 0.98, out: 140 },
   roundEnd: 900,
   fix: { out: 200, in: 280, delay: 60, lift: 8 },
+  /** The hole picker: docs/screens/fix-score.md › Motion. */
+  holePicker: {
+    railIn: 300,
+    railOut: 180,
+    railFrom: -6,
+    railScaleIn: 0.96,
+    railScaleOut: 0.98,
+    dial: { out: 140, in: 280, delay: 170 },
+    caption: 200,
+    chip: { duration: 200, scale: 0.92 },
+    count: { duration: 200, from: -6, opacity: 0.2 },
+  },
   holeInOne: {
     /** The dial line goes as the hole opens under the ball (0.06–0.30 s) and is back with the pass. */
     dialDelay: 60,
@@ -69,7 +84,6 @@ export const motion = {
   },
   orderMenu: {
     header: 320,
-    thumb: 300,
     status: { title: 60, line: 150, tile: 240, rise: 300, pop: 380, from: 8, scale: 0.8 },
     where: { duration: 260, from: 8 },
     stepper: { fade: 180, slide: 220 },

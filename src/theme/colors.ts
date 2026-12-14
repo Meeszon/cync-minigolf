@@ -26,6 +26,9 @@ export const sharedColors = {
   sheetEdge: 'rgba(255,255,255,0.16)',
   mediaBackdrop: 'rgba(0,0,0,0.16)',
   stepperFill: 'rgba(255,255,255,0.12)',
+  /** Under a stepperFill layer: 20% white together, while pressed. */
+  chipPressed: 'rgba(255,255,255,0.09)',
+  cardRing: 'rgba(255,255,255,0.18)',
 } as const;
 
 export const fade = { taken: 0.35, dimmed: 0.45, openSeat: 0.45 } as const;

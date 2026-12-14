@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
-import { StyleSheet } from 'react-native';
-import Animated from 'react-native-reanimated';
 
-import { useGlideSwap } from '@/components/motion';
+import { SideGlideView } from '@/components/motion';
 import { scoresLayout } from '@/components/scores/score-grid-layout';
 
-/** Mounted from the start (hidden), so the first swap to Scores has nothing to build. */
+/** Mounted from the start (away to the right), so the first glide to Scores has nothing to build. */
 export function ScoresLayer({
   shown,
   top,
@@ -15,21 +13,17 @@ export function ScoresLayer({
   top: number;
   children: ReactNode;
 }) {
-  const style = useGlideSwap(shown, shown ? 1 : -1);
   return (
-    <Animated.View
-      pointerEvents={shown ? 'auto' : 'none'}
-      accessibilityElementsHidden={!shown}
-      importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
-      style={[styles.absolute, { top, left: scoresLayout.inset, right: scoresLayout.inset }, style]}
+    <SideGlideView
+      place={shown ? 0 : 1}
+      style={{
+        position: 'absolute',
+        top,
+        left: scoresLayout.inset,
+        right: scoresLayout.inset,
+      }}
     >
       {children}
-    </Animated.View>
+    </SideGlideView>
   );
 }
-
-const styles = StyleSheet.create({
-  absolute: {
-    position: 'absolute',
-  },
-});

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   LayoutAnimationConfig,
@@ -18,12 +18,10 @@ import {
   glideInY,
   glideOutY,
   GlideView,
-  useFadeSwap,
-  useGlideSwap,
+  SideGlideView,
   type GlideDirection,
 } from '../motion';
 import { ThemedText } from '../themed-text';
-import { Stepper, type HeaderStepper } from './header-stepper';
 
 interface ScreenHeaderProps {
   left?: ReactNode;
@@ -32,15 +30,15 @@ interface ScreenHeaderProps {
   titleDir?: GlideDirection;
   /** A title with the same key changes without the swap. Defaults to the title itself. */
   titleKey?: string;
-  /** The title is a switch: a chevron shows beside it and it takes a tap. */
+  /** The title is a switch: a chevron shows beside it. */
   chevron?: boolean;
-  /** The switch's other title; `showAlt` swaps them in place and turns the chevron over. */
-  altTitle?: string;
-  showAlt?: boolean;
+  /** What the switch opens is open: the chevron is turned over. */
+  open?: boolean;
   onTitlePress?: () => void;
   titleAccessibilityLabel?: string;
-  /** ‹ and › either side of the title; the title takes no tap meanwhile. */
-  stepper?: HeaderStepper;
+  /** The title of a page beside this one; `onSide` glides it in from the right as the title goes left. */
+  sideTitle?: string;
+  onSide?: boolean;
   right?: ReactNode;
 }
 
@@ -56,29 +54,26 @@ export function ScreenHeader({
   titleDir = 1,
   titleKey,
   chevron = false,
-  altTitle,
-  showAlt = false,
+  open = false,
   onTitlePress,
   titleAccessibilityLabel,
-  stepper,
+  sideTitle,
+  onSide = false,
   right,
 }: ScreenHeaderProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const reduceMotion = useReducedMotion();
-  const titleHeight = theme.layout.iconButtonSize;
-  const stepping = stepper?.shown ?? false;
-  const titleText = (
-    <>
-      {altTitle !== undefined ? (
-        <TitlePair title={title} altTitle={altTitle} showAlt={showAlt} />
-      ) : (
-        <ThemedText variant="header" numberOfLines={1} style={styles.title}>
-          {title}
-        </ThemedText>
-      )}
-      {chevron ? <Chevron over={altTitle !== undefined && showAlt} hidden={stepping} /> : null}
-    </>
+  const k = theme.motion.glide.title;
+  const main = (
+    <Title
+      title={title}
+      dir={titleDir}
+      swapKey={titleKey ?? title}
+      chevron={chevron}
+      open={open}
+      onPress={onTitlePress}
+      accessibilityLabel={titleAccessibilityLabel}
+    />
   );
   return (
     <View
@@ -93,118 +88,111 @@ export function ScreenHeader({
       ]}
     >
       <Slot>{left}</Slot>
-      <GlideView k={theme.motion.glide.title} style={styles.titleBox}>
-        <LayoutAnimationConfig skipEntering>
-          <Animated.View
-            key={titleKey ?? title}
-            style={styles.titleSlot}
-            entering={glideInY(titleDir, theme.motion.glide.title, reduceMotion)}
-            exiting={glideOutY(titleDir, theme.motion.glide.title, reduceMotion)}
-          >
-            {onTitlePress ? (
-              <Pressable
-                onPress={onTitlePress}
-                disabled={stepping}
-                accessibilityRole={stepping ? 'header' : 'button'}
-                accessibilityLabel={stepping ? title : (titleAccessibilityLabel ?? title)}
-                style={[styles.titleButton, styles.switchPad, { height: titleHeight }]}
-              >
-                {titleText}
-              </Pressable>
-            ) : (
-              <View
-                accessible
-                accessibilityRole="header"
-                accessibilityLabel={title}
-                style={[styles.titleButton, chevron && styles.switchPad, { height: titleHeight }]}
-              >
-                {titleText}
-              </View>
-            )}
-          </Animated.View>
-        </LayoutAnimationConfig>
-        {stepper ? <Stepper stepper={stepper} title={title} /> : null}
+      <GlideView k={k} style={styles.titleBox}>
+        {sideTitle === undefined ? (
+          main
+        ) : (
+          <>
+            <SideGlideView place={onSide ? -1 : 0} k={k} style={StyleSheet.absoluteFill}>
+              {main}
+            </SideGlideView>
+            <SideGlideView place={onSide ? 0 : 1} k={k} style={StyleSheet.absoluteFill}>
+              <Title title={sideTitle} dir={titleDir} swapKey={sideTitle} />
+            </SideGlideView>
+          </>
+        )}
       </GlideView>
       <Slot>{right}</Slot>
     </View>
   );
 }
 
-/** As wide as the wider title (measured), so the chevron keeps its place for either. */
-function TitlePair({
+/** A title that glides in place when its key changes. */
+function Title({
   title,
-  altTitle,
-  showAlt,
+  dir,
+  swapKey,
+  chevron = false,
+  open = false,
+  onPress,
+  accessibilityLabel,
 }: {
   title: string;
-  altTitle: string;
-  showAlt: boolean;
+  dir: GlideDirection;
+  swapKey: string;
+  chevron?: boolean;
+  open?: boolean;
+  onPress?: () => void;
+  accessibilityLabel?: string;
 }) {
   const theme = useTheme();
-  const dir: GlideDirection = showAlt ? 1 : -1;
+  const reduceMotion = useReducedMotion();
   const k = theme.motion.glide.title;
-  const main = useGlideSwap(!showAlt, dir, { k });
-  const alt = useGlideSwap(showAlt, dir, { k });
-  const [widths, setWidths] = useState({ main: 0, alt: 0 });
-  const measure = (key: 'main' | 'alt') => (w: number) =>
-    setWidths((was) => (Math.abs(was[key] - w) < 0.5 ? was : { ...was, [key]: w }));
+  const height = theme.layout.iconButtonSize;
+  const text = (
+    <>
+      <ThemedText variant="header" numberOfLines={1} style={styles.title}>
+        {title}
+      </ThemedText>
+      {chevron ? <Chevron open={open} /> : null}
+    </>
+  );
   return (
-    <View style={[styles.pair, { minWidth: Math.max(widths.main, widths.alt) }]}>
+    <LayoutAnimationConfig skipEntering>
       <Animated.View
-        style={main}
-        accessibilityElementsHidden={showAlt}
-        importantForAccessibility={showAlt ? 'no-hide-descendants' : 'auto'}
+        key={swapKey}
+        style={styles.titleSlot}
+        entering={glideInY(dir, k, reduceMotion)}
+        exiting={glideOutY(dir, k, reduceMotion)}
       >
-        <ThemedText
-          variant="header"
-          numberOfLines={1}
-          style={styles.title}
-          onLayout={(e) => measure('main')(e.nativeEvent.layout.width)}
-        >
-          {title}
-        </ThemedText>
+        {onPress ? (
+          <Pressable
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityLabel={accessibilityLabel ?? title}
+            accessibilityState={{ expanded: open }}
+            style={[styles.titleButton, styles.switchPad, { height }]}
+          >
+            {text}
+          </Pressable>
+        ) : (
+          <View
+            accessible
+            accessibilityRole="header"
+            accessibilityLabel={title}
+            style={[styles.titleButton, chevron && styles.switchPad, { height }]}
+          >
+            {text}
+          </View>
+        )}
       </Animated.View>
-      <Animated.View
-        style={[styles.alt, alt]}
-        accessibilityElementsHidden={!showAlt}
-        importantForAccessibility={showAlt ? 'auto' : 'no-hide-descendants'}
-      >
-        <ThemedText
-          variant="header"
-          numberOfLines={1}
-          style={styles.title}
-          onLayout={(e) => measure('alt')(e.nativeEvent.layout.width)}
-        >
-          {altTitle}
-        </ThemedText>
-      </Animated.View>
-    </View>
+    </LayoutAnimationConfig>
   );
 }
 
-function Chevron({ over, hidden }: { over: boolean; hidden: boolean }) {
+function Chevron({ open }: { open: boolean }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
-  const turn = useSharedValue(over ? 180 : 0);
+  const turn = useSharedValue(open ? 180 : 0);
   useEffect(() => {
-    const to = over ? 180 : 0;
+    const to = open ? 180 : 0;
     turn.set(
       reduceMotion
         ? to
         : withTiming(to, {
             ...evenWhenReduced,
-            duration: theme.motion.duration.swap,
+            duration: theme.motion.duration.base,
             easing: bezier(theme.motion.easing.out),
           }),
     );
-  }, [over, reduceMotion, theme.motion, turn]);
+  }, [open, reduceMotion, theme.motion, turn]);
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get()}deg` }] }));
-  const fade = useFadeSwap(!hidden);
   return (
-    <Animated.View style={[styles.chevron, fade]} pointerEvents="none">
-      <Animated.View style={[{ opacity: theme.roundFade.chevron }, style]}>
-        <Icon name="chevronDown" size={theme.round.chevron} color={theme.colors.text} />
-      </Animated.View>
+    <Animated.View
+      style={[styles.chevron, { opacity: theme.roundFade.chevron }, style]}
+      pointerEvents="none"
+    >
+      <Icon name="chevronDown" size={theme.round.chevron} color={theme.colors.text} />
     </Animated.View>
   );
 }
@@ -245,15 +233,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 8,
     top: 13,
-  },
-  pair: {
-    alignItems: 'center',
-  },
-  alt: {
-    position: 'absolute',
-    top: 0,
-    left: -40,
-    right: -40,
-    alignItems: 'center',
   },
 });

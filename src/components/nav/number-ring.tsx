@@ -12,7 +12,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { centredNumberStyle } from '@/theme/fonts/font-metrics';
 import { useTheme } from '@/theme/theme-provider';
 
-import { bezier, evenWhenReduced } from '../motion/easing';
+import { bezier } from '../motion/easing';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -48,7 +48,6 @@ interface NumberRingProps {
   hole: number;
   holes: number;
   started: boolean;
-  filled?: boolean;
 }
 
 export function numberNudge(n: number, style: TextStyle): { x: number; y: number } {
@@ -67,12 +66,7 @@ export function numberNudge(n: number, style: TextStyle): { x: number; y: number
   return { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 };
 }
 
-export const NumberRing = memo(function NumberRing({
-  hole,
-  holes,
-  started,
-  filled = false,
-}: NumberRingProps) {
+export const NumberRing = memo(function NumberRing({ hole, holes, started }: NumberRingProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const { navRing, navRingRadius, navRingStroke } = theme.round;
@@ -80,19 +74,6 @@ export const NumberRing = memo(function NumberRing({
   const closed = useSharedValue(started ? 1 : 0);
   const at = Math.max(1, Math.min(holes, hole));
   const y = useSharedValue(-(at - 1) * navRing);
-  const fill = useSharedValue(filled ? 1 : 0);
-
-  useEffect(() => {
-    const { duration, reducedFade, cssEaseOut } = theme.motion;
-    fill.set(
-      withTiming(filled ? 1 : 0, {
-        ...evenWhenReduced,
-        duration: reduceMotion ? reducedFade : duration.base,
-        easing: bezier(cssEaseOut),
-      }),
-    );
-  }, [fill, filled, reduceMotion, theme.motion]);
-
   useEffect(() => {
     const easing = bezier(theme.motion.easing.out);
     closed.set(
@@ -118,7 +99,6 @@ export const NumberRing = memo(function NumberRing({
     return { strokeDashoffset: -half * k, strokeOpacity: k > 0 ? 1 : 0 };
   });
   const column = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }));
-  const fillStyle = useAnimatedStyle(() => ({ opacity: fill.get() }));
 
   const numberStyle = useMemo(() => {
     const { transform: _centring, ...style } = centredNumberStyle(theme.text.navNumber);
@@ -133,29 +113,24 @@ export const NumberRing = memo(function NumberRing({
     [holes, theme.text.navNumber],
   );
   const box = navRing;
-  const renderColumn = (color: string) =>
-    numbers.map(({ n, nudge }) => (
-      <View key={n} style={[styles.cell, { height: box }]}>
-        <Text
-          allowFontScaling={false}
-          style={[
-            numberStyle,
-            { color, transform: [{ translateX: nudge.x }, { translateY: nudge.y }] },
-          ]}
-        >
-          {String(n)}
-        </Text>
-      </View>
-    ));
+  const digits = numbers.map(({ n, nudge }) => (
+    <View key={n} style={[styles.cell, { height: box }]}>
+      <Text
+        allowFontScaling={false}
+        style={[
+          numberStyle,
+          {
+            color: theme.colors.text,
+            transform: [{ translateX: nudge.x }, { translateY: nudge.y }],
+          },
+        ]}
+      >
+        {String(n)}
+      </Text>
+    </View>
+  ));
   return (
     <View style={{ width: box, height: box }}>
-      <Animated.View
-        style={[
-          styles.fill,
-          { borderRadius: box / 2, backgroundColor: theme.colors.text },
-          fillStyle,
-        ]}
-      />
       <Svg width={box} height={box} viewBox={`0 0 ${box} ${box}`} fill="none" style={styles.ring}>
         <Circle
           cx={box / 2}
@@ -178,10 +153,7 @@ export const NumberRing = memo(function NumberRing({
         />
       </Svg>
       <View style={[styles.window, { borderRadius: box / 2 }]}>
-        <Animated.View style={column}>{renderColumn(theme.colors.text)}</Animated.View>
-        <Animated.View style={[styles.window, fillStyle]}>
-          <Animated.View style={column}>{renderColumn(theme.colors.ink)}</Animated.View>
-        </Animated.View>
+        <Animated.View style={column}>{digits}</Animated.View>
       </View>
     </View>
   );
@@ -195,9 +167,6 @@ const styles = StyleSheet.create({
   window: {
     ...StyleSheet.absoluteFill,
     overflow: 'hidden',
-  },
-  fill: {
-    ...StyleSheet.absoluteFill,
   },
   cell: {
     alignItems: 'center',

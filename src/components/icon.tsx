@@ -71,6 +71,29 @@ const icons = {
       </>
     ),
   },
+  listOrdered: {
+    stroke: 2,
+    body: (
+      <>
+        <Path d="M11 5h10" />
+        <Path d="M11 12h10" />
+        <Path d="M11 19h10" />
+        <Path d="M4 4h1v5" />
+        <Path d="M4 9h2" />
+        <Path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" />
+      </>
+    ),
+  },
+  diff: {
+    stroke: 2.22,
+    body: (
+      <>
+        <Path d="M12 3v14" />
+        <Path d="M5 10h14" />
+        <Path d="M5 21h14" />
+      </>
+    ),
+  },
   group: {
     stroke: 2,
     body: (
@@ -97,17 +120,7 @@ const icons = {
     ),
   },
   chevronDown: { stroke: 2.4, body: <Path d="M6 9l6 6 6-6" /> },
-  chevronLeft: { stroke: 2.4, body: <Path d="m15 18-6-6 6-6" /> },
   chevronRight: { stroke: 2.4, body: <Path d="m9 18 6-6-6-6" /> },
-  close: {
-    stroke: 2,
-    body: (
-      <>
-        <Path d="M18 6 6 18" />
-        <Path d="m6 6 12 12" />
-      </>
-    ),
-  },
   share: {
     stroke: 2.2,
     body: <Path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />,
@@ -125,6 +138,15 @@ const icons = {
   },
   check: { stroke: 2.4, body: <Path d="M20 6 9 17l-5-5" /> },
   minus: { stroke: 2.4, body: <Path d="M5 12h14" /> },
+  undo: {
+    stroke: 2.2,
+    body: (
+      <>
+        <Path d="M3 7v6h6" />
+        <Path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+      </>
+    ),
+  },
   plus: {
     stroke: 2.4,
     body: (

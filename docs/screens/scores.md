@@ -1,12 +1,13 @@
-# Scores (plan step 4.6)
+# Scores (plan step 4.6; its own page since the 10 Dec design, built 14 Dec)
 
-Scores lives on the round's screen (`/round`), on the same ground as the hole: the walkthrough's
-`Scr_ns` is "not started → in round ↔ scores". The header title and the nav's Number ring swap the
-hole and the scorecard in place; nothing navigates.
+Scores lives on the round's screen (`/round`), on the same ground as the hole, as a page beside it:
+the nav's right tab (Scores) glides it in from the right while the hole glides away to the left;
+the Number ring glides the hole back. Nothing navigates.
 
-Sources: All screens › `Scores` (the `Ranking` board opened with `start-view="Scores"`); App
-walkthrough › `Scr_ns` (its scorecard markup, `heat`, `hgVals`, `hgScroll`, `viewVals`,
-`glideView`, `GL`, `numBtn`). Numbers below are artboard points (390 × 844) unless they say
+Sources: the 10 Dec `Ranking` board ("hole-picker prototype r6") and its comment, as transcribed
+in the design brief (`BRIEF-10dec-round-and-stats.md` › A); All screens › `Scores` (the `Ranking`
+board opened with `start-view="Scores"`); App walkthrough › `Scr_ns` (its scorecard markup, `heat`,
+`hgVals`, `hgScroll`, `viewVals`, `glideView`, `GL`, `numBtn`). Numbers below are artboard points (390 × 844) unless they say
 otherwise. Where the board and the walkthrough differ, this follows the walkthrough (see
 "Differences" at the end).
 
@@ -22,6 +23,7 @@ view (`src/screens/round/scores-view.ts`) only picks and words.
 | The ringed head, bold name (whose turn it is) | `game.activeBall` (none once the round has ended) |
 | The current hole (band, filled number), holes still to come (faded number) | `game.currentHole` (none once ended) |
 | A tile's strokes | `game.scores[ball].holes[hole].strokes` |
+| A tile's vs par (vs par on) | those strokes − `round.course.holes[hole].par` |
 | A tile's state (empty, playing, done) | that hole's `finish` and `strokes` (`cellOf`, below) |
 | The fixed-score dot | that hole's `fixed` |
 | Totals: vs par so far | `game.scores[ball].vsPar` (the counted holes, the current one once that ball is done with it) |
@@ -36,11 +38,12 @@ A tile (`cellOf`):
 
 ## Layout
 
-Header (the shared `ScreenHeader`): unchanged buttons (Your group, the Fix a score pen). The title
-is the switch: "Hole N" and "Scores" stacked in one place, a chevron 8 from the switch's right
-edge, turned over (180°) on Scores. The switch is as wide as the wider of the two titles (measured,
-as the walkthrough's grid stacks them), so the chevron stays put through the swap and keeps the
-designed gap (30 padding − 8 − 18 = 4) to whichever title is wider.
+Header (the shared `ScreenHeader`): Your group on the left, as on the hole. The title is
+"Scores", or "vs par" while vs par is on; no chevron, and it is not a button. On the right the
+**vs par** toggle takes the pen's place (the header's own swap, `HeaderSwap`): 44 round, the
+Lucide `diff` icon at 18 (stroke 2.22). Off it looks like the other header buttons (their fill and
+edge, white icon); on it is white with a white edge and the icon in the venue ink, and says it is
+on to VoiceOver (a toggle button, checked). Its colours cross-fade over 200 ms, CSS ease-out.
 
 The card: 16 in from each side, 18 under the header row (116 on the artboard), down to 8 above the
 nav (730). Left to right:
@@ -71,8 +74,13 @@ nav (730). Left to right:
 The tile numbers are drawn with `CentredGlyph` (the font's own line box, the digit's ink on the
 tile's centre), so they sit in the middle in every venue's font.
 
-Heat (`heatTile`): 1 (a hole in one) solid white with the number in the venue ink; 2 white 28%,
-3 15%, 4 6%; 5 and up black 22%. An empty tile is white 6% on the current hole, 3% elsewhere; a
+Heat (`heatOf` in `scores-view.ts`, coloured by `heatTile`): 1 (a hole in one) solid white with
+the number in the venue ink; 2 white 28%, 3 15%, 4 6%; 5 and up black 22%.
+
+**vs par on**: every finished tile shows its strokes − par ("−1", "E", "+2", the typographic minus)
+and is heated by it on the same five fills: −2 or better white with ink, −1 white 28%, E 15%,
++1 6%, +2 and worse black 22%. A dashed live tile keeps its count. The totals already show vs par.
+The tiles' fills cross-fade (200 ms, CSS ease-out); the grid itself does not fade. An empty tile is white 6% on the current hole, 3% elsewhere; a
 playing tile is clear with a 1.5 px dashed white edge. The fills are the same for every venue; what
 changes per venue is the ground under them and the ink of a hole in one, the filled pills and the
 filled ring's number.
@@ -83,15 +91,35 @@ just above the nav as on the artboard. A row never gets nearer its tile than 2; 
 much shorter than the 13 mini would the card scroll up and down as well. A 9-hole card fits with
 room to spare and keeps its rows.
 
-The bottom nav is the round's. On Scores the Number ring fills white and its number turns the
-venue ink.
+The bottom nav is the round's: Order, the Number ring, **Scores** (Lucide `list-ordered`, 24,
+stroke 2). On Scores the Scores tab is lit (opacity 1, selected) and the ring dims to 70%; on the
+hole it is the other way round. Both fade over 200 ms, CSS ease-out. The ring is always the outline
+ring (it no longer fills white on Scores).
 
 ## States
 
 ### 1. Hole ⇄ Scores (only once the round is on)
 
-Before the round starts neither the title nor the ring is a switch. Once it is on, a tap on either
-swaps. Scores opens on the same scroll position it was left at (it stays mounted).
+Before the round starts the right tab is Stats, which does nothing from the round (Stats is not
+opened from inside a round); as the round starts it cross-fades to Scores. Once on, the Scores tab
+opens Scores and the ring goes back to the hole. With the hole picker open, the Scores tab closes
+it first (sending what was changed, docs/screens/fix-score.md). Scores opens on the same scroll
+position it was left at (it stays mounted). Order's own nav (over the round) has the same Scores
+tab: it opens Scores under Order as Order closes.
+
+### 1a. vs par
+
+The toggle in the header. On: the title glides from "Scores" to "vs par" (the title's own swap,
+in from below), the tiles re-colour and re-label. Off: back again (the title in from above). It
+stays as it was left while the round screen lives.
+
+### 1b. A row opens the hole picker
+
+A tap on the row of a hole that has been played or is being played (hole ≤ the current hole) goes
+back to the hole view with the hole picker open on that hole: Scores glides out to the right, the
+hole glides in with the picker already open (no second motion). The row's press shows a white 8%
+fill (the shared press fill). Rows of holes not reached take no tap; after the round no row does.
+VoiceOver: the row is a button with the hint "Opens this hole to fix a score".
 
 ### 2. Two or three players
 
@@ -134,8 +162,9 @@ A 4 px dot in the tile's top right corner (3 in), in the tile's text colour.
 
 ### 8. A hole in one
 
-The tile is solid white. On Scores the moment is skipped (CONTEXT › Hole in one): the Hole in one
-moment does not play; it plays only for one that happens while the hole is showing.
+The tile is solid white (with vs par on, its tile is heated by its vs par: on a par 2 it is −1).
+On Scores the moment is skipped (CONTEXT › Hole in one): the Hole in one moment does not play; it
+plays only for one that happens while the hole is showing.
 
 ### 9. The round ending
 
@@ -146,30 +175,31 @@ No current hole, no ringed head, nothing faded; Results comes 900 ms after, as f
 Nothing moves, scales or spins; opacity and colour still fade (the walkthrough's rule):
 - the swap is opacity only: the leaving view out in 120 ms, the coming one in over 180 ms from 60;
   the titles the same;
-- the chevron turns over at once;
-- the ring's fill and number colour fade in 200 ms;
+- the tabs' and the ring's opacity, the vs par toggle's colours and the tiles' fills fade as
+  always (200 ms);
 - scrolling is the finger's, as always.
 
 ## Motion
 
-Hole → Scores (the walkthrough's `glideView`, the Glide's own timings, `GL`):
-- the hole (dial, label, list) fades out moving 12 up, 140 ms, `cubic-bezier(.23,1,.32,1)`;
-- the card fades in from 24 below, 260 ms from 80 ms, same curve;
-- the title: "Hole N" out 6 up, "Scores" in from 12 below (half as far), same times;
-- the chevron turns over, 460 ms, same curve;
-- the ring fills white and the number turns ink, 280 ms ease-out (a white and an ink column of
-  numbers cross-fade, rolling as one, so the number never jumps).
+Hole → Scores, the app's sideways glide (`SideGlideView`, as Order's menu and Your order; the
+Glide's own timings, `GL`):
+- the hole (dial, label, list) fades out moving 12 to the left, 140 ms, `cubic-bezier(.23,1,.32,1)`;
+- the card fades in from 24 to the right, 260 ms from 80 ms, same curve;
+- the title: "Hole N" out 6 to the left, "Scores" in from 12 to the right (half as far), same times;
+- the pen cross-fades to vs par (the header swap: out 200 ms, in 280 ms after 60);
+- the Scores tab lights up and the ring dims, 200 ms CSS ease-out.
 
-Scores → hole mirrors it: the card out 12 down, the hole in from 24 above, the titles likewise.
-A tap mid-swap turns it round from where it is. The ground and the header buttons never move or
-fade. Both views stay mounted the whole time (the hidden one at opacity 0, out of VoiceOver and
-touch), so a swap never waits for anything to be built and there is no empty frame either way.
+Scores → hole mirrors it: the card out 12 to the right, the hole in from 24 on the left, the titles
+likewise. The ground never moves or dims. Both views stay mounted the whole time (the hidden one at
+opacity 0, out of VoiceOver and touch), so a swap never waits for anything to be built and there is
+no empty frame either way.
 
 ## Reaching each state (dev panel)
 
 - Two to six players: Dev panel › Round › pick 2, 3, 4, 5 or 6, then Join a new simulated round,
   and go through Pick your ball, Your name, Your group, Join the round.
-- The round on: Sensors › Ball on tee 1 (or Autoplay 1×). Then tap "Hole 1" or the ring.
+- The round on: Sensors › Ball on tee 1 (or Autoplay 1×). Then tap the Scores tab (right in the
+  nav); vs par is the header's right button; a played row opens the hole picker.
 - Finished holes and heat: Autoplay 5× or 20× for a while (Pause to hold), or Sensors · turn ›
   Stroke / Holed / Strokes to the cap, and Hole in one · coupon › Hole in one.
 - A fixed score: Sensors · turn › Fix last hole +1 (the live ball's last hole with strokes, one more).
@@ -179,9 +209,12 @@ touch), so a swap never waits for anything to be built and there is no empty fra
 
 ## Differences between the boards (built as the walkthrough)
 
-- **The swap**: the `Ranking` board's `viewVals` uses a "roll" (opacity 320 ms, 64 px over
-  460 ms); the walkthrough's `glideView` uses the Glide (12 / 24 px, 140 / 260 ms from 80). Built
-  as the walkthrough, which matches every other swap in the app.
+- **The swap**: the `Ranking` board's `viewVals` uses a vertical "roll" (opacity 320 ms, 64 px
+  over 460 ms); the 10 Dec comment says Scores "glides in from the right". Built as the app's
+  sideways glide (12 / 24 px, 140 / 260 ms from 80), as Order's two layers.
+- **The pen ⇄ vs par fades**: the board fades the pen out in 100 ms (scale .8) and vs par in over
+  180 ms after 80. Built with the header's own swap (out 200, in 280 after 60), as every other
+  header button swap in the app (DECISIONS › Scores page and hole picker).
 - **Edge fades**: the walkthrough switches each fade on or off at 2 px from an end; here each fade
   follows the finger over its own length (20 / 36), so nothing pops at the start of a scroll.
 - **Snap**: the walkthrough's CSS `scroll-snap-type: x proximity` snaps only near a column; iOS
@@ -191,11 +224,12 @@ touch), so a swap never waits for anything to be built and there is no empty fra
 
 | Component | API | Used later by |
 |---|---|---|
-| `ScoreGrid` (`components/scores/score-grid.tsx`) | `columns` (`ScoreColumn`: name, initial, colour, active, vs par, place, first, pending), `rows` (`ScoreRow`: hole, current, later, `cells`, a `signature` so a row redraws only when it changes), `metrics` (`scoreGridMetrics`) | Fix a score (4.7) |
+| `ScoreGrid` (`components/scores/score-grid.tsx`) | `columns` (`ScoreColumn`: name, initial, colour, active, vs par, place, first, pending), `rows` (`ScoreRow`: hole, current, later, fixable, `cells` with `label` and `heat`, a `signature` so a row redraws only when it changes), `metrics` (`scoreGridMetrics`), `onRowPress` + `rowHint` (fixable rows only) | Results' scorecard cover |
 | `scoreGridMetrics`, `edgeFades` (`score-grid-layout.ts`) | The sizes for a width, a height, holes and players; the edge fades at a scroll offset | |
-| `heatTile` (`heat.ts`) | A finished hole's fill and text colour | Share cards |
+| `heatTile` (`heat.ts`) | A heat's fill and text colour (the heat itself is `heatOf` in `scores-view.ts`) | Share cards |
 | `Pill` (`components/pill.tsx`) | `label`, `filled`, `variant`, `height`, `padX`, `minWidth`, `color` | "You" tag, vs par on Results |
-| `ScreenHeader` | new: `altTitle` + `showAlt` (two titles in one place, swapping with the vertical Glide; the chevron turns over) | Fix (the stepper) |
-| `BottomNav` round centre | new: `filled` (the ring white, the number ink), `onPress` | Hole in one, Return balls |
-| `NumberRing` | new: `filled`; the number centred in every venue's font (DECISIONS › Number ring centred) | |
+| `ScreenHeader` | `sideTitle` + `onSide` (a page beside: the titles glide sideways), `open` (the chevron turned over) | Hole picker (the title opens it) |
+| `HeaderToggle` (`components/screen/header-toggle.tsx`) | `icon`, `iconSize`, `label`, `on`, `onPress`: a header round button that stays on, colours cross-fading | |
+| `BottomNav` | `active: 'scores'` + `onScores`: the Scores tab in a started round | Order (its nav over the round) |
+| `NumberRing` | the number centred in every venue's font (DECISIONS › Number ring centred) | |
 | `BallDot` | new: `outline` (a 2 px white ring 2 outside) | Results |

@@ -9,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
-import { bezier, evenWhenReduced, GlideView } from '@/components/motion';
+import { bezier, evenWhenReduced, GlideView, SideGlideView, type Place } from '@/components/motion';
 import { HeaderSwap } from '@/components/screen/header-swap';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
@@ -17,8 +17,6 @@ import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
 import { menuLayout } from './order-menu-layout';
-import { SideGlideView } from './side-glide-view';
-import type { Place } from './use-side-glide';
 
 interface OrderHeaderProps {
   reviewing: boolean;

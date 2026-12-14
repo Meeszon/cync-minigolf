@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/theme-provider';
 
@@ -10,6 +11,10 @@ export interface ScoreCell {
   key: string;
   state: 'empty' | 'playing' | 'done';
   strokes: number | null;
+  /** What the tile shows: the strokes, or on a done tile with vs par on, '−1', 'E', '+2'. */
+  label: string | null;
+  /** A done tile's heat, 1 (the brightest) to 5. */
+  heat: number | null;
   /** A phone fixed this score. */
   fixed: boolean;
 }
@@ -26,21 +31,24 @@ export function ScoreTile({
   const theme = useTheme();
   const playing = cell.state === 'playing';
   const heat =
-    cell.state === 'done' && cell.strokes !== null
-      ? heatTile(cell.strokes, scoresColors, theme.colors.ink, theme.colors.text)
-      : null;
+    cell.heat === null
+      ? null
+      : heatTile(cell.heat, scoresColors, theme.colors.ink, theme.colors.text);
   const fill =
     heat?.fill ??
     (playing ? 'transparent' : current ? scoresColors.emptyCurrent : scoresColors.empty);
   const color = heat?.color ?? theme.colors.text;
   return (
-    <View
+    <Animated.View
       style={[
         styles.tile,
         {
           height: metrics.tileHeight,
           borderRadius: metrics.tileRadius,
           backgroundColor: fill,
+          transitionProperty: 'backgroundColor',
+          transitionDuration: theme.motion.toggle,
+          transitionTimingFunction: 'ease-out',
         },
         playing && {
           borderWidth: scoresLayout.tileEdge,
@@ -49,9 +57,9 @@ export function ScoreTile({
         },
       ]}
     >
-      {cell.strokes !== null && cell.state !== 'empty' ? (
+      {cell.label !== null ? (
         <CentredGlyph variant={metrics.largeTiles ? 'tileValueLarge' : 'tileValue'} color={color}>
-          {String(cell.strokes)}
+          {cell.label}
         </CentredGlyph>
       ) : null}
       {cell.fixed && cell.state !== 'empty' ? (
@@ -70,7 +78,7 @@ export function ScoreTile({
           ]}
         />
       ) : null}
-    </View>
+    </Animated.View>
   );
 }
 

@@ -1,6 +1,6 @@
 import { gameState, type BallId, type Round, type RoundEvent } from '@/domain';
 
-import { cellOf, ordinal, scoresView } from './scores-view';
+import { cellOf, heatOf, ordinal, scoresView } from './scores-view';
 
 const round: Round = {
   joinCode: '1234',
@@ -142,6 +142,41 @@ describe('scoresView', () => {
     );
   });
 
+  it('a done tile shows its strokes, heated by them: 1 the brightest, 5 and up the darkest', () => {
+    const v = view(...firstHole);
+    expect(v.rows[0].cells.map((c) => [c.label, c.heat])).toEqual([
+      ['2', 2],
+      ['3', 3],
+      ['1', 1],
+    ]);
+  });
+
+  it('vs par: a done tile shows strokes − par and is heated by it; a live tile keeps its count', () => {
+    const v = scoresView(
+      gameState(round, events([...firstHole, ['stroke', 2, 'blue']]), { strokeCap: 9 }),
+      round,
+      { vsPar: true },
+    );
+    // Hole 1 is a par 2: blue 2 (E), red 3 (+1), pink 1 (−1).
+    expect(v.rows[0].cells.map((c) => [c.label, c.heat])).toEqual([
+      ['E', 3],
+      ['+1', 4],
+      ['−1', 2],
+    ]);
+    expect(v.rows[1].cells[0]).toMatchObject({ state: 'playing', label: '1', heat: null });
+    expect(v.rows[0].accessibilityLabel).toBe(
+      'Hole 1: Blue even par, Red 1 over par, Pink 1 under par',
+    );
+    expect(v.rows[0].signature).not.toBe(
+      view(...firstHole, ['stroke', 2, 'blue']).rows[0].signature,
+    );
+  });
+
+  it('only rows up to the hole being played can be opened to fix, and none after the round', () => {
+    expect(view(...firstHole).rows.map((r) => r.fixable)).toEqual([true, true, false]);
+    expect(view(...firstHole, ['ended']).rows.every((r) => !r.fixable)).toBe(true);
+  });
+
   it('changes a row’s signature only when the row changes', () => {
     const before = view(...firstHole, ['stroke', 2, 'blue']);
     const after = view(...firstHole, ['stroke', 2, 'blue'], ['stroke', 2, 'blue']);
@@ -169,6 +204,15 @@ describe('cellOf', () => {
     expect(cellOf(score(0, null), true)).toBe('playing');
     expect(cellOf(score(2, null), false)).toBe('playing');
     expect(cellOf(score(0, null), false)).toBe('empty');
+  });
+});
+
+describe('heatOf', () => {
+  it('heats by strokes, or by vs par from −2 (1) to +2 and over (5)', () => {
+    expect([1, 2, 3, 4, 5, 9].map((n) => heatOf(n, 3, false))).toEqual([1, 2, 3, 4, 5, 5]);
+    expect([1, 2, 3, 4, 5, 9].map((n) => heatOf(n, 3, true))).toEqual([1, 2, 3, 4, 5, 5]);
+    expect([1, 2, 3, 4].map((n) => heatOf(n, 2, true))).toEqual([2, 3, 4, 5]);
+    expect(heatOf(1, 4, true)).toBe(1);
   });
 });
 

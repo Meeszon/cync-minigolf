@@ -4,7 +4,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { useBallArt } from '@/components/ball';
 import type { BallDialHandle } from '@/components/dial/ball-dial';
-import { GlideView } from '@/components/motion';
+import { GlideView, SideGlideView } from '@/components/motion';
 import { BottomNav } from '@/components/nav/bottom-nav';
 import { ScoreGrid } from '@/components/scores/score-grid';
 import { Screen } from '@/components/screen/screen';
@@ -17,11 +17,13 @@ import { HELP_COPY } from '@/screens/help-copy';
 import { useTheme } from '@/theme/theme-provider';
 import { useVenueFeatures } from '@/venue/venue-store';
 
-import { FIX_COPY } from './fix-intro';
+import { FIX_COPY } from './fix-copy';
 import type { ScoreFix } from './fix-view';
 import { HoleView } from './hole-view';
 import { InstructionSheet } from './instruction-sheet';
+import { ROUND_COPY } from './round-copy';
 import { RoundHeader } from './round-header';
+import { setScoresShown, useRoundPage } from './round-page';
 import { navLabel, roundView } from './round-view';
 import { ScoresLayer } from './scores-layer';
 import { scoresView } from './scores-view';
@@ -43,7 +45,7 @@ interface RoundScreenProps {
   /** The venue's stroke cap: a fixed score goes no higher. */
   strokeCap: number;
   onFix?: (fix: ScoreFix) => Promise<{ ok: boolean }>;
-  /** Results waits while Fix a score is open. */
+  /** Results waits while the hole picker is open. */
   onFixingChange?: (open: boolean) => void;
   /** Results waits while a hole in one's moment plays. */
   onMomentChange?: (busy: boolean) => void;
@@ -85,19 +87,32 @@ export function RoundScreen({
   const live = phase === 'live';
   const help = useHelpSheet();
 
-  const [scoresOn, setScoresOn] = useState(false);
+  const scoresOn = useRoundPage((s) => s.scores);
   const showScores = scoresOn && started;
-  const toggleScores = useCallback(() => setScoresOn((on) => !on), []);
+  useEffect(() => () => setScoresShown(false), []);
+  const [vsPar, setVsPar] = useState(false);
+  const toggleVsPar = useCallback(() => setVsPar((on) => !on), []);
 
-  // Fix a score lives on the hole view: from Scores the pen glides back to the hole.
+  // The hole picker lives on the hole view: a row on Scores glides back to the hole with it open.
   const onFixFailed = useCallback(() => showToast(FIX_COPY.failed), [showToast]);
   const fix = useFixScore({ game, round, cap: strokeCap, onFix, onFailed: onFixFailed });
   const editing = fix.open;
-  const startFix = fix.start;
-  const openFix = useCallback(() => {
-    startFix(showScores);
-    setScoresOn(false);
-  }, [showScores, startFix]);
+  const { start: startFix, done: closeFix } = fix;
+  const toHole = useCallback(() => {
+    closeFix();
+    setScoresShown(false);
+  }, [closeFix]);
+  const toScores = useCallback(() => {
+    closeFix();
+    setScoresShown(true);
+  }, [closeFix]);
+  const fixHole = useCallback(
+    (hole: number) => {
+      startFix({ hole, fromScores: true });
+      setScoresShown(false);
+    },
+    [startFix],
+  );
   useEffect(() => onFixingChange?.(editing), [editing, onFixingChange]);
 
   // CONTEXT: a hole in one's moment plays on the hole view only.
@@ -111,18 +126,22 @@ export function RoundScreen({
   useEffect(() => onMomentChange?.(hio.busy), [hio.busy, onMomentChange]);
   const { makingRoom, couponTakeover, momentsPassed } = useMomentStage(hio.step);
   const momentLayer = useRef<HoleInOneHandle>(null);
-  // Over the coupon, the pen is Keep playing: Fix a score never opens behind it.
+  // Over the coupon, the pen and the title are Keep playing: the picker never opens behind it.
   const onOpenFix = useCallback(() => {
     if (couponTakeover) momentLayer.current?.keepPlaying();
-    else openFix();
-  }, [couponTakeover, openFix]);
+    else startFix();
+  }, [couponTakeover, startFix]);
+  const onTitle = useCallback(() => {
+    if (editing) closeFix();
+    else onOpenFix();
+  }, [closeFix, editing, onOpenFix]);
 
   const orderDrink = useCallback(() => {
     if (!editing) onOrderDrink?.();
   }, [editing, onOrderDrink]);
 
   const view = useMemo(() => roundView(hio.shownGame, round), [hio.shownGame, round]);
-  const scores = useMemo(() => scoresView(game, round), [game, round]);
+  const scores = useMemo(() => scoresView(game, round, { vsPar }), [game, round, vsPar]);
   const layout = useRoundGeometry({
     players: round.balls.length,
     scores,
@@ -151,50 +170,50 @@ export function RoundScreen({
   );
 
   const navAway = useNavAway(couponTakeover);
-  const switchLabel = showScores
-    ? `Scores, show hole ${view.hole}`
-    : `Hole ${view.hole}, show scores`;
 
   return (
     <Screen testID="round-screen">
       <RoundHeader
         fix={fix}
         hole={view.hole}
-        started={started}
         live={live}
         showScores={showScores}
-        switchLabel={switchLabel}
-        onToggleScores={toggleScores}
+        vsPar={vsPar}
+        onVsPar={toggleVsPar}
+        onTitle={onTitle}
         onGroup={onGroup}
         onHelp={help.show}
         onOpenFix={onOpenFix}
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <HoleView
-          shown={!showScores}
-          dial={dial}
-          art={art}
-          round={round}
-          view={view}
-          geometry={layout.geometry}
-          canvasBottom={layout.canvasBottom}
-          listBottom={layout.listBottom}
-          phase={phase}
-          flash={flash}
-          infoShown={infoShown}
-          onInfo={openSheet}
-          fix={fix}
-          makingRoom={makingRoom}
-          momentsPassed={momentsPassed}
-          couponTakeover={couponTakeover}
-        />
+        <SideGlideView place={showScores ? -1 : 0} style={StyleSheet.absoluteFill}>
+          <HoleView
+            dial={dial}
+            art={art}
+            round={round}
+            view={view}
+            geometry={layout.geometry}
+            canvasBottom={layout.canvasBottom}
+            listBottom={layout.listBottom}
+            phase={phase}
+            flash={flash}
+            infoShown={infoShown}
+            onInfo={openSheet}
+            fix={fix}
+            makingRoom={makingRoom}
+            momentsPassed={momentsPassed}
+            couponTakeover={couponTakeover}
+          />
+        </SideGlideView>
         <ScoresLayer shown={showScores} top={layout.scoresTop}>
           <ScoreGrid
             columns={scores.columns}
             rows={scores.rows}
             metrics={layout.gridMetrics}
             accessibilityLabel={scores.accessibilityLabel}
+            onRowPress={fixHole}
+            rowHint={ROUND_COPY.rowHint}
           />
         </ScoresLayer>
       </GlideView>
@@ -205,15 +224,17 @@ export function RoundScreen({
         style={navAway}
         inert={couponTakeover}
         orderBadge={hio.badge}
+        active={showScores ? 'scores' : undefined}
+        onCentre={toHole}
         onOrder={editing ? undefined : onOrder}
+        onScores={started ? toScores : undefined}
         centre={{
           kind: 'round',
           hole: view.hole,
           holes: view.holes,
           started,
-          label: started ? switchLabel : navLabel(view),
-          filled: showScores,
-          onPress: started && !editing ? toggleScores : undefined,
+          label: showScores || editing ? ROUND_COPY.backToHole(view.hole) : navLabel(view),
+          onPress: editing ? closeFix : undefined,
         }}
       />
 

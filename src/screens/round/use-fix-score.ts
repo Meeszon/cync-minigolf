@@ -5,11 +5,11 @@ import type { BallId, GameState, Round } from '@/domain';
 
 import {
   bumpDraft,
+  clampHole,
   fixesToSend,
   fixRange,
   fixView,
-  stepHole,
-  undoHole,
+  restoreBall,
   type FixDraft,
   type FixView,
   type ScoreFix,
@@ -19,25 +19,27 @@ interface FixState {
   open: boolean;
   hole: number;
   draft: FixDraft;
-  /** Opened from Scores: the hole view glides in whole, so its parts swap without motion. */
   instant: boolean;
 }
 
 export interface FixScore {
   open: boolean;
+  /** Opened from Scores: the hole view glides in whole, its parts swap without motion. */
   instant: boolean;
+  /** `view.hole` is the centred hole. */
   view: FixView;
-  /** Opens on the hole being played, with nothing changed. */
-  start: (fromScores: boolean) => void;
-  cancel: () => void;
+  /** Opens on `hole`, by default the hole being played, with nothing changed. */
+  start: (options?: { hole?: number; fromScores?: boolean }) => void;
+  /** Closes and sends the draft. */
   done: () => void;
-  step: (delta: -1 | 1) => void;
+  goTo: (hole: number) => void;
   bump: (ball: BallId, delta: -1 | 1) => void;
-  undo: () => void;
+  /** Drops that ball's draft on the centred hole. */
+  restore: (ball: BallId) => void;
 }
 
 /**
- * The draft lives only here until Done sends it; the scores come back as `scoreFixed` events.
+ * The draft lives only here until the picker closes; the scores come back as `scoreFixed` events.
  * Closing keeps the draft until the next open, so the steppers fading out hold their numbers.
  */
 export function useFixScore(options: {
@@ -61,12 +63,16 @@ export function useFixScore(options: {
   );
   const viewHole = view.hole;
 
-  const start = useCallback((fromScores: boolean) => {
+  const start = useCallback((options?: { hole?: number; fromScores?: boolean }) => {
     const { game, round } = latest.current;
-    setState({ open: true, hole: fixRange(game, round).last, draft: {}, instant: fromScores });
+    const range = fixRange(game, round);
+    setState({
+      open: true,
+      hole: clampHole(options?.hole ?? range.last, range),
+      draft: {},
+      instant: options?.fromScores ?? false,
+    });
   }, []);
-
-  const cancel = useCallback(() => setState((s) => ({ ...s, open: false, instant: false })), []);
 
   const done = useCallback(() => {
     const { game, cap, onFix, onFailed, state: s } = latest.current;
@@ -92,13 +98,11 @@ export function useFixScore(options: {
     });
   }, []);
 
-  const step = useCallback(
-    (delta: -1 | 1) => {
-      const { game, round } = latest.current;
-      setState((s) => ({ ...s, hole: stepHole(viewHole, delta, fixRange(game, round)) }));
-    },
-    [viewHole],
-  );
+  const goTo = useCallback((hole: number) => {
+    const { game, round } = latest.current;
+    const to = clampHole(hole, fixRange(game, round));
+    setState((s) => (s.hole === to ? s : { ...s, hole: to }));
+  }, []);
 
   const bump = useCallback(
     (ball: BallId, delta: -1 | 1) => {
@@ -111,10 +115,14 @@ export function useFixScore(options: {
     [viewHole],
   );
 
-  const undo = useCallback(
-    () => setState((s) => ({ ...s, draft: undoHole(s.draft, viewHole) })),
+  const restore = useCallback(
+    (ball: BallId) =>
+      setState((s) => {
+        const draft = restoreBall(s.draft, ball, viewHole);
+        return draft === s.draft ? s : { ...s, draft };
+      }),
     [viewHole],
   );
 
-  return { open: state.open, instant: state.instant, view, start, cancel, done, step, bump, undo };
+  return { open: state.open, instant: state.instant, view, start, done, goTo, bump, restore };
 }
