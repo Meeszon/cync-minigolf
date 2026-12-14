@@ -59,7 +59,7 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 
 ## Fix a score
 
-- **Fix a score, the same score fixed on two phones** (designer): a stepper changed here keeps this phone's number when another phone's fix arrives, and closing the hole picker sends it over the other (last fix wins). Back to n goes back to the other phone's count. Fine, or show the other phone's fix?
+- **Fix a score, the same score fixed on two phones** (designer): a stepper changed here keeps this phone's number when another phone's fix arrives, and closing the hole picker sends it over the other (last fix wins). Fine, or show the other phone's fix?
 - **Fix a score, slow or failed sends** (backend, designer): the hole picker closes at once and the counts come from the game once the fixes come back (instant with the simulator). Over a network the old count could show for a moment; a turned-down fix shows a toast and is lost. Keep the picker open until confirmed? Retry?
 - **Fix a score, live ball before its tee** (backend): a fix on the hole being played counts only once a sensor has seen the ball there. If the tee sensor missed the live ball and it has no strokes yet, a + is ignored (the count goes back).
 

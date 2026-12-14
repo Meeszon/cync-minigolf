@@ -28,7 +28,6 @@ export const PlayerList = memo(function PlayerList({
   editRowHeight,
   cells,
   onStep,
-  onRestore,
 }: {
   view: RoundView;
   phase: RoundPhaseName;
@@ -39,7 +38,6 @@ export const PlayerList = memo(function PlayerList({
   editRowHeight: number;
   cells: readonly FixCell[];
   onStep: (ball: string, delta: -1 | 1) => void;
-  onRestore: (ball: string) => void;
 }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -100,16 +98,11 @@ export const PlayerList = memo(function PlayerList({
           onStep={(delta) => onStep(cell.ball, delta)}
           accessibilityLabel={cell.accessibilityLabel}
           name={cell.name}
-          back={
-            cell.changed
-              ? { to: cell.back, label: cell.backLabel, onPress: () => onRestore(cell.ball) }
-              : null
-          }
         />
       ) : undefined;
       return editing ? { ...row, done: false, bold: false, editor } : { ...row, editor };
     });
-  }, [cells, editing, onRestore, onStep, phase, view.rows]);
+  }, [cells, editing, onStep, phase, view.rows]);
   return (
     <Animated.View
       pointerEvents={visible ? 'auto' : 'none'}

@@ -6,6 +6,4 @@ export const FIX_COPY = {
   now: 'Now',
   swipeBack: ['Swipe', 'back to fix an earlier hole.'],
   useSteppers: 'Fix a score with − and +.',
-  putBack: ['Tap', 'to put a score back.'],
-  back: (name: string, to: string | null) => `Undo ${name}’s fix, back to ${to ?? 'no score'}`,
 } as const;

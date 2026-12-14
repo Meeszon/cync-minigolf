@@ -9,7 +9,6 @@ import {
   fixesToSend,
   fixRange,
   fixView,
-  restoreBall,
   type FixDraft,
   type FixView,
   type ScoreFix,
@@ -36,8 +35,6 @@ export interface FixScore {
   cancel: () => void;
   goTo: (hole: number) => void;
   bump: (ball: BallId, delta: -1 | 1) => void;
-  /** Drops that ball's draft on the centred hole. */
-  restore: (ball: BallId) => void;
 }
 
 /**
@@ -122,15 +119,6 @@ export function useFixScore(options: {
     [viewHole],
   );
 
-  const restore = useCallback(
-    (ball: BallId) =>
-      setState((s) => {
-        const draft = restoreBall(s.draft, ball, viewHole);
-        return draft === s.draft ? s : { ...s, draft };
-      }),
-    [viewHole],
-  );
-
   return {
     open: state.open,
     instant: state.instant,
@@ -140,6 +128,5 @@ export function useFixScore(options: {
     cancel,
     goTo,
     bump,
-    restore,
   };
 }

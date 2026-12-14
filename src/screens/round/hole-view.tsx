@@ -97,7 +97,6 @@ export function HoleView({
           editRowHeight={geometry.fixRowHeight}
           cells={fix.view.cells}
           onStep={fix.bump}
-          onRestore={fix.restore}
         />
       </Dimmed>
     </View>

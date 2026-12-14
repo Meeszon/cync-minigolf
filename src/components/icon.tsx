@@ -138,15 +138,6 @@ const icons = {
   },
   check: { stroke: 2.4, body: <Path d="M20 6 9 17l-5-5" /> },
   minus: { stroke: 2.4, body: <Path d="M5 12h14" /> },
-  undo: {
-    stroke: 2.2,
-    body: (
-      <>
-        <Path d="M3 7v6h6" />
-        <Path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
-      </>
-    ),
-  },
   plus: {
     stroke: 2.4,
     body: (

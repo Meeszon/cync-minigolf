@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import { StyleSheet, Text, View, type AccessibilityActionEvent } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -15,13 +15,6 @@ import { Icon } from '../icon';
 import { bezier, evenWhenReduced } from '../motion/easing';
 import { haptics } from '../motion/haptics';
 
-/** Puts the count back: "↺ n", n null for no score. */
-export interface StepperBack {
-  to: string | null;
-  label: string;
-  onPress: () => void;
-}
-
 interface ScoreStepperProps {
   /** Null shows a dash. */
   strokes: number | null;
@@ -33,8 +26,6 @@ interface ScoreStepperProps {
   onStep: (delta: -1 | 1) => void;
   accessibilityLabel: string;
   name: string;
-  /** Shows the Back to n chip before the stepper. */
-  back?: StepperBack | null;
 }
 
 /** VoiceOver reads it as one adjustable control: swipe up or down to step. */
@@ -47,7 +38,6 @@ export const ScoreStepper = memo(function ScoreStepper({
   onStep,
   accessibilityLabel,
   name,
-  back = null,
 }: ScoreStepperProps) {
   const theme = useTheme();
   const fix = theme.fix;
@@ -89,46 +79,39 @@ export const ScoreStepper = memo(function ScoreStepper({
     if (event.nativeEvent.actionName === 'increment') step(1);
     if (event.nativeEvent.actionName === 'decrement') step(-1);
   };
-  const restore = () => {
-    popNext.current = true;
-    back?.onPress();
-  };
   return (
-    <View style={styles.row}>
-      {back ? <BackChip to={back.to} label={back.label} onPress={restore} /> : null}
-      <View
-        accessible
-        accessibilityRole="adjustable"
-        accessibilityLabel={accessibilityLabel}
-        accessibilityState={{ disabled: !editable }}
-        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        onAccessibilityAction={onAction}
-        style={styles.row}
+    <View
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: !editable }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={onAction}
+      style={styles.row}
+    >
+      <StepButton
+        icon="minus"
+        label={`One stroke less for ${name}`}
+        on={canLess}
+        onPress={() => step(-1)}
+      />
+      <Animated.View
+        style={[styles.value, { width: fix.stepperValue, height: fix.stepperButton }, pop]}
       >
-        <StepButton
-          icon="minus"
-          label={`One stroke less for ${name}`}
-          on={canLess}
-          onPress={() => step(-1)}
-        />
-        <Animated.View
-          style={[styles.value, { width: fix.stepperValue, height: fix.stepperButton }, pop]}
-        >
-          {strokes === null ? (
-            <Dash width={fix.dashWidth} height={fix.dashHeight} color={theme.colors.text} />
-          ) : (
-            <Text allowFontScaling={false} style={[number, { color: theme.colors.text }]}>
-              {String(strokes)}
-            </Text>
-          )}
-        </Animated.View>
-        <StepButton
-          icon="plus"
-          label={`One stroke more for ${name}`}
-          on={canMore}
-          onPress={() => step(1)}
-        />
-      </View>
+        {strokes === null ? (
+          <Dash width={fix.dashWidth} height={fix.dashHeight} color={theme.colors.text} />
+        ) : (
+          <Text allowFontScaling={false} style={[number, { color: theme.colors.text }]}>
+            {String(strokes)}
+          </Text>
+        )}
+      </Animated.View>
+      <StepButton
+        icon="plus"
+        label={`One stroke more for ${name}`}
+        on={canMore}
+        onPress={() => step(1)}
+      />
     </View>
   );
 });
@@ -136,71 +119,6 @@ export const ScoreStepper = memo(function ScoreStepper({
 /** Drawn: no font has a dash on centre. */
 function Dash({ width, height, color }: { width: number; height: number; color: string }) {
   return <View style={{ width, height, borderRadius: height / 2, backgroundColor: color }} />;
-}
-
-/** Pops in as it mounts. */
-function BackChip({
-  to,
-  label,
-  onPress,
-}: {
-  to: string | null;
-  label: string;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  const reduceMotion = useReducedMotion();
-  const { chip, stepperButton } = theme.fix;
-  const color = theme.colors.textSecondary;
-  const number = useMemo(() => centredNumberStyle(theme.text.chipCount), [theme]);
-  const shown = useSharedValue(0);
-  useEffect(() => {
-    const { duration } = theme.motion.holePicker.chip;
-    shown.set(
-      withTiming(1, { ...evenWhenReduced, duration, easing: bezier(theme.motion.easing.out) }),
-    );
-  }, [shown, theme.motion]);
-  const { scale } = theme.motion.holePicker.chip;
-  const popIn = useAnimatedStyle(() => ({
-    opacity: shown.get(),
-    transform: [{ scale: reduceMotion ? 1 : scale + (1 - scale) * shown.get() }],
-  }));
-  const slop = (stepperButton - chip.height) / 2;
-  return (
-    <Animated.View style={popIn}>
-      <PressableScale
-        press="chip"
-        pressedFill={theme.colors.chipPressed}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        hitSlop={{ top: slop, bottom: slop }}
-        onPress={onPress}
-        style={[styles.chip, { height: chip.height, borderRadius: chip.height / 2 }]}
-      >
-        <View
-          style={[
-            styles.chipFill,
-            {
-              paddingLeft: chip.padLeft,
-              paddingRight: chip.padRight,
-              gap: chip.gap,
-              borderRadius: chip.height / 2,
-              backgroundColor: theme.colors.stepperFill,
-            },
-          ]}
-        >
-          <Icon name="undo" size={chip.icon} color={color} />
-          {to === null ? (
-            <Dash width={chip.dashWidth} height={chip.dashHeight} color={color} />
-          ) : (
-            <Text allowFontScaling={false} style={[number, { color }]}>
-              {to}
-            </Text>
-          )}
-        </View>
-      </PressableScale>
-    </Animated.View>
-  );
 }
 
 function StepButton({
@@ -252,14 +170,6 @@ const styles = StyleSheet.create({
   value: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  chip: {
-    justifyContent: 'center',
-  },
-  chipFill: {
-    height: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   button: {
     alignItems: 'center',

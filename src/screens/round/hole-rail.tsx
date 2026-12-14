@@ -23,7 +23,6 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { Icon } from '@/components/icon';
 import { bezier, evenWhenReduced, railTick } from '@/components/motion';
 import { MaskedView } from '@/components/scores/score-grid-mask';
 import { ThemedText } from '@/components/themed-text';
@@ -469,29 +468,18 @@ function RailCaption({
     [inMs, outMs, drift],
   );
 
-  const line =
-    caption === 'changed' ? (
-      <View style={styles.inline}>
-        <ThemedText variant="intro" color={color}>
-          {`${FIX_COPY.putBack[0]} `}
-        </ThemedText>
-        <Icon name="undo" size={rail.captionIcon} color={color} />
-        <ThemedText variant="intro" color={color}>
-          {` ${FIX_COPY.putBack[1]}`}
-        </ThemedText>
-      </View>
-    ) : (
-      <ThemedText variant="intro" color={color} style={styles.centreText}>
-        {caption === 'swipeBack' ? (
-          <>
-            <Text style={theme.text.introBold}>{FIX_COPY.swipeBack[0]}</Text>
-            {` ${FIX_COPY.swipeBack[1]}`}
-          </>
-        ) : (
-          FIX_COPY.useSteppers
-        )}
-      </ThemedText>
-    );
+  const line = (
+    <ThemedText variant="intro" color={color} style={styles.centreText}>
+      {caption === 'swipeBack' ? (
+        <>
+          <Text style={theme.text.introBold}>{FIX_COPY.swipeBack[0]}</Text>
+          {` ${FIX_COPY.swipeBack[1]}`}
+        </>
+      ) : (
+        FIX_COPY.useSteppers
+      )}
+    </ThemedText>
+  );
 
   return (
     <LayoutAnimationConfig skipEntering>
@@ -546,10 +534,6 @@ const styles = StyleSheet.create({
   caption: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  inline: {
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   centreText: {
     textAlign: 'center',

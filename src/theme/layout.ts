@@ -148,15 +148,5 @@ export const fixLayout = {
     triangleOpacity: 0.9,
     captionHeight: 44,
     captionInset: 32,
-    captionIcon: 14,
-  },
-  chip: {
-    height: 28,
-    padLeft: 8,
-    padRight: 10,
-    gap: 4,
-    icon: 14,
-    dashWidth: 7,
-    dashHeight: 2,
   },
 } as const;

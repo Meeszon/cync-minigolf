@@ -7,7 +7,7 @@ export const motion = {
     pop: [0.34, 1.56, 0.64, 1],
   },
   duration: { fast: 160, base: 280, swap: 460 },
-  press: { pill: 0.97, round: 0.95, chip: 0.94 },
+  press: { pill: 0.97, round: 0.95 },
   /** Titles go `title` times as far. */
   glide: { out: 140, in: 260, gap: 80, away: 12, from: 24, title: 0.5 },
   /** Reduced motion: opacity only. */
@@ -71,7 +71,6 @@ export const motion = {
     caption: 200,
     captionOut: 160,
     captionDrift: 4,
-    chip: { duration: 200, scale: 0.92 },
     count: { duration: 200, from: -6, opacity: 0.2 },
   },
   holeInOne: {

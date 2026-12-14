@@ -3,7 +3,6 @@
 import { initialOf } from '@/components/ball/initial';
 import { colorsOf, type BallId, type GameState, type HoleScore, type Round } from '@/domain';
 
-import { FIX_COPY } from './fix-copy';
 import { lastHolePlayed } from './round-view';
 
 /** The strokes a player has set, per ball and hole (`draftKey`), not sent yet. */
@@ -31,11 +30,6 @@ export interface FixCell {
   /** The number − and + start from (0 for a dash). */
   value: number;
   limits: FixLimits;
-  /** The draft differs from the game: Back to n shows. */
-  changed: boolean;
-  /** Back to n's n, the game's count; null for no score. */
-  back: string | null;
-  backLabel: string;
   accessibilityLabel: string;
 }
 
@@ -53,7 +47,7 @@ export interface FixCard {
 }
 
 /** `swipeBack` on the hole being played with an earlier one to go to; else `steppers`. */
-export type FixCaption = 'swipeBack' | 'steppers' | 'changed';
+export type FixCaption = 'swipeBack' | 'steppers';
 
 export interface FixView {
   /** The centred hole. */
@@ -116,7 +110,6 @@ export function fixView(
     const counts = (n: number) => n > 0 || (limits.editable && limits.min === 0);
     const strokes = counts(value) ? value : null;
     const changed = limits.editable && typed !== undefined && value !== game0;
-    const back = counts(game0) ? String(game0) : null;
     const said =
       strokes === null ? (limits.editable ? 'no strokes' : 'still to play') : strokesSaid(value);
     return {
@@ -127,20 +120,13 @@ export function fixView(
       strokes,
       value,
       limits,
-      changed,
-      back,
-      backLabel: FIX_COPY.back(name, back),
       accessibilityLabel: `${name}, hole ${hole}: ${said}${changed ? ', changed' : ''}`,
     };
   });
 
   const pending = new Set(fixesToSend(game, draft, cap).map((fix) => fix.hole));
   const captionOf = (number: number): FixCaption =>
-    pending.has(number)
-      ? 'changed'
-      : number === game.currentHole && range.last > range.first
-        ? 'swipeBack'
-        : 'steppers';
+    number === game.currentHole && range.last > range.first ? 'swipeBack' : 'steppers';
   const cards: FixCard[] = round.course.holes.map(({ number }) => ({
     hole: number,
     reachable: number >= range.first && number <= range.last,
@@ -171,13 +157,6 @@ export function bumpDraft(
   const to = Math.max(limits.min, Math.min(limits.max, from + delta));
   if (to === draft[key] || (draft[key] === undefined && to === from)) return draft;
   return { ...draft, [key]: to };
-}
-
-/** The draft without a ball's change on a hole: back to the game's count. */
-export function restoreBall(draft: FixDraft, ball: BallId, hole: number): FixDraft {
-  const key = draftKey(ball, hole);
-  if (!(key in draft)) return draft;
-  return Object.fromEntries(Object.entries(draft).filter(([k]) => k !== key));
 }
 
 /** A fix to send: the ball's strokes on the hole are to be `strokes`. */

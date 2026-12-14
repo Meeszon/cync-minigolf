@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useRef, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -243,11 +243,7 @@ const Row = memo(function Row({
   // The note and count, and the editor in their place, share one box at the row's right: as wide
   // as whichever shows (the name gives way), each right-aligned, so neither moves as they swap.
   const readingWidth = round.noteWidth - round.rowPad + round.rowInnerGap + round.valueWidth;
-  const [editorMeasured, setEditorMeasured] = useState(0);
-  const editorWidth = Math.max(
-    fix.stepperButton * 2 + fix.stepperValue - fix.stepperPull,
-    editorMeasured - fix.stepperPull,
-  );
+  const editorWidth = fix.stepperButton * 2 + fix.stepperValue - fix.stepperPull;
   const swaps = editor !== undefined;
 
   return (
@@ -319,9 +315,7 @@ const Row = memo(function Row({
             instant={editInstant}
             style={[styles.editor, { right: -fix.stepperPull }]}
           >
-            <View onLayout={(e) => setEditorMeasured(Math.ceil(e.nativeEvent.layout.width))}>
-              {editor}
-            </View>
+            {editor}
           </FadeSwapView>
         ) : null}
       </View>
