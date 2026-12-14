@@ -93,8 +93,8 @@ export function ItemCard({
 }
 
 const { button, count: countWidth } = card.stepper;
-const PLUS_ONLY = button;
-const STEPPER = 2 * button + countWidth;
+const PLUS_ONLY = button + card.gap;
+const STEPPER = 2 * button + countWidth + card.gap;
 
 /** At 0 the words run up to the +; they give the room back before − fades in, and take it after − has faded out. */
 function useRoomWithoutMinus(count: number, fadeMs: number): boolean {
