@@ -87,7 +87,6 @@ export const textVariants = {
   cardBrand: { role: 'body', weight: 700, size: 10, lineHeight: 10, letterSpacing: 0 },
   orderSum: { role: 'display', weight: 700, size: 20, lineHeight: 24, letterSpacing: 0 },
   orderTitle: { role: 'display', weight: 500, size: 24, lineHeight: 34, letterSpacing: 0 },
-  itemName: { role: 'body', weight: 600, size: 17, lineHeight: 22 },
   itemCount: { role: 'display', weight: 500, size: 16, lineHeight: 20, letterSpacing: 0 },
   ticketTitle: { role: 'display', weight: 700, size: 18, lineHeight: 22, letterSpacing: 0 },
   pillAmount: { role: 'body', weight: 500, size: 15, lineHeight: 20 },

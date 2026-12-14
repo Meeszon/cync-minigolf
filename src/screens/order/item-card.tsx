@@ -1,92 +1,104 @@
-import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { haptics } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
-import { orderStore, useOrder } from '@/order/app-order';
-import { cartMoney, countIn } from '@/order/cart';
-import { usd } from '@/order/money';
-import type { MenuItem } from '@/order/types';
+import type { MenuItemId } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
 import { ItemPicture } from './item-picture';
 import { ItemStepper } from './item-stepper';
-import { menuColors, menuLayout } from './order-menu-layout';
+import { itemCardLayout as card, menuColors } from './order-menu-layout';
 
-const { card } = menuLayout;
+interface ItemCardProps {
+  item: MenuItemId;
+  name: string;
+  detail?: string;
+  price: string;
+  /** The price the coupon struck. */
+  was?: string | null;
+  /** Read instead of the words, when given. */
+  label?: string;
+  count: number;
+  countLabel: string;
+  onAdd: () => void;
+  onRemove: () => void;
+}
 
-export const ItemCard = memo(function ItemCard({ item }: { item: MenuItem }) {
+/** A menu item or a Your order line: the picture, its words, a stepper. */
+export function ItemCard({
+  item,
+  name,
+  detail,
+  price,
+  was,
+  label,
+  count,
+  countLabel,
+  onAdd,
+  onRemove,
+}: ItemCardProps) {
   const theme = useTheme();
-  const count = useOrder((state) => countIn(state.cart, item.id));
-  const free = useOrder((state) => cartMoney(state).freeItem === item.id);
-  const price = usd(item.price);
-
-  const step = (change: 'add' | 'remove') => {
-    haptics.tick();
-    orderStore.getState()[change](item.id);
-  };
-
   return (
     <View style={[styles.card, { backgroundColor: theme.colors.listBox }]}>
       <View style={styles.picture} pointerEvents="none">
-        <ItemPicture item={item.id} size={card.picture} />
+        <ItemPicture item={item} size={card.picture} />
       </View>
-      <View style={styles.words} pointerEvents="box-none">
-        <View
-          accessible
-          accessibilityRole="text"
-          accessibilityLabel={`${item.name}, ${item.detail}, ${free ? `free, was ${price}` : price}`}
-        >
-          <ThemedText variant="itemName" numberOfLines={1}>
-            {item.name}
-          </ThemedText>
+      <View style={styles.words} accessible accessibilityRole="text" accessibilityLabel={label}>
+        <ThemedText variant="orderLineName" numberOfLines={1}>
+          {name}
+        </ThemedText>
+        {detail ? (
           <ThemedText
             variant="couponLine"
-            color={theme.colors.textSecondary}
+            color={menuColors.line}
             numberOfLines={1}
             style={styles.detail}
           >
-            {item.detail}
+            {detail}
           </ThemedText>
-          <View style={styles.price}>
-            <ThemedText variant="orderSum" numberOfLines={1}>
-              {free ? 'Free' : price}
+        ) : null}
+        <View style={styles.price}>
+          <ThemedText variant="listValue" numberOfLines={1} style={styles.tabular}>
+            {price}
+          </ThemedText>
+          {was ? (
+            <ThemedText
+              variant="couponLine"
+              color={menuColors.struck}
+              style={[styles.tabular, styles.was]}
+            >
+              {was}
             </ThemedText>
-            {free ? (
-              <ThemedText variant="seatLabel" color={menuColors.struck} style={styles.was}>
-                {price}
-              </ThemedText>
-            ) : null}
-          </View>
+          ) : null}
         </View>
-        <ItemStepper
-          id={item.id}
-          name={item.name}
-          count={count}
-          onAdd={() => step('add')}
-          onRemove={() => step('remove')}
-        />
       </View>
+      <ItemStepper
+        id={item}
+        name={name}
+        count={count}
+        countLabel={countLabel}
+        onAdd={onAdd}
+        onRemove={onRemove}
+      />
     </View>
   );
-});
+}
 
 const styles = StyleSheet.create({
   card: {
     height: card.height,
     borderRadius: card.radius,
-    overflow: 'hidden',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: card.gap,
+    padding: card.pad,
   },
   picture: {
-    position: 'absolute',
-    right: card.pictureRight,
-    bottom: 0,
+    alignSelf: 'flex-end',
+    marginBottom: -card.pictureSink,
   },
   words: {
-    width: card.words,
-    height: card.height,
-    padding: card.pad,
-    justifyContent: 'space-between',
+    flex: 1,
+    minWidth: 0,
   },
   detail: {
     marginTop: card.detailGap,
@@ -94,11 +106,13 @@ const styles = StyleSheet.create({
   price: {
     marginTop: card.priceGap,
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'baseline',
     gap: card.wasGap,
+  },
+  tabular: {
+    fontVariant: ['tabular-nums'],
   },
   was: {
     textDecorationLine: 'line-through',
-    fontVariant: ['tabular-nums'],
   },
 });

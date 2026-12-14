@@ -1,11 +1,15 @@
+import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { haptics, SideGlideView, type Place } from '@/components/motion';
+import { orderStore, useOrder } from '@/order/app-order';
+import { cartMoney, countIn } from '@/order/cart';
 import { MENU } from '@/order/menu';
-import type { MenuCategoryId } from '@/order/types';
+import { usd } from '@/order/money';
+import type { MenuCategoryId, MenuItem } from '@/order/types';
 
 import { ItemCard } from './item-card';
-import { menuLayout } from './order-menu-layout';
-import { SideGlideView, type Place } from '@/components/motion';
+import { itemCardLayout } from './order-menu-layout';
 import { useAfterOpening } from './use-built';
 
 const AFTER_OPENING_MS = 500;
@@ -29,7 +33,7 @@ export function ItemLists({ active }: { active: MenuCategoryId }) {
             style={[styles.list, place !== 0 && styles.away]}
           >
             {category.items.map((item) => (
-              <ItemCard key={item.id} item={item} />
+              <MenuCard key={item.id} item={item} />
             ))}
           </SideGlideView>
         );
@@ -38,9 +42,35 @@ export function ItemLists({ active }: { active: MenuCategoryId }) {
   );
 }
 
+const MenuCard = memo(function MenuCard({ item }: { item: MenuItem }) {
+  const count = useOrder((state) => countIn(state.cart, item.id));
+  const free = useOrder((state) => cartMoney(state).freeItem === item.id);
+  const price = usd(item.price);
+
+  const step = (change: 'add' | 'remove') => {
+    haptics.tick();
+    orderStore.getState()[change](item.id);
+  };
+
+  return (
+    <ItemCard
+      item={item.id}
+      name={item.name}
+      detail={item.detail}
+      price={free ? 'Free' : price}
+      was={free ? price : null}
+      label={`${item.name}, ${item.detail}, ${free ? `free, was ${price}` : price}`}
+      count={count}
+      countLabel={`${count} in your order`}
+      onAdd={() => step('add')}
+      onRemove={() => step('remove')}
+    />
+  );
+});
+
 const styles = StyleSheet.create({
   list: {
-    gap: menuLayout.card.gap,
+    gap: itemCardLayout.gap,
   },
   away: {
     position: 'absolute',

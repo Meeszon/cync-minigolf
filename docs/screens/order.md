@@ -23,8 +23,8 @@ One screen, two layers. The header buttons and the nav hold still on the swap.
 - Content from 130, 24 at the sides, over a fade mask (top 54; a soft fade from 280 to 64 above the bottom).
 - Title "Drinks & snacks" (24/34) and a 15/21 line at 75%: "Brought straight to whichever hole you’re on." / "Brought to table 12." / "Scan the code on your table to order."
 - Drinks · Snacks · Sweets: 56 high, radius 22, 6 padding; a white 44-high thumb, radius 16, slides in 300 ms; labels 12 caps, a dark copy clipped to the thumb. The list comes in from its side (24, 260 ms).
-- Cards: 168 high, radius 24, gap 12, 18 padding, a 156 picture at the right, standing on the card's bottom edge. A photo where there is one (the five bottles: square, the bottle cut off at its bottom, no shadow, as on the board), else a drawing; photos are fetched into the image cache shortly after launch. Name 17/22, detail 13/18 at 85%, price 20/24 ("Free" and the struck price under the coupon).
-- Stepper, 124 × 44, bottom left: a white + that slides 80 right and goes clear once there is one, while − and the count fade in (180 ms; + moves in 220 ms). Numbers tick 4 up or down in 180 ms. The list ends with 220 of space.
+- Cards: 104 high, radius 24, gap 12, 12 padding: an 88 picture at the left, standing 4 into the bottom padding, then name 16/21, detail 13/18 at 75%, price 16/20 ("Free" and the struck price beside it under the coupon). A photo where there is one (the five bottles: square, the bottle cut off at its bottom, no shadow, as on the board), else a drawing; photos are fetched into the image cache shortly after launch.
+- Stepper, 110 × 40, at the right: − (40, glass), the count (30), + (40). At 0 only a white + with an ink icon; once there is one − and the count fade in and + cross-fades to glass (180 ms). Numbers tick 4 up or down in 180 ms. The list ends with 220 of space.
 - White pill, 56 high, 122 above the bottom, only with something in the order (opacity 200 ms, rise 8 in 320 ms): the count in an ink circle, "View order" ("Add to tab" with a tab open), the subtotal.
 
 ### Status (in the title's place)
@@ -41,7 +41,7 @@ Under the title while the round's coupon is unused; not a button. 342 × 96, rad
 
 ### Your order
 
-- Lines 96 high, radius 24: an 80 picture, name, price, − n + with 40 buttons. Emptying the order glides back to the menu.
+- Lines are the menu's card without the detail line: name, price, − n + with both buttons glass. Emptying the order glides back to the menu.
 - Money: Subtotal, Coupon if any, Sales tax, a line, Total (24/30). The same fade, gone 164 above the bottom.
 - First order: "Opens a tab. Pay once, when you’re done." (bottom 180); a 64 tile (bottom 108) "Open a tab on / Visa 4242 ›" opens the cards; "Open tab · $X" (bottom 40).
 - With a tab: the tile says "On your tab / Visa 4242" with the total after this order and opens Your tab; "Add to tab · $X". "Free" in place of $0.

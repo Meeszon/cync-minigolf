@@ -93,7 +93,7 @@ export const motion = {
     header: 320,
     status: { title: 60, line: 150, tile: 240, rise: 300, pop: 380, from: 8, scale: 0.8 },
     where: { duration: 260, from: 8 },
-    stepper: { fade: 180, slide: 220 },
+    stepper: { fade: 180 },
     pill: { fade: 200, rise: 320, from: 8 },
     ticket: { delay: 120, land: 460, from: -14, scale: 0.97, room: 320, line: 220, lineFrom: 6 },
   },

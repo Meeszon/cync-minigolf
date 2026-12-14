@@ -7,20 +7,22 @@ export const menuLayout = {
   tile: { size: 64, top: 2, radius: 20, picture: 56, icon: 26 },
   badge: { size: 24, padX: 7, offset: -4 },
   segments: { above: 36, below: 18 },
-  card: {
-    height: 168,
-    radius: 24,
-    gap: 12,
-    pad: 18,
-    words: 196,
-    picture: 156,
-    pictureRight: 4,
-    detailGap: 2,
-    priceGap: 10,
-    wasGap: 8,
-  },
-  stepper: { width: 124, button: 44, icon: 18 },
   pill: { padLeft: 8, padRight: 22, gap: 12, count: 40, countPad: 10 },
+} as const;
+
+/** The menu cards and the Your order lines are one card. */
+export const itemCardLayout = {
+  height: 104,
+  radius: 24,
+  gap: 12,
+  pad: 12,
+  picture: 88,
+  /** The bottle stands this far into the bottom padding. */
+  pictureSink: 4,
+  detailGap: 2,
+  priceGap: 4,
+  wasGap: 8,
+  stepper: { button: 40, count: 30, icon: 16 },
 } as const;
 
 export const ticketLayout = {

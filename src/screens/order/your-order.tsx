@@ -19,13 +19,13 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { BusyButton } from './busy-button';
 import { EdgeFade } from './edge-fade';
+import { ItemCard } from './item-card';
 import { Rule, SumRows, TotalRow } from './money-rows';
 import { RefusedNote } from './refused-note';
 import { TabTile } from './tab-tile';
 import { TickingNumber } from './ticking-number';
 import { useKept } from './use-kept';
 import { yourOrderLayout as layout } from './your-order-layout';
-import { YourOrderLine } from './your-order-line';
 import { yourOrderView } from './your-order-view';
 
 interface YourOrderProps {
@@ -97,9 +97,14 @@ export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrd
           }}
         >
           {view.lines.map((line) => (
-            <YourOrderLine
+            <ItemCard
               key={line.item}
-              line={line}
+              item={line.item}
+              name={line.name}
+              price={line.price}
+              was={line.was}
+              count={line.count}
+              countLabel={`${line.count} ${line.name}`}
               onAdd={() => step(() => order.add(line.item))}
               onRemove={() => step(() => order.remove(line.item))}
             />
