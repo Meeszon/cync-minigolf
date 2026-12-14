@@ -81,7 +81,7 @@ round or take them out." and "Here you can change your own name and the names yo
 
 The group button is there before the round starts. A tap glides the page in (Motion). Coming
 back, Round not started is as it was: the instruction sheet does not come up again if it was put
-away (the (i) is there for it); if it had not come up yet, it comes up 420 ms after the round
+away (the header's ? is there for it); if it had not come up yet, it comes up 420 ms after the round
 screen is back.
 
 ### 2. Opening from In round

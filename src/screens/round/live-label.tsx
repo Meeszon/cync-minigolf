@@ -32,15 +32,15 @@ function labelIn(delay: number, duration: number, from: number) {
   };
 }
 
-function labelOut(duration: number, lift: number) {
+function labelOut(delay: number, duration: number, lift: number) {
   const easing = bezier(motion.cssEaseOut);
   return () => {
     'worklet';
     return {
       initialValues: { opacity: 1, transform: [{ translateY: 0 }] },
       animations: {
-        opacity: withTiming(0, { duration, easing }),
-        transform: [{ translateY: withTiming(-lift, { duration, easing }) }],
+        opacity: withDelay(delay, withTiming(0, { duration, easing })),
+        transform: [{ translateY: withDelay(delay, withTiming(-lift, { duration, easing })) }],
       },
     };
   };
@@ -48,12 +48,14 @@ function labelOut(duration: number, lift: number) {
 
 /**
  * Who's up under the live spot: the name, then "TO PUTT", or "PLACE YOUR BALL" while the app
- * waits for that ball on the tee. Shown at once if the round was on.
+ * waits for that ball on the tee. Before the round, "Who's first?" in the name's place. Shown at
+ * once if the screen came in with it.
  */
 export const LiveLabel = memo(function LiveLabel({
   name,
   live,
   onTee,
+  waiting,
   top,
   landing,
   makingRoom,
@@ -62,6 +64,8 @@ export const LiveLabel = memo(function LiveLabel({
   name: string | null;
   live: string | null;
   onTee: boolean;
+  /** The round waits for its first ball. */
+  waiting: boolean;
   top: number;
   landing: boolean;
   makingRoom: boolean;
@@ -76,14 +80,19 @@ export const LiveLabel = memo(function LiveLabel({
   const awayStyle = useMakingRoomStyle(makingRoom);
   const [turns, setTurns] = useState({ live, count: live ? 1 : 0 });
   if (turns.live !== live) setTurns({ live, count: turns.count + (live ? 1 : 0) });
-  const [mountedLive] = useState(live !== null);
+  const [mountedShowing] = useState(waiting || live !== null);
   const entering =
     landing && turns.count <= 1
       ? labelIn(start.label, start.labelDuration, turnLabel.from)
       : labelIn(turnLabel.delay, turnLabel.duration, turnLabel.from);
-  // Gone before the next name starts in, so two names never show at once.
-  const exiting = labelOut(turnLabel.out, reduceMotion ? 0 : turnLabel.lift);
-  if (!live || name === null) return null;
+  // Gone before the next name starts in, so two names never show at once. "Who's first?" stays
+  // while the first ball rolls in, and goes as long before its name as a turn's name would.
+  const exiting = labelOut(
+    waiting && !reduceMotion ? start.label - turnLabel.delay : 0,
+    turnLabel.out,
+    reduceMotion ? 0 : turnLabel.lift,
+  );
+  if (!waiting && (!live || name === null)) return null;
   return (
     <Animated.View
       pointerEvents="none"
@@ -93,24 +102,36 @@ export const LiveLabel = memo(function LiveLabel({
         { top, paddingHorizontal: theme.layout.screenInset },
         awayStyle,
       ]}
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
+      accessible={waiting}
+      accessibilityRole={waiting ? 'text' : undefined}
+      accessibilityLabel={waiting ? ROUND_COPY.firstLabel : undefined}
+      importantForAccessibility={waiting ? 'yes' : 'no-hide-descendants'}
+      accessibilityElementsHidden={!waiting}
     >
-      <LayoutAnimationConfig skipEntering={mountedLive && momentsPassed === 0}>
+      <LayoutAnimationConfig skipEntering={mountedShowing && momentsPassed === 0}>
         <Animated.View
-          key={`${live}:${momentsPassed}`}
+          key={waiting ? 'first' : `${live}:${momentsPassed}`}
           entering={entering}
           exiting={exiting}
           style={styles.labelInner}
         >
           <ThemedText variant="title" numberOfLines={1} style={styles.centre}>
-            {name}
+            {waiting ? ROUND_COPY.first : name}
           </ThemedText>
-          <Cue
-            text={onTee ? ROUND_COPY.cue : ROUND_COPY.teeCue}
-            gap={theme.round.labelCueGap}
-            delay={swapAt}
-          />
+          {waiting ? (
+            <ThemedText
+              variant="cue"
+              style={[styles.centre, { marginTop: theme.round.labelCueGap }]}
+            >
+              {ROUND_COPY.firstCue}
+            </ThemedText>
+          ) : (
+            <Cue
+              text={onTee ? ROUND_COPY.cue : ROUND_COPY.teeCue}
+              gap={theme.round.labelCueGap}
+              delay={swapAt}
+            />
+          )}
         </Animated.View>
       </LayoutAnimationConfig>
     </Animated.View>

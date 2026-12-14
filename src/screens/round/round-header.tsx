@@ -11,8 +11,8 @@ import type { FixScore } from './use-fix-score';
 const VS_PAR_ICON = 18;
 
 /**
- * The hole and Scores, side by side under one header. Until the round is live, Help holds the
- * pen's place, so the corner is never empty.
+ * The hole and Scores, side by side under one header. Until the round is live, the ? (the
+ * instruction video) holds the pen's place, so the corner is never empty.
  */
 export function RoundHeader({
   fix,

@@ -21,8 +21,6 @@ describe('roundGeometry', () => {
     expect(g.ballSize).toBe(144);
     // The name: 240 + 12 under the dial's origin (96).
     expect(g.labelTop).toBe(348);
-    // The line under the tee: 72 + 83 under the spot.
-    expect(g.waitTextTop).toBe(401);
     expect(g.listBottom).toBe(698);
     // The list: heading 20 + 12, box 8 + 4 × 44 + 3 × 4 + 8 = 236 tall, so its top at 462.
     expect(g.listTop).toBe(462);

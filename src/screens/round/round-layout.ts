@@ -12,7 +12,6 @@ export interface RoundGeometry {
   ballSize: number;
   /** The top of the name under the live ball. */
   labelTop: number;
-  waitTextTop: number;
   /** listTop is the heading row's top. */
   listBottom: number;
   listTop: number;
@@ -79,7 +78,6 @@ export function roundGeometry(options: {
     ballSize: layout.ball * scale,
     labelTop:
       origin + Math.round(layout.labelTop - (1 - scale) * (layout.ball / 2)) + layout.labelNameGap,
-    waitTextTop: Math.round(spotY + (layout.ball / 2) * scale + layout.waitTextGap),
     listBottom,
     listTop,
     fixRowHeight,

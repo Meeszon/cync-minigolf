@@ -30,14 +30,6 @@ export const HELP_COPY = {
       'Balls nobody picked are open: name them here, or they go by their color. You can change names during the round.',
     ],
   },
-  round: {
-    label: 'The round',
-    lines: [
-      'Put the first ball in the white circle on the tee. The round starts by itself.',
-      'Your ball counts every stroke. Play the hole out, then the next player goes.',
-      'A score wrong? Fix it with the pen up here once you’re playing.',
-    ],
-  },
   groupInRound: {
     label: 'Your group',
     lines: [

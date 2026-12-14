@@ -37,15 +37,13 @@ Every number on the screen comes from `gameState` (`src/domain`). The screen cou
 Header (the shared `ScreenHeader`): the Your group button (left), "Hole N" with a chevron
 (centre), the Fix a score pen (right). "Hole N" and the pen open the hole picker; while it is open
 the title follows the centred hole, the chevron turns over (180°, 280 ms out-curve) and a white ✓
-takes the pen's place, an × (close without saving) Your group's (docs/screens/fix-score.md). Until the round is live, Help (the ?) holds the
+takes the pen's place, an × (close without saving) Your group's (docs/screens/fix-score.md). Until the round is live, the ? holds the
 pen's place, and the two cross-fade when it goes live (the shared header swap: out 200 ms, in
 280 ms after 60), so the corner is never empty, from Your group's ? straight through. The chevron
 (at 80%) shows, and the title takes a tap, from the same moment.
 
-Help opens the `HelpSheet`: THE ROUND, then "Put the first ball in the white circle
-on the tee. The round starts by itself." / "Your ball counts every stroke. Play the hole out,
-then the next player goes." / "A score wrong? Fix it with the pen up here once you're playing."
-(OPEN: Help copy).
+The ? opens the instruction video sheet (state 2), the round's only help; there is no round
+HelpSheet (owner, 14 Dec). It does nothing during the landing, until the pen takes its place.
 
 Below the header, 16 under it, the hole block runs down to 8 above the nav. In it, from the
 bottom up:
@@ -87,12 +85,14 @@ tracking, each number nudged to its optical centre). The row stands 8 above the 
 - The tee circle on the live spot: radius 70 (× the ball scale), 2.5 px white at 50%, dashes
   4.62 / 6.38 with round caps.
 - The dial circle has a gap round the tee: nothing within 82 of the circle's top point.
-- "Place your golf ball in the / white circle to start the round." (Lexend 400 18/28), 83 below
-  the tee circle's edge (`spot + 72 × scale + 83`), centred.
-- The (i) button (80 square, a 38 px info icon, stroke 1.5) in the middle of the tee circle,
-  shown once the instruction sheet has been put away.
-- No label, no list (the list is laid out but hidden: opacity 0, 24 lower). All balls wait out of
-  sight under the screen (at 180°), showing the venue logo.
+- It looks like a tee wait between turns (6a) (owner, 14 Dec): the label under the spot, in the
+  same place and styles as a turn's, reads "Who's first?" (the name's style) over "PLACE YOUR
+  BALL / IN THE WHITE CIRCLE" (the cue's caps, on two balanced lines: on one line the cue's
+  tracked caps measure 320 of the 327 a 375-wide phone leaves, edge to edge). VoiceOver reads
+  "Who's first? Place your ball in the white circle."
+- The spot stays empty and no ball shows: all balls wait out of sight under the screen (at 180°),
+  showing the venue logo. Unlike a turn, no ball waits at next up, as nobody is up yet.
+- No list (it is laid out but hidden: opacity 0, 24 lower).
 - Nav cup: number 1. Not a button. The
   right tab is Stats, doing nothing (Stats is not opened from a round); it cross-fades to Scores
   as the round starts (the shared fade swap).
@@ -101,7 +101,7 @@ tracking, each number nudged to its optical centre). The row stands 8 above the 
 
 - Comes up 420 ms after the screen comes in (every time it does, while the round has not
   started; not again on coming back from Your group or the dev panel once it has been put away,
-  as the (i) is there for that): the card rises from below its own height + 60, 500 ms `cubic-bezier(.32,.72,0,1)`;
+  as the header's ? is there for that): the card rises from below its own height + 60, 500 ms `cubic-bezier(.32,.72,0,1)`;
   the scrim (black 50%) fades in over 400 ms ease-out.
 - The card: 10 from the left, right and bottom, radius 36, padding 28 20 20, the venue's sheet
   gradient, an inset 1 px white 16% top edge and a 0 18 50 black 35% shadow.
@@ -110,9 +110,7 @@ tracking, each number nudged to its optical centre). The row stands 8 above the 
   golf ball in the white circle to start the round. Then just play." (Lexend 16/22, 85%,
   centred) 20 below; Got it (`PrimaryButton`) 24 below.
 - Got it or a tap on the scrim puts it away: 340 ms, same curve; scrim out 340 ms ease-out.
-  Then the (i) comes in: opacity 320 ms ease-out after 200 ms, and up from 8 px and 0.98 scale
-  over 420 ms on the sheet curve after 200 ms. Tapping it brings the sheet back (the video from
-  the start); the (i) goes in 140 ms ease-out.
+  The header's ? brings it back (the video from the start).
 - OPEN: Instruction video. There is no video file in the repo (the canvas has it as a blob). A
   labelled stand-in shows in its place.
 
@@ -122,17 +120,18 @@ Any sensor event starts the round (DECISIONS). On this screen, in the walkthroug
 (`tee`, `teeGo`, `wVals`), from the moment it starts:
 
 - With the sheet up, it goes down first (340 ms) and nothing else changes for 280 ms (the
-  walkthrough's `tee` waits, then calls `teeGo`): the words under the tee and the
+  walkthrough's `tee` waits, then calls `teeGo`): "Who's first?" and the
   chevron stay as they are until then. The times below count from `teeGo`.
 - 0 ms: the first live ball is placed, without motion, at the next-up spot (54°); the next-up ball
-  just under the right edge (180°); the others where they go. The text fades out (260 ms
-  ease) and drops 8 px (360 ms `cubic-bezier(.23,1,.32,1)`). The (i) goes. Stats cross-fades to the Scores tab
+  just under the right edge (180°); the others where they go. Stats cross-fades to the Scores tab
   (the cup does not change; it becomes a button).
 - 40 ms: the live ball rolls onto the tee: 760 ms along the dial on `cubic-bezier(.45,0,.2,1)`,
   turning as far as it travels (an ease-in-out cubic over the same 760 ms).
-- The tee ring flashes as the ball lands: over 1226 ms ease-out it holds (50%, 2.5 px) until 55%,
+- 40 ms: the tee ring's flash starts with the roll, as on any turn's landing: over 1226 ms ease-out it holds (50%, 2.5 px) until 55%,
   is fully white and 4 px at 70%, and has faded out by 100%.
-- 820 ms: the label comes in (420 ms ease-out, from 4 px below).
+- 580 ms: "Who's first?" goes as a turn's name does (160 ms ease-out, up 4 px), 240 ms before
+  the name, so the two never show at once.
+- 820 ms: the first player's name and TO PUTT come in (420 ms ease-out, from 4 px below).
 - 880 ms (840 after the roll starts): the list comes in (opacity 420 ms ease, up from 24 px over
   560 ms on `cubic-bezier(.23,1,.32,1)`), the highlight already on the live ball.
 - The dial circle's gap goes with the tee: its two ends grow back together over the ring's fade
@@ -221,7 +220,7 @@ starts like the round did.
   the full gap as the ring fades in. The dashes stay where they are; only the ends trim.
 - **The label names who's up**: the name comes in as for any turn (360 ms ease-out after 240,
   from 4 px below), and the cue under it reads PLACE YOUR BALL instead of TO PUTT (the same
-  style). Not started's sentence under the tee is not used: it sits where the name goes.
+  style). Not started uses the same label, with "Who's first?" in the name's place.
 - **The highlight goes to the up player's row at once** (the usual glide): the row says who's up,
   as the name does. Its count shows 0; VoiceOver reads "up next, to put the ball on the tee", and
   the spot reads "Name is up: place the ball in the white circle".
@@ -439,9 +438,11 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 
 - **Not started header**: the All screens boards show a Minimise chevron and a More options
   button; the walkthrough (and the In round board) show the Your group button and the pen,
-  hidden until the round is live. Built as the walkthrough, but with Help in the pen's place
-  until then (the owner: no empty top right between Your group and the round). OPEN: Not
-  started header.
+  hidden until the round is live. Built as the walkthrough, but with the ? (the instruction
+  video) in the pen's place until then (the owner: no empty top right between Your group and
+  the round). OPEN: Not started header.
+- **Not started's label** (owner, 14 Dec, newer than the boards): the boards' sentence under the
+  tee and the (i) in it are gone; the label is a tee wait's, "Who's first?".
 - **Not started zoom**: the All screens Not started boards draw the tee and the dial 1.1× larger
   (tee centre 244); the walkthrough uses the round's own dial (centre 246, scale 1), so the first
   ball lands in the tee circle with no jump. Built as the walkthrough.

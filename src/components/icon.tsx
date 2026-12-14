@@ -147,16 +147,6 @@ const icons = {
       </>
     ),
   },
-  info: {
-    stroke: 1.5,
-    body: (
-      <>
-        <Circle cx={12} cy={12} r={9.2} />
-        <Path d="M12 11v5.5" />
-        <Circle cx={12} cy={7.6} r={0.4} fill="currentColor" strokeWidth={1.6} />
-      </>
-    ),
-  },
   mapPin: {
     stroke: 2,
     body: (

@@ -9,13 +9,11 @@ import type { Round } from '@/domain';
 
 import { HoleDial } from './hole-dial';
 import { HoleRail } from './hole-rail';
-import { InfoButton } from './info-button';
 import { Dimmed, PlayerList } from './player-list';
 import type { RoundGeometry } from './round-layout';
 import type { RoundView } from './round-view';
 import type { FixScore } from './use-fix-score';
 import type { RoundPhaseName } from './use-round-phase';
-import { WaitText } from './wait-text';
 
 /** The hole (dial, label, list). Stays mounted and up to date while Scores shows. */
 export function HoleView({
@@ -27,9 +25,6 @@ export function HoleView({
   canvasBottom,
   listBottom,
   phase,
-  flash,
-  infoShown,
-  onInfo,
   fix,
   makingRoom,
   momentsPassed,
@@ -43,9 +38,6 @@ export function HoleView({
   canvasBottom: number;
   listBottom: number;
   phase: RoundPhaseName;
-  flash: boolean;
-  infoShown: boolean;
-  onInfo: () => void;
   fix: FixScore;
   makingRoom: boolean;
   momentsPassed: number;
@@ -70,13 +62,10 @@ export function HoleView({
           geometry={geometry}
           canvasBottom={canvasBottom}
           phase={phase}
-          flash={flash}
           makingRoom={makingRoom}
           momentsPassed={momentsPassed}
         />
       </FadeSwapView>
-      <WaitText waiting={phase === 'wait'} top={geometry.waitTextTop} />
-      <InfoButton shown={infoShown} x={geometry.cx} y={geometry.spotY} onPress={onInfo} />
       <HoleRail
         shown={editing}
         instant={fix.instant}

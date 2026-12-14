@@ -30,7 +30,7 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 ## Join a round, Pick your ball, Your name, Your group
 
 - **Spec pages for the onboarding screens** (owner): Join, Pick your ball, Your name and Your group have no page in `docs/screens/`, so their motion lives only as values in the code. Write them (from the walkthrough) or accept the code as their spec. Your name's spin the ball is written up in DECISIONS (Spin the ball) for now.
-- **Help copy** (designer/venue): written by us, to confirm. Every ? opens a `HelpSheet` (caps label, a few lines, Got it); the words are in `src/screens/help-copy.ts`:
+- **Help copy** (designer/venue): written by us, to confirm. Every ? opens a `HelpSheet` (caps label, a few lines, Got it), except the round's, which opens the instruction video sheet; the words are in `src/screens/help-copy.ts`:
   - The words for every screen are in that file; read them there or on the phone.
   - Results' close warning (`screens/results/close-results-sheet.tsx`): "Close results?", "You won’t be able to open these results again.", "Next, bring your balls back to the front desk." (while the balls are out), Close results / Stay. The walkthrough's version offers Save my round, which this app does not have (DECISIONS: No Profile, no Save my round).
 - **Join's header while typing** (designer): not designed. Built: the top left is a chevron back (owner, 7 Dec), fading in while typing; Help stays top right in both states (owner, 8 Dec). Confirm.
@@ -40,7 +40,7 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 ## Round not started
 
 - **Instruction video** (designer: supply the file): the sheet's clip (a hand placing a ball in the white circle, 1.3×, looping) is only on the canvas. A labelled stand-in holds its place; playing it needs the file and expo-video.
-- **Not started header** (designer): All screens shows a Minimise chevron and More options; the walkthrough and the In round board show the Your group button and Fix a score (hidden until the round starts). Built as the walkthrough, with Help (?) in Fix a score's place until the round is live, so the corner is never empty. Confirm, or pick another button for it.
+- **Not started header** (designer): All screens shows a Minimise chevron and More options; the walkthrough and the In round board show the Your group button and Fix a score (hidden until the round starts). Built as the walkthrough, with the ? (it opens the instruction video) in Fix a score's place until the round is live, so the corner is never empty. Confirm, or pick another button for it.
 
 ## In round
 

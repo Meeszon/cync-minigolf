@@ -39,9 +39,6 @@ export const motion = {
     listSlide: 560,
     listFrom: 24,
     settled: 1660,
-    textFade: 260,
-    textSlide: 360,
-    textDrop: 8,
     afterSheet: 280,
   },
   /** The tee and its gap go with the landing flash (`start.ring`), or over `out` with no ball. */
@@ -55,7 +52,6 @@ export const motion = {
   toggle: 200,
   sheet: { in: 500, out: 340, scrimIn: 400, scrimOut: 340 },
   instructionAuto: 420,
-  info: { delay: 200, fade: 320, slide: 420, from: 8, scale: 0.98, out: 140 },
   roundEnd: 900,
   fix: { out: 200, in: 280, delay: 60, lift: 8 },
   /** The hole picker: docs/screens/fix-score.md › Motion. */

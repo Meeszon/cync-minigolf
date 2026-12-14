@@ -55,8 +55,8 @@ export function gapOpen(shown: number, ring: number): number {
  */
 export type TeeMode = 'notStarted' | 'firstTee' | 'waiting' | 'landing' | 'closed';
 
-export function teeMode(phase: RoundPhaseName, cue: TeeCue, flash: boolean): TeeMode {
-  if (phase !== 'live') return flash ? 'firstTee' : 'notStarted';
+export function teeMode(phase: RoundPhaseName, cue: TeeCue): TeeMode {
+  if (phase !== 'live') return phase === 'landing' ? 'firstTee' : 'notStarted';
   return cue === 'off' ? 'closed' : cue;
 }
 
@@ -104,7 +104,16 @@ export function teeMove(
       // Reduce Motion: no flash, it fades as the ball jumps in.
       return reduceMotion
         ? { shown: { to: 0, delay: 0, duration: reducedFade }, ring: null }
-        : { shown: null, ring: { from: 0, to: 1, delay: 0, duration: start.ring } };
+        : {
+            shown: null,
+            // The first ball sets off `start.roll` late (dial-plan.ts): the flash keeps time with it.
+            ring: {
+              from: 0,
+              to: 1,
+              delay: to === 'firstTee' ? start.roll : 0,
+              duration: start.ring,
+            },
+          };
     case 'closed':
       if (from === 'firstTee' || from === 'landing') return null;
       return {

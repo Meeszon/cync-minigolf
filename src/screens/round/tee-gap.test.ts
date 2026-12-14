@@ -4,12 +4,11 @@ import { TEE_FLASH, flashGone, gapOpen, ringStroke, teeMode, teeMove, teeStart }
 
 describe('teeMode', () => {
   it('follows the tee before the round and on each turn', () => {
-    expect(teeMode('wait', 'off', false)).toBe('notStarted');
-    expect(teeMode('landing', 'off', false)).toBe('notStarted');
-    expect(teeMode('landing', 'off', true)).toBe('firstTee');
-    expect(teeMode('live', 'off', false)).toBe('closed');
-    expect(teeMode('live', 'waiting', false)).toBe('waiting');
-    expect(teeMode('live', 'landing', false)).toBe('landing');
+    expect(teeMode('wait', 'off')).toBe('notStarted');
+    expect(teeMode('landing', 'off')).toBe('firstTee');
+    expect(teeMode('live', 'off')).toBe('closed');
+    expect(teeMode('live', 'waiting')).toBe('waiting');
+    expect(teeMode('live', 'landing')).toBe('landing');
   });
 });
 
@@ -68,15 +67,15 @@ describe('teeMove', () => {
   });
 
   it('flashes as a ball lands, the fade in left to finish if a ball came early', () => {
-    for (const [from, to] of [
-      ['waiting', 'landing'],
-      ['notStarted', 'firstTee'],
-    ] as const) {
-      expect(teeMove(from, to, false, motion, 1)).toEqual({
-        shown: null,
-        ring: { from: 0, to: 1, delay: 0, duration: start.ring },
-      });
-    }
+    expect(teeMove('waiting', 'landing', false, motion, 1)).toEqual({
+      shown: null,
+      ring: { from: 0, to: 1, delay: 0, duration: start.ring },
+    });
+    // The round's first ball sets off a little late, the flash with it.
+    expect(teeMove('notStarted', 'firstTee', false, motion, 1)).toEqual({
+      shown: null,
+      ring: { from: 0, to: 1, delay: start.roll, duration: start.ring },
+    });
   });
 
   it('is gone with the flash, so nothing more to do', () => {

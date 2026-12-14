@@ -26,7 +26,6 @@ export function HoleDial({
   geometry,
   canvasBottom,
   phase,
-  flash,
   makingRoom,
   momentsPassed,
 }: {
@@ -38,14 +37,13 @@ export function HoleDial({
   /** Balls only ever show above the list. */
   canvasBottom: number;
   phase: RoundPhaseName;
-  flash: boolean;
   makingRoom: boolean;
   momentsPassed: number;
 }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const cue = useTeeCue(phase, view.live, view.onTee, reduceMotion, theme.motion);
-  const tee = useTee(teeMode(phase, cue, flash), reduceMotion, theme.motion);
+  const tee = useTee(teeMode(phase, cue), reduceMotion, theme.motion);
   const dialBalls = useMemo<DialBall[]>(
     () => round.balls.map((b, seat) => ({ seat, color: colorsOf(b.colorName).print })),
     [round],
@@ -83,6 +81,7 @@ export function HoleDial({
         name={view.liveName}
         live={view.live}
         onTee={view.onTee}
+        waiting={phase === 'wait'}
         top={geometry.labelTop}
         landing={phase === 'landing'}
         makingRoom={makingRoom}

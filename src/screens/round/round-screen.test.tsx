@@ -7,7 +7,6 @@ import { memoryStorage } from '@/round/storage';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
 import { haptics, roundHaptics } from '@/components/motion/haptics';
 import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
-import { HELP_COPY } from '@/screens/help-copy';
 import { providersFor } from '@/testing/providers';
 
 import { FIX_COPY } from './fix-copy';
@@ -181,10 +180,13 @@ describe('RoundScreen', () => {
     jest.useRealTimers();
   });
 
-  it('waits for the first ball, with the instruction sheet coming up, then Got it and the (i)', async () => {
+  it('waits for the first ball, with the instruction sheet coming up, then Got it and the ?', async () => {
     const { store } = await setup();
     await render(<Connected store={store} />, { wrapper: providersFor() });
-    expect(screen.getByText(ROUND_COPY.wait)).toBeOnTheScreen();
+    // The tee wait's label, with "Who's first?" in the name's place.
+    expect(screen.getByLabelText(ROUND_COPY.firstLabel)).toBeOnTheScreen();
+    expect(screen.getByText(ROUND_COPY.first)).toBeOnTheScreen();
+    expect(screen.getByText(ROUND_COPY.firstCue)).toBeOnTheScreen();
     expect(screen.getByText('Hole 1')).toBeOnTheScreen();
     expect(screen.getByLabelText('Round not started, hole 1 of 18')).toBeOnTheScreen();
     // Every ball waits under the screen.
@@ -193,7 +195,8 @@ describe('RoundScreen', () => {
     await wait(420);
     await fireEvent.press(screen.getByRole('button', { name: INSTRUCTION_COPY.button }));
     await wait(600);
-    await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.info }));
+    expect(screen.queryByRole('button', { name: INSTRUCTION_COPY.button })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: HELP_BUTTON_LABEL }));
     expect(screen.getByRole('button', { name: INSTRUCTION_COPY.button })).toBeOnTheScreen();
   });
 
@@ -209,7 +212,7 @@ describe('RoundScreen', () => {
     // The sheet goes down at once; the ball waits 280 ms for it.
     expect(screen.queryByRole('button', { name: INSTRUCTION_COPY.button })).toBeNull();
     // Until the sheet is down nothing else changes (the walkthrough's tee → teeGo).
-    expect(screen.getByText(ROUND_COPY.wait)).toBeOnTheScreen();
+    expect(screen.getByText(ROUND_COPY.first)).toBeOnTheScreen();
     await wait(279);
     expect(dialCalls).toEqual([]);
     await wait(1);
@@ -217,8 +220,12 @@ describe('RoundScreen', () => {
     expect(dialCalls.filter((c) => c.kind !== 'glyphs')).toEqual([{ kind: 'place', seat: 0 }]);
     await wait(40);
     expect(dialCalls.filter((c) => c.kind === 'roll').map((c) => c.seat)).toEqual([0, 1]);
-    // The line under the tee goes (hidden from VoiceOver as it fades).
-    expect(screen.queryByText(ROUND_COPY.wait)).toBeNull();
+    // "Who's first?" gives way to the first player's name, to putt.
+    await wait(1000);
+    expect(screen.queryByText(ROUND_COPY.first)).toBeNull();
+    const firstName = store.getState().game!.players.find((p) => p.ball === first)!.name;
+    expect(screen.getAllByText(firstName).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(ROUND_COPY.cue, { includeHiddenElements: true })).toBeOnTheScreen();
 
     // The label is hidden from VoiceOver (the spot says it); the sheet's title has the same words.
     const hidden = { includeHiddenElements: true };
@@ -294,13 +301,13 @@ describe('RoundScreen', () => {
     expect(roundHaptics.yourTurn).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps a button top right: Help until the round is live, then Fix a score', async () => {
+  it('keeps a button top right: the ? (the instruction video) until the round is live, then Fix a score', async () => {
     const { simulator, store } = await setup({ ballCount: 2 });
     await render(<Connected store={store} />, { wrapper: providersFor() });
     expect(screen.queryByRole('button', { name: ROUND_COPY.fixScore })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: HELP_BUTTON_LABEL }));
-    expect(screen.getByText(HELP_COPY.round.lines[0])).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+    expect(screen.getByText(INSTRUCTION_COPY.line)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: INSTRUCTION_COPY.button }));
 
     const first = store.getState().round!.balls[0].id;
     await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
@@ -567,7 +574,8 @@ describe('RoundScreen', () => {
     expect(dialCalls.filter((c) => c.kind === 'roll')).toHaveLength(0);
     // No instruction sheet: the round is on.
     await wait(1000);
-    expect(screen.queryByRole('button', { name: ROUND_COPY.info })).toBeNull();
+    expect(screen.queryByRole('button', { name: INSTRUCTION_COPY.button })).toBeNull();
+    expect(screen.queryByText(ROUND_COPY.first)).toBeNull();
     const game = store.getState().game!;
     expect(screen.getByText(`Hole ${game.currentHole}`)).toBeOnTheScreen();
   });

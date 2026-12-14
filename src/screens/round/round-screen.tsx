@@ -8,12 +8,10 @@ import { GlideView, SideGlideView } from '@/components/motion';
 import { BottomNav } from '@/components/nav/bottom-nav';
 import { ScoreGrid } from '@/components/scores/score-grid';
 import { Screen } from '@/components/screen/screen';
-import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { Toast, useToast } from '@/components/toast';
 import type { BallId, GameState, Round } from '@/domain';
 import { HoleInOneLayer, type HoleInOneHandle } from '@/screens/hole-in-one/hole-in-one-layer';
 import { useHoleInOne } from '@/screens/hole-in-one/use-hole-in-one';
-import { HELP_COPY } from '@/screens/help-copy';
 import { useTheme } from '@/theme/theme-provider';
 import { useVenueFeatures } from '@/venue/venue-store';
 
@@ -78,14 +76,13 @@ export function RoundScreen({
   const showToast = toast.show;
   const features = useVenueFeatures();
 
-  const { phase, flash, sheetOpen, openSheet, closeSheet, infoShown } = useRoundPhase(
+  const { phase, sheetOpen, openSheet, closeSheet } = useRoundPhase(
     game.status,
     reduceMotion,
     theme.motion,
   );
   const started = phase !== 'wait';
   const live = phase === 'live';
-  const help = useHelpSheet();
 
   const scoresOn = useRoundPage((s) => s.scores);
   const showScores = scoresOn && started;
@@ -188,7 +185,7 @@ export function RoundScreen({
         onVsPar={toggleVsPar}
         onTitle={onTitle}
         onGroup={onGroup}
-        onHelp={help.show}
+        onHelp={openSheet}
         onOpenFix={onOpenFix}
       />
 
@@ -203,9 +200,6 @@ export function RoundScreen({
             canvasBottom={layout.canvasBottom}
             listBottom={layout.listBottom}
             phase={phase}
-            flash={flash}
-            infoShown={infoShown}
-            onInfo={openSheet}
             fix={fix}
             makingRoom={makingRoom}
             momentsPassed={momentsPassed}
@@ -257,7 +251,6 @@ export function RoundScreen({
       />
 
       <InstructionSheet open={sheetOpen} onClose={closeSheet} />
-      <HelpSheet copy={HELP_COPY.round} open={help.open} onClose={help.hide} />
     </Screen>
   );
 }
