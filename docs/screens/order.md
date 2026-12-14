@@ -15,14 +15,14 @@ Drinks and snacks, brought to the hole you are on or to a table, on one tab you 
 
 One screen, two layers. The header buttons and the nav hold still on the swap.
 
-- Header: the map pin (Bring it to) ⇄ Back in the same left circle; "Order" ⇄ "Your order" glides half as far as the content; Help top right, as on every screen (owner, 8 Dec: the board has Help left and the pin right). The header scrolls away with the content.
+- Header: the map pin (Bring it to) ⇄ Back in the same left circle; "Order" ⇄ "Your order" glides half as far as the content; Help top right, as on every screen (owner, 8 Dec: the board has Help left and the pin right). On the menu the header holds still; on Your order it scrolls away with the list.
 - Glide, sideways: out 12 in 140 ms, in from 24 in 260 ms after 80 ms. The nav fades out on Your order (200 ms).
 
 ### Menu
 
-- Content from 130, 24 at the sides, over a fade mask (top 54; a soft fade from 280 to 64 above the bottom).
+- Content from 130, 24 at the sides. The header, title or status, coupon and tabs hold still (owner, 14 Dec); only the cards scroll, each category on its own. They go under the tabs through a fade mask: gone at the tabs' bottom edge, whole 14 below it, 4 above a resting first card; a soft fade from 280 to 64 above the bottom. When the coupon's room opens or closes the list's top moves with it.
 - Title "Drinks & snacks" (24/34) and a 15/21 line at 75%: "Brought straight to whichever hole you’re on." / "Brought to table 12." / "Scan the code on your table to order."
-- Drinks · Snacks · Sweets: 56 high, radius 22, 6 padding; a white 44-high thumb, radius 16, slides in 300 ms; labels 12 caps, a dark copy clipped to the thumb. The list comes in from its side (24, 260 ms).
+- Drinks · Snacks · Sweets: 56 high, radius 22, 6 padding; a white 44-high thumb, radius 16, slides in 300 ms; labels 12 caps, a dark copy clipped to the thumb. The list comes in from its side (24, 260 ms), at its top; the one leaving keeps its place as it goes.
 - Cards: 104 high, radius 24, gap 12, 12 padding: an 88 picture at the left, standing 4 into the bottom padding, then name 16/21, detail 13/18 at 75%, price 16/20 ("Free" and the struck price beside it under the coupon). A photo where there is one (the five bottles: square, the bottle cut off at its bottom, no shadow, as on the board), else a drawing; photos are fetched into the image cache shortly after launch.
 - Stepper, 110 × 40, at the right: − (40, glass), the count (30), + (40). At 0 only a white + with an ink icon; once there is one − and the count fade in and + cross-fades to glass (180 ms). Numbers tick 4 up or down in 180 ms. The list ends with 220 of space.
 - White pill, 56 high, 122 above the bottom, only with something in the order (opacity 200 ms, rise 8 in 320 ms): the count in an ink circle, "View order" ("Add to tab" with a tab open), the subtotal.

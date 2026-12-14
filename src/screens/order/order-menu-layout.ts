@@ -6,7 +6,8 @@ export const menuLayout = {
   status: { indent: 6, height: 59, lineGap: 4, tileGap: 12 },
   tile: { size: 64, top: 2, radius: 20, picture: 56, icon: 26 },
   badge: { size: 24, padX: 7, offset: -4 },
-  segments: { above: 36, below: 18 },
+  /** Under the tabs the cards fade out over `fade`, whole again before the first card. */
+  segments: { above: 36, below: 18, fade: 14 },
   pill: { padLeft: 8, padRight: 22, gap: 12, count: 40, countPad: 10 },
 } as const;
 

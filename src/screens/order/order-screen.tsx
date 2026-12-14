@@ -1,6 +1,5 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet } from 'react-native';
-import type Animated from 'react-native-reanimated';
 import { useSharedValue } from 'react-native-reanimated';
 
 import { FadeSwapView, GlideView, SideGlideView } from '@/components/motion';
@@ -37,8 +36,6 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
   const [reviewing, setReviewing] = useState(false);
   const [sheet, setSheet] = useState<OrderSheet | null>(null);
   const [scanning, setScanning] = useState(false);
-  const menu = useRef<Animated.ScrollView>(null);
-  const menuY = useSharedValue(0);
   const orderY = useSharedValue(0);
 
   if (reviewing && empty) setReviewing(false);
@@ -48,11 +45,6 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
 
   const backToMenu = () => {
     if (!orderStore.getState().placing) setReviewing(false);
-  };
-  const placed = () => {
-    menu.current?.scrollTo({ y: 0, animated: false });
-    menuY.set(0);
-    setReviewing(false);
   };
   const scan = () => {
     setSheet(null);
@@ -64,8 +56,6 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
         <SideGlideView place={reviewing ? -1 : 0} style={StyleSheet.absoluteFill}>
           <OrderMenu
-            scrollRef={menu}
-            scrollY={menuY}
             away={reviewing}
             couponPrint={couponPrint}
             onOpen={setSheet}
@@ -83,14 +73,13 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
               onCards={() => setSheet('cards')}
               onTab={() => setSheet('tab')}
               onScan={scan}
-              onPlaced={placed}
+              onPlaced={() => setReviewing(false)}
             />
           ) : null}
         </SideGlideView>
       </GlideView>
       <OrderHeader
         reviewing={reviewing}
-        menuY={menuY}
         orderY={orderY}
         whereLabel={where}
         onHelp={help.show}

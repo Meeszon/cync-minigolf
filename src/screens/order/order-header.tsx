@@ -20,8 +20,7 @@ import { menuLayout } from './order-menu-layout';
 
 interface OrderHeaderProps {
   reviewing: boolean;
-  /** Each layer's scroll; the header goes with the one that shows. */
-  menuY: SharedValue<number>;
+  /** Your order's scroll; the menu's header holds still. */
   orderY: SharedValue<number>;
   whereLabel: string;
   onHelp: () => void;
@@ -31,7 +30,6 @@ interface OrderHeaderProps {
 
 export function OrderHeader({
   reviewing,
-  menuY,
   orderY,
   whereLabel,
   onHelp,
@@ -41,7 +39,7 @@ export function OrderHeader({
   const theme = useTheme();
   const size = theme.layout.iconButtonSize;
   const top = useHeaderBottom() - size;
-  const follow = useFollowScroll(reviewing, menuY, orderY, top);
+  const follow = useFollowScroll(reviewing, orderY, top);
   return (
     <Animated.View
       pointerEvents="box-none"
@@ -81,13 +79,8 @@ function Title({ place, children }: { place: Place; children: string }) {
   );
 }
 
-/** Scrolls away with the content, fading under the status bar; a swap slides it to the new scroll. */
-function useFollowScroll(
-  reviewing: boolean,
-  menuY: SharedValue<number>,
-  orderY: SharedValue<number>,
-  top: number,
-) {
+/** On Your order it scrolls away with the list, fading under the status bar; a swap slides it back. */
+function useFollowScroll(reviewing: boolean, orderY: SharedValue<number>, top: number) {
   const { layout, motion } = useTheme();
   const reduceMotion = useReducedMotion();
   const layer = useSharedValue(reviewing ? 1 : 0);
@@ -102,9 +95,7 @@ function useFollowScroll(
   const gone = menuLayout.headerGone;
   const middle = top + layout.iconButtonSize / 2;
   return useAnimatedStyle(() => {
-    const menu = Math.min(gone, menuY.get());
-    const order = Math.min(gone, orderY.get());
-    const y = menu + (order - menu) * layer.get();
+    const y = Math.min(gone, orderY.get()) * layer.get();
     return {
       opacity: Math.min(1, Math.max(0, (middle - y) / top)),
       transform: [{ translateY: -y }],
