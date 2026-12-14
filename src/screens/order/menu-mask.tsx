@@ -48,7 +48,7 @@ export function MenuMask({ edges, scrollY, tabsTop, strength, children }: MenuMa
   return (
     <MaskedView
       maskElement={
-        <View style={StyleSheet.absoluteFill}>
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <Window edge={above} keep="above" scrollY={scrollY}>
             {screen}
           </Window>

@@ -48,7 +48,11 @@ function ItemList({ category, place, lift }: ItemListProps) {
     return { transform: [{ translateY: id === category.id ? -by : 0 }] };
   });
   return (
-    <Animated.View style={[place !== 0 && styles.away, lifted]}>
+    // A list away sits over the shown one: it must not take its taps.
+    <Animated.View
+      pointerEvents={place === 0 ? 'box-none' : 'none'}
+      style={[place !== 0 && styles.away, lifted]}
+    >
       <SideGlideView testID={`items-${category.id}`} place={place} inDelay={0} style={styles.list}>
         {category.items.map((item) => (
           <MenuCard key={item.id} item={item} />
