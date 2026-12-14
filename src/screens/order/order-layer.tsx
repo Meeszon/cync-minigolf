@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -11,14 +11,21 @@ import { bezier, evenWhenReduced, GlideProvider, type GlideScreen } from '@/comp
 import { useRound } from '@/round/app-round';
 import { motion } from '@/theme/motion';
 
+import { preloadItemPhotos } from './item-picture';
 import { LayerShown } from './layer-shown';
 import { closeOrder, useOrderPage } from './order-page';
 import { couponPrint, orderCentre } from './order-route';
 import { OrderScreen } from './order-screen';
 
+const PRELOAD_AFTER_MS = 600;
+
 /** Order over whatever screen is showing; built once, then only shown and hidden. */
 export function OrderLayer() {
   const built = useOrderPage((s) => s.built);
+  useEffect(() => {
+    const timer = setTimeout(preloadItemPhotos, PRELOAD_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
   return built ? <Layer /> : null;
 }
 
@@ -26,18 +33,11 @@ function Layer() {
   const open = useOrderPage((s) => s.open);
   const glide = useLayerGlide(open);
   const fade = useLayerFade(open);
-  // Hidden once it has faded, so it is not drawn while put away.
-  const [drawn, setDrawn] = useState(open);
-  if (open && !drawn) setDrawn(true);
-  useEffect(() => {
-    if (open) return;
-    const timer = setTimeout(() => setDrawn(false), fadeDuration(glide.reduceMotion));
-    return () => clearTimeout(timer);
-  }, [glide.reduceMotion, open]);
 
+  // Put away at opacity 0, not display none: that unmounts its native views, rebuilt on each open.
   return (
     <Animated.View
-      style={[StyleSheet.absoluteFill, styles.layer, !drawn && styles.away, fade]}
+      style={[StyleSheet.absoluteFill, styles.layer, fade]}
       pointerEvents={open ? 'auto' : 'none'}
       accessibilityViewIsModal={open}
       accessibilityElementsHidden={!open}
@@ -52,7 +52,8 @@ function Layer() {
   );
 }
 
-function OrderPage() {
+/** Memoised so opening and closing re-render only the layer, not the page. */
+const OrderPage = memo(function OrderPage() {
   const round = useRound((s) => s.round);
   const game = useRound((s) => s.game);
   const enteredRound = useRound((s) => s.enteredRound);
@@ -61,7 +62,7 @@ function OrderPage() {
     [enteredRound, game, round],
   );
   return <OrderScreen centre={centre} onBack={closeOrder} couponPrint={couponPrint(round, game)} />;
-}
+});
 
 const fadeDuration = (reduced: boolean) => (reduced ? motion.glideReduced.in : motion.glide.in);
 
@@ -129,8 +130,5 @@ function useLayerGlide(open: boolean): GlideScreen {
 const styles = StyleSheet.create({
   layer: {
     zIndex: 10,
-  },
-  away: {
-    display: 'none',
   },
 });

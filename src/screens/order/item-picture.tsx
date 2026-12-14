@@ -1,17 +1,30 @@
 import { memo, type ReactNode } from 'react';
+import { Image, type ImageSourcePropType } from 'react-native';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 
 import type { MenuItemId } from '@/order/types';
 
-import { Bottle, Dots, Pint, Shine, Standing, Tub, WineGlass } from './item-shapes';
+import { Dots, Pint, Shine, Standing, Tub, WineGlass } from './item-shapes';
+
+// Square, the bottle cut off at the bottom edge, as on the board.
+const PHOTOS: Partial<Record<MenuItemId, ImageSourcePropType>> = {
+  cola: require('../../../assets/order/cola.png'),
+  lemonade: require('../../../assets/order/lemonade.png'),
+  icedTea: require('../../../assets/order/icedTea.png'),
+  water: require('../../../assets/order/water.png'),
+  beer: require('../../../assets/order/beer.png'),
+};
+
+/** Fills the image cache ahead of the first open, so the photos don't pop in. */
+export function preloadItemPhotos() {
+  for (const photo of Object.values(PHOTOS)) {
+    const uri = Image.resolveAssetSource(photo)?.uri;
+    if (uri) Image.prefetch(uri).catch(() => undefined);
+  }
+}
 
 // OPEN: Menu photos
-const PICTURES: Record<MenuItemId, ReactNode> = {
-  cola: <Bottle color="#7A3B28" cap="#E8483F" label="#E8483F" mark="#FFFFFF" />,
-  lemonade: <Bottle color="#FF9DB0" cap="#FFFFFF" label="#FFF3D6" mark="#FFD23F" />,
-  icedTea: <Bottle color="#D9A441" cap="#3F9B6C" label="#E9F5DF" mark="#3F9B6C" />,
-  water: <Bottle color="#A9DDF3" cap="#3C8FD0" label="#FFFFFF" mark="#3C8FD0" />,
-  beer: <Bottle color="#A8642A" cap="#F2C14E" label="#FFF3D6" mark="#D9532F" longNeck />,
+const DRAWINGS: Partial<Record<MenuItemId, ReactNode>> = {
   draftBeer: <Pint color="#F5B331" foam="#FFF8E7" />,
   whiteWine: <WineGlass color="#F3DE8A" />,
   redWine: <WineGlass color="#B4274A" />,
@@ -238,9 +251,21 @@ interface ItemPictureProps {
 
 /** Decorative: the name beside it says what it is. */
 export const ItemPicture = memo(function ItemPicture({ item, size }: ItemPictureProps) {
+  const photo = PHOTOS[item];
+  if (photo) {
+    return (
+      <Image
+        source={photo}
+        style={{ width: size, height: size }}
+        resizeMode="contain"
+        fadeDuration={0}
+        accessible={false}
+      />
+    );
+  }
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100" accessible={false} pointerEvents="none">
-      {PICTURES[item]}
+      {DRAWINGS[item]}
     </Svg>
   );
 });

@@ -5,7 +5,7 @@ Drinks and snacks, brought to the hole you are on or to a table, on one tab you 
 ## Getting there
 
 - The nav's Order tab on Join, the round and Return balls. Order sits left in the nav: the page glides in from the left over the screen you came from, and back out to it. The nav keeps that screen's look, with Order lit and the centre as the way back.
-- Order is a layer over the screens, not a route: built the first time it opens, then only shown and hidden, so it opens as fast as the glide and keeps its scroll and category (owner, 8 Dec: building it on every open took about 2 s in Expo Go). The screen under it glides its content out and back in. A table's link (`cyncminigolf://order?table=12`) is a route that sets the table and opens the layer.
+- Order is a layer over the screens, not a route: built the first time it opens, then only shown and hidden, so it opens as fast as the glide and keeps its scroll and category (owner, 8 Dec: building it on every open took about 2 s in Expo Go). Put away it stays mounted at opacity 0 (not display none, which unmounts its native views and rebuilt them on every open), and opening re-renders only the layer, not the page. The screen under it glides its content out and back in, and counts as covered (camera off, hole in one skipped) once Order is all the way in, so it does not re-render during the glide. A table's link (`cyncminigolf://order?table=12`) is a route that sets the table and opens the layer.
 - The cart, the tab and the table live in a store, so they are there when you come back.
 - In a round: from going on to the round until it ends. Anywhere else only a table works.
 - A hole in one that comes in while Order is open is skipped (CONTEXT).
@@ -23,7 +23,7 @@ One screen, two layers. The header buttons and the nav hold still on the swap.
 - Content from 130, 24 at the sides, over a fade mask (top 54; a soft fade from 280 to 64 above the bottom).
 - Title "Drinks & snacks" (24/34) and a 15/21 line at 75%: "Brought straight to whichever hole you’re on." / "Brought to table 12." / "Scan the code on your table to order."
 - Drinks · Snacks · Sweets: 56 high, radius 22, 6 padding; a white 44-high thumb, radius 16, slides in 300 ms; labels 12 caps, a dark copy clipped to the thumb. The list comes in from its side (24, 260 ms).
-- Cards: 168 high, radius 24, gap 12, 18 padding, a 156 picture at the right. Name 17/22, detail 13/18 at 85%, price 20/24 ("Free" and the struck price under the coupon).
+- Cards: 168 high, radius 24, gap 12, 18 padding, a 156 picture at the right, standing on the card's bottom edge. A photo where there is one (the five bottles: square, the bottle cut off at its bottom, no shadow, as on the board), else a drawing; photos are fetched into the image cache shortly after launch. Name 17/22, detail 13/18 at 85%, price 20/24 ("Free" and the struck price under the coupon).
 - Stepper, 124 × 44, bottom left: a white + that slides 80 right and goes clear once there is one, while − and the count fade in (180 ms; + moves in 220 ms). Numbers tick 4 up or down in 180 ms. The list ends with 220 of space.
 - White pill, 56 high, 122 above the bottom, only with something in the order (opacity 200 ms, rise 8 in 320 ms): the count in an ink circle, "View order" ("Add to tab" with a tab open), the subtotal.
 

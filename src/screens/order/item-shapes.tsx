@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
+import { Circle, Ellipse, G, Path } from 'react-native-svg';
 
 // Drawn in a 100-unit box, standing on y 92, lit from the left.
 
@@ -18,34 +18,6 @@ export function Standing({ width, children }: { width: number; children: ReactNo
       <Ellipse cx={50} cy={92} rx={width / 2} ry={3.5} fill="rgba(0,0,0,0.22)" />
       {children}
     </>
-  );
-}
-
-interface BottleProps {
-  color: string;
-  cap: string;
-  label: string;
-  /** On the label. */
-  mark: string;
-  /** A beer bottle's longer neck. */
-  longNeck?: boolean;
-}
-
-export function Bottle({ color, cap, label, mark, longNeck = false }: BottleProps) {
-  const body = longNeck
-    ? 'M45 12h10v22c0 7 10 9 10 20v32q0 6-6 6H41q-6 0-6-6V54c0-11 10-13 10-20Z'
-    : 'M44 14h12v10c0 9 10 12 10 23v39q0 6-6 6H40q-6 0-6-6V47c0-11 10-14 10-23Z';
-  const left = longNeck ? 35 : 34;
-  const width = 100 - left * 2;
-  return (
-    <Standing width={40}>
-      <Path d={body} fill={color} />
-      <Rect x={left} y={56} width={width} height={21} fill={label} />
-      <Circle cx={50} cy={66.5} r={5.5} fill={mark} />
-      <Path d={`M59 55H${left + width}V86q0 6-6 6h-2q2-1 2-6Z`} fill={SHADE} />
-      <Rect x={42.5} y={7} width={15} height={8} rx={2.5} fill={cap} />
-      <Shine d={longNeck ? 'M40 52v33' : 'M39.5 46v39'} />
-    </Standing>
   );
 }
 

@@ -79,7 +79,7 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 
 ## Order
 
-- **Menu photos** (designer): only five bottle photos exist and they could not be taken from the canvas. Built: flat drawings for all 17 items (`screens/order/item-picture.tsx`). Real photos per item, per venue?
+- **Menu photos** (designer): five photos are in (Coca-Cola, Lemonade, Iced tea, Water, Beer, in `assets/order/`), shown as the board shows its bottles. The other 12 items still wait on photos and keep their flat drawings (`screens/order/item-picture.tsx`). Photos per venue?
 - **Menu per venue** (venue, backend): one made-up menu with prices for every venue. The real menu and prices come from the venue's till.
 - **Sales tax** (venue): 8% for every venue (`salesTaxPercent`), on the subtotal minus the coupon. Each venue's real rate?
 - **Table code contents** (backend): what the QR on a table holds is a guess: a bare number, or a link with `table=12` or `/table/12` (`order/table-code.ts`).
