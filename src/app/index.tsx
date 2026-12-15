@@ -33,9 +33,9 @@ export default function JoinRoute() {
   const pickFirst = firstPickRoute(venue);
   const onJoined = useCallback(() => glide.go(1, () => router.push(pickFirst)), [glide, pickFirst]);
   const couponWaits = useOrder((s) => s.round?.coupon ?? false);
-  const order = useOrderCover(glide);
   const statsOn = venue.features.stats;
   const openStats = useCallback(() => glide.go(1, () => router.push('/stats')), [glide]);
+  const order = useOrderCover(glide, statsOn ? openStats : undefined);
 
   // Joined elsewhere (a resumed round, the dev panel): the pick screens are pushed under the round
   // so the round's group button has them to go back to.

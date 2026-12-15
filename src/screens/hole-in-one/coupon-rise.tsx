@@ -1,6 +1,10 @@
 import { memo } from 'react';
 import { PixelRatio, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useDerivedValue } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useDerivedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
 
 import { HOLE_IN_ONE } from '@/components/ball/hole-in-one';
 
@@ -21,6 +25,8 @@ interface CouponRiseProps extends ClockProps {
   height: number;
   print: string;
   waitAt: number;
+  /** The tap was Order your drink. */
+  ordered: SharedValue<boolean>;
 }
 
 /**
@@ -37,11 +43,12 @@ export const CouponRise = memo(function CouponRise({
   height,
   print,
   waitAt,
+  ordered,
 }: CouponRiseProps) {
   const { coupon } = holeInOneLayout;
   const frame = useDerivedValue(() => {
     const c = clock.get();
-    return couponAt(reduced, Math.max(0, c), sinceBack(c, backAt.get()), layout);
+    return couponAt(reduced, Math.max(0, c), sinceBack(c, backAt.get()), layout, ordered.get());
   });
   // Each copy has its own style (one animated style per view).
   const ticket = useAnimatedStyle(() => {

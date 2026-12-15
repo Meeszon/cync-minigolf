@@ -9,7 +9,8 @@ Drinks and snacks, brought to the hole you are on or to a table, on one tab you 
 - The cart, the tab and the table live in a store, so they are there when you come back.
 - In a round: from going on to the round until it ends. Anywhere else only a table works.
 - A hole in one that comes in while Order is open is skipped (CONTEXT).
-- "Order your drink" on the coupon opens Order on Drinks.
+- "Order your drink" on the coupon opens Order on Drinks at once, the ticket already resting under the title (no flight, no landing; owner, 15 Dec).
+- Its Stats tab (outside a round, and on Round not started) closes Order and opens Stats over the screen under it, as Scores shows under it in a round: Stats glides in as Order goes, and that screen's content stays out until Stats goes. On Stats itself it just closes Order.
 
 ## Menu and Your order
 
@@ -43,7 +44,7 @@ The title rises after 60 ms, the line after 150, the tile pops after 240.
 
 ### Coupon ticket
 
-Under the title while the round's coupon is unused, 20 under it; not a button. 342 × 96, radius 20, notches at x 76, a 76 stub in the player's print colour with a cup. "On the house" / "Free drink" / "Pick any drink, it’s on us" → "On your Lemonade"; its dashed circle fills with the print colour and a check. Lands from −14 at .97 scale (460 ms after 120). It covers one drink, the priciest in the order.
+Under the title while the round's coupon is unused, 20 under it; not a button. 342 × 96, radius 20, notches at x 76, a 76 stub in the player's print colour with a cup. "On the house" / "Free drink" / "Pick any drink, it’s on us" → "On your Lemonade"; its dashed circle fills with the print colour and a check. Lands from −14 at .97 scale (460 ms after 120), the first time Order shows that coupon; after "Order your drink" it is already in place. It covers one drink, the priciest in the order.
 
 ### Your order
 

@@ -20,8 +20,11 @@ import {
 } from './hole-in-one-view';
 import type { MomentKind } from './moment-plan';
 
-/** Where the playing moment is, as the layer reports it from its clock. */
-export type MomentStep = 'ball' | 'coupon' | 'wait' | 'back' | 'dropped' | 'passed';
+/**
+ * Where the playing moment is, as the layer reports it from its clock. After a coupon button:
+ * `back` for Keep playing, `ordered` for Order your drink.
+ */
+export type MomentStep = 'ball' | 'coupon' | 'wait' | 'back' | 'ordered' | 'dropped' | 'passed';
 
 export interface PlayingMoment {
   id: number;

@@ -146,7 +146,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **The dim is the walkthrough's.** `rgb(7,22,12)` at 80% over everything (header and nav too) behind the coupon, the same in every venue (OPEN: Hole in one colours per venue). A later one never dims.
 - **Reduce Motion: fades only.** The ball fades out where it stands (no hole, no drop, no ripples); everything else fades in place in 200 ms; the nav and the label only fade. The walkthrough's `calm` mode still drops the ball.
 - **No haptics** at first (the walkthrough implies none); now see Haptics in round.
-- **"Order your drink"** ends the moment as Keep playing does and opens Order on Drinks as the ticket lands in the Order tab. If that hole in one ended the round, Results waits until Order closes.
+- **"Order your drink"** ends the moment and opens Order on Drinks; since 15 Dec at once, with no flight (below). If that hole in one ended the round, Results waits until Order closes.
 
 **Hole in one after the first phone check (2026-12-06):**
 
@@ -234,7 +234,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 | A new hole | selection tick, as the nav number rolls in | A detent for a chapter turning. Its first ball is awaited, so its roll in gets its own beat later; your turn wins if your ball comes in with the hole. |
 | Hole in one: the ball drops in | medium impact | The plop, with the first ripple. |
 | Hole in one: "Hole in one!" pops | success notification | The cheer, with the letters (no drop under Reduce Motion: this only). |
-| The coupon lands in the Order tab | light impact | The ticket is put away, with the dot. |
+| The coupon lands in the Order tab (Keep playing) | light impact | The ticket is put away, with the dot. None for Order your drink: nothing lands (15 Dec). |
 | Strokes, holing out, vs par, the round ending | none | Many times a hole for every player: noise. The player feels their own putt. |
 | Fix a score steppers | selection (already there) | Unchanged. |
 | Hole picker: each card the rail passes | selection tick, as it becomes the nearest (its colour flips) | Owner, 14 Dec: like a picker wheel, felt on the drag, the coast and a tapped card's glide; at most one per 40 ms. Nothing more on landing. |
@@ -289,7 +289,7 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 | Fix a score | A stepper steps | `tick` |
 | Fix a score | Each card the hole rail passes, by finger, coast or a tapped card's glide (40 ms floor) | `tick` |
 | Fix a score | The fix is saved | `tap`, once every fix Done sent has come back ok (nothing on failure: the toast) |
-| Hole in one | The ball drops in · "Hole in one!" · the coupon lands in Order | `thud` · `success` · `tap` |
+| Hole in one | The ball drops in · "Hole in one!" · Keep playing's coupon lands in the Order tab | `thud` · `success` · `tap` |
 | Results | The 3rd and 2nd place blocks land (any place but the winner's) | `soft` each |
 | Results | The crown lands on the winner (at once under Reduce Motion) | `success` |
 | Results | A step lands: podium, against par, leaderboard (by swipe, segment or button) | `tick` |
@@ -376,3 +376,11 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 
 - **Every screen's nav sits outside its gliding content**, as the round's always did: Join's nav came out of its `GlideView` (the number pad still comes up over it). Between screens with the same nav (Join, Stats, Order, Return balls; the round, Stats and Order over it) the native cross-fade lays the new nav exactly over the old one, so only the lit tab and the cup's dim change. Pages without a nav (Pick your course, Pick your ball, Your group) take or bring the nav with the stack's cross-fade, as before.
 - **The centre always leads to the hole.** Scores shows only from the right tab. Order's and Stats' centre put the hole back (`setScoresShown(false)`); while a page covers the round, its hole ⇄ Scores swap jumps (`SideGlideView`'s `hidden`), so the round glides back in whole rather than sliding twice.
+
+**Order your drink goes straight to Order (owner, 2026-12-15):** after the phone check, "It shouldn't show the coupon flying away here, just go to the order page with the coupon there." The walkthrough dropped the ticket into the Order tab, opened Order as it landed, and the ticket landed again under Order's title.
+
+- **Order opens on the tap**, on Drinks, the ticket already at rest under the title (`couponLanding.finish()` before `openOrder`). The moment leaves under it: the buttons and letters go as for Keep playing, the ticket fades where it is over 0.22 s (`couponAt`'s `ordered`), the dim lifts, and the round's content glides out as for any Order. The round's nav stays away through it (step `ordered`), since Order's own nav fades in over it, and is put back at once once Order covers the round.
+- **No haptic.** Nothing lands: the coupon's put-away tap stays Keep playing's, as its ticket lands in the tab. Opening a page is not confirmed with a buzz.
+- **Keep playing is unchanged**: the ticket still drops into the Order tab, and Order shows it landing the first time it opens on that coupon.
+
+**Stats from Order (2026-12-15):** Order's Stats tab did nothing. It now closes Order and the screen under it opens Stats as its own Stats tab would (Join, Return balls; the round before it starts, over the round). That screen's content stays out until Stats goes, so it does not glide back in under Stats. On Order over Stats it just closes Order. A table link's Order, which covered no screen, opens Stats from the screen showing.

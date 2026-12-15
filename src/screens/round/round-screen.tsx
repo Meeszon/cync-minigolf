@@ -127,7 +127,7 @@ export function RoundScreen({
     covered,
   });
   useEffect(() => onMomentChange?.(hio.busy), [hio.busy, onMomentChange]);
-  const { makingRoom, couponTakeover, momentsPassed } = useMomentStage(hio.step);
+  const { makingRoom, couponTakeover, navAway, momentsPassed } = useMomentStage(hio.step);
   const momentLayer = useRef<HoleInOneHandle>(null);
   // Over the coupon, the pen and the title are Keep playing: the picker never opens behind it.
   const onOpenFix = useCallback(() => {
@@ -178,7 +178,7 @@ export function RoundScreen({
     theme.motion,
   );
 
-  const navAway = useNavAway(couponTakeover);
+  const navStyle = useNavAway(navAway, covered);
 
   return (
     <Screen testID="round-screen">
@@ -196,11 +196,7 @@ export function RoundScreen({
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <SideGlideView
-          place={showScores ? -1 : 0}
-          hidden={covered}
-          style={StyleSheet.absoluteFill}
-        >
+        <SideGlideView place={showScores ? -1 : 0} hidden={covered} style={StyleSheet.absoluteFill}>
           <HoleView
             dial={dial}
             art={art}
@@ -231,7 +227,7 @@ export function RoundScreen({
       <Toast message={toast.message} bottom={layout.toastBottom} />
 
       <BottomNav
-        style={navAway}
+        style={navStyle}
         inert={couponTakeover}
         orderBadge={hio.badge}
         active={showScores ? 'scores' : undefined}

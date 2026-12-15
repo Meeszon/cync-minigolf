@@ -1,13 +1,15 @@
-import { render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
 
 import type { BallDialHandle } from '@/components/dial/ball-dial';
+import { roundHaptics } from '@/components/motion/haptics';
 import { providersFor } from '@/testing/providers';
 
 import { HoleInOneLayer } from './hole-in-one-layer';
 import { HIO_COPY } from './hole-in-one-view';
 import type { MomentLayout } from './moment-plan';
 import type { PlayingMoment } from './use-hole-in-one';
+import type { MomentStepHandler } from './use-moment-run';
 
 // Skia (the dim, the ball, the ripples) is native: stand-ins that draw nothing.
 jest.mock('@shopify/react-native-skia', () => {
@@ -32,6 +34,9 @@ jest.mock('@/components/ball', () => {
   return { ...pose, Ball: () => null, glyphPrint: () => null };
 });
 jest.mock('@/components/dial/ball-dial', () => ({ DIAL_PITCH: 0, DIAL_PRINT_SCALE: 1 }));
+jest.mock('@/components/motion/haptics', () => ({
+  roundHaptics: { ballIn: jest.fn(), celebrate: jest.fn(), stored: jest.fn() },
+}));
 
 const layout: MomentLayout = {
   ballX: 187.5,
@@ -55,7 +60,10 @@ const coupon: PlayingMoment = {
   },
 };
 
-function renderLayer(moment: PlayingMoment) {
+function renderLayer(
+  moment: PlayingMoment,
+  { onStep = () => {}, onOrder }: { onStep?: MomentStepHandler; onOrder?: () => void } = {},
+) {
   const dial = createRef<BallDialHandle | null>();
   return render(
     <HoleInOneLayer
@@ -64,11 +72,17 @@ function renderLayer(moment: PlayingMoment) {
       art={null}
       layout={layout}
       roundOver={false}
-      onStep={() => {}}
+      onStep={onStep}
+      onOrder={onOrder}
     />,
     { wrapper: providersFor() },
   );
 }
+
+const playFor = (seconds: number) =>
+  act(async () => {
+    jest.advanceTimersByTime(seconds * 1000);
+  });
 
 describe('HoleInOneLayer, the coupon (the round first hole in one)', () => {
   it('mounts the ticket, the title and the buttons without a MaskedView', async () => {
@@ -79,5 +93,49 @@ describe('HoleInOneLayer, the coupon (the round first hole in one)', () => {
     expect(screen.getByLabelText(HIO_COPY.order)).toBeTruthy();
     expect(screen.getByLabelText(HIO_COPY.keepPlaying)).toBeTruthy();
     expect(JSON.stringify(screen.toJSON())).not.toContain('RNCMaskedView');
+  });
+});
+
+describe('HoleInOneLayer, after a coupon button', () => {
+  let steps: string[];
+  let onOrder: jest.Mock;
+  const record: MomentStepHandler = (_id, step) => {
+    steps.push(step);
+  };
+
+  beforeEach(async () => {
+    jest.useFakeTimers();
+    jest.clearAllMocks();
+    steps = [];
+    onOrder = jest.fn(() => steps.push('Order opens'));
+    await renderLayer(coupon, { onStep: record, onOrder });
+    await playFor(3);
+    expect(steps).toContain('wait');
+  });
+
+  // Unmounted while the timers are still fake, so the frame callback goes with this test.
+  afterEach(async () => {
+    await act(async () => screen.unmount());
+    await playFor(0.1);
+    jest.useRealTimers();
+  });
+
+  it('Order your drink opens Order at once: no flight to the tab, no put-away tap', async () => {
+    await fireEvent.press(screen.getByTestId('coupon-order'));
+    expect(steps.slice(-2)).toEqual(['ordered', 'Order opens']);
+
+    await playFor(1);
+    expect(onOrder).toHaveBeenCalledTimes(1);
+    expect(roundHaptics.stored).not.toHaveBeenCalled();
+  });
+
+  it('Keep playing drops the ticket into the Order tab, with its tap as it lands', async () => {
+    await fireEvent.press(screen.getByTestId('coupon-keep-playing'));
+    expect(steps.at(-1)).toBe('back');
+
+    await playFor(1);
+    expect(steps).toContain('dropped');
+    expect(roundHaptics.stored).toHaveBeenCalledTimes(1);
+    expect(onOrder).not.toHaveBeenCalled();
   });
 });

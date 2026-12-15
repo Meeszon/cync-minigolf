@@ -5,6 +5,7 @@ import { Screen } from '@/components/screen/screen';
 import { orderStore } from '@/order/app-order';
 import { roundStore, useRound } from '@/round/app-round';
 import { BackToJoin } from '@/screens/back-to-join';
+import { couponLanding } from '@/screens/order/coupon-landing';
 import { useOrderCover } from '@/screens/order/use-order-cover';
 import { roundKey } from '@/screens/round/round-key';
 import { RoundScreen } from '@/screens/round/round-screen';
@@ -16,7 +17,10 @@ import { useTheme } from '@/theme/theme-provider';
 export default function RoundRoute() {
   const glide = useGlideScreen();
   const cover = useRoundCover(glide);
-  const order = useOrderCover(glide);
+  const { open } = cover;
+  const statsOn = useTheme().venue.features.stats;
+  const onStats = useCallback(() => open(1, '/stats'), [open]);
+  const order = useOrderCover(glide, statsOn ? onStats : undefined);
   const covered = cover.covered || order.covered;
   const status = useRound((s) => s.joinStatus);
   const round = useRound((s) => s.round);
@@ -28,13 +32,11 @@ export default function RoundRoute() {
     focused: cover.focused && !order.covered,
     glide,
   });
-  const { open } = cover;
   const onGroup = useCallback(() => open(1, '/group'), [open]);
-  const statsOn = useTheme().venue.features.stats;
-  const onStats = useCallback(() => open(1, '/stats'), [open]);
   const onOrder = order.open;
   const onOrderDrink = useCallback(() => {
     orderStore.getState().setCategory('drinks');
+    couponLanding.finish();
     onOrder();
   }, [onOrder]);
   const onFix = useCallback(

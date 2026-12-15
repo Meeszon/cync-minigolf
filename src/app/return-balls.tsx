@@ -17,7 +17,6 @@ export default function ReturnBallsRoute() {
   const round = useRound((s) => s.round);
   const game = useRound((s) => s.game);
   const leaveRound = useCallback(() => void roundStore.getState().leave(), []);
-  const order = useOrderCover(glide);
   // By focus event, not useIsFocused: the glide must have taken the same event first.
   const [unfocused, setUnfocused] = useState(false);
   useFocusEffect(
@@ -29,6 +28,7 @@ export default function ReturnBallsRoute() {
   const onReturned = useLeaveToJoin(glide, leaveRound);
   const statsOn = useTheme().venue.features.stats;
   const openStats = useCallback(() => glide.go(1, () => router.push('/stats')), [glide]);
+  const order = useOrderCover(glide, statsOn ? openStats : undefined);
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
   if (!round || !game) return <Screen>{null}</Screen>;

@@ -21,7 +21,7 @@ interface CouponActionsProps extends ClockProps {
   onOrder: () => void;
 }
 
-/** The line under the coupon, and its two buttons; either drops the coupon into Order. */
+/** The line under the coupon, and its two buttons: Keep playing and Order your drink. */
 export const CouponActions = memo(function CouponActions({
   clock,
   backAt,

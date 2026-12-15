@@ -15,7 +15,7 @@ import { motion } from '@/theme/motion';
 
 import { preloadItemPhotos } from './item-picture';
 import { LayerShown } from './layer-shown';
-import { closeOrder, useOrderPage } from './order-page';
+import { closeOrder, closeOrderToStats, useOrderPage } from './order-page';
 import { couponPrint } from './order-route';
 import { OrderScreen } from './order-screen';
 
@@ -78,6 +78,7 @@ const OrderPage = memo(function OrderPage() {
     <OrderScreen
       centre={centre}
       onBack={backToScreen}
+      onStats={closeOrderToStats}
       onScores={openScores}
       couponPrint={couponPrint(round, game)}
     />

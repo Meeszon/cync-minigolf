@@ -30,7 +30,7 @@ interface HoleInOneLayerProps {
   /** The ball is not given back on the tee (Results comes next). */
   roundOver: boolean;
   onStep: MomentStepHandler;
-  /** After Order your drink, as the ticket lands in the Order tab. */
+  /** Order your drink: Order comes in at once, over the moment as it goes. */
   onOrder?: () => void;
   /** A page is over the round: no haptics. */
   covered?: boolean;
@@ -52,8 +52,8 @@ export const HoleInOneLayer = memo(function HoleInOneLayer({
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
 
-  const { run, tappable, passed, report, takeTap } = useMomentRun(moment, dial, onStep, onOrder);
-  const { clock, backAt, handed, pose, times, markBack } = useMomentClock(run, {
+  const { run, tappable, passed, report, takeTap } = useMomentRun(moment, dial, onStep);
+  const { clock, backAt, ordered, handed, pose, times, markBack } = useMomentClock(run, {
     layout,
     roundOver,
     covered,
@@ -62,12 +62,14 @@ export const HoleInOneLayer = memo(function HoleInOneLayer({
 
   const putAway = useCallback(
     (then: 'play' | 'order') => {
-      const id = takeTap(then);
+      const id = takeTap();
       if (id === null) return;
-      markBack();
-      onStep(id, 'back');
+      const toOrder = then === 'order' && onOrder !== undefined;
+      markBack(toOrder);
+      onStep(id, toOrder ? 'ordered' : 'back');
+      if (toOrder) onOrder();
     },
-    [takeTap, markBack, onStep],
+    [takeTap, markBack, onStep, onOrder],
   );
   const keepPlaying = useCallback(() => putAway('play'), [putAway]);
   const orderDrink = useCallback(() => putAway('order'), [putAway]);
@@ -125,6 +127,7 @@ export const HoleInOneLayer = memo(function HoleInOneLayer({
           height={height}
           print={content.print}
           waitAt={times.waitAt}
+          ordered={ordered}
         />
       ) : null}
 

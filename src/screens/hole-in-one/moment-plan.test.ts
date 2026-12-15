@@ -166,10 +166,12 @@ describe('dimAt', () => {
 
 describe('couponAt', () => {
   const { closeAt } = momentTimes('coupon', false);
+  const KEEP_PLAYING = false;
+  const ORDERED = true;
 
   it('rises out of the hole, clipped by it, at 80% of its size', () => {
-    expect(couponAt(false, closeAt + 0.099, NOT_YET, layout).opacity).toBe(0);
-    const rising = couponAt(false, closeAt + 0.1001, NOT_YET, layout);
+    expect(couponAt(false, closeAt + 0.099, NOT_YET, layout, KEEP_PLAYING).opacity).toBe(0);
+    const rising = couponAt(false, closeAt + 0.1001, NOT_YET, layout, KEEP_PLAYING);
     expect(rising.opacity).toBe(1);
     expect(rising.y).toBeCloseTo(cupCentreY(layout) + 82, 0);
     expect(rising.scale).toBeCloseTo(0.8, 5);
@@ -177,16 +179,16 @@ describe('couponAt', () => {
   });
 
   it('tops out just over the ball’s spot, then settles at its place', () => {
-    const top = couponAt(false, closeAt + 0.68, NOT_YET, layout);
+    const top = couponAt(false, closeAt + 0.68, NOT_YET, layout, KEEP_PLAYING);
     expect(top.y).toBeCloseTo(246 - 10, 5);
     expect(top.clipped).toBe(false);
-    const rest = couponAt(false, closeAt + 1.12, NOT_YET, layout);
+    const rest = couponAt(false, closeAt + 1.12, NOT_YET, layout, KEEP_PLAYING);
     expect(rest).toMatchObject({ x: 195, scale: 1, opacity: 1 });
     expect(rest.y).toBeCloseTo(330, 5);
   });
 
   it('drops into the Order tab after a tap, shrinking and fading at the end', () => {
-    const at = (back: number) => couponAt(false, closeAt + 3, back, layout);
+    const at = (back: number) => couponAt(false, closeAt + 3, back, layout, KEEP_PLAYING);
     expect(at(0)).toMatchObject({ x: 195, y: 330, scale: 1, opacity: 1 });
     const mid = at(0.35);
     expect(mid.x).toBeLessThan(195);
@@ -198,13 +200,23 @@ describe('couponAt', () => {
     expect(end.opacity).toBe(0);
   });
 
+  it('fades where it is after Order your drink, with the letters: no flight to the tab', () => {
+    const at = (back: number) => couponAt(false, closeAt + 3, back, layout, ORDERED);
+    expect(at(0)).toMatchObject({ x: 195, y: 330, scale: 1, opacity: 1 });
+    const mid = at(MOMENT.exit / 2);
+    expect(mid).toMatchObject({ x: 195, y: 330, scale: 1 });
+    expect(mid.opacity).toBeCloseTo(0.5, 5);
+    expect(at(MOMENT.exit).opacity).toBe(0);
+    expect(at(0.7)).toMatchObject({ x: 195, y: 330, opacity: 0 });
+  });
+
   it('only fades in and out under Reduce Motion, at its place', () => {
     const reduced = momentTimes('coupon', true);
-    const fading = couponAt(true, reduced.closeAt + 0.1, NOT_YET, layout);
+    const fading = couponAt(true, reduced.closeAt + 0.1, NOT_YET, layout, KEEP_PLAYING);
     expect(fading).toMatchObject({ x: 195, y: 330, scale: 1, clipped: false });
     expect(fading.opacity).toBeCloseTo(0.5, 5);
-    expect(couponAt(true, 9, 0.1, layout).opacity).toBeCloseTo(0.5, 5);
-    expect(couponAt(true, 9, 0.1, layout).y).toBe(330);
+    expect(couponAt(true, 9, 0.1, layout, KEEP_PLAYING).opacity).toBeCloseTo(0.5, 5);
+    expect(couponAt(true, 9, 0.1, layout, KEEP_PLAYING).y).toBe(330);
   });
 });
 

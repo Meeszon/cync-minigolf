@@ -5,8 +5,9 @@ Hole in one is not a screen of its own. It is a moment that plays over In round
 ball looks down into it, looks back at you and drops in. Then one of two things happens:
 
 - **The round's first hole in one (the coupon).** The screen dims and a free-drink ticket rises
-  out of the hole, which shuts under it. "Hole in one!" bounces up over it. "Order your drink" or
-  "Keep playing" drops the ticket into the Order tab, and the turn passes.
+  out of the hole, which shuts under it. "Hole in one!" bounces up over it. "Keep playing" drops
+  the ticket into the Order tab; "Order your drink" opens Order with the ticket already in it. The
+  turn passes.
 - **Any later one.** "Hole in one!" bounces up in the venue's text colour where the ball was, with
   "Alex aced hole 7" under it. 2.2 s later it goes, and the turn passes.
 
@@ -94,8 +95,9 @@ the bottom. On the 13 mini (35 shorter) the gap between the line and the buttons
 ### 1. The first hole in one, with the coupon
 
 The coupon kind plays as described above. The buttons take a tap once the ticket has landed.
-Either one drops the ticket into the Order tab (whose dot pops), and the turn passes.
-"Order your drink" does what "Keep playing" does, then opens Order on Drinks as the ticket lands. The prize is always the free drink (OPEN: Coupon prize).
+Either one passes the turn. "Keep playing" drops the ticket into the Order tab (whose dot pops).
+"Order your drink" opens Order on Drinks at once, with the ticket already resting under its title:
+no flight to the tab, no landing in Order (owner, 15 Dec). The prize is always the free drink (OPEN: Coupon prize).
 The header's pen still takes a tap over the coupon: it does what "Keep playing" does (owner, 8 Dec),
 and Fix a score does not open. Before the ticket has landed, a tap on it does nothing.
 
@@ -211,11 +213,14 @@ ball, when the moment gives it back.
 - A tap, at time b:
   - The buttons and the line go the same way they came. The letters rise and fade.
   - The dim lifts over 0.6 s from b + 0.05.
-  - The ticket drops into the Order tab over 0.7 s (ease-in-out cubic): across on f, down on f²,
-    shrinking to 9%, fading over its last 15%.
-  - The list and the nav come back.
+  - Keep playing: the ticket drops into the Order tab over 0.7 s (ease-in-out cubic): across on
+    f, down on f², shrinking to 9%, fading over its last 15%. The list and the nav come back.
+  - Order your drink: Order comes in at once over the moment (its layer fades in over 260 ms, its
+    content glides in from the left, the round's glides out), Drinks showing and the ticket at rest
+    in its place. The ticket fades where it is over 0.22 s, with the letters; the round's nav stays
+    away (Order's own fades in over it) and is put back at once under Order.
   - b + 0.5: the turn passes.
-  - b + 0.7: the ticket is in, and the dot pops in (320 ms on the pop curve).
+  - b + 0.7: Keep playing's ticket is in, and the dot pops in (320 ms on the pop curve).
 
 **How the round resumes (the pass).** At the pass the hold lets go. The view shows the game as
 it is, and the dial runs its normal plan: every ball rolls one place on (760 ms on `move`), the
@@ -228,7 +233,8 @@ it fades back in over 0.3 s instead of popping up, and the label comes in again.
 Touches stop at the layer from the start until the turn passes; the coupon's buttons take them
 once the ticket has landed. VoiceOver hears "Hole in one! Alex aced hole 7" (for the coupon,
 "… A free drink, on the house."). While the coupon is up, its view is modal for VoiceOver. Haptics:
-the drop, the cheer and the coupon landing (DECISIONS, Haptics in round).
+the drop, the cheer and Keep playing's ticket landing in the tab; none for Order your drink, where
+nothing lands (DECISIONS, Haptics in round).
 
 ## Reaching each state (dev panel and dev strip)
 
@@ -264,7 +270,8 @@ autoplay.
 - **The prize is always the free drink.** The walkthrough draws a drink (65%) or a snack (35%)
   at random. CONTEXT speaks of a free drink, and a prize must be the same on every phone, so it
   belongs in the round's data, not a random draw on one phone. OPEN: Coupon prize.
-- **"Order your drink" opens Order** on Drinks once the ticket lands, as in the walkthrough.
+- **"Order your drink" opens Order at once** on Drinks, the ticket already in it (owner, 15 Dec).
+  The walkthrough drops the ticket into the tab first and opens Order as it lands.
 - **The turn is held in the view, not the game.** The walkthrough passes the turn itself only
   after the moment. Here the game passes it at once (the sensors go on), and the screen shows the
   turn held (`holdTurn`), so nothing that happens meanwhile is lost.

@@ -8,6 +8,7 @@ Course stats: every round finished at the venue today, this week or this month. 
 - Only when the venue has Stats (`features.stats`); otherwise the tab is not there and nothing opens it.
 - A route (`/stats`) that glides in from the right, where Stats sits in the nav, like the app's other pages (`glideStackOptions`); the screen under it glides out to the left. The nav keeps the look and place of the screen it came from with Stats lit, and holds still while the content glides: Join's cup (+), the cup with the flag after the round, or the round's nav with the hole number before it starts (`pageCentre`). The centre leads back (the glide reversed); over the round, to the hole. Stats stays lit if the round starts meanwhile.
 - Order opens over Stats from the nav, as over any screen (`useOrderCover`).
+- From Order's Stats tab: Order closes and the screen under it opens Stats, Stats gliding in as Order goes (2026-12-15). Over Stats itself the tab just closes Order.
 - The round under Stats goes on: it is covered as under Your group. Return balls under Stats: if the desk takes the balls back meanwhile, Return balls waits until Stats is gone, then goes on to Join (it does that for any cover).
 
 ## Where every value comes from

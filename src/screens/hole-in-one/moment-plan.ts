@@ -101,8 +101,9 @@ export interface MomentTimes {
   waitAt: number;
   /** A later one: the turn passes. The coupon waits for a tap (Infinity). */
   passAt: number;
-  /** After a tap: the turn passes, and the ticket is in the Order tab. */
+  /** After a tap: the turn passes. */
   passAfterBack: number;
+  /** After a tap: Keep playing's ticket is in the Order tab. */
   dropAfterBack: number;
   /** The moment is over this long after the turn passed. */
   endAfterPass: number;
@@ -249,12 +250,13 @@ interface CouponFrame {
   clipped: boolean;
 }
 
-/** The free-drink ticket (the coupon kind only). */
+/** The free-drink ticket (the coupon kind only). `ordered`: the tap was Order your drink. */
 export function couponAt(
   reduced: boolean,
   t: number,
   back: number,
   layout: MomentLayout,
+  ordered: boolean,
 ): CouponFrame {
   'worklet';
   const M = MOMENT;
@@ -270,6 +272,11 @@ export function couponAt(
       opacity: clamp01(w / M.reduced) * (1 - out),
       clipped: false,
     };
+  }
+  // No flight to the tab: Order comes over it with its own ticket in place.
+  if (back >= 0 && ordered) {
+    const opacity = 1 - clamp01(back / M.exit);
+    return { x, y: layout.couponY, scale: 1, opacity, clipped: false };
   }
   if (back >= 0) {
     const f = easeInOutCubic(back / M.drop);

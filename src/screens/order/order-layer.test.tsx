@@ -5,17 +5,29 @@ import { roundPage, setScoresShown } from '@/screens/round/round-page';
 import { providersFor } from '@/testing/providers';
 
 import { OrderLayer } from './order-layer';
-import { closeOrder, openOrder, orderPage } from './order-page';
+import { closeOrder, closeOrderToStats, openOrder, orderPage } from './order-page';
 import { useOrderCover } from './use-order-cover';
 
 let mockBuilds = 0;
 let mockRenders = 0;
+// Each screen keeps the focus it was made with.
+let mockFocused = true;
+jest.mock('expo-router', () => ({
+  useNavigation: () => {
+    const [focused] = jest.requireActual('react').useState(mockFocused);
+    return { isFocused: () => focused };
+  },
+}));
 jest.mock('@/round/app-round', () => ({
   useRound: (select: (state: object) => unknown) =>
     select({ round: null, game: null, enteredRound: false }),
 }));
 jest.mock('./order-screen', () => ({
-  OrderScreen: function OrderScreen(props: { onBack: () => void; onScores: () => void }) {
+  OrderScreen: function OrderScreen(props: {
+    onBack: () => void;
+    onStats: () => void;
+    onScores: () => void;
+  }) {
     const { Text } = jest.requireActual('react-native');
     mockRenders += 1;
     jest.requireActual('react').useEffect(() => {
@@ -25,6 +37,7 @@ jest.mock('./order-screen', () => ({
       <>
         <Text>Order</Text>
         <Text onPress={props.onBack}>Centre</Text>
+        <Text onPress={props.onStats}>Stats</Text>
         <Text onPress={props.onScores}>Scores</Text>
       </>
     );
@@ -34,7 +47,8 @@ jest.mock('./order-screen', () => ({
 beforeEach(() => {
   mockBuilds = 0;
   mockRenders = 0;
-  orderPage.setState({ open: false, built: false });
+  mockFocused = true;
+  orderPage.setState({ open: false, built: false, toStats: false });
   setScoresShown(false);
 });
 
@@ -80,6 +94,14 @@ describe('the Order layer', () => {
     expect(orderPage.getState().open).toBe(false);
     expect(roundPage.getState().scores).toBe(true);
   });
+
+  it('closes for Stats from the Stats tab, leaving Scores as it was', async () => {
+    await render(<OrderLayer />, { wrapper: providersFor() });
+    await act(async () => openOrder());
+    await fireEvent.press(screen.getByText('Stats'));
+    expect(orderPage.getState()).toMatchObject({ open: false, toStats: true });
+    expect(roundPage.getState().scores).toBe(false);
+  });
 });
 
 const afterGlide = () => act(() => new Promise((done) => setTimeout(done, 300)));
@@ -116,5 +138,47 @@ describe('useOrderCover', () => {
 
     await act(async () => closeOrder());
     expect(other.uncover).not.toHaveBeenCalled();
+  });
+
+  it('opens Stats from the screen under Order, whose content stays out till Stats goes', async () => {
+    const g = glide();
+    const onStats = jest.fn();
+    const { result } = await renderHook(() => useOrderCover(g, onStats));
+    await act(async () => result.current.open());
+
+    await act(async () => closeOrderToStats());
+    expect(onStats).toHaveBeenCalledTimes(1);
+    expect(g.uncover).not.toHaveBeenCalled();
+  });
+
+  it('opens Stats under a link-opened Order too, from the screen showing', async () => {
+    const onStats = jest.fn();
+    const hidden = jest.fn();
+    await renderHook(() => useOrderCover(glide(), onStats));
+    mockFocused = false;
+    await renderHook(() => useOrderCover(glide(), hidden));
+    await act(async () => openOrder());
+
+    await act(async () => closeOrderToStats());
+    expect(onStats).toHaveBeenCalledTimes(1);
+    expect(hidden).not.toHaveBeenCalled();
+  });
+
+  it('only closes on Stats itself, which has no way to Stats: its content comes back', async () => {
+    const g = glide();
+    const { result } = await renderHook(() => useOrderCover(g));
+    await act(async () => result.current.open());
+
+    await act(async () => closeOrderToStats());
+    expect(g.uncover).toHaveBeenCalledWith(1);
+  });
+
+  it('leaves Stats alone when Order closes any other way', async () => {
+    const onStats = jest.fn();
+    const { result } = await renderHook(() => useOrderCover(glide(), onStats));
+    await act(async () => result.current.open());
+    await act(async () => closeOrder());
+    await renderHook(() => useOrderCover(glide(), onStats));
+    expect(onStats).not.toHaveBeenCalled();
   });
 });

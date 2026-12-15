@@ -68,6 +68,7 @@ export function useMomentClock(
   // No frame after the moment is over, even before the JS side has switched the callback off.
   const running = useSharedValue(false);
   const backAt = useSharedValue(-1);
+  const ordered = useSharedValue(false);
   const fired = useSharedValue<FiredSteps>(noneFired());
   const handed = useSharedValue(false);
   const endAt = useSharedValue(Infinity);
@@ -92,8 +93,7 @@ export function useMomentClock(
     quiet.current = covered;
   }, [covered]);
   const buzz = useCallback((haptic: RoundHaptic) => {
-    // The ticket landing is what opens Order: its tap still plays.
-    if (!quiet.current || haptic === 'stored') roundHaptics[haptic]();
+    if (!quiet.current) roundHaptics[haptic]();
   }, []);
 
   // Only without a dial to lend the ball, which never happens on the round screen.
@@ -161,7 +161,7 @@ export function useMomentClock(
       if (!done.dropped && back >= 0 && t >= back + times.dropAfterBack) {
         done.dropped = true;
         scheduleOnRN(reportStep, runId, 'dropped');
-        scheduleOnRN(buzz, 'stored');
+        if (!ordered.get()) scheduleOnRN(buzz, 'stored');
       }
     }
     const passAt = passTime(kind, back, times);
@@ -202,6 +202,7 @@ export function useMomentClock(
       'worklet';
       clock.set(-1);
       backAt.set(-1);
+      ordered.set(false);
       fired.set(noneFired());
       handed.set(false);
       endAt.set(Infinity);
@@ -212,14 +213,20 @@ export function useMomentClock(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runId]);
 
-  const markBack = useCallback(() => {
-    scheduleOnUI(() => {
-      'worklet';
-      if (backAt.get() < 0) backAt.set(clock.get());
-    });
-  }, [backAt, clock]);
+  /** A coupon button was tapped; `toOrder`: Order your drink, so the ticket does not fly. */
+  const markBack = useCallback(
+    (toOrder: boolean) => {
+      scheduleOnUI(() => {
+        'worklet';
+        if (backAt.get() >= 0) return;
+        ordered.set(toOrder);
+        backAt.set(clock.get());
+      });
+    },
+    [backAt, clock, ordered],
+  );
 
-  return { clock, backAt, handed, pose, times, markBack };
+  return { clock, backAt, ordered, handed, pose, times, markBack };
 }
 
 function noneFired(): FiredSteps {
