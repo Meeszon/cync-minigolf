@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
@@ -65,6 +66,15 @@ describe('JoinScreen', () => {
     mockPermission.granted = false;
   });
   afterEach(() => jest.useRealTimers());
+
+  it('keeps the nav still while the page glides: it is not inside the moving content', async () => {
+    await renderJoin(jest.fn());
+    let node = screen.getByLabelText('Main').parent;
+    while (node) {
+      expect(StyleSheet.flatten(node.props.style)?.transform).toBeUndefined();
+      node = node.parent;
+    }
+  });
 
   it('opens the number pad from the boxes and joins with the typed code', async () => {
     const join = jest.fn(async () => 'joined' as const);

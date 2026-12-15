@@ -71,6 +71,17 @@ describe('BottomNav', () => {
     expect(onCentre).toHaveBeenCalledTimes(1);
   });
 
+  it('on Stats over the round, keeps Stats lit once the round starts, and leads back to the hole', async () => {
+    const onScores = jest.fn();
+    const { onCentre } = await setup({ active: 'stats', onScores });
+    expect(screen.queryByRole('tab', { name: 'Scores' })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Stats' }).props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+    await fireEvent.press(screen.getByTestId('nav-centre'));
+    expect(onCentre).toHaveBeenCalledTimes(1);
+  });
+
   it('in a round that has started, Scores takes the right tab; lit on Scores', async () => {
     const onScores = jest.fn();
     const onStats = jest.fn();
@@ -130,6 +141,7 @@ describe('BottomNav', () => {
       ['Order over Join', { centre: { kind: 'join' }, active: 'order' }],
       ['Order over the round', { active: 'order' }],
       ['Stats', { centre: { kind: 'join' }, active: 'stats' }],
+      ['Stats over the round', { centre: { ...round, started: false }, active: 'stats' }],
     ])('on %s, each tab is the only child of its cell, at the tab size', async (_, props) => {
       await setup(props);
       const inRound = (props.centre ?? round).kind === 'round';

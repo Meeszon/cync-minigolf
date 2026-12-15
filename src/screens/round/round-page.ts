@@ -6,7 +6,7 @@ interface RoundPageState {
   scores: boolean;
 }
 
-/** Outside the round screen, so Order's Scores tab can open Scores under it. */
+/** Outside the round screen, so a page over it (Order, Stats) can say which of the two shows. */
 export const roundPage = createStore<RoundPageState>()(() => ({ scores: false }));
 
 export const setScoresShown = (scores: boolean) => roundPage.setState({ scores });

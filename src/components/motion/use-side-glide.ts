@@ -18,20 +18,30 @@ interface SideGlideOptions {
   /** Share of the distances: 1 for content, 0.5 for titles. */
   k?: number;
   inDelay?: number;
+  /** Out of sight (a page covers the screen): a swap jumps, also as the cover lifts. */
+  hidden?: boolean;
 }
 
 /** Glides a layer out towards its new side, and back in from the side it was on. */
 export function useSideGlide(place: Place, options: SideGlideOptions = {}) {
-  const { k = 1, inDelay = motion.glide.gap } = options;
+  const { k = 1, inDelay = motion.glide.gap, hidden = false } = options;
   const reduceMotion = useReducedMotion();
   const shown = useSharedValue(place === 0 ? 1 : 0);
   const x = useSharedValue(0);
   const last = useRef(place);
+  const wasHidden = useRef(hidden);
 
   useEffect(() => {
     const was = last.current;
+    const unseen = hidden || wasHidden.current;
     last.current = place;
+    wasHidden.current = hidden;
     if (was === place || (was !== 0 && place !== 0)) return;
+    if (unseen) {
+      x.set(0);
+      shown.set(place === 0 ? 1 : 0);
+      return;
+    }
     const { glide, glideReduced } = motion;
     const easing = bezier(motion.easing.out);
     const travel = reduceMotion ? 0 : k;
@@ -48,7 +58,7 @@ export function useSideGlide(place: Place, options: SideGlideOptions = {}) {
       x.set(withTiming(glide.away * travel * place, timing));
       shown.set(withTiming(0, timing));
     }
-  }, [inDelay, k, place, reduceMotion, shown, x]);
+  }, [hidden, inDelay, k, place, reduceMotion, shown, x]);
 
   return useAnimatedStyle(() => ({
     opacity: shown.get(),

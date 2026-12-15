@@ -1,6 +1,7 @@
-import { act, render, renderHook, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 
 import type { GlideScreen } from '@/components/motion';
+import { roundPage, setScoresShown } from '@/screens/round/round-page';
 import { providersFor } from '@/testing/providers';
 
 import { OrderLayer } from './order-layer';
@@ -14,13 +15,19 @@ jest.mock('@/round/app-round', () => ({
     select({ round: null, game: null, enteredRound: false }),
 }));
 jest.mock('./order-screen', () => ({
-  OrderScreen: function OrderScreen() {
+  OrderScreen: function OrderScreen(props: { onBack: () => void; onScores: () => void }) {
     const { Text } = jest.requireActual('react-native');
     mockRenders += 1;
     jest.requireActual('react').useEffect(() => {
       mockBuilds += 1;
     }, []);
-    return <Text>Order</Text>;
+    return (
+      <>
+        <Text>Order</Text>
+        <Text onPress={props.onBack}>Centre</Text>
+        <Text onPress={props.onScores}>Scores</Text>
+      </>
+    );
   },
 }));
 
@@ -28,6 +35,7 @@ beforeEach(() => {
   mockBuilds = 0;
   mockRenders = 0;
   orderPage.setState({ open: false, built: false });
+  setScoresShown(false);
 });
 
 describe('the Order layer', () => {
@@ -52,6 +60,25 @@ describe('the Order layer', () => {
     await act(async () => openOrder());
 
     expect(mockRenders).toBe(renders);
+  });
+
+  it('leads back to the hole from the centre, even when opened from Scores', async () => {
+    await render(<OrderLayer />, { wrapper: providersFor() });
+    await act(async () => {
+      setScoresShown(true);
+      openOrder();
+    });
+    await fireEvent.press(screen.getByText('Centre'));
+    expect(orderPage.getState().open).toBe(false);
+    expect(roundPage.getState().scores).toBe(false);
+  });
+
+  it('shows Scores under it from the Scores tab', async () => {
+    await render(<OrderLayer />, { wrapper: providersFor() });
+    await act(async () => openOrder());
+    await fireEvent.press(screen.getByText('Scores'));
+    expect(orderPage.getState().open).toBe(false);
+    expect(roundPage.getState().scores).toBe(true);
   });
 });
 

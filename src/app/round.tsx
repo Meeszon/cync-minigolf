@@ -10,6 +10,7 @@ import { roundKey } from '@/screens/round/round-key';
 import { RoundScreen } from '@/screens/round/round-screen';
 import { useRoundCover } from '@/screens/round/use-round-cover';
 import { useRoundExit } from '@/screens/round/use-round-exit';
+import { useTheme } from '@/theme/theme-provider';
 
 /** Round not started and In round (docs/screens/in-round.md). */
 export default function RoundRoute() {
@@ -29,6 +30,8 @@ export default function RoundRoute() {
   });
   const { open } = cover;
   const onGroup = useCallback(() => open(1, '/group'), [open]);
+  const statsOn = useTheme().venue.features.stats;
+  const onStats = useCallback(() => open(1, '/stats'), [open]);
   const onOrder = order.open;
   const onOrderDrink = useCallback(() => {
     orderStore.getState().setCategory('drinks');
@@ -51,6 +54,7 @@ export default function RoundRoute() {
         round={round}
         onGroup={onGroup}
         onOrder={onOrder}
+        onStats={statsOn ? onStats : undefined}
         onOrderDrink={onOrderDrink}
         strokeCap={strokeCap}
         onFix={onFix}

@@ -4,11 +4,11 @@ Course stats: every round finished at the venue today, this week or this month. 
 
 ## Getting there
 
-- Only outside a round (owner, 14 Dec): the Stats tab in Join's nav, and after the round in Return balls' nav. In a round the nav's right tab is Scores.
+- The Stats tab in Join's nav, after the round in Return balls' nav, and on Round not started (owner, 15 Dec: the right tab is Stats until the round starts). Once the round has started the nav's right tab is Scores.
 - Only when the venue has Stats (`features.stats`); otherwise the tab is not there and nothing opens it.
-- A route (`/stats`, `?from=returnBalls` after the round) that glides in from the right, where Stats sits in the nav, like the app's other pages (`glideStackOptions`); the screen under it glides out to the left. The nav keeps the look of the screen it came from with Stats lit: Join's cup (+), or the cup with the flag after the round. The centre leads back (the glide reversed).
+- A route (`/stats`) that glides in from the right, where Stats sits in the nav, like the app's other pages (`glideStackOptions`); the screen under it glides out to the left. The nav keeps the look and place of the screen it came from with Stats lit, and holds still while the content glides: Join's cup (+), the cup with the flag after the round, or the round's nav with the hole number before it starts (`pageCentre`). The centre leads back (the glide reversed); over the round, to the hole. Stats stays lit if the round starts meanwhile.
 - Order opens over Stats from the nav, as over any screen (`useOrderCover`).
-- Return balls under Stats: if the desk takes the balls back meanwhile, Return balls waits until Stats is gone, then goes on to Join (it does that for any cover).
+- The round under Stats goes on: it is covered as under Your group. Return balls under Stats: if the desk takes the balls back meanwhile, Return balls waits until Stats is gone, then goes on to Join (it does that for any cover).
 
 ## Where every value comes from
 
@@ -39,7 +39,7 @@ There is no backend (OPEN: Stats data). Two sources, in `src/stats/`:
   - Your group: the place in a pill of the ball's light colour (min 28 wide, 22 high, 6 padding, ink 600, centred from the font's metrics); tied, a 14 node of their colour with a 2 px white ring.
   - Stretch: 48 high (40 at the tail, fading out downwards), a dashed 2 px line at 28% white in the rail column (4 on, 4 off), two bars 6 high (72% wide at 8% white, 48% at 6%), "+N" right (13/16, 60%).
   - Nobody finished a round in the period: one row, "No rounds finished yet today." (this week / this month), not designed.
-- Nav: Order · centre · Stats (lit). The centre is Join's cup or the flag's and leads back; its glyph and collar dim.
+- Nav: Order · centre · Stats (lit). The centre is Join's cup, the flag's, or the round's with its number, and leads back; its glyph and collar dim. Over the round it is the round's nav (72 tall, columns `1fr 140 1fr`, 56 tabs).
 
 ## Motion
 
@@ -53,7 +53,7 @@ There is no backend (OPEN: Stats data). Two sources, in `src/stats/`:
 ## Differences from the board
 
 - Header: the board has Help left and Profile right. The app has no Profile (DECISIONS) and Help sits right on every screen, so: the venue's mark left (as on Join and Return balls), Help right (OPEN: Stats header buttons).
-- No Hole stats and no 18-hole strip: outside a round there is no hole to show (owner, 14 Dec). The title is plain, not a switch.
+- No Hole stats and no 18-hole strip: there is no hole being played to show (owner, 14 Dec), before the round starts either. The title is plain, not a switch.
 - The labels' Lexend 300 is drawn at 400 (the app loads 400–700).
 - The rail's dash pattern (4 on, 4 off) is ours; the board draws a CSS dashed border.
 - The empty period line is ours.

@@ -12,6 +12,7 @@ import { providersFor } from '@/testing/providers';
 import { FIX_COPY } from './fix-copy';
 import { INSTRUCTION_COPY } from './instruction-sheet';
 import { ROUND_COPY } from './round-copy';
+import { setScoresShown } from './round-page';
 import { RoundScreen } from './round-screen';
 
 // Skia (the balls, the ground) is native: the dial is a stand-in that records what it was told.
@@ -129,11 +130,13 @@ function Connected({
   covered,
   you,
   onOrder,
+  onStats,
 }: {
   store: RoundStore;
   covered?: boolean;
   you?: string;
   onOrder?: () => void;
+  onStats?: () => void;
 }) {
   const game = useStore(store, (s) => s.game);
   const round = useStore(store, (s) => s.round);
@@ -144,6 +147,7 @@ function Connected({
       round={round}
       onGroup={() => undefined}
       onOrder={onOrder}
+      onStats={onStats}
       strokeCap={rules.strokeCap}
       onFix={(fix) => store.getState().fixScore(fix.hole, fix.ball, fix.strokes)}
       covered={covered}
@@ -373,6 +377,41 @@ describe('RoundScreen', () => {
       expect(screen.queryByRole('button', { name: ROUND_COPY.fixScore })).toBeNull();
 
       await fireEvent.press(screen.getByRole('tab', { name: ROUND_COPY.backToHole(1) }));
+      await wait(400);
+      expect(screen.queryByLabelText('Scorecard, hole 1 of 18')).toBeNull();
+      expect(screen.getByLabelText('Players on hole 1')).toBeOnTheScreen();
+    });
+
+    it('before the round, the right tab opens Course stats; once on, it is Scores', async () => {
+      const onStats = jest.fn();
+      const { simulator, store } = await setup({ ballCount: 4 });
+      await render(<Connected store={store} onStats={onStats} />, { wrapper: providersFor() });
+      await fireEvent.press(screen.getByRole('tab', { name: 'Stats' }));
+      expect(onStats).toHaveBeenCalledTimes(1);
+
+      const first = store.getState().round!.balls[0].id;
+      await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
+      await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
+      await wait(2000);
+      expect(screen.queryByRole('tab', { name: 'Stats' })).toBeNull();
+      expect(scoresTab()).toBeOnTheScreen();
+    });
+
+    it('after Order over Scores, the centre comes back to the hole', async () => {
+      const { simulator, store } = await setup({ ballCount: 4 });
+      const view = await render(<Connected store={store} />, { wrapper: providersFor() });
+      const first = store.getState().round!.balls[0].id;
+      await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
+      await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
+      await wait(2000);
+      await fireEvent.press(scoresTab());
+      await wait(400);
+
+      await view.rerender(<Connected store={store} covered />);
+      await act(async () => {
+        setScoresShown(false);
+        view.rerender(<Connected store={store} />);
+      });
       await wait(400);
       expect(screen.queryByLabelText('Scorecard, hole 1 of 18')).toBeNull();
       expect(screen.getByLabelText('Players on hole 1')).toBeOnTheScreen();

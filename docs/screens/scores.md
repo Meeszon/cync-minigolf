@@ -2,7 +2,7 @@
 
 Scores lives on the round's screen (`/round`), on the same ground as the hole, as a page beside it:
 the nav's right tab (Scores) glides it in from the right while the hole glides away to the left;
-the Number ring glides the hole back. Nothing navigates.
+the cup glides the hole back. Nothing navigates.
 
 Sources: the 10 Dec `Ranking` board ("hole-picker prototype r6") and its comment, as transcribed
 in the design brief (`BRIEF-10dec-round-and-stats.md` › A); All screens › `Scores` (the `Ranking`
@@ -100,12 +100,13 @@ and its collar to 50% (the dish stays); on the hole it is the other way round. B
 
 ### 1. Hole ⇄ Scores (only once the round is on)
 
-Before the round starts the right tab is Stats, which does nothing from the round (Stats is not
-opened from inside a round); as the round starts it cross-fades to Scores. Once on, the Scores tab
+Before the round starts the right tab is Stats, which opens Course stats over the round (owner,
+15 Dec, docs/screens/stats.md); as the round starts it cross-fades to Scores. Once on, the Scores tab
 opens Scores and the cup goes back to the hole. With the hole picker open, the Scores tab closes
 it first (sending what was changed, docs/screens/fix-score.md). Scores opens on the same scroll
 position it was left at (it stays mounted). Order's own nav (over the round) has the same Scores
-tab: it opens Scores under Order as Order closes.
+tab: it opens Scores under Order as Order closes. Order's cup, like every cup, leads to the hole,
+never to Scores, even when Order was opened from Scores.
 
 ### 1a. vs par
 

@@ -58,7 +58,6 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 - **Scores on hole 1** (designer): places count only holes everyone has finished, so until hole 1 is settled everyone is "1st" with a filled pill (as drawn). Or should no place show until then?
 - **Hole in one on Scores** (designer): shown only as the solid white tile, as the walkthrough; CONTEXT speaks of a flag. Is there meant to be one?
 - **Skipped hole on Scores** (designer): a hole left with no strokes is an empty tile, like a hole not reached. Should it look different (a dash) so players know to fix it?
-- **Stats before the round** (designer): the 10 Dec board shows the Stats icon in the round's right slot until the round starts; Stats is no longer opened from inside a round. Built: the Stats icon shows there but does nothing, and cross-fades to the Scores tab as the round starts. Or hide the slot until then?
 - **9-hole courses on Scores** (phone check): the taller 9-hole rows are built but have not been seen on the phone yet. The simulator now has a made-up 9-hole course: pick 9 next to the balls on the dev strip's Join (or in the dev panel's Round section), then New round or → Round.
 
 ## Fix a score

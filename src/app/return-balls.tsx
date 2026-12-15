@@ -28,10 +28,7 @@ export default function ReturnBallsRoute() {
   );
   const onReturned = useLeaveToJoin(glide, leaveRound);
   const statsOn = useTheme().venue.features.stats;
-  const openStats = useCallback(
-    () => glide.go(1, () => router.push({ pathname: '/stats', params: { from: 'returnBalls' } })),
-    [glide],
-  );
+  const openStats = useCallback(() => glide.go(1, () => router.push('/stats')), [glide]);
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
   if (!round || !game) return <Screen>{null}</Screen>;

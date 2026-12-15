@@ -4,7 +4,7 @@ Drinks and snacks, brought to the hole you are on or to a table, on one tab you 
 
 ## Getting there
 
-- The nav's Order tab on Join, the round and Return balls. Order sits left in the nav: the page glides in from the left over the screen you came from, and back out to it. The nav keeps that screen's look, with Order lit and the centre as the way back.
+- The nav's Order tab on Join, the round, Stats and Return balls. Order sits left in the nav: the page glides in from the left over the screen you came from, and back out to it. The nav keeps that screen's look, with Order lit and the centre as the way back.
 - Order is a layer over the screens, not a route: built the first time it opens, then only shown and hidden, so it opens as fast as the glide and keeps its scroll and category (owner, 8 Dec: building it on every open took about 2 s in Expo Go). Put away it stays mounted at opacity 0 (not display none, which unmounts its native views and rebuilt them on every open), and opening re-renders only the layer, not the page. The screen under it glides its content out and back in, and counts as covered (camera off, hole in one skipped) once Order is all the way in, so it does not re-render during the glide. A table's link (`cyncminigolf://order?table=12`) is a route that sets the table and opens the layer.
 - The cart, the tab and the table live in a store, so they are there when you come back.
 - In a round: from going on to the round until it ends. Anywhere else only a table works.

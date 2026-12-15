@@ -39,6 +39,8 @@ interface RoundScreenProps {
   round: Round;
   onGroup: () => void;
   onOrder?: () => void;
+  /** Course stats, from the nav before the round starts. */
+  onStats?: () => void;
   /** Order your drink, on the coupon. */
   onOrderDrink?: () => void;
   /** The venue's stroke cap: a fixed score goes no higher. */
@@ -62,6 +64,7 @@ export function RoundScreen({
   round,
   onGroup,
   onOrder,
+  onStats,
   onOrderDrink,
   strokeCap,
   onFix = sendNothing,
@@ -193,7 +196,11 @@ export function RoundScreen({
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <SideGlideView place={showScores ? -1 : 0} style={StyleSheet.absoluteFill}>
+        <SideGlideView
+          place={showScores ? -1 : 0}
+          hidden={covered}
+          style={StyleSheet.absoluteFill}
+        >
           <HoleView
             dial={dial}
             art={art}
@@ -209,7 +216,7 @@ export function RoundScreen({
             couponTakeover={couponTakeover}
           />
         </SideGlideView>
-        <ScoresLayer shown={showScores} top={layout.scoresTop}>
+        <ScoresLayer shown={showScores} hidden={covered} top={layout.scoresTop}>
           <ScoreGrid
             columns={scores.columns}
             rows={scores.rows}
@@ -230,6 +237,7 @@ export function RoundScreen({
         active={showScores ? 'scores' : undefined}
         onCentre={toHole}
         onOrder={onOrder ? order : undefined}
+        onStats={onStats}
         onScores={started ? toScores : undefined}
         centre={{
           kind: 'round',

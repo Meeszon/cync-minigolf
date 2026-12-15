@@ -9,19 +9,26 @@ import Animated, {
 
 import { bezier, evenWhenReduced, GlideProvider, type GlideScreen } from '@/components/motion';
 import { useRound } from '@/round/app-round';
+import { pageCentre } from '@/screens/page-centre';
 import { setScoresShown } from '@/screens/round/round-page';
 import { motion } from '@/theme/motion';
 
 import { preloadItemPhotos } from './item-picture';
 import { LayerShown } from './layer-shown';
 import { closeOrder, useOrderPage } from './order-page';
-import { couponPrint, orderCentre } from './order-route';
+import { couponPrint } from './order-route';
 import { OrderScreen } from './order-screen';
 
 const PRELOAD_AFTER_MS = 600;
 
 function openScores() {
   setScoresShown(true);
+  closeOrder();
+}
+
+// The centre leads back to the hole, even when Order was opened from Scores.
+function backToScreen() {
+  setScoresShown(false);
   closeOrder();
 }
 
@@ -64,13 +71,13 @@ const OrderPage = memo(function OrderPage() {
   const game = useRound((s) => s.game);
   const enteredRound = useRound((s) => s.enteredRound);
   const centre = useMemo(
-    () => orderCentre({ round, game, enteredRound }),
+    () => pageCentre({ round, game, enteredRound }),
     [enteredRound, game, round],
   );
   return (
     <OrderScreen
       centre={centre}
-      onBack={closeOrder}
+      onBack={backToScreen}
       onScores={openScores}
       couponPrint={couponPrint(round, game)}
     />

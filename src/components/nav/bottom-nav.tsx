@@ -63,7 +63,10 @@ export function useNavBottom(inRound: boolean): number {
   return base + theme.layout.navLift;
 }
 
-/** Order and Stats show only when the venue has them; once a round has started, Scores takes Stats' place. */
+/**
+ * Order and Stats show only when the venue has them. Once a round has started, Scores takes Stats'
+ * place, except on Stats itself (opened before the start).
+ */
 export function BottomNav({
   centre,
   active,
@@ -84,7 +87,7 @@ export function BottomNav({
   const onOrderPage = active === 'order';
   const orderBadge = couponWaits && !onOrderPage;
   const centreColumn = inRound ? { width: theme.round.navCentreColumn, flex: 0 } : null;
-  const scoresTab = inRound && centre.started;
+  const scoresTab = inRound && centre.started && active !== 'stats';
 
   return (
     <Animated.View

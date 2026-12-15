@@ -115,6 +115,16 @@ export function JoinScreen({
         right={<RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={help.show} />}
       />
 
+      {/* Before the content: the number pad comes up over it. */}
+      <BottomNav
+        centre={{ kind: 'join' }}
+        style={motion.nav}
+        inert={typing || state.busy || state.accepted}
+        orderBadge={orderBadge}
+        onOrder={onOrder}
+        onStats={onStats}
+      />
+
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
         <Animated.View
           style={[
@@ -184,15 +194,6 @@ export function JoinScreen({
             {state.error ? ERRORS[state.error] : ''}
           </ThemedText>
         </Animated.View>
-
-        <BottomNav
-          centre={{ kind: 'join' }}
-          style={motion.nav}
-          inert={typing || state.busy || state.accepted}
-          orderBadge={orderBadge}
-          onOrder={onOrder}
-          onStats={onStats}
-        />
 
         <Animated.View
           style={[

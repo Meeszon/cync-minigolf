@@ -72,7 +72,7 @@ label and the list shrink about evenly (a layout choice for the smaller phone; o
 size everything is where the walkthrough puts it).
 
 Bottom nav, the round's version: 72 tall at the safe area's bottom, columns `1fr 140 1fr`,
-Order and Scores (Lucide `list-ordered`; Stats until the round starts, doing nothing) 56 square at
+Order and Scores (Lucide `list-ordered`; Stats until the round starts, opening Course stats) 56 square at
 70%, and the **cup** in the centre (DECISIONS › The nav's centre: an 88 square button, a sunken
 dish of radius 34 with a white collar to 38, the hole number inside in display 500 22, −0.5
 tracking, each number nudged to its optical centre). The row stands 8 above the safe area's bottom.
@@ -94,8 +94,8 @@ tracking, each number nudged to its optical centre). The row stands 8 above the 
   showing the venue logo. Unlike a turn, no ball waits at next up, as nobody is up yet.
 - No list (it is laid out but hidden: opacity 0, 24 lower).
 - Nav cup: number 1. Not a button. The
-  right tab is Stats, doing nothing (Stats is not opened from a round); it cross-fades to Scores
-  as the round starts (the shared fade swap).
+  right tab is Stats: it opens Course stats over the round (owner, 15 Dec; docs/screens/stats.md),
+  whose cup leads back here. It cross-fades to Scores as the round starts (the shared fade swap).
 
 ### 2. The instruction video sheet (Not started only)
 
@@ -391,11 +391,14 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
   with the Glide (docs/screens/group-in-round.md); × or Back to the round glides back. The round
   goes on underneath; a hole in one meanwhile skips its moment, and Results waits for it to close.
 - The Scores tab (right in the nav) glides Scores in from the right once the round is on; the
-  cup glides the hole back (docs/screens/scores.md).
+  cup glides the hole back (docs/screens/scores.md). Before the round starts that tab is Stats,
+  opening Course stats over the round (docs/screens/stats.md).
+- The cup always leads to the hole, never to Scores: from Scores, and from Order or Stats over the
+  round, even when Order was opened from Scores.
 - "Hole N" and the pen open the hole picker on this screen; ✓, the title, the ring, the Scores
   tab and Order close it and send; × closes it and sends nothing (docs/screens/fix-score.md).
 - Order (left in the nav) opens Order over the round (docs/screens/order.md), with the hole
-  picker open too: it saves the picker's changes first. Stats is not opened from a round.
+  picker open too: it saves the picker's changes first. Stats opens only before the round starts.
 - The round ending → Results → Return balls → Join a round.
 - There is no swipe back (as on every Glide screen).
 
