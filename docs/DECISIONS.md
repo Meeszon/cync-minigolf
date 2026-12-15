@@ -416,3 +416,5 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Stepping back is a `tap`.** A step that lands on the sensed count plays `tap` instead of `tick`, so you feel the fix come undone as the line goes; every other step stays a `tick`. The 150 ms gap still applies.
 - **VoiceOver** says ", changed" whenever the line shows (before, only for a draft not sent yet).
 - **Not taken from the prototypes:** absorbing the next press after the stop, and a "Counted" word under the number.
+
+**Platforms: an iOS App Clip, and a web app for everyone else (owner, 2026-12-15):** guests open the round from a link or QR. On iPhone that opens an App Clip (no App Store download); where an App Clip can't open (Android, older iPhones), the same link opens the web app. One codebase serves both: iOS (Expo, with the App Clip as a target) and web (Expo web). The front end is the production app, not a demo; text is written for translation later (English first).
