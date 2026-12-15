@@ -15,8 +15,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "jest",
+    "check": "npm run typecheck && npm run lint && npm run knip && npm test",
     "e2e": "maestro test .maestro",
-    "postinstall": "setup-skia-web public"
+    "postinstall": "setup-skia-web public",
+    "prepare": "simple-git-hooks"
   },
   "dependencies": {
     "@expo-google-fonts/fraunces": "^0.4.1",
@@ -64,7 +66,9 @@
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",
     "knip": "^6.56.0",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
+    "simple-git-hooks": "^2.14.0",
     "typescript": "~6.0.3"
   },
   "jest": {
@@ -79,5 +83,8 @@
     "modulePathIgnorePatterns": [
       "<rootDir>/.claude/"
     ]
+  },
+  "simple-git-hooks": {
+    "pre-commit": "node_modules/.bin/lint-staged"
   }
 }

@@ -12,9 +12,9 @@ The front end of a venue minigolf companion app: guests join a round from a rece
 
 ## Commands
 
-`npm run typecheck` · `npm run lint` · `npm test` · `npm start` (Expo Go) · `npm run web`
+`npm run typecheck` · `npm run lint` · `npm test` · `npm start` (Expo Go) · `npm run web` · `npm run check` (typecheck, lint, knip and every test)
 
-All must pass before a commit.
+A commit runs prettier, eslint and tsc, and the tests related to the staged files (whole-screen tests only when their screen is staged); CI runs everything plus a web export.
 
 ## Where things go
 
