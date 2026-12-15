@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
-import { Screen } from '@/components/screen/screen';
+import { LoadingView } from '@/components/screen/loading-view';
 import { roundStore, useRound } from '@/round/app-round';
 import { BackToJoin } from '@/screens/back-to-join';
 import { ResultsScreen } from '@/screens/results/results-screen';
@@ -32,7 +32,7 @@ export default function ResultsRoute() {
   const onShare = useCallback(() => glide.go(1, () => router.push('/share')), [glide]);
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
-  if (!round || !game) return <Screen>{null}</Screen>;
+  if (!round || !game) return <LoadingView />;
 
   return (
     <GlideProvider value={glide}>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { AccessibilityInfo } from 'react-native';
 import { useReducedMotion, type SharedValue } from 'react-native-reanimated';
 
+import { announce } from '@/components/announce';
 import type { BallPose } from '@/components/ball';
 import type { BallDialHandle } from '@/components/dial/ball-dial';
 
@@ -61,7 +61,7 @@ export function useMomentRun(
       setPassed(false);
       setRun({ id: momentId, kind, reduced: reduceMotion, source });
       onStep(momentId, 'started');
-      AccessibilityInfo.announceForAccessibility(announcement);
+      announce(announcement);
     };
     const handle = dial.current;
     if (handle) handle.lend(seat, begin);

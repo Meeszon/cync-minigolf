@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
-import { Screen } from '@/components/screen/screen';
+import { LoadingView } from '@/components/screen/loading-view';
 import type { BallId } from '@/domain';
 import { roundStore, useRound } from '@/round/app-round';
 import { BackToJoin } from '@/screens/back-to-join';
@@ -66,7 +66,7 @@ export default function PickBallRoute() {
   );
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
-  if (!round || !players) return <Screen>{null}</Screen>;
+  if (!round || !players) return <LoadingView />;
 
   return (
     <GlideProvider value={glide}>

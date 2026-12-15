@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
-import { Screen } from '@/components/screen/screen';
+import { LoadingView } from '@/components/screen/loading-view';
 import { roundStore, useRound } from '@/round/app-round';
 import { BackToJoin } from '@/screens/back-to-join';
 import { PickCourseScreen } from '@/screens/pick-course/pick-course-screen';
@@ -44,7 +44,7 @@ export default function PickCourseRoute() {
   );
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
-  if (!round || !courses?.length) return <Screen>{null}</Screen>;
+  if (!round || !courses?.length) return <LoadingView />;
 
   return (
     <GlideProvider value={glide}>

@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
@@ -10,7 +10,12 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { loadGlyphFont, preloadBallArt } from '@/components/ball';
 import { cssGradient } from '@/components/ground';
 import { glideStackOptions } from '@/components/motion';
+import { ERROR_COPY } from '@/components/screen/error-copy';
+import { ErrorView } from '@/components/screen/error-view';
+import { LoadingView } from '@/components/screen/loading-view';
+import { removePageSplash } from '@/components/screen/page-splash';
 import { DevTools } from '@/dev/dev-tools';
+import { reportError } from '@/monitoring/report-error';
 import { roundStore, useRound } from '@/round/app-round';
 import { OrderLayer } from '@/screens/order/order-layer';
 import { useLoadedVenue } from '@/theme/fonts/use-loaded-venue';
@@ -24,6 +29,22 @@ void SplashScreen.preventAutoHideAsync();
 
 // A table's code can open the app on Order: Join is then under it.
 export const unstable_settings = { anchor: 'index' };
+
+// In place of the whole layout, so it brings its own theme (the venue's, before any course).
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  const venueId = useVenueStore((state) => state.venueId);
+  useEffect(() => reportError(error), [error]);
+  return (
+    <ThemeProvider venue={venues[venueId]}>
+      <ErrorView
+        title={ERROR_COPY.title}
+        line={ERROR_COPY.line}
+        retryLabel={ERROR_COPY.retry}
+        onRetry={() => void retry()}
+      />
+    </ThemeProvider>
+  );
+}
 
 export default function RootLayout() {
   const venueId = useVenueStore((state) => state.venueId);
@@ -59,7 +80,17 @@ export default function RootLayout() {
     void roundStore.getState().resume();
   }, []);
 
-  if (!venue) return null;
+  // The loading view below looks like the web page's splash, so it hands over unseen.
+  useEffect(removePageSplash, []);
+
+  // On iOS the native splash still covers this until the venue is ready.
+  if (!venue) {
+    return (
+      <ThemeProvider venue={venues[venueId]}>
+        <LoadingView mark />
+      </ThemeProvider>
+    );
+  }
 
   const glide = glideStackOptions(reduceMotion);
 

@@ -2,7 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
-import { Screen } from '@/components/screen/screen';
+import { LoadingView } from '@/components/screen/loading-view';
 import { roundStore, useRound } from '@/round/app-round';
 import { BackToJoin } from '@/screens/back-to-join';
 import { useOrderCover } from '@/screens/order/use-order-cover';
@@ -31,7 +31,7 @@ export default function ReturnBallsRoute() {
   const order = useOrderCover(glide, statsOn ? openStats : undefined);
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
-  if (!round || !game) return <Screen>{null}</Screen>;
+  if (!round || !game) return <LoadingView />;
 
   return (
     <GlideProvider value={glide}>

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { BallWarmup } from '@/components/ball';
 import { GlideProvider, useGlideScreen } from '@/components/motion';
-import { Screen } from '@/components/screen/screen';
+import { LoadingView } from '@/components/screen/loading-view';
 import { useOrder } from '@/order/app-order';
 import { roundStore, useRound } from '@/round/app-round';
 import { JoinScreen } from '@/screens/join/join-screen';
@@ -82,7 +82,7 @@ export default function JoinRoute() {
     [],
   );
 
-  if (status === 'resuming') return <Screen>{null}</Screen>;
+  if (status === 'resuming') return <LoadingView />;
 
   return (
     <GlideProvider value={glide}>

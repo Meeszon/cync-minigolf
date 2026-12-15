@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
-import { AccessibilityInfo, Keyboard } from 'react-native';
+import { Keyboard } from 'react-native';
 
+import { announce } from '@/components/announce';
 import { haptics, useTimeline } from '@/components/motion';
 import { cleanName, type BallId, type Player } from '@/domain';
 import type { SendResult } from '@/round';
@@ -178,7 +179,7 @@ export function usePickFlow({
     if (cleanName(current.current.name) === '') {
       send({ type: 'noName' });
       haptics.error();
-      AccessibilityInfo.announceForAccessibility(MESSAGES.noName);
+      announce(MESSAGES.noName);
       return;
     }
     if (!send({ type: 'save' })) return;

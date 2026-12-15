@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
-import { Screen } from '@/components/screen/screen';
+import { LoadingView } from '@/components/screen/loading-view';
 import { useRound } from '@/round/app-round';
 import { BackToJoin } from '@/screens/back-to-join';
 import { ShareScreen } from '@/screens/share/share-screen';
@@ -25,7 +25,7 @@ export default function ShareRoute() {
   const onClose = useCallback(() => glide.go(-1, () => router.back()), [glide]);
 
   if (status === 'idle' || status === 'wrongCode') return <BackToJoin />;
-  if (!view) return <Screen>{null}</Screen>;
+  if (!view) return <LoadingView />;
 
   return (
     <GlideProvider value={glide}>

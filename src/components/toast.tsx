@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   FadeOut,
   ReduceMotion,
@@ -11,6 +11,7 @@ import Animated, {
 import { useTheme } from '@/theme/theme-provider';
 import { motion } from '@/theme/motion';
 
+import { announce } from './announce';
 import { bezier, evenWhenReduced } from './motion';
 import { ThemedText } from './themed-text';
 
@@ -28,7 +29,7 @@ export function useToast() {
   const show = useCallback((next: string) => {
     if (timer.current) clearTimeout(timer.current);
     setMessage(next);
-    AccessibilityInfo.announceForAccessibility(next);
+    announce(next);
     timer.current = setTimeout(() => {
       timer.current = null;
       setMessage(null);
@@ -86,7 +87,6 @@ export function Toast({ message, bottom, style }: ToastProps) {
           key={message}
           entering={toastIn(reduceMotion)}
           exiting={FadeOut.duration(theme.motion.toast.out).reduceMotion(ReduceMotion.Never)}
-          accessibilityRole="alert"
           style={[
             {
               maxWidth: theme.layout.toastMaxWidth,
