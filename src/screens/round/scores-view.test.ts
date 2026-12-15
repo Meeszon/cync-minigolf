@@ -190,6 +190,7 @@ describe('cellOf', () => {
     hole: 1,
     par: 2,
     strokes,
+    sensed: strokes,
     finish,
     counted: finish !== null && strokes > 0,
     holeInOne: false,

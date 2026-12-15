@@ -29,6 +29,8 @@ export interface FixCell {
   strokes: number | null;
   /** The number − and + start from (0 for a dash). */
   value: number;
+  /** What the sensors counted; a `value` away from it is a fix, drafted or sent. */
+  sensed: number;
   limits: FixLimits;
   accessibilityLabel: string;
 }
@@ -100,16 +102,15 @@ export function fixView(
     const score = game.scores.find((s) => s.ball === ball)?.holes.find((h) => h.hole === hole);
     const live = game.activeBall === ball && game.currentHole === hole;
     const limits = fixLimits(score, live, cap);
-    const game0 = score?.strokes ?? 0;
+    const sensed = score?.sensed ?? 0;
     const typed = draft[draftKey(ball, hole)];
     const value =
       limits.editable && typed !== undefined
         ? Math.max(limits.min, Math.min(limits.max, typed))
-        : game0;
+        : (score?.strokes ?? 0);
     // A ball still playing shows its count (0 too); elsewhere no strokes is a dash.
     const counts = (n: number) => n > 0 || (limits.editable && limits.min === 0);
     const strokes = counts(value) ? value : null;
-    const changed = limits.editable && typed !== undefined && value !== game0;
     const said =
       strokes === null ? (limits.editable ? 'no strokes' : 'still to play') : strokesSaid(value);
     return {
@@ -119,8 +120,9 @@ export function fixView(
       color: colorsOf(round.balls.find((b) => b.id === ball)?.colorName ?? '').fill,
       strokes,
       value,
+      sensed,
       limits,
-      accessibilityLabel: `${name}, hole ${hole}: ${said}${changed ? ', changed' : ''}`,
+      accessibilityLabel: `${name}, hole ${hole}: ${said}${value !== sensed ? ', changed' : ''}`,
     };
   });
 

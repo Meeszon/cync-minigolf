@@ -18,6 +18,7 @@ import { cardEvents, courseInPlay } from './courses';
 
 interface HoleTrack {
   strokes: number;
+  sensed: number;
   /** "Left" is not stored: it follows from the ball being further on. */
   finish: 'holed' | 'capped' | null;
   holedFirstStroke: boolean;
@@ -95,6 +96,7 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
           furthest: -1,
           holes: holes.map(() => ({
             strokes: 0,
+            sensed: 0,
             finish: null,
             holedFirstStroke: false,
             holedSeq: 0,
@@ -239,6 +241,7 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
       // OPEN: Cap reached (strokes past the cap are not counted)
       if (hole.finish !== null) continue;
       hole.strokes += 1;
+      hole.sensed += 1;
       fold.lastStroke = { ball: event.ball, hole: i };
       // The sensor decides: a ball that strokes is in play, put on the tee or not.
       fold.inPlay[i] = event.ball;
@@ -248,6 +251,7 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
       if (hole.finish === null) {
         // Holing counts as a stroke, so holing at 0 is a hole in one.
         hole.strokes = Math.max(hole.strokes, 1);
+        hole.sensed = Math.max(hole.sensed, 1);
         hole.holedFirstStroke = hole.strokes === 1;
         fold.lastDone[i] = event.ball;
         // A later fix does not take the coupon back.
@@ -273,6 +277,7 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
         hole: h.number,
         par: h.par,
         strokes: t.strokes,
+        sensed: t.sensed,
         finish,
         counted: finish !== null && t.strokes > 0,
         holeInOne,

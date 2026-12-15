@@ -73,6 +73,8 @@ export const motion = {
     captionOut: 160,
     captionDrift: 4,
     count: { duration: 200, from: -6, opacity: 0.2 },
+    /** The edited mark: in widening from `from` of its width, out faster (CSS ease-out). */
+    editMark: { in: 180, out: 140, from: 0.4 },
   },
   holeInOne: {
     /** The dial line goes as the hole opens under the ball (0.06–0.30 s) and is back with the pass. */

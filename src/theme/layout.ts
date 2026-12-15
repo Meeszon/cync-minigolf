@@ -153,6 +153,8 @@ export const fixLayout = {
   /** Drawn: no font has a dash on centre. */
   dashWidth: 9,
   dashHeight: 2.5,
+  /** The line under an edited score; `below` from the count's middle to its own, clear of − and +. */
+  editMark: { width: 10, height: 2, opacity: 0.5, below: 17 },
   dot: 5,
   markOpacity: 0.85,
   markGap: 6,

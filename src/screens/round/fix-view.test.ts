@@ -90,6 +90,7 @@ describe('fixLimits', () => {
     hole: 1,
     par: 2,
     strokes,
+    sensed: strokes,
     finish,
     counted: finish !== null && strokes > 0,
     holeInOne: false,
@@ -157,11 +158,21 @@ describe('fixView', () => {
     expect(v.cards[0].fixed).toBe(false);
   });
 
-  it('a score a phone fixed is no change here, and dots its card', () => {
+  it('a score a phone fixed reads as changed, beside what the sensors counted; its card dots', () => {
     const v = view(midRound(['fix', 1, 'pink', 3]), 1);
-    expect(v.cells.some((c) => c.accessibilityLabel.endsWith('changed'))).toBe(false);
-    expect(v.cells[2].strokes).toBe(3);
+    expect(v.cells.map((c) => c.accessibilityLabel.endsWith(', changed'))).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    expect(v.cells[2]).toMatchObject({ strokes: 3, value: 3, sensed: 4 });
     expect(v.cards.map((c) => c.fixed)).toEqual([true, false, false]);
+  });
+
+  it('a draft back on the sensed count is no change, even over a fix', () => {
+    const v = view(midRound(['fix', 1, 'pink', 3]), 1, { [draftKey('pink', 1)]: 4 });
+    expect(v.cells[2]).toMatchObject({ value: 4, sensed: 4 });
+    expect(v.cells[2].accessibilityLabel).toMatch(/: 4 strokes$/);
   });
 
   it('a skipped hole shows a dash that can be filled in', () => {

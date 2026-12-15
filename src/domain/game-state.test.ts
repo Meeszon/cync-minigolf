@@ -558,6 +558,18 @@ describe('gameState', () => {
       expect(scoreOf(state, 'C')).toMatchObject({ total: 2, vsPar: 0 });
     });
 
+    it('keeps what the sensors counted beside the fix', () => {
+      const state = play([firstHole, allAtTee(2), fix(1, 'C', 2), fix(1, 'B', 3)]);
+      expect(holeOf(state, 'C', 1)).toMatchObject({ strokes: 2, sensed: 4 });
+      expect(holeOf(state, 'B', 1)).toMatchObject({ strokes: 3, sensed: 3, fixed: true });
+      expect(holeOf(state, 'A', 2)).toMatchObject({ strokes: 0, sensed: 0 });
+    });
+
+    it('counts holing at no strokes as one sensed', () => {
+      const state = play([allAtTee(1), holeOut(1, 'A', 0), fix(1, 'A', 2)]);
+      expect(holeOf(state, 'A', 1)).toMatchObject({ strokes: 2, sensed: 1 });
+    });
+
     it('corrects an unfinished hole', () => {
       const state = play([allAtTee(1), stroke(1, 'A'), tee(2, 'A'), fix(1, 'A', 4)]);
       expect(holeOf(state, 'A', 1)).toMatchObject({ strokes: 4, finish: 'left', counted: true });
@@ -576,7 +588,7 @@ describe('gameState', () => {
         fix(1, 'A', 1),
         stroke(1, 'A'),
       ]);
-      expect(holeOf(state, 'A', 1)).toMatchObject({ strokes: 2, finish: null });
+      expect(holeOf(state, 'A', 1)).toMatchObject({ strokes: 2, sensed: 3, finish: null });
       expect(state.activeBall).toBe('A');
     });
 

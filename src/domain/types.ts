@@ -125,6 +125,8 @@ export interface HoleScore {
   hole: number;
   par: number;
   strokes: number;
+  /** What the sensors counted, before any fix. */
+  sensed: number;
   finish: HoleFinish | null;
   /** The hole is done and has strokes. */
   counted: boolean;

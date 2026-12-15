@@ -37,7 +37,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `TextField` + `useFieldFocus`: `fields/text-field.tsx`, `fields/use-field-focus.ts`. Text field with focus ring and error shake. Name.
 - `CodeBoxes`: `code/code-boxes.tsx`. One box per code digit, with shake and accepted animation. Join.
 - `Keypad`: `code/keypad.tsx`. 3 × 4 number pad. Join.
-- `ScoreStepper`: `scores/score-stepper.tsx`. − count + for one player; one adjustable VoiceOver control. Fix.
+- `ScoreStepper`: `scores/score-stepper.tsx`. − count + for one player; one adjustable VoiceOver control. A count away from `sensed` (what the sensors counted) has the edited line under it; a step back onto `sensed` is a `tap`, every other step a `tick`. Fix.
 
 ## Balls and the dial
 

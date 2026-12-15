@@ -28,6 +28,7 @@ state `use-fix-score.ts`; the rail `hole-rail.tsx`, its per-frame math `hole-rai
 | The dot on a card | any score on the hole `fixed`, or a change here not sent yet |
 | Rows, their order, names, dots | `game.turnOrder`, `game.players`, `round.balls[].colorName` |
 | A stepper's count | the draft if there is one, else `scores[ball].holes[hole].strokes` |
+| The line under a count | the count away from `scores[ball].holes[hole].sensed` (what the sensors counted, kept beside any fix): a fix, drafted or sent |
 | A dash | no strokes, where that is not a count (a skipped hole, a ball still to play the hole) |
 | − / + limits | `fixLimits` (below), the cap from the venue's rules (`strokeCap`) |
 | The caption | the centred hole: the hole being played with an earlier one to go to, or any other hole |
@@ -97,6 +98,10 @@ the name (no bold, no dimmed row while open); in place of the vs par and the cou
 (display 700 16, centred from the font's metrics; a dash is a drawn 9 × 2.5 bar), + likewise. The
 stepper reaches 8 into the row's right padding (the circle 8 from the row's edge). No dot under the count while open. The turn
 highlight fades out.
+- **Edited** (owner, 15 Dec): a count away from what the sensors counted (changed here, or fixed
+  and sent before) has a short line under it: 10 × 2, radius 1, the text colour at 50%, centred,
+  its middle 17 below the count's middle (clear of the − and + circles). A count as the sensors
+  counted it has none. `fixLayout.editMark`.
 
 **The 13 mini**: the band is 35 shorter; the rail and caption (212) centre in what is left. With 6
 players, the tightest, the rows grow to 51 and the band is 183: the rail's padding overhangs it by
@@ -129,10 +134,13 @@ swipe up or down).
 ### 3. Stepping
 
 Each row is its own stepper: − and + step one stroke, with a `tick`; the count pops in (from 6
-above at 20%). At a limit the button is at 30% and does nothing. VoiceOver reads each stepper as
-one adjustable control ("Sam, hole 3: 2 strokes, changed"). Stepping back to the game's count
-undoes the change: nothing is sent for it and the card's dot goes (unless the hole was fixed
-before). There is no undo button (DECISIONS › Scores page and hole picker).
+above at 20%). At a limit the button is at 30% and does nothing. A step away from the sensed count
+draws the edited line in; a step that lands back on it is a `tap` instead of the `tick`, and the
+line goes (owner, 15 Dec: you feel the fix come undone). VoiceOver reads each stepper as one
+adjustable control, ", changed" while it is edited ("Sam, hole 3: 2 strokes, changed"), sent or
+not. Stepping back to the game's count undoes the change: nothing is sent for it and the card's
+dot goes (unless the hole was fixed before). Stepping a sent fix back to the sensed count sends
+that count as a fix. There is no undo button (DECISIONS › Scores page and hole picker).
 
 ### 4. Closing (✓, the title, the ring, Scores, Order)
 
@@ -170,7 +178,8 @@ still count.
 
 No scale or movement anywhere: the cards keep their size (they still fade by distance and still
 cross-fade their colour), the rail fades in and out over 200 ms, a flick still coasts (it is the
-user's own gesture), a tapped card jumps to the centre, the caption and count only fade.
+user's own gesture), a tapped card jumps to the centre, the caption and count only fade, the
+edited line only fades (no widening).
 
 ## Motion
 
@@ -188,7 +197,9 @@ Closing:
 
 While open: captions cross-fade in place: the new one fades in rising 4 (200, `out`) as the old
 fades out rising 4 (160, CSS ease-out); the count pops on − / + (from 6 above at 20%, 200,
-`out`).
+`out`). The edited line draws in as a step makes the count edited: fading in and widening from 40%
+(180, `out`); it goes as a step lands back on the sensed count (140, CSS ease-out). Only this
+phone's steps animate it: a new hole, a fix from another phone or opening sets it at once.
 
 The ground, the header row, the list's bottom and the nav never move or fade.
 
@@ -227,7 +238,7 @@ The ground, the header row, the list's bottom and the nav never move or fade.
 | Component | API | Notes |
 |---|---|---|
 | `HoleRail` (`screens/round/hole-rail.tsx`) | `shown`, `instant`, `top`/`bottom` band, `cards`, `hole`, `caption`, `onGoTo` | |
-| `ScoreStepper` (`components/scores/score-stepper.tsx`) | `strokes` (null: dash), `value`, `min`, `max`, `editable`, `onStep(±1)`, `accessibilityLabel`, `name` | the count pops on its own changes |
+| `ScoreStepper` (`components/scores/score-stepper.tsx`) | `strokes` (null: dash), `value`, `sensed`, `min`, `max`, `editable`, `onStep(±1)`, `accessibilityLabel`, `name` | the count pops on its own changes; a `value` away from `sensed` has the edited line, a step onto `sensed` is a `tap` |
 | `RankList` | a row's `editor` swaps with its note and count, the trailing box as wide as the stepper; `editRowHeight`: the rows grow to it while `editing` | |
 | `useFadeSwap` / `FadeSwapView` | new: `timing` (`out`, `in`, `delay`) | the dial's 140 / 280 after 170 |
 | Text variants | new: `railNumber`, `railTag`, `introBold` | |

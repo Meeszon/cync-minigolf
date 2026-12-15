@@ -287,6 +287,7 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 | Your group, Group in round | A friend's ball drops into a seat live, as it lands | `soft` |
 | In round | First ball lands on the tee · your turn · another player's ball rolls in · a new hole (Haptics in round) | `tap` · `thud` · `soft` · `tick` |
 | Fix a score | A stepper steps | `tick` |
+| Fix a score | A step lands back on what the sensors counted (the fix undone, the edited line goes) | `tap` |
 | Fix a score | Each card the hole rail passes, by finger, coast or a tapped card's glide (40 ms floor) | `tick` |
 | Fix a score | The fix is saved | `tap`, once every fix Done sent has come back ok (nothing on failure: the toast) |
 | Hole in one | The ball drops in · "Hole in one!" · Keep playing's coupon lands in the Order tab | `thud` · `success` · `tap` |
@@ -406,3 +407,11 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **VoiceOver unchanged:** the label stays hidden and the live spot says it ("Name to putt, N strokes on hole H" / "Name is up: place the ball in the white circle").
 
 **Order's pill leaves out the tax (owner, 2026-12-15):** View order / Add to tab shows the order before tax with the coupon taken off ("Free" for $0). The tax shows from Your order on, where the button and the Total row carry the full total.
+
+**An edited score is marked (owner, 2026-12-15):** after prototyping in the hole picker, a score away from what the sensors counted gets a short line under it; the counted number itself is the stop. Spec: docs/screens/fix-score.md › The list, Stepping.
+
+- **The line marks the edit, not the count.** 10 × 2, radius 1, the text colour at 50%, centred 17 under the count's middle, clear of − and +. It shows while the stepper's number differs from the sensors' count, whether the fix is a draft here or was sent before (by any phone); an unedited row shows nothing. It draws in fading and widening from 40% (180 ms, `out`) and fades back (140 ms, CSS ease-out); Reduce Motion only fades it. Only this phone's steps animate it.
+- **The count kept beside the fix.** `HoleScore.sensed` is what the sensors counted, kept beside `strokes` (which a `scoreFixed` overwrites); strokes after a fix on the hole being played add to both.
+- **Stepping back is a `tap`.** A step that lands on the sensed count plays `tap` instead of `tick`, so you feel the fix come undone as the line goes; every other step stays a `tick`. The 150 ms gap still applies.
+- **VoiceOver** says ", changed" whenever the line shows (before, only for a draft not sent yet).
+- **Not taken from the prototypes:** absorbing the next press after the stop, and a "Counted" word under the number.

@@ -92,6 +92,7 @@ export const PlayerList = memo(function PlayerList({
         <ScoreStepper
           strokes={cell.strokes}
           value={cell.value}
+          sensed={cell.sensed}
           min={cell.limits.min}
           max={cell.limits.max}
           editable={cell.limits.editable}

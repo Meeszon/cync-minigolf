@@ -6,6 +6,7 @@ const hole = (overrides: Partial<HoleScore>): HoleScore => ({
   hole: 1,
   par: 3,
   strokes: 0,
+  sensed: 0,
   finish: null,
   counted: false,
   holeInOne: false,
