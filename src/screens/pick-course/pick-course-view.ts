@@ -11,14 +11,14 @@ function apart(i: number, pos: number) {
   return i - pos;
 }
 
-/** `still`: Reduce Motion, fades only. */
-export function islandLook(i: number, pos: number, still: boolean) {
+/** `still`: Reduce Motion, fades only. `drift`: from `islandGeometry`. */
+export function islandLook(i: number, pos: number, still: boolean, drift: number) {
   'worklet';
   const d = apart(i, pos);
   const a = Math.min(1, Math.abs(d));
   return {
     opacity: 1 - M.islandFade * a,
-    translateX: still ? 0 : -Math.sign(d) * a * M.islandDrift,
+    translateX: still ? 0 : -Math.sign(d) * a * drift,
     scale: still ? 1 : 1 - M.islandShrink * a,
   };
 }

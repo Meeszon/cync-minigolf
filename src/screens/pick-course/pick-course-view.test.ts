@@ -15,13 +15,13 @@ const [fern, slate] = venues.par.courses ?? [];
 
 describe('Pick your course motion', () => {
   it('shows the centred island whole and the next one small, nudged in and dimmed', () => {
-    expect(islandLook(0, 0, false)).toEqual({ opacity: 1, translateX: -0, scale: 1 });
-    expect(islandLook(1, 0, false)).toEqual({ opacity: 0.6, translateX: -80, scale: 0.5 });
-    expect(islandLook(0, 1, false)).toEqual({ opacity: 0.6, translateX: 80, scale: 0.5 });
+    expect(islandLook(0, 0, false, 80)).toEqual({ opacity: 1, translateX: -0, scale: 1 });
+    expect(islandLook(1, 0, false, 80)).toEqual({ opacity: 0.6, translateX: -80, scale: 0.5 });
+    expect(islandLook(0, 1, false, 80)).toEqual({ opacity: 0.6, translateX: 80, scale: 0.5 });
   });
 
   it('follows the scroll half way', () => {
-    expect(islandLook(1, 0.5, false)).toEqual({ opacity: 0.8, translateX: -40, scale: 0.75 });
+    expect(islandLook(1, 0.5, false, 80)).toEqual({ opacity: 0.8, translateX: -40, scale: 0.75 });
     expect(textLook(0, 0.5, false)).toEqual({ opacity: 0, translateX: 14 });
     expect(textLook(0, 0.25, false)).toEqual({ opacity: 0.5, translateX: 7 });
     expect(dotLook(0, 0.5)).toEqual({ width: 15, opacity: 0.7 });
@@ -30,7 +30,7 @@ describe('Pick your course motion', () => {
   });
 
   it('only fades under Reduce Motion', () => {
-    expect(islandLook(1, 0.5, true)).toEqual({ opacity: 0.8, translateX: 0, scale: 1 });
+    expect(islandLook(1, 0.5, true, 80)).toEqual({ opacity: 0.8, translateX: 0, scale: 1 });
     expect(textLook(0, 0.25, true)).toEqual({ opacity: 0.5, translateX: 0 });
   });
 

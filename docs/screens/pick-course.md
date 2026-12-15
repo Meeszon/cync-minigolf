@@ -24,13 +24,13 @@ In `src/venue/venues/par.ts` (sample facts; holes and par are counted from each 
 | Sheet (derived) | #239564 → #1D7E55 | #2F657D → #28566A |
 | Cup edge · lip (derived) | #20724D · rgba(150,220,180,.35) | #284B5E · rgba(160,205,230,.3) |
 
-Islands: `assets/courses/fern.png`, `slate.png`, 500 × 364, cropped from the owner's cutouts on one shared box (so both sit alike) and scaled to 2× the island's width.
+Islands: `assets/courses/fern.png`, `slate.png`, 500 × 364, cropped from the owner's cutouts on one shared box (so both sit alike). The island itself fills 448 × 321 of it from (2, 3) (`ISLAND_ART`); the rest is margin and Slate's baked shadow, so the layout fits the island, not the image box.
 
 ## Layout
 
 - Header 44 high at 54, 24 at the sides: Back, "Pick your course" (header 18/22), Help ? (opens the help sheet in the centred course's colours).
 - Name and line from 130 (`TitleBlock`: title 32/36, −0.5; 12 gap; body 16/22 at 85%), 300 wide, centred.
-- Carousel from 228, 332 high: slots 300 wide, centred (45 at the sides on 390). The island in each slot: 25 in from the sides, 20 from the top, 292 high, contain, scaled about 50% 55%, a drop shadow 0 6 blur 6 at 22% black (iOS layer shadow, which follows the image's alpha).
+- Carousel from 228, 332 high. The centred island is as big as fits whole (`islandGeometry`): as wide as the screen less 32 a side (20 peek + 12 gap), unless its image box would pass 292 high (from 20 in the carousel). The side island shows its near 20 at the screen's edge. Slot (snap interval) = (screen + island) / 2 − 20. On 375: island 311 × 223 (image box 347 × 253), slot 323. On 430: height-bound, island 359. A drop shadow 0 6 blur 6 at 22% black (iOS layer shadow, which follows the image's alpha).
 - Dots at 576: 8 high, 8 apart, 8 wide (22 for the centred course), 40% → 100% white.
 - Tiles at 616, 72 high, 24 in from the sides, 3 columns 10 apart, radius 20, 16% black: the label (`factLabel` 13/16, 70%) over the value (`factValue` 600 20/24, centred with `centredNumberStyle`), 4 apart, the pair centred. Skill is 3 pips, 11 across, 1.5 white ring, filled up to the skill.
 - Button: the white pill 16 above the safe area, "Play Fern" in Fern's ink / "Play Slate" in Slate's.
@@ -38,15 +38,15 @@ Islands: `assets/courses/fern.png`, `slate.png`, 500 × 364, cropped from the ow
 
 ## Motion
 
-One value, `pos` = scroll x / 300, drives it all on the UI thread, 1:1 with the finger. For course i, d = i − pos, a = min(1, |d|):
+One value, `pos` = scroll x / slot, drives it all on the UI thread, 1:1 with the finger. For course i, d = i − pos, a = min(1, |d|):
 
-- Island: translateX −sign(d) · a · 80, scale 1 − 0.5a, opacity 1 − 0.4a.
+- Island: translateX −sign(d) · a · drift, scale 1 − 0.5a about its centre, opacity 1 − 0.4a. drift = a quarter of the island's width (78 on 375), so a side island's near edge stays where it peeks.
 - Name, line, tile values and the button's label: opacity max(0, 1 − 2|d|), translateX −28d (each course has its own copy, stacked).
 - Dot: width 8 + 14 · max(0, 1 − |d|), opacity 0.4 + 0.6 · max(0, 1 − |d|).
 - Ground: Fern's always under; Slate's over it at max(0, 1 − |d|).
 - Header buttons: fill and edge mixed between the courses' by `pos`.
 - Release: the native snap (`snapToInterval`, deceleration `fast`), which keeps the flick's speed. A tap on the side island scrolls to it.
-- Reduce Motion: no drift or scale, fades only; a tap or VoiceOver step jumps.
+- Reduce Motion: no drift or scale, fades only (the side island peeks the same, full size); a tap or VoiceOver step jumps.
 - Arrival and leaving: the app's glide; the grounds and header hold still.
 
 ## Haptics and VoiceOver
@@ -56,6 +56,7 @@ One value, `pos` = scroll x / 300, drives it all on the UI thread, 1:1 with the 
 
 ## Differences from the board
 
+- The board's islands are 250 wide (contain in 250 × 292, so about 224 of island) with drift 80; on the phone that left little island and, unsized, the image ran off the right edge (13 mini, 15 Dec). The app fits the island to the width instead, peek 20.
 - The board settles with a critically damped spring; the app uses the native snap (same feel, keeps the flick).
 - The islands' gentle bob in the canvas CSS is not applied on the board, so not built.
 - Sheet tones and the nav cup's colours per course are derived, not designed (OPEN: PAR's ground before a pick).

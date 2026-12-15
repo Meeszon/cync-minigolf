@@ -29,7 +29,13 @@ import { holesOf, parOf, withCourse } from '@/venue/course';
 import { SKILL_LEVELS, type CourseId, type VenueCourse } from '@/venue/types';
 
 import { HELP_COPY } from '../help-copy';
-import { PICK_COURSE, pickCourseFrame } from './pick-course-layout';
+import {
+  PICK_COURSE,
+  islandGeometry,
+  pickCourseFrame,
+  snapOffset,
+  type IslandGeometry,
+} from './pick-course-layout';
 import {
   courseAt,
   courseSaid,
@@ -63,7 +69,8 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
   const buttonTop = height - buttonBottom - theme.layout.buttonHeight;
   const frame = pickCourseFrame(headerBottom, buttonTop);
   const count = courses.length;
-  const side = (width - L.slot) / 2;
+  const geometry = islandGeometry(width, frame.islandHeight, count);
+  const { slot } = geometry;
 
   const [start] = useState(() =>
     Math.max(
@@ -71,11 +78,11 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
       courses.findIndex((c) => c.id === startId),
     ),
   );
-  const [startOffset] = useState(() => ({ x: start * L.slot, y: 0 }));
+  const [startOffset] = useState(() => ({ x: snapOffset(start, slot), y: 0 }));
   const [index, setIndex] = useState(start);
   const scroller = useAnimatedRef<Animated.ScrollView>();
-  const x = useSharedValue(start * L.slot);
-  const pos = useDerivedValue(() => x.get() / L.slot);
+  const x = useSharedValue(snapOffset(start, slot));
+  const pos = useDerivedValue(() => x.get() / slot);
   const dragging = useSharedValue(false);
   const coasting = useSharedValue(false);
   const landed = useSharedValue(start);
@@ -108,8 +115,8 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
 
   const goTo = (i: number) => {
     if (i < 0 || i >= count || i === landed.get()) return;
-    if (reduceMotion) x.set(i * L.slot);
-    scroller.current?.scrollTo({ x: i * L.slot, animated: !reduceMotion });
+    if (reduceMotion) x.set(snapOffset(i, slot));
+    scroller.current?.scrollTo({ x: snapOffset(i, slot), animated: !reduceMotion });
   };
 
   const backTint = useButtonTint(pos, courses);
@@ -170,14 +177,14 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
             ref={scroller}
             horizontal
             showsHorizontalScrollIndicator={false}
-            snapToInterval={L.slot}
+            snapToInterval={slot}
             decelerationRate="fast"
             disableIntervalMomentum
             scrollEventThrottle={16}
             onScroll={onScroll}
             contentOffset={startOffset}
             contentContainerStyle={{
-              width: width - L.slot + count * L.slot,
+              width: geometry.contentWidth,
               height: frame.carouselHeight,
             }}
           >
@@ -188,8 +195,7 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
                 i={i}
                 pos={pos}
                 still={reduceMotion}
-                left={side + i * L.slot}
-                height={frame.islandHeight}
+                geometry={geometry}
                 onPress={() => goTo(i)}
               />
             ))}
@@ -301,21 +307,20 @@ function Island({
   i,
   pos,
   still,
-  left,
-  height,
+  geometry,
   onPress,
 }: {
   course: VenueCourse;
   i: number;
   pos: SharedValue<number>;
   still: boolean;
-  left: number;
-  height: number;
+  geometry: IslandGeometry;
   onPress: () => void;
 }) {
-  const { island, shadow } = L;
+  const { shadow } = L;
+  const { drift } = geometry;
   const look = useAnimatedStyle(() => {
-    const { opacity, translateX, scale } = islandLook(i, pos.get(), still);
+    const { opacity, translateX, scale } = islandLook(i, pos.get(), still, drift);
     return { opacity, transform: [{ translateX }, { scale }] };
   });
   return (
@@ -323,11 +328,10 @@ function Island({
       style={[
         styles.island,
         {
-          left: left + island.inset,
-          width: L.slot - island.inset * 2,
-          top: island.top,
-          height,
-          transformOrigin: island.origin,
+          left: geometry.left + snapOffset(i, geometry.slot),
+          top: geometry.top,
+          width: geometry.width,
+          height: geometry.height,
           shadowOffset: { width: 0, height: shadow.y },
           shadowRadius: shadow.radius,
           shadowOpacity: shadow.opacity,
@@ -336,7 +340,12 @@ function Island({
       ]}
     >
       <Pressable onPress={onPress} accessible={false} style={styles.fill}>
-        <Image source={course.island} resizeMode="contain" style={styles.fill} />
+        {/* Sized outright: an unsized Image takes the asset's own 500 pt width. */}
+        <Image
+          source={course.island}
+          resizeMode="contain"
+          style={[styles.absolute, geometry.art]}
+        />
       </Pressable>
     </Animated.View>
   );
