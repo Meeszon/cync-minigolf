@@ -6,7 +6,7 @@ Course stats: every round finished at the venue today, this week or this month. 
 
 - The Stats tab in Join's nav, after the round in Return balls' nav, and on Round not started (owner, 15 Dec: the right tab is Stats until the round starts). Once the round has started the nav's right tab is Scores.
 - Only when the venue has Stats (`features.stats`); otherwise the tab is not there and nothing opens it.
-- A route (`/stats`) that glides in from the right, where Stats sits in the nav, like the app's other pages (`glideStackOptions`); the screen under it glides out to the left. The nav keeps the look and place of the screen it came from with Stats lit, and holds still while the content glides: Join's cup (+), the cup with the flag after the round, or the round's nav with the hole number before it starts (`pageCentre`). The centre leads back (the glide reversed); over the round, to the hole. Stats stays lit if the round starts meanwhile.
+- A route (`/stats`) that glides in from the right, where Stats sits in the nav, like the app's other pages (`glideStackOptions`); the screen under it glides out to the left. The nav keeps the look and place of the screen it came from with Stats lit, and holds still while the content glides: Join's ring (+), the ring with the flag after the round, or the round's with the hole number before it starts (`pageCentre`). The centre leads back (the glide reversed); over the round, to the hole. Stats stays lit if the round starts meanwhile.
 - Order opens over Stats from the nav, as over any screen (`useOrderCover`).
 - From Order's Stats tab: Order closes and the screen under it opens Stats, Stats gliding in as Order goes (2026-12-15). Over Stats itself the tab just closes Order.
 - The round under Stats goes on: it is covered as under Your group. Return balls under Stats: if the desk takes the balls back meanwhile, Return balls waits until Stats is gone, then goes on to Join (it does that for any cover).
@@ -40,7 +40,7 @@ There is no backend (OPEN: Stats data). Two sources, in `src/stats/`:
   - Your group: the place in a pill of the ball's light colour (min 28 wide, 22 high, 6 padding, ink 600, centred from the font's metrics); tied, a 14 node of their colour with a 2 px white ring.
   - Stretch: 48 high (40 at the tail, fading out downwards), a dashed 2 px line at 28% white in the rail column (4 on, 4 off), two bars 6 high (72% wide at 8% white, 48% at 6%), "+N" right (13/16, 60%).
   - Nobody finished a round in the period: one row, "No rounds finished yet today." (this week / this month), not designed.
-- Nav: Order · centre · Stats (lit). The centre is Join's cup, the flag's, or the round's with its number, and leads back; its glyph and collar dim. Over the round it is the round's nav (72 tall, columns `1fr 140 1fr`, 56 tabs).
+- Nav: Order · centre · Stats (lit). The centre is Join's ring, the flag's, or the round's with its number and holes played, and leads back; the ring and its glyph dim. The nav is the same Ring nav on every screen (72 tall, three equal columns).
 
 ## Motion
 

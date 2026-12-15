@@ -1,4 +1,4 @@
-import { numberNudge } from './nav-cup';
+import { numberNudge } from './nav-number';
 
 const cync = {
   fontFamily: 'Unbounded_500Medium',

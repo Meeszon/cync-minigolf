@@ -26,8 +26,8 @@ export function useRoundGeometry({
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const headerBottom = useHeaderBottom();
-  const navBottom = useNavBottom(true);
-  const navTop = height - navBottom - theme.round.navHeight;
+  const navBottom = useNavBottom();
+  const navTop = height - navBottom - theme.layout.nav.height;
 
   const geometry = useMemo(
     () =>
@@ -45,15 +45,15 @@ export function useRoundGeometry({
 
   const momentLayout = useMemo<MomentLayout>(() => {
     const inset = theme.layout.screenInset;
-    // Where the coupon drops: the Order tab's middle, or the ring's without Order.
-    const side = (width - inset * 2 - theme.round.navCentreColumn) / 2;
+    // Where the coupon drops: the Order tab's middle (the row's first third), or the ring's.
+    const third = (width - inset * 2) / 3;
     return {
       ballX: geometry.cx,
       ballY: geometry.spotY,
       radius: geometry.ballSize / 2,
       couponY: insets.top + holeInOneLayout.couponCentre,
-      orderX: orderTab ? inset + side / 2 : width / 2,
-      orderY: height - navBottom - theme.round.navHeight / 2,
+      orderX: orderTab ? inset + third / 2 : width / 2,
+      orderY: height - navBottom - theme.layout.nav.height / 2,
     };
   }, [
     orderTab,
@@ -62,7 +62,7 @@ export function useRoundGeometry({
     navBottom,
     insets.top,
     theme.layout.screenInset,
-    theme.round,
+    theme.layout.nav.height,
     width,
   ]);
 

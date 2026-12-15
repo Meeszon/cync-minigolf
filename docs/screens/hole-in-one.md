@@ -89,7 +89,7 @@ the bottom. On the 13 mini (35 shorter) the gap between the line and the buttons
 - "Keep playing": `TextButton` (white 18/22, 48 tall), its bottom 16 above the safe area (the
   artboard's 746 + 48).
 - The list dims to 30%. The nav goes down 48 and fades.
-- The Order tab's dot: 8, white, 10 in from the tab's top right (`BottomNav` `orderBadge`).
+- The Order tab's dot: 8, full white, its centre 14 up and 14 right of the icon's (`BottomNav` `orderBadge`).
 
 ## States
 

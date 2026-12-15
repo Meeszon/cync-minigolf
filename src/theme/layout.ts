@@ -24,50 +24,32 @@ export const layout = {
   fieldHeight: 64,
   /** Below the safe area (54 on the artboards, whose status bar is 47). */
   headerOffset: 7,
-  navHeight: 76,
-  /** Every nav, in a round too: how far the row stands above where the artboards put it. */
-  navLift: 8,
-  navCentreSize: 88,
-  navTabSize: 64,
-  /** The centre: a cup seen from above, radii in the 88 square. */
-  navCup: {
-    dish: 34,
-    /** Black, from the centre out; the focal point sits low, so the top inner edge is darkest. */
-    dishStops: [
-      [0, 0.13],
-      [0.5, 0.16],
-      [0.75, 0.22],
-      [0.9, 0.31],
-      [1, 0.42],
-    ],
-    dishFocusY: 0.62,
-    /** Pressed: each stop × 1.25 + 0.02 (at most 0.62), the focal point lower. */
-    pressedStops: [
-      [0, 0.1825],
-      [0.5, 0.22],
-      [0.75, 0.295],
-      [0.9, 0.4075],
-      [1, 0.545],
-    ],
-    pressedFocusY: 0.7,
-    collar: 38,
-    /** White, by radius: nothing inside the dish. */
-    collarStops: [
-      [34, 0.075],
-      [35.5, 0.06],
-      [38, 0],
-    ],
-    plus: 14,
-    plusStroke: 1.85,
-    flag: 22,
-    /** While a side tab is open. */
-    dimGlyph: 0.55,
-    dimCollar: 0.5,
-    pressedGlyph: 0.85,
-    sink: 1,
+  /** The bottom nav: one geometry on every screen, in a round too. */
+  nav: {
+    /** The row, and every tab's touch square. */
+    height: 72,
+    /** How far the row stands above the safe area's bottom (or spacing.md, with no home bar). */
+    lift: 8,
+    icon: 24,
+    /** Lucide's own weight, for the centre's + too. */
+    iconStroke: 2,
+    ring: 58,
+    ringStroke: 1.5,
+    /** The ring is the progress ring's track: the holes played brighten it from 12 o'clock. */
+    track: 0.3,
+    dot: 4,
+    /** Under the icon's box; Lucide's ink ends 3 inside it, so the dot reads 5 under the icon. */
+    dotGap: 2,
+    badge: 8,
+    /** The coupon dot's centre, up and right of the icon's. */
+    badgeOffset: 14,
+    /** An unlit icon, and the centre's glyph while a side page is open. */
+    dim: 0.6,
+    /** The ring, track and played arc together: more ink than a glyph, so it steps further back. */
+    ringDim: 0.4,
+    /** A side icon held; the centre shrinks by `motion.press.round`. */
+    iconPressed: { scale: 0.96, opacity: 0.7 },
   },
-  /** A side tab's icon while pressed; the cell never scales. */
-  navIconPressed: { scale: 0.96, opacity: 0.7 },
   codeBoxWidth: 64,
   codeBoxHeight: 76,
   codeBoxGap: 14,
@@ -132,11 +114,6 @@ export const roundLayout = {
   valueWidth: 44,
   valuePadRight: 16,
   noteWidth: 36,
-  navHeight: 72,
-  navCentreColumn: 140,
-  orderBadge: 8,
-  orderBadgeInset: 10,
-  navTab: 56,
   chevron: 18,
 } as const;
 

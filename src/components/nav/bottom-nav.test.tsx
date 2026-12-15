@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet, type ViewStyle } from 'react-native';
 
-import { layout, roundLayout } from '@/theme/layout';
 import { providersFor } from '@/testing/providers';
 import { venues } from '@/venue/venues';
 
 import { BottomNav, type NavCentre } from './bottom-nav';
+import { holesPlayed } from './nav-centre';
 
 const round: NavCentre = {
   kind: 'round',
@@ -15,7 +15,9 @@ const round: NavCentre = {
   label: 'Back to the round, hole 4',
 };
 
-async function setup(props: Partial<Parameters<typeof BottomNav>[0]> = {}) {
+type Props = Partial<Parameters<typeof BottomNav>[0]>;
+
+async function setup(props: Props = {}) {
   const onOrder = jest.fn();
   const onCentre = jest.fn();
   await render(<BottomNav centre={round} onOrder={onOrder} onCentre={onCentre} {...props} />, {
@@ -24,61 +26,71 @@ async function setup(props: Partial<Parameters<typeof BottomNav>[0]> = {}) {
   return { onOrder, onCentre };
 }
 
+const tab = (name: string) => screen.getByRole('tab', { name });
+const selected = (name: string) => tab(name).props.accessibilityState?.selected;
+
 describe('BottomNav', () => {
-  it('opens Order from its tab, with the centre selected', async () => {
-    const { onOrder, onCentre } = await setup({ onCentre: undefined });
-    fireEvent.press(screen.getByTestId('nav-order'));
+  it('is a tab list of Order, the centre and Stats', async () => {
+    await setup({ centre: { kind: 'join' } });
+    expect(screen.getByLabelText('Main')).toBeTruthy();
+    expect(screen.getAllByRole('tab').map((t) => t.props.accessibilityLabel)).toEqual([
+      'Order food and drinks',
+      'Join a round',
+      'Stats',
+    ]);
+  });
+
+  it('opens Order from its tab, with the centre selected and not a way back', async () => {
+    const { onOrder, onCentre } = await setup();
+    await fireEvent.press(tab('Order food and drinks'));
     expect(onOrder).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('nav-centre').props.accessibilityState).toMatchObject({
-      selected: true,
-    });
-    fireEvent.press(screen.getByTestId('nav-centre'));
+    expect(selected('Back to the round, hole 4')).toBe(true);
+    expect(selected('Order food and drinks')).toBe(false);
+    await fireEvent.press(tab('Back to the round, hole 4'));
     expect(onCentre).not.toHaveBeenCalled();
   });
 
-  it.each<NavCentre>([{ kind: 'join' }, { kind: 'roundOver', label: 'Your round' }, round])(
-    'on Order, lights Order and leads back from the centre ($kind)',
-    async (centre) => {
-      const { onOrder, onCentre } = await setup({ centre, active: 'order' });
-      const order = screen.getByTestId('nav-order');
-      expect(order.props.accessibilityState).toMatchObject({ selected: true, disabled: true });
-      fireEvent.press(order);
-      expect(onOrder).not.toHaveBeenCalled();
-      expect(screen.getByTestId('nav-centre').props.accessibilityState).toMatchObject({
-        selected: false,
-      });
-      fireEvent.press(screen.getByTestId('nav-centre'));
-      expect(onCentre).toHaveBeenCalledTimes(1);
-    },
-  );
+  it.each<[string, NavCentre]>([
+    ['Join a round', { kind: 'join' }],
+    ['Your round', { kind: 'roundOver', label: 'Your round' }],
+    ['Back to the round, hole 4', round],
+  ])('on Order, lights Order and leads back from the centre (%s)', async (centreName, centre) => {
+    const { onOrder, onCentre } = await setup({ centre, active: 'order' });
+    expect(tab('Order food and drinks').props.accessibilityState).toMatchObject({
+      selected: true,
+      disabled: true,
+    });
+    await fireEvent.press(tab('Order food and drinks'));
+    expect(onOrder).not.toHaveBeenCalled();
+    expect(selected(centreName)).toBe(false);
+    await fireEvent.press(tab(centreName));
+    expect(onCentre).toHaveBeenCalledTimes(1);
+  });
 
-  it('shows the coupon waiting, but not on Order itself', async () => {
+  it('says a coupon waits, but not on Order itself', async () => {
     await setup({ orderBadge: true });
-    expect(screen.getByLabelText('Order food and drinks, free coupon waiting')).toBeTruthy();
+    expect(tab('Order food and drinks, free coupon waiting')).toBeTruthy();
     await screen.unmount();
     await setup({ orderBadge: true, active: 'order' });
-    expect(screen.getByLabelText('Order food and drinks')).toBeTruthy();
+    expect(tab('Order food and drinks')).toBeTruthy();
   });
 
   it('on Stats, lights Stats and leads back from the centre', async () => {
     const onStats = jest.fn();
     const { onCentre } = await setup({ centre: { kind: 'join' }, active: 'stats', onStats });
-    const stats = screen.getByTestId('nav-stats');
-    expect(stats.props.accessibilityState).toMatchObject({ selected: true, disabled: true });
-    await fireEvent.press(stats);
+    expect(tab('Stats').props.accessibilityState).toMatchObject({ selected: true, disabled: true });
+    await fireEvent.press(tab('Stats'));
     expect(onStats).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByTestId('nav-centre'));
+    await fireEvent.press(tab('Join a round'));
     expect(onCentre).toHaveBeenCalledTimes(1);
   });
 
-  it('on Stats over the round, keeps Stats lit once the round starts, and leads back to the hole', async () => {
+  it('on Stats over the round, keeps Stats once the round starts and leads back to the hole', async () => {
     const onScores = jest.fn();
     const { onCentre } = await setup({ active: 'stats', onScores });
     expect(screen.queryByRole('tab', { name: 'Scores' })).toBeNull();
-    expect(screen.getByRole('tab', { name: 'Stats' }).props.accessibilityState).toMatchObject({
-      selected: true,
-    });
-    await fireEvent.press(screen.getByTestId('nav-centre'));
+    expect(selected('Stats')).toBe(true);
+    await fireEvent.press(tab('Back to the round, hole 4'));
     expect(onCentre).toHaveBeenCalledTimes(1);
   });
 
@@ -87,84 +99,55 @@ describe('BottomNav', () => {
     const onStats = jest.fn();
     await setup({ centre: { ...round, started: false }, onScores, onStats });
     expect(screen.queryByRole('tab', { name: 'Scores' })).toBeNull();
-    expect(screen.getByRole('tab', { name: 'Stats' })).toBeTruthy();
+    await fireEvent.press(tab('Stats'));
+    expect(onStats).toHaveBeenCalledTimes(1);
     await screen.unmount();
 
-    const { onCentre } = await setup({ onScores, onStats });
+    await setup({ onScores, onStats });
     expect(screen.queryByRole('tab', { name: 'Stats' })).toBeNull();
-    await fireEvent.press(screen.getByRole('tab', { name: 'Scores' }));
+    await fireEvent.press(tab('Scores'));
     expect(onScores).toHaveBeenCalledTimes(1);
     await screen.unmount();
 
-    await setup({ onScores, active: 'scores', onCentre });
-    expect(screen.getByRole('tab', { name: 'Scores' }).props.accessibilityState).toMatchObject({
-      selected: true,
-    });
-    await fireEvent.press(screen.getByTestId('nav-centre'));
+    const { onCentre } = await setup({ onScores, active: 'scores' });
+    expect(selected('Scores')).toBe(true);
+    await fireEvent.press(tab('Back to the round, hole 4'));
     expect(onCentre).toHaveBeenCalledTimes(1);
   });
 
-  it("calls the round's ring only once the round has started", async () => {
+  it("presses the round's centre only once the round has started", async () => {
     const onPress = jest.fn();
-    await setup({ centre: { ...round, started: false, onPress } });
-    fireEvent.press(screen.getByTestId('nav-centre'));
+    await setup({ centre: { ...round, started: false, label: 'Hole 1', onPress } });
+    await fireEvent.press(tab('Hole 1'));
     expect(onPress).not.toHaveBeenCalled();
+    await screen.unmount();
+
+    await setup({ centre: { ...round, label: 'Hole 4', onPress } });
+    await fireEvent.press(tab('Hole 4'));
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  describe('layout', () => {
-    type Host = {
-      type: string;
-      props: Record<string, unknown>;
-      children: (Host | string)[] | null;
-    };
+  it('shows the hole number in a round', async () => {
+    await setup();
+    expect(screen.getByText('4')).toBeTruthy();
+  });
 
-    function cells(): Host[] {
-      const find = (node: Host): Host | undefined => {
-        if (node.props.accessibilityLabel === 'Main') return node;
-        for (const child of node.children ?? []) {
-          if (typeof child !== 'string') {
-            const found = find(child);
-            if (found) return found;
-          }
-        }
-      };
-      const nav = find(screen.toJSON() as Host);
-      return (nav?.children ?? []) as Host[];
-    }
+  it('stands in the same place in and out of a round', async () => {
+    const place = () =>
+      StyleSheet.flatten(screen.getByLabelText('Main').props.style as ViewStyle) as ViewStyle;
+    await setup({ centre: { kind: 'join' } });
+    const join = place();
+    await screen.unmount();
+    await setup();
+    expect(place()).toEqual(join);
+  });
+});
 
-    it.each<[string, Partial<Parameters<typeof BottomNav>[0]>]>([
-      ['Join', { centre: { kind: 'join' } }],
-      ['Return balls', { centre: { kind: 'roundOver', label: 'Your round' } }],
-      ['not started', { centre: { ...round, started: false } }],
-      ['the round', {}],
-      ['Scores', { active: 'scores' }],
-      ['Order over Join', { centre: { kind: 'join' }, active: 'order' }],
-      ['Order over the round', { active: 'order' }],
-      ['Stats', { centre: { kind: 'join' }, active: 'stats' }],
-      ['Stats over the round', { centre: { ...round, started: false }, active: 'stats' }],
-    ])('on %s, each tab is the only child of its cell, at the tab size', async (_, props) => {
-      await setup(props);
-      const inRound = (props.centre ?? round).kind === 'round';
-      const tab = inRound ? roundLayout.navTab : layout.navTabSize;
-      const centre = layout.navCentreSize;
-      const [left, middle, right] = cells();
-      expect(cells()).toHaveLength(3);
-      for (const [cell, size, ids] of [
-        [left, tab, ['nav-order']],
-        [middle, centre, ['nav-centre']],
-        [right, tab, ['nav-stats', 'nav-scores']],
-      ] as const) {
-        expect(cell.children).toHaveLength(1);
-        const child = cell.children?.[0] as Host;
-        expect(ids).toContain(child.props.testID);
-        const style = StyleSheet.flatten(child.props.style as ViewStyle);
-        expect(style).toMatchObject({ width: size, height: size });
-        expect(style?.position).not.toBe('absolute');
-      }
-      expect(StyleSheet.flatten(middle.props.style as object)).toMatchObject({
-        width: inRound ? roundLayout.navCentreColumn : `${100 / 3}%`,
-        flex: 0,
-      });
-    });
+describe('holesPlayed', () => {
+  it('fills the ring with the holes played, whole outside a round', () => {
+    expect(holesPlayed({ ...round, hole: 1 })).toBe(0);
+    expect(holesPlayed({ ...round, hole: 10 })).toBe(0.5);
+    expect(holesPlayed({ kind: 'roundOver', label: 'Your round' })).toBe(1);
+    expect(holesPlayed({ kind: 'join' })).toBe(1);
   });
 });

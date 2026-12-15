@@ -5,20 +5,20 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { bezier, evenWhenReduced } from '../motion/easing';
 
-/** A tab's opacity: lighting up and dimming fade; the first value shows at once. */
-export function useTabOpacity(to: number) {
+/** Follows `to` over the nav's tab timing, under Reduce Motion too; the first value shows at once. */
+export function useNavFade(to: number) {
   const theme = useTheme();
-  const opacity = useSharedValue(to);
+  const value = useSharedValue(to);
   useEffect(() => {
-    opacity.set(
+    value.set(
       withTiming(to, {
         ...evenWhenReduced,
         duration: theme.motion.navTab,
         easing: bezier(theme.motion.cssEaseOut),
       }),
     );
-  }, [opacity, theme.motion, to]);
-  return opacity;
+  }, [value, theme.motion, to]);
+  return value;
 }
 
 /** 0 to 1 while a nav tab is held, for PressableScale's onPressIn and onPressOut. */

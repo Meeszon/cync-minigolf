@@ -2,7 +2,7 @@
 
 Scores lives on the round's screen (`/round`), on the same ground as the hole, as a page beside it:
 the nav's right tab (Scores) glides it in from the right while the hole glides away to the left;
-the cup glides the hole back. Nothing navigates.
+the nav's centre glides the hole back. Nothing navigates.
 
 Sources: the 10 Dec `Ranking` board ("hole-picker prototype r6") and its comment, as transcribed
 in the design brief (`BRIEF-10dec-round-and-stats.md` › A); All screens › `Scores` (the `Ranking`
@@ -91,10 +91,10 @@ just above the nav as on the artboard. A row never gets nearer its tile than 2; 
 much shorter than the 13 mini would the card scroll up and down as well. A 9-hole card fits with
 room to spare and keeps its rows.
 
-The bottom nav is the round's: Order, the cup, **Scores** (Lucide `list-ordered`, 24,
-stroke 2). On Scores the Scores tab is lit (opacity 1, selected) and the cup's number dims to 55%
-and its collar to 50% (the dish stays); on the hole it is the other way round. Both fade over
-180 ms, CSS ease-out (DECISIONS › The nav's centre).
+The bottom nav is the Ring nav: Order, the ring, **Scores** (Lucide `list-ordered`, 24,
+stroke 2). On Scores the Scores tab is lit (full white, a 4 dot under it, selected) and the ring
+dims to 40% and its number to 60%; on the hole it is the other way round. Both fade over 180 ms,
+CSS ease-out (DECISIONS › The Ring nav).
 
 ## States
 
@@ -102,10 +102,10 @@ and its collar to 50% (the dish stays); on the hole it is the other way round. B
 
 Before the round starts the right tab is Stats, which opens Course stats over the round (owner,
 15 Dec, docs/screens/stats.md); as the round starts it cross-fades to Scores. Once on, the Scores tab
-opens Scores and the cup goes back to the hole. With the hole picker open, the Scores tab closes
+opens Scores and the centre goes back to the hole. With the hole picker open, the Scores tab closes
 it first (sending what was changed, docs/screens/fix-score.md). Scores opens on the same scroll
 position it was left at (it stays mounted). Order's own nav (over the round) has the same Scores
-tab: it opens Scores under Order as Order closes. Order's cup, like every cup, leads to the hole,
+tab: it opens Scores under Order as Order closes. Order's centre, like every centre, leads to the hole,
 never to Scores, even when Order was opened from Scores.
 
 ### 1a. vs par
@@ -176,7 +176,7 @@ No current hole, no ringed head, nothing faded; Results comes 900 ms after, as f
 Nothing moves, scales or spins; opacity and colour still fade (the walkthrough's rule):
 - the swap is opacity only: the leaving view out in 120 ms, the coming one in over 180 ms from 60;
   the titles the same;
-- the tabs' and the cup's opacity, the vs par toggle's colours and the tiles' fills fade as
+- the tabs' and the ring's opacity, the vs par toggle's colours and the tiles' fills fade as
   always (180 / 200 ms);
 - scrolling is the finger's, as always.
 
@@ -188,7 +188,7 @@ Glide's own timings, `GL`):
 - the card fades in from 24 to the right, 260 ms from 80 ms, same curve;
 - the title: "Hole N" out 6 to the left, "Scores" in from 12 to the right (half as far), same times;
 - the pen cross-fades to vs par (the header swap: out 200 ms, in 280 ms after 60);
-- the Scores tab lights up and the cup dims, 180 ms CSS ease-out.
+- the Scores tab lights up and the ring dims, 180 ms CSS ease-out.
 
 Scores → hole mirrors it: the card out 12 to the right, the hole in from 24 on the left, the titles
 likewise. The ground never moves or dims. Both views stay mounted the whole time (the hidden one at
@@ -232,5 +232,5 @@ no empty frame either way.
 | `ScreenHeader` | `sideTitle` + `onSide` (a page beside: the titles glide sideways), `open` (the chevron turned over) | Hole picker (the title opens it) |
 | `HeaderToggle` (`components/screen/header-toggle.tsx`) | `icon`, `iconSize`, `label`, `on`, `onPress`: a header round button that stays on, colours cross-fading | |
 | `BottomNav` | `active: 'scores'` + `onScores`: the Scores tab in a started round | Order (its nav over the round) |
-| `NavCup` (`nav/nav-cup.tsx`) | the nav's centre; the number centred in every venue's font (DECISIONS › The nav's centre) | |
+| `CentreTab` (`nav/nav-centre.tsx`), `HoleNumber` (`nav/nav-number.tsx`) | the nav's centre; the number centred in every venue's font (DECISIONS › The Ring nav) | |
 | `BallDot` | new: `outline` (a 2 px white ring 2 outside) | Results |

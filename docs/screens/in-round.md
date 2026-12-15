@@ -72,11 +72,12 @@ the dial moves up by two thirds of what is missing, so the gaps above the ball a
 label and the list shrink about evenly (a layout choice for the smaller phone; on the artboard's
 size everything is where the walkthrough puts it).
 
-Bottom nav, the round's version: 72 tall at the safe area's bottom, columns `1fr 140 1fr`,
-Order and Scores (Lucide `list-ordered`; Stats until the round starts, opening Course stats) 56 square at
-70%, and the **cup** in the centre (DECISIONS › The nav's centre: an 88 square button, a sunken
-dish of radius 34 with a white collar to 38, the hole number inside in display 500 22, −0.5
-tracking, each number nudged to its optical centre). The row stands 8 above the safe area's bottom.
+Bottom nav: the Ring nav, the same on every screen (DECISIONS › The Ring nav): 72 tall, three
+equal columns, 8 above the safe area's bottom (at least 16 from the edge). Order and Scores (Lucide
+`list-ordered`; Stats until the round starts, opening Course stats) are bare 24 line icons at 60%,
+full white with a 4 dot under the lit one, and the centre is a 58 white ring with no fill that is
+also the progress ring: holes played brighten it from 12 o'clock over a 30% track. The hole number
+inside in display 500 22, −0.5 tracking, each number nudged to its optical centre.
 
 ## States
 
@@ -94,9 +95,9 @@ tracking, each number nudged to its optical centre). The row stands 8 above the 
 - The spot stays empty and no ball shows: all balls wait out of sight under the screen (at 180°),
   showing the venue logo. Unlike a turn, no ball waits at next up, as nobody is up yet.
 - No list (it is laid out but hidden: opacity 0, 24 lower).
-- Nav cup: number 1. Not a button. The
+- Nav centre: number 1 in the bare track (no hole played). Not a button. The
   right tab is Stats: it opens Course stats over the round (owner, 15 Dec; docs/screens/stats.md),
-  whose cup leads back here. It cross-fades to Scores as the round starts (the shared fade swap).
+  whose centre leads back here. It cross-fades to Scores as the round starts (the shared fade swap).
 
 ### 2. The instruction video sheet (Not started only)
 
@@ -125,7 +126,7 @@ Any sensor event starts the round (DECISIONS). On this screen, in the walkthroug
   chevron stay as they are until then. The times below count from `teeGo`.
 - 0 ms: the first live ball is placed, without motion, at the next-up spot (54°); the next-up ball
   just under the right edge (180°); the others where they go. Stats cross-fades to the Scores tab
-  (the cup does not change; it becomes a button).
+  (the centre does not change; it becomes a button).
 - 40 ms: the live ball rolls onto the tee: 760 ms along the dial on `cubic-bezier(.45,0,.2,1)`,
   turning as far as it travels (an ease-in-out cubic over the same 760 ms).
 - 40 ms: the tee ring's flash starts with the roll, as on any turn's landing: over 1226 ms ease-out it holds (50%, 2.5 px) until 55%,
@@ -381,7 +382,7 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
   the tee and its gap fade out (200 ms) as the ball jumps in.
 - Waiting for the ball: the tee and its gap fade in (200 ms) at once and fade out (200 ms) as the
   ball jumps in; "Place your ball" fades out at once.
-- The cup's number changes at once; pressing it only fades.
+- The ring's number fades to the next (200 ms) and the played arc jumps; pressing the centre only fades.
 - The Glide is opacity only (as everywhere).
 
 ## Navigation
@@ -392,9 +393,9 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
   with the Glide (docs/screens/group-in-round.md); × or Back to the round glides back. The round
   goes on underneath; a hole in one meanwhile skips its moment, and Results waits for it to close.
 - The Scores tab (right in the nav) glides Scores in from the right once the round is on; the
-  cup glides the hole back (docs/screens/scores.md). Before the round starts that tab is Stats,
+  centre glides the hole back (docs/screens/scores.md). Before the round starts that tab is Stats,
   opening Course stats over the round (docs/screens/stats.md).
-- The cup always leads to the hole, never to Scores: from Scores, and from Order or Stats over the
+- The centre always leads to the hole, never to Scores: from Scores, and from Order or Stats over the
   round, even when Order was opened from Scores.
 - "Hole N" and the pen open the hole picker on this screen; ✓, the title, the ring, the Scores
   tab and Order close it and send; × closes it and sends nothing (docs/screens/fix-score.md).
@@ -413,7 +414,7 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 | `BallDial` (`components/dial/ball-dial.tsx`) | `balls` (id, colour, glyph), `live`, `next`, `previous`, `phase`, geometry; a `spin(ball)` handle for a putt. 3D `Ball`s on one Skia canvas, moved by one UI-thread frame callback that does nothing at rest. | Round; the Hole in one moment takes the live ball from it (`lend`) |
 | `RankList` (`components/ranking/rank-list.tsx`) | `title`, `column`, `rows` (name, initial, colour, value, note, done, bold), `active` (highlight row or null), `visible` | Results' leaderboard (value = total, note = vs par) |
 | `BallDot` | (existing) | Scores header, Results |
-| `BottomNav` centre `{ kind: 'round', hole, holes, started, onPress }` | The cup (`NavCup`), the hole number rolling in it; a button once the round has started; `onPress` closes the hole picker | Scores (`active: 'scores'`, the number and collar dim and it leads back), Hole in one, Return balls, Order |
+| `BottomNav` centre `{ kind: 'round', hole, holes, started, onPress }` | The ring (`CentreTab`), the hole number rolling in it and the holes played round it; a button once the round has started; `onPress` closes the hole picker | Scores (`active: 'scores'`, the ring and number dim and it leads back), Hole in one, Return balls, Order |
 | `ScreenHeader` | new: `titleKey` (a title that changes without the swap, "Hole 2"), `onTitlePress` + `chevron` + `open` | Scores (`sideTitle`), the hole picker (the title opens it) |
 | Ball glyph prints (`components/ball/glyphs.ts`) | `glyphPrint(venue, text)`: a digit or initial in the venue's display font (Unbounded 800, New Kansas Bold for Tap Ins), cached per face | Results' podium balls, Return balls |
 

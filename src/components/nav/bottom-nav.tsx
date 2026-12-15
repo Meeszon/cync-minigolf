@@ -9,15 +9,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { inactiveTabOpacity } from '@/theme/colors';
 import { useTheme } from '@/theme/theme-provider';
 
 import { PressableScale } from '../buttons/pressable-scale';
 import { Icon, type IconName } from '../icon';
 import { bezier, evenWhenReduced } from '../motion/easing';
 import { useFadeSwap } from '../motion/use-fade-swap';
-import { CupFlag, CupNumber, CupPlus, NavCup } from './nav-cup';
-import { useNavPress, useTabOpacity } from './nav-motion';
+import { CentreTab } from './nav-centre';
+import { useNavFade, useNavPress } from './nav-motion';
 
 export type NavCentre =
   | { kind: 'join' }
@@ -47,22 +46,16 @@ interface BottomNavProps {
   orderBadge?: boolean;
 }
 
-const THIRD = `${100 / 3}%` as const;
-
-/** Join's and Return balls' nav: how far its top stands above the screen's bottom edge. */
+/** How far the nav's top stands above the screen's bottom edge: the room content keeps clear. */
 export function useBottomNavSpace(): number {
-  return useNavBottom(false) + useTheme().layout.navHeight;
+  return useNavBottom() + useTheme().layout.nav.height;
 }
 
-/**
- * How far the nav's bottom stands above the screen's. The artboards put the round's on the home
- * bar's area and the others 4 into it, never closer than 16 to the edge; every nav is lifted from there.
- */
-export function useNavBottom(inRound: boolean): number {
-  const theme = useTheme();
+/** How far the nav's bottom stands above the screen's: on the home bar's area, lifted. */
+export function useNavBottom(): number {
+  const { layout, spacing } = useTheme();
   const { bottom } = useSafeAreaInsets();
-  const base = inRound ? bottom : Math.max(bottom - 4, theme.spacing.md);
-  return base + theme.layout.navLift;
+  return Math.max(bottom, spacing.md) + layout.nav.lift;
 }
 
 /**
@@ -82,14 +75,10 @@ export function BottomNav({
 }: BottomNavProps) {
   const theme = useTheme();
   const { features } = theme.venue;
+  const bottom = useNavBottom();
   const inRound = centre.kind === 'round';
-  const bottom = useNavBottom(inRound);
-  const tab = inRound ? theme.round.navTab : theme.layout.navTabSize;
-  const tabOpacity = inRound ? theme.roundFade.tab : inactiveTabOpacity;
   const onOrderPage = active === 'order';
   const orderBadge = couponWaits && !onOrderPage;
-  // Always a width: Yoga caches a flex basis, so a reused nav on flex: 1 kept the round's 140.
-  const centreColumn = { width: inRound ? theme.round.navCentreColumn : THIRD, flex: 0 };
   const scoresTab = inRound && centre.started && active !== 'stats';
 
   return (
@@ -103,102 +92,114 @@ export function BottomNav({
           left: theme.layout.screenInset,
           right: theme.layout.screenInset,
           bottom,
-          height: inRound ? theme.round.navHeight : theme.layout.navHeight,
+          height: theme.layout.nav.height,
         },
         style,
       ]}
     >
       <View style={styles.cell}>
         {features.order ? (
-          <NavTab
+          <SideTab
             label={
               orderBadge ? 'Order food and drinks, free coupon waiting' : 'Order food and drinks'
             }
-            size={tab}
-            dim={tabOpacity}
-            open={onOrderPage}
+            lit={onOrderPage}
             testID="nav-order"
             onPress={onOrder}
+            badge={<OrderBadge shown={orderBadge} />}
           >
-            <Icon name="order" size={24} color={theme.colors.text} />
-            <OrderBadge shown={orderBadge} />
-          </NavTab>
+            <Icon name="order" size={theme.layout.nav.icon} color={theme.colors.text} />
+          </SideTab>
         ) : null}
       </View>
-      <View style={[styles.cell, centreColumn]}>
+      <View style={[styles.cell, styles.centreCell]}>
         <CentreTab
           centre={centre}
-          selected={!active}
+          current={!active}
           onPress={active ? onCentre : inRound && centre.started ? centre.onPress : undefined}
         />
       </View>
       <View style={styles.cell}>
         {features.stats || scoresTab ? (
-          <NavTab
+          <SideTab
             label={scoresTab ? 'Scores' : 'Stats'}
-            size={tab}
-            dim={tabOpacity}
-            open={active === (scoresTab ? 'scores' : 'stats')}
+            lit={active === (scoresTab ? 'scores' : 'stats')}
             testID={scoresTab ? 'nav-scores' : 'nav-stats'}
             onPress={scoresTab ? onScores : onStats}
           >
             <SwapIcon name="stats" shown={!scoresTab} />
             <SwapIcon name="listOrdered" shown={scoresTab} late />
-          </NavTab>
+          </SideTab>
         ) : null}
       </View>
     </Animated.View>
   );
 }
 
-// The tab is its cell's only child, so the cell centres its fixed size.
-function NavTab({
-  label,
-  size,
-  dim,
-  open,
-  testID,
-  onPress,
-  children,
-}: {
+interface SideTabProps {
   label: string;
-  size: number;
-  dim: number;
-  /** Its page shows: lit, and not a button. */
-  open: boolean;
+  /** Its page shows: full white with a dot under it, and not a button. */
+  lit: boolean;
   testID: string;
   onPress?: () => void;
+  badge?: ReactNode;
   children: ReactNode;
-}) {
+}
+
+/** A bare line icon in a square as tall as the row; the icon dips while held. */
+function SideTab({ label, lit, testID, onPress, badge, children }: SideTabProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
-  const opacity = useTabOpacity(open ? 1 : dim);
-  const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+  const { nav } = theme.layout;
+  const from = theme.motion.navDot.from;
+  const light = useNavFade(lit ? 1 : 0);
   const { pressed, onPressIn, onPressOut } = useNavPress();
-  const dipped = theme.layout.navIconPressed;
-  const dip = useAnimatedStyle(() => {
+
+  const iconStyle = useAnimatedStyle(() => {
     const p = pressed.get();
+    const { opacity, scale } = nav.iconPressed;
     return {
-      opacity: 1 - (1 - dipped.opacity) * p,
-      transform: [{ scale: reduceMotion ? 1 : 1 - (1 - dipped.scale) * p }],
+      opacity: (nav.dim + (1 - nav.dim) * light.get()) * (1 - (1 - opacity) * p),
+      transform: [{ scale: reduceMotion ? 1 : 1 - (1 - scale) * p }],
     };
   });
+  const dotStyle = useAnimatedStyle(() => ({
+    opacity: light.get(),
+    transform: [{ scale: reduceMotion ? 1 : from + (1 - from) * light.get() }],
+  }));
+
   return (
     <PressableScale
       press="none"
       accessibilityRole="tab"
       accessibilityLabel={label}
-      accessibilityState={{ selected: open }}
-      disabled={open || !onPress}
+      accessibilityState={{ selected: lit }}
+      disabled={lit || !onPress}
       testID={testID}
       onPress={onPress}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
-      style={[styles.tab, { width: size, height: size }, fade]}
+      style={[styles.tab, { width: nav.height, height: nav.height }]}
     >
-      <Animated.View pointerEvents="none" style={[styles.icon, dip]}>
+      <Animated.View pointerEvents="none" style={[styles.layer, iconStyle]}>
         {children}
       </Animated.View>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.dot,
+          {
+            top: (nav.height + nav.icon) / 2 + nav.dotGap,
+            left: (nav.height - nav.dot) / 2,
+            width: nav.dot,
+            height: nav.dot,
+            borderRadius: nav.dot / 2,
+            backgroundColor: theme.colors.text,
+          },
+          dotStyle,
+        ]}
+      />
+      {badge}
     </PressableScale>
   );
 }
@@ -208,12 +209,13 @@ function SwapIcon({ name, shown, late }: { name: IconName; shown: boolean; late?
   const theme = useTheme();
   const fade = useFadeSwap(shown, { late });
   return (
-    <Animated.View pointerEvents="none" style={[styles.icon, fade]}>
-      <Icon name={name} size={24} color={theme.colors.text} />
+    <Animated.View pointerEvents="none" style={[styles.layer, fade]}>
+      <Icon name={name} size={theme.layout.nav.icon} color={theme.colors.text} />
     </Animated.View>
   );
 }
 
+/** The coupon's dot, full white beside the icon; pops in, fades under Reduce Motion. */
 function OrderBadge({ shown }: { shown: boolean }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -233,18 +235,18 @@ function OrderBadge({ shown }: { shown: boolean }) {
       ? { opacity: Math.min(1, Math.max(0, progress.get())) }
       : { transform: [{ scale: Math.max(0, progress.get()) }] },
   );
-  const { orderBadge, orderBadgeInset } = theme.round;
+  const { height, badge, badgeOffset } = theme.layout.nav;
   return (
     <Animated.View
       pointerEvents="none"
       style={[
-        styles.badge,
+        styles.dot,
         {
-          top: orderBadgeInset,
-          right: orderBadgeInset,
-          width: orderBadge,
-          height: orderBadge,
-          borderRadius: orderBadge,
+          top: height / 2 - badgeOffset - badge / 2,
+          left: height / 2 + badgeOffset - badge / 2,
+          width: badge,
+          height: badge,
+          borderRadius: badge / 2,
           backgroundColor: theme.colors.text,
         },
         style,
@@ -253,47 +255,7 @@ function OrderBadge({ shown }: { shown: boolean }) {
   );
 }
 
-interface CentreTabProps {
-  centre: NavCentre;
-  selected: boolean;
-  onPress?: () => void;
-}
-
-// A hole doesn't shrink when pressed: the dish deepens and its glyph sinks.
-function CentreTab({ centre, selected, onPress }: CentreTabProps) {
-  const theme = useTheme();
-  const size = theme.layout.navCentreSize;
-  const { pressed, onPressIn, onPressOut } = useNavPress();
-  return (
-    <PressableScale
-      press="none"
-      accessibilityRole="tab"
-      accessibilityLabel={centre.kind === 'join' ? 'Join a round' : centre.label}
-      accessibilityState={{ selected }}
-      disabled={!onPress}
-      testID="nav-centre"
-      onPress={onPress}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
-      style={[styles.tab, { width: size, height: size }]}
-    >
-      <NavCup dimmed={!selected} pressed={pressed}>
-        {centre.kind === 'join' ? (
-          <CupPlus />
-        ) : centre.kind === 'roundOver' ? (
-          <CupFlag />
-        ) : (
-          <CupNumber hole={centre.hole} holes={centre.holes} />
-        )}
-      </NavCup>
-    </PressableScale>
-  );
-}
-
 const styles = StyleSheet.create({
-  badge: {
-    position: 'absolute',
-  },
   nav: {
     position: 'absolute',
     flexDirection: 'row',
@@ -304,13 +266,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // A width, never a flex basis: Yoga keeps one it already holds (DECISIONS, 15 Dec).
+  centreCell: {
+    width: `${100 / 3}%`,
+    flex: 0,
+  },
   tab: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  icon: {
+  layer: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  dot: {
+    position: 'absolute',
   },
 });
