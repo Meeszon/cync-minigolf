@@ -1,6 +1,5 @@
 // What Round not started and In round show, picked and worded from the game state.
 
-import type { RankRow } from '@/components/ranking/rank-list';
 import { formatVsPar } from '@/components/scores/scores-view';
 import {
   colorsOf,
@@ -11,6 +10,8 @@ import {
   type HoleScore,
   type Round,
 } from '@/domain';
+
+import type { RankRow } from './hole/rank-list';
 
 /** One ball on the dial; its seat is its place in the group, fixed for the round. */
 interface DialBallView {

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import type { motion as motionTokens } from '@/theme/motion';
 
-import type { RoundPhaseName } from './use-round-phase';
+import type { RoundPhaseName } from '../use-round-phase';
 
 /** waiting: the empty live spot shows the tee; landing: the ball rolls onto it and it flashes. */
 export type TeeCue = 'off' | 'waiting' | 'landing';

@@ -263,7 +263,7 @@ the ball that played has cleared the spot (240 ms, then 360 ms CSS ease-out: the
 the ball is awaited the tee and its gap). The landing is the beat everything reacts to (the
 haptic, "Place your ball" going, the ring's flash). The tee and the dial's gap are one thing on one pair of
 UI-thread values (`useTee`: the tee's fade, and the flash's progress; the gap is read off both,
-`screens/round/tee-gap.ts`), so they never drift. Times are ms from the event; "CSS ease-out" is
+`screens/round/tee/tee-gap.ts`), so they never drift. Times are ms from the event; "CSS ease-out" is
 `cubic-bezier(0,0,.58,1)`.
 
 **The turn passes, the next ball awaited (also a new hole, and after a hole in one's pass):**
@@ -409,10 +409,10 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 | Component | API | Used later by |
 |---|---|---|
 | `Sheet` (`components/sheet/sheet.tsx`) | `open`, `onClose`, `labelledBy`, children; `SheetTitle`. Scrim + floating card, the venue's sheet gradient; rises 500 ms / falls 340 ms on the sheet curve; reduced: fades. | Your group during the round's help, Results' close warning, Order's sheets |
-| `TeeCircle` (`screens/round/tee-circle.tsx`) | `x`, `y`, `scale`, `shown` and `ring` (`useTee`'s values: its fade, the landing flash) | Not started, and the empty live spot while a ball is awaited (`useTeeCue`) |
+| `TeeCircle` (`screens/round/tee/tee-circle.tsx`) | `x`, `y`, `scale`, `shown` and `ring` (`useTee`'s values: its fade, the landing flash) | Not started, and the empty live spot while a ball is awaited (`useTeeCue`) |
 | `DialCircle` (`components/dial/dial-circle.tsx`) | `radius`, `gap` (the cut round the tee), `open` (a UI-thread value: how much of the gap, 0–1, `useTee`'s `gap`), `hidden` (Hole in one fades it: out 240 ms ease-out after 60, back 300 ms; reduced 200 ms) | Round, Hole in one |
 | `BallDial` (`components/dial/ball-dial.tsx`) | `balls` (id, colour, glyph), `live`, `next`, `previous`, `phase`, geometry; a `spin(ball)` handle for a putt. 3D `Ball`s on one Skia canvas, moved by one UI-thread frame callback that does nothing at rest. | Round; the Hole in one moment takes the live ball from it (`lend`) |
-| `RankList` (`components/ranking/rank-list.tsx`) | `title`, `column`, `rows` (name, initial, colour, value, note, done, bold), `active` (highlight row or null), `visible` | Results' leaderboard (value = total, note = vs par) |
+| `RankList` (`screens/round/hole/rank-list.tsx`) | `title`, `column`, `rows` (name, initial, colour, value, note, done, bold), `active` (highlight row or null), `visible` | Results' leaderboard (value = total, note = vs par) |
 | `BallDot` | (existing) | Scores header, Results |
 | `BottomNav` centre `{ kind: 'round', hole, holes, started, onPress }` | The ring (`CentreTab`), the hole number rolling in it and the progress ring round it; a button once the round has started; `onPress` closes the hole picker | Scores (`active: 'scores'`, both rings and the number dim and it leads back), Hole in one, Return balls, Order |
 | `ScreenHeader` | new: `titleKey` (a title that changes without the swap, "Hole 2"), `onTitlePress` + `chevron` + `open` | Scores (`sideTitle`), the hole picker (the title opens it) |

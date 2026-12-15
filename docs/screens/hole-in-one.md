@@ -156,7 +156,7 @@ turn passes. The nav and the label only fade.
 ## Motion
 
 One clock on the UI thread (`useFrameCallback` in `use-moment-clock.ts`, a frame's step capped at 50 ms) drives every part.
-The plan says where each part is at time t (`moment-plan.ts`, pure worklets, tested).
+The plan says where each part is at time t (`moment-plan.ts` and `moment-overlay.ts`, pure worklets, tested).
 React renders only as the moment starts and at each step it reports: coupon, wait, back, passed,
 dropped, ended. Times in seconds from the hole starting to open.
 

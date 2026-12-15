@@ -9,14 +9,14 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { bezier, evenWhenReduced } from '@/components/motion';
-import { RankList } from '@/components/ranking/rank-list';
 import { ScoreStepper } from '@/components/scores/score-stepper';
 import { useTheme } from '@/theme/theme-provider';
 
-import type { FixCell } from './fix-view';
-import { ROUND_COPY } from './round-copy';
-import type { RoundView } from './round-view';
-import type { RoundPhaseName } from './use-round-phase';
+import type { FixCell } from '../fix/fix-view';
+import { ROUND_COPY } from '../round-copy';
+import type { RoundView } from '../round-view';
+import type { RoundPhaseName } from '../use-round-phase';
+import { RankList } from './rank-list';
 
 /** The players in turn order, with the highlight on whoever's turn it is. */
 export const PlayerList = memo(function PlayerList({

@@ -11,7 +11,8 @@ import { useTicketWidth } from '@/components/ticket/ticket-face';
 
 import { Coupon } from './coupon';
 import { holeInOneLayout } from './hole-in-one-layout';
-import { couponAt, sheenAt, type MomentLayout } from './moment-plan';
+import { couponAt, sheenAt } from './moment-overlay';
+import type { MomentLayout } from './moment-plan';
 import { sinceBack, type ClockProps } from './use-moment-clock';
 
 // The camera's tilt: the hole is an ellipse half as tall as it is wide.

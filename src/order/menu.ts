@@ -1,4 +1,4 @@
-import type { Menu, MenuItem, MenuItemId, OrderState } from './types';
+import type { Menu, MenuCategoryId, MenuItem, MenuItemId, OrderState } from './types';
 
 /** Before the venue's menu is in. */
 export const NO_MENU: Menu = [];
@@ -25,3 +25,7 @@ export function itemOf(menu: Menu, id: MenuItemId): MenuItem {
 
 export const isOnMenu = (menu: Menu, id: unknown): id is MenuItemId =>
   typeof id === 'string' && indexOf(menu).has(id);
+
+/** The first category the coupon can pay from, where Order your drink opens. */
+export const couponCategory = (menu: Menu): MenuCategoryId | undefined =>
+  menu.find((category) => category.items.some((item) => item.freeWithCoupon))?.id;

@@ -16,8 +16,9 @@ Every score comes from `gameState` (`src/domain`). The screen counts nothing: wh
 with − and + is a **draft** (per ball and hole) that lives only on this phone while the picker is
 open (owner, 14 Dec: "sent on close"). Closing sends each changed score through the round service
 (`fixScore`); it comes back as a `scoreFixed` event, so the list, Scores and the dial show it from
-the game like any other score. The view is `src/screens/round/fix-view.ts` (pure, tested); the
-state `use-fix-score.ts`; the rail `hole-rail.tsx`, its per-frame math `hole-rail-frame.ts`.
+the game like any other score. The view is `src/screens/round/fix/fix-view.ts` (pure, tested); the
+state `use-fix-score.ts`; the rail `hole-rail.tsx` (cards `rail-card.tsx`, caption
+`rail-caption.tsx`), its per-frame math `hole-rail-frame.ts`.
 
 | On screen | From |
 |---|---|
@@ -237,7 +238,7 @@ The ground, the header row, the list's bottom and the nav never move or fade.
 
 | Component | API | Notes |
 |---|---|---|
-| `HoleRail` (`screens/round/hole-rail.tsx`) | `shown`, `instant`, `top`/`bottom` band, `cards`, `hole`, `caption`, `onGoTo` | |
+| `HoleRail` (`screens/round/fix/hole-rail.tsx`) | `shown`, `instant`, `top`/`bottom` band, `cards`, `hole`, `caption`, `onGoTo` | |
 | `ScoreStepper` (`components/scores/score-stepper.tsx`) | `strokes` (null: dash), `value`, `sensed`, `min`, `max`, `editable`, `onStep(±1)`, `accessibilityLabel`, `name` | the count pops on its own changes; a `value` away from `sensed` has the edited line, a step onto `sensed` is a `tap` |
 | `RankList` | a row's `editor` swaps with its note and count, the trailing box as wide as the stepper; `editRowHeight`: the rows grow to it while `editing` | |
 | `useFadeSwap` / `FadeSwapView` | new: `timing` (`out`, `in`, `delay`) | the dial's 140 / 280 after 170 |

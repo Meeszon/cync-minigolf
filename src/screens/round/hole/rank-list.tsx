@@ -5,15 +5,14 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from 'react-native-reanimated';
 
+import { bezier, evenWhenReduced } from '@/components/motion/easing';
+import { useFadeSwap } from '@/components/motion/use-fade-swap';
+import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
-import { BallDot } from '../ball/ball-dot';
-import { bezier, evenWhenReduced } from '../motion/easing';
-import { FadeSwapView, useFadeSwap } from '../motion/use-fade-swap';
-import { ThemedText } from '../themed-text';
+import { Row } from './rank-row';
 
 export interface RankRow {
   /** Stable per player (the ball). */
@@ -198,131 +197,6 @@ export const RankList = memo(function RankList({
   );
 });
 
-type RowProps = Omit<RankRow, 'key'> & {
-  height: SharedValue<number>;
-  current: boolean;
-  editing: boolean;
-  editInstant: boolean;
-};
-
-const Row = memo(function Row({
-  name,
-  initial,
-  color,
-  value,
-  valueLabel,
-  note,
-  done,
-  bold,
-  marked = false,
-  editor,
-  height,
-  current,
-  editing,
-  editInstant,
-}: RowProps) {
-  const theme = useTheme();
-  const reduceMotion = useReducedMotion();
-  const { round } = theme;
-  const dim = theme.roundFade.done;
-  const opacity = useSharedValue(done ? dim : 1);
-
-  useEffect(() => {
-    opacity.set(
-      withTiming(done ? dim : 1, {
-        ...evenWhenReduced,
-        duration: reduceMotion ? theme.motion.reducedFade : theme.motion.rowFade,
-        easing: bezier(theme.motion.cssEase),
-      }),
-    );
-  }, [dim, done, opacity, reduceMotion, theme.motion]);
-
-  const fade = useAnimatedStyle(() => ({ height: height.get(), opacity: opacity.get() }));
-
-  const { fix } = theme;
-  // The note and count, and the editor in their place, share one box at the row's right: as wide
-  // as whichever shows (the name gives way), each right-aligned, so neither moves as they swap.
-  const readingWidth = round.noteWidth - round.rowPad + round.rowInnerGap + round.valueWidth;
-  const editorWidth = fix.stepperButton * 2 + fix.stepperValue - fix.stepperPull;
-  const swaps = editor !== undefined;
-
-  return (
-    <Animated.View
-      // While editing the stepper is the control VoiceOver reaches; the row only groups it.
-      accessible={!editing}
-      accessibilityLabel={`${name}, ${valueLabel}${note ? `, ${note} on this hole` : ''}`}
-      accessibilityState={{ selected: current }}
-      style={[
-        styles.row,
-        {
-          paddingHorizontal: round.rowPad,
-          gap: round.rowInnerGap,
-          borderRadius: round.rowRadius,
-        },
-        fade,
-      ]}
-    >
-      <BallDot color={color} size={round.dot} initial={initial} />
-      <ThemedText
-        variant={bold ? 'listNameLive' : 'listName'}
-        numberOfLines={1}
-        style={styles.name}
-      >
-        {name}
-      </ThemedText>
-      <View style={[styles.trailing, { width: swaps && editing ? editorWidth : readingWidth }]}>
-        <FadeSwapView
-          shown={!(swaps && editing)}
-          instant={editInstant}
-          style={[styles.reading, { gap: round.rowInnerGap }]}
-        >
-          <View
-            style={[
-              styles.note,
-              { width: round.noteWidth, marginRight: -round.rowPad, gap: fix.markGap },
-            ]}
-          >
-            <View
-              pointerEvents="none"
-              style={{
-                width: fix.dot,
-                height: fix.dot,
-                borderRadius: fix.dot / 2,
-                backgroundColor: theme.colors.text,
-                opacity: marked ? fix.markOpacity : 0,
-              }}
-            />
-            {note ? (
-              <ThemedText
-                variant="listNote"
-                color={theme.colors.textSecondary}
-                style={styles.tabular}
-              >
-                {note}
-              </ThemedText>
-            ) : null}
-          </View>
-          <View style={[styles.value, { width: round.valueWidth }]}>
-            <ThemedText variant="listValue" style={styles.tabular}>
-              {value}
-            </ThemedText>
-          </View>
-        </FadeSwapView>
-        {swaps ? (
-          <FadeSwapView
-            shown={editing}
-            late
-            instant={editInstant}
-            style={[styles.editor, { right: -fix.stepperPull }]}
-          >
-            {editor}
-          </FadeSwapView>
-        ) : null}
-      </View>
-    </Animated.View>
-  );
-});
-
 const styles = StyleSheet.create({
   heading: {
     flexDirection: 'row',
@@ -342,44 +216,5 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     top: 0,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  name: {
-    flex: 1,
-    minWidth: 0,
-  },
-  // The fixed dot sits just left of the right-aligned note (or where it would end).
-  note: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-  },
-  trailing: {
-    alignSelf: 'stretch',
-  },
-  reading: {
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    bottom: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  value: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  editor: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
-  },
-  tabular: {
-    fontVariant: ['tabular-nums'],
   },
 });

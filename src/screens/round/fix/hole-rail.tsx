@@ -1,15 +1,6 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-  type TextStyle,
-} from 'react-native';
+import { memo, useEffect, useRef, useState } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
-  LayoutAnimationConfig,
-  interpolateColor,
   useAnimatedReaction,
   useAnimatedRef,
   useAnimatedScrollHandler,
@@ -17,22 +8,19 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withTiming,
-  type EntryExitAnimationFunction,
-  type SharedValue,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { bezier, evenWhenReduced, railTick } from '@/components/motion';
 import { MaskedView } from '@/components/scores/score-grid-mask';
-import { ThemedText } from '@/components/themed-text';
-import { lineBoxHeight } from '@/theme/fonts/font-metrics';
-import { motion } from '@/theme/motion';
 import { useTheme } from '@/theme/theme-provider';
 
-import { FIX_COPY } from './fix-copy';
-import { railFade, railNearest, railRestingAt } from './hole-rail-frame';
+import { FIX_COPY } from '../round-copy';
 import type { FixCaption, FixCard } from './fix-view';
+import { railNearest, railRestingAt } from './hole-rail-frame';
+import { RailCaption } from './rail-caption';
+import { RailCard } from './rail-card';
 
 interface HoleRailProps {
   shown: boolean;
@@ -272,246 +260,6 @@ export const HoleRail = memo(function HoleRail({
   );
 });
 
-const RailCard = memo(function RailCard({
-  card,
-  i,
-  x,
-  near,
-  centred,
-  instantColour,
-  left,
-  still,
-  onPress,
-}: {
-  card: FixCard;
-  i: number;
-  x: SharedValue<number>;
-  near: SharedValue<number>;
-  /** Read once, for the colour it starts in. */
-  centred: boolean;
-  instantColour: SharedValue<boolean>;
-  left: number;
-  still: boolean;
-  onPress?: () => void;
-}) {
-  const theme = useTheme();
-  const rail = theme.fix.rail;
-  const number = useMemo(() => railNumberStyle(theme.text.railNumber), [theme]);
-  const { slot } = rail;
-  const fills = [theme.colors.stepperFill, theme.colors.primaryFill];
-  const inks = [theme.colors.text, theme.colors.ink];
-  const reachable = card.reachable;
-  const later = theme.colors.placeholder;
-  const curve = useMemo(
-    () => ({
-      ...evenWhenReduced,
-      duration: theme.motion.holePicker.colour,
-      easing: bezier(theme.motion.cssEaseOut),
-    }),
-    [theme],
-  );
-
-  const lit = useSharedValue(centred ? 1 : 0);
-  useAnimatedReaction(
-    () => near.get() === i,
-    (on, was) => {
-      if (was === null || on === was) return;
-      lit.set(instantColour.get() ? Number(on) : withTiming(Number(on), curve));
-    },
-  );
-
-  const frame = useAnimatedStyle(() => {
-    const f = railFade(i * slot - x.get(), rail, still);
-    return { opacity: f.opacity, transform: [{ scale: f.scale }] };
-  });
-  const fill = useAnimatedStyle(() =>
-    reachable ? { backgroundColor: interpolateColor(lit.get(), [0, 1], fills) } : {},
-  );
-  const ink = useAnimatedStyle(() =>
-    reachable ? { color: interpolateColor(lit.get(), [0, 1], inks) } : {},
-  );
-  const dot = useAnimatedStyle(() =>
-    reachable ? { backgroundColor: interpolateColor(lit.get(), [0, 1], inks) } : {},
-  );
-
-  return (
-    <View style={[styles.slot, { left, top: rail.pad, width: slot, height: rail.slotHeight }]}>
-      <Pressable disabled={!onPress} onPress={onPress} accessible={false}>
-        <Animated.View
-          style={[
-            styles.card,
-            {
-              width: rail.card,
-              height: rail.cardHeight,
-              borderRadius: rail.radius,
-              gap: rail.gap,
-            },
-            reachable ? null : { borderWidth: rail.ring, borderColor: theme.colors.cardRing },
-            fill,
-            frame,
-          ]}
-        >
-          <View style={[styles.centre, { height: rail.numberHeight }]}>
-            <Animated.Text
-              allowFontScaling={false}
-              style={[number, { color: reachable ? theme.colors.text : later }, ink]}
-            >
-              {String(card.hole)}
-            </Animated.Text>
-          </View>
-          <View style={[styles.centre, { height: card.now ? rail.tagHeight : 0 }]}>
-            {card.now ? (
-              <Animated.Text
-                allowFontScaling={false}
-                style={[
-                  theme.text.railTag,
-                  styles.tag,
-                  { color: theme.colors.text, opacity: rail.tagOpacity },
-                  ink,
-                ]}
-              >
-                {FIX_COPY.now}
-              </Animated.Text>
-            ) : null}
-          </View>
-          {card.fixed ? (
-            <Animated.View
-              style={[
-                styles.dot,
-                {
-                  top: rail.dotInset,
-                  right: rail.dotInset,
-                  width: theme.fix.dot,
-                  height: theme.fix.dot,
-                  borderRadius: theme.fix.dot / 2,
-                  backgroundColor: reachable ? theme.colors.text : later,
-                },
-                dot,
-              ]}
-            />
-          ) : null}
-        </Animated.View>
-      </Pressable>
-    </View>
-  );
-});
-
-/**
- * No lineHeight and no offset: the font's own line box centred in the 30 pt line is where a
- * browser puts a line-height 1 number, in every venue font. It keeps that box's height, or iOS
- * cuts the number to the 30 line.
- */
-function railNumberStyle(base: TextStyle): TextStyle {
-  const { fontFamily, fontSize, fontWeight } = base;
-  return {
-    fontFamily,
-    fontSize,
-    fontWeight,
-    height: lineBoxHeight(base),
-    letterSpacing: 0,
-    textAlign: 'center',
-    includeFontPadding: false,
-    fontVariant: ['tabular-nums'],
-  };
-}
-
-function captionIn(duration: number, from: number): EntryExitAnimationFunction {
-  const easing = bezier(motion.easing.out);
-  return () => {
-    'worklet';
-    const curve = { ...evenWhenReduced, duration, easing };
-    return {
-      initialValues: { opacity: 0, transform: [{ translateY: from }] },
-      animations: {
-        opacity: withTiming(1, curve),
-        transform: [{ translateY: withTiming(0, curve) }],
-      },
-    };
-  };
-}
-
-function captionOut(duration: number, to: number): EntryExitAnimationFunction {
-  const easing = bezier(motion.cssEaseOut);
-  return () => {
-    'worklet';
-    const curve = { ...evenWhenReduced, duration, easing };
-    return {
-      initialValues: { opacity: 1, transform: [{ translateY: 0 }] },
-      animations: {
-        opacity: withTiming(0, curve),
-        transform: [{ translateY: withTiming(to, curve) }],
-      },
-    };
-  };
-}
-
-/** The centred card's caption, live with the white; the old one fades out as the new one comes. */
-function RailCaption({
-  cards,
-  landed,
-  index,
-  near,
-  gap,
-}: {
-  cards: readonly FixCard[];
-  /** The landed hole's, until the rail moves. */
-  landed: FixCaption;
-  index: number;
-  near: SharedValue<number>;
-  /** Under the rail; below 0 it overlaps the rail's padding, which keeps the swipes there. */
-  gap: number;
-}) {
-  const theme = useTheme();
-  const { rail } = theme.fix;
-  const reduceMotion = useReducedMotion();
-  const color = theme.colors.textSecondary;
-  const [live, setLive] = useState(index);
-  useAnimatedReaction(
-    () => near.get(),
-    (i, was) => {
-      if (was !== null && i !== was) scheduleOnRN(setLive, i);
-    },
-  );
-  const caption = cards[live]?.caption ?? landed;
-
-  const { caption: inMs, captionOut: outMs, captionDrift } = theme.motion.holePicker;
-  const drift = reduceMotion ? 0 : captionDrift;
-  const [entering, exiting] = useMemo(
-    () => [captionIn(inMs, drift), captionOut(outMs, -drift)],
-    [inMs, outMs, drift],
-  );
-
-  const line = (
-    <ThemedText variant="intro" color={color} style={styles.centreText}>
-      {caption === 'swipeBack' ? (
-        <>
-          <Text style={theme.text.introBold}>{FIX_COPY.swipeBack[0]}</Text>
-          {` ${FIX_COPY.swipeBack[1]}`}
-        </>
-      ) : (
-        FIX_COPY.useSteppers
-      )}
-    </ThemedText>
-  );
-
-  return (
-    <LayoutAnimationConfig skipEntering>
-      <View
-        accessibilityLiveRegion="polite"
-        pointerEvents="none"
-        style={[
-          styles.caption,
-          { marginTop: gap, minHeight: rail.captionHeight, paddingHorizontal: rail.captionInset },
-        ]}
-      >
-        <Animated.View key={caption} entering={entering} exiting={exiting}>
-          {line}
-        </Animated.View>
-      </View>
-    </LayoutAnimationConfig>
-  );
-}
-
 const styles = StyleSheet.create({
   band: {
     position: 'absolute',
@@ -524,31 +272,5 @@ const styles = StyleSheet.create({
   },
   triangle: {
     position: 'absolute',
-  },
-  slot: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  card: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  centre: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tag: {
-    textAlign: 'center',
-  },
-  dot: {
-    position: 'absolute',
-  },
-  caption: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  centreText: {
-    textAlign: 'center',
   },
 });

@@ -4,7 +4,7 @@
 import { cubicBezier } from '@/components/ball/easing';
 import type { motion as motionTokens } from '@/theme/motion';
 
-import type { RoundPhaseName } from './use-round-phase';
+import type { RoundPhaseName } from '../use-round-phase';
 import type { TeeCue } from './use-tee-cue';
 
 /** CSS ease-out, applied per keyframe step as a CSS animation does. */

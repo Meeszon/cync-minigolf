@@ -6,6 +6,7 @@ import { roundKey } from '@/navigation/round-key';
 import { outOfRound, type RouteState } from '@/navigation/route-state';
 import { useOrderCover } from '@/navigation/use-order-cover';
 import { orderStore } from '@/order/app-order';
+import { couponCategory, menuOf } from '@/order/menu';
 import { roundStore, useRound } from '@/round/app-round';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -35,7 +36,9 @@ export function useRoundRoute(): RouteState<RoundScreenProps> {
   const onGroup = useCallback(() => open(1, '/group'), [open]);
   const onOrder = order.open;
   const onOrderDrink = useCallback(() => {
-    orderStore.getState().setCategory('drinks');
+    const { menu, setCategory } = orderStore.getState();
+    const category = couponCategory(menuOf({ menu }));
+    if (category) setCategory(category);
     couponLanding.finish();
     onOrder();
   }, [onOrder]);

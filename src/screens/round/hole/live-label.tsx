@@ -16,7 +16,7 @@ import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 import { motion } from '@/theme/motion';
 
-import { ROUND_COPY } from './round-copy';
+import { ROUND_COPY } from '../round-copy';
 
 function labelIn(delay: number, duration: number, from: number) {
   const easing = bezier(motion.cssEaseOut);

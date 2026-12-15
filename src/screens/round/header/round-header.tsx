@@ -4,9 +4,8 @@ import { HeaderToggle } from '@/components/screen/header-toggle';
 import { ScreenHeader } from '@/components/screen/screen-header';
 import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
 
-import { FIX_COPY } from './fix-copy';
-import { ROUND_COPY } from './round-copy';
-import type { FixScore } from './use-fix-score';
+import type { FixScore } from '../fix/use-fix-score';
+import { FIX_COPY, ROUND_COPY } from '../round-copy';
 
 const VS_PAR_ICON = 18;
 

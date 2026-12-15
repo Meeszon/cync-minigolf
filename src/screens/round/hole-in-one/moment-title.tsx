@@ -7,7 +7,8 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { holeInOneLayout } from './hole-in-one-layout';
 import { HIO_COPY } from './hole-in-one-view';
-import { letterAt, lineAt, type MomentKind, type MomentLayout } from './moment-plan';
+import { letterAt, lineAt } from './moment-overlay';
+import type { MomentKind, MomentLayout } from './moment-plan';
 import { sinceBack, type ClockProps } from './use-moment-clock';
 
 const LETTERS = Array.from(HIO_COPY.title);

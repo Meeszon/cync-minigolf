@@ -10,7 +10,7 @@ import {
 } from '@/components/dial/dial-layout';
 import type { BallId } from '@/domain';
 
-import type { RoundPhaseName } from './use-round-phase';
+import type { RoundPhaseName } from '../use-round-phase';
 
 export interface DialBallInput {
   ball: BallId;

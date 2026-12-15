@@ -7,13 +7,13 @@ import { FadeSwapView } from '@/components/motion';
 import { motion } from '@/theme/motion';
 import type { Round } from '@/domain';
 
+import { HoleRail } from '../fix/hole-rail';
+import type { FixScore } from '../fix/use-fix-score';
+import type { RoundGeometry } from '../round-layout';
+import type { RoundView } from '../round-view';
+import type { RoundPhaseName } from '../use-round-phase';
 import { HoleDial } from './hole-dial';
-import { HoleRail } from './hole-rail';
 import { Dimmed, PlayerList } from './player-list';
-import type { RoundGeometry } from './round-layout';
-import type { RoundView } from './round-view';
-import type { FixScore } from './use-fix-score';
-import type { RoundPhaseName } from './use-round-phase';
 
 /** The hole (dial, label, list). Stays mounted and up to date while Scores shows. */
 export function HoleView({

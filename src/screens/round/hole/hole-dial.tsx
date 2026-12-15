@@ -8,14 +8,14 @@ import { DialCircle } from '@/components/dial/dial-circle';
 import { colorsOf, type Round } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
 
+import type { RoundGeometry } from '../round-layout';
+import type { RoundView } from '../round-view';
+import { TeeCircle } from '../tee/tee-circle';
+import { teeMode } from '../tee/tee-gap';
+import { useTee } from '../tee/use-tee';
+import { useTeeCue } from '../tee/use-tee-cue';
+import type { RoundPhaseName } from '../use-round-phase';
 import { LiveLabel } from './live-label';
-import type { RoundGeometry } from './round-layout';
-import type { RoundView } from './round-view';
-import { TeeCircle } from './tee-circle';
-import { teeMode } from './tee-gap';
-import type { RoundPhaseName } from './use-round-phase';
-import { useTee } from './use-tee';
-import { useTeeCue } from './use-tee-cue';
 
 /** The dial, the tee (before the round, and while each ball is awaited), and who's up. */
 export function HoleDial({

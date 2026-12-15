@@ -9,7 +9,7 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { holeInOneColors, holeInOneLayout } from './hole-in-one-layout';
 import { HIO_COPY } from './hole-in-one-view';
-import { buttonAt, subAt } from './moment-plan';
+import { buttonAt, subAt } from './moment-overlay';
 import { sinceBack, type ClockProps } from './use-moment-clock';
 
 interface CouponActionsProps extends ClockProps {
