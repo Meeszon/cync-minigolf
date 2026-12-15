@@ -144,7 +144,7 @@ describe('placeView', () => {
     expect(placeView(false, 12)).toMatchObject({
       title: 'Your table',
       close: 'Done',
-      rows: [{ title: 'Table 12', line: 'We bring your order to this table', info: true }],
+      rows: [{ title: 'Table 12', line: 'We bring it to this table', info: true }],
     });
   });
 });

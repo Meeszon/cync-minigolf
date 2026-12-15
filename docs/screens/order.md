@@ -64,7 +64,7 @@ The app's sheet, at most the screen − 80 high.
 - **Your tab:** "On Visa •••• 4242"; per order its time (· Table N), Being prepared or Delivered, and its items; "So far, incl. tax"; Close tab / Keep ordering.
 - **Close tab:** "Tip once, for everything on the tab"; No tip / 15 / 18 / 20% with amounts, 18% at first, on the subtotal minus the coupon; Tab so far, Tip (18%), Total; Pay $X / Back.
 - **Tab closed:** "2 orders this round", every line, Subtotal, Coupon, Sales tax, Tip, Paid; "Visa •••• 4242 · receipt sent to your email"; Done.
-- **Bring it to:** "Where you’re playing / We follow your ball, hole by hole" and "At a table / Scan the code on your table" ("Table 12 / Scan again to change table"); Cancel. Outside a round it is "Your table" with only the table, or "Table 12 / We bring your order to this table" and Done. Picking a table opens the scanner after 220 ms.
+- **Bring it to:** "Where you’re playing / We follow your ball" and "At a table / Scan the code on your table" ("Table 12 / Scan again to change table"); Cancel. Outside a round it is "Your table" with only the table, or "Table 12 / We bring it to this table" and Done. Picking a table opens the scanner after 220 ms.
 
 ## Table scanner
 
