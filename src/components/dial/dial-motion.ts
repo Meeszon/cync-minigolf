@@ -3,7 +3,7 @@
 
 import { motion } from '@/theme/motion';
 
-import { clamp01, cubicBezier, easeInOutCubic, easeOutCubic } from '../ball/easing';
+import { clamp01, cubicBezier, easeInOutCubic, easeOutCubic } from '../motion/easing';
 
 const TAU = 2 * Math.PI;
 const [M1, M2, M3, M4] = motion.easing.move;

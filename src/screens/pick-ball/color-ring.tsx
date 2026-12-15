@@ -7,7 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import type { BallPose } from '@/components/ball';
-import { clamp01, cubicBezier, lerp, smoothstep } from '@/components/ball/easing';
+import { clamp01, cubicBezierAt, lerp, smoothstep } from '@/components/motion/easing';
 import { useTheme } from '@/theme/theme-provider';
 
 /** In seconds after "This is my ball". */
@@ -20,6 +20,10 @@ export const RING = {
   fade: 0.3,
   end: 0.7,
 } as const;
+
+const CLOSE_EASE = [0.3, 0, 0.15, 1] as const;
+const BREATHE_EASE = [0.2, 0.7, 0.3, 1] as const;
+const FADE_EASE = [0.45, 0, 0.55, 1] as const;
 
 interface ColorRingProps {
   pose: SharedValue<BallPose>;
@@ -40,17 +44,14 @@ export function ColorRing({ pose, t, color }: ColorRingProps) {
     const e = t.get();
     if (reduceMotion || e < 0 || e >= RING.end) return { opacity: 0 };
     const p = pose.get();
-    const c = cubicBezier(
-      0.3,
-      0,
-      0.15,
-      1,
+    const c = cubicBezierAt(
+      CLOSE_EASE,
       clamp01((e - RING.close[0]) / (RING.close[1] - RING.close[0])),
     );
     const out = clamp01((e - RING.out) / RING.fade);
-    const d = p.size + lerp(gap, hug, c) + 6 * cubicBezier(0.2, 0.7, 0.3, 1, out);
+    const d = p.size + lerp(gap, hug, c) + 6 * cubicBezierAt(BREATHE_EASE, out);
     return {
-      opacity: 1 - cubicBezier(0.45, 0, 0.55, 1, out),
+      opacity: 1 - cubicBezierAt(FADE_EASE, out),
       width: d,
       height: d,
       borderColor: interpolateColor(smoothstep(0, RING.tint, e), [0, 1], [white, color]),

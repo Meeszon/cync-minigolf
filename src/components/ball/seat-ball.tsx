@@ -8,14 +8,16 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { motion } from '@/theme/motion';
 import { useTheme } from '@/theme/theme-provider';
 
+import { bezier } from '../motion/easing';
 import { ThemedText } from '../themed-text';
 import type { BallArt } from './ball-art';
 import { FlatBall } from './flat-ball';
 
 const RING_OPEN = 1.08;
-const RING_EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
+const RING_EASE = bezier(motion.arrival.easing);
 
 interface SeatBallProps {
   art: BallArt | null;

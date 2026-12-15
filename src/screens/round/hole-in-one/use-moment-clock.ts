@@ -3,7 +3,7 @@ import { useFrameCallback, useSharedValue, type SharedValue } from 'react-native
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { copyPose, restingPose, type BallPose } from '@/components/ball';
-import { clamp01 } from '@/components/ball/easing';
+import { clamp01 } from '@/components/motion/easing';
 import { DIAL_PITCH } from '@/components/dial/ball-dial';
 import { roundHaptics, type RoundHaptic } from '@/components/motion/haptics';
 

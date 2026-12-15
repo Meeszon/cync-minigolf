@@ -1,7 +1,7 @@
 // Motions are plain data so they can cross to the UI thread. Each starts from the ball's current
 // pose, so one can interrupt another.
 
-import { clamp01, easeGlide, easeOut, easeSpin, lerp, progress, smoothstep } from './easing';
+import { clamp01, easeGlide, easeOut, easeSpin, lerp, progress, smoothstep } from '../motion/easing';
 import type { BallPose } from './pose';
 
 const TAU = 2 * Math.PI;

@@ -1,6 +1,6 @@
 // Lengths in ball radii, times in seconds from when the hole starts to open.
 
-import { clamp01, easeInCubic, easeOutBack, smoothstep } from './easing';
+import { clamp01, easeInCubic, easeOutBack, smoothstep } from '../motion/easing';
 
 export const HOLE_IN_ONE = {
   radius: 1.8,

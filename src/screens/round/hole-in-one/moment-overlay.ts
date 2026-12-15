@@ -2,12 +2,13 @@
 
 import {
   clamp01,
-  cubicBezier,
+  cubicBezierAt,
   easeInOutCubic,
   easeOut,
   easeOutBack,
   lerp,
-} from '@/components/ball/easing';
+} from '@/components/motion/easing';
+import { motion } from '@/theme/motion';
 
 import {
   MOMENT,
@@ -19,15 +20,10 @@ import {
   type MomentLayout,
 } from './moment-plan';
 
-const POP = [0.34, 1.56, 0.64, 1] as const;
+const POP = motion.easing.pop;
 const SETTLE = [0.3, 0, 0.2, 1.12] as const;
-const MOVE = [0.45, 0, 0.2, 1] as const;
-const CSS_EASE_OUT = [0, 0, 0.58, 1] as const;
-
-function bez(c: readonly [number, number, number, number], x: number): number {
-  'worklet';
-  return cubicBezier(c[0], c[1], c[2], c[3], clamp01(x));
-}
+const MOVE = motion.easing.move;
+const CSS_EASE_OUT = motion.cssEaseOut;
 
 interface CouponFrame {
   /** Its centre, and its scale. */
@@ -83,7 +79,7 @@ export function couponAt(
   const peak = layout.ballY - M.peak;
   const y =
     u2 > 0
-      ? lerp(peak, layout.couponY, bez(SETTLE, u2))
+      ? lerp(peak, layout.couponY, cubicBezierAt(SETTLE, u2))
       : lerp(cupCentreY(layout) + M.riseFrom, peak, easeOutBack(u1, 0.5));
   const shut = (w - M.shutAt) / M.shut;
   return {
@@ -134,7 +130,7 @@ export function letterAt(
   }
   const rise = kind === 'later' ? laterRise(layout) : M.couponRise;
   const p = clamp01((since - i * M.letterStagger) / M.letter);
-  const e = bez(POP, p);
+  const e = cubicBezierAt(POP, p);
   let y = rise * (1 - e);
   let scale = 0.3 + 0.7 * e;
   let opacity = clamp01(p / 0.4);
@@ -194,7 +190,7 @@ export function buttonAt(
     return { opacity: shown * (1 - out), y: 0 };
   }
   const since = t - waitAt - delay;
-  let opacity = bez(CSS_EASE_OUT, since / fade);
+  let opacity = cubicBezierAt(CSS_EASE_OUT, since / fade);
   let lift = easeOut(clamp01(since / M.buttonSlide));
   if (since <= 0) {
     opacity = 0;
@@ -203,7 +199,7 @@ export function buttonAt(
   if (back >= 0) {
     const out = back - delay;
     if (out > 0) {
-      opacity *= 1 - bez(CSS_EASE_OUT, out / fade);
+      opacity *= 1 - cubicBezierAt(CSS_EASE_OUT, out / fade);
       lift *= 1 - easeOut(clamp01(out / M.buttonSlide));
     }
   }
@@ -220,5 +216,5 @@ export function subAt(reduced: boolean, t: number, back: number, waitAt: number)
 export function sheenAt(reduced: boolean, t: number, waitAt: number, travel: number) {
   'worklet';
   if (reduced || t < waitAt) return { opacity: 0, x: 0 };
-  return { opacity: 1, x: travel * bez(MOVE, (t - waitAt) / MOMENT.sheen) };
+  return { opacity: 1, x: travel * cubicBezierAt(MOVE, (t - waitAt) / MOMENT.sheen) };
 }

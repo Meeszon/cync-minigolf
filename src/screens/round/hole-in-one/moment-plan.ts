@@ -10,7 +10,7 @@ import {
   holeShadow,
   holeSink,
 } from '@/components/ball/hole-in-one';
-import { clamp01, easeInOutCubic, easeOutCubic } from '@/components/ball/easing';
+import { clamp01, easeInOutCubic, easeOutCubic } from '@/components/motion/easing';
 
 export type MomentKind = 'coupon' | 'later';
 

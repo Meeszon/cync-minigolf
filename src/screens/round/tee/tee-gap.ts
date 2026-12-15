@@ -1,16 +1,18 @@
 // The tee and the dial's gap round it are one thing, driven by two values: `shown` (its fade, 0–1)
 // and `ring` (0–1 through the landing flash). The gap is read off both, so it can never drift.
 
-import { cubicBezier } from '@/components/ball/easing';
-import type { motion as motionTokens } from '@/theme/motion';
+import { cubicBezierAt } from '@/components/motion/easing';
+import { motion as motionTokens } from '@/theme/motion';
 
 import type { RoundPhaseName } from '../use-round-phase';
 import type { TeeCue } from './use-tee-cue';
 
+const CSS_EASE_OUT = motionTokens.cssEaseOut;
+
 /** CSS ease-out, applied per keyframe step as a CSS animation does. */
 function teeEaseOut(x: number): number {
   'worklet';
-  return cubicBezier(0, 0, 0.58, 1, x);
+  return cubicBezierAt(CSS_EASE_OUT, x);
 }
 
 /** The landing flash, as parts of its run: it holds, peaks, then fades out. */
