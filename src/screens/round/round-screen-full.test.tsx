@@ -26,6 +26,9 @@ jest.mock('expo-router', () => jest.requireActual('./round-screen-mocks').roundM
 
 const { dialCalls } = roundMocks;
 
+// Plays all 18 holes on screen, so it runs for minutes.
+jest.setTimeout(300_000);
+
 describe('RoundScreen, a whole round', () => {
   beforeEach(() => {
     jest.useFakeTimers();

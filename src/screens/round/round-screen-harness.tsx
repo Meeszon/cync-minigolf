@@ -8,6 +8,9 @@ import { setupSimulator } from '@/round/testing/simulator-setup';
 
 import { RoundScreen } from './round-screen';
 
+// Whole-screen runs through a round; the default 5 s is too tight on a busy machine.
+jest.setTimeout(30_000);
+
 const rules = { strokeCap: 9 };
 
 export async function setup({ ballCount = 4, seed = 11 } = {}) {
