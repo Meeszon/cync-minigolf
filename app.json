@@ -3,12 +3,16 @@
     "name": "CYNC Minigolf",
     "slug": "cync-minigolf",
     "version": "1.0.0",
-    "platforms": ["ios"],
+    "platforms": ["ios", "web"],
     "orientation": "portrait",
     "scheme": "cyncminigolf",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
     },
     "plugins": [
       "expo-router",
@@ -35,7 +39,8 @@
           "savePhotosPermission": "Save your scorecard to Photos.",
           "isAccessMediaLocationEnabled": false
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,

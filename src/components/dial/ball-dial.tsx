@@ -320,7 +320,12 @@ export const BallDial = memo(
     );
 
     return (
-      <Canvas style={[StyleSheet.absoluteFill, style]} colorSpace="srgb" pointerEvents="none">
+      // Flat: Skia's web canvas spreads its style into a DOM style, so an array would break it.
+      <Canvas
+        style={StyleSheet.flatten([StyleSheet.absoluteFill, style])}
+        colorSpace="srgb"
+        pointerEvents="none"
+      >
         {art
           ? balls.map((ball) => (
               <DialSeat

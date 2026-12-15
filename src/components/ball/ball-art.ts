@@ -1,7 +1,6 @@
 import { Skia, type SkImage, type SkRuntimeEffect } from '@shopify/react-native-skia';
 import { useEffect, useMemo, useState } from 'react';
-import { Image } from 'react-native';
-
+import { assetUri } from '@/components/asset-uri';
 import { useVenue } from '@/theme/theme-provider';
 import type { Venue, VenueBall } from '@/venue/types';
 
@@ -60,9 +59,9 @@ let dimplesLoading: Promise<SkImage> | null = null;
 
 function loadDimples(): Promise<SkImage> {
   if (!dimplesLoading) {
-    const source = Image.resolveAssetSource(DIMPLES);
-    if (!source) throw new Error('assets/ball/dimples.png is missing.');
-    dimplesLoading = Skia.Data.fromURI(source.uri).then((data) => {
+    const uri = assetUri(DIMPLES);
+    if (!uri) throw new Error('assets/ball/dimples.png is missing.');
+    dimplesLoading = Skia.Data.fromURI(uri).then((data) => {
       const image = Skia.Image.MakeImageFromEncoded(data);
       if (!image) throw new Error('assets/ball/dimples.png did not decode.');
       if (image.width() !== 2 * DIMPLE_MAP_WIDTH || image.height() !== DIMPLE_MAP_HEIGHT) {

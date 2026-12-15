@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Image, type ImageSourcePropType, View } from 'react-native';
 
+import { assetUri } from '@/components/asset-uri';
 import type { MenuItemId } from '@/order/types';
 
 // Square, the bottle cut off at the bottom edge, as on the board.
@@ -41,7 +42,7 @@ const EMPTY_ABOVE_BOTTLE = 0.159;
 /** Fills the image cache ahead of the first open, so the photos don't pop in. */
 export function preloadItemPhotos() {
   for (const photo of Object.values(BOTTLES)) {
-    const uri = Image.resolveAssetSource(photo)?.uri;
+    const uri = assetUri(photo);
     if (uri) Image.prefetch(uri).catch(() => undefined);
   }
 }

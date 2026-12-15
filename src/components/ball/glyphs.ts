@@ -1,8 +1,7 @@
 // Glyphs are drawn once per face, white on transparent; the shader tints them.
 
 import { Skia, type SkFont, type SkImage, type SkTypeface } from '@shopify/react-native-skia';
-import { Image } from 'react-native';
-
+import { assetUri } from '@/components/asset-uri';
 import { resolveBallFontFace, type ResolvedFontFace } from '@/theme/fonts/font-faces';
 import { licensedFontAssets } from '@/theme/fonts/licensed-fonts';
 import type { Venue } from '@/venue/types';
@@ -36,7 +35,7 @@ function glyphFont(venue: Venue): GlyphFont {
   const { family, asset } = glyphFace(venue);
   let entry = fonts.get(family);
   if (!entry) {
-    const source = Image.resolveAssetSource(asset);
+    const uri = assetUri(asset);
     const created: GlyphFont = {
       typeface: null,
       font: null,
@@ -45,8 +44,8 @@ function glyphFont(venue: Venue): GlyphFont {
       loading: Promise.resolve(null),
     };
     created.loading = (
-      source
-        ? Skia.Data.fromURI(source.uri).then((data) => {
+      uri
+        ? Skia.Data.fromURI(uri).then((data) => {
             created.typeface = Skia.Typeface.MakeFreeTypeFaceFromData(data);
             return created.typeface;
           })

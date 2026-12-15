@@ -42,3 +42,6 @@ npm-debug.*
 
 # Claude Code local settings and agent worktrees
 .claude/
+
+# Copied from canvaskit-wasm on install (Skia on web)
+public/canvaskit.wasm
