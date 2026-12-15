@@ -67,12 +67,7 @@ export function OrderPill({ money, tabOpen, onPress }: OrderPillProps) {
             {view.action}
           </ThemedText>
         </View>
-        <TickingNumber
-          value={order.subtotal}
-          text={view.subtotal}
-          variant="pillAmount"
-          color={ink}
-        />
+        <TickingNumber value={order.total} text={view.total} variant="pillAmount" color={ink} />
       </PressableScale>
     </Animated.View>
   );

@@ -1,5 +1,7 @@
-import type { ClosedTab, PlacedOrder, Tab } from '@/order/types';
+import { cartMoney } from '@/order/cart';
+import type { ClosedTab, OrderLine, PlacedOrder, Tab } from '@/order/types';
 
+import { pillView } from './order-view';
 import { placeView } from './place-view';
 import { clockTime, receiptView } from './receipt-view';
 import { refusedCopy } from './refused-view';
@@ -221,5 +223,28 @@ describe('a free drink in Your order', () => {
       money(2),
     ).lines;
     expect([line.price, line.was]).toEqual(['$4.00', '$8.00']);
+  });
+});
+
+describe('the order total with the coupon', () => {
+  const shown = (cart: OrderLine[], coupon: boolean) => {
+    const placed = { cart, tab, table: null, round: { hole: 3, coupon } };
+    const money = cartMoney({ ...placed, taxPercent: () => 8 });
+    const order = yourOrderView(placed, money);
+    return { pill: pillView(money, true).total, button: order.button, total: order.total };
+  };
+
+  it('is the same on the pill, the button and the total row', () => {
+    expect(shown([{ item: 'cola', count: 1 }], true)).toEqual({
+      pill: 'Free',
+      button: 'Add to tab · Free',
+      total: 'Free',
+    });
+    expect(shown([{ item: 'cola', count: 2 }], true)).toEqual({
+      pill: '$3.78',
+      button: 'Add to tab · $3.78',
+      total: '$3.78',
+    });
+    expect(shown([{ item: 'cola', count: 1 }], false).button).toBe('Add to tab · $3.78');
   });
 });

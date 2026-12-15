@@ -30,7 +30,7 @@ One screen, two layers. The header buttons and the nav hold still on the swap.
 - Drinks · Snacks · Sweets: 56 high, radius 22, 6 padding; a white 44-high thumb, radius 16, slides in 300 ms; labels 12 caps, a dark copy clipped to the thumb. The list comes in from its side (24, 260 ms). Switching with the tabs stuck puts the new list just under them (they stay stuck), the leaving one going from where it was; at rest nothing scrolls. A short list still leaves room to scroll the tabs to stuck.
 - Cards: 104 high, radius 24, gap 12, 12 padding: an 88 picture at the left, standing 4 into the bottom padding, then name 16/21, detail 13/18 at 75%, price 16/20 ("Free" and the struck price beside it under the coupon). A photo where there is one (the five bottles: square, the bottle cut off at its bottom, no shadow, as on the board), else a drawing; photos are fetched into the image cache shortly after launch.
 - Stepper, 110 × 40, at the right: − (40, glass), the count (30), + (40). At 0 only a white + with an ink icon; once there is one − and the count fade in and + cross-fades to glass (180 ms). Numbers tick 4 up or down in 180 ms. The list ends with 220 of space.
-- White pill, 56 high, 122 above the bottom, only with something in the order (opacity 200 ms, rise 8 in 320 ms): the count in an ink circle, "View order" ("Add to tab" with a tab open), the subtotal.
+- White pill, 56 high, 122 above the bottom, only with something in the order (opacity 200 ms, rise 8 in 320 ms): the count in an ink circle, "View order" ("Add to tab" with a tab open), the total after the coupon and tax ("Free" for $0), the same as Your order's button.
 
 ### Status (in the title's place)
 

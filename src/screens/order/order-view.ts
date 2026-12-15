@@ -18,6 +18,9 @@ export function whereLabel({ table, round }: Where): string {
 
 const items = (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`;
 
+/** An order's total as it is shown everywhere: "Free" for nothing to pay. */
+export const totalText = (cents: Cents): string => (cents === 0 ? 'Free' : usd(cents));
+
 export interface StatusTile {
   opens: 'receipt' | 'tab';
   label: string;
@@ -79,8 +82,8 @@ export function ticketView(freeItem: MenuItemId | null) {
   return { line: `On your ${name}`, label: `Free drink, on the house, used on your ${name}` };
 }
 
-export function pillView(order: { count: number; subtotal: Cents }, tabOpen: boolean) {
+export function pillView(order: { count: number; total: Cents }, tabOpen: boolean) {
   const action = tabOpen ? 'Add to tab' : 'View order';
-  const subtotal = usd(order.subtotal);
-  return { action, subtotal, label: `${action}, ${items(order.count)}, ${subtotal}` };
+  const total = totalText(order.total);
+  return { action, total, label: `${action}, ${items(order.count)}, ${total}` };
 }

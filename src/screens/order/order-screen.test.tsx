@@ -67,7 +67,7 @@ describe('OrderScreen', () => {
 
     await fireEvent.press(screen.getByLabelText('Add Coca-Cola'));
     expect(orderStore.getState().cart).toEqual([{ item: 'cola', count: 1 }]);
-    const pill = screen.getByLabelText('View order, 1 item, $3.50');
+    const pill = screen.getByLabelText('View order, 1 item, $3.78');
 
     await fireEvent.press(pill);
     expect(hidden('your-order-layer')).toBe(false);
