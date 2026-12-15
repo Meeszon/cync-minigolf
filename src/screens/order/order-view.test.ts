@@ -88,17 +88,23 @@ describe('ticketView', () => {
 
 describe('pillView', () => {
   it('views the order, or adds to an open tab', () => {
-    expect(pillView({ count: 1, total: 378 }, false)).toEqual({
+    expect(pillView({ count: 1, subtotal: 350, discount: 0 }, false)).toEqual({
       action: 'View order',
-      total: '$3.78',
-      label: 'View order, 1 item, $3.78',
+      amount: '$3.50',
+      label: 'View order, 1 item, $3.50',
     });
-    expect(pillView({ count: 3, total: 1350 }, true).label).toBe('Add to tab, 3 items, $13.50');
+    expect(pillView({ count: 3, subtotal: 1250, discount: 0 }, true).label).toBe(
+      'Add to tab, 3 items, $12.50',
+    );
+  });
+
+  it('takes the coupon off but leaves the tax for Your order', () => {
+    expect(pillView({ count: 2, subtotal: 700, discount: 350 }, true).amount).toBe('$3.50');
   });
 
   it('says Free for nothing to pay', () => {
-    expect(pillView({ count: 1, total: 0 }, true)).toMatchObject({
-      total: 'Free',
+    expect(pillView({ count: 1, subtotal: 350, discount: 350 }, true)).toMatchObject({
+      amount: 'Free',
       label: 'Add to tab, 1 item, Free',
     });
   });

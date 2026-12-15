@@ -226,22 +226,22 @@ describe('a free drink in Your order', () => {
   });
 });
 
-describe('the order total with the coupon', () => {
+describe('the coupon on the pill and Your order', () => {
   const shown = (cart: OrderLine[], coupon: boolean) => {
     const placed = { cart, tab, table: null, round: { hole: 3, coupon } };
     const money = cartMoney({ ...placed, taxPercent: () => 8 });
     const order = yourOrderView(placed, money);
-    return { pill: pillView(money, true).total, button: order.button, total: order.total };
+    return { pill: pillView(money, true).amount, button: order.button, total: order.total };
   };
 
-  it('is the same on the pill, the button and the total row', () => {
+  it('takes the free drink off everywhere; the pill leaves out the tax', () => {
     expect(shown([{ item: 'cola', count: 1 }], true)).toEqual({
       pill: 'Free',
       button: 'Add to tab · Free',
       total: 'Free',
     });
     expect(shown([{ item: 'cola', count: 2 }], true)).toEqual({
-      pill: '$3.78',
+      pill: '$3.50',
       button: 'Add to tab · $3.78',
       total: '$3.78',
     });

@@ -404,3 +404,5 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Waiting for the ball, "Place your ball"** in sentence case 8 under the name, in the app's subtext style (`body`, 16/22, secondary), as under "Who's first?". No new text style.
 - **The line's room stays**, so the name never moves as it comes and goes. It fades out on the landing with the old cue's timing (`labelSwap`, from 680 ms); Reduce Motion fades it at once.
 - **VoiceOver unchanged:** the label stays hidden and the live spot says it ("Name to putt, N strokes on hole H" / "Name is up: place the ball in the white circle").
+
+**Order's pill leaves out the tax (owner, 2026-12-15):** View order / Add to tab shows the order before tax with the coupon taken off ("Free" for $0). The tax shows from Your order on, where the button and the Total row carry the full total.

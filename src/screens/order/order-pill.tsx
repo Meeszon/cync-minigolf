@@ -15,7 +15,7 @@ import type { CartMoney } from '@/order/cart';
 import { useTheme } from '@/theme/theme-provider';
 
 import { menuColors, menuLayout } from './order-menu-layout';
-import { pillView } from './order-view';
+import { pillAmount, pillView } from './order-view';
 import { TickingNumber } from './ticking-number';
 import { useKept } from './use-kept';
 
@@ -67,7 +67,12 @@ export function OrderPill({ money, tabOpen, onPress }: OrderPillProps) {
             {view.action}
           </ThemedText>
         </View>
-        <TickingNumber value={order.total} text={view.total} variant="pillAmount" color={ink} />
+        <TickingNumber
+          value={pillAmount(order)}
+          text={view.amount}
+          variant="pillAmount"
+          color={ink}
+        />
       </PressableScale>
     </Animated.View>
   );

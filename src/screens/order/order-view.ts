@@ -89,8 +89,15 @@ export function ticketView(freeItem: MenuItemId | null) {
   };
 }
 
-export function pillView(order: { count: number; total: Cents }, tabOpen: boolean) {
+/** Before tax: the tax shows from Your order on. */
+export const pillAmount = (order: { subtotal: Cents; discount: Cents }): Cents =>
+  order.subtotal - order.discount;
+
+export function pillView(
+  order: { count: number; subtotal: Cents; discount: Cents },
+  tabOpen: boolean,
+) {
   const action = tabOpen ? 'Add to tab' : 'View order';
-  const total = totalText(order.total);
-  return { action, total, label: `${action}, ${items(order.count)}, ${total}` };
+  const amount = totalText(pillAmount(order));
+  return { action, amount, label: `${action}, ${items(order.count)}, ${amount}` };
 }

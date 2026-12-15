@@ -81,7 +81,6 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 
 ## Order
 
-- **The pill's amount** (designer): the board puts the subtotal on Order's pill, which ignored the coupon (a free drink still read $3.50). Built: the pill shows the order's total after the coupon and tax, the same figure as Your order's button ("Free" for $0), so one cola reads $3.78. Alternative: before tax, the subtotal less the coupon.
 - **Menu photos** (designer): five photos are in (Coca-Cola, Lemonade, Iced tea, Water, Beer, in `assets/order/`), shown as the board shows its bottles. Until real photos come, the other 12 items borrow one of the five bottles as a stand-in (`screens/order/item-picture.tsx`). Photos per venue?
 - **Menu per venue** (venue, backend): one made-up menu with prices for every venue. The real menu and prices come from the venue's till.
 - **Sales tax** (venue): 8% for every venue (`salesTaxPercent`), on the subtotal minus the coupon. Each venue's real rate?
