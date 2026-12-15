@@ -7,6 +7,7 @@ import { useHeaderBottom } from '@/components/screen/screen-header';
 import { SEGMENTS } from '@/components/segmented-tabs';
 import { useOrder } from '@/order/app-order';
 import { cartMoney } from '@/order/cart';
+import { menuOf } from '@/order/menu';
 import type { MenuCategoryId } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -45,6 +46,7 @@ export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProp
       setCategory,
     })),
   );
+  const menu = useOrder(menuOf);
   const money = useOrder(cartMoney);
   const coupon = round?.coupon ?? false;
   const ticket = useTicketMotion(coupon, away);
@@ -85,7 +87,7 @@ export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProp
           pointerEvents="box-none"
           style={[styles.tabs, { left: inset, right: inset }, tabsStyle]}
         >
-          <CategoryTabs active={category} onPick={pick} />
+          <CategoryTabs menu={menu} active={category} onPick={pick} />
         </Animated.View>
         <MenuMask
           edges={{
@@ -100,7 +102,7 @@ export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProp
         >
           <View style={{ paddingTop: contentTop, paddingHorizontal: inset }}>
             <View onLayout={onStatusLayout}>
-              <OrderStatus view={statusView({ tab, paid, table, round })} onOpen={onOpen} />
+              <OrderStatus view={statusView(menu, { tab, paid, table, round })} onOpen={onOpen} />
             </View>
             <CouponTicket
               shown={coupon}
@@ -116,7 +118,7 @@ export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProp
                 paddingBottom: navSpace + nav.listEnd,
               }}
             >
-              <ItemLists active={category} lift={lift} />
+              <ItemLists menu={menu} active={category} lift={lift} />
             </View>
           </View>
         </MenuMask>

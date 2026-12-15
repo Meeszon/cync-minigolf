@@ -1,20 +1,18 @@
-import { itemOf } from './menu';
-import type { MenuItemId } from './types';
+/** What the round's coupon gives. */
+export const COUPON_PRIZE = 'Free drink';
 
-const TICKET_TITLE = 'Free drink';
-
-export function ticketView(freeItem: MenuItemId | null) {
-  if (freeItem === null) {
+/** `usedOn`: the name of what it paid for; null while it is unused. */
+export function ticketView(usedOn: string | null) {
+  if (usedOn === null) {
     return {
-      title: TICKET_TITLE,
+      title: COUPON_PRIZE,
       line: 'Any drink, on the house',
-      label: 'Free drink, any drink, on the house',
+      label: `${COUPON_PRIZE}, any drink, on the house`,
     };
   }
-  const { name } = itemOf(freeItem);
   return {
-    title: TICKET_TITLE,
-    line: `On your ${name}`,
-    label: `Free drink, on the house, used on your ${name}`,
+    title: COUPON_PRIZE,
+    line: `On your ${usedOn}`,
+    label: `${COUPON_PRIZE}, on the house, used on your ${usedOn}`,
   };
 }

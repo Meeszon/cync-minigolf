@@ -103,7 +103,7 @@ function Tile({ tile, onOpen }: { tile: StatusTile; onOpen: OrderStatusProps['on
     >
       {tile.picture ? (
         <>
-          <ItemPicture item={tile.picture.item} size={picture} />
+          <ItemPicture picture={tile.picture.key} size={picture} />
           <Pill
             label={String(tile.picture.count)}
             filled

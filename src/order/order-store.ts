@@ -2,13 +2,21 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import type { KeyValueStorage } from '@/round';
 
-import { SAMPLE_CARD, cardFrom, isSameCard } from './card';
+import { isSameCard } from './card';
 import { addTo, cartMoney, removeFrom } from './cart';
+import { isOnMenu } from './menu';
 import { tabMoney, tipOf } from './money';
 import { readOrder, writeOrder, type SavedOrder } from './saved-order';
 import { deliver, deliverPast } from './tab';
 import { NO_STANDING } from './table-hold';
-import type { OrderRound, OrderService, OrderState, PaymentCard, RoundStanding } from './types';
+import type {
+  Menu,
+  OrderRound,
+  OrderService,
+  OrderState,
+  PaymentCard,
+  RoundStanding,
+} from './types';
 
 export const ORDER_KEY = 'order';
 
@@ -29,12 +37,14 @@ export type OrderStore = StoreApi<OrderState> & {
 
 const unreachable = () => ({ ok: false, reason: 'unreachable' }) as const;
 
-const newPhone = () =>
+const firstCategory = (menu: Menu | null) => menu?.[0]?.id ?? '';
+
+const newPhone = (menu: Menu | null, cards: readonly PaymentCard[]) =>
   ({
     cart: [],
-    category: 'drinks',
-    cards: [SAMPLE_CARD],
-    cardId: SAMPLE_CARD.id,
+    category: firstCategory(menu),
+    cards,
+    cardId: cards[0]?.id ?? '',
     tab: null,
     paid: null,
     table: null,
@@ -53,6 +63,7 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
   const touched = new Set<string>();
   /** Where the round is now; the state's own stands still while an order is placed. */
   let latestRound: OrderRound | null = null;
+  let cardsOnFile: readonly PaymentCard[] = [];
 
   const store = createStore<OrderState>()((set, get) => {
     const change = (patch: Partial<OrderState>) => {
@@ -67,13 +78,15 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
     };
 
     return {
-      ...newPhone(),
+      ...newPhone(null, []),
+      menu: null,
       round: null,
       taxPercent,
 
       setCategory: (category) => set({ category }),
       add(item) {
-        if (!get().placing) change({ cart: addTo(get().cart, item) });
+        const { menu, placing, cart } = get();
+        if (menu && isOnMenu(menu, item) && !placing) change({ cart: addTo(cart, item) });
       },
       remove(item) {
         if (!get().placing) change({ cart: removeFrom(get().cart, item) });
@@ -82,9 +95,11 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
         const card = get().cards.find((other) => other.id === id);
         if (card && !isBusy()) putOn(card);
       },
-      addCard(entry) {
-        const card = cardFrom(entry, `card-${now().toString(36)}-${get().cards.length}`);
-        if (!card || isBusy()) return false;
+      async addCard(entry) {
+        if (isBusy()) return false;
+        const result = await service.addCard(entry).catch(unreachable);
+        if (!result.ok || isBusy()) return false;
+        const { card } = result;
         const { cards } = get();
         const saved = cards.find((other) => isSameCard(other, card));
         if (saved) putOn(saved);
@@ -163,7 +178,7 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
       },
 
       clear() {
-        if (!isBusy()) change(newPhone());
+        if (!isBusy()) change(newPhone(get().menu, cardsOnFile));
       },
     };
   });
@@ -174,16 +189,30 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
     saving = saving.then(() => storage.setItem(ORDER_KEY, json)).catch(() => undefined);
   };
 
+  // Shown as soon as it is in; what was saved is checked against it.
+  const menuIn = service
+    .menu()
+    .then((menu) => {
+      store.setState({ menu, category: firstCategory(menu) });
+      return menu;
+    })
+    .catch(() => null);
+
   const restore = async () => {
-    const json = await storage.getItem(ORDER_KEY).catch(() => null);
-    const saved = readOrder(json, now());
+    const [json, menu, onFile] = await Promise.all([
+      storage.getItem(ORDER_KEY).catch(() => null),
+      menuIn,
+      service.cards().catch(() => []),
+    ]);
+    cardsOnFile = onFile;
+    const saved = { cards: onFile, cardId: onFile[0]?.id ?? '', ...readOrder(json, now(), menu) };
     const { cards } = store.getState();
     const kept = Object.entries(saved).filter(([key]) => !touched.has(key));
-    const added = cards.filter((card) => !saved.cards?.some((other) => other.id === card.id));
+    const added = cards.filter((card) => !saved.cards.some((other) => other.id === card.id));
     restored = true;
     store.setState({
       ...Object.fromEntries(kept),
-      ...(touched.has('cards') && saved.cards && { cards: [...saved.cards, ...added] }),
+      ...(touched.has('cards') && { cards: [...saved.cards, ...added] }),
     });
     if (touched.has('cardId')) store.getState().pickCard(store.getState().cardId);
     if (touched.size > 0) save(store.getState());

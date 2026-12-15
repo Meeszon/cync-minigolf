@@ -30,6 +30,7 @@ interface OrderScreenProps {
 
 /** The menu and Your order, two layers under one header and nav. */
 export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: OrderScreenProps) {
+  const menuIn = useOrder((state) => state.menu !== null);
   const empty = useOrder((state) => state.cart.length === 0);
   const where = useOrder(whereLabel);
   const help = useHelpSheet();
@@ -53,31 +54,34 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
 
   return (
     <Screen testID="order-screen">
-      <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <SideGlideView place={reviewing ? -1 : 0} style={StyleSheet.absoluteFill}>
-          <OrderMenu
-            away={reviewing}
-            couponPrint={couponPrint}
-            onOpen={setSheet}
-            onReview={() => setReviewing(true)}
-          />
-        </SideGlideView>
-        <SideGlideView
-          testID="your-order-layer"
-          place={reviewing ? 0 : 1}
-          style={StyleSheet.absoluteFill}
-        >
-          {yourOrderBuilt ? (
-            <YourOrder
-              scrollY={orderY}
-              onCards={() => setSheet('cards')}
-              onTab={() => setSheet('tab')}
-              onScan={scan}
-              onPlaced={() => setReviewing(false)}
+      {/* Until the menu is in, only the ground shows. */}
+      {menuIn ? (
+        <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
+          <SideGlideView place={reviewing ? -1 : 0} style={StyleSheet.absoluteFill}>
+            <OrderMenu
+              away={reviewing}
+              couponPrint={couponPrint}
+              onOpen={setSheet}
+              onReview={() => setReviewing(true)}
             />
-          ) : null}
-        </SideGlideView>
-      </GlideView>
+          </SideGlideView>
+          <SideGlideView
+            testID="your-order-layer"
+            place={reviewing ? 0 : 1}
+            style={StyleSheet.absoluteFill}
+          >
+            {yourOrderBuilt ? (
+              <YourOrder
+                scrollY={orderY}
+                onCards={() => setSheet('cards')}
+                onTab={() => setSheet('tab')}
+                onScan={scan}
+                onPlaced={() => setReviewing(false)}
+              />
+            ) : null}
+          </SideGlideView>
+        </GlideView>
+      ) : null}
       <OrderHeader
         reviewing={reviewing}
         orderY={orderY}
@@ -96,7 +100,7 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
         />
       </FadeSwapView>
       <HelpSheet copy={HELP_COPY.order} open={help.open} onClose={help.hide} />
-      <OrderSheets sheet={sheet} onSheet={setSheet} onScan={scan} />
+      {menuIn ? <OrderSheets sheet={sheet} onSheet={setSheet} onScan={scan} /> : null}
       {scannerBuilt ? <TableScanner open={scanning} onClose={() => setScanning(false)} /> : null}
     </Screen>
   );

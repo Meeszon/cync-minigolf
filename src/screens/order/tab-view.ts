@@ -1,5 +1,5 @@
 import { tabMoney, tipOf, usd } from '@/order/money';
-import type { ClosedTab, MenuItemId, OrderLine, Tab } from '@/order/types';
+import type { ClosedTab, Menu, MenuItemId, OrderLine, Tab } from '@/order/types';
 
 import {
   lineViews,
@@ -26,12 +26,12 @@ export interface TipOption {
   amount: string;
 }
 
-export const tabGroups = (tab: Tab): TabGroup[] =>
+export const tabGroups = (menu: Menu, tab: Tab): TabGroup[] =>
   tab.orders.map((order) => ({
     id: order.id,
     time: orderTime(order),
     delivered: order.delivered,
-    lines: orderLineViews(order),
+    lines: orderLineViews(menu, order),
   }));
 
 export const tipOptions = (tab: Tab): TipOption[] =>
@@ -64,14 +64,14 @@ export function allLines(tab: Tab): OrderLine[] {
   return Array.from(counts, ([item, count]) => ({ item, count }));
 }
 
-export function closedView({ tab, tip, tipPercent, total }: ClosedTab) {
+export function closedView(menu: Menu, { tab, tip, tipPercent, total }: ClosedTab) {
   const money = tabMoney(tab);
   const orders = tab.orders.length === 1 ? '1 order' : `${tab.orders.length} orders`;
   const inRound = tab.orders.some((order) => order.hole !== null);
   const coupon = { label: 'Coupon', amount: minusUsd(money.discount) };
   return {
     orders: inRound ? `${orders} this round` : orders,
-    lines: lineViews(allLines(tab)),
+    lines: lineViews(menu, allLines(tab)),
     sums: [
       { label: 'Subtotal', amount: usd(money.subtotal) },
       ...(money.discount > 0 ? [coupon] : []),

@@ -1,23 +1,26 @@
+import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 
 import { SegmentedTabs } from '@/components/segmented-tabs';
-import { MENU } from '@/order/menu';
-import type { MenuCategoryId } from '@/order/types';
+import type { Menu, MenuCategoryId } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
-const SEGMENTS = MENU.map((category) => ({ id: category.id, label: category.name }));
-
 interface CategoryTabsProps {
+  menu: Menu;
   active: MenuCategoryId;
   onPick: (category: MenuCategoryId) => void;
 }
 
-export function CategoryTabs({ active, onPick }: CategoryTabsProps) {
+export function CategoryTabs({ menu, active, onPick }: CategoryTabsProps) {
   const theme = useTheme();
   const window = useWindowDimensions();
+  const segments = useMemo(
+    () => menu.map((category) => ({ id: category.id, label: category.name })),
+    [menu],
+  );
   return (
     <SegmentedTabs
-      segments={SEGMENTS}
+      segments={segments}
       active={active}
       onPick={onPick}
       width={window.width - 2 * theme.layout.screenInset}

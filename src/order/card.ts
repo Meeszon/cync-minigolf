@@ -2,13 +2,6 @@ import type { CardBrand, CardEntry, PaymentCard } from './types';
 
 const BRAND_NAMES: Record<CardBrand, string> = { visa: 'Visa', mastercard: 'Mastercard' };
 
-export const SAMPLE_CARD: PaymentCard = {
-  id: 'sample',
-  brand: 'visa',
-  last4: '4242',
-  expires: '08/28',
-};
-
 const digitsOf = (text: string) => text.replace(/\D/g, '');
 
 export const brandOf = (number: string): CardBrand =>

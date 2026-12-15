@@ -1,5 +1,6 @@
+import { itemOf } from '@/order/menu';
 import { countOf, tabMoney, usd } from '@/order/money';
-import type { Cents, MenuItemId, OrderState } from '@/order/types';
+import type { Cents, Menu, OrderState } from '@/order/types';
 
 type Where = Pick<OrderState, 'table' | 'round'>;
 
@@ -24,7 +25,7 @@ export interface StatusTile {
   opens: 'receipt' | 'tab';
   label: string;
   /** null: a receipt in place of the picture. */
-  picture: { item: MenuItemId; count: number } | null;
+  picture: { key: string; count: number } | null;
 }
 
 export interface StatusView {
@@ -37,7 +38,10 @@ export interface StatusView {
   tile: StatusTile | null;
 }
 
-export function statusView(state: Where & Pick<OrderState, 'tab' | 'paid'>): StatusView {
+export function statusView(
+  menu: Menu,
+  state: Where & Pick<OrderState, 'tab' | 'paid'>,
+): StatusView {
   const { tab, paid } = state;
   if (!tab) {
     const still = { shimmer: null, tile: null };
@@ -65,7 +69,7 @@ export function statusView(state: Where & Pick<OrderState, 'tab' | 'paid'>): Sta
     tile: {
       opens: 'receipt',
       label: `Receipt, ${items(count)}, ${usd(latest.money.total)}`,
-      picture: { item: latest.lines[0].item, count },
+      picture: { key: itemOf(menu, latest.lines[0].item).picture, count },
     },
   };
 }

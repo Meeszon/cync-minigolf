@@ -1,8 +1,7 @@
 import type { SendResult } from '@/round';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
 
-import { SAMPLE_CARD } from './card';
-import { createFakeOrderService } from './fake-order-service';
+import { FAKE_MENU, SAMPLE_CARD, createFakeOrderService } from './fake-order-service';
 import { orderMoney } from './money';
 import type { MenuItemId, OrderRequest } from './types';
 
@@ -10,7 +9,7 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 const request = (freeItem: MenuItemId | null = null): OrderRequest => {
   const lines = [{ item: 'cola' as const, count: 1 }];
-  const money = orderMoney(lines, freeItem, 8);
+  const money = orderMoney(FAKE_MENU, lines, freeItem, 8);
   return { lines, money, freeItem, table: null, hole: 1, card: SAMPLE_CARD };
 };
 
@@ -26,6 +25,22 @@ function setup(redeemed: SendResult = { ok: true }) {
 }
 
 describe('the fake bar', () => {
+  it('gives the menu and the sample card, and keeps a typed number to itself', async () => {
+    const { service } = setup();
+    await expect(service.menu()).resolves.toBe(FAKE_MENU);
+    await expect(service.cards()).resolves.toEqual([SAMPLE_CARD]);
+    const entry = { number: '5555 4444 3333 1111', expires: '09/29', cvc: '987', zip: '10001' };
+    const added = await service.addCard(entry);
+    expect(added).toEqual({
+      ok: true,
+      card: { id: expect.any(String), brand: 'mastercard', last4: '1111', expires: '09/29' },
+    });
+    await expect(service.addCard({ ...entry, cvc: '' })).resolves.toEqual({
+      ok: false,
+      reason: 'declined',
+    });
+  });
+
   it('takes 1100 ms, 600 when it is free', async () => {
     const { scheduler, service } = setup();
     const done = jest.fn();

@@ -1,4 +1,5 @@
 import { cartMoney } from '@/order/cart';
+import { FAKE_MENU as menu } from '@/order/fake-order-service';
 import type { ClosedTab, OrderLine, PlacedOrder, Tab } from '@/order/types';
 
 import { pillView } from './order-view';
@@ -49,7 +50,7 @@ describe('clockTime', () => {
 
 describe('receiptView', () => {
   it('lists the order, the coupon and the money', () => {
-    const view = receiptView(first);
+    const view = receiptView(menu, first);
     expect(view.when).toBe('Today, 7:54 PM · Table 12');
     expect(view.lines.map((l) => [l.count, l.name, l.price])).toEqual([
       ['2×', 'Coca-Cola', '$7.00'],
@@ -64,7 +65,7 @@ describe('receiptView', () => {
   });
 
   it('has no table or coupon line without them', () => {
-    const view = receiptView(second);
+    const view = receiptView(menu, second);
     expect(view.when).toBe('Today, 8:05 AM');
     expect(view.lines).toHaveLength(2);
   });
@@ -72,18 +73,18 @@ describe('receiptView', () => {
 
 describe('the tab', () => {
   it('shows each order with its time and whether it came', () => {
-    expect(tabGroups(tab).map((g) => [g.time, g.delivered, g.lines.length])).toEqual([
+    expect(tabGroups(menu, tab).map((g) => [g.time, g.delivered, g.lines.length])).toEqual([
       ['7:54 PM · Table 12', true, 3],
       ['8:05 AM', false, 2],
     ]);
   });
 
   it('takes the free drink off on the order it paid for', () => {
-    expect(tabGroups(tab)[0].lines.at(-1)).toMatchObject({
+    expect(tabGroups(menu, tab)[0].lines.at(-1)).toMatchObject({
       name: 'Coupon · Free drink',
       price: '−$4.00',
     });
-    expect(tabGroups(tab)[1].lines.some((line) => line.key === 'coupon')).toBe(false);
+    expect(tabGroups(menu, tab)[1].lines.some((line) => line.key === 'coupon')).toBe(false);
   });
 
   it('tips on what was bought, less the coupon', () => {
@@ -114,7 +115,7 @@ describe('the tab', () => {
 
   it('says what was paid once closed', () => {
     const closed: ClosedTab = { tab, tipPercent: 18, tip: 423, total: 2961 };
-    const view = closedView(closed);
+    const view = closedView(menu, closed);
     expect(view.orders).toBe('2 orders this round');
     expect(view.sums.map((s) => s.label)).toEqual(['Subtotal', 'Coupon', 'Sales tax', 'Tip (18%)']);
     expect(view.sums[1].amount).toBe('−$4.00');
@@ -123,7 +124,12 @@ describe('the tab', () => {
 
   it('counts one order outside a round', () => {
     const one = { ...first, hole: null };
-    const view = closedView({ tab: { card, orders: [one] }, tipPercent: 0, tip: 0, total: 756 });
+    const view = closedView(menu, {
+      tab: { card, orders: [one] },
+      tipPercent: 0,
+      tip: 0,
+      total: 756,
+    });
     expect(view.orders).toBe('1 order');
   });
 });
@@ -176,6 +182,7 @@ describe('yourOrderView', () => {
 
   it('marks the free drink and opens a tab', () => {
     const view = yourOrderView(
+      menu,
       { cart, tab: null, table: null, round: { hole: 3, coupon: true } },
       money,
     );
@@ -187,14 +194,14 @@ describe('yourOrderView', () => {
 
   it('adds to an open tab, and says Free for nothing to pay', () => {
     const free = { ...money, subtotal: 400, tax: 0, total: 0 };
-    const view = yourOrderView({ cart, tab, table: 12, round: null }, free);
+    const view = yourOrderView(menu, { cart, tab, table: 12, round: null }, free);
     expect(view.button).toBe('Add to tab · Free');
     expect(view.total).toBe('Free');
     expect(view.tabAfter).toBe('$25.38');
   });
 
   it('asks for a table with nowhere to bring it', () => {
-    const view = yourOrderView({ cart, tab: null, table: null, round: null }, money);
+    const view = yourOrderView(menu, { cart, tab: null, table: null, round: null }, money);
     expect(view.button).toBe('Scan your table');
   });
 });
@@ -211,6 +218,7 @@ describe('a free drink in Your order', () => {
 
   it('is free, with its price struck', () => {
     const [line] = yourOrderView(
+      menu,
       { ...placed, cart: [{ item: 'lemonade', count: 1 }] },
       money(1),
     ).lines;
@@ -219,6 +227,7 @@ describe('a free drink in Your order', () => {
 
   it('counts the others in the line', () => {
     const [line] = yourOrderView(
+      menu,
       { ...placed, cart: [{ item: 'lemonade', count: 2 }] },
       money(2),
     ).lines;
@@ -229,8 +238,8 @@ describe('a free drink in Your order', () => {
 describe('the coupon on the pill and Your order', () => {
   const shown = (cart: OrderLine[], coupon: boolean) => {
     const placed = { cart, tab, table: null, round: { hole: 3, coupon } };
-    const money = cartMoney({ ...placed, taxPercent: () => 8 });
-    const order = yourOrderView(placed, money);
+    const money = cartMoney({ ...placed, menu, taxPercent: () => 8 });
+    const order = yourOrderView(menu, placed, money);
     return { pill: pillView(money, true).amount, button: order.button, total: order.total };
   };
 

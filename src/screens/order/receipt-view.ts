@@ -1,6 +1,7 @@
+import { COUPON_PRIZE } from '@/order/coupon-view';
 import { itemOf } from '@/order/menu';
 import { lineTotal, usd } from '@/order/money';
-import type { Cents, OrderLine, PlacedOrder } from '@/order/types';
+import type { Cents, Menu, OrderLine, PlacedOrder } from '@/order/types';
 
 export interface LineView {
   key: string;
@@ -30,31 +31,31 @@ const withTable = (text: string, table: number | null): string =>
 export const orderTime = (order: PlacedOrder): string =>
   withTable(clockTime(order.at), order.table);
 
-export const lineViews = (lines: readonly OrderLine[]): LineView[] =>
+export const lineViews = (menu: Menu, lines: readonly OrderLine[]): LineView[] =>
   lines.map((line) => ({
     key: line.item,
     count: `${line.count}×`,
-    name: itemOf(line.item).name,
-    price: usd(lineTotal(line)),
+    name: itemOf(menu, line.item).name,
+    price: usd(lineTotal(menu, line)),
   }));
 
 /** An order's lines, and the coupon's line when it paid for one. */
-export function orderLineViews(order: PlacedOrder): LineView[] {
+export function orderLineViews(menu: Menu, order: PlacedOrder): LineView[] {
   const { discount } = order.money;
   const coupon = {
     key: 'coupon',
     count: '',
-    name: 'Coupon · Free drink',
+    name: `Coupon · ${COUPON_PRIZE}`,
     price: minusUsd(discount),
   };
-  return [...lineViews(order.lines), ...(discount > 0 ? [coupon] : [])];
+  return [...lineViews(menu, order.lines), ...(discount > 0 ? [coupon] : [])];
 }
 
-export function receiptView(order: PlacedOrder) {
+export function receiptView(menu: Menu, order: PlacedOrder) {
   const { subtotal, tax, total } = order.money;
   return {
     when: `Today, ${orderTime(order)}`,
-    lines: orderLineViews(order),
+    lines: orderLineViews(menu, order),
     sums: [
       { label: 'Subtotal', amount: usd(subtotal) },
       { label: 'Sales tax', amount: usd(tax) },

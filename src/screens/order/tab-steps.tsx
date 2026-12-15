@@ -2,7 +2,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { ThemedText } from '@/components/themed-text';
+import { useOrder } from '@/order/app-order';
 import { cardLabel } from '@/order/card';
+import { menuOf } from '@/order/menu';
 import { tabMoney, usd } from '@/order/money';
 import type { ClosedTab, OrderRejection, Tab } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
@@ -24,11 +26,12 @@ interface OpenTabProps {
 }
 
 export function OpenTab({ tab, onCloseTab, onKeep }: OpenTabProps) {
+  const menu = useOrder(menuOf);
   return (
     <SheetStack title="Your tab" line={`On ${cardLabel(tab.card)}`}>
       <SheetBox>
         <View style={styles.groups}>
-          {tabGroups(tab).map((group) => (
+          {tabGroups(menu, tab).map((group) => (
             <OrderGroup key={group.id} group={group} />
           ))}
         </View>
@@ -108,7 +111,8 @@ export function ClosingTab(props: ClosingTabProps) {
 }
 
 export function TabClosed({ closed, onDone }: { closed: ClosedTab; onDone: () => void }) {
-  const view = closedView(closed);
+  const menu = useOrder(menuOf);
+  const view = closedView(menu, closed);
   return (
     <SheetStack title="Tab closed" line={view.orders}>
       {/* OPEN: Receipt by email */}

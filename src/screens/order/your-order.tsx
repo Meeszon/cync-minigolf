@@ -16,6 +16,7 @@ import { useHeaderBottom } from '@/components/screen/screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { useOrder } from '@/order/app-order';
 import { cartMoney } from '@/order/cart';
+import { menuOf } from '@/order/menu';
 import { useTheme } from '@/theme/theme-provider';
 
 import { BusyButton } from './busy-button';
@@ -41,12 +42,13 @@ export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrd
   const theme = useTheme();
   const top = useHeaderBottom() + layout.top;
   const { bottom, side } = useEdges();
+  const menu = useOrder(menuOf);
   const current = useOrder((s) => s);
   const filled = current.cart.length > 0;
   // Once the order is empty this glides away looking as it did.
   const order = useKept(current, filled);
   const money = cartMoney(order);
-  const view = yourOrderView(order, money);
+  const view = yourOrderView(menu, order, money);
   const [listRef, onScroll] = useListScroll(filled, scrollY);
   // The store's refusal can be about closing the tab instead.
   const [failed, setFailed] = useState(false);
@@ -100,6 +102,7 @@ export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrd
             <ItemCard
               key={line.item}
               item={line.item}
+              picture={line.picture}
               name={line.name}
               price={line.price}
               was={line.was}

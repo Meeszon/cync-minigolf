@@ -5,9 +5,8 @@ import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reani
 import { haptics, SideGlideView, type Place } from '@/components/motion';
 import { orderStore, useOrder } from '@/order/app-order';
 import { cartMoney, countIn } from '@/order/cart';
-import { MENU } from '@/order/menu';
 import { usd } from '@/order/money';
-import type { MenuCategory, MenuCategoryId, MenuItem } from '@/order/types';
+import type { Menu, MenuCategory, MenuCategoryId, MenuItem } from '@/order/types';
 
 import { ItemCard } from './item-card';
 import { itemCardLayout } from './order-menu-layout';
@@ -17,17 +16,18 @@ import type { Lift } from './use-menu-scroll';
 const AFTER_OPENING_MS = 500;
 
 interface ItemListsProps {
+  menu: Menu;
   active: MenuCategoryId;
   lift: SharedValue<Lift>;
 }
 
 /** The other categories mount once the page has come in, so their pictures are ready on a tap. */
-export function ItemLists({ active, lift }: ItemListsProps) {
+export function ItemLists({ menu, active, lift }: ItemListsProps) {
   const all = useAfterOpening(AFTER_OPENING_MS);
-  const index = MENU.findIndex((category) => category.id === active);
+  const index = menu.findIndex((category) => category.id === active);
   return (
     <View>
-      {MENU.map((category, i) => {
+      {menu.map((category, i) => {
         const place = Math.sign(i - index) as Place;
         if (place !== 0 && !all) return null;
         return <ItemList key={category.id} category={category} place={place} lift={lift} />;
@@ -75,11 +75,12 @@ const MenuCard = memo(function MenuCard({ item }: { item: MenuItem }) {
   return (
     <ItemCard
       item={item.id}
+      picture={item.picture}
       name={item.name}
-      detail={item.detail}
+      detail={item.description}
       price={free ? 'Free' : price}
       was={free ? price : null}
-      label={`${item.name}, ${item.detail}, ${free ? `free, was ${price}` : price}`}
+      label={`${item.name}, ${item.description}, ${free ? `free, was ${price}` : price}`}
       count={count}
       countLabel={`${count} in your order`}
       onAdd={() => step('add')}

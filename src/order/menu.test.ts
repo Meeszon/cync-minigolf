@@ -1,25 +1,27 @@
-import { MENU, isDrink, isOnMenu, itemOf } from './menu';
+import { FAKE_MENU } from './fake-order-service';
+import { isOnMenu, itemOf } from './menu';
 
 describe('the menu', () => {
-  const items = MENU.flatMap((category) => category.items);
+  const items = FAKE_MENU.flatMap((category) => category.items);
 
   it('has every item once, priced in whole cents', () => {
     expect(new Set(items.map((item) => item.id)).size).toBe(items.length);
     for (const item of items) {
       expect(Number.isInteger(item.price) && item.price > 0).toBe(true);
-      expect(itemOf(item.id)).toBe(item);
+      expect(itemOf(FAKE_MENU, item.id)).toBe(item);
     }
   });
 
-  it('knows its drinks', () => {
-    expect(isDrink('cappuccino')).toBe(true);
-    expect(isDrink('fries')).toBe(false);
-    expect(isDrink('cookie')).toBe(false);
+  it('lets the coupon pay for drinks only', () => {
+    expect(itemOf(FAKE_MENU, 'cappuccino').freeWithCoupon).toBe(true);
+    expect(itemOf(FAKE_MENU, 'fries').freeWithCoupon).toBe(false);
+    expect(itemOf(FAKE_MENU, 'cookie').freeWithCoupon).toBe(false);
   });
 
   it('knows what is not on it', () => {
-    expect(isOnMenu('cola')).toBe(true);
-    expect(isOnMenu('oysters')).toBe(false);
-    expect(isOnMenu(undefined)).toBe(false);
+    expect(isOnMenu(FAKE_MENU, 'cola')).toBe(true);
+    expect(isOnMenu(FAKE_MENU, 'oysters')).toBe(false);
+    expect(isOnMenu(FAKE_MENU, undefined)).toBe(false);
+    expect(() => itemOf(FAKE_MENU, 'oysters')).toThrow();
   });
 });

@@ -3,6 +3,7 @@ import { Sheet } from '@/components/sheet/sheet';
 import { ThemedText } from '@/components/themed-text';
 import { useOrder } from '@/order/app-order';
 import { cardLabel } from '@/order/card';
+import { menuOf } from '@/order/menu';
 
 import { LineRows, Rule, SumRows, TotalRow } from './money-rows';
 import { receiptView } from './receipt-view';
@@ -11,11 +12,12 @@ import { useKept } from './use-kept';
 
 /** The last order's. */
 export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const menu = useOrder(menuOf);
   const current = useOrder((s) => s.tab);
   const tab = useKept(current, current !== null);
   const order = tab?.orders.at(-1);
   if (!tab || !order) return null;
-  const view = receiptView(order);
+  const view = receiptView(menu, order);
   return (
     <Sheet open={open} onClose={onClose} accessibilityLabel="Receipt">
       <SheetStack title="Receipt" line={view.when}>

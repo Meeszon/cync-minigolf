@@ -1,5 +1,4 @@
 import {
-  SAMPLE_CARD,
   brandOf,
   cardFrom,
   cardLabel,
@@ -60,7 +59,8 @@ describe('cards', () => {
   });
 
   it('has a long and a short label', () => {
-    expect(cardLabel(SAMPLE_CARD)).toBe('Visa •••• 4242');
-    expect(cardShort(SAMPLE_CARD)).toBe('Visa 4242');
+    const card = { id: 'a', brand: 'visa', last4: '4242', expires: '08/28' } as const;
+    expect(cardLabel(card)).toBe('Visa •••• 4242');
+    expect(cardShort(card)).toBe('Visa 4242');
   });
 });

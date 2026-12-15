@@ -1,4 +1,5 @@
 import { addTo, cartMoney, countIn, removeFrom } from './cart';
+import { FAKE_MENU as menu } from './fake-order-service';
 import type { OrderLine } from './types';
 
 describe('the cart', () => {
@@ -18,7 +19,7 @@ describe('the cart', () => {
 
   it('gives the same money object until something changes', () => {
     const cart = [{ item: 'cola' as const, count: 2 }];
-    const state = { cart, round: { hole: 1, coupon: false }, taxPercent: () => 8 };
+    const state = { menu, cart, round: { hole: 1, coupon: false }, taxPercent: () => 8 };
     const money = cartMoney(state);
     expect(money).toEqual({
       subtotal: 700,
@@ -36,7 +37,7 @@ describe('the cart', () => {
 
 describe('the cart total with the coupon', () => {
   const totalOf = (cart: OrderLine[], coupon: boolean) =>
-    cartMoney({ cart, round: { hole: 1, coupon }, taxPercent: () => 8 }).total;
+    cartMoney({ menu, cart, round: { hole: 1, coupon }, taxPercent: () => 8 }).total;
 
   it('is free for just the covered drink', () => {
     expect(totalOf([{ item: 'cola', count: 1 }], true)).toBe(0);
@@ -60,7 +61,7 @@ describe('the cart total with the coupon', () => {
 
   it('charges every drink outside a round, and once the coupon is used', () => {
     const cart = [{ item: 'cola' as const, count: 1 }];
-    expect(cartMoney({ cart, round: null, taxPercent: () => 8 }).total).toBe(378);
+    expect(cartMoney({ menu, cart, round: null, taxPercent: () => 8 }).total).toBe(378);
     expect(totalOf(cart, false)).toBe(378);
   });
 });

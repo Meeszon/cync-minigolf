@@ -2,7 +2,9 @@ import { StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { TicketFace, useTicketWidth } from '@/components/ticket/ticket-face';
+import { useOrder } from '@/order/app-order';
 import { ticketView } from '@/order/coupon-view';
+import { itemOf, menuOf } from '@/order/menu';
 import type { MenuItemId } from '@/order/types';
 
 import { ticketLayout } from './order-menu-layout';
@@ -22,11 +24,12 @@ interface CouponTicketProps {
  */
 export function CouponTicket({ shown, motion, print, freeItem }: CouponTicketProps) {
   const width = useTicketWidth();
+  const menu = useOrder(menuOf);
   const held = useKept(shown ? (freeItem ?? 'unused') : null, shown);
   if (held === null) return null;
 
   const used = held === 'unused' ? null : held;
-  const view = ticketView(used);
+  const view = ticketView(used && itemOf(menu, used).name);
   return (
     <Animated.View
       pointerEvents="none"

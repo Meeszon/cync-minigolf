@@ -1,6 +1,6 @@
 import { itemOf } from '@/order/menu';
 import { tabMoney, usd } from '@/order/money';
-import type { MenuItemId, OrderMoney, OrderState } from '@/order/types';
+import type { Menu, MenuItemId, OrderMoney, OrderState } from '@/order/types';
 
 import { totalText } from './order-view';
 import { minusUsd, type SumView } from './receipt-view';
@@ -10,6 +10,8 @@ type Placed = Pick<OrderState, 'cart' | 'tab' | 'table' | 'round'>;
 export interface YourOrderLineView {
   item: MenuItemId;
   name: string;
+  /** Its picture key. */
+  picture: string;
   price: string;
   /** The price the coupon struck. */
   was: string | null;
@@ -17,6 +19,7 @@ export interface YourOrderLineView {
 }
 
 export function yourOrderView(
+  menu: Menu,
   { cart, tab, table, round }: Placed,
   money: OrderMoney & { freeItem: MenuItemId | null },
 ) {
@@ -24,12 +27,13 @@ export function yourOrderView(
   const nowhere = table === null && round === null;
   return {
     lines: cart.map(({ item, count }): YourOrderLineView => {
-      const { name, price } = itemOf(item);
+      const { name, price, picture } = itemOf(menu, item);
       const free = money.freeItem === item;
       const full = price * count;
       return {
         item,
         name,
+        picture,
         count,
         price: free ? totalText(full - price) : usd(full),
         was: free ? usd(full) : null,

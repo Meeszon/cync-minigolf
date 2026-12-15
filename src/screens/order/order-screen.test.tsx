@@ -10,8 +10,10 @@ jest.mock('@/order/app-order', () => {
   const { useStore } = jest.requireActual('zustand');
   const { createOrderStore } = jest.requireActual('@/order/order-store');
   const { memoryStorage } = jest.requireActual('@/round/storage');
+  const { backend } = jest.requireActual('@/backend');
   const orderStore = createOrderStore({
     service: {
+      ...backend.orderService({ redeemCoupon: async () => ({ ok: true }) }),
       place: async () => ({ ok: true, id: 'o1', at: 0 }),
       closeTab: () => new Promise(() => undefined),
       onDelivered: () => () => undefined,

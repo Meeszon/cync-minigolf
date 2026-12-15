@@ -1,5 +1,7 @@
+import type { KeyValueStorage } from '@/round';
 import { memoryStorage } from '@/round/storage';
 
+import { FAKE_MENU, createFakeOrderService } from './fake-order-service';
 import { ORDER_KEY, createOrderStore } from './order-store';
 import type { OrderRejection, OrderRequest, OrderService } from './types';
 
@@ -9,7 +11,22 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 type PlaceResult = Awaited<ReturnType<OrderService['place']>>;
 
-function setup(storage = memoryStorage(), time = 1_000_000) {
+const bar = createFakeOrderService({ redeemCoupon: async () => ({ ok: true }) }).service;
+
+/** Storage that answers only once released, so the menu is in before what was saved. */
+function heldStorage(storage = memoryStorage()) {
+  let release: () => void = () => undefined;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const getItem = async (key: string) => {
+    await released;
+    return storage.getItem(key);
+  };
+  return { storage: { ...storage, getItem }, release };
+}
+
+function setup(storage: KeyValueStorage = memoryStorage(), time = 1_000_000) {
   const clock = { now: time };
   const requests: OrderRequest[] = [];
   const waiting: string[] = [];
@@ -17,6 +34,9 @@ function setup(storage = memoryStorage(), time = 1_000_000) {
   let bring: (id: string) => void = () => undefined;
   const closeTab = jest.fn<ReturnType<OrderService['closeTab']>, []>(async () => ({ ok: true }));
   const service: OrderService = {
+    menu: bar.menu,
+    cards: bar.cards,
+    addCard: bar.addCard,
     place: (request) => {
       requests.push(request);
       return new Promise((resolve) => {
@@ -60,6 +80,20 @@ async function inRound(storage = memoryStorage()) {
   all.state().setRound({ hole: 3, coupon: false });
   return all;
 }
+
+describe('the menu', () => {
+  it('comes from the service; only what is on it goes in the cart', async () => {
+    const { store, state } = setup();
+    expect(state().menu).toBeNull();
+    state().add('cola');
+    expect(state().cart).toEqual([]);
+    await store.ready;
+    expect(state()).toMatchObject({ menu: FAKE_MENU, category: 'drinks' });
+    state().add('oysters');
+    state().add('cola');
+    expect(state().cart).toEqual([{ item: 'cola', count: 1 }]);
+  });
+});
 
 describe('placing an order', () => {
   it('opens a tab with the cart as it was sent', async () => {
@@ -107,7 +141,7 @@ describe('placing an order', () => {
 
   it('moves an open tab to another card after a decline', async () => {
     const { state, requests, order, accept, refuse } = await inRound();
-    state().addCard(entry);
+    await state().addCard(entry);
     const added = state().cardId;
     state().pickCard('sample');
     await order();
@@ -132,10 +166,10 @@ describe('placing an order', () => {
     await order();
     state().add('cola');
     const placed = state().place();
-    expect(state().addCard(entry)).toBe(false);
+    await expect(state().addCard(entry)).resolves.toBe(false);
     accept();
     await placed;
-    expect(state().addCard(entry)).toBe(true);
+    await expect(state().addCard(entry)).resolves.toBe(true);
     expect(state().tab?.card.last4).toBe('1111');
     const closing = state().closeTab(0);
     state().pickCard('sample');
@@ -151,7 +185,7 @@ describe('placing an order', () => {
     await expect(placed).resolves.toBe(false);
     expect(state()).toMatchObject({ refused: 'declined', tab: null, placing: false });
     expect(state().cart).toHaveLength(1);
-    state().addCard(entry);
+    await state().addCard(entry);
     expect(state().refused).toBeNull();
   });
 
@@ -240,13 +274,13 @@ describe('cards', () => {
   it('starts with the sample card; an added one is picked, the same one only once', async () => {
     const { state } = await inRound();
     expect(state().cards).toHaveLength(1);
-    expect(state().addCard({ ...entry, zip: '' })).toBe(false);
-    expect(state().addCard(entry)).toBe(true);
+    await expect(state().addCard({ ...entry, zip: '' })).resolves.toBe(false);
+    await expect(state().addCard(entry)).resolves.toBe(true);
     const added = state().cardId;
     state().pickCard('sample');
     state().pickCard('unknown');
     expect(state().cardId).toBe('sample');
-    state().addCard(entry);
+    await state().addCard(entry);
     expect(state().cardId).toBe(added);
     expect(state().cards).toHaveLength(2);
   });
@@ -256,7 +290,7 @@ describe('after a relaunch', () => {
   it('brings back the cart, cards, tab and table, not what was paid', async () => {
     const storage = memoryStorage();
     const first = await inRound(storage);
-    first.state().addCard(entry);
+    await first.state().addCard(entry);
     first.state().setTable(12);
     await first.order();
     first.state().add('fries');
@@ -305,10 +339,13 @@ describe('after a relaunch', () => {
     await first.order();
     first.state().add('fries');
     await settle();
-    const second = setup(storage);
+    const held = heldStorage(storage);
+    const second = setup(held.storage);
+    await settle();
     second.state().add('cola');
     second.state().setTable(null);
-    second.state().addCard(entry);
+    await second.state().addCard(entry);
+    held.release();
     await second.store.ready;
     expect(second.state()).toMatchObject({ cart: [{ item: 'cola', count: 1 }], table: null });
     expect(second.state().cards).toHaveLength(2);
@@ -319,10 +356,13 @@ describe('after a relaunch', () => {
     const storage = memoryStorage();
     await (await inRound(storage)).order();
     await settle();
-    const second = setup(storage);
+    const held = heldStorage(storage);
+    const second = setup(held.storage);
+    await settle();
     second.state().setRound({ hole: 3, coupon: false });
     second.state().add('cola');
     const placed = second.state().place();
+    held.release();
     await settle();
     second.accept();
     await expect(placed).resolves.toBe(true);

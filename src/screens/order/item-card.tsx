@@ -11,6 +11,8 @@ import { itemCardLayout as card, menuColors } from './order-menu-layout';
 
 interface ItemCardProps {
   item: MenuItemId;
+  /** The item's picture key. */
+  picture: string;
   name: string;
   detail?: string;
   price: string;
@@ -27,6 +29,7 @@ interface ItemCardProps {
 /** A menu item or a Your order line: the picture, its words, a stepper. */
 export function ItemCard({
   item,
+  picture,
   name,
   detail,
   price,
@@ -42,7 +45,7 @@ export function ItemCard({
   return (
     <View style={[styles.card, { backgroundColor: theme.colors.listBox }]}>
       <View style={styles.picture} pointerEvents="none">
-        <ItemPicture item={item} size={card.picture} />
+        <ItemPicture picture={picture} size={card.picture} />
       </View>
       <View
         style={[styles.words, { marginRight: roomy ? PLUS_ONLY : STEPPER }]}

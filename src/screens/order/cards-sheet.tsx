@@ -55,8 +55,8 @@ function CardSteps({ title, open, onClose, cardHeight }: CardStepsProps) {
     pickCard(id);
     onClose();
   };
-  const add = (entry: CardEntry) => {
-    if (!addCard(entry)) return false;
+  const add = async (entry: CardEntry) => {
+    if (!(await addCard(entry))) return false;
     haptics.tap();
     onClose();
     return true;

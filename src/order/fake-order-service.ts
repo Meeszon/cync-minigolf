@@ -4,8 +4,59 @@ import { createStore } from 'zustand/vanilla';
 
 import { systemScheduler, type Scheduler } from '@/round/scheduler';
 
+import { cardFrom } from './card';
 import { tabMoney } from './money';
-import type { Cents, OrderService, RedeemCoupon } from './types';
+import type { Cents, Menu, MenuItem, OrderService, PaymentCard, RedeemCoupon } from './types';
+
+type Row = [id: string, name: string, description: string, price: Cents, picture: string];
+
+const category = (id: string, name: string, freeWithCoupon: boolean, rows: Row[]) => ({
+  id,
+  name,
+  items: rows.map(([item, itemName, description, price, picture]): MenuItem => ({
+    id: item,
+    name: itemName,
+    description,
+    price,
+    picture,
+    freeWithCoupon,
+  })),
+});
+
+// OPEN: Menu per venue
+// OPEN: Menu photos
+export const FAKE_MENU: Menu = [
+  category('drinks', 'Drinks', true, [
+    ['cola', 'Coca-Cola', 'Bottle, 12 oz', 350, 'cola'],
+    ['lemonade', 'Lemonade', 'Pink, bottle', 400, 'lemonade'],
+    ['icedTea', 'Iced tea', 'Green tea', 375, 'icedTea'],
+    ['water', 'Water', 'Still, bottle', 250, 'water'],
+    ['cappuccino', 'Cappuccino', 'Oat or dairy milk', 450, 'cola'],
+    ['draftBeer', 'Draft beer', 'Lager, 16 oz', 700, 'lemonade'],
+    ['beer', 'Beer', 'Bottle, 12 oz', 650, 'beer'],
+    ['whiteWine', 'White wine', 'Dry, glass', 900, 'icedTea'],
+    ['redWine', 'Red wine', 'House, glass', 900, 'water'],
+  ]),
+  category('snacks', 'Snacks', false, [
+    ['fries', 'Fries', 'With ketchup', 550, 'beer'],
+    ['popcorn', 'Popcorn', 'Sweet or salty', 400, 'cola'],
+    ['grilledCheese', 'Grilled cheese', 'Ham optional', 650, 'lemonade'],
+    ['hotDog', 'Hot dog', 'Fried onions', 600, 'icedTea'],
+    ['miniPizza', 'Mini pizza', 'Margherita', 950, 'water'],
+  ]),
+  category('sweets', 'Sweets', false, [
+    ['iceCreamBar', 'Ice cream bar', 'Chocolate dipped', 400, 'beer'],
+    ['cookie', 'Choc chip cookie', 'Baked today', 300, 'cola'],
+    ['softServe', 'Soft serve', 'Vanilla, cone', 375, 'lemonade'],
+  ]),
+];
+
+export const SAMPLE_CARD: PaymentCard = {
+  id: 'sample',
+  brand: 'visa',
+  last4: '4242',
+  expires: '08/28',
+};
 
 const PLACE_MS = 1100;
 const PLACE_FREE_MS = 600;
@@ -28,6 +79,7 @@ export function createFakeOrderService({
   /** Being prepared: how to cancel each one's delivery. */
   const preparing = new Map<string, () => void>();
   let placed = 0;
+  let added = 0;
 
   const bring = (id: string) => {
     preparing.get(id)?.();
@@ -53,6 +105,13 @@ export function createFakeOrderService({
   };
 
   const service: OrderService = {
+    menu: async () => FAKE_MENU,
+    cards: async () => [SAMPLE_CARD],
+    async addCard(entry) {
+      // Only the brand, last four and expiry come back, as from a real provider.
+      const card = cardFrom(entry, `card-${now().toString(36)}-${++added}`);
+      return card ? { ok: true, card } : { ok: false, reason: 'declined' };
+    },
     async place({ money, freeItem }) {
       if (!(await charge(money.total))) return { ok: false, reason: 'declined' };
       if (freeItem) {

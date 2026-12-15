@@ -23,11 +23,11 @@ type Field = RefObject<Input | null>;
 
 interface CardFormProps {
   /** False when the card could not be added. */
-  onAdd: (entry: CardEntry) => boolean;
+  onAdd: (entry: CardEntry) => Promise<boolean>;
   onBack: () => void;
 }
 
-/** What is typed lives only here, and is gone with the form. */
+/** What is typed lives only here and goes only to the payment provider; it is gone with the form. */
 export function CardForm({ onAdd, onBack }: CardFormProps) {
   const theme = useTheme();
   const [entry, setEntry] = useState(EMPTY);
@@ -38,6 +38,7 @@ export function CardForm({ onAdd, onBack }: CardFormProps) {
   const cvc = useRef<Input>(null);
   const zip = useRef<Input>(null);
   const complete = isCompleteCard(entry);
+  const adding = useRef(false);
 
   // A number pad has no Next key. Autofill also fills fields you are not in: those move nothing.
   const type = (key: keyof CardEntry, value: string, field: Field, next?: Field) => {
@@ -46,8 +47,12 @@ export function CardForm({ onAdd, onBack }: CardFormProps) {
     if (justFull && field.current?.isFocused()) next?.current?.focus();
   };
 
-  const add = () => {
-    if (complete && onAdd(entry)) return;
+  const add = async () => {
+    if (adding.current) return;
+    adding.current = true;
+    const added = complete && (await onAdd(entry));
+    adding.current = false;
+    if (added) return;
     setShakes((n) => n + 1);
     haptics.error();
   };

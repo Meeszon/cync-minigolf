@@ -81,12 +81,13 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 
 ## Order
 
-- **Menu photos** (designer): five photos are in (Coca-Cola, Lemonade, Iced tea, Water, Beer, in `assets/order/`), shown as the board shows its bottles. Until real photos come, the other 12 items borrow one of the five bottles as a stand-in (`screens/order/item-picture.tsx`). Photos per venue?
-- **Menu per venue** (venue, backend): one made-up menu with prices for every venue. The real menu and prices come from the venue's till.
+- **Menu photos** (designer): five photos are in (Coca-Cola, Lemonade, Iced tea, Water, Beer, in `assets/order/`), shown as the board shows its bottles. Until real photos come, the other 12 items borrow one of the five bottles as a stand-in (each item's picture key in the fake menu, `src/order/fake-order-service.ts`; `screens/order/item-picture.tsx` shows a key). Photos per venue?
+- **Menu per venue** (venue, backend): one made-up menu with prices for every venue, from the fake's `OrderService.menu()`. The real menu and prices come from the venue's till.
 - **Sales tax** (venue): 8% for every venue (`salesTaxPercent`), on the subtotal minus the coupon. Each venue's real rate?
 - **Table code contents** (backend): what the QR on a table holds is a guess: a bare number, or a link with `table=12` or `/table/12` (`order/table-code.ts`).
 - **Table icon** (designer): the design has none; ours is a plain drawn table.
-- **Payments** (backend): a fake checkout. Real card holding, declines and receipts by email need a payment provider and an EAS dev build. Only a card's brand, last four and expiry are kept on the phone.
+- **Payments** (backend): a fake checkout. Real card holding, declines and receipts by email need a payment provider and an EAS dev build. Only a card's brand, last four and expiry are kept on the phone; what is typed goes only to `OrderService.addCard`, the provider's seam.
+- **Saved cards** (owner, backend): Add a card says "Saved on this phone for your next order"; with a real provider the card lives with the provider, so how is an App Clip guest without an account known on the next visit? Built: the fake gives one sample card on file and the phone keeps the cards it added.
 - **Delivery** (backend): an order counts as delivered after 9 s in the fake bar, one more hole played, or 90 min. The real bar should say so.
 - **Order dot on Join** (designer): the coupon dot shows only while a round is going, so on Join almost never. Fine?
 

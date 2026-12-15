@@ -15,6 +15,7 @@ function Card() {
   return (
     <ItemCard
       item="cola"
+      picture="cola"
       name="A very long drink name indeed"
       price="$1"
       count={count}

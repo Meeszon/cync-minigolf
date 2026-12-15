@@ -6,6 +6,8 @@ import { DAY_OVER, deliverPast, isLeftOpen } from './tab';
 import { isTable } from './table-code';
 import type {
   Cents,
+  Menu,
+  MenuItemId,
   OrderLine,
   OrderMoney,
   OrderState,
@@ -34,14 +36,18 @@ function listOf<T>(value: unknown, read: (entry: unknown) => T | null): T[] | nu
   return entries.every((entry) => entry !== null) ? (entries as T[]) : null;
 }
 
-function lineFrom(value: unknown): OrderLine | null {
-  if (!isRaw(value) || !isOnMenu(value.item)) return null;
+/** Without the menu (it did not arrive) any id passes. */
+const isItem = (menu: Menu | null, id: unknown): id is MenuItemId =>
+  menu ? isOnMenu(menu, id) : typeof id === 'string';
+
+function lineFrom(value: unknown, menu: Menu | null): OrderLine | null {
+  if (!isRaw(value) || !isItem(menu, value.item)) return null;
   const { item, count } = value;
   return Number.isInteger(count) && Number(count) >= 1 ? { item, count: Number(count) } : null;
 }
 
-function linesFrom(value: unknown): OrderLine[] | null {
-  const lines = listOf(value, lineFrom);
+function linesFrom(value: unknown, menu: Menu | null): OrderLine[] | null {
+  const lines = listOf(value, (entry) => lineFrom(entry, menu));
   return lines && new Set(lines.map((line) => line.item)).size === lines.length ? lines : null;
 }
 
@@ -61,22 +67,22 @@ function moneyFrom(value: unknown): OrderMoney | null {
   return { subtotal, discount, tax, total };
 }
 
-function placedFrom(value: unknown): PlacedOrder | null {
+function placedFrom(value: unknown, menu: Menu | null): PlacedOrder | null {
   if (!isRaw(value)) return null;
   const { id, at, freeItem, table, hole, delivered } = value;
-  const lines = linesFrom(value.lines);
+  const lines = linesFrom(value.lines, menu);
   const money = moneyFrom(value.money);
   if (typeof id !== 'string' || !isTime(at) || !lines?.length || !money) return null;
-  if (freeItem !== null && !isOnMenu(freeItem)) return null;
+  if (freeItem !== null && !isItem(menu, freeItem)) return null;
   if (table !== null && !isTable(table)) return null;
   if (hole !== null && !isHole(hole)) return null;
   return { id, at, lines, money, freeItem, table, hole, delivered: delivered === true };
 }
 
-function tabFrom(value: unknown, now: number): Tab | null {
+function tabFrom(value: unknown, now: number, menu: Menu | null): Tab | null {
   if (!isRaw(value)) return null;
   const card = cardFrom(value.card);
-  const orders = listOf(value.orders, placedFrom);
+  const orders = listOf(value.orders, (entry) => placedFrom(entry, menu));
   if (!card || !orders?.length) return null;
   const tab = { card, orders };
   return isLeftOpen(tab, now) ? null : deliverPast(tab, now, null);
@@ -98,7 +104,11 @@ export function writeOrder(state: SavedOrder): string {
 }
 
 /** Only the parts that are right; a table from another day is let go, like the tab. */
-export function readOrder(json: string | null, now: number): Partial<SavedOrder> {
+export function readOrder(
+  json: string | null,
+  now: number,
+  menu: Menu | null,
+): Partial<SavedOrder> {
   let raw: unknown;
   try {
     raw = json && JSON.parse(json);
@@ -106,8 +116,8 @@ export function readOrder(json: string | null, now: number): Partial<SavedOrder>
     return {};
   }
   if (!isRaw(raw)) return {};
-  const saved: Partial<SavedOrder> = { tab: tabFrom(raw.tab, now) };
-  const cart = linesFrom(raw.cart);
+  const saved: Partial<SavedOrder> = { tab: tabFrom(raw.tab, now, menu) };
+  const cart = linesFrom(raw.cart, menu);
   if (cart) saved.cart = cart;
   const cards = listOf(raw.cards, cardFrom);
   if (cards?.length) {

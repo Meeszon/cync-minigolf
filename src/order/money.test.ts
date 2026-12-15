@@ -1,4 +1,4 @@
-import { SAMPLE_CARD } from './card';
+import { FAKE_MENU as menu, SAMPLE_CARD } from './fake-order-service';
 import { countOf, freeItemOf, orderMoney, tabMoney, tipOf, usd } from './money';
 import type { OrderLine, PlacedOrder, Tab } from './types';
 
@@ -14,21 +14,21 @@ describe('money', () => {
   });
 
   it('gives the priciest drink away, the first of equals, never a snack', () => {
-    expect(freeItemOf(lines, true)).toBe('whiteWine');
-    expect(freeItemOf(lines, false)).toBeNull();
-    expect(freeItemOf([{ item: 'miniPizza', count: 1 }], true)).toBeNull();
+    expect(freeItemOf(menu, lines, true)).toBe('whiteWine');
+    expect(freeItemOf(menu, lines, false)).toBeNull();
+    expect(freeItemOf(menu, [{ item: 'miniPizza', count: 1 }], true)).toBeNull();
   });
 
   it('taxes what is left after the coupon, and takes off one drink', () => {
     expect(countOf(lines)).toBe(5);
-    expect(orderMoney(lines, 'whiteWine', 8)).toEqual({
+    expect(orderMoney(menu, lines, 'whiteWine', 8)).toEqual({
       subtotal: 3800,
       discount: 900,
       tax: 232,
       total: 3132,
     });
-    expect(orderMoney([{ item: 'icedTea', count: 1 }], null, 9.5).tax).toBe(36);
-    expect(orderMoney([{ item: 'cola', count: 1 }], 'cola', 8).total).toBe(0);
+    expect(orderMoney(menu, [{ item: 'icedTea', count: 1 }], null, 9.5).tax).toBe(36);
+    expect(orderMoney(menu, [{ item: 'cola', count: 1 }], 'cola', 8).total).toBe(0);
   });
 
   it('sums the tab and tips on it before tax, after the coupon', () => {
@@ -36,7 +36,7 @@ describe('money', () => {
       id: String(freeItem),
       at: 0,
       lines,
-      money: orderMoney(lines, freeItem, 8),
+      money: orderMoney(menu, lines, freeItem, 8),
       freeItem,
       table: null,
       hole: 1,

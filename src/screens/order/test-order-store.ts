@@ -1,3 +1,4 @@
+import { backend } from '@/backend';
 import { memoryStorage } from '@/round/storage';
 import { createOrderStore } from '@/order/order-store';
 import type { OrderService } from '@/order/types';
@@ -11,6 +12,7 @@ export function testOrderStore() {
   let answerPlace: Answer<Placed> = () => undefined;
   let answerClose: Answer<Closed> = () => undefined;
   const service: OrderService = {
+    ...backend.orderService({ redeemCoupon: async () => ({ ok: true }) }),
     place: () =>
       new Promise((resolve) => {
         answerPlace = resolve;

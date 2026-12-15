@@ -3,39 +3,30 @@ import type { SendResult } from '@/round';
 
 export type Cents = number;
 
-export type MenuItemId =
-  | 'cola'
-  | 'lemonade'
-  | 'icedTea'
-  | 'water'
-  | 'cappuccino'
-  | 'draftBeer'
-  | 'beer'
-  | 'whiteWine'
-  | 'redWine'
-  | 'fries'
-  | 'popcorn'
-  | 'grilledCheese'
-  | 'hotDog'
-  | 'miniPizza'
-  | 'iceCreamBar'
-  | 'cookie'
-  | 'softServe';
+/** The venue's own ids, as its menu gives them. */
+export type MenuItemId = string;
 
 export interface MenuItem {
   id: MenuItemId;
   name: string;
-  detail: string;
+  description: string;
   price: Cents;
+  /** Which of the app's pictures shows it. */
+  picture: string;
+  /** The round's coupon can pay for it. */
+  freeWithCoupon: boolean;
 }
 
-export type MenuCategoryId = 'drinks' | 'snacks' | 'sweets';
+export type MenuCategoryId = string;
 
 export interface MenuCategory {
   id: MenuCategoryId;
   name: string;
   items: readonly MenuItem[];
 }
+
+/** The venue's categories, in the order they are shown. */
+export type Menu = readonly MenuCategory[];
 
 /** In the order they were added; a count is at least 1. */
 export interface OrderLine {
@@ -62,6 +53,7 @@ export interface PaymentCard {
   expires: string;
 }
 
+/** What is typed in the card form; only the payment provider gets to see it. */
 export interface CardEntry {
   number: string;
   expires: string;
@@ -101,8 +93,22 @@ export interface OrderRequest {
   card: PaymentCard;
 }
 
+export type CardRejection = 'declined' | 'unreachable';
+
 /** The venue's bar and its payments. */
 export interface OrderService {
+  /** What the venue sells now. */
+  menu(): Promise<Menu>;
+  /** The cards on file for this phone's guest. */
+  cards(): Promise<readonly PaymentCard[]>;
+  /**
+   * Hands what was typed to the payment provider, which keeps the number and gives back the card
+   * to charge, its id the provider's token. A provider with its own fields or Apple Pay sheet
+   * takes their result in place of the entry.
+   */
+  addCard(
+    entry: CardEntry,
+  ): Promise<{ ok: true; card: PaymentCard } | { ok: false; reason: CardRejection }>;
   /** Redeems the coupon with the order: a refused order leaves it unused. */
   place(
     request: OrderRequest,
@@ -140,6 +146,8 @@ export interface TableMark extends RoundStanding {
 }
 
 export interface OrderState {
+  /** null until it arrives. */
+  menu: Menu | null;
   cart: readonly OrderLine[];
   category: MenuCategoryId;
   cards: readonly PaymentCard[];
@@ -157,12 +165,13 @@ export interface OrderState {
   refused: OrderRejection | null;
 
   setCategory(category: MenuCategoryId): void;
+  /** Ignored for what is not on the menu. */
   add(item: MenuItemId): void;
   remove(item: MenuItemId): void;
   /** An open tab moves to it; ignored while placing or closing. */
   pickCard(id: string): void;
-  /** Saves and picks it; false when the entry is not complete, or while placing or closing. */
-  addCard(entry: CardEntry): boolean;
+  /** Saves and picks it; false when the provider refuses it, or while placing or closing. */
+  addCard(entry: CardEntry): Promise<boolean>;
   /** null: back to where you are playing. */
   setTable(table: number | null): void;
   /** True once the order is in; the cart is then empty. */
