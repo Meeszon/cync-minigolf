@@ -1,18 +1,18 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useStore } from 'zustand';
 
+import { haptics, roundHaptics } from '@/components/motion/haptics';
+import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
+import { setScoresShown } from '@/navigation/round-page';
 import { createRoundStore, type RoundStore } from '@/round/round-store';
 import { createSimulator } from '@/round/simulator';
 import { memoryStorage } from '@/round/storage';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
-import { haptics, roundHaptics } from '@/components/motion/haptics';
-import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
 import { providersFor } from '@/testing/providers';
 
 import { FIX_COPY } from './fix-copy';
 import { INSTRUCTION_COPY } from './instruction-sheet';
 import { ROUND_COPY } from './round-copy';
-import { setScoresShown } from './round-page';
 import { RoundScreen } from './round-screen';
 
 // Skia (the balls, the ground) is native: the dial is a stand-in that records what it was told.

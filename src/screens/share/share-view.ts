@@ -1,5 +1,4 @@
-import type { BallId, GameState, Round } from '@/domain';
-import { headlineOf, resultsPlayers } from '@/screens/results/results-view';
+import { headlineOf, resultsPlayers, type BallId, type GameState, type Round } from '@/domain';
 import type { Venue, VenueId } from '@/venue/types';
 
 const CARD_NAMES = ['Totals', 'Every hole', 'With photo'] as const;

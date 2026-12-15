@@ -7,24 +7,25 @@ import type { BallDialHandle } from '@/components/dial/ball-dial';
 import { GlideView, SideGlideView } from '@/components/motion';
 import { BottomNav } from '@/components/nav/bottom-nav';
 import { ScoreGrid } from '@/components/scores/score-grid';
+import { scoresView } from '@/components/scores/scores-view';
 import { Screen } from '@/components/screen/screen';
 import { Toast, useToast } from '@/components/toast';
 import type { BallId, GameState, Round } from '@/domain';
-import { HoleInOneLayer, type HoleInOneHandle } from './hole-in-one/hole-in-one-layer';
-import { useHoleInOne } from './hole-in-one/use-hole-in-one';
+import { setScoresShown, useRoundPage } from '@/navigation/round-page';
+import { SCORES_COPY } from '@/screens/scores-copy';
 import { useTheme, useVenue } from '@/theme/theme-provider';
 import { useVenueFeatures } from '@/venue/use-venue-features';
 
 import { FIX_COPY } from './fix-copy';
 import type { ScoreFix } from './fix-view';
+import { HoleInOneLayer, type HoleInOneHandle } from './hole-in-one/hole-in-one-layer';
+import { useHoleInOne } from './hole-in-one/use-hole-in-one';
 import { HoleView } from './hole-view';
 import { InstructionSheet } from './instruction-sheet';
 import { ROUND_COPY } from './round-copy';
 import { RoundHeader } from './round-header';
-import { setScoresShown, useRoundPage } from './round-page';
 import { navLabel, roundView } from './round-view';
 import { ScoresLayer } from './scores-layer';
-import { scoresView } from './scores-view';
 import { useCourseNote } from './use-course-note';
 import { useFixScore } from './use-fix-score';
 import { useMomentStage } from './use-moment-stage';
@@ -150,7 +151,10 @@ export function RoundScreen({
   }, [closeFix, onOrderDrink]);
 
   const view = useMemo(() => roundView(hio.shownGame, round), [hio.shownGame, round]);
-  const scores = useMemo(() => scoresView(game, round, { vsPar }), [game, round, vsPar]);
+  const scores = useMemo(
+    () => scoresView(game, round, SCORES_COPY, { vsPar }),
+    [game, round, vsPar],
+  );
   const layout = useRoundGeometry({
     players: round.balls.length,
     scores,

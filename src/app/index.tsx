@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BallWarmup } from '@/components/ball';
 import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { LoadingView } from '@/components/screen/loading-view';
+import { useOrderCover } from '@/navigation/use-order-cover';
 import { useOrder } from '@/order/app-order';
 import { roundStore, useRound } from '@/round/app-round';
 import { JoinScreen } from '@/screens/join/join-screen';
-import { useOrderCover } from '@/screens/order/use-order-cover';
 import { firstPickRoute } from '@/screens/pick-course/course-flow';
 import { useTheme } from '@/theme/theme-provider';
 

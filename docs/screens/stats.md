@@ -31,7 +31,7 @@ There is no backend (OPEN: Stats data). Two sources, in `src/stats/`:
 ## Layout
 
 - Ground and header like Order: header 44 high at 54, 24 at the sides; the venue's mark left, "Course stats" (header type, 18/22), Help right (OPEN: Stats header buttons). The title is not a switch. The header scrolls away with the content (by the scroll, up to 160) and fades under the status bar.
-- Content from 150 (52 under the header), 24 at the sides, 220 above the bottom (114 above the nav); over Order's fade mask (`EdgeFade`: in over the top 54, out from 280 to 64 above the bottom).
+- Content from 150 (52 under the header), 24 at the sides, 220 above the bottom (114 above the nav); over the shared fade mask (`EdgeFade`: in over the top 54, out from 280 to 64 above the bottom).
 - **The numbers**: three equal columns 16 wider than the content each side, on one baseline. Values in the display face, 700, tabular: 29 (−1 tracking) at the sides, 42 (−1.5) in the middle. Labels 10 under them, 17/22, −0.4, 90% white: "rounds", "avg vs par", "aces".
 - **Period switch**, 32 under: the shared `SegmentedTabs` (Order's look): 56 high, radius 22, 16% black, 6 padding; TODAY / WEEK / MONTH in caps 12; a white thumb, radius 16, 44 high, shadow 0 2 8 12% black, with an ink copy of the labels clipped to it.
 - **Rank rail**, 20 under: a card, radius 20, 16% black, 6 padding, rows 4 apart.

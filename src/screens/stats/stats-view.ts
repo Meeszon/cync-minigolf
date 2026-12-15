@@ -1,8 +1,7 @@
 // What Course stats shows, picked and worded from the finished rounds.
 
-import { initialOf } from '@/components/ball/initial';
 import type { Segment } from '@/components/segmented-tabs';
-import { colorsOf } from '@/domain';
+import { colorsOf, initialOf } from '@/domain';
 import { courseStats, type RailItem } from '@/stats/course-stats';
 import { formatAverage, formatCount, formatVsPar } from '@/stats/format';
 import { lastRound } from '@/stats/phone-rounds';

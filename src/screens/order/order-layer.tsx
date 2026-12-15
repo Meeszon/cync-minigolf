@@ -8,14 +8,14 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { bezier, evenWhenReduced, GlideProvider, type GlideScreen } from '@/components/motion';
+import { closeOrder, closeOrderToStats, useOrderPage } from '@/navigation/order-page';
+import { pageCentre } from '@/navigation/page-centre';
+import { setScoresShown } from '@/navigation/round-page';
 import { useRound } from '@/round/app-round';
-import { pageCentre } from '@/screens/page-centre';
-import { setScoresShown } from '@/screens/round/round-page';
 import { motion } from '@/theme/motion';
 
 import { preloadItemPhotos } from './item-picture';
 import { LayerShown } from './layer-shown';
-import { closeOrder, closeOrderToStats, useOrderPage } from './order-page';
 import { couponPrint } from './order-route';
 import { OrderScreen } from './order-screen';
 

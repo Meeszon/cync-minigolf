@@ -1,7 +1,7 @@
-import type { ScoreField } from '@/domain';
+import type { ResultsPlayer, ScoreField } from '@/domain';
 
 import { BOARD, leaderboardLayout } from './leaderboard-layout';
-import { leaderboardOf, type ResultsPlayer } from './results-view';
+import { leaderboardOf } from './results-view';
 
 const field: ScoreField = {
   days: 30,

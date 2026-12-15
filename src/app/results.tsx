@@ -3,10 +3,10 @@ import { useCallback, useEffect } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { LoadingView } from '@/components/screen/loading-view';
+import { BackToJoin } from '@/navigation/back-to-join';
+import { useLeaveToJoin } from '@/navigation/use-leave-to-join';
 import { roundStore, useRound } from '@/round/app-round';
-import { BackToJoin } from '@/screens/back-to-join';
 import { ResultsScreen } from '@/screens/results/results-screen';
-import { useLeaveToJoin } from '@/screens/use-leave-to-join';
 
 /** Results (docs/screens/results.md). */
 export default function ResultsRoute() {

@@ -6,10 +6,10 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import { FadeEdges, fades, type Edges } from '@/components/edge-fade';
 import { MaskedView } from '@/components/scores/score-grid-mask';
 import { SEGMENTS } from '@/components/segmented-tabs';
 
-import { FadeEdges, fades, type Edges } from './edge-fade';
 import { menuLayout } from './order-menu-layout';
 
 // The window under the tabs starts this far up their fade, so no hairline shows at the seam.

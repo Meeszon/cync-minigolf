@@ -1,12 +1,12 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 
 import type { GlideScreen } from '@/components/motion';
-import { roundPage, setScoresShown } from '@/screens/round/round-page';
+import { closeOrder, closeOrderToStats, openOrder, orderPage } from '@/navigation/order-page';
+import { roundPage, setScoresShown } from '@/navigation/round-page';
+import { useOrderCover } from '@/navigation/use-order-cover';
 import { providersFor } from '@/testing/providers';
 
 import { OrderLayer } from './order-layer';
-import { closeOrder, closeOrderToStats, openOrder, orderPage } from './order-page';
-import { useOrderCover } from './use-order-cover';
 
 let mockBuilds = 0;
 let mockRenders = 0;

@@ -4,13 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useNavBottom } from '@/components/nav/bottom-nav';
 import { scoreGridMetrics, scoresLayout } from '@/components/scores/score-grid-layout';
+import type { ScoresView } from '@/components/scores/scores-view';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { holeInOneLayout } from './hole-in-one/hole-in-one-layout';
 import type { MomentLayout } from './hole-in-one/moment-plan';
 import { useTheme } from '@/theme/theme-provider';
 
 import { roundGeometry } from './round-layout';
-import type { ScoresView } from './scores-view';
 
 /** Where everything on the round screen sits, for this window. */
 export function useRoundGeometry({

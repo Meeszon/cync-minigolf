@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { maskGradient, maskStyle } from '@/components/css-mask';
-
-import { cosineRamp, edgeFadeStops } from './fade-stops';
+import { maskGradient, maskStyle } from './css-mask';
+import { cosineRamp, edgeFadeStops } from './edge-fade-stops';
 
 export interface Edges {
   /** Down from the top edge: where the content is still gone, and where it is whole. */

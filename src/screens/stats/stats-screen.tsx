@@ -6,6 +6,7 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 
+import { EdgeFade } from '@/components/edge-fade';
 import { GlideView, haptics, useTimeline } from '@/components/motion';
 import { BottomNav, useBottomNavSpace, type NavCentre } from '@/components/nav/bottom-nav';
 import { Screen } from '@/components/screen/screen';
@@ -16,7 +17,6 @@ import type { Period } from '@/stats/types';
 import { useTheme } from '@/theme/theme-provider';
 
 import { HELP_COPY } from '../help-copy';
-import { EdgeFade } from '../order/edge-fade';
 import { RankRail } from './rank-rail';
 import { StatNumbers } from './stat-numbers';
 import { StatsHeader } from './stats-header';

@@ -1,6 +1,8 @@
 import { gameState, type BallId, type Round, type RoundEvent } from '@/domain';
 
-import { cellOf, heatOf, ordinal, scoresView } from './scores-view';
+import { SCORES_COPY } from '@/screens/scores-copy';
+
+import { cellOf, formatVsPar, heatOf, scoresView } from './scores-view';
 
 const round: Round = {
   joinCode: '1234',
@@ -36,7 +38,7 @@ function events(steps: Step[]): RoundEvent[] {
 }
 
 function view(...steps: Step[]) {
-  return scoresView(gameState(round, events(steps), { strokeCap: 9 }), round);
+  return scoresView(gameState(round, events(steps), { strokeCap: 9 }), round, SCORES_COPY);
 }
 
 /** `n` strokes and in. */
@@ -155,6 +157,7 @@ describe('scoresView', () => {
     const v = scoresView(
       gameState(round, events([...firstHole, ['stroke', 2, 'blue']]), { strokeCap: 9 }),
       round,
+      SCORES_COPY,
       { vsPar: true },
     );
     // Hole 1 is a par 2: blue 2 (E), red 3 (+1), pink 1 (−1).
@@ -217,8 +220,16 @@ describe('heatOf', () => {
   });
 });
 
-describe('ordinal', () => {
+describe('formatVsPar', () => {
+  it('words vs par with a real minus sign', () => {
+    expect(formatVsPar(-2)).toBe('−2');
+    expect(formatVsPar(0)).toBe('E');
+    expect(formatVsPar(3)).toBe('+3');
+  });
+});
+
+describe('place', () => {
   it('words a place', () => {
-    expect([1, 2, 3, 4, 6].map(ordinal)).toEqual(['1st', '2nd', '3rd', '4th', '6th']);
+    expect([1, 2, 3, 4, 6].map(SCORES_COPY.place)).toEqual(['1st', '2nd', '3rd', '4th', '6th']);
   });
 });

@@ -7,9 +7,10 @@ import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { Ground } from '@/components/ground';
 import { ScoreGrid } from '@/components/scores/score-grid';
 import { scoreGridMetrics, scoresLayout } from '@/components/scores/score-grid-layout';
+import { scoresView } from '@/components/scores/scores-view';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import type { GameState, Round } from '@/domain';
-import { scoresView } from '@/screens/round/scores-view';
+import { SCORES_COPY } from '@/screens/scores-copy';
 
 import { RESULTS } from './results-layout';
 
@@ -28,7 +29,7 @@ export function ScorecardCover({
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const headerBottom = useHeaderBottom();
-  const scores = useMemo(() => scoresView(game, round), [game, round]);
+  const scores = useMemo(() => scoresView(game, round, SCORES_COPY), [game, round]);
   const top = headerBottom + scoresLayout.top;
   const metrics = useMemo(
     () =>

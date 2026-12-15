@@ -12,7 +12,8 @@ artboard points (390 × 844) and milliseconds. Where the two differ, this follow
 
 ## Where every value comes from
 
-The screen counts nothing. `src/screens/results/results-view.ts` picks, places and words; every
+The screen counts nothing. `src/screens/results/results-view.ts` picks, places and words (the
+players and headline are `resultsPlayers` and `headlineOf` in `src/domain/results.ts`); every
 number comes from `gameState` and `fieldPlace` (`src/domain`).
 
 | On screen | From |
@@ -26,7 +27,7 @@ number comes from `gameState` and `fieldPlace` (`src/domain`).
 | The leaderboard's bars | `scoreField.totals` (new: the round service's `scoreField()`; the simulator makes one up per course and seed) |
 | A flag's place in the field ("You · 12th", "#1,284") | `fieldPlace(field, total)` = 1 + players in the field with fewer strokes (the group is not in the field) |
 | "You" | the ball this phone claimed (`claimedBall`) |
-| The full scorecard | `scoresView(game, round)` (Scores' grid) |
+| The full scorecard | `scoresView(game, round, SCORES_COPY)` (`components/scores/scores-view.ts`, Scores' grid) |
 
 ## Layout
 

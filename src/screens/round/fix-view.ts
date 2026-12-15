@@ -1,9 +1,14 @@
 // What Fix a score shows: the game's scores plus the draft, the numbers set but not sent yet.
 
-import { initialOf } from '@/components/ball/initial';
-import { colorsOf, type BallId, type GameState, type HoleScore, type Round } from '@/domain';
-
-import { lastHolePlayed } from './round-view';
+import {
+  colorsOf,
+  holeOnShow,
+  initialOf,
+  type BallId,
+  type GameState,
+  type HoleScore,
+  type Round,
+} from '@/domain';
 
 /** The strokes a player has set, per ball and hole (`draftKey`), not sent yet. */
 export type FixDraft = Readonly<Record<string, number>>;
@@ -65,8 +70,7 @@ export interface FixView {
 /** From the first hole to the one being played (or the last played). */
 export function fixRange(game: GameState, round: Round): { first: number; last: number } {
   const first = round.course.holes[0]?.number ?? 1;
-  const last = game.currentHole ?? (game.status === 'ended' ? lastHolePlayed(game) : null) ?? first;
-  return { first, last };
+  return { first, last: holeOnShow(game, round) };
 }
 
 export function clampHole(hole: number, range: { first: number; last: number }) {

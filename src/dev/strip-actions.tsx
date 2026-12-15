@@ -2,9 +2,9 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { closeOrder } from '@/navigation/order-page';
 import { useRound } from '@/round/app-round';
 import { AUTOPLAY_SPEEDS } from '@/round/simulator/types';
-import { closeOrder } from '@/screens/order/order-page';
 import { useVenueStore } from '@/venue/venue-store';
 
 import { CourseTee } from './course-tee';

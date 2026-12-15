@@ -8,7 +8,7 @@ import { TextButton } from '@/components/buttons/text-button';
 import { GlideView } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { useHeaderBottom } from '@/components/screen/screen-header';
-import type { BallId, GameState, Round, ScoreField } from '@/domain';
+import { resultsPlayers, type BallId, type GameState, type Round, type ScoreField } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
 
 import { FlyLayer, type FlyLayerHandle } from './carry';
@@ -19,7 +19,7 @@ import { PodiumCard, type PodiumCardHandle } from './podium-card';
 import { RaceCard, type RaceCardHandle } from './race-card';
 import { ResultsHeader } from './results-header';
 import { RESULTS } from './results-layout';
-import { fitFor, resultsPlayers, resultsView } from './results-view';
+import { fitFor, resultsView } from './results-view';
 import { ScorecardCover } from './scorecard-cover';
 import { StepCard } from './step-card';
 import { StepTrack } from './step-track';

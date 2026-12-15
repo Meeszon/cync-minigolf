@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { couponLanding } from './coupon-landing';
+import { couponLanding } from '@/navigation/coupon-landing';
+
 import { useTicketMotion } from './use-ticket-motion';
 
 jest.mock('@/order/app-order', () => ({ orderStore: { subscribe: () => () => undefined } }));

@@ -21,6 +21,7 @@ All must pass before a commit.
 - `src/app/`: expo-router routes only. A route renders its screen with props from a `use-<screen>-route` hook; no logic, effects or timers in routes.
 - `src/screens/<screen>/`: everything only that screen uses. Past ~25 files, split into sub-folders by part (`menu/`, `sheets/`, …).
 - `src/components/`: parts used by two or more screens. Generic: no screen names, screen-specific props or copy (text comes in as props).
+- `src/navigation/`: cross-screen page state (which page is up, glides between pages, leaving a round).
 - `src/domain/`: pure game rules (events → game state). No React, React Native, theme, components or stores.
 - `src/round/`, `src/order/`, `src/stats/`: data and services per feature. Each fake (simulator, fake checkout, generated history) sits behind the feature's service interface; screens never import a fake directly.
 - `src/backend/`: the one seam that picks each service (fake now, the real backend via `EXPO_PUBLIC_BACKEND`). Product code reaches services only through it (lint enforces this).

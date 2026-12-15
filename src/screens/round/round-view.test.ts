@@ -1,6 +1,6 @@
 import { gameState, type BallId, type Round, type RoundEvent } from '@/domain';
 
-import { formatVsPar, navLabel, roundView } from './round-view';
+import { navLabel, roundView } from './round-view';
 
 const round: Round = {
   joinCode: '1234',
@@ -117,11 +117,5 @@ describe('roundView', () => {
     expect(view.rows.map((r) => r.value)).toEqual(['0', '–', '–']);
     expect(view.rows.every((r) => !r.done)).toBe(true);
     expect(view.activeRow).toBe(0);
-  });
-
-  it('words vs par with a real minus sign', () => {
-    expect(formatVsPar(-2)).toBe('−2');
-    expect(formatVsPar(0)).toBe('E');
-    expect(formatVsPar(3)).toBe('+3');
   });
 });

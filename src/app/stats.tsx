@@ -2,11 +2,11 @@ import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
+import { pageCentre } from '@/navigation/page-centre';
+import { setScoresShown } from '@/navigation/round-page';
+import { useOrderCover } from '@/navigation/use-order-cover';
 import { useOrder } from '@/order/app-order';
 import { useRound } from '@/round/app-round';
-import { useOrderCover } from '@/screens/order/use-order-cover';
-import { pageCentre } from '@/screens/page-centre';
-import { setScoresShown } from '@/screens/round/round-page';
 import { StatsScreen } from '@/screens/stats/stats-screen';
 import { statsHistory } from '@/screens/stats/stats-view';
 import { useStats } from '@/stats/app-stats';

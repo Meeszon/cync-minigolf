@@ -14,7 +14,7 @@ otherwise. Where the board and the walkthrough differ, this follows the walkthro
 ## Where every value comes from
 
 Every number on the screen comes from `gameState` (`src/domain`). The screen counts nothing; the
-view (`src/screens/round/scores-view.ts`) only picks and words.
+view (`src/components/scores/scores-view.ts`, words from `src/screens/scores-copy.ts`) only picks and words.
 
 | On screen | From |
 |---|---|
@@ -228,6 +228,7 @@ no empty frame either way.
 | `ScoreGrid` (`components/scores/score-grid.tsx`) | `columns` (`ScoreColumn`: name, initial, colour, active, vs par, place, first, pending), `rows` (`ScoreRow`: hole, current, later, fixable, `cells` with `label` and `heat`, a `signature` so a row redraws only when it changes), `metrics` (`scoreGridMetrics`), `onRowPress` + `rowHint` (fixable rows only) | Results' scorecard cover |
 | `scoreGridMetrics`, `edgeFades` (`score-grid-layout.ts`) | The sizes for a width, a height, holes and players; the edge fades at a scroll offset | |
 | `heatTile` (`heat.ts`) | A heat's fill and text colour (the heat itself is `heatOf` in `scores-view.ts`) | Share cards |
+| `scoresView` (`scores-view.ts`) | The grid's columns and rows from `game`, `round` and `copy` (`ScoresCopy`), with `vsPar` | Results' scorecard cover |
 | `Pill` (`components/pill.tsx`) | `label`, `filled`, `variant`, `height`, `padX`, `minWidth`, `color` | "You" tag, vs par on Results |
 | `ScreenHeader` | `sideTitle` + `onSide` (a page beside: the titles glide sideways), `open` (the chevron turned over) | Hole picker (the title opens it) |
 | `HeaderToggle` (`components/screen/header-toggle.tsx`) | `icon`, `iconSize`, `label`, `on`, `onPress`: a header round button that stays on, colours cross-fading | |

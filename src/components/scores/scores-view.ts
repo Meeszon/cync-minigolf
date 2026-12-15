@@ -1,11 +1,16 @@
-// What Scores shows, picked and worded from the game state.
+// What the score grid shows, picked from the game state; the words come in as `copy`.
 
-import { initialOf } from '@/components/ball/initial';
-import type { ScoreColumn, ScoreRow } from '@/components/scores/score-grid';
-import type { ScoreCell } from '@/components/scores/score-tile';
-import { colorsOf, type BallId, type GameState, type HoleScore, type Round } from '@/domain';
+import {
+  colorsOf,
+  initialOf,
+  type BallId,
+  type GameState,
+  type HoleScore,
+  type Round,
+} from '@/domain';
 
-import { formatVsPar } from './round-view';
+import type { ScoreColumn, ScoreRow } from './score-grid';
+import type { ScoreCell } from './score-tile';
 
 export interface ScoresView {
   /** In turn order, as the hole's list. */
@@ -17,15 +22,35 @@ export interface ScoresView {
   accessibilityLabel: string;
 }
 
-const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
+/** Where a player is on the hole being played, for VoiceOver. */
+export type ScoresPlayerStatus = 'putting' | 'toPlay' | 'played';
 
-export function ordinal(rank: number): string {
-  return ORDINALS[rank - 1] ?? `${rank}th`;
+export interface ScoresCopy {
+  place: (rank: number) => string;
+  column: (said: {
+    name: string;
+    vsPar: number;
+    total: number;
+    place: string;
+    status: ScoresPlayerStatus | null;
+    hole: number | null;
+  }) => string;
+  /** `vsPar` only for a finished tile with vs par on. */
+  cell: (said: {
+    name: string;
+    state: ScoreCell['state'];
+    strokes: number | null;
+    vsPar: number | null;
+  }) => string;
+  row: (hole: number, current: boolean, cells: string[]) => string;
+  grid: (holes: number, current: number | null) => string;
 }
 
-function vsParSaid(diff: number): string {
-  if (diff === 0) return 'even par';
-  return `${Math.abs(diff)} ${diff < 0 ? 'under' : 'over'} par`;
+/** Vs par as the round shows it: "−2" (a real minus), "E", "+1". */
+export function formatVsPar(diff: number): string {
+  if (diff < 0) return `−${-diff}`;
+  if (diff > 0) return `+${diff}`;
+  return 'E';
 }
 
 /**
@@ -44,7 +69,12 @@ export function heatOf(strokes: number, par: number, vsPar: boolean): number {
 }
 
 /** With `vsPar`, a finished tile shows and is coloured by its vs par; a live tile keeps its count. */
-export function scoresView(game: GameState, round: Round, { vsPar = false } = {}): ScoresView {
+export function scoresView(
+  game: GameState,
+  round: Round,
+  copy: ScoresCopy,
+  { vsPar = false } = {},
+): ScoresView {
   const playing = game.status === 'playing';
   const current = playing ? game.currentHole : null;
   const live = playing ? game.activeBall : null;
@@ -63,14 +93,9 @@ export function scoresView(game: GameState, round: Round, { vsPar = false } = {}
     const onCurrent = current === null ? undefined : score?.holes.find((h) => h.hole === current);
     const pending = onCurrent !== undefined && onCurrent.finish === null;
     const rank = rankOf(ball);
-    const status =
-      current === null
-        ? ''
-        : ball === live
-          ? `, putting on hole ${current}`
-          : pending
-            ? `, still to play hole ${current}`
-            : `, played hole ${current}`;
+    const place = copy.place(rank);
+    const status: ScoresPlayerStatus | null =
+      current === null ? null : ball === live ? 'putting' : pending ? 'toPlay' : 'played';
     return {
       key: ball,
       name,
@@ -78,10 +103,10 @@ export function scoresView(game: GameState, round: Round, { vsPar = false } = {}
       color: colorsOf(round.balls.find((b) => b.id === ball)?.colorName ?? '').fill,
       active: ball === live,
       vsPar: formatVsPar(vsPar),
-      place: ordinal(rank),
+      place,
       first: rank === 1,
       pending,
-      accessibilityLabel: `${name}, ${vsParSaid(vsPar)}, ${total} ${total === 1 ? 'stroke' : 'strokes'}${status}, ${ordinal(rank)}`,
+      accessibilityLabel: copy.column({ name, vsPar, total, place, status, hole: current }),
     };
   });
 
@@ -102,22 +127,21 @@ export function scoresView(game: GameState, round: Round, { vsPar = false } = {}
         fixed: score?.fixed ?? false,
       };
     });
-    const said = cells
-      .map((cell, i) => {
-        const name = columns[i]?.name ?? '';
-        if (cell.state === 'empty') return `${name} not played`;
-        if (cell.state === 'playing') return `${name} ${cell.strokes} so far`;
-        if (vsPar && cell.strokes !== null) return `${name} ${vsParSaid(cell.strokes - par)}`;
-        return `${name} ${cell.strokes}`;
-      })
-      .join(', ');
+    const said = cells.map((cell, i) =>
+      copy.cell({
+        name: columns[i]?.name ?? '',
+        state: cell.state,
+        strokes: cell.strokes,
+        vsPar: vsPar && cell.state === 'done' && cell.strokes !== null ? cell.strokes - par : null,
+      }),
+    );
     return {
       hole,
       current: hole === current,
       later: current !== null && hole > current,
       fixable: current !== null && hole <= current,
       cells,
-      accessibilityLabel: `Hole ${hole}${hole === current ? ', being played' : ''}: ${said}`,
+      accessibilityLabel: copy.row(hole, hole === current, said),
       signature: [
         hole === current ? 'c' : current !== null && hole > current ? 'l' : 'p',
         ...cells.map(
@@ -133,7 +157,6 @@ export function scoresView(game: GameState, round: Round, { vsPar = false } = {}
     rows,
     holes,
     current,
-    accessibilityLabel:
-      current === null ? `Scorecard, ${holes} holes` : `Scorecard, hole ${current} of ${holes}`,
+    accessibilityLabel: copy.grid(holes, current),
   };
 }

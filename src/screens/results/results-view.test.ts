@@ -1,16 +1,20 @@
-import { gameState, type Round, type RoundEvent, type ScoreField } from '@/domain';
+import {
+  gameState,
+  type ResultsPlayer,
+  type Round,
+  type RoundEvent,
+  type ScoreField,
+} from '@/domain';
 
 import {
   fieldRankLabel,
   fitFor,
   podiumHeight,
-  headlineOf,
   leaderboardOf,
   ordinal,
   parLabel,
   podiumOf,
   resultsView,
-  type ResultsPlayer,
 } from './results-view';
 
 type Unsequenced = RoundEvent extends infer E
@@ -89,7 +93,6 @@ describe('Results', () => {
       const view = resultsView(game, round, { you: null, field: null });
       expect(view.players.map((p) => p.place)).toEqual([1, 1, 3]);
       expect(view.headline).toBe('It’s a tie!');
-      expect(headlineOf([player(1, 'A'), player(1, 'B'), player(1, 'C')])).toBe('It’s a tie!');
     });
   });
 

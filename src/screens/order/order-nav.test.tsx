@@ -3,13 +3,13 @@ import type { ReactNode } from 'react';
 import { StyleSheet, type ViewStyle } from 'react-native';
 
 import { gameState, type Round } from '@/domain';
+import { closeOrder, openOrder, orderPage } from '@/navigation/order-page';
 import { JoinScreen } from '@/screens/join/join-screen';
 import { providersFor } from '@/testing/providers';
 import { layout } from '@/theme/layout';
 import { motion } from '@/theme/motion';
 
 import { OrderLayer } from './order-layer';
-import { closeOrder, openOrder, orderPage } from './order-page';
 
 jest.mock('@/round/app-round', () => {
   const { create } = jest.requireActual('zustand');

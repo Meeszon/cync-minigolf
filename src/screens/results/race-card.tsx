@@ -11,6 +11,7 @@ import { PanResponder, StyleSheet, View, type HostInstance } from 'react-native'
 import { useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
+import type { ResultsPlayer } from '@/domain';
 
 import { dotSpot, measureView, type DiscSpots } from './carry';
 import { RaceChart } from './race-chart';
@@ -27,7 +28,7 @@ import {
   type RaceFrame,
 } from './race-plan';
 import { RESULTS } from './results-layout';
-import type { RaceView, ResultsPlayer } from './results-view';
+import type { RaceView } from './results-view';
 
 export interface RaceCardHandle {
   prepare(fresh: boolean): void;

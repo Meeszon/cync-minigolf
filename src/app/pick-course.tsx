@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { LoadingView } from '@/components/screen/loading-view';
+import { BackToJoin } from '@/navigation/back-to-join';
 import { roundStore, useRound } from '@/round/app-round';
-import { BackToJoin } from '@/screens/back-to-join';
 import { PickCourseScreen } from '@/screens/pick-course/pick-course-screen';
 import { useVenue } from '@/theme/theme-provider';
 import { courseStore, useCourse } from '@/venue/app-course';

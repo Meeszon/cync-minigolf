@@ -3,10 +3,10 @@ import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reani
 
 import { BallDot } from '@/components/ball/ball-dot';
 import { ThemedText } from '@/components/themed-text';
+import type { ResultsPlayer } from '@/domain';
 
 import { BOARD } from './leaderboard-layout';
 import { RESULTS } from './results-layout';
-import type { ResultsPlayer } from './results-view';
 
 /** The players on one total: their balls on a stem, their place above. */
 export function LeaderboardFlag({

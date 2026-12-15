@@ -10,6 +10,7 @@ import Animated, {
 import { scheduleOnUI } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EdgeFade } from '@/components/edge-fade';
 import { FadeSwapView, haptics } from '@/components/motion';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { ThemedText } from '@/components/themed-text';
@@ -18,7 +19,6 @@ import { cartMoney } from '@/order/cart';
 import { useTheme } from '@/theme/theme-provider';
 
 import { BusyButton } from './busy-button';
-import { EdgeFade } from './edge-fade';
 import { ItemCard } from './item-card';
 import { Rule, SumRows, TotalRow } from './money-rows';
 import { RefusedNote } from './refused-note';

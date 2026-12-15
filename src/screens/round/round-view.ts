@@ -1,8 +1,16 @@
 // What Round not started and In round show, picked and worded from the game state.
 
-import { initialOf } from '@/components/ball/initial';
 import type { RankRow } from '@/components/ranking/rank-list';
-import { colorsOf, type BallId, type GameState, type HoleScore, type Round } from '@/domain';
+import { formatVsPar } from '@/components/scores/scores-view';
+import {
+  colorsOf,
+  holeOnShow,
+  initialOf,
+  type BallId,
+  type GameState,
+  type HoleScore,
+  type Round,
+} from '@/domain';
 
 /** One ball on the dial; its seat is its place in the group, fixed for the round. */
 interface DialBallView {
@@ -31,13 +39,6 @@ export interface RoundView {
   balls: DialBallView[];
 }
 
-/** Vs par as the round shows it: "−2" (a real minus), "E", "+1". */
-export function formatVsPar(diff: number): string {
-  if (diff < 0) return `−${-diff}`;
-  if (diff > 0) return `+${diff}`;
-  return 'E';
-}
-
 function strokesLabel(n: number): string {
   return `${n} ${n === 1 ? 'stroke' : 'strokes'}`;
 }
@@ -45,11 +46,7 @@ function strokesLabel(n: number): string {
 export function roundView(game: GameState, round: Round): RoundView {
   const started = game.status !== 'notStarted';
   // Once the round is over the last hole played stays on screen until Results takes over.
-  const hole =
-    game.currentHole ??
-    (game.status === 'ended' ? lastHolePlayed(game) : null) ??
-    round.course.holes[0]?.number ??
-    1;
+  const hole = holeOnShow(game, round);
   const live = started ? game.activeBall : null;
   const onTee = live !== null && game.activeOnTee;
   const next = live ? (game.upNext[0] ?? null) : null;
@@ -121,16 +118,6 @@ export function roundView(game: GameState, round: Round): RoundView {
     activeRow: activeRow >= 0 ? activeRow : null,
     balls,
   };
-}
-
-/** The furthest hole any ball has strokes on. */
-export function lastHolePlayed(game: GameState): number | null {
-  let last: number | null = null;
-  for (const score of game.scores) {
-    for (const h of score.holes)
-      if (h.strokes > 0 && (last === null || h.hole > last)) last = h.hole;
-  }
-  return last;
 }
 
 export function navLabel(view: RoundView): string {

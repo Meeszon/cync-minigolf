@@ -4,9 +4,9 @@ import { useAnimatedReaction, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { maskGradient, paintMask } from '@/components/css-mask';
+import type { Edges } from '@/components/edge-fade';
 import { SEGMENTS } from '@/components/segmented-tabs';
 
-import type { Edges } from './edge-fade';
 import { menuMaskStops } from './fade-stops';
 import { menuLayout } from './order-menu-layout';
 

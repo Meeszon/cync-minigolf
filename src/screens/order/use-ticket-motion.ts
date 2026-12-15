@@ -8,9 +8,9 @@ import {
 } from 'react-native-reanimated';
 
 import { bezier, evenWhenReduced } from '@/components/motion';
+import { couponLanding } from '@/navigation/coupon-landing';
 import { motion } from '@/theme/motion';
 
-import { couponLanding } from './coupon-landing';
 import { ticketLayout } from './order-menu-layout';
 
 export const TICKET_ROOM = ticketLayout.above + ticketLayout.height;

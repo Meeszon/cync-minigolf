@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { MaskedView } from '@/components/scores/score-grid-mask';
+import { MaskedView } from './scores/score-grid-mask';
 
 const STEPS = 14;
 const cosineFade = (from: number, to: number) =>

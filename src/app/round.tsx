@@ -2,12 +2,12 @@ import { useCallback } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { LoadingView } from '@/components/screen/loading-view';
+import { BackToJoin } from '@/navigation/back-to-join';
+import { couponLanding } from '@/navigation/coupon-landing';
+import { roundKey } from '@/navigation/round-key';
+import { useOrderCover } from '@/navigation/use-order-cover';
 import { orderStore } from '@/order/app-order';
 import { roundStore, useRound } from '@/round/app-round';
-import { BackToJoin } from '@/screens/back-to-join';
-import { couponLanding } from '@/screens/order/coupon-landing';
-import { useOrderCover } from '@/screens/order/use-order-cover';
-import { roundKey } from '@/screens/round/round-key';
 import { RoundScreen } from '@/screens/round/round-screen';
 import { useRoundCover } from '@/screens/round/use-round-cover';
 import { useRoundExit } from '@/screens/round/use-round-exit';

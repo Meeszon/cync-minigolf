@@ -3,8 +3,8 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { LoadingView } from '@/components/screen/loading-view';
+import { BackToJoin } from '@/navigation/back-to-join';
 import { useRound } from '@/round/app-round';
-import { BackToJoin } from '@/screens/back-to-join';
 import { ShareScreen } from '@/screens/share/share-screen';
 import { shareView } from '@/screens/share/share-view';
 import { useTheme } from '@/theme/theme-provider';

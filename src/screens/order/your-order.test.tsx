@@ -16,7 +16,7 @@ jest.mock('@/order/app-order', () => {
     useOrder: (selector: (state: unknown) => unknown) => useStore(mockBar.store, selector),
   };
 });
-jest.mock('./edge-fade', () => ({
+jest.mock('@/components/edge-fade', () => ({
   EdgeFade: ({ children }: { children: unknown }) => children,
 }));
 
