@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
   useAnimatedProps,
@@ -23,12 +23,15 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 interface CentreTabProps {
   centre: NavCentre;
-  /** Its page shows: the ring and glyph full white. */
+  /** Its page shows: the ring and glyph full white, the progress ring at its own strength. */
   current: boolean;
   onPress?: () => void;
 }
 
-/** A ring with no fill and its glyph: + on Join, the hole number in a round, the flag after it. */
+/**
+ * A ring with no fill and its glyph: + on Join, the hole number in a round, the flag after it. In a
+ * round and after it, a quieter progress ring round it counts the holes played.
+ */
 export function CentreTab({ centre, current, onPress }: CentreTabProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -36,6 +39,8 @@ export function CentreTab({ centre, current, onPress }: CentreTabProps) {
   const lit = useNavFade(current ? 1 : 0);
   const { pressed, onPressIn, onPressOut } = useNavPress();
   const last = useLastHole(centre);
+  const played = holesPlayed(centre);
+  const lastPlayed = useLastPlayed(played);
 
   const pressStyle = useAnimatedStyle(() => {
     const p = pressed.get();
@@ -63,7 +68,10 @@ export function CentreTab({ centre, current, onPress }: CentreTabProps) {
     >
       <Animated.View pointerEvents="none" style={[styles.layer, pressStyle]}>
         <Animated.View style={[styles.layer, ringStyle]}>
-          <ProgressRing played={holesPlayed(centre)} />
+          <Ring />
+          <FadeSwapView shown={played !== null} late style={styles.layer}>
+            <ProgressRing played={lastPlayed} shown={played !== null} />
+          </FadeSwapView>
         </Animated.View>
         <Animated.View style={[styles.layer, glyphStyle]}>
           <FadeSwapView shown={centre.kind === 'join'} late style={styles.layer}>
@@ -83,10 +91,18 @@ export function CentreTab({ centre, current, onPress }: CentreTabProps) {
   );
 }
 
-/** Holes played, 0 to 1: the ring closes once the round is over and is whole outside one. */
-export function holesPlayed(centre: NavCentre): number {
-  if (centre.kind !== 'round') return 1;
+/** Holes played, 0 to 1, and all of them once the round is over; none to count on Join. */
+export function holesPlayed(centre: NavCentre): number | null {
+  if (centre.kind === 'join') return null;
+  if (centre.kind === 'roundOver') return 1;
   return Math.max(0, Math.min(centre.holes, centre.hole - 1)) / centre.holes;
+}
+
+/** The progress ring keeps the round's last count while it fades out on Join. */
+function useLastPlayed(played: number | null) {
+  const [last, setLast] = useState(played ?? 0);
+  if (played !== null && played !== last) setLast(played);
+  return last;
 }
 
 /** The round's last hole stays drawn while its number fades out for another face. */
@@ -100,39 +116,69 @@ function useLastHole(centre: NavCentre) {
   return last;
 }
 
-/**
- * One circle: the faint track, and over it the played arc in full white from 12 o'clock, clockwise.
- * Butt caps, so the arc's ends sit flush in the track instead of overshooting it.
- */
-function ProgressRing({ played: to }: { played: number }) {
+/** The centre's own ring, full white; its layer sets how strong. */
+function Ring() {
   const theme = useTheme();
-  const reduceMotion = useReducedMotion();
-  const { ring, ringStroke: stroke, track } = theme.layout.nav;
+  const { ring, ringStroke: stroke } = theme.layout.nav;
   const edge = ringStroke(stroke);
-  const c = ring / 2;
-  const radius = (ring - edge) / 2;
-  const length = 2 * Math.PI * radius;
-  const shown = useSharedValue(to);
-
-  useEffect(() => {
-    const { easing, navRing } = theme.motion;
-    shown.set(
-      reduceMotion
-        ? to
-        : withTiming(to, { duration: navRing.progress, easing: bezier(easing.out) }),
-    );
-  }, [reduceMotion, shown, theme.motion, to]);
-  const arc = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - shown.get()) }));
-
   return (
     <Svg width={ring} height={ring}>
+      <Circle
+        cx={ring / 2}
+        cy={ring / 2}
+        r={(ring - edge) / 2}
+        fill="none"
+        stroke={theme.colors.text}
+        strokeWidth={edge}
+      />
+    </Svg>
+  );
+}
+
+/**
+ * Round the centre's ring, on the same centre: a faint track and over it the played arc from
+ * 12 o'clock, clockwise, with round caps like the glyphs' lines. The caps are counted in the arc,
+ * so its ends span the holes played, and no dot shows before the first hole is done.
+ */
+function ProgressRing({ played: to, shown }: { played: number; shown: boolean }) {
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const { progress, ringStroke: stroke } = theme.layout.nav;
+  const edge = ringStroke(stroke);
+  const c = progress.ring / 2;
+  const radius = (progress.ring - edge) / 2;
+  const length = 2 * Math.PI * radius;
+  const capTurn = (edge / 2 / radius) * (180 / Math.PI);
+  const value = useSharedValue(to);
+  const wasShown = useRef(shown);
+
+  useEffect(() => {
+    // Coming in, it jumps: the arc never runs down from the last round's count as it fades in.
+    const jump = reduceMotion || !wasShown.current;
+    wasShown.current = shown;
+    const { easing, navRing } = theme.motion;
+    value.set(
+      jump ? to : withTiming(to, { duration: navRing.progress, easing: bezier(easing.out) }),
+    );
+  }, [reduceMotion, shown, theme.motion, to, value]);
+
+  const arc = useAnimatedProps(() => {
+    const drawn = value.get() * (length + edge);
+    return {
+      strokeDashoffset: length - Math.max(0, drawn - edge),
+      strokeOpacity: progress.played * Math.min(1, drawn / edge),
+    };
+  });
+
+  return (
+    <Svg testID="nav-progress" width={progress.ring} height={progress.ring}>
       <Circle
         cx={c}
         cy={c}
         r={radius}
         fill="none"
         stroke={theme.colors.text}
-        strokeOpacity={track}
+        strokeOpacity={progress.track}
         strokeWidth={edge}
       />
       <AnimatedCircle
@@ -142,9 +188,9 @@ function ProgressRing({ played: to }: { played: number }) {
         fill="none"
         stroke={theme.colors.text}
         strokeWidth={edge}
-        strokeLinecap="butt"
+        strokeLinecap="round"
         strokeDasharray={`${length} ${length}`}
-        transform={`rotate(-90 ${c} ${c})`}
+        transform={`rotate(${capTurn - 90} ${c} ${c})`}
         animatedProps={arc}
       />
     </Svg>

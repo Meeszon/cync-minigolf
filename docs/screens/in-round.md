@@ -75,9 +75,9 @@ size everything is where the walkthrough puts it).
 Bottom nav: the Ring nav, the same on every screen (DECISIONS › The Ring nav): 72 tall, three
 equal columns, 8 above the safe area's bottom (at least 16 from the edge). Order and Scores (Lucide
 `list-ordered`; Stats until the round starts, opening Course stats) are bare 24 line icons at 60%,
-full white with a 4 dot under the lit one, and the centre is a 58 white ring with no fill that is
-also the progress ring: holes played brighten it from 12 o'clock over a 30% track. The hole number
-inside in display 500 22, −0.5 tracking, each number nudged to its optical centre.
+full white with a 4 dot under the lit one, and the centre is a 58 white ring with no fill, with
+the progress ring round it: a 70 ring on a white 14% track, the holes played in white 75% from
+12 o'clock, clockwise. The hole number inside in display 500 22, −0.5 tracking, each number nudged to its optical centre.
 
 ## States
 
@@ -95,7 +95,7 @@ inside in display 500 22, −0.5 tracking, each number nudged to its optical cen
 - The spot stays empty and no ball shows: all balls wait out of sight under the screen (at 180°),
   showing the venue logo. Unlike a turn, no ball waits at next up, as nobody is up yet.
 - No list (it is laid out but hidden: opacity 0, 24 lower).
-- Nav centre: number 1 in the bare track (no hole played). Not a button. The
+- Nav centre: number 1, the progress ring only its track (no hole played). Not a button. The
   right tab is Stats: it opens Course stats over the round (owner, 15 Dec; docs/screens/stats.md),
   whose centre leads back here. It cross-fades to Scores as the round starts (the shared fade swap).
 
@@ -414,7 +414,7 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 | `BallDial` (`components/dial/ball-dial.tsx`) | `balls` (id, colour, glyph), `live`, `next`, `previous`, `phase`, geometry; a `spin(ball)` handle for a putt. 3D `Ball`s on one Skia canvas, moved by one UI-thread frame callback that does nothing at rest. | Round; the Hole in one moment takes the live ball from it (`lend`) |
 | `RankList` (`components/ranking/rank-list.tsx`) | `title`, `column`, `rows` (name, initial, colour, value, note, done, bold), `active` (highlight row or null), `visible` | Results' leaderboard (value = total, note = vs par) |
 | `BallDot` | (existing) | Scores header, Results |
-| `BottomNav` centre `{ kind: 'round', hole, holes, started, onPress }` | The ring (`CentreTab`), the hole number rolling in it and the holes played round it; a button once the round has started; `onPress` closes the hole picker | Scores (`active: 'scores'`, the ring and number dim and it leads back), Hole in one, Return balls, Order |
+| `BottomNav` centre `{ kind: 'round', hole, holes, started, onPress }` | The ring (`CentreTab`), the hole number rolling in it and the progress ring round it; a button once the round has started; `onPress` closes the hole picker | Scores (`active: 'scores'`, both rings and the number dim and it leads back), Hole in one, Return balls, Order |
 | `ScreenHeader` | new: `titleKey` (a title that changes without the swap, "Hole 2"), `onTitlePress` + `chevron` + `open` | Scores (`sideTitle`), the hole picker (the title opens it) |
 | Ball glyph prints (`components/ball/glyphs.ts`) | `glyphPrint(venue, text)`: a digit or initial in the venue's display font (Unbounded 800, New Kansas Bold for Tap Ins), cached per face | Results' podium balls, Return balls |
 

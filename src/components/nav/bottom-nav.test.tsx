@@ -132,6 +132,17 @@ describe('BottomNav', () => {
     expect(screen.getByText('4')).toBeTruthy();
   });
 
+  it('shows the progress ring round the centre in a round and after it, not on Join', async () => {
+    await setup();
+    expect(screen.getByTestId('nav-progress')).toBeTruthy();
+    await screen.unmount();
+    await setup({ centre: { kind: 'roundOver', label: 'Your round' } });
+    expect(screen.getByTestId('nav-progress')).toBeTruthy();
+    await screen.unmount();
+    await setup({ centre: { kind: 'join' } });
+    expect(screen.queryByTestId('nav-progress')).toBeNull();
+  });
+
   it('stands in the same place in and out of a round', async () => {
     const place = () =>
       StyleSheet.flatten(screen.getByLabelText('Main').props.style as ViewStyle) as ViewStyle;
@@ -144,10 +155,14 @@ describe('BottomNav', () => {
 });
 
 describe('holesPlayed', () => {
-  it('fills the ring with the holes played, whole outside a round', () => {
+  it('counts the holes before this one, and all of them once the round is over', () => {
     expect(holesPlayed({ ...round, hole: 1 })).toBe(0);
     expect(holesPlayed({ ...round, hole: 10 })).toBe(0.5);
+    expect(holesPlayed({ ...round, hole: 18 })).toBe(17 / 18);
     expect(holesPlayed({ kind: 'roundOver', label: 'Your round' })).toBe(1);
-    expect(holesPlayed({ kind: 'join' })).toBe(1);
+  });
+
+  it('has nothing to count on Join', () => {
+    expect(holesPlayed({ kind: 'join' })).toBeNull();
   });
 });

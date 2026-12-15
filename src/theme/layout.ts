@@ -33,10 +33,12 @@ export const layout = {
     icon: 24,
     /** Lucide's own weight, for the centre's + too. */
     iconStroke: 2,
+    /** The centre's ring, outer edge; both rings draw their stroke inside their size. */
     ring: 58,
+    /** Both rings', rounded to whole device pixels (`ringStroke`). */
     ringStroke: 1.5,
-    /** The ring is the progress ring's track: the holes played brighten it from 12 o'clock. */
-    track: 0.3,
+    /** In a round, round the centre's ring: 6 out from it, 1 inside the touch square. */
+    progress: { ring: 70, played: 0.75, track: 0.14 },
     dot: 4,
     /** Under the icon's box; Lucide's ink ends 3 inside it, so the dot reads 5 under the icon. */
     dotGap: 2,
@@ -45,7 +47,7 @@ export const layout = {
     badgeOffset: 14,
     /** An unlit icon, and the centre's glyph while a side page is open. */
     dim: 0.6,
-    /** The ring, track and played arc together: more ink than a glyph, so it steps further back. */
+    /** Both rings, which keep their ratio: more ink than a glyph, so they step further back. */
     ringDim: 0.4,
     /** A side icon held; the centre shrinks by `motion.press.round`. */
     iconPressed: { scale: 0.96, opacity: 0.7 },

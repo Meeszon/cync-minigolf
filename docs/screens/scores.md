@@ -93,7 +93,7 @@ room to spare and keeps its rows.
 
 The bottom nav is the Ring nav: Order, the ring, **Scores** (Lucide `list-ordered`, 24,
 stroke 2). On Scores the Scores tab is lit (full white, a 4 dot under it, selected) and the ring
-dims to 40% and its number to 60%; on the hole it is the other way round. Both fade over 180 ms,
+dims to 40% (the progress ring with it, keeping its ratio) and its number to 60%; on the hole it is the other way round. Both fade over 180 ms,
 CSS ease-out (DECISIONS › The Ring nav).
 
 ## States

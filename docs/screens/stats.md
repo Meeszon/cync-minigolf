@@ -40,7 +40,7 @@ There is no backend (OPEN: Stats data). Two sources, in `src/stats/`:
   - Your group: the place in a pill of the ball's light colour (min 28 wide, 22 high, 6 padding, ink 600, centred from the font's metrics); tied, a 14 node of their colour with a 2 px white ring.
   - Stretch: 48 high (40 at the tail, fading out downwards), a dashed 2 px line at 28% white in the rail column (4 on, 4 off), two bars 6 high (72% wide at 8% white, 48% at 6%), "+N" right (13/16, 60%).
   - Nobody finished a round in the period: one row, "No rounds finished yet today." (this week / this month), not designed.
-- Nav: Order · centre · Stats (lit). The centre is Join's ring, the flag's, or the round's with its number and holes played, and leads back; the ring and its glyph dim. The nav is the same Ring nav on every screen (72 tall, three equal columns).
+- Nav: Order · centre · Stats (lit). The centre is Join's ring, the flag's, or the round's with its number and the progress ring, and leads back; the rings and the glyph dim. The nav is the same Ring nav on every screen (72 tall, three equal columns).
 
 ## Motion
 
