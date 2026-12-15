@@ -10,8 +10,8 @@ import { ScoreGrid } from '@/components/scores/score-grid';
 import { Screen } from '@/components/screen/screen';
 import { Toast, useToast } from '@/components/toast';
 import type { BallId, GameState, Round } from '@/domain';
-import { HoleInOneLayer, type HoleInOneHandle } from '@/screens/hole-in-one/hole-in-one-layer';
-import { useHoleInOne } from '@/screens/hole-in-one/use-hole-in-one';
+import { HoleInOneLayer, type HoleInOneHandle } from './hole-in-one/hole-in-one-layer';
+import { useHoleInOne } from './hole-in-one/use-hole-in-one';
 import { useTheme, useVenue } from '@/theme/theme-provider';
 import { useVenueFeatures } from '@/venue/use-venue-features';
 

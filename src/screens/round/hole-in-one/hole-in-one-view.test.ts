@@ -1,5 +1,5 @@
 import { gameState, type BallId, type GameState, type Round, type RoundEvent } from '@/domain';
-import { roundView } from '@/screens/round/round-view';
+import { roundView } from '../round-view';
 
 import {
   couponWaiting,

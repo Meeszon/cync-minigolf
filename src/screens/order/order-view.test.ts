@@ -1,6 +1,6 @@
 import type { PlacedOrder, Tab } from '@/order/types';
 
-import { pillView, statusView, ticketView, whereLabel, whereLine } from './order-view';
+import { pillView, statusView, whereLabel, whereLine } from './order-view';
 
 const card = { id: 'c', brand: 'visa', last4: '4242', expires: '08/28' } as const;
 const order = (over: Partial<PlacedOrder> = {}): PlacedOrder => ({
@@ -69,20 +69,6 @@ describe('statusView', () => {
   it('thanks for a closed tab until the next order', () => {
     const view = statusView({ ...inRound, tab: null, paid: 3186 });
     expect(view).toMatchObject({ title: 'Tab closed.', line: 'Thanks! Paid $31.86.', tile: null });
-  });
-});
-
-describe('ticketView', () => {
-  it('offers any drink, then names the one it covers', () => {
-    expect(ticketView(null)).toMatchObject({
-      title: 'Free drink',
-      line: 'Any drink, on the house',
-    });
-    expect(ticketView('lemonade')).toEqual({
-      title: 'Free drink',
-      line: 'On your Lemonade',
-      label: 'Free drink, on the house, used on your Lemonade',
-    });
   });
 });
 

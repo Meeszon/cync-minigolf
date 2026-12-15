@@ -42,7 +42,7 @@ For each screen: build it against the All screens artboard, take the motion from
     2. Shared helpers in one home: `ballColors` and `colorsOf` in `domain/ball-colors.ts`, `cleanName` and `NAME_MAX_LENGTH` in `domain/player-name.ts`; screens no longer import these from each other, and the simulator no longer imports from `components/`.
     3. Comments: name the *what*; comment only a non-obvious *why*, in a line or two. No spec values, artboard names, dates or history in code; spec prose goes to `docs/screens/`. Keep `OPEN:` markers. Target under 8% comment lines.
     4. Split `screens/round/round-screen.tsx` (header, hole view, player list, scores layer, geometry hook); `RoundScreen` under 150 lines.
-    5. Simplify `screens/hole-in-one/hole-in-one-layer.tsx`: named steps instead of bit flags, parts in their own files.
+    5. Simplify `screens/round/hole-in-one/hole-in-one-layer.tsx`: named steps instead of bit flags, parts in their own files.
     6. Dev code out of product files: drop `[timing]` traces, split the simulator's dev controls from the service, thin routes (`app/round.tsx`'s end-of-round logic into the screen).
     7. Split `theme/tokens.ts`: shared tokens stay, each screen's measurements move next to the screen.
     8. Shorten `docs/COMPONENTS.md` to one line per component.

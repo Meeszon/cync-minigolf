@@ -37,7 +37,7 @@ jest.mock('@/components/ball', () => ({ glyphPrint: () => null, useBallArt: () =
 // plays it through at once (started, the turn passes, over) so the round goes on. With
 // `mockCoupon.waits`, a coupon lands and waits for Keep playing instead.
 const mockCoupon = { waits: false, keptPlaying: 0 };
-jest.mock('@/screens/hole-in-one/hole-in-one-layer', () => {
+jest.mock('./hole-in-one/hole-in-one-layer', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
   function FakeLayer({

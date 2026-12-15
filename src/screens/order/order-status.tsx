@@ -3,12 +3,11 @@ import Animated, { LayoutAnimationConfig, useReducedMotion } from 'react-native-
 
 import { PressableScale } from '@/components/buttons/pressable-scale';
 import { Icon } from '@/components/icon';
-import { glideOutY } from '@/components/motion';
+import { enterFrom, glideOutY } from '@/components/motion';
 import { Pill } from '@/components/pill';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
-import { enterFrom } from './enter-from';
 import { FitLine } from './fit-line';
 import { ItemPicture } from './item-picture';
 import { menuColors, menuLayout } from './order-menu-layout';

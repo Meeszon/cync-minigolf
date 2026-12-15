@@ -1,4 +1,4 @@
-import type { TicketSize } from '../order/order-menu-layout';
+import type { TicketSize } from '@/components/ticket/ticket-layout';
 
 // Artboard points; tops are measured under the safe area, bottoms above it.
 export const holeInOneLayout = {
@@ -36,10 +36,7 @@ export const holeInOneLayout = {
 // The same in every venue. OPEN: Hole in one colours per venue.
 export const holeInOneColors = {
   dim: 'rgb(7,22,12)',
-  paper: '#FFFFFF',
   onDim: '#FFFFFF',
   onDimSoft: 'rgba(255,255,255,0.85)',
-  ink: '#16201A',
-  muted: '#5C6B61',
   sheen: 'rgba(110,176,245,0.35)',
 } as const;

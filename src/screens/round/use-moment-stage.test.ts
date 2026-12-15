@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react-native';
 
-import type { MomentStep } from '@/screens/hole-in-one/use-hole-in-one';
+import type { MomentStep } from './hole-in-one/use-hole-in-one';
 
 import { useMomentStage } from './use-moment-stage';
 

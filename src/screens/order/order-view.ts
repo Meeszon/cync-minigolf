@@ -1,4 +1,3 @@
-import { itemOf } from '@/order/menu';
 import { countOf, tabMoney, usd } from '@/order/money';
 import type { Cents, MenuItemId, OrderState } from '@/order/types';
 
@@ -68,24 +67,6 @@ export function statusView(state: Where & Pick<OrderState, 'tab' | 'paid'>): Sta
       label: `Receipt, ${items(count)}, ${usd(latest.money.total)}`,
       picture: { item: latest.lines[0].item, count },
     },
-  };
-}
-
-const TICKET_TITLE = 'Free drink';
-
-export function ticketView(freeItem: MenuItemId | null) {
-  if (freeItem === null) {
-    return {
-      title: TICKET_TITLE,
-      line: 'Any drink, on the house',
-      label: 'Free drink, any drink, on the house',
-    };
-  }
-  const { name } = itemOf(freeItem);
-  return {
-    title: TICKET_TITLE,
-    line: `On your ${name}`,
-    label: `Free drink, on the house, used on your ${name}`,
   };
 }
 

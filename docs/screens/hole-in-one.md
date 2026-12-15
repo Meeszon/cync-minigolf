@@ -20,7 +20,7 @@ Numbers are artboard points (390 × 844) unless they say otherwise.
 ## Where every value comes from
 
 The screen counts nothing. Every value comes from `gameState` (`src/domain`); the view is
-`src/screens/hole-in-one/hole-in-one-view.ts` (pure, tested).
+`src/screens/round/hole-in-one/hole-in-one-view.ts` (pure, tested).
 
 | On screen | From |
 |---|---|
@@ -305,7 +305,7 @@ autoplay.
 | `PrimaryButton` | new: `height` (60 here) | |
 | `TextButton` (`components/buttons/text-button.tsx`) | `label`, `onPress`, `height` (48) | Results |
 | `BottomNav` | new: `orderBadge` (the dot, popping in; Order's label says "free coupon waiting") | Order (M2) |
-| `Coupon` (`screens/hole-in-one/coupon.tsx`) | `width`, `print`, `sheenStyle`: Order's `TicketFace` at `holeInOneLayout.coupon`, with the sheen | |
-| `TicketFace` (`screens/order/coupon-ticket.tsx`) | `size` (`TicketSize`), `width`, `print`, `name`, `line`, `used`, `children` (over the paper); `useTicketWidth` | Order's coupon ticket |
+| `Coupon` (`screens/round/hole-in-one/coupon.tsx`) | `width`, `print`, `sheenStyle`: the shared `TicketFace` at `holeInOneLayout.coupon`, with the sheen | |
+| `TicketFace` (`components/ticket/ticket-face.tsx`) | `size` (`TicketSize`), `width`, `print`, `name`, `line`, `used`, `children` (over the paper); `useTicketWidth` | Order's coupon ticket |
 | `HoleInOneLayer`, `useHoleInOne` | the moment, and its queue and hold | |
 | Text variants | new: `momentTitle`, `aceLine`, `momentLine`, `couponPrize`, `couponLine` (`couponCaps` went with the three-line ticket) | |

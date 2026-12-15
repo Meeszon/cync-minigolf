@@ -2,8 +2,9 @@ import { memo } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
-import { TicketFace } from '../order/coupon-ticket';
-import { ticketView } from '../order/order-view';
+import { TicketFace } from '@/components/ticket/ticket-face';
+import { ticketView } from '@/order/coupon-view';
+
 import { holeInOneColors, holeInOneLayout } from './hole-in-one-layout';
 
 const UNUSED = ticketView(null);

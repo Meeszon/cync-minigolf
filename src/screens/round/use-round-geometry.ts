@@ -5,8 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavBottom } from '@/components/nav/bottom-nav';
 import { scoreGridMetrics, scoresLayout } from '@/components/scores/score-grid-layout';
 import { useHeaderBottom } from '@/components/screen/screen-header';
-import { holeInOneLayout } from '@/screens/hole-in-one/hole-in-one-layout';
-import type { MomentLayout } from '@/screens/hole-in-one/moment-plan';
+import { holeInOneLayout } from './hole-in-one/hole-in-one-layout';
+import type { MomentLayout } from './hole-in-one/moment-plan';
 import { useTheme } from '@/theme/theme-provider';
 
 import { roundGeometry } from './round-layout';

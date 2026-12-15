@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { MomentStep } from '@/screens/hole-in-one/use-hole-in-one';
+import type { MomentStep } from './hole-in-one/use-hole-in-one';
 
 /** What the round view does while a hole in one's moment plays over it. */
 export function useMomentStage(step: MomentStep | null) {

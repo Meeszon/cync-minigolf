@@ -7,8 +7,8 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { HOLE_IN_ONE } from '@/components/ball/hole-in-one';
+import { useTicketWidth } from '@/components/ticket/ticket-face';
 
-import { useTicketWidth } from '../order/coupon-ticket';
 import { Coupon } from './coupon';
 import { holeInOneLayout } from './hole-in-one-layout';
 import { couponAt, sheenAt, type MomentLayout } from './moment-plan';

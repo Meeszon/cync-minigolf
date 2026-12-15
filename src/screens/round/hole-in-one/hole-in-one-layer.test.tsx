@@ -3,9 +3,9 @@ import { createRef } from 'react';
 
 import type { BallDialHandle } from '@/components/dial/ball-dial';
 import { roundHaptics } from '@/components/motion/haptics';
+import { ticketView } from '@/order/coupon-view';
 import { providersFor } from '@/testing/providers';
 
-import { ticketView } from '../order/order-view';
 import { HoleInOneLayer } from './hole-in-one-layer';
 import { HIO_COPY } from './hole-in-one-view';
 import type { MomentLayout } from './moment-plan';

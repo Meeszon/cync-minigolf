@@ -1,6 +1,5 @@
-import type { TicketShape } from '@/components/ticket/ticket-shape';
+import type { TicketSize } from '@/components/ticket/ticket-layout';
 import { layout, spacing } from '@/theme/layout';
-import type { TextVariant } from '@/theme/typography';
 
 /** Order's only vertical steps: between items, from a part to what it leads to, between sections. */
 export const orderRhythm = { item: spacing.sm, near: spacing.lg, section: spacing.xxxl } as const;
@@ -45,25 +44,6 @@ export const itemCardLayout = {
   stepper: { button: 40, count: 30, icon: 16 },
 } as const;
 
-/** The Free drink card at one size: Order's, or the hole-in-one moment's grown one. */
-export interface TicketSize extends Omit<TicketShape, 'width'> {
-  cup: number;
-  mark: number;
-  /** The name's text variant; its detail is always `couponLine`. */
-  name: TextVariant;
-  lineGap: number;
-}
-
-/** The same at every size. */
-export const ticketParts = {
-  shadow: { y: 8, blur: 16, opacity: 0.18 },
-  markRight: 16,
-  /** From the stub to the words, and from the words to the mark. */
-  textGap: 18,
-  markGap: 12,
-  check: 14,
-} as const;
-
 /** The Free drink card: a stub with the cup, the name and its detail, and the mark it fills. */
 export const ticketLayout = {
   height: 76,
@@ -84,5 +64,4 @@ export const menuColors = {
   struck: 'rgba(255,255,255,0.65)',
   stepButton: 'rgba(255,255,255,0.14)',
   pillShadow: '0 8px 24px rgba(0,0,0,0.28)',
-  ticketDash: '#9AA59E',
 } as const;

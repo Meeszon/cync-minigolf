@@ -1,7 +1,8 @@
 import { withDelay, withTiming, type EntryAnimationsValues } from 'react-native-reanimated';
 
-import { bezier, evenWhenReduced } from '@/components/motion';
 import { motion } from '@/theme/motion';
+
+import { bezier, evenWhenReduced } from './easing';
 
 interface EnterFrom {
   y?: number;
