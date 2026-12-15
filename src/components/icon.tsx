@@ -119,6 +119,18 @@ const icons = {
       <Path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />
     ),
   },
+  /** Lucide's signpost-big, at the `question` mark's weight. */
+  signpost: {
+    stroke: 2.2,
+    body: (
+      <>
+        <Path d="M10 9H4L2 7l2-2h6" />
+        <Path d="M14 5h6l2 2-2 2h-6" />
+        <Path d="M10 22V4a2 2 0 1 1 4 0v18" />
+        <Path d="M8 22h8" />
+      </>
+    ),
+  },
   chevronDown: { stroke: 2.4, body: <Path d="M6 9l6 6 6-6" /> },
   chevronRight: { stroke: 2.4, body: <Path d="m9 18 6-6-6-6" /> },
   share: {

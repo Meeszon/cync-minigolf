@@ -9,11 +9,13 @@ export interface CoursePick {
   over: CourseId;
 }
 
-/** A row in the course sheet. */
+/** A row in the course menu. */
 export interface CourseChoice {
   id: CourseId;
   name: string;
   line: string;
+  /** What VoiceOver reads for the row. */
+  said: string;
 }
 
 /** The courses to pick from; none where the venue has one. */
@@ -23,6 +25,7 @@ export function courseChoices(venue: Venue): CourseChoice[] {
     id: c.id,
     name: c.name,
     line: statsCopy.courseLine(holesOf(c), parOf(c)),
+    said: statsCopy.courseSaid(c.name, holesOf(c), parOf(c)),
   }));
 }
 
@@ -41,4 +44,29 @@ export function shownCourse(
     return pick.course;
   }
   return fallback;
+}
+
+/** What opens the course menu: the header's title or its left button. */
+export type PickerFrom = 'title' | 'button';
+
+interface PickerRoom {
+  screen: number;
+  inset: number;
+  /** The header's round buttons. */
+  button: number;
+  headerBottom: number;
+  /** How far the header has scrolled away. */
+  scrolled: number;
+  width: number;
+  gap: number;
+}
+
+/** The menu's place: under what opened it, growing from right below its centre. */
+export function pickerPlace(from: PickerFrom, room: PickerRoom) {
+  const { screen, inset, width } = room;
+  const x = from === 'title' ? screen / 2 : inset + room.button / 2;
+  // Too narrow for it: the leading edge wins.
+  const left =
+    from === 'button' ? inset : Math.max(inset, Math.min(x - width / 2, screen - inset - width));
+  return { top: room.headerBottom - room.scrolled + room.gap, left, originX: x - left };
 }

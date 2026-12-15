@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { StyleSheet, useWindowDimensions } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { StyleSheet, useWindowDimensions, type HostInstance } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 
 import { useCopy } from '@/copy';
@@ -14,7 +14,7 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { CoursePicker } from './course-picker';
 import { StatsBody } from './stats-body';
-import type { CourseChoice } from './stats-course';
+import type { CourseChoice, PickerFrom } from './stats-course';
 import { StatsHeader, type HeaderCourse } from './stats-header';
 import { statsLayout } from './stats-layout';
 import type { StatsHistory } from './stats-view';
@@ -53,15 +53,24 @@ export function StatsScreen({
   const headerBottom = useHeaderBottom();
   const navSpace = useBottomNavSpace();
   const help = useHelpSheet();
-  const [picking, setPicking] = useState(false);
+  const [picker, setPicker] = useState<{ open: boolean; from: PickerFrom; scrolled: number }>({
+    open: false,
+    from: 'title',
+    scrolled: 0,
+  });
+  const titleRef = useRef<HostInstance>(null);
+  const buttonRef = useRef<HostInstance>(null);
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => scrollY.set(event.contentOffset.y));
   const { nav } = statsLayout;
 
   const shown = courses.findIndex((c) => c.id === course);
   const [dir, setDir] = useState<GlideDirection>(1);
+  const openPicker = (from: PickerFrom) =>
+    setPicker({ open: true, from, scrolled: Math.min(statsLayout.headerGone, scrollY.get()) });
+  const closePicker = useCallback(() => setPicker((s) => ({ ...s, open: false })), []);
   const pickCourse = (next: CourseId) => {
-    setPicking(false);
+    closePicker();
     if (next === course) return;
     setDir(courses.findIndex((c) => c.id === next) > shown ? 1 : -1);
     onCourse?.(next);
@@ -69,7 +78,13 @@ export function StatsScreen({
   };
   const header: HeaderCourse | undefined =
     shown >= 0
-      ? { name: courses[shown].name, dir, open: picking, onPress: () => setPicking(true) }
+      ? {
+          name: courses[shown].name,
+          dir,
+          open: picker.open,
+          onTitle: () => openPicker('title'),
+          onButton: () => openPicker('button'),
+        }
       : undefined;
 
   return (
@@ -103,7 +118,13 @@ export function StatsScreen({
           </Animated.ScrollView>
         </EdgeFade>
       </GlideView>
-      <StatsHeader scrollY={scrollY} course={header} onHelp={help.show} />
+      <StatsHeader
+        scrollY={scrollY}
+        course={header}
+        titleRef={titleRef}
+        buttonRef={buttonRef}
+        onHelp={help.show}
+      />
       <BottomNav
         centre={centre}
         active="stats"
@@ -114,11 +135,14 @@ export function StatsScreen({
       <HelpSheet copy={copy.help.stats} open={help.open} onClose={help.hide} />
       {header ? (
         <CoursePicker
-          open={picking}
+          open={picker.open}
+          from={picker.from}
+          scrolled={picker.scrolled}
+          trigger={picker.from === 'title' ? titleRef : buttonRef}
           courses={courses}
           current={course}
           onPick={pickCourse}
-          onClose={() => setPicking(false)}
+          onClose={closePicker}
         />
       ) : null}
     </Screen>

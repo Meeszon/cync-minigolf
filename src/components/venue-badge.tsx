@@ -3,43 +3,21 @@ import Svg, { Path } from 'react-native-svg';
 
 import { useTheme } from '@/theme/theme-provider';
 
-import { PressableScale } from './buttons/pressable-scale';
 import { useRoundButtonLook } from './buttons/round-icon-button';
 
-interface VenueBadgeProps {
-  /** Leave out for a badge that only shows the brand. */
-  onPress?: () => void;
-  /** For VoiceOver, with `onPress`. */
-  label?: string;
-}
-
 /** The venue's mark in a round header button's circle. */
-export function VenueBadge({ onPress, label }: VenueBadgeProps) {
+export function VenueBadge() {
   const look = useRoundButtonLook();
-  if (!onPress) {
-    return (
-      // Decorative: the title beside it already says where you are.
-      <View
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={look}
-      >
-        <Mark />
-      </View>
-    );
-  }
   return (
-    <PressableScale
-      press="round"
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      hitSlop={4}
+    // Decorative: the title beside it already says where you are.
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       style={look}
     >
       <Mark />
-    </PressableScale>
+    </View>
   );
 }
 

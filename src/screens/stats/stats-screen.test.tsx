@@ -100,12 +100,12 @@ describe('StatsScreen', () => {
     expect(screen.getByRole('tab', { name: 'Week', selected: true })).toBeTruthy();
   });
 
-  it('picks the course from the title where the venue has several, with one tick', async () => {
+  it('picks the course from the title or the left button, with a tick for a new one only', async () => {
     const onCourse = jest.fn();
     const onFern = { rounds: history.rounds.map((r) => ({ ...r, courseId: 'fern' })) };
     const courses = [
-      { id: 'fern', name: 'Fern', line: '18 holes · par 50' },
-      { id: 'slate', name: 'Slate', line: '18 holes · par 56' },
+      { id: 'fern', name: 'Fern', line: '18 holes · par 50', said: 'Fern, 18 holes, par 50' },
+      { id: 'slate', name: 'Slate', line: '18 holes · par 56', said: 'Slate, 18 holes, par 56' },
     ];
     const view = (course: string) => (
       <StatsScreen
@@ -119,11 +119,13 @@ describe('StatsScreen', () => {
       />
     );
     const { rerender } = await render(view('fern'), { wrapper: providersFor(venues.par) });
+    await fireEvent.press(screen.getByRole('button', { name: 'Change course' }));
+    await fireEvent.press(
+      screen.getByRole('radio', { name: 'Fern, 18 holes, par 50', checked: true }),
+    );
+    expect(haptics.tick).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Course: Fern. Change course' }));
-    expect(
-      screen.getByRole('radio', { name: 'Fern, 18 holes · par 50', checked: true }),
-    ).toBeTruthy();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Slate, 18 holes · par 56' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Slate, 18 holes, par 56' }));
     expect(onCourse).toHaveBeenCalledWith('slate');
     expect(haptics.tick).toHaveBeenCalledTimes(1);
     await rerender(view('slate'));

@@ -1,5 +1,11 @@
-import type { ReactNode } from 'react';
-import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import type { ReactNode, Ref } from 'react';
+import {
+  Pressable,
+  type PressableProps,
+  type HostInstance,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import Animated, {
   Easing,
   interpolateColor,
@@ -23,6 +29,7 @@ interface PressableScaleProps extends Omit<PressableProps, 'style' | 'children'>
   pressedFill?: string;
   style?: StyleProp<AnimatedStyle<ViewStyle>>;
   children?: ReactNode;
+  ref?: Ref<HostInstance>;
 }
 
 /** The press feedback every button shares. Under reduced motion it does not scale; a fill still fades. */
@@ -34,6 +41,7 @@ export function PressableScale({
   disabled,
   onPressIn,
   onPressOut,
+  ref,
   ...props
 }: PressableScaleProps) {
   const { motion } = useTheme();
@@ -53,6 +61,7 @@ export function PressableScale({
   return (
     <AnimatedPressable
       {...props}
+      ref={ref}
       disabled={disabled}
       onPressIn={(event) => {
         pressed.set(withTiming(1, { ...evenWhenReduced, duration: motion.duration.fast, easing }));

@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, type ReactNode, type Ref } from 'react';
+import { Pressable, StyleSheet, View, type HostInstance } from 'react-native';
 import Animated, {
   LayoutAnimationConfig,
   useAnimatedStyle,
@@ -36,6 +36,8 @@ interface ScreenHeaderProps {
   open?: boolean;
   onTitlePress?: () => void;
   titleAccessibilityLabel?: string;
+  /** The title's button, to give it focus back. */
+  titleRef?: Ref<HostInstance>;
   /** The title of a page beside this one; `onSide` glides it in from the right as the title goes left. */
   sideTitle?: string;
   onSide?: boolean;
@@ -57,6 +59,7 @@ export function ScreenHeader({
   open = false,
   onTitlePress,
   titleAccessibilityLabel,
+  titleRef,
   sideTitle,
   onSide = false,
   right,
@@ -73,6 +76,7 @@ export function ScreenHeader({
       open={open}
       onPress={onTitlePress}
       accessibilityLabel={titleAccessibilityLabel}
+      buttonRef={titleRef}
     />
   );
   return (
@@ -116,6 +120,7 @@ function Title({
   open = false,
   onPress,
   accessibilityLabel,
+  buttonRef,
 }: {
   title: string;
   dir: GlideDirection;
@@ -124,6 +129,7 @@ function Title({
   open?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
+  buttonRef?: Ref<HostInstance>;
 }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -147,10 +153,11 @@ function Title({
       >
         {onPress ? (
           <Pressable
+            ref={buttonRef}
             onPress={onPress}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel ?? title}
-            accessibilityState={{ expanded: open }}
+            aria-expanded={open}
             style={[styles.titleButton, styles.switchPad, { height }]}
           >
             {text}

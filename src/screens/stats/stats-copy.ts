@@ -17,13 +17,15 @@ export const statsCopy = {
   title: 'Course stats',
   periods: { today: 'Today', week: 'Week', month: 'Month' } satisfies Record<Period, string>,
   periodSwitch: 'Period',
-  /** The course picker's title. */
-  coursePicker: 'Course',
+  /** The course menu, for VoiceOver. */
+  coursePicker: 'Courses',
   courseLine: (holes: number, par: number) =>
     `${formatNumber(holes)} holes · par ${formatNumber(par)}`,
+  courseSaid: (name: string, holes: number, par: number) =>
+    `${name}, ${formatNumber(holes)} holes, par ${formatNumber(par)}`,
   /** The title that opens the course picker. */
   changeCourse: (course: string) => `Course: ${course}. Change course`,
-  /** The venue's mark, which opens it too. */
+  /** The header's left button, which opens it too. */
   changeCourseShort: 'Change course',
   empty: {
     today: 'No rounds finished yet today.',

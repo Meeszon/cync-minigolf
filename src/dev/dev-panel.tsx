@@ -279,12 +279,6 @@ export function DevPanel() {
 
         <OrderSection />
 
-        <DevSection title="Prototypes">
-          <DevRow first label="Stats course picker" detail="PAR · Sheet, Menu, Islands, Inline">
-            <DevAction label="Open" onPress={() => router.push('/dev/course-picker')} />
-          </DevRow>
-        </DevSection>
-
         <DevSection title="Venue">
           <DevRow first label="Venue">
             <DevSegmented

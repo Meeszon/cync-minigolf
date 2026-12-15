@@ -14,9 +14,21 @@ export const statsLayout = {
     /** A display face's baseline, as a fraction of a line as tall as its size: the fit's origin. */
     baseline: 0.875,
   },
-  /** The course picker's rows. */
-  courseRow: 64,
-  courseFlag: 16,
+  /** The course menu: a card `gap` under what opened it, growing from `from`. */
+  picker: {
+    width: 232,
+    gap: 8,
+    radius: 22,
+    pad: 6,
+    row: 60,
+    rowRadius: 16,
+    rowPadLeft: 14,
+    rowPadRight: 16,
+    rowGap: 12,
+    tick: 18,
+    from: 0.96,
+    shadow: '0 12px 32px rgba(0,0,0,0.28), 0 2px 6px rgba(0,0,0,0.12)',
+  },
   /** Dynamic Type grows the rail's words this far at most: its rows have a fixed height. */
   maxFontScale: 1.3,
   periodAbove: 32,
@@ -51,6 +63,7 @@ export const statsColors = {
   dash: 'rgba(255,255,255,0.28)',
   label: 'rgba(255,255,255,0.9)',
   bars: ['rgba(255,255,255,0.08)', 'rgba(255,255,255,0.06)'],
+  pickerPressed: 'rgba(255,255,255,0.1)',
 } as const;
 
 /** Durations ms; the counts ease out quartically. */
@@ -59,4 +72,6 @@ export const statsMotion = {
   settle: { duration: 260, from: 6, dim: 0.3 },
   /** Rows an opened stretch shows grow to their height; Reduce Motion fades them in. */
   grow: { duration: 320 },
+  /** The course menu opening and closing, ease-out; Reduce Motion fades it over the same. */
+  picker: { in: 180, out: 140 },
 } as const;

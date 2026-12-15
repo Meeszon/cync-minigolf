@@ -1,4 +1,5 @@
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import type { Ref } from 'react';
+import { StyleSheet, type HostInstance, type StyleProp, type ViewStyle } from 'react-native';
 import type { AnimatedStyle } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/theme-provider';
@@ -15,6 +16,9 @@ interface RoundIconButtonProps {
   variant?: 'tinted' | 'white';
   /** Over the look: e.g. a fill and edge that follow a scroll between grounds. */
   tint?: StyleProp<AnimatedStyle<ViewStyle>>;
+  /** What it opens is open: VoiceOver says expanded. */
+  expanded?: boolean;
+  ref?: Ref<HostInstance>;
 }
 
 export function RoundIconButton({
@@ -24,6 +28,8 @@ export function RoundIconButton({
   disabled = false,
   variant = 'tinted',
   tint,
+  expanded,
+  ref,
 }: RoundIconButtonProps) {
   const theme = useTheme();
   const look = useRoundButtonLook(variant);
@@ -34,6 +40,8 @@ export function RoundIconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
+      aria-expanded={expanded}
+      ref={ref}
       disabled={disabled}
       onPress={onPress}
       hitSlop={4}
