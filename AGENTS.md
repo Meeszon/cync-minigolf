@@ -1,0 +1,41 @@
+# AGENTS.md
+
+The front end of a venue minigolf companion app: guests join a round from a receipt QR, follow the round live, order food and drinks, and see results. It ships as an **iOS App Clip** (the whole app, iOS 17+) and a **web app** (Expo web) from one Expo codebase. This is the production front end; the backend is not built yet and sits behind service interfaces.
+
+## Read first
+
+- `docs/CONTEXT.md`: the domain words (round, hole, ball, turn, fix, coupon). Use them in code.
+- `docs/DECISIONS.md`: what was decided and why. Don't re-decide; add a dated entry when something changes.
+- `docs/screens/<screen>.md`: each screen's spec (measurements, motion, copy). Spec prose lives there, never in code.
+- `docs/OPEN.md`: open questions. Code resting on one is marked `// OPEN: <entry name>`.
+- `docs/COMPONENTS.md`: one line per shared component.
+
+## Commands
+
+`npm run typecheck` · `npm run lint` · `npm test` · `npm start` (Expo Go) · `npm run web`
+
+All must pass before a commit.
+
+## Where things go
+
+- `src/app/`: expo-router routes only. A route renders its screen with props from a `use-<screen>-route` hook; no logic, effects or timers in routes.
+- `src/screens/<screen>/`: everything only that screen uses. Past ~25 files, split into sub-folders by part (`menu/`, `sheets/`, …).
+- `src/components/`: parts used by two or more screens. Generic: no screen names, screen-specific props or copy (text comes in as props).
+- `src/domain/`: pure game rules (events → game state). No React, React Native, theme, components or stores.
+- `src/round/`, `src/order/`, `src/stats/`: data and services per feature. Each fake (simulator, fake checkout, generated history) sits behind the feature's service interface; screens never import a fake directly.
+- `src/theme/`: shared tokens (colours, type, spacing, motion). A measurement only one screen uses lives in that screen's `*-layout.ts`.
+- `src/venue/`: per-venue brand, rules and features.
+- `src/dev/`: dev panel and simulator controls, `__DEV__` only. Product code never imports it (lint enforces this).
+
+## Rules
+
+- **Screens never import other screens.** Shared code moves to `components/` (or `domain/` for logic), never copied. Rule of two: one user stays local, the second user moves it.
+- **Same file roles in every screen:** `<x>-screen.tsx` (the view), `<x>-view.ts` (pure state → what to show, unit-tested), `<x>-layout.ts` (measurements), `<x>-copy.ts` or the copy catalogue (words), `use-<x>-*.ts` (hooks).
+- **Logic is pure and tested;** components stay thin. Test behaviour through roles and labels, not styles or test IDs.
+- **Every user-facing string** goes through the copy catalogue; money, numbers and dates through the locale formatters. No literals in components.
+- **Both platforms:** anything native-only gets a `.web.ts(x)` version or a guarded fallback. Keep the App Clip small: no new heavy native dependency without a reason.
+- **Haptics** only through `@/components/motion/haptics`, with the named haptics in DECISIONS (confirm, never decorate; never two within ~150 ms).
+- **Motion:** ease-out, honour Reduce Motion, values from `theme/motion` or the screen's layout.
+- **Comments:** only a non-obvious *why*, one short line. No narration, specs, dates or history in code.
+- **Files over ~300 lines** get split by part.
+- **No dead code:** delete it; git keeps history.
