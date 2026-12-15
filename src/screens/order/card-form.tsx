@@ -11,7 +11,7 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { CardField } from './card-field';
 import { orderSheetLayout as layout } from './order-sheets-layout';
-import { QuietButton, SheetStack } from './sheet-parts';
+import { QuietButton, SheetButtons, SheetStack } from './sheet-parts';
 
 type Input = ComponentRef<typeof TextInput>;
 
@@ -106,7 +106,7 @@ export function CardForm({ onAdd, onBack }: CardFormProps) {
           Saved on this phone for your next order.
         </ThemedText>
       </Animated.View>
-      <View style={styles.buttons}>
+      <SheetButtons>
         <PrimaryButton
           label="Add card"
           dimmed={!complete}
@@ -115,7 +115,7 @@ export function CardForm({ onAdd, onBack }: CardFormProps) {
           testID="card-add"
         />
         <QuietButton label="Back" onPress={onBack} />
-      </View>
+      </SheetButtons>
     </SheetStack>
   );
 }
@@ -132,11 +132,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   saved: {
-    marginTop: 2,
-    marginHorizontal: 6,
-  },
-  buttons: {
-    marginTop: -4,
-    gap: layout.fieldGap,
+    marginHorizontal: layout.savedInset,
   },
 });

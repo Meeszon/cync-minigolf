@@ -6,7 +6,7 @@ import { cardLabel } from '@/order/card';
 
 import { LineRows, Rule, SumRows, TotalRow } from './money-rows';
 import { receiptView } from './receipt-view';
-import { SheetBox, SheetNote, SheetStack } from './sheet-parts';
+import { SheetBox, SheetStack } from './sheet-parts';
 import { useKept } from './use-kept';
 
 /** The last order's. */
@@ -19,7 +19,7 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <Sheet open={open} onClose={onClose} accessibilityLabel="Receipt">
       <SheetStack title="Receipt" line={view.when}>
-        <SheetBox>
+        <SheetBox note={`On your tab · ${cardLabel(tab.card)}`}>
           <LineRows lines={view.lines} />
           <Rule />
           <SumRows sums={view.sums} />
@@ -28,7 +28,6 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
             <ThemedText variant="sheetHeading">{view.total}</ThemedText>
           </TotalRow>
         </SheetBox>
-        <SheetNote>{`On your tab · ${cardLabel(tab.card)}`}</SheetNote>
         <PrimaryButton label="Done" onPress={onClose} />
       </SheetStack>
     </Sheet>

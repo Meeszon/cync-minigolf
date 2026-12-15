@@ -11,7 +11,7 @@ import type { LineView, SumView } from './receipt-view';
 export function SumRows({ sums }: { sums: readonly SumView[] }) {
   const theme = useTheme();
   return (
-    <View style={styles.sums}>
+    <View style={styles.rows}>
       {sums.map(({ label, amount }) => (
         <View key={label} accessible style={styles.row}>
           <ThemedText variant="orderRow" color={theme.colors.textSecondary}>
@@ -28,19 +28,23 @@ export function SumRows({ sums }: { sums: readonly SumView[] }) {
 
 /** "2× Coca-Cola $7.00". */
 export function LineRows({ lines }: { lines: readonly LineView[] }) {
-  return lines.map((line) => (
-    <View key={line.key} accessible style={styles.line}>
-      <ThemedText variant="orderRow" style={[styles.count, styles.digits]}>
-        {line.count}
-      </ThemedText>
-      <ThemedText variant="orderRow" numberOfLines={1} style={styles.name}>
-        {line.name}
-      </ThemedText>
-      <ThemedText variant="orderRow" style={styles.digits}>
-        {line.price}
-      </ThemedText>
+  return (
+    <View style={styles.rows}>
+      {lines.map((line) => (
+        <View key={line.key} accessible style={styles.line}>
+          <ThemedText variant="orderRow" style={[styles.count, styles.digits]}>
+            {line.count}
+          </ThemedText>
+          <ThemedText variant="orderRow" numberOfLines={1} style={styles.name}>
+            {line.name}
+          </ThemedText>
+          <ThemedText variant="orderRow" style={styles.digits}>
+            {line.price}
+          </ThemedText>
+        </View>
+      ))}
     </View>
-  ));
+  );
 }
 
 interface TotalRowProps {
@@ -64,8 +68,8 @@ export function Rule() {
 }
 
 const styles = StyleSheet.create({
-  sums: {
-    gap: 2,
+  rows: {
+    gap: orderSheetLayout.rowGap,
   },
   row: {
     flexDirection: 'row',

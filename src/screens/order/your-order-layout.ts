@@ -2,6 +2,7 @@ import { layout } from '@/theme/layout';
 import { textVariants } from '@/theme/typography';
 
 import { orderRhythm } from './order-menu-layout';
+import { orderSheetLayout } from './order-sheets-layout';
 
 const BUTTON = 40;
 const TILE_HEIGHT = 64;
@@ -17,6 +18,8 @@ export const yourOrderLayout = {
   fadeTop: 54,
   /** On top of the lines' gap, so the sums stand a near step under them. */
   moneyTop: orderRhythm.near - orderRhythm.item,
+  /** The sums sit in the sheets' box. */
+  money: orderSheetLayout.box,
   tileHeight: TILE_HEIGHT,
   noteInset: 6,
   fromBottom: {

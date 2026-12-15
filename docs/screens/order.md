@@ -58,7 +58,9 @@ Under the title while the round's coupon is unused, 20 under it; not a button. 3
 
 ## Sheets
 
-The app's sheet, at most the screen − 80 high.
+The app's sheet, at most the screen − 80 high (padding 28 20 20, the app's).
+
+- Vertical rhythm, the menu's three steps (`orderSheetLayout`): 20 between a sheet's parts (title → chips or box, chips → box, box → buttons); 12 from a box to the small line under it, between the buttons at the foot (button → quiet button, the refusal over Pay), between the blocks in a box (lines, rule, sums, rule, total; the tab's orders) and between the card form's fields (12 across too). Inside a block the type's own: title → its line 6, the rows of a block (lines, sums, an order's time and its lines) 6, the chip's 2. The dark box is padded 20 top and bottom, 18 at the sides, as is Your order's sums box; a box of tall rows (cards, Bring it to) only 4, the rows carry their own room.
 
 - **Open a tab on:** cards only, 64-high rows: a white 40 brand circle, "Visa •••• 4242", "Expires 08/28", a radio tick; "Add a card" with a dashed circle; Cancel.
 - **Add a card** (in the same sheet): number in fours, MM/YY, CVC, ZIP; 52-high fields, radius 16; "Saved on this phone for your next order."; Add card / Back. A first digit 2 or 5 is Mastercard, else Visa. Only the brand, last four and expiry are kept.
@@ -78,7 +80,8 @@ A layer over the screen (opacity 240 ms, rise 24 in 360 ms): × and "Your table"
   - Title → tabs 32 (board 36: 28 + 8); with the coupon, coupon → tabs 32 too. Same as Stats' numbers → period switch.
   - Tabs → first card 20 (board 18: 10 + 8). Same as Stats' switch → rail and Pick your course's title → island.
   - Pill 20 above the nav (board 16, bottom 122 → 126); the list ends a section (32) over the pill, 108 above the nav (board 220 from the bottom, 114 above the nav, 42 over the pill).
-  - Your order: the sums box 20 under the lines (board 12 + 4 = 16); the note 12 over the tile (board 8, bottom 180 → 184); the refusal's room 70 (was 58), so the list's end stands as far over the stack in every state.
+  - Your order: the sums box 20 under the lines (board 12 + 4 = 16); the note 12 over the tile (board 8, bottom 180 → 184); the refusal's room 70 (was 58), so the list's end stands as far over the stack in every state. The sums box padded 20 top and bottom (board 14 and 16), its parts 12 apart (board 10), Subtotal / Tax 6 apart (board 2).
+  - Sheets: the box padded 20 top and bottom (board 16), its parts 12 apart (board 10); a receipt's lines 6 apart (board 10), the sums 6 (board 2); Your tab's orders 12 apart (board 16, and 16 to the line under them). The note under a box 12 (board 14), the quiet button 12 under the main one (board 12, kept), the refusal 12 over Pay (board 20). Add a card: fields 12 apart (board 10), the buttons 20 under the fields' line (board 16) and 12 apart (board 10). On a 375 × 812 phone Add a card is 10 taller and still rests 6 over the keyboard; the box gives way and scrolls in a long receipt or tab.
 - Cards (owner, 15 Dec: "the pictures feel too big, the screen cramped"): 96 high with a 72 picture (board 104 and 88). The words get 16 more width (on a 375 screen 97 instead of 81 next to the full stepper), and the picture's top lines up with the name. Your order's lines are the same card.
 
 ## Rules

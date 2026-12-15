@@ -11,7 +11,7 @@ import { BusyButton } from './busy-button';
 import { LineRows, Rule, SumRows, TotalRow } from './money-rows';
 import { orderSheetLayout as layout } from './order-sheets-layout';
 import { RefusedNote } from './refused-note';
-import { QuietButton, SheetBox, SheetNote, SheetStack } from './sheet-parts';
+import { QuietButton, SheetBox, SheetButtons, SheetStack } from './sheet-parts';
 import { ShimmerText } from './shimmer-text';
 import { closedView, closingView, tabGroups, tipOptions, type TabGroup } from './tab-view';
 import { TickingNumber } from './ticking-number';
@@ -37,8 +37,10 @@ export function OpenTab({ tab, onCloseTab, onKeep }: OpenTabProps) {
           <ThemedText variant="orderSum">{usd(tabMoney(tab).total)}</ThemedText>
         </TotalRow>
       </SheetBox>
-      <PrimaryButton label="Close tab" onPress={onCloseTab} testID="tab-close" />
-      <QuietButton label="Keep ordering" onPress={onKeep} under />
+      <SheetButtons>
+        <PrimaryButton label="Close tab" onPress={onCloseTab} testID="tab-close" />
+        <QuietButton label="Keep ordering" onPress={onKeep} />
+      </SheetButtons>
     </SheetStack>
   );
 }
@@ -90,15 +92,17 @@ export function ClosingTab(props: ClosingTabProps) {
           <TickingNumber value={view.total} text={total} variant="sheetHeading" />
         </TotalRow>
       </SheetBox>
-      {refused ? <RefusedNote reason={refused} during="payment" onCards={onCards} /> : null}
-      <BusyButton
-        label={`Pay ${total}`}
-        busy={paying}
-        busyLabel="Paying"
-        onPress={onPay}
-        testID="tab-pay"
-      />
-      <QuietButton label="Back" onPress={onBack} under />
+      <SheetButtons>
+        {refused ? <RefusedNote reason={refused} during="payment" onCards={onCards} /> : null}
+        <BusyButton
+          label={`Pay ${total}`}
+          busy={paying}
+          busyLabel="Paying"
+          onPress={onPay}
+          testID="tab-pay"
+        />
+        <QuietButton label="Back" onPress={onBack} />
+      </SheetButtons>
     </SheetStack>
   );
 }
@@ -107,7 +111,8 @@ export function TabClosed({ closed, onDone }: { closed: ClosedTab; onDone: () =>
   const view = closedView(closed);
   return (
     <SheetStack title="Tab closed" line={view.orders}>
-      <SheetBox>
+      {/* OPEN: Receipt by email */}
+      <SheetBox note={`${cardLabel(closed.tab.card)} · receipt sent to your email`}>
         <LineRows lines={view.lines} />
         <Rule />
         <SumRows sums={view.sums} />
@@ -116,8 +121,6 @@ export function TabClosed({ closed, onDone }: { closed: ClosedTab; onDone: () =>
           <ThemedText variant="sheetHeading">{view.paid}</ThemedText>
         </TotalRow>
       </SheetBox>
-      {/* OPEN: Receipt by email */}
-      <SheetNote>{`${cardLabel(closed.tab.card)} · receipt sent to your email`}</SheetNote>
       <PrimaryButton label="Done" onPress={onDone} testID="tab-done" />
     </SheetStack>
   );
@@ -125,11 +128,10 @@ export function TabClosed({ closed, onDone }: { closed: ClosedTab; onDone: () =>
 
 const styles = StyleSheet.create({
   groups: {
-    gap: layout.groupGap,
-    paddingBottom: layout.groupLineGap,
+    gap: layout.box.gap,
   },
   group: {
-    gap: layout.groupLineGap,
+    gap: layout.rowGap,
   },
   groupHead: {
     flexDirection: 'row',

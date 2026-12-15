@@ -19,37 +19,36 @@ interface SheetStackProps {
 export function SheetStack({ title, line, children }: SheetStackProps) {
   return (
     <View style={styles.stack}>
-      <View>
+      <View style={styles.head}>
         <SheetTitle>{title}</SheetTitle>
-        {line ? <SmallLine top={layout.lineGap}>{line}</SmallLine> : null}
+        {line ? <SmallLine>{line}</SmallLine> : null}
       </View>
       {children}
     </View>
   );
 }
 
-/** A small line right under a box. */
-export function SheetNote({ children }: { children: string }) {
-  return <SmallLine top={layout.noteGap}>{children}</SmallLine>;
-}
-
-function SmallLine({ top, children }: { top: number; children: string }) {
+function SmallLine({ children }: { children: string }) {
   const theme = useTheme();
   return (
-    <ThemedText
-      variant="couponLine"
-      color={theme.colors.textSecondary}
-      style={[styles.line, { marginTop: top }]}
-    >
+    <ThemedText variant="couponLine" color={theme.colors.textSecondary} style={styles.line}>
       {children}
     </ThemedText>
   );
 }
 
+interface SheetBoxProps {
+  /** Tall rows, which bring their own room. */
+  rows?: boolean;
+  /** A small line right under the box. */
+  note?: string;
+  children: ReactNode;
+}
+
 /** The dark box a sheet's list or sums sit in. */
-export function SheetBox({ rows = false, children }: { rows?: boolean; children: ReactNode }) {
+export function SheetBox({ rows = false, note, children }: SheetBoxProps) {
   const theme = useTheme();
-  return (
+  const box = (
     <SheetScroll
       style={{ borderRadius: theme.radii.xl, backgroundColor: theme.colors.listBox }}
       contentStyle={rows ? styles.rows : styles.box}
@@ -57,24 +56,22 @@ export function SheetBox({ rows = false, children }: { rows?: boolean; children:
       {children}
     </SheetScroll>
   );
-}
-
-interface QuietButtonProps {
-  label: string;
-  onPress: () => void;
-  /** Closer, right under the main button. */
-  under?: boolean;
-}
-
-export function QuietButton({ label, onPress, under = false }: QuietButtonProps) {
+  if (!note) return box;
   return (
-    <TextButton
-      label={label}
-      onPress={onPress}
-      height={layout.quietHeight}
-      style={under && styles.under}
-    />
+    <View style={styles.noted}>
+      {box}
+      <SmallLine>{note}</SmallLine>
+    </View>
   );
+}
+
+/** The buttons at a sheet's foot, with a note about them on top. */
+export function SheetButtons({ children }: { children: ReactNode }) {
+  return <View style={styles.buttons}>{children}</View>;
+}
+
+export function QuietButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return <TextButton label={label} onPress={onPress} height={layout.quietHeight} />;
 }
 
 const styles = StyleSheet.create({
@@ -82,18 +79,25 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     gap: layout.gap,
   },
+  head: {
+    gap: layout.lineGap,
+  },
   line: {
     textAlign: 'center',
   },
   box: {
-    paddingVertical: layout.boxPadY,
-    paddingHorizontal: layout.boxPadX,
-    gap: layout.boxGap,
+    paddingVertical: layout.box.padY,
+    paddingHorizontal: layout.box.padX,
+    gap: layout.box.gap,
   },
   rows: {
     paddingVertical: layout.rowsPadY,
   },
-  under: {
-    marginTop: layout.quietGap,
+  noted: {
+    flexShrink: 1,
+    gap: layout.noteGap,
+  },
+  buttons: {
+    gap: layout.buttonGap,
   },
 });

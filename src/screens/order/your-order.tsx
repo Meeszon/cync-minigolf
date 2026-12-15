@@ -196,10 +196,9 @@ function useListScroll(filled: boolean, scrollY?: SharedValue<number>) {
 const styles = StyleSheet.create({
   money: {
     marginTop: layout.moneyTop,
-    paddingTop: 14,
-    paddingHorizontal: 18,
-    paddingBottom: 16,
-    gap: 10,
+    paddingVertical: layout.money.padY,
+    paddingHorizontal: layout.money.padX,
+    gap: layout.money.gap,
   },
   opens: {
     position: 'absolute',
