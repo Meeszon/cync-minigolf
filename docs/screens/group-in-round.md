@@ -16,7 +16,7 @@ differs from the walkthrough, see "Differences".
 ## Where every value comes from
 
 The page counts nothing. The rows are `groupRows(round.balls, game.players, claimedBall)`
-(`src/screens/your-group/group-flow.ts`, the same rows as the onboarding Your group). What is
+(`src/components/group/group-rows.ts`, the same rows as the onboarding Your group). What is
 typed stays on this phone until the field is left, then goes out through the round service
 (`nameBall` → `playerNamed`) and comes back as the player's name, so every phone, the round's
 list, Scores and the dial's initials show it from the game.
@@ -214,9 +214,9 @@ differs from the walkthrough, and why:
 
 | Component | API | Notes |
 |---|---|---|
-| `GroupList` (`screens/your-group/group-list.tsx`) | new: `round` (your row a field with "You", named fields light, the round's line, no entrance of its own) | rows are one `SeatRow` (always a `PlayerRow`), so a seat claimed live keeps its row and plays the arrival (also on the onboarding Your group) |
+| `GroupList` (`components/group/group-list.tsx`) | new: `round` (your row a field with "You", named fields light, the round's line, no entrance of its own) | rows are one `SeatRow` (always a `PlayerRow`), so a seat claimed live keeps its row and plays the arrival (also on the onboarding Your group) |
 | `useGroupNames` | new: `rules` (`ROUND_NAMING`: your own row too, an emptied field keeps its name) | |
-| `group-flow.ts` | new: `NamingRules`, `ONBOARDING_NAMING`, `ROUND_NAMING`, `isNameField`, `seatFieldLabel`, `GROUP_ROUND_COPY`; `commitName` and `nextEmptySeat` take the rules | pure, tested |
+| `group-rows.ts` (`seatFieldLabel` and `GROUP_ROUND_COPY` in `screens/group-copy.ts`) | new: `NamingRules`, `ONBOARDING_NAMING`, `ROUND_NAMING`, `isNameField`, `seatFieldLabel`, `GROUP_ROUND_COPY`; `commitName` and `nextEmptySeat` take the rules | pure, tested |
 | `PlayerRow` | new: a field's `tag` (after the pen); a `filled` field hides its light fill while typed in | |
 | `Sheet` | new: `SheetTitle size="large"` (display 700 24/30, at most 320), `SheetLine` (16/22, 85%, at most 300, 10 under) | Results' close warning |
 | `Icon` | new: `dismiss` (× at 2.2), `question` (a bare ?) | |

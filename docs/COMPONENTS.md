@@ -62,6 +62,9 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `PlayerRow`: `players/player-row.tsx`. Player card with seat ball, name and tag, or an inline name field. Group, Group in round.
 - `RankList`: `ranking/rank-list.tsx`. Ranked players with a gliding highlight on the active row; edit mode for Fix. Round, Fix.
 - `Crown`: `crown/crown.tsx`, shape and `crownHeight` in `crown/crown-shape.ts`. The gold crown, with an optional shine. Results, Stats.
+- `GroupList` + `useGroupGeometry`: `group/group-list.tsx`, `group/group-layout.ts`. Your group's heading and player rows (a `PlayerRow` each, fields for open seats), the entrance, the keyboard lift, and where your seat is for the ball landing in it (`yourSeatSpot`, `GroupSeat`); words come in as `copy` (`screens/group-copy.ts`). Group, Group in round.
+- `groupRows` + naming rules: `group/group-rows.ts`. Pure: the rows (yours first), which rows are name fields (`ONBOARDING_NAMING`, `ROUND_NAMING`), what leaving a field sends (`commitName`), where Return jumps (`nextEmptySeat`). Group, Group in round.
+- `useGroupNames`: `group/use-group-names.ts`. Names typed in the list stay on the phone until the field is left, then go to every phone; a failed send shows the `unreachable` toast. Group, Group in round.
 - `ScoreGrid`: `scores/score-grid.tsx`, `score-tile.tsx`, `score-grid-mask.tsx`, `score-grid-layout.ts`, `heat.ts`. The heat grid of holes × players. Scores.
 
 ## Motion
@@ -74,8 +77,8 @@ Paths below are under `src/components/` unless they start with `screens/`.
 
 - `screens/join/`: the Join flow.
 - `screens/pick-course/`: Pick your course (PAR only, `pick-course-screen.tsx`, route `app/pick-course.tsx`): the islands' pager, the grounds' cross-fade, the facts tiles; the motion maths in the tested `pick-course-view.ts`, sizes in `pick-course-layout.ts`, which step comes after Join in `course-flow.ts`. The course data and the picked course are in `src/venue/` (`course.ts`, `course-store.ts`, `app-course.ts`).
-- `screens/pick-ball/`: Pick your ball, Your name and Your group as one screen; flow, seat layout, hero ball, colour ring (`color-ring.tsx`).
-- `screens/your-group/`: Your group's rows and naming, the list, and Your group during the round (`group-round-screen.tsx`).
+- `screens/pick-ball/`: Pick your ball, Your name and Your group as one screen; flow, seat layout, hero ball, colour ring (`color-ring.tsx`). Your group's words for both screens are in `screens/group-copy.ts`.
+- `screens/your-group/`: Your group during the round (`group-round-screen.tsx`); the list, rows and naming are in `components/group/`.
 - `screens/round/`: Not started, In round, Scores and Fix a score as one screen (`round-screen.tsx`); header, hole view, dial runner, Scores layer (Scores shown or not in `round-page.ts`, so Order's Scores tab can open it), Fix state, `TeeCircle` and `LiveLabel` (who's up, with "Place your ball" while their ball is awaited, or "Who's first?" before the round), `InstructionSheet` (the header's ? before the round). Pure, tested logic in `*-view.ts`, `dial-plan.ts`, `round-layout.ts`.
 - `screens/hole-in-one/`: `HoleInOneLayer` + `useHoleInOne` and the `Coupon` (Order's `TicketFace` at the moment's size, with the sheen); plan in `moment-plan.ts`, what shows in `hole-in-one-view.ts`.
 - `screens/results/`: `PodiumCard`, `RaceCard`, `LeaderboardCard`, `Fireworks`, `FlyLayer` (`carry.tsx`), `StepTrack`, `ScorecardCover`, `ResultsHeader`, `CloseResultsSheet`; the steps, fireworks and swipe in `use-*.ts`.

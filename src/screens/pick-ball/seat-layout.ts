@@ -1,6 +1,7 @@
 // Measured from the header and the button, so things keep their places on the 13 mini.
 
 import type { BallSpot } from '@/components/ball';
+import { GROUP_LAYOUT } from '@/components/group/group-layout';
 
 const GRIDS = {
   2: { rows: [2], size: 112, colW: 160, rowGap: 32 },
@@ -46,7 +47,7 @@ export function seatLayout(
 
 /** Offsets from the bottom of the header row. */
 export const PICK_LAYOUT = {
-  titleTop: 32,
+  titleTop: GROUP_LAYOUT.titleTop,
   bandTop: 118,
   /** Above the button. */
   bandGap: 28,

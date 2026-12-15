@@ -8,13 +8,12 @@ import type { SendResult } from '@/round';
 import {
   commitName,
   fieldValue,
-  GROUP_MESSAGES,
   isNameField,
   nextEmptySeat,
   ONBOARDING_NAMING,
   type GroupRow,
   type NamingRules,
-} from './group-flow';
+} from './group-rows';
 
 type Input = ComponentRef<typeof TextInput>;
 
@@ -23,6 +22,8 @@ interface UseGroupNamesOptions {
   nameBall: (ball: BallId, name: string) => Promise<SendResult>;
   toast: { show: (message: string) => void; hide: () => void };
   rules?: NamingRules;
+  /** What the toast says when a name doesn't reach the round. */
+  unreachable: string;
 }
 
 /** Names typed on Your group stay on this phone until the field is left, then go to every phone. */
@@ -31,6 +32,7 @@ export function useGroupNames({
   nameBall,
   toast,
   rules = ONBOARDING_NAMING,
+  unreachable,
 }: UseGroupNamesOptions) {
   // By ball; a field not in here shows its name.
   const [typed, setTyped] = useState<Record<BallId, string>>({});
@@ -69,10 +71,10 @@ export function useGroupNames({
       setDraft(ball, undefined);
       if (decision.type === 'keep') return true;
       const result = await nameBall(ball, decision.name);
-      if (!result.ok) toast.show(GROUP_MESSAGES.unreachable);
+      if (!result.ok) toast.show(unreachable);
       return result.ok;
     },
-    [nameBall, setDraft, toast],
+    [nameBall, setDraft, toast, unreachable],
   );
 
   const type = useCallback(

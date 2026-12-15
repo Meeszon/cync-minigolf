@@ -15,6 +15,7 @@ import {
   type Wobble,
 } from '@/components/ball';
 import { RISE_BACK, SEAT } from '@/components/ball/motions';
+import type { GroupSeat } from '@/components/group/group-list';
 import type { BallId } from '@/domain';
 
 import { RING } from './color-ring';
@@ -29,11 +30,6 @@ function randomWobble(): Wobble {
     pitch: random(0.12, 0.25) * sign(),
     roll: random(0.1, 0.22) * sign(),
   };
-}
-
-/** Your seat on Your group, and how its mark prints (BallPose.seatMark). */
-export interface GroupSeat extends BallSpot {
-  seatMark: number;
 }
 
 // The 3D ball stays over the identical seat ball this long after it shows, so no frame is empty.

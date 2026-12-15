@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import type { Ball, Player } from '@/domain';
 import type { SendResult } from '@/round';
 
-import { groupRows, GROUP_MESSAGES, ROUND_NAMING, type NamingRules } from './group-flow';
+import { groupRows, ROUND_NAMING, type NamingRules } from './group-rows';
 import { useGroupNames } from './use-group-names';
 
 const balls: Ball[] = [
@@ -29,6 +29,7 @@ async function setup(result: SendResult = { ok: true }) {
     nameBall: jest.fn(async () => result),
     toast: { show: jest.fn(), hide: jest.fn() },
     rules: undefined as NamingRules | undefined,
+    unreachable: "Couldn't reach the round.",
   };
   const hook = await renderHook((p: typeof props) => useGroupNames(p), { initialProps: props });
   return { ...hook, props };
@@ -71,7 +72,7 @@ describe('useGroupNames', () => {
       ok = await result.current.flush();
     });
     expect(ok).toBe(false);
-    expect(props.toast.show).toHaveBeenCalledWith(GROUP_MESSAGES.unreachable);
+    expect(props.toast.show).toHaveBeenCalledWith(props.unreachable);
   });
 
   it('drops what was typed in a seat a friend claims meanwhile', async () => {

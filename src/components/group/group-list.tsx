@@ -11,7 +11,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import type { BallArt } from '@/components/ball';
+import type { BallArt, BallSpot } from '@/components/ball';
 import {
   GlideSwapView,
   useGlideSwap,
@@ -24,18 +24,8 @@ import { NAME_MAX_LENGTH } from '@/domain';
 import type { Theme } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
 
-import { PICK_LAYOUT } from '../pick-ball/seat-layout';
-import type { GroupSeat } from '../pick-ball/use-hero-ball';
-import {
-  GROUP_COPY,
-  GROUP_ROUND_COPY,
-  isNameField,
-  joinedTag,
-  ONBOARDING_NAMING,
-  ROUND_NAMING,
-  seatFieldLabel,
-  type GroupRow,
-} from './group-flow';
+import { GROUP_LAYOUT } from './group-layout';
+import { isNameField, ONBOARDING_NAMING, ROUND_NAMING, type GroupRow } from './group-rows';
 import type { useGroupNames } from './use-group-names';
 
 /** Your group's entrance, in ms after Continue, timed to the ball rolling into your seat. */
@@ -48,6 +38,22 @@ export const GROUP_IN = {
   yourTag: 820,
   yourTagDuration: 200,
 } as const;
+
+/** Your seat on Your group, and how its mark prints (BallPose.seatMark). */
+export interface GroupSeat extends BallSpot {
+  seatMark: number;
+}
+
+/** The list's words, from the screen. */
+export interface GroupListCopy {
+  title: string;
+  line: string;
+  /** VoiceOver: the list. */
+  list: string;
+  you: string;
+  joinedTag: (row: GroupRow) => string;
+  fieldLabel: (row: GroupRow) => string;
+}
 
 /** Where Your group's list is, for the ball that lands in your seat. */
 export interface GroupGeometry {
@@ -85,6 +91,7 @@ interface GroupListProps {
   top: number;
   bottom: number;
   geometry: GroupGeometry;
+  copy: GroupListCopy;
   /** Your group during the round: your own row is a field too, and rows have no entrance. */
   round?: boolean;
 }
@@ -100,6 +107,7 @@ export function GroupList({
   top,
   bottom,
   geometry,
+  copy,
   round = false,
 }: GroupListProps) {
   const theme = useTheme();
@@ -118,7 +126,7 @@ export function GroupList({
   const block = useAnimatedStyle(() => ({ transform: [{ translateY: -lift.get() }] }));
   const gate = useGate(visible);
   const headingFade = useAnimatedStyle(() => ({
-    opacity: Math.max(0, Math.min(1, 1 - (lift.get() - PICK_TITLE_TOP) / 24)),
+    opacity: Math.max(0, Math.min(1, 1 - (lift.get() - GROUP_LAYOUT.titleTop) / 24)),
   }));
   const onScroll = useAnimatedScrollHandler((event) => {
     geometry.scrollY.set(event.contentOffset.y);
@@ -140,17 +148,14 @@ export function GroupList({
           pointerEvents="box-none"
           style={[
             styles.block,
-            { paddingTop: PICK_TITLE_TOP, paddingHorizontal: layout.screenInset },
+            { paddingTop: GROUP_LAYOUT.titleTop, paddingHorizontal: layout.screenInset },
             block,
           ]}
         >
           {/* Two views: both styles set opacity, and on one view the last one written wins. */}
           <Animated.View pointerEvents="none" style={heading}>
             <Animated.View style={headingFade}>
-              <TitleBlock
-                title={round ? GROUP_ROUND_COPY.title : GROUP_COPY.title}
-                line={round ? GROUP_ROUND_COPY.line : GROUP_COPY.line}
-              />
+              <TitleBlock title={copy.title} line={copy.line} />
             </Animated.View>
           </Animated.View>
           <Animated.ScrollView
@@ -161,7 +166,7 @@ export function GroupList({
             showsVerticalScrollIndicator={false}
             style={[styles.list, { marginTop: layout.listTop }]}
             contentContainerStyle={{ gap: layout.rowGap }}
-            accessibilityLabel="Players in this round"
+            accessibilityLabel={copy.list}
           >
             {rows.map((row) => {
               if (row.kind === 'you') {
@@ -171,6 +176,7 @@ export function GroupList({
                     row={row}
                     art={art}
                     names={names}
+                    copy={copy}
                     editable={editable}
                     round={round}
                     ballHidden={!landed}
@@ -185,7 +191,14 @@ export function GroupList({
                 GROUP_IN.rows + GROUP_IN.stagger[Math.min(k, GROUP_IN.stagger.length - 1)];
               return (
                 <GlideSwapView key={row.ball} visible={visible} dir={dir} inDelay={delay}>
-                  <SeatRow row={row} art={art} names={names} editable={editable} round={round} />
+                  <SeatRow
+                    row={row}
+                    art={art}
+                    names={names}
+                    copy={copy}
+                    editable={editable}
+                    round={round}
+                  />
                 </GlideSwapView>
               );
             })}
@@ -218,6 +231,7 @@ function SeatRow({
   row,
   art,
   names,
+  copy,
   editable,
   round,
   ballHidden,
@@ -228,6 +242,7 @@ function SeatRow({
   row: GroupRow;
   art: BallArt | null;
   names: ReturnType<typeof useGroupNames>;
+  copy: GroupListCopy;
   editable: boolean;
   round: boolean;
   ballHidden?: boolean;
@@ -250,7 +265,7 @@ function SeatRow({
         {...shared}
         kind="joined"
         name={row.name}
-        tag={row.kind === 'you' ? 'You' : joinedTag(row)}
+        tag={row.kind === 'you' ? copy.you : copy.joinedTag(row)}
       />
     );
   }
@@ -262,7 +277,7 @@ function SeatRow({
       kind="field"
       value={value}
       placeholder={row.colorName}
-      tag={row.kind === 'you' ? 'You' : undefined}
+      tag={row.kind === 'you' ? copy.you : undefined}
       filled={round && !empty}
       ballDimmed={empty}
       onChangeText={(text) => names.type(row.ball, text)}
@@ -274,14 +289,12 @@ function SeatRow({
       maxLength={NAME_MAX_LENGTH}
       editable={editable}
       inputRef={names.inputRef(row.ball)}
-      accessibilityLabel={seatFieldLabel(row)}
+      accessibilityLabel={copy.fieldLabel(row)}
     />
   );
 }
 
 type AnimatedViewStyle = ComponentProps<typeof PlayerRow>['cardStyle'];
-
-const PICK_TITLE_TOP = PICK_LAYOUT.titleTop;
 
 // Lifts the list just enough that the row being typed in sits `keyboardGap` above the keyboard.
 function useListLift(geometry: GroupGeometry, focusedRow: SharedValue<number>, visible: boolean) {

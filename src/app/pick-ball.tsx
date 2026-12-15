@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
+import { groupRows } from '@/components/group/group-rows';
 import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { LoadingView } from '@/components/screen/loading-view';
 import type { BallId } from '@/domain';
@@ -9,7 +10,6 @@ import { BackToJoin } from '@/screens/back-to-join';
 import { seatsFor } from '@/screens/pick-ball/pick-flow';
 import { PickBallScreen } from '@/screens/pick-ball/pick-ball-screen';
 import { pickBallBack } from '@/screens/pick-course/course-flow';
-import { groupRows } from '@/screens/your-group/group-flow';
 import { useVenue } from '@/theme/theme-provider';
 
 /** Pick your ball, Your name and Your group, as one screen. */

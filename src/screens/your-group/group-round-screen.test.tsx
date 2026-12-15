@@ -2,14 +2,15 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useMemo } from 'react';
 import { useStore } from 'zustand';
 
+import { groupRows } from '@/components/group/group-rows';
 import { createRoundStore, type RoundStore } from '@/round/round-store';
 import { createSimulator } from '@/round/simulator';
 import { memoryStorage } from '@/round/storage';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
 import { providersFor } from '@/testing/providers';
 
+import { GROUP_ROUND_COPY } from '../group-copy';
 import { HELP_COPY } from '../help-copy';
-import { GROUP_ROUND_COPY, groupRows } from './group-flow';
 import { GroupRoundScreen } from './group-round-screen';
 
 jest.mock('@/components/ball', () => ({ useBallArt: () => null, FlatBall: () => null }));

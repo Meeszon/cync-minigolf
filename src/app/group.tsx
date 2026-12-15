@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 
+import { groupRows } from '@/components/group/group-rows';
 import { GlideProvider, useGlideScreen } from '@/components/motion';
 import { LoadingView } from '@/components/screen/loading-view';
 import type { BallId } from '@/domain';
 import { roundStore, useRound } from '@/round/app-round';
 import { BackToJoin } from '@/screens/back-to-join';
-import { groupRows } from '@/screens/your-group/group-flow';
 import { GroupRoundScreen } from '@/screens/your-group/group-round-screen';
 
 /** Your group during the round (docs/screens/group-in-round.md). */

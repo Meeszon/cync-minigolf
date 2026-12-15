@@ -5,6 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBallArt } from '@/components/ball';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
+import { GroupList, useGroupGeometry } from '@/components/group/group-list';
+import { ROUND_NAMING, type GroupRow } from '@/components/group/group-rows';
+import { useGroupNames } from '@/components/group/use-group-names';
 import { GlideView } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
@@ -15,9 +18,7 @@ import type { SendResult } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
 import { HELP_COPY } from '../help-copy';
-import { GROUP_ROUND_COPY, ROUND_NAMING, type GroupRow } from './group-flow';
-import { GroupList, useGroupGeometry } from './group-list';
-import { useGroupNames } from './use-group-names';
+import { GROUP_MESSAGES, GROUP_ROUND_COPY, GROUP_ROUND_LIST_COPY } from '../group-copy';
 
 interface GroupRoundScreenProps {
   /** This phone's player first, then the others in group order. */
@@ -35,7 +36,13 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
   const art = useBallArt();
   const toast = useToast();
   const geometry = useGroupGeometry();
-  const names = useGroupNames({ rows, nameBall, toast, rules: ROUND_NAMING });
+  const names = useGroupNames({
+    rows,
+    nameBall,
+    toast,
+    rules: ROUND_NAMING,
+    unreachable: GROUP_MESSAGES.unreachable,
+  });
   const help = useHelpSheet();
 
   const buttonBottom = insets.bottom + theme.layout.buttonBottom;
@@ -81,6 +88,7 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
           top={headerBottom}
           bottom={buttonTop - theme.layout.listBottom}
           geometry={geometry}
+          copy={GROUP_ROUND_LIST_COPY}
           round
         />
 

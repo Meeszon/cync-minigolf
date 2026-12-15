@@ -19,6 +19,9 @@ import { Ball, SeatBall, useBallArt } from '@/components/ball';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { TextField } from '@/components/fields/text-field';
+import { GroupList, useGroupGeometry, yourSeatSpot } from '@/components/group/group-list';
+import type { GroupRow } from '@/components/group/group-rows';
+import { useGroupNames } from '@/components/group/use-group-names';
 import { bezier, GlideView, useGlideSwap, useKeyboardHeight } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
@@ -29,9 +32,7 @@ import { cleanName, NAME_MAX_LENGTH, type BallId, type Player } from '@/domain';
 import type { SendResult } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
-import { GROUP_COPY, type GroupRow } from '../your-group/group-flow';
-import { GroupList, useGroupGeometry, yourSeatSpot } from '../your-group/group-list';
-import { useGroupNames } from '../your-group/use-group-names';
+import { GROUP_COPY, GROUP_LIST_COPY, GROUP_MESSAGES } from '../group-copy';
 import { ColorRing } from './color-ring';
 import { KEYBOARD_DOWN, liftOnTheWay } from './keyboard-travel';
 import {
@@ -101,7 +102,12 @@ export function PickBallScreen({
     [geometry, headerBottom, heroLift, seats, spots, theme.layout, width],
   );
   const hero = useHeroBall(heroSpots);
-  const names = useGroupNames({ rows: group, nameBall, toast });
+  const names = useGroupNames({
+    rows: group,
+    nameBall,
+    toast,
+    unreachable: GROUP_MESSAGES.unreachable,
+  });
   const help = useHelpSheet();
 
   const [initial] = useState(() =>
@@ -222,6 +228,7 @@ export function PickBallScreen({
           top={headerBottom}
           bottom={buttonTop - theme.layout.listBottom}
           geometry={geometry}
+          copy={GROUP_LIST_COPY}
         />
 
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, keyboard.ball]}>
