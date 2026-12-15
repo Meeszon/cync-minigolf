@@ -17,7 +17,7 @@ import { HELP_COPY } from '../help-copy';
 import { RETURN_BALLS } from './return-balls-layout';
 import { returnBallsView } from './return-balls-view';
 
-interface ReturnBallsScreenProps {
+export interface ReturnBallsScreenProps {
   game: GameState;
   round: Round;
   /** The desk has the balls back: the round is over for this phone. */

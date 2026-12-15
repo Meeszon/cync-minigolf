@@ -40,7 +40,7 @@ const ERRORS = {
   unreachable: "Couldn't reach the round. Check your connection and try again.",
 } as const;
 
-interface JoinScreenProps {
+export interface JoinScreenProps {
   join: (code: string) => Promise<JoinStatus>;
   onJoined: () => void;
   onOrder?: () => void;

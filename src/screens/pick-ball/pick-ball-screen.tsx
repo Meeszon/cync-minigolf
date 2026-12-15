@@ -49,7 +49,7 @@ import { nameSpot, PICK_LAYOUT, seatLayout } from './seat-layout';
 import { useHeroBall } from './use-hero-ball';
 import { usePickFlow } from './use-pick-flow';
 
-interface PickBallScreenProps {
+export interface PickBallScreenProps {
   seats: readonly Seat[];
   players: readonly Player[];
   group: readonly GroupRow[];

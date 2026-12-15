@@ -20,7 +20,7 @@ import { useTheme } from '@/theme/theme-provider';
 import { HELP_COPY } from '../help-copy';
 import { GROUP_MESSAGES, GROUP_ROUND_COPY, GROUP_ROUND_LIST_COPY } from '../group-copy';
 
-interface GroupRoundScreenProps {
+export interface GroupRoundScreenProps {
   /** This phone's player first, then the others in group order. */
   rows: readonly GroupRow[];
   nameBall: (ball: BallId, name: string) => Promise<SendResult>;

@@ -5,7 +5,7 @@ The parts the M1 screens share. Sizes, timings and motion are in each screen's s
 - **Reuse before adding.** Look here first; nothing is copied between screens. A part only one screen needs lives with that screen.
 - **Tokens.** Every component reads colours, type, radii and motion from the theme (`useTheme()`): shared tokens in `src/theme/colors.ts`, `layout.ts`, `motion.ts`, type styles in `typography.ts`.
 - **Measurements one part uses** sit next to it in a `*-layout.ts` (e.g. `sheet/sheet-layout.ts`, `scores/score-grid-layout.ts`, `screens/results/results-layout.ts`).
-- **Where things live:** `src/components/<group>/` shared parts; `src/screens/<screen>/` one screen's parts and logic; `src/app/` thin routes that connect a screen to the round store and router; `src/dev/` development tools.
+- **Where things live:** `src/components/<group>/` shared parts; `src/screens/<screen>/` one screen's parts and logic; `src/app/` thin routes that render a screen with props from its `use-<screen>-route` hook; `src/dev/` development tools.
 
 Paths below are under `src/components/` unless they start with `screens/`.
 
@@ -90,11 +90,15 @@ Cross-screen page state: which page is up, glides between pages, leaving a round
 - `roundKey`: `round-key.ts`. A fresh round screen per round joined.
 - `BackToJoin`: `back-to-join.tsx`. Sends you back down to Join when the round is gone.
 - `useLeaveToJoin`: `use-leave-to-join.ts`. Glides on to Join and lets go of the round once the screen is gone. Results, Return balls.
+- `RouteState` + `outOfRound`: `route-state.ts`. What a `use-<screen>-route` hook gives its route: back to Join, loading, or the screen's props under its glide.
+- `useLeaveOnExit`: `use-leave-on-exit.ts`. Lets go of the round once the screen is gone, when its Back left it. Pick your course, Pick your ball.
+- `useOpenStats`: `use-open-stats.ts`. Glides on to Stats, none where the venue has no Stats. Join, Return balls.
+- `firstPickRoute` + `pickBallBack`: `course-flow.ts`. Which step comes after Join (Pick your course where the venue has courses), and where Pick your ball's Back goes.
 
 ## Screen-only parts
 
 - `screens/join/`: the Join flow.
-- `screens/pick-course/`: Pick your course (PAR only, `pick-course-screen.tsx`, route `app/pick-course.tsx`): the islands' pager, the grounds' cross-fade, the facts tiles; the motion maths in the tested `pick-course-view.ts`, sizes in `pick-course-layout.ts`, which step comes after Join in `course-flow.ts`. The course data and the picked course are in `src/venue/` (`course.ts`, `course-store.ts`, `app-course.ts`).
+- `screens/pick-course/`: Pick your course (PAR only, `pick-course-screen.tsx`, route `app/pick-course.tsx`): the islands' pager, the grounds' cross-fade, the facts tiles; the motion maths in the tested `pick-course-view.ts`, sizes in `pick-course-layout.ts`; which step comes after Join is in `navigation/course-flow.ts`. The course data and the picked course are in `src/venue/` (`course.ts`, `course-store.ts`, `app-course.ts`).
 - `screens/pick-ball/`: Pick your ball, Your name and Your group as one screen; flow, seat layout, hero ball, colour ring (`color-ring.tsx`). Your group's words for both screens are in `screens/group-copy.ts`.
 - `screens/your-group/`: Your group during the round (`group-round-screen.tsx`); the list, rows and naming are in `components/group/`.
 - `screens/round/`: Not started, In round, Scores and Fix a score as one screen (`round-screen.tsx`); header, hole view, dial runner, Scores layer (Scores shown or not in `navigation/round-page.ts`, so Order's Scores tab can open it), Fix state, `TeeCircle` and `LiveLabel` (who's up, with "Place your ball" while their ball is awaited, or "Who's first?" before the round), `InstructionSheet` (the header's ? before the round). Pure, tested logic in `*-view.ts`, `dial-plan.ts`, `round-layout.ts`.

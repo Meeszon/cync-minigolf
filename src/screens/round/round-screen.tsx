@@ -35,7 +35,7 @@ import { useRoundGeometry } from './use-round-geometry';
 import { useRoundHaptics } from './use-round-haptics';
 import { useRoundPhase } from './use-round-phase';
 
-interface RoundScreenProps {
+export interface RoundScreenProps {
   game: GameState;
   round: Round;
   onGroup: () => void;

@@ -21,7 +21,7 @@ import { SHARE_COPY, type CardIndex, type ShareView } from './share-view';
 const PHOTO_CARD: CardIndex = 2;
 const GRID_CARD: CardIndex = 1;
 
-interface ShareScreenProps {
+export interface ShareScreenProps {
   view: ShareView;
   onClose: () => void;
 }

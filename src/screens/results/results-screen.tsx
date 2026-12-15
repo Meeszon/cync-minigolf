@@ -33,7 +33,7 @@ import { useStepSwipe } from './use-step-swipe';
 const NEXT_LABELS = ['Next: against par', 'Next: the leaderboard', 'Home'] as const;
 const HEADING_HEIGHT = 34;
 
-interface ResultsScreenProps {
+export interface ResultsScreenProps {
   game: GameState;
   round: Round;
   you: BallId | null;

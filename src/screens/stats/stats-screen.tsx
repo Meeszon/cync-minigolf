@@ -23,7 +23,7 @@ import { StatsHeader } from './stats-header';
 import { statsLayout } from './stats-layout';
 import { PERIODS, statsView, type StatsHistory } from './stats-view';
 
-interface StatsScreenProps {
+export interface StatsScreenProps {
   /** Null while the venue's history loads: the ground, header and nav show alone. */
   history: StatsHistory | null;
   now: number;

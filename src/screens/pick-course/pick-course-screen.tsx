@@ -48,7 +48,7 @@ import {
 
 const L = PICK_COURSE;
 
-interface PickCourseScreenProps {
+export interface PickCourseScreenProps {
   courses: readonly VenueCourse[];
   /** The course in play, which the carousel opens on. */
   startId: CourseId | null;
