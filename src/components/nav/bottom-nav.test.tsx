@@ -161,9 +161,10 @@ describe('BottomNav', () => {
         expect(style).toMatchObject({ width: size, height: size });
         expect(style?.position).not.toBe('absolute');
       }
-      expect(StyleSheet.flatten(middle.props.style as object)).toMatchObject(
-        inRound ? { width: roundLayout.navCentreColumn, flex: 0 } : { flex: 1 },
-      );
+      expect(StyleSheet.flatten(middle.props.style as object)).toMatchObject({
+        width: inRound ? roundLayout.navCentreColumn : `${100 / 3}%`,
+        flex: 0,
+      });
     });
   });
 });

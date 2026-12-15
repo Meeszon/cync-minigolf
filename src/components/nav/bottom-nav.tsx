@@ -47,6 +47,8 @@ interface BottomNavProps {
   orderBadge?: boolean;
 }
 
+const THIRD = `${100 / 3}%` as const;
+
 /** Join's and Return balls' nav: how far its top stands above the screen's bottom edge. */
 export function useBottomNavSpace(): number {
   return useNavBottom(false) + useTheme().layout.navHeight;
@@ -86,7 +88,8 @@ export function BottomNav({
   const tabOpacity = inRound ? theme.roundFade.tab : inactiveTabOpacity;
   const onOrderPage = active === 'order';
   const orderBadge = couponWaits && !onOrderPage;
-  const centreColumn = inRound ? { width: theme.round.navCentreColumn, flex: 0 } : null;
+  // Always a width: Yoga caches a flex basis, so a reused nav on flex: 1 kept the round's 140.
+  const centreColumn = { width: inRound ? theme.round.navCentreColumn : THIRD, flex: 0 };
   const scoresTab = inRound && centre.started && active !== 'stats';
 
   return (
