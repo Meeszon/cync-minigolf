@@ -5,6 +5,7 @@ export const spacing = {
   lg: 20,
   xl: 24,
   xxl: 28,
+  xxxl: 32,
 } as const;
 
 export const radii = {

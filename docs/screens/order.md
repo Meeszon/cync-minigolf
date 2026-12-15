@@ -20,17 +20,18 @@ One screen, two layers. The header buttons and the nav hold still on the swap.
 
 ### Menu
 
-- Content from 130, 24 at the sides. Sticky tabs, Mask (owner, 14 Dec, from the prototypes): the header row holds still; the title or status, the coupon and the cards scroll as one, and the tabs ride up with them until they stand 12 under the header, then stick there. The tabs and the mask's cut round them sit in the scroll's content, so they scroll natively until the tabs stick; only then does the scroll hold them. One mask over the scroll, no colour bands (the ground shows through):
+- Vertical rhythm: three steps only (`orderRhythm`): 12 between items (cards, Your order's lines, the bottom stack, the stuck tabs under the header), 20 from a part to what it leads to (title → coupon, tabs → first card, pill → nav, lines → sums), 32 between sections (header → title, title or coupon → tabs, last card → pill). Gaps inside a block (title → line 4, the card's 2 and 4 between its lines) are the type's, not the rhythm's.
+- Content from 130 (32 under the header), 24 at the sides. Sticky tabs, Mask (owner, 14 Dec, from the prototypes): the header row holds still; the title or status, the coupon and the cards scroll as one, and the tabs ride up with them until they stand 12 under the header, then stick there. The tabs and the mask's cut round them sit in the scroll's content, so they scroll natively until the tabs stick; only then does the scroll hold them. One mask over the scroll, no colour bands (the ground shows through):
   - under the header: gone at the header's bottom, whole at the title's top at rest (cosine), so nothing shows behind the buttons;
   - from 12 above the tabs to their bottom nothing shows, moving with the tabs, so their fill never has a card behind it; stuck, that hides all between the header and the tabs;
   - under the tabs a 48 cosine fade that grows in over the first 40 of scroll, so a resting first card is never dimmed;
   - at the bottom: whole down to 200 above the bottom (just over the View order pill), gone at the nav's icons (64).
 - The coupon's room opens and closes in the scroll; the tabs' resting place moves with it. A tap on the status bar scrolls to the top.
 - Title "Drinks & snacks" (24/34) and a 15/21 line at 75%: "Brought straight to whichever hole you’re on." / "Brought to table 12." / "Scan the code on your table to order."
-- Drinks · Snacks · Sweets: 56 high, radius 22, 6 padding; a white 44-high thumb, radius 16, slides in 300 ms; labels 12 caps, a dark copy clipped to the thumb. The list comes in from its side (24, 260 ms). Switching with the tabs stuck puts the new list just under them (they stay stuck), the leaving one going from where it was; at rest nothing scrolls. A short list still leaves room to scroll the tabs to stuck.
-- Cards: 104 high, radius 24, gap 12, 12 padding: an 88 picture at the left, standing 4 into the bottom padding, then name 16/21, detail 13/18 at 75%, price 16/20 ("Free" and the struck price beside it under the coupon). A photo where there is one (the five bottles: square, the bottle cut off at its bottom, no shadow, as on the board), else a drawing; photos are fetched into the image cache shortly after launch.
-- Stepper, 110 × 40, at the right: − (40, glass), the count (30), + (40). At 0 only a white + with an ink icon; once there is one − and the count fade in and + cross-fades to glass (180 ms). Numbers tick 4 up or down in 180 ms. The list ends with 220 of space.
-- White pill, 56 high, 122 above the bottom, only with something in the order (opacity 200 ms, rise 8 in 320 ms): the count in an ink circle, "View order" ("Add to tab" with a tab open), the total after the coupon and tax ("Free" for $0), the same as Your order's button.
+- Drinks · Snacks · Sweets, 32 under the title (or the coupon), the first card 20 under them: 56 high, radius 22, 6 padding; a white 44-high thumb, radius 16, slides in 300 ms; labels 12 caps, a dark copy clipped to the thumb. The list comes in from its side (24, 260 ms). Switching with the tabs stuck puts the new list just under them (they stay stuck), the leaving one going from where it was; at rest nothing scrolls. A short list still leaves room to scroll the tabs to stuck.
+- Cards: 96 high, radius 24, gap 12, 12 padding: a 72 picture at the left (photo or drawing, the same box), standing 4 into the bottom padding, so it starts 16 from the card's top, level with the name, then name 16/21, detail 13/18 at 75%, price 16/20 ("Free" and the struck price beside it under the coupon). A photo where there is one (the five bottles: square, the bottle cut off at its bottom, no shadow, as on the board), else a drawing; photos are fetched into the image cache shortly after launch.
+- Stepper, 110 × 40, at the right: − (40, glass), the count (30), + (40). At 0 only a white + with an ink icon; once there is one − and the count fade in and + cross-fades to glass (180 ms). Numbers tick 4 up or down in 180 ms. The list ends 108 above the nav (32 over the pill's top), with the pill shown or not.
+- White pill, 56 high, 20 above the nav (126 above the bottom), only with something in the order (opacity 200 ms, rise 8 in 320 ms): the count in an ink circle, "View order" ("Add to tab" with a tab open), the total after the coupon and tax ("Free" for $0), the same as Your order's button.
 
 ### Status (in the title's place)
 
@@ -42,13 +43,14 @@ The title rises after 60 ms, the line after 150, the tile pops after 240.
 
 ### Coupon ticket
 
-Under the title while the round's coupon is unused; not a button. 342 × 96, radius 20, notches at x 76, a 76 stub in the player's print colour with a cup. "On the house" / "Free drink" / "Pick any drink, it’s on us" → "On your Lemonade"; its dashed circle fills with the print colour and a check. Lands from −14 at .97 scale (460 ms after 120). It covers one drink, the priciest in the order.
+Under the title while the round's coupon is unused, 20 under it; not a button. 342 × 96, radius 20, notches at x 76, a 76 stub in the player's print colour with a cup. "On the house" / "Free drink" / "Pick any drink, it’s on us" → "On your Lemonade"; its dashed circle fills with the print colour and a check. Lands from −14 at .97 scale (460 ms after 120). It covers one drink, the priciest in the order.
 
 ### Your order
 
-- Lines are the menu's card without the detail line: name, price, − n + with both buttons glass. Emptying the order glides back to the menu.
+- From 32 under the header, 12 apart; the sums box 20 under the last line. Lines are the menu's card without the detail line: name, price, − n + with both buttons glass. Emptying the order glides back to the menu.
 - Money: Subtotal, Coupon if any, Sales tax, a line, Total (24/30). The same fade, gone 164 above the bottom.
-- First order: "Opens a tab. Pay once, when you’re done." (bottom 180); a 64 tile (bottom 108) "Open a tab on / Visa 4242 ›" opens the cards; "Open tab · $X" (bottom 40).
+- The bottom stack is 12 apart: the button, the tile over it, the note or the refusal over the tile; the list's end keeps the same 74 over the stack's top whichever shows.
+- First order: "Opens a tab. Pay once, when you’re done." (bottom 184); a 64 tile (bottom 108) "Open a tab on / Visa 4242 ›" opens the cards; "Open tab · $X" (bottom 40).
 - With a tab: the tile says "On your tab / Visa 4242" with the total after this order and opens Your tab; "Add to tab · $X". "Free" in place of $0.
 - Nowhere to bring it: the button says "Scan your table" and opens the scanner.
 - Busy: a spinner, about 1.1 s (600 ms when it is free).
@@ -69,6 +71,15 @@ The app's sheet, at most the screen − 80 high.
 ## Table scanner
 
 A layer over the screen (opacity 240 ms, rise 24 in 360 ms): × and "Your table", Join's camera window, "Point at the code on your table." On a find the corners close, a white pill says "Table 12" with "We’ll bring your order here.", and it goes back after 1.3 s.
+
+## Differences from the board
+
+- Spacing (owner, 15 Dec: "too many different spacing sizes"): every gap is one of 12 / 20 / 32.
+  - Title → tabs 32 (board 36: 28 + 8); with the coupon, coupon → tabs 32 too. Same as Stats' numbers → period switch.
+  - Tabs → first card 20 (board 18: 10 + 8). Same as Stats' switch → rail and Pick your course's title → island.
+  - Pill 20 above the nav (board 16, bottom 122 → 126); the list ends a section (32) over the pill, 108 above the nav (board 220 from the bottom, 114 above the nav, 42 over the pill).
+  - Your order: the sums box 20 under the lines (board 12 + 4 = 16); the note 12 over the tile (board 8, bottom 180 → 184); the refusal's room 70 (was 58), so the list's end stands as far over the stack in every state.
+- Cards (owner, 15 Dec: "the pictures feel too big, the screen cramped"): 96 high with a 72 picture (board 104 and 88). The words get 16 more width (on a 375 screen 97 instead of 81 next to the full stepper), and the picture's top lines up with the name. Your order's lines are the same card.
 
 ## Rules
 
