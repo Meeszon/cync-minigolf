@@ -51,7 +51,7 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 - **In round vs par** (designer): a finished player's row shows that hole's vs par (strokes minus par), as the walkthrough. Is it meant to be the round's vs par so far?
 - **Hole in one flag on In round** (designer): an aced hole is marked only for VoiceOver ("Hole in one, …"), as the walkthrough. CONTEXT speaks of a flag next to the score. Is a visible flag wanted here or on Scores?
 
-- **Waiting for the ball** (designer): the name of who's up with an empty live spot is not designed. Built (4.14.2) from Round not started's parts: the spot empty with the dashed tee circle (and the dial's gap) back on it, the name with PLACE YOUR BALL under it in place of TO PUTT, the highlight on their row; on the tee the ball rolls in, the tee flashes and goes, the cue turns to TO PUTT (in-round.md › 6a). Not used: Not started's sentence under the tee (it would sit on the name). Is that the right look?
+- **Waiting for the ball** (designer): the name of who's up with an empty live spot is not designed. Built (4.14.2) from Round not started's parts: the spot empty with the dashed tee circle (and the dial's gap) back on it, the name with "Place your ball" under it in the subtext style, the highlight on their row; on the tee the ball rolls in, the tee flashes and goes, the line fades out and only the name stays (in-round.md › 6a). The cue under the name is settled (owner, 15 Dec: no caps cue, DECISIONS). Not used: Not started's sentence under the tee (it would sit on the name). Is the rest of that look right?
 
 ## Scores
 

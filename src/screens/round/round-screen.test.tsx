@@ -224,12 +224,12 @@ describe('RoundScreen', () => {
     expect(dialCalls.filter((c) => c.kind !== 'glyphs')).toEqual([{ kind: 'place', seat: 0 }]);
     await wait(40);
     expect(dialCalls.filter((c) => c.kind === 'roll').map((c) => c.seat)).toEqual([0, 1]);
-    // "Who's first?" gives way to the first player's name, to putt.
+    // "Who's first?" gives way to the first player's name alone; the spot tells VoiceOver to putt.
     await wait(1000);
     expect(screen.queryByText(ROUND_COPY.first)).toBeNull();
     const firstName = store.getState().game!.players.find((p) => p.ball === first)!.name;
     expect(screen.getAllByText(firstName).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(ROUND_COPY.cue, { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByLabelText(`${firstName} to putt, 0 strokes on hole 1`)).toBeTruthy();
 
     // The label is hidden from VoiceOver (the spot says it); the sheet's title has the same words.
     const hidden = { includeHiddenElements: true };
@@ -267,8 +267,8 @@ describe('RoundScreen', () => {
         .sort(),
     ).toEqual([1, 2]);
     await wait(1000);
-    expect(screen.getByText(ROUND_COPY.cue, hidden)).toBeOnTheScreen();
     expect(teeCues()).toBe(0);
+    expect(screen.getByLabelText(`${name} to putt, 0 strokes on hole 1`)).toBeTruthy();
   });
 
   it('taps as your ball lands in the spot after the tee, and not while Scores shows', async () => {

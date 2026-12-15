@@ -390,3 +390,10 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Two lines, not three.** "Free drink" (the cards' name, 16/21 semibold) over "Any drink, on the house" (the cards' detail, 13/18 muted), which becomes "On your <drink>" once a drink uses the coupon. The caps "On the house" and the 18 bold title are gone.
 - **Smaller paper.** 76 high (was 96), a 64 stub with a 32 cup (was 76 and 41), a 24 dashed circle (was 28) that fills with a check. The rhythm holds: 20 under the title, the tabs 32 under the coupon; the sticky tabs follow the ticket's height through `TICKET_ROOM`.
 - **Unchanged:** the landing, the line's swap, the accessibility labels, the tear line and notches (`TicketPaper`). The hole-in-one coupon keeps its own ticket.
+
+**No caps cue under the name (owner, 2026-12-15):** from the round cue prototypes the owner picked Soft. "TO PUTT" and "PLACE YOUR BALL" in tracked caps went.
+
+- **In play, only the name** (display 700 32/36). Whose ball is in the spot needs no line.
+- **Waiting for the ball, "Place your ball"** in sentence case 8 under the name, in the app's subtext style (`body`, 16/22, secondary), as under "Who's first?". No new text style.
+- **The line's room stays**, so the name never moves as it comes and goes. It fades out on the landing with the old cue's timing (`labelSwap`, from 680 ms); Reduce Motion fades it at once.
+- **VoiceOver unchanged:** the label stays hidden and the live spot says it ("Name to putt, N strokes on hole H" / "Name is up: place the ball in the white circle").

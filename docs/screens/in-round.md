@@ -22,7 +22,7 @@ Every number on the screen comes from `gameState` (`src/domain`). The screen cou
 | Not started / In round / ended | `game.status` |
 | "Hole N", the nav number | `game.currentHole` (1 before the round starts) |
 | Who's up (the name under the spot, the highlight) | `game.activeBall` |
-| Whether that ball is in the live spot ("TO PUTT") or awaited (an empty spot, the tee, "PLACE YOUR BALL") | `game.activeOnTee` |
+| Whether that ball is in the live spot (only the name) or awaited (an empty spot, the tee, "Place your ball") | `game.activeOnTee` |
 | The ball after it on the dial (next up) | `game.upNext[0]` |
 | Row order | `game.turnOrder` (new: hole 1 in group order, later holes in the order the balls first played hole 1, see DECISIONS › Turn order) |
 | A row's strokes, the live ball's count | `game.scores[ball].holes[currentHole].strokes` |
@@ -63,8 +63,9 @@ bottom up:
   it. Balls are 144 across, 0.97 of that for 5 players and 0.93 for 6. Under each ball a soft
   shadow: the same circle, 8 right and 12 down, blur 7, black 32%.
 - **Label** under the live ball: the name (display 700 32/36, −0.5 tracking) 12 below
-  `240 − (1 − scale) × 72` from the origin, then "TO PUTT" 8 under it (Lexend 600 12/16 caps,
-  1.8 tracking).
+  `240 − (1 − scale) × 72` from the origin. While their ball is awaited, "Place your ball" 8
+  under it in the subtext style (`body`, Lexend 16/22, secondary); in play, only the name. The
+  line's 22 stays reserved either way, so the name never moves (owner, 15 Dec: no caps cue).
 
 The 13 mini is 35 points shorter here than the artboard. The list keeps its place at the bottom;
 the dial moves up by two thirds of what is missing, so the gaps above the ball and between the
@@ -131,7 +132,7 @@ Any sensor event starts the round (DECISIONS). On this screen, in the walkthroug
   is fully white and 4 px at 70%, and has faded out by 100%.
 - 580 ms: "Who's first?" goes as a turn's name does (160 ms ease-out, up 4 px), 240 ms before
   the name, so the two never show at once.
-- 820 ms: the first player's name and TO PUTT come in (420 ms ease-out, from 4 px below).
+- 820 ms: the first player's name comes in (420 ms ease-out, from 4 px below).
 - 880 ms (840 after the roll starts): the list comes in (opacity 420 ms ease, up from 24 px over
   560 ms on `cubic-bezier(.23,1,.32,1)`), the highlight already on the live ball.
 - The dial circle's gap goes with the tee: its two ends grow back together over the ring's fade
@@ -150,7 +151,7 @@ not need to mark which player is you). The live ball is whoever's turn it is.
   Every other ball shows the player's initial. Only the live ball is ever on screen; next up waits
   just past the right edge (54°), the ball that just played just past the left edge (−54°), the
   rest under the screen (180°).
-- The label: the live player's name and TO PUTT.
+- The label: the live player's name alone (VoiceOver: the spot reads "Name to putt, …").
 - The highlight (white 16%, radius 12) on the live player's row; that row's name is 700, its
   strokes show the count so far.
 - Rows that are still to play the hole show "–"; rows done with it show their strokes at 60%
@@ -219,8 +220,8 @@ starts like the round did.
   gap round it (82) on the same value, in the ball's wake: the two ends pull back from closed to
   the full gap as the ring fades in. The dashes stay where they are; only the ends trim.
 - **The label names who's up**: the name comes in as for any turn (360 ms ease-out after 240,
-  from 4 px below), and the cue under it reads PLACE YOUR BALL instead of TO PUTT (the same
-  style). Not started uses the same label, with "Who's first?" in the name's place.
+  from 4 px below), with "Place your ball" under it in the subtext style (`body`, secondary), as
+  under "Who's first?". Not started uses the same label, with "Who's first?" in the name's place.
 - **The highlight goes to the up player's row at once** (the usual glide): the row says who's up,
   as the name does. Its count shows 0; VoiceOver reads "up next, to put the ball on the tee", and
   the spot reads "Name is up: place the ball in the white circle".
@@ -231,13 +232,13 @@ starts like the round did.
 round the back; the ball after it rolls round to 54°, out of sight. The tee circle flashes as the
 ball lands, exactly as on the round's first tee (1226 ms: holds until 55%, fully white and 4 px
 at 70%, faded by 100%); the dial circle's gap shuts with the ring's fade out (858 → 1226 ms, as on
-the first tee). The cue cross-fades to TO PUTT on the landing: PLACE YOUR BALL out over 100 ms from
-680 ms, TO PUTT in over 160 ms from 760 ms (the buttons' label swap, moved to the landing, with the
-haptic). The name and the highlight stay.
+the first tee). "Place your ball" fades out on the landing: over 100 ms from 680 ms (the buttons'
+label swap's out, moved to the landing, with the haptic); its room stays, so the name does not
+move. The name and the highlight stay.
 
 **Another ball put down while waiting (a swap):** the new ball rolls in from wherever it is (the
 same 760 ms roll), with the tee's flash and the gap shutting with it. The name swaps to it (the old name goes at once, the new
-one comes in 360 ms ease-out after 240 ms, with TO PUTT) and the highlight glides to its row. The
+one comes in 360 ms ease-out after 240 ms, alone) and the highlight glides to its row. The
 ball that was named stays at next up if it is next in the order; if not, it is put under the
 screen without motion (rolling there would take it across the live spot).
 
@@ -251,7 +252,7 @@ rolls that ball in as above; it tumbles as it rolls in, showing its count.
 up ball rolls round to next up out of sight and the name swaps.
 
 Under Reduce Motion the balls jump, the tee and its gap fade in at once (200 ms) and fade out as
-the ball jumps in (200 ms, no flash); the cue cross-fades at once.
+the ball jumps in (200 ms, no flash); "Place your ball" fades out at once.
 
 ### 6b. The turn's choreography
 
@@ -259,7 +260,7 @@ One set of rules for every turn (DECISIONS › Dial choreography). The balls lea
 only thing that moves position on the dial (760 ms on `move`). Who's up comes in as one beat once
 the ball that played has cleared the spot (240 ms, then 360 ms CSS ease-out: the name, and while
 the ball is awaited the tee and its gap). The landing is the beat everything reacts to (the
-haptic, TO PUTT, the ring's flash). The tee and the dial's gap are one thing on one pair of
+haptic, "Place your ball" going, the ring's flash). The tee and the dial's gap are one thing on one pair of
 UI-thread values (`useTee`: the tee's fade, and the flash's progress; the gap is read off both,
 `screens/round/tee-gap.ts`), so they never drift. Times are ms from the event; "CSS ease-out" is
 `cubic-bezier(0,0,.58,1)`.
@@ -273,7 +274,7 @@ UI-thread values (`useTee`: the tee's fade, and the flash's progress; the gap is
 | 0 | The highlight glides to the up row; the holed row dims | highlight 380–620 ms on `sheet`; dim 320 ms ease |
 | 0–460 | New hole only: the nav number rolls up | `out`; haptic `tick` at 460 |
 | ~250 | The leaving ball clears the tee ring | |
-| 240–600 | The name with PLACE YOUR BALL comes in from 4 below; the tee fades in; the gap opens | 360 ms CSS ease-out, all three |
+| 240–600 | The name with "Place your ball" comes in from 4 below; the tee fades in; the gap opens | 360 ms CSS ease-out, all three |
 
 **The ball put on the tee:**
 
@@ -282,15 +283,15 @@ UI-thread values (`useTee`: the tee's fade, and the flash's progress; the gap is
 | 0–760 | The up ball rolls in (54° → 0); the ball after it round to next up | `move` |
 | 0–674 | The tee ring holds (50%, 2.5 px) | the flash: 1226 ms, linear |
 | 674–858 | It brightens to white and 4 px as the ball comes in | CSS ease-out |
-| 680–780 | PLACE YOUR BALL out | 100 ms |
-| 760 | The ball lands: haptic (`thud` yours, `soft` another's); TO PUTT in over 160 ms | |
+| 680–780 | "Place your ball" out | 100 ms |
+| 760 | The ball lands: haptic (`thud` yours, `soft` another's) | |
 | 858–1226 | The ring fades out and the gap shuts with it | CSS ease-out, one value |
 
 **A swap while waiting:** as on the tee, but the name is new: the old name goes at once and the
-new one comes in with TO PUTT (240–600 ms, as any turn), and the highlight glides.
+new one comes in alone (240–600 ms, as any turn), and the highlight glides.
 
 **Put down early (no wait):** the turn passes in one go: the ball that played rolls off as the
-next rolls in (0–760 ms), the name with TO PUTT on the beat (240–600 ms), the highlight at 0, the
+next rolls in (0–760 ms), the name on the beat (240–600 ms), the highlight at 0, the
 haptic at 760. No tee, no gap.
 
 **The round's first tee** (3, from `teeGo`): the roll and the flash start together at 40 ms, so
@@ -379,7 +380,7 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 - The round starting: the text fades; the list fades in (200 ms, no slide); the ring flash is cut:
   the tee and its gap fade out (200 ms) as the ball jumps in.
 - Waiting for the ball: the tee and its gap fade in (200 ms) at once and fade out (200 ms) as the
-  ball jumps in; the cue cross-fades at once.
+  ball jumps in; "Place your ball" fades out at once.
 - The cup's number changes at once; pressing it only fades.
 - The Glide is opacity only (as everywhere).
 

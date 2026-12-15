@@ -47,9 +47,9 @@ function labelOut(delay: number, duration: number, lift: number) {
 }
 
 /**
- * Who's up under the live spot: the name, then "TO PUTT", or "PLACE YOUR BALL" while the app
- * waits for that ball on the tee. Before the round, "Who's first?" in the name's place. Shown at
- * once if the screen came in with it.
+ * Who's up under the live spot: the name, with "Place your ball" under it while the app waits for
+ * that ball on the tee. Before the round, "Who's first?" in the name's place. Shown at once if the
+ * screen came in with it.
  */
 export const LiveLabel = memo(function LiveLabel({
   name,
@@ -75,7 +75,7 @@ export const LiveLabel = memo(function LiveLabel({
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const { turnLabel, start, labelSwap, dial } = theme.motion;
-  // The cue only changes under one name as that ball rolls onto the tee: TO PUTT comes in on its landing.
+  // Under one name the line only goes as that ball rolls onto the tee: on its landing.
   const swapAt = reduceMotion ? 0 : dial.travel - labelSwap.gap;
   const awayStyle = useMakingRoomStyle(makingRoom);
   const [turns, setTurns] = useState({ live, count: live ? 1 : 0 });
@@ -127,11 +127,7 @@ export const LiveLabel = memo(function LiveLabel({
               {ROUND_COPY.firstCue}
             </ThemedText>
           ) : (
-            <Cue
-              text={onTee ? ROUND_COPY.cue : ROUND_COPY.teeCue}
-              gap={theme.round.labelCueGap}
-              delay={swapAt}
-            />
+            <TeeAsk shown={!onTee} gap={theme.round.labelCueGap} delay={swapAt} />
           )}
         </Animated.View>
       </LayoutAnimationConfig>
@@ -139,20 +135,10 @@ export const LiveLabel = memo(function LiveLabel({
   );
 });
 
-/** The two cues stay mounted and cross-fade in place, as a button's label does, `delay` on. */
-function Cue({ text, gap, delay }: { text: string; gap: number; delay: number }) {
+/** Its line keeps its room, so the name stays put as it fades in and out `delay` on. */
+function TeeAsk({ shown, gap, delay }: { shown: boolean; gap: number; delay: number }) {
   const theme = useTheme();
-  return (
-    <View style={[styles.cue, { marginTop: gap, height: theme.text.cue.lineHeight }]}>
-      {[ROUND_COPY.cue, ROUND_COPY.teeCue].map((option) => (
-        <CueText key={option} text={option} shown={option === text} delay={delay} />
-      ))}
-    </View>
-  );
-}
-
-function CueText({ text, shown, delay }: { text: string; shown: boolean; delay: number }) {
-  const { labelSwap } = useTheme().motion;
+  const { labelSwap } = theme.motion;
   const opacity = useSharedValue(shown ? 1 : 0);
   // Mounted while shown or still fading out.
   const [present, setPresent] = useState(shown);
@@ -177,13 +163,21 @@ function CueText({ text, shown, delay }: { text: string; shown: boolean; delay: 
     );
   }, [delay, labelSwap, opacity, shown]);
   const style = useAnimatedStyle(() => ({ opacity: opacity.get() }));
-  if (!present) return null;
   return (
-    <Animated.View style={[styles.cueText, style]}>
-      <ThemedText variant="cue" numberOfLines={1} style={styles.centre}>
-        {text}
-      </ThemedText>
-    </Animated.View>
+    <View style={[styles.slot, { marginTop: gap, height: theme.text.body.lineHeight }]}>
+      {present ? (
+        <Animated.View style={style}>
+          <ThemedText
+            variant="body"
+            color={theme.colors.textSecondary}
+            numberOfLines={1}
+            style={styles.centre}
+          >
+            {ROUND_COPY.teeCue}
+          </ThemedText>
+        </Animated.View>
+      ) : null}
+    </View>
   );
 }
 
@@ -239,11 +233,7 @@ const styles = StyleSheet.create({
   centre: {
     textAlign: 'center',
   },
-  cue: {
+  slot: {
     alignSelf: 'stretch',
-  },
-  cueText: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
   },
 });

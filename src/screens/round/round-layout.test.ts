@@ -88,7 +88,7 @@ describe('roundGeometry', () => {
     // 35 missing: up 23.
     expect(g.spotY).toBe(117 - 18 - 23 + 150);
     expect(g.listBottom).toBe(698 - 32);
-    // The name and its cue still clear the list (6 players, the tightest).
+    // The name and the line under it still clear the list (6 players, the tightest).
     const six = roundGeometry({
       ...artboard,
       width: 375,
@@ -98,6 +98,6 @@ describe('roundGeometry', () => {
       players: 6,
     });
     const listTop = six.listBottom - (20 + 12 + 8 + 6 * 44 + 5 * 4 + 8);
-    expect(six.labelTop + 36 + 8 + 16).toBeLessThan(listTop);
+    expect(six.labelTop + 36 + 8 + 22).toBeLessThan(listTop);
   });
 });
