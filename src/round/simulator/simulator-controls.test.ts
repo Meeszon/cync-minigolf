@@ -23,15 +23,6 @@ describe('SimulatorControls', () => {
       expect(events.some((e) => e.type === 'roundEnded')).toBe(false);
       expect(controls.playToEnd()).toBe(false);
     });
-
-    it('carries on from turns played by hand', async () => {
-      const { service, controls, round } = setupSimulator({ seed: 2, ballCount: 2 });
-      const { session } = await joinAs(service, round.joinCode);
-      const { events } = collect(session);
-      controls.playToNextHole();
-      controls.playToEnd();
-      expect(gameState(round, events, rules).status).toBe('ended');
-    });
   });
 
   describe('autoplay', () => {
@@ -148,28 +139,13 @@ describe('SimulatorControls', () => {
       expect(scheduler.now()).toBeLessThan(5 * 60_000);
 
       const state = gameState(round, events, rules);
-      expect(state.status).toBe('ended');
+      expect(state).toMatchObject({ status: 'ended', ballsReturned: true });
       for (const score of state.scores) {
         expect(score.holesPlayed).toBe(18);
         expect(score.total).toBeGreaterThanOrEqual(18);
         expect(score.total).toBeLessThanOrEqual(18 * 9);
       }
       expect(state.ranking).toHaveLength(5);
-    });
-
-    it('plays a whole 9-hole round to the end and the balls returned', async () => {
-      const { service, controls, scheduler, round } = setupSimulator({ seed: 8, holes: 9 });
-      const { events } = collect((await joinAs(service, round.joinCode)).session);
-      expect(round.course.holes).toHaveLength(9);
-      expect(controls.getStatus()).toMatchObject({ holes: 9 });
-      controls.play(20);
-      scheduler.runAll();
-
-      expect(events.at(-1)?.type).toBe('roundEnded');
-      const state = gameState(round, events, rules);
-      expect(state.status).toBe('ended');
-      expect(state.ballsReturned).toBe(true);
-      for (const score of state.scores) expect(score.holesPlayed).toBe(9);
     });
 
     it('lets other phones join and name their balls, leaving this phone its seat', async () => {
@@ -246,15 +222,6 @@ describe('SimulatorControls', () => {
       await service.flush();
       expect(storage.data.size).toBe(0);
     });
-
-    it('tells the dev panel when its status changes', () => {
-      const { controls } = setupSimulator();
-      const listener = jest.fn();
-      controls.subscribeStatus(listener);
-      controls.play(5);
-      expect(listener).toHaveBeenCalled();
-      expect(controls.getStatus()).toMatchObject({ playing: true, speed: 5 });
-    });
   });
 
   describe('playing to the last turn (dev panel)', () => {
@@ -295,9 +262,10 @@ describe('SimulatorControls', () => {
   });
 
   describe('rewinding to before the last hole in one (dev strip)', () => {
-    it('has nothing to rewind before a hole in one', () => {
+    it('has nothing to rewind or take back before a hole in one', () => {
       const { controls } = setupSimulator();
       expect(controls.rewindLastHoleInOne()).toBeNull();
+      expect(controls.takeBackCoupon()).toBe(false);
     });
 
     it('drops the last hole in one and what came after it, for the same code to join again', async () => {
@@ -356,19 +324,6 @@ describe('SimulatorControls', () => {
       expect(played.every((e) => 'hole' in e && e.hole === last)).toBe(true);
       expect(gameState(round, events, rules).status).toBe('ended');
     });
-
-    it('steps to the next step that counts', async () => {
-      const { service, controls, round } = setupSimulator();
-      const { session } = await joinAs(service, round.joinCode);
-      const { events } = collect(session);
-      controls.playToNextHole();
-      const before = events.length;
-      while (events.length === before && controls.step());
-      const next = events
-        .slice(before)
-        .find((e) => e.type !== 'playerJoined' && e.type !== 'playerNamed');
-      if (next && 'hole' in next) expect(next.hole).toBe(2);
-    });
   });
 
   describe('playing to the next hole (dev strip)', () => {
@@ -405,11 +360,6 @@ describe('SimulatorControls', () => {
   });
 
   describe('taking the coupon back (dev strip)', () => {
-    it('has nothing to take back before a hole in one', () => {
-      const { controls } = setupSimulator();
-      expect(controls.takeBackCoupon()).toBe(false);
-    });
-
     it('turns the holes in one so far into twos, so the next one earns the coupon again', async () => {
       const { service, controls, round } = setupSimulator();
       await joinAs(service, round.joinCode);

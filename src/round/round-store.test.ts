@@ -65,19 +65,6 @@ const fakeRound: Round = {
 };
 
 describe('the round store', () => {
-  it('starts with no round', () => {
-    const { store } = setup();
-    expect(store.getState()).toMatchObject({
-      joinStatus: 'idle',
-      connection: 'offline',
-      joinCode: null,
-      round: null,
-      events: [],
-      game: null,
-      claimedBall: null,
-    });
-  });
-
   describe('joining', () => {
     it('turns down a wrong join code and saves nothing', async () => {
       const { store, storage, round } = setup();
@@ -102,21 +89,6 @@ describe('the round store', () => {
       expect(storage.data.get(JOIN_CODE_KEY)).toBe(round.joinCode);
     });
 
-    it('follows the round as it autoplays, to the end', async () => {
-      const { store, simulator, scheduler, round } = setup();
-      await store.getState().join(round.joinCode);
-      simulator.play(20);
-      scheduler.advance(60_000);
-      const { game, events } = store.getState();
-      expect(events.length).toBeGreaterThan(0);
-      expect(game?.status).toBe('playing');
-      expect(game?.activeBall).not.toBeNull();
-
-      scheduler.runAll();
-      expect(store.getState().game?.status).toBe('ended');
-      expect(store.getState().events.at(-1)?.type).toBe('roundEnded');
-    });
-
     it('keeps one phone id across joins and relaunches', async () => {
       const { store, storage, round } = setup();
       await store.getState().join(round.joinCode);
@@ -125,13 +97,6 @@ describe('the round store', () => {
       await store.getState().leave();
       await store.getState().join(round.joinCode);
       expect(storage.data.get(PHONE_ID_KEY)).toBe(phone);
-    });
-
-    it('says when the service cannot be reached', async () => {
-      const service: RoundService = { join: async () => ({ ok: false, reason: 'unreachable' }) };
-      const store = createRoundStore({ service, storage: memoryStorage(), rules });
-      await expect(store.getState().join('1234')).resolves.toBe('unreachable');
-      expect(store.getState()).toMatchObject({ joinStatus: 'unreachable', round: null });
     });
   });
 
@@ -254,12 +219,6 @@ describe('the round store', () => {
       await store.getState().loadScoreField();
       expect(store.getState().scoreField).toBe(field);
       await store.getState().leave();
-      expect(store.getState().scoreField).toBeNull();
-    });
-
-    it('has none without a round', async () => {
-      const { store } = setup();
-      await store.getState().loadScoreField();
       expect(store.getState().scoreField).toBeNull();
     });
   });

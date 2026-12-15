@@ -45,7 +45,7 @@ const OPTICAL: Readonly<Record<number, readonly [number, number]>> = {
   18: [-1.5, 0.25],
 };
 
-export function numberNudge(n: number, style: TextStyle): { x: number; y: number } {
+function numberNudge(n: number, style: TextStyle): { x: number; y: number } {
   const base = centredNumberStyle(style);
   let x = 0;
   let y = 0;

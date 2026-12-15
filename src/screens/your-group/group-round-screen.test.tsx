@@ -48,6 +48,10 @@ function Connected({ store, onClose }: { store: RoundStore; onClose: () => void 
   );
 }
 
+/** A seat's name field, found by its label. */
+const field = (ball: { colorName: string }, yours = false) =>
+  screen.queryByLabelText(t().group.fieldLabel(ball.colorName, yours));
+
 function nameOf(store: RoundStore, ball: string) {
   return store.getState().game?.players.find((p) => p.ball === ball)?.name;
 }
@@ -58,31 +62,31 @@ describe('Your group during the round', () => {
     const you = round.balls[0];
     expect(screen.getByText(t().group.inRound.line)).toBeTruthy();
     expect(screen.getByText('You', { includeHiddenElements: true })).toBeTruthy();
-    const field = screen.getByTestId(`group-row-${you.id}-field`);
-    expect(field.props.value).toBe('Sam');
-    await act(async () => fireEvent.changeText(field, 'Samantha'));
-    await act(async () => fireEvent(field, 'blur'));
+    const input = field(you, true)!;
+    expect(input.props.value).toBe('Sam');
+    await act(async () => fireEvent.changeText(input, 'Samantha'));
+    await act(async () => fireEvent(input, 'blur'));
     expect(nameOf(store, you.id)).toBe('Samantha');
   });
 
   it('keeps a name that is emptied and left', async () => {
     const { store, round } = await setup();
     const you = round.balls[0];
-    const field = screen.getByTestId(`group-row-${you.id}-field`);
-    await act(async () => fireEvent.changeText(field, ''));
-    await act(async () => fireEvent(field, 'blur'));
+    const input = field(you, true)!;
+    await act(async () => fireEvent.changeText(input, ''));
+    await act(async () => fireEvent(input, 'blur'));
     expect(nameOf(store, you.id)).toBe('Sam');
-    expect(screen.getByTestId(`group-row-${you.id}-field`).props.value).toBe('Sam');
+    expect(field(you, true)!.props.value).toBe('Sam');
   });
 
   it('turns an open seat into a locked row when a phone joins live', async () => {
     const { simulator, round } = await setup();
     const seat = round.balls[1];
-    expect(screen.getByTestId(`group-row-${seat.id}-field`)).toBeTruthy();
+    expect(field(seat)).toBeTruthy();
     await act(async () => {
       simulator.simulatePhoneJoin('Kaitlyn', seat.id);
     });
-    expect(screen.queryByTestId(`group-row-${seat.id}-field`)).toBeNull();
+    expect(field(seat)).toBeNull();
     expect(screen.getByText('Kaitlyn')).toBeTruthy();
     expect(screen.getByText('Joined')).toBeTruthy();
   });
@@ -90,10 +94,10 @@ describe('Your group during the round', () => {
   it('sends a name still being typed before going back to the round', async () => {
     const { store, round, onClose } = await setup();
     const seat = round.balls[2];
+    await act(async () => fireEvent.changeText(field(seat)!, 'Tyler'));
     await act(async () =>
-      fireEvent.changeText(screen.getByTestId(`group-row-${seat.id}-field`), 'Tyler'),
+      fireEvent.press(screen.getAllByRole('button', { name: t().group.inRound.button }).at(-1)!),
     );
-    await act(async () => fireEvent.press(screen.getByTestId('group-round-button')));
     expect(nameOf(store, seat.id)).toBe('Tyler');
     expect(onClose).toHaveBeenCalledTimes(1);
   });

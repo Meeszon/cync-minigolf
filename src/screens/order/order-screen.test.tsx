@@ -1,35 +1,21 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
+import type { testOrderStore } from '@/testing/order-store';
 import { providersFor } from '@/testing/providers';
 
 import { OrderScreen } from './order-screen';
 
-// The real store logic, on a bar that takes every order and storage kept in memory.
+// Built inside the mock: the screen's modules read the store as they load.
 jest.mock('@/order/app-order', () => {
   const { useStore } = jest.requireActual('zustand');
-  const { createOrderStore } = jest.requireActual('@/order/order-store');
-  const { memoryStorage } = jest.requireActual('@/round/storage');
-  const { backend } = jest.requireActual('@/backend');
-  const orderStore = createOrderStore({
-    service: {
-      ...backend.orderService({ redeemCoupon: async () => ({ ok: true }) }),
-      place: async () => ({ ok: true, id: 'o1', at: 0 }),
-      closeTab: () => new Promise(() => undefined),
-      onDelivered: () => () => undefined,
-    },
-    storage: memoryStorage(),
-    taxPercent: () => 8,
-  });
+  const bar = jest.requireActual('@/testing/order-store').testOrderStore();
   return {
-    orderStore,
-    useOrder: (selector: (state: unknown) => unknown) => useStore(orderStore, selector),
+    bar,
+    orderStore: bar.store,
+    useOrder: (selector: (state: unknown) => unknown) => useStore(bar.store, selector),
   };
 });
-jest.mock('@/components/ground', () => ({
-  ...jest.requireActual('@/components/ground'),
-  Ground: () => null,
-}));
 jest.mock('@react-native-masked-view/masked-view', () => {
   const { View } = jest.requireActual('react-native');
   return function MaskedView({ children }: { children: ReactNode }) {
@@ -38,68 +24,58 @@ jest.mock('@react-native-masked-view/masked-view', () => {
 });
 jest.mock('./table-scanner', () => ({ TableScanner: () => null }));
 jest.mock('./order-sheets', () => ({ OrderSheets: () => null }));
+// Endless motion never settles under Jest.
+jest.mock('./spinner', () => ({ Spinner: () => null }));
 
-const { orderStore } = jest.requireMock('@/order/app-order');
+const bar: ReturnType<typeof testOrderStore> = jest.requireMock('@/order/app-order').bar;
 const VISA = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
 
-const hidden = (testID: string) =>
-  screen.getByTestId(testID, { includeHiddenElements: true }).props.accessibilityElementsHidden;
-
 async function open() {
-  await orderStore.ready;
-  await orderStore.getState().addCard(VISA);
-  orderStore.getState().setRound({ hole: 3, coupon: false });
+  await bar.store.ready;
+  await bar.store.getState().addCard(VISA);
+  bar.store.getState().setRound({ hole: 3, coupon: false });
   await render(<OrderScreen centre={{ kind: 'join' }} onBack={jest.fn()} couponPrint={null} />, {
     wrapper: providersFor(),
   });
 }
+
+const reviewing = () => screen.queryByLabelText('Back to the menu') !== null;
 
 describe('OrderScreen', () => {
   beforeEach(() => {
     jest.useFakeTimers();
   });
   afterEach(async () => {
-    await act(async () => orderStore.getState().clear());
+    await act(async () => bar.store.getState().clear());
     jest.useRealTimers();
   });
 
-  it('adds to the order, shows it, and glides back once it is emptied', async () => {
+  it('reviews the order, glides back once it is emptied or placed, and shows the status', async () => {
     await open();
-    expect(screen.getByText('Drinks & snacks')).toBeTruthy();
-    expect(screen.getByText('Brought straight to whichever hole you’re on.')).toBeTruthy();
-    expect(hidden('your-order-layer')).toBe(true);
+    expect(screen.getByText('Drinks & snacks')).toBeOnTheScreen();
+    expect(reviewing()).toBe(false);
 
-    await fireEvent.press(screen.getByLabelText('Add Coca-Cola'));
-    expect(orderStore.getState().cart).toEqual([{ item: 'cola', count: 1 }]);
-    const pill = screen.getByLabelText('View order, 1 item, $3.50');
+    await fireEvent.press(screen.getByRole('button', { name: 'Add Coca-Cola' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'View order, 1 item, $3.50' }));
+    expect(reviewing()).toBe(true);
+    await act(async () => bar.store.getState().remove('cola'));
+    expect(reviewing()).toBe(false);
 
-    await fireEvent.press(pill);
-    expect(hidden('your-order-layer')).toBe(false);
-    expect(screen.getByLabelText('Back to the menu')).toBeTruthy();
-
-    await act(async () => orderStore.getState().remove('cola'));
-    expect(hidden('your-order-layer')).toBe(true);
-    expect(screen.queryByLabelText('Back to the menu')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add Coca-Cola' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'View order, 1 item, $3.50' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Open tab · $3.78' }));
+    await act(async () => bar.placed({ ok: true, id: 'o1', at: 0 }));
+    expect(reviewing()).toBe(false);
+    expect(screen.getByText('Order’s in.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Receipt, 1 item, $3.78' })).toBeOnTheScreen();
   });
 
   it('swaps the list to another category', async () => {
     await open();
     await act(async () => jest.advanceTimersByTime(600));
-    expect(hidden('items-drinks')).toBe(false);
-    await fireEvent.press(screen.getByTestId('category-snacks'));
-    expect(orderStore.getState().category).toBe('snacks');
-    expect(hidden('items-snacks')).toBe(false);
-    expect(hidden('items-drinks')).toBe(true);
-  });
-
-  it('goes back to the menu once the order is placed, where the status arrives', async () => {
-    await open();
-    await fireEvent.press(screen.getByLabelText('Add Coca-Cola'));
-    await fireEvent.press(screen.getByTestId('view-order'));
-    await fireEvent.press(screen.getByTestId('order-place'));
-    await act(async () => jest.advanceTimersByTime(2000));
-    expect(hidden('your-order-layer')).toBe(true);
-    expect(screen.getByText('Order’s in.')).toBeTruthy();
-    expect(screen.getByLabelText('Receipt, 1 item, $3.78')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Add Fries' })).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Snacks' }));
+    expect(screen.getByRole('button', { name: 'Add Fries' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Add Coca-Cola' })).toBeNull();
   });
 });

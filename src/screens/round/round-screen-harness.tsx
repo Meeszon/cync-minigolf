@@ -1,17 +1,18 @@
-import { act } from '@testing-library/react-native';
+import { act, render } from '@testing-library/react-native';
 import { useStore } from 'zustand';
 
+import type { GlideScreen } from '@/components/motion';
 import { createRoundStore, type RoundStore } from '@/round/round-store';
 import { memoryStorage } from '@/round/storage';
 import type { createManualScheduler } from '@/round/testing/manual-scheduler';
 import { setupSimulator } from '@/round/testing/simulator-setup';
+import { providersFor } from '@/testing/providers';
 
 import { RoundScreen } from './round-screen';
-
-// Whole-screen runs through a round; the default 5 s is too tight on a busy machine.
-jest.setTimeout(30_000);
+import { useRoundExit } from './use-round-exit';
 
 const rules = { strokeCap: 9 };
+const glide = { go: (_dir: number, navigate: () => void) => navigate() } as unknown as GlideScreen;
 
 export async function setup({ ballCount = 4, seed = 11 } = {}) {
   const { scheduler, controls: simulator, service, round } = setupSimulator({ seed, ballCount });
@@ -21,21 +22,55 @@ export async function setup({ ballCount = 4, seed = 11 } = {}) {
   return { scheduler, simulator, store };
 }
 
+type Simulator = Awaited<ReturnType<typeof setup>>['simulator'];
+type SensorEvent = Parameters<Simulator['sense']>[0];
+
+/** Senses the events in one go: the screen catches up once, as after a burst from the course. */
+export async function sense(simulator: Simulator, ...events: SensorEvent[]) {
+  await act(async () => events.forEach((event) => simulator.sense(event)));
+}
+
+/** A turn on the tee: `strokes` putts, then holed unless `holed` is false. */
+export function turn(hole: number, ball: string, strokes: number, holed = true): SensorEvent[] {
+  const putts = Array.from({ length: strokes }, () => ({ type: 'stroke', hole, ball }) as const);
+  return [
+    { type: 'ballAtTee', hole, ball },
+    ...putts,
+    ...(holed ? [{ type: 'ballHoled', hole, ball } as const] : []),
+  ];
+}
+
+/** The round on and on screen: the first ball on hole 1 with `strokes` so far, the landing done. */
+export async function live({
+  ballCount = 3,
+  strokes = 2,
+  ...props
+}: { ballCount?: number; strokes?: number } & Omit<Parameters<typeof Connected>[0], 'store'> = {}) {
+  const ctx = await setup({ ballCount });
+  const view = await render(<Connected store={ctx.store} {...props} />, {
+    wrapper: providersFor(),
+  });
+  const first = ctx.store.getState().round!.balls[0].id;
+  await sense(ctx.simulator, { type: 'ballAtTee', hole: 1, ball: first });
+  await sense(ctx.simulator, ...turn(1, first, strokes, false).slice(1));
+  await wait(2000);
+  return { ...ctx, first, view };
+}
+
 export function Connected({
   store,
   covered,
-  you,
   onOrder,
   onStats,
 }: {
   store: RoundStore;
   covered?: boolean;
-  you?: string;
   onOrder?: () => void;
   onStats?: () => void;
 }) {
   const game = useStore(store, (s) => s.game);
   const round = useStore(store, (s) => s.round);
+  const exit = useRoundExit({ ended: game?.status === 'ended', focused: true, glide });
   if (!game || !round) return null;
   return (
     <RoundScreen
@@ -47,7 +82,7 @@ export function Connected({
       strokeCap={rules.strokeCap}
       onFix={(fix) => store.getState().fixScore(fix.hole, fix.ball, fix.strokes)}
       covered={covered}
-      you={you}
+      {...exit}
     />
   );
 }

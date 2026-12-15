@@ -1,23 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
-import { StyleSheet } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { t } from '@/copy';
 import type { JoinStatus } from '@/round';
-import { ThemeProvider } from '@/theme/theme-provider';
-import { venues } from '@/venue/venues';
+import { providersFor } from '@/testing/providers';
 
 import { JoinScreen } from './join-screen';
 import { JOIN_TIMING } from './use-join';
-
-// Skia (the ground) and the camera are native; the screen's logic is what is tested here.
-jest.mock('@/components/ground', () => ({
-  ...jest.requireActual('@/components/ground'),
-  Ground: () => null,
-}));
-// Renders the whole screen; the default 5 s is too tight beside other suites.
-jest.setTimeout(30_000);
 
 const mockPermission = { granted: false, canAskAgain: true };
 jest.mock('expo-camera', () => ({
@@ -32,22 +20,9 @@ jest.mock('expo-camera', () => ({
 const CAMERA_PICTURE = 'Camera picture, looking for a QR code';
 const cameraIsOn = () => screen.getByLabelText(CAMERA_PICTURE).props.accessible === true;
 
-const metrics = {
-  frame: { x: 0, y: 0, width: 375, height: 812 },
-  insets: { top: 50, left: 0, right: 0, bottom: 34 },
-};
-
-function Providers({ children }: { children: ReactNode }) {
-  return (
-    <SafeAreaProvider initialMetrics={metrics}>
-      <ThemeProvider venue={venues.cync}>{children}</ThemeProvider>
-    </SafeAreaProvider>
-  );
-}
-
 async function renderJoin(join: (code: string) => Promise<JoinStatus>) {
   const onJoined = jest.fn();
-  await render(<JoinScreen join={join} onJoined={onJoined} />, { wrapper: Providers });
+  await render(<JoinScreen join={join} onJoined={onJoined} />, { wrapper: providersFor() });
   return { onJoined };
 }
 
@@ -69,15 +44,6 @@ describe('JoinScreen', () => {
     mockPermission.granted = false;
   });
   afterEach(() => jest.useRealTimers());
-
-  it('keeps the nav still while the page glides: it is not inside the moving content', async () => {
-    await renderJoin(jest.fn());
-    let node = screen.getByLabelText('Main').parent;
-    while (node) {
-      expect(StyleSheet.flatten(node.props.style)?.transform).toBeUndefined();
-      node = node.parent;
-    }
-  });
 
   it('opens the number pad from the boxes and joins with the typed code', async () => {
     const join = jest.fn(async () => 'joined' as const);
@@ -184,7 +150,7 @@ describe('JoinScreen', () => {
   it('turns the camera off when the screen is covered', async () => {
     mockPermission.granted = true;
     const props = { join: jest.fn(), onJoined: jest.fn() };
-    await render(<JoinScreen {...props} />, { wrapper: Providers });
+    await render(<JoinScreen {...props} />, { wrapper: providersFor() });
     await fireEvent.press(screen.getByRole('button', { name: 'Enable camera' }));
     expect(cameraIsOn()).toBe(true);
 

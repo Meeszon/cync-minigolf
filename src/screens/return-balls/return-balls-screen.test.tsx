@@ -6,11 +6,6 @@ import { venues } from '@/venue/venues';
 
 import { ReturnBallsScreen } from './return-balls-screen';
 
-// Skia is native; the screen's logic is what is tested here.
-jest.mock('@/components/ground', () => ({
-  ...jest.requireActual('@/components/ground'),
-  Ground: () => null,
-}));
 jest.mock('@/components/ball', () => ({ FlatBall: () => null, useBallArt: () => null }));
 
 const round: Round = {

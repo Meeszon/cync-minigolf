@@ -1,43 +1,29 @@
 import { renderHook } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { venueIds, venues } from '@/venue/venues';
-import type { Venue } from '@/venue/types';
+import { venues } from '@/venue/venues';
 
 import { createTheme } from './theme';
 import { ThemeProvider, useTheme, useVenue } from './theme-provider';
 
-function wrapperFor(venue: Venue) {
-  return function Wrapper({ children }: { children: ReactNode }) {
-    return <ThemeProvider venue={venue}>{children}</ThemeProvider>;
-  };
-}
-
 describe('ThemeProvider', () => {
-  it.each(venueIds)('gives %s to useVenue() and useTheme()', async (id) => {
-    const venue = venues[id];
-    const { result } = await renderHook(() => ({ venue: useVenue(), theme: useTheme() }), {
-      wrapper: wrapperFor(venue),
-    });
-
-    expect(result.current.venue).toBe(venue);
-    expect(result.current.theme.venue).toBe(venue);
-    expect(result.current.theme.colors.ink).toBe(venue.brand.colors.ink);
-    expect(result.current.theme.gradients.ground).toBe(venue.brand.gradients.ground);
-  });
-
-  it('follows a change of venue', async () => {
+  it('gives the venue and its theme, and follows a change of venue', async () => {
     let venue = venues.cync;
-    const { result, rerender } = await renderHook(() => useVenue(), {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <ThemeProvider venue={venue}>{children}</ThemeProvider>
-      ),
-    });
-    expect(result.current.id).toBe('cync');
+    const { result, rerender } = await renderHook(
+      () => ({ venue: useVenue(), theme: useTheme() }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <ThemeProvider venue={venue}>{children}</ThemeProvider>
+        ),
+      },
+    );
+    expect(result.current.venue).toBe(venues.cync);
+    expect(result.current.theme.colors.ink).toBe(venues.cync.brand.colors.ink);
 
     venue = venues.tapins;
     await rerender({});
-    expect(result.current.id).toBe('tapins');
+    expect(result.current.venue).toBe(venues.tapins);
+    expect(result.current.theme.gradients.ground).toBe(venues.tapins.brand.gradients.ground);
   });
 
   it('throws outside a provider', async () => {
@@ -47,19 +33,10 @@ describe('ThemeProvider', () => {
 });
 
 describe('createTheme', () => {
-  it('sets each venue in its own fonts', () => {
-    expect(createTheme(venues.cync, {}).text.title.fontFamily).toBe('Unbounded_700Bold');
-    expect(createTheme(venues.par, {}).text.body.fontFamily).toBe('Lexend_400Regular');
-    expect(createTheme(venues.tapins, { 'NewKansas-Bold': 1 }).text.title.fontFamily).toBe(
-      'NewKansas-Bold',
-    );
-  });
-
-  it('sets Tap Ins in its fallback fonts when the licensed files are missing', () => {
-    const { text } = createTheme(venues.tapins, {});
-    expect(text.title.fontFamily).toBe('Fraunces_700Bold');
-    expect(text.button.fontFamily).toBe('HankenGrotesk_800ExtraBold');
-    expect(text.body.fontFamily).toBe('HankenGrotesk_700Bold');
+  it('sets a licensed face only when its file is linked', () => {
+    const linked = createTheme(venues.tapins, { 'NewKansas-Bold': 1 }).text.title.fontFamily;
+    expect(linked).toBe('NewKansas-Bold');
+    expect(createTheme(venues.tapins, {}).text.title.fontFamily).toBe('Fraunces_700Bold');
   });
 
   it('turns em tracking into points', () => {

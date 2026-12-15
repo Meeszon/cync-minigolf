@@ -21,13 +21,9 @@ describe('the score field (Results’ leaderboard)', () => {
     expect(fieldPlace(field, 39)).toBe(1);
     expect(fieldPlace(field, 40)).toBe(1);
     expect(fieldPlace(field, 41)).toBe(3);
+    expect(fieldPlace(field, 42)).toBe(3);
     expect(fieldPlace(field, 45)).toBe(8);
     expect(fieldPlace(field, 60)).toBe(21);
-  });
-
-  it('gives the same total the same place (ties are just ties)', () => {
-    expect(fieldPlace(field, 42)).toBe(fieldPlace(field, 42));
-    expect(fieldPlace(field, 42)).toBe(3);
   });
 
   it('does not depend on the order the totals come in', () => {

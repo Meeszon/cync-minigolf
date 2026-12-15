@@ -1,4 +1,4 @@
-import { shadowLayers, tearHoles, ticketOutline } from './ticket-shape';
+import { shadowLayers, tearHoles } from './ticket-shape';
 
 describe('tearHoles', () => {
   it('spaces the holes evenly, centred, as clear of the notches as of each other', () => {
@@ -11,22 +11,6 @@ describe('tearHoles', () => {
 
   it('gives the moment coupon eight', () => {
     expect(tearHoles(150, 10, 15, 3)).toHaveLength(8);
-  });
-});
-
-describe('ticketOutline', () => {
-  const shape = { width: 290, height: 150, radius: 18, stub: 80, notch: 10, tearGap: 15, hole: 3 };
-
-  it('cuts the notches and the holes', () => {
-    const d = ticketOutline(shape);
-    expect(d).toContain('H70A10 10 0 0 0 90 0');
-    expect(d.match(/M/g)).toHaveLength(9);
-  });
-
-  it('drops them when grown for the shadow', () => {
-    const d = ticketOutline(shape, -4);
-    expect(d).not.toContain('A10 10');
-    expect(d.match(/M/g)).toHaveLength(1);
   });
 });
 

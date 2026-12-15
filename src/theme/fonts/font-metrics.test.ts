@@ -15,19 +15,20 @@ describe('fontMetrics', () => {
     );
   });
 
-  it.each(Object.keys(googleFontFaces))('matches the font file of %s', (face) => {
-    const { lineGap, ...metrics } = readFontMetrics(googleFontFile(face));
-    expect(lineGap).toBe(0);
-    expect(fontMetrics[face as keyof typeof fontMetrics]).toEqual(metrics);
-  });
-
-  // The licensed files are not in the repo; checked where they are linked.
-  it.each(Object.keys(licensedFontFaces))('matches the licensed font file of %s', (face) => {
-    const file = licensedFontFile(face);
-    if (file === null) return;
-    const { lineGap, ...metrics } = readFontMetrics(file);
-    expect(lineGap).toBe(0);
-    expect(fontMetrics[face as keyof typeof fontMetrics]).toEqual(metrics);
+  it('matches the font files, with no line gap', () => {
+    // The licensed files are not in the repo; checked where they are linked.
+    const files = [
+      ...Object.keys(googleFontFaces).map((face) => [face, googleFontFile(face)] as const),
+      ...Object.keys(licensedFontFaces).map((face) => [face, licensedFontFile(face)] as const),
+    ].filter((entry): entry is readonly [string, string] => entry[1] !== null);
+    const read = Object.fromEntries(files.map(([face, file]) => [face, readFontMetrics(file)]));
+    const expected = Object.fromEntries(
+      files.map(([face]) => [
+        face,
+        { ...fontMetrics[face as keyof typeof fontMetrics], lineGap: 0 },
+      ]),
+    );
+    expect(read).toEqual(expected);
   });
 });
 

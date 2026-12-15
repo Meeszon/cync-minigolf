@@ -2,5 +2,9 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["index.web.ts", "scripts/**/*.{js,mjs}"],
   "project": ["src/**/*.{ts,tsx}", "scripts/**/*.{js,mjs}", "*.{js,ts}"],
-  "ignoreExportsUsedInFile": { "interface": true, "type": true }
+  "ignoreExportsUsedInFile": {
+    "interface": true,
+    "type": true
+  },
+  "ignoreDependencies": ["babel-preset-expo"]
 }

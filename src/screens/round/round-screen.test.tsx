@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import { t } from '@/copy';
-import { roundHaptics } from '@/components/motion/haptics';
 import { providersFor } from '@/testing/providers';
+import { motion } from '@/theme/motion';
 
-import { Connected, setup, step, wait } from './round-screen-harness';
+import { Connected, live, sense, setup, step, turn, wait } from './round-screen-harness';
 import { roundMocks } from './round-screen-mocks';
 
 const copy = t();
@@ -18,15 +19,13 @@ jest.mock(
   './hole-in-one/hole-in-one-layer',
   () => jest.requireActual('./round-screen-mocks').roundMocks.holeInOneLayer,
 );
+// The hole picker's rail and the Scores grid are tested in their own files; here they only cost time.
+jest.mock('./fix/hole-rail', () => ({ HoleRail: () => null }));
+jest.mock('@/components/scores/score-grid', () => ({ ScoreGrid: () => null }));
 jest.mock(
   '@/components/motion/haptics',
   () => jest.requireActual('./round-screen-mocks').roundMocks.haptics,
 );
-jest.mock('@/components/ground', () => ({
-  ...jest.requireActual('@/components/ground'),
-  Ground: () => null,
-}));
-jest.mock('expo-router', () => jest.requireActual('./round-screen-mocks').roundMocks.expoRouter);
 
 const { dialCalls } = roundMocks;
 
@@ -51,12 +50,13 @@ describe('RoundScreen', () => {
     expect(screen.getByLabelText('Round not started, hole 1 of 18')).toBeOnTheScreen();
     // Every ball waits under the screen.
     expect(dialCalls.filter((c) => c.kind === 'place')).toHaveLength(4);
+    expect(screen.queryByRole('button', { name: copy.round.fixScore })).toBeNull();
 
     await wait(420);
     await fireEvent.press(screen.getByRole('button', { name: copy.common.gotIt }));
     await wait(600);
     expect(screen.queryByRole('button', { name: copy.common.gotIt })).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: t().common.help }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.common.help }));
     expect(screen.getByRole('button', { name: copy.common.gotIt })).toBeOnTheScreen();
   });
 
@@ -86,6 +86,10 @@ describe('RoundScreen', () => {
     const firstName = store.getState().game!.players.find((p) => p.ball === first)!.name;
     expect(screen.getAllByText(firstName).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByLabelText(`${firstName} to putt, 0 strokes on hole 1`)).toBeTruthy();
+  });
+
+  it('plays a turn: a putt tumbles the ball, holed it rolls off and the next ball rolls in', async () => {
+    const { simulator, store, first } = await live({ strokes: 0 });
 
     // The label is hidden from VoiceOver (the spot says it); the sheet's title has the same words.
     const hidden = { includeHiddenElements: true };
@@ -103,14 +107,15 @@ describe('RoundScreen', () => {
     // put their ball down.
     dialCalls.length = 0;
     await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: first }));
-    expect(dialCalls.filter((c) => c.kind === 'roll').map((c) => c.seat)).toEqual([0]);
-    // Holed in 1 on a par 2: its row shows −1.
-    expect(screen.getByText('−1')).toBeOnTheScreen();
     const second = store.getState().round!.balls[1].id;
     const name = store.getState().game!.players.find((p) => p.ball === second)!.name;
     await wait(1000);
+    expect(dialCalls.filter((c) => c.kind === 'roll').map((c) => c.seat)).toEqual([0]);
     expect(screen.getAllByText(name).length).toBeGreaterThanOrEqual(1);
     expect(teeCues()).toBe(1);
+    // Top right, the ? (the instruction video) gives way to Fix a score.
+    expect(screen.getByRole('button', { name: copy.round.fixScore })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: copy.common.help })).toBeNull();
     expect(screen.getByLabelText(`${name} is up: place the ball in the white circle`)).toBeTruthy();
 
     // On the tee: it rolls in from next up, the ball after it round to next up.
@@ -125,55 +130,6 @@ describe('RoundScreen', () => {
     await wait(1000);
     expect(teeCues()).toBe(0);
     expect(screen.getByLabelText(`${name} to putt, 0 strokes on hole 1`)).toBeTruthy();
-  });
-
-  it('taps as your ball lands in the spot after the tee, and not while Scores shows', async () => {
-    const { simulator, store } = await setup({ ballCount: 3 });
-    const [first, second, third] = store.getState().round!.balls.map((b) => b.id);
-    await render(<Connected store={store} you={second} />, { wrapper: providersFor() });
-    await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
-    await wait(2000);
-    expect(roundHaptics.landing).toHaveBeenCalledTimes(1);
-    expect(roundHaptics.yourTurn).not.toHaveBeenCalled();
-
-    // A stroke first, so the hole is not a hole in one.
-    await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
-    await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: first }));
-    // Named, but the turn starts on the tee: nothing yet.
-    await wait(3000);
-    expect(roundHaptics.yourTurn).not.toHaveBeenCalled();
-    await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: second }));
-    // As the roll into the spot ends.
-    await wait(700);
-    expect(roundHaptics.yourTurn).not.toHaveBeenCalled();
-    await wait(100);
-    expect(roundHaptics.yourTurn).toHaveBeenCalledTimes(1);
-    expect(roundHaptics.turn).not.toHaveBeenCalled();
-
-    await fireEvent.press(screen.getByRole('tab', { name: 'Scores' }));
-    await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: second }));
-    await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: second }));
-    await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: third }));
-    await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: third }));
-    await wait(1000);
-    expect(store.getState().game!.currentHole).toBe(2);
-    expect(roundHaptics.newHole).not.toHaveBeenCalled();
-    expect(roundHaptics.yourTurn).toHaveBeenCalledTimes(1);
-  });
-
-  it('keeps a button top right: the ? (the instruction video) until the round is live, then Fix a score', async () => {
-    const { simulator, store } = await setup({ ballCount: 2 });
-    await render(<Connected store={store} />, { wrapper: providersFor() });
-    expect(screen.queryByRole('button', { name: copy.round.fixScore })).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: t().common.help }));
-    expect(screen.getByText(copy.round.instruction.line)).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: copy.common.gotIt }));
-
-    const first = store.getState().round!.balls[0].id;
-    await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
-    await wait(2000);
-    expect(screen.getByRole('button', { name: copy.round.fixScore })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: t().common.help })).toBeNull();
   });
 
   it('comes in live for a round that is already on (joined late, relaunched)', async () => {
@@ -201,15 +157,58 @@ describe('RoundScreen', () => {
   ])(
     'a hole in one with Your group over the screen (%s) skips the moment',
     async (covered, moments) => {
-      const { simulator, store } = await setup({ ballCount: 3 });
-      await render(<Connected store={store} covered={covered} />, { wrapper: providersFor() });
-      const first = store.getState().round!.balls[0].id;
-      await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
-      await wait(2000);
-      await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: first }));
+      const { simulator, store, first } = await live({ strokes: 0, covered });
+      await sense(simulator, { type: 'ballHoled', hole: 1, ball: first });
       expect(store.getState().game!.holesInOne).toHaveLength(1);
       // The round's first: the coupon moment (skipped under Your group, never played later).
       expect(screen.queryAllByText(`Moment: coupon for ${first}`)).toHaveLength(moments);
     },
   );
+});
+
+describe('RoundScreen over a round', () => {
+  let ctx: Awaited<ReturnType<typeof setup>> & {
+    first: string;
+    errors: jest.SpyInstance;
+  };
+  beforeEach(async () => {
+    jest.useFakeTimers();
+    jest.clearAllMocks();
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const round = await setup({ ballCount: 2 });
+    await render(<Connected store={round.store} />, { wrapper: providersFor() });
+    const first = round.store.getState().round!.balls[0].id;
+    await sense(round.simulator, { type: 'ballAtTee', hole: 1, ball: first });
+    await wait(1500);
+    ctx = { ...round, first, errors };
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('plays two holes, following the hole, and hands over to Results once the round ends', async () => {
+    const { simulator, store, first, errors } = ctx;
+    const second = store.getState().round!.balls[1].id;
+    const name = store.getState().game!.players.find((p) => p.ball === first)!.name;
+    expect(screen.getByText('Hole 1')).toBeOnTheScreen();
+    expect(screen.getByLabelText(`${name} to putt, 0 strokes on hole 1`)).toBeTruthy();
+
+    // The header follows the hole; the first ball is asked onto the next tee.
+    await sense(simulator, ...turn(1, first, 2).slice(1), ...turn(1, second, 3));
+    await wait(1500);
+    expect(screen.getByText('Hole 2')).toBeOnTheScreen();
+    expect(screen.getByLabelText(`${name} is up: place the ball in the white circle`)).toBeTruthy();
+    await sense(simulator, ...turn(2, first, 2), ...turn(2, second, 2));
+    await wait(1500);
+    expect(screen.getByText('Hole 3')).toBeOnTheScreen();
+
+    await act(async () => simulator.playToEnd());
+    expect(store.getState().game!.status).toBe('ended');
+    await wait(motion.roundEnd - 1);
+    expect(router.replace).not.toHaveBeenCalled();
+    await wait(1);
+    expect(router.replace).toHaveBeenCalledWith('/results');
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
 });

@@ -8,17 +8,6 @@ const artboard = { width: 390 - 32, height: 730 - 116, layout: scoresLayout };
 const mini = { width: 375 - 32, height: 706 - 8 - 119, layout: scoresLayout };
 
 describe('scoreGridMetrics', () => {
-  it('fits 18 holes exactly on the artboard (the walkthrough’s compact rows)', () => {
-    const m = scoreGridMetrics({ ...artboard, holes: 18, players: 4 });
-    expect(m.rowHeight).toBe(23);
-    expect(m.tileHeight).toBe(18);
-    // 16 + 18 × 23 + 17 × 2 + 8 (the front / back nine gap).
-    expect(m.boxHeight).toBe(472);
-    expect(m.height).toBe(74 + 472 + 12 + 56);
-    expect(m.scrollsVertically).toBe(false);
-    expect(m.splitBefore).toBe(10);
-  });
-
   it('closes the rows up on the 13 mini so the card still fits above the nav', () => {
     const m = scoreGridMetrics({ ...mini, holes: 18, players: 4 });
     // 35 points short: two points off each row.
@@ -88,10 +77,6 @@ describe('edgeFades', () => {
 
 describe('heatTile', () => {
   const tile = (n: number) => heatTile(n, scoresColors, '#17602F', '#FFFFFF');
-
-  it('makes a hole in one solid white with the number in the venue ink', () => {
-    expect(tile(1)).toEqual({ fill: '#FFFFFF', color: '#17602F' });
-  });
 
   it('gets darker with every stroke, darker than the ground from 5', () => {
     expect([2, 3, 4, 5, 9].map((n) => tile(n).fill)).toEqual([

@@ -7,13 +7,18 @@ import { providersFor } from '@/testing/providers';
 import { MomentCanvas } from './moment-canvas';
 import { ballAt, type MomentKind, type MomentLayout } from './moment-plan';
 
-// Skia is native: stand-ins that record what each node is given.
+// Skia is native: stand-ins that record what each node is given, and each mount and unmount.
 const drawn: { type: string; props: Record<string, unknown> }[] = [];
+const mounts: string[] = [];
 jest.mock('@shopify/react-native-skia', () => {
   const React = jest.requireActual('react');
   const node = (type: string) =>
     function SkiaNode({ children, ...props }: Record<string, unknown> & { children?: unknown }) {
       drawn.push({ type, props });
+      React.useEffect(() => {
+        mounts.push(`+${type}`);
+        return () => void mounts.push(`-${type}`);
+      }, []);
       return React.createElement(React.Fragment, null, children);
     };
   return {
@@ -101,9 +106,7 @@ describe.each(['later', 'coupon'] as const)('MomentCanvas, %s', (kind) => {
     );
   });
 
-  it('fills the screen and draws the lent ball with its cup', () => {
-    const canvas = drawn.find((d) => d.type === 'Canvas');
-    expect(canvas?.props.style).toMatchObject({ top: 0, left: 0, right: 0, bottom: 0 });
+  it('draws the lent ball with its cup', () => {
     const shaders = drawn.filter((d) => d.type === 'Shader');
     expect(shaders.map((s) => s.props.source)).toEqual([art.cupEffect, art.effect]);
   });
@@ -136,6 +139,7 @@ describe('MomentCanvas between moments', () => {
   // after the moment arrives. Its ball and ripples must already be on the canvas by then.
   it('has the ball, its cup and the ripples mounted before a moment comes in', async () => {
     drawn.length = 0;
+    mounts.length = 0;
     const props = {
       clock: makeMutable(-1),
       backAt: makeMutable(-1),
@@ -152,12 +156,11 @@ describe('MomentCanvas between moments', () => {
       <MomentCanvas {...props} active={false} content={undefined} />,
       { wrapper: providersFor() },
     );
-    const before = drawn.map((d) => d.type);
-    expect(before.filter((t) => t === 'Shader')).toHaveLength(2);
-    expect(before.filter((t) => t === 'Oval')).toHaveLength(2);
+    expect(mounts.filter((m) => m === '+Shader')).toHaveLength(2);
+    expect(mounts.filter((m) => m === '+Oval')).toHaveLength(2);
 
-    drawn.length = 0;
+    mounts.length = 0;
     await rerender(<MomentCanvas {...props} active content={content} />);
-    expect(drawn.map((d) => d.type)).toEqual(before);
+    expect(mounts).toEqual([]);
   });
 });

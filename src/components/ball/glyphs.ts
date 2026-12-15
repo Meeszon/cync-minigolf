@@ -26,7 +26,7 @@ interface GlyphFont {
 const fonts = new Map<string, GlyphFont>();
 
 /** The face a venue's ball glyphs are drawn in. */
-export function glyphFace(venue: Venue): ResolvedFontFace {
+function glyphFace(venue: Venue): ResolvedFontFace {
   const display = venue.brand.type.display;
   return resolveBallFontFace(display.ballFace ?? display.faces[700], licensedFontAssets);
 }

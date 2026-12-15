@@ -1,12 +1,4 @@
-import {
-  brandOf,
-  cardFrom,
-  cardLabel,
-  cardShort,
-  formatCardNumber,
-  formatExpiry,
-  isCompleteCard,
-} from './card';
+import { brandOf, cardFrom, formatCardNumber, formatExpiry, isCompleteCard } from './card';
 
 const entry = { number: '5555 4444 3333 1111', expires: '09/29', cvc: '123', zip: '10001' };
 
@@ -56,11 +48,5 @@ describe('cards', () => {
       expires: '09/29',
     });
     expect(cardFrom({ ...entry, cvc: '' }, 'a')).toBeNull();
-  });
-
-  it('has a long and a short label', () => {
-    const card = { id: 'a', brand: 'visa', last4: '4242', expires: '08/28' } as const;
-    expect(cardLabel(card)).toBe('Visa •••• 4242');
-    expect(cardShort(card)).toBe('Visa 4242');
   });
 });

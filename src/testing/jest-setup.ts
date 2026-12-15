@@ -14,3 +14,15 @@ jest.mock(
     installUIRuntimeBindings: () => undefined,
   }),
 );
+
+jest.mock('expo-router', () => jest.requireActual('./expo-router'));
+
+// Reanimated sets requestAnimationFrame to a 0 ms timer, which fake timers run every 1 ms: frames
+// 16 ms apart instead, as on a phone.
+const frame = (callback: (time: number) => void) =>
+  setTimeout(() => callback(performance.now()), 16);
+Object.defineProperty(globalThis, 'requestAnimationFrame', {
+  configurable: true,
+  get: () => frame,
+  set: () => undefined,
+});

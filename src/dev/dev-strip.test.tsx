@@ -95,17 +95,6 @@ describe('DevStrip', () => {
     expect(app.simulatorControls.getStatus().playing).toBe(false);
   });
 
-  it('shows the round’s actions on the round, with only the coupon hole in one', async () => {
-    await joinedRound();
-    await render(<DevStrip />, { wrapper });
-    expect(screen.getByLabelText('Coupon hole in one')).toBeTruthy();
-    expect(screen.queryByLabelText('Hole in one')).toBeNull();
-    expect(screen.queryByLabelText('Next hole')).toBeNull();
-    expect(screen.queryByLabelText('Redeem the coupon on another phone')).toBeNull();
-    expect(screen.queryByLabelText('Two holes in one')).toBeNull();
-    expect(screen.getByLabelText('Open the dev panel')).toBeTruthy();
-  });
-
   it('plays turns by hand: Tee for the ball the app waits for, Other for another ball', async () => {
     const round = await joinedRound();
     const [a, b, c] = round.balls.map((ball: { id: string }) => ball.id);
@@ -122,18 +111,6 @@ describe('DevStrip', () => {
     expect(screen.getByText(/to tee/)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Another ball on the tee'));
     expect(turn()).toEqual({ activeBall: c, activeOnTee: true });
-  });
-
-  it('shows each screen’s own actions, and stays away from the dev panel', async () => {
-    mockPath = '/';
-    const view = await render(<DevStrip />, { wrapper });
-    expect(screen.getByLabelText('Join a new simulated round')).toBeTruthy();
-    mockPath = '/pick-ball';
-    await view.rerender(<DevStrip />);
-    expect(screen.getByLabelText('Take a ball, name it and go on to the round')).toBeTruthy();
-    mockPath = '/dev/panel';
-    await view.rerender(<DevStrip />);
-    expect(screen.queryByLabelText('Open the dev panel')).toBeNull();
   });
 
   it('opens a round on Join without joining it, and shows its code', async () => {

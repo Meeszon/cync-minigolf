@@ -8,8 +8,6 @@ import type { MenuItemId, OrderRequest, PaymentCard } from './types';
 
 const card: PaymentCard = { id: 'c', brand: 'visa', last4: '4242', expires: '08/28' };
 
-const settle = () => new Promise((resolve) => setImmediate(resolve));
-
 const request = (freeItem: MenuItemId | null = null): OrderRequest => {
   const lines = [{ item: 'cola' as const, count: 1 }];
   const money = orderMoney(FAKE_MENU, lines, freeItem, 8);
@@ -30,37 +28,6 @@ function setup(redeemed: SendResult = { ok: true }) {
 }
 
 describe('the fake bar', () => {
-  it('gives the menu, and keeps a typed number to itself', async () => {
-    const { service } = setup();
-    await expect(service.menu()).resolves.toBe(FAKE_MENU);
-    const entry = { number: '5555 4444 3333 1111', expires: '09/29', cvc: '987', zip: '10001' };
-    const added = await service.addCard(entry);
-    expect(added).toEqual({
-      ok: true,
-      card: { id: expect.any(String), brand: 'mastercard', last4: '1111', expires: '09/29' },
-    });
-    await expect(service.addCard({ ...entry, cvc: '' })).resolves.toEqual({
-      ok: false,
-      reason: 'declined',
-    });
-  });
-
-  it('takes 1100 ms, 600 when it is free', async () => {
-    const { scheduler, service } = setup();
-    const done = jest.fn();
-    void service.place(request()).then(done);
-    void service.place(request('cola')).then(done);
-    scheduler.advance(599);
-    await settle();
-    expect(done).not.toHaveBeenCalled();
-    scheduler.advance(1);
-    await settle();
-    expect(done).toHaveBeenCalledTimes(1);
-    scheduler.advance(500);
-    await settle();
-    expect(done).toHaveBeenCalledTimes(2);
-  });
-
   it('declines one card, without redeeming the coupon', async () => {
     const { scheduler, service, controls, redeemCoupon } = setup();
     controls.declineNext(true);

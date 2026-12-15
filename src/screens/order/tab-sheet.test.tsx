@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { providersFor } from '@/testing/providers';
+import { testOrderStore } from '@/testing/order-store';
 
 import { TabSheet } from './tab-sheet';
-import { testOrderStore } from './test-order-store';
 
 const mockBar = testOrderStore();
 
@@ -49,7 +49,7 @@ describe('TabSheet', () => {
     // $3.50 + $4.00, 8% tax.
     expect(screen.getByText('$8.10')).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByTestId('tab-close'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Close tab' }));
     expect(screen.getByRole('radio', { name: '18%, $1.35' }).props.accessibilityState).toEqual({
       checked: true,
     });

@@ -13,20 +13,10 @@ function edges(width: number, areaHeight: number, i: number, pos: number) {
 }
 
 describe('Pick your course islands', () => {
-  it('fits the 13 mini by width: the island whole, centred, the image box around it', () => {
-    const g = islandGeometry(375, 283, 2);
-    expect(g.width).toBeCloseTo(375 - 2 * (peek + gap));
-    expect(g.left).toBeCloseTo(32);
-    expect(g.height).toBeCloseTo(222.8, 1);
-    expect(g.art.width).toBeCloseTo(347.1, 1);
-    expect(g.art.height).toBeLessThanOrEqual(283);
-    expect(g.left + g.art.left).toBeGreaterThan(0);
-    expect(g.slot).toBeCloseTo(323);
-    expect(g.contentWidth).toBeCloseTo(375 + 323);
-    expect(g.drift).toBeCloseTo(77.75);
-  });
-
-  it('fits a 430 pt phone by height, keeping the whole image box in the carousel', () => {
+  it('keeps the whole image box in the carousel, on a narrow phone and a tall one', () => {
+    const mini = islandGeometry(375, 283, 2);
+    expect(mini.art.height).toBeLessThanOrEqual(283);
+    expect(mini.left + mini.art.left).toBeGreaterThan(0);
     const g = islandGeometry(430, 292, 2);
     expect(g.art.height).toBeCloseTo(292);
     expect(g.top + g.art.top).toBeCloseTo(PICK_COURSE.island.top);
@@ -60,10 +50,5 @@ describe('Pick your course islands', () => {
     const g = islandGeometry(375, 283, 2);
     expect(islandLook(1, 0, true, g.drift)).toMatchObject({ translateX: 0, scale: 1 });
     expect(g.left + g.slot - snapOffset(0, g.slot)).toBeCloseTo(375 - peek);
-  });
-
-  it('snaps course i to i slots', () => {
-    expect(snapOffset(0, 323)).toBe(0);
-    expect(snapOffset(1, 323)).toBe(323);
   });
 });

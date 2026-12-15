@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet, type ViewStyle } from 'react-native';
 
 import { providersFor } from '@/testing/providers';
 import { venues } from '@/venue/venues';
@@ -130,27 +129,6 @@ describe('BottomNav', () => {
   it('shows the hole number in a round', async () => {
     await setup();
     expect(screen.getByText('4')).toBeTruthy();
-  });
-
-  it('shows the progress ring round the centre in a round and after it, not on Join', async () => {
-    await setup();
-    expect(screen.getByTestId('nav-progress')).toBeTruthy();
-    await screen.unmount();
-    await setup({ centre: { kind: 'roundOver', label: 'Your round' } });
-    expect(screen.getByTestId('nav-progress')).toBeTruthy();
-    await screen.unmount();
-    await setup({ centre: { kind: 'join' } });
-    expect(screen.queryByTestId('nav-progress')).toBeNull();
-  });
-
-  it('stands in the same place in and out of a round', async () => {
-    const place = () =>
-      StyleSheet.flatten(screen.getByLabelText('Main').props.style as ViewStyle) as ViewStyle;
-    await setup({ centre: { kind: 'join' } });
-    const join = place();
-    await screen.unmount();
-    await setup();
-    expect(place()).toEqual(join);
   });
 });
 

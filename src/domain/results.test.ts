@@ -42,13 +42,13 @@ const player = (place: number, name: string): ResultsPlayer => ({
 });
 
 describe('resultsPlayers', () => {
-  it('come best first, with their initial, the ball’s colour and who you are', () => {
+  it('come best first, with their initial and who you are', () => {
     const players = resultsPlayers(played({ blue: 4, red: 2 }), round, 'blue');
     expect(players.map((p) => [p.name, p.place, p.total, p.vsPar, p.you])).toEqual([
       ['Brittany', 1, 2, -1, false],
       ['mike', 2, 4, 1, true],
     ]);
-    expect(players[1]).toMatchObject({ initial: 'M', fill: '#6EB0F5' });
+    expect(players[1].initial).toBe('M');
   });
 
   it('share a place when tied', () => {

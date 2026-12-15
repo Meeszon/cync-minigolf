@@ -24,6 +24,11 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run knip
-      - run: npm test
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/jest-cache
+          key: jest-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      # A cold transform cache makes whole-screen tests load slowly; the cache and a wider timeout keep CI honest, not flaky.
+      - run: npm test -- --cacheDirectory=/tmp/jest-cache --testTimeout=30000
       - name: Web build
         run: npx expo export --platform web

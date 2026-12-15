@@ -81,8 +81,4 @@ export const roundMocks = {
       stored: jest.fn(),
     },
   },
-  expoRouter: {
-    useFocusEffect: (effect: () => void | (() => void)) => useEffect(effect, [effect]),
-    useIsFocused: () => true,
-  },
 };

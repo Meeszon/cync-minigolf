@@ -49,37 +49,27 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 );
 
 async function setup() {
-  const onClose = jest.fn();
   const v = view();
-  await render(<ShareScreen view={v} onClose={onClose} />, { wrapper });
+  await render(<ShareScreen view={v} onClose={jest.fn()} />, { wrapper });
+  // The cards wait for their frame's height, the only view measured before they show.
+  const [frame] = screen.container.queryAll((node) => typeof node.props.onLayout === 'function');
   await act(async () => {
-    fireEvent(screen.getByTestId('share-cards'), 'layout', {
+    fireEvent(frame, 'layout', {
       nativeEvent: { layout: { x: 0, y: 0, width: 375, height: 600 } },
     });
   });
-  return { onClose, view: v };
+  return { view: v };
 }
 
 describe('Share', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('shows the three cards, the first one first', async () => {
-    await setup();
-    expect(screen.getByLabelText('Totals, 1 of 3')).toBeTruthy();
-    expect(screen.getAllByText('Mike takes it!').length).toBeGreaterThan(0);
-    expect(screen.getByText('Every hole')).toBeTruthy();
-    expect(screen.getAllByRole('tab')).toHaveLength(3);
-  });
-
-  it('closes with ×', async () => {
-    const { onClose } = await setup();
-    fireEvent.press(screen.getByLabelText(t().common.close));
-    expect(onClose).toHaveBeenCalled();
-  });
-
-  it('sends the card in view with the share text', async () => {
+  it('shows the three cards, the first one first, and sends the card in view with the share text', async () => {
     const { view: v } = await setup();
-    await act(async () => fireEvent.press(screen.getByText(t().share.send)));
+    expect(screen.getByLabelText('Totals, 1 of 3')).toBeOnTheScreen();
+    expect(screen.getAllByText('Mike takes it!').length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: t().share.send })));
     expect(captureCard).toHaveBeenCalledTimes(1);
     expect(sendCard).toHaveBeenCalledWith('file:///card.png', v.text);
   });
@@ -89,11 +79,11 @@ describe('Share', () => {
     await setup();
     await act(async () => fireEvent.press(screen.getByLabelText(t().share.save)));
     expect(saveCard).toHaveBeenCalledWith('file:///card.png');
-    expect(screen.getByLabelText(t().share.saved)).toBeTruthy();
+    expect(screen.getByLabelText(t().share.saved)).toBeOnTheScreen();
     await act(async () => {
       await jest.advanceTimersByTimeAsync(1500);
     });
-    expect(screen.getByLabelText(t().share.save)).toBeTruthy();
+    expect(screen.getByLabelText(t().share.save)).toBeOnTheScreen();
     jest.useRealTimers();
   });
 
@@ -101,7 +91,7 @@ describe('Share', () => {
     jest.mocked(saveCard).mockResolvedValueOnce('denied');
     await setup();
     await act(async () => fireEvent.press(screen.getByLabelText(t().share.save)));
-    expect(screen.getByText(t().share.noPhotosAccess)).toBeTruthy();
+    expect(screen.getByText(t().share.noPhotosAccess)).toBeOnTheScreen();
   });
 
   it('plays nothing and sets no timer once closed while saving', async () => {

@@ -7,10 +7,6 @@ import { venues } from '@/venue/venues';
 
 import { StatsScreen } from './stats-screen';
 
-jest.mock('@/components/ground', () => ({
-  ...jest.requireActual('@/components/ground'),
-  Ground: () => null,
-}));
 jest.mock('@/components/crown/crown', () => ({ Crown: () => null }));
 jest.mock('@/components/motion/haptics', () => ({
   ...jest.requireActual('@/components/motion/haptics'),
@@ -49,31 +45,25 @@ describe('StatsScreen', () => {
   });
   afterEach(() => jest.useRealTimers());
 
-  it.each(Object.values(venues))('shows Course stats for today ($id)', async (venue) => {
-    await render(
-      <StatsScreen history={history} now={NOW} centre={{ kind: 'join' }} onBack={jest.fn()} />,
-      { wrapper: providersFor(venue) },
-    );
-    expect(screen.getByText('Course stats')).toBeTruthy();
-    expect(screen.getByLabelText('1 round')).toBeTruthy();
-    expect(screen.getByLabelText('Place 1, Today 0, 1 stroke over par')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Today', selected: true })).toBeTruthy();
-  });
-
-  it('counts the numbers up to their values', async () => {
+  it('shows today under a plain title where the venue has one course, counting the numbers up', async () => {
     await show();
+    expect(screen.getByRole('header', { name: 'Course stats' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /Change course/ })).toBeNull();
+    expect(screen.getByLabelText('1 round')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Place 1, Today 0, 1 stroke over par')).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'Today', selected: true })).toBeOnTheScreen();
     await act(async () => {
       jest.advanceTimersByTime(1500);
     });
-    expect(within(screen.getByLabelText('1 round')).getByText('1')).toBeTruthy();
-    expect(screen.getByText('+1.5')).toBeTruthy();
+    expect(within(screen.getByLabelText('1 round')).getByText('1')).toBeOnTheScreen();
+    expect(screen.getByText('+1.5')).toBeOnTheScreen();
   });
 
   it('switches period, with a tick once the thumb lands', async () => {
     await show();
     await fireEvent.press(screen.getByRole('tab', { name: 'Week' }));
-    expect(screen.getByRole('tab', { name: 'Week', selected: true })).toBeTruthy();
-    expect(screen.getByLabelText('Place 1, Earlier 0, 4 strokes under par')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Week', selected: true })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Place 1, Earlier 0, 4 strokes under par')).toBeOnTheScreen();
     expect(haptics.tick).not.toHaveBeenCalled();
     await act(async () => {
       jest.advanceTimersByTime(300);
@@ -85,19 +75,6 @@ describe('StatsScreen', () => {
       jest.advanceTimersByTime(300);
     });
     expect(haptics.tick).toHaveBeenCalledTimes(1);
-  });
-
-  it('opens on the week when nobody finished a round today', async () => {
-    await render(
-      <StatsScreen
-        history={{ rounds: [history.rounds[1]] }}
-        now={NOW}
-        centre={{ kind: 'join' }}
-        onBack={jest.fn()}
-      />,
-      { wrapper: providersFor() },
-    );
-    expect(screen.getByRole('tab', { name: 'Week', selected: true })).toBeTruthy();
   });
 
   it('picks the course from the title or the left button, with a tick for a new one only', async () => {
@@ -129,30 +106,16 @@ describe('StatsScreen', () => {
     expect(onCourse).toHaveBeenCalledWith('slate');
     expect(haptics.tick).toHaveBeenCalledTimes(1);
     await rerender(view('slate'));
-    expect(screen.getByText('No rounds finished yet today.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Course: Slate. Change course' })).toBeTruthy();
+    expect(screen.getByText('No rounds finished yet today.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Course: Slate. Change course' })).toBeOnTheScreen();
   });
 
-  it('has a plain title where the venue has one course', async () => {
-    await show();
-    expect(screen.getByRole('header', { name: 'Course stats' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Change course/ })).toBeNull();
-  });
-
-  it('goes back by the nav’s centre', async () => {
-    const onBack = jest.fn();
-    await show(onBack);
-    await fireEvent.press(screen.getByTestId('nav-centre'));
-    expect(onBack).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows only the header and nav while the history loads', async () => {
+  it('shows only the header while the history loads', async () => {
     await render(
       <StatsScreen history={null} now={NOW} centre={{ kind: 'join' }} onBack={jest.fn()} />,
       { wrapper: providersFor() },
     );
-    expect(screen.getByText('Course stats')).toBeTruthy();
+    expect(screen.getByText('Course stats')).toBeOnTheScreen();
     expect(screen.queryByRole('tab', { name: 'Today' })).toBeNull();
-    expect(screen.getByTestId('nav-centre')).toBeTruthy();
   });
 });

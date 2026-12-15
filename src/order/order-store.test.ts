@@ -1,5 +1,6 @@
 import type { KeyValueStorage } from '@/round';
 import { memoryStorage } from '@/round/storage';
+import { settle } from '@/testing/settle';
 
 import { FAKE_MENU, createFakeOrderService } from './fake-order-service';
 import { ORDER_KEY, createOrderStore } from './order-store';
@@ -8,7 +9,6 @@ import type { OrderRejection, OrderRequest, OrderService } from './types';
 const MINUTE = 60_000;
 const visa = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
 const entry = { number: '5555 4444 3333 1111', expires: '09/29', cvc: '987', zip: '10001' };
-const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 type PlaceResult = Awaited<ReturnType<OrderService['place']>>;
 

@@ -123,7 +123,7 @@ describe('HoleInOneLayer, after a coupon button', () => {
   });
 
   it('Order your drink opens Order at once: no flight to the tab, no put-away tap', async () => {
-    await fireEvent.press(screen.getByTestId('coupon-order'));
+    await fireEvent.press(screen.getByRole('button', { name: t().round.holeInOne.order }));
     expect(steps.slice(-2)).toEqual(['ordered', 'Order opens']);
 
     await playFor(1);
@@ -132,7 +132,7 @@ describe('HoleInOneLayer, after a coupon button', () => {
   });
 
   it('Keep playing drops the ticket into the Order tab, with its tap as it lands', async () => {
-    await fireEvent.press(screen.getByTestId('coupon-keep-playing'));
+    await fireEvent.press(screen.getByRole('button', { name: t().round.holeInOne.keepPlaying }));
     expect(steps.at(-1)).toBe('back');
 
     await playFor(1);

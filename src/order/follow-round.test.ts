@@ -1,6 +1,7 @@
 import { createRoundStore } from '@/round';
 import { memoryStorage } from '@/round/storage';
 import { setupSimulator } from '@/round/testing/simulator-setup';
+import { settle } from '@/testing/settle';
 
 import { createFakeOrderService } from './fake-order-service';
 import { followRound } from './follow-round';
@@ -92,7 +93,7 @@ describe('following the round', () => {
       ace(other, 1);
       tee(mine, 2);
       if (when === 'before') orders.getState().setTable(12);
-      await new Promise((resolve) => setImmediate(resolve));
+      await settle();
 
       const next = launch();
       if (when === 'after') next.orders.getState().setTable(12);

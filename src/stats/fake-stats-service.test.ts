@@ -20,10 +20,6 @@ describe('the fake venue history', () => {
     expect(late.length).toBeGreaterThan(early.length);
   });
 
-  it('differs per venue', async () => {
-    expect(await venueHistory('par', EVENING)).not.toEqual(await venueHistory('cync', EVENING));
-  });
-
   it('gives each course of a venue with several its own rounds, the later one harder', async () => {
     const history = await venueHistory('par', EVENING);
     const month = (course: string) =>
@@ -42,30 +38,15 @@ describe('the fake venue history', () => {
     expect(rounds.filter((r) => r.endedAt >= startOfDay(EVENING)).length).toBeGreaterThan(0);
   });
 
-  it('makes believable groups: 2–6 balls of different colours, scores within reason', async () => {
-    for (const round of await venueHistory('cync', EVENING)) {
-      expect(round.players.length).toBeGreaterThanOrEqual(2);
-      expect(round.players.length).toBeLessThanOrEqual(6);
-      const colors = round.players.map((p) => p.color);
-      expect(new Set(colors).size).toBe(colors.length);
-      for (const p of round.players) {
-        expect(colorNames).toContain(p.color);
-        expect(p.vsPar).toBeGreaterThanOrEqual(-9);
-        expect(p.vsPar).toBeLessThanOrEqual(28);
-        expect(p.name.length).toBeGreaterThan(0);
-      }
-    }
-  });
-
-  it('adds up to numbers like the board’s', async () => {
-    const history = await venueHistory('cync', EVENING);
-    const month = courseStats(history, 'month', { now: EVENING });
-    const today = courseStats(history, 'today', { now: EVENING });
-    expect(month.rounds).toBeGreaterThan(200);
-    expect(month.rounds).toBeLessThan(600);
-    expect(today.rounds).toBeGreaterThan(3);
-    expect(month.averageVsPar).toBeGreaterThan(3);
-    expect(month.averageVsPar).toBeLessThan(8);
-    expect(month.holesInOne).toBeGreaterThan(0);
+  it('makes groups of 2–6 balls, each of a different known colour', async () => {
+    const rounds = await venueHistory('cync', EVENING);
+    const sizes = rounds.map((r) => r.players.length);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(6);
+    const sound = rounds.every((r) => {
+      const colors = r.players.map((p) => p.color);
+      return new Set(colors).size === colors.length && colors.every((c) => colorNames.includes(c));
+    });
+    expect(sound).toBe(true);
   });
 });

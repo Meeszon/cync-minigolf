@@ -5,11 +5,6 @@ import { venues } from '@/venue/venues';
 
 import { PickCourseScreen } from './pick-course-screen';
 
-jest.mock('@/components/ground', () => ({
-  ...jest.requireActual('@/components/ground'),
-  Ground: () => null,
-}));
-
 const courses = venues.par.courses ?? [];
 
 async function show(startId: string | null) {
@@ -27,15 +22,14 @@ describe('PickCourseScreen', () => {
     const { onPlay } = await show(null);
     expect(screen.getByText('Which course?')).toBeTruthy();
     expect(screen.getByLabelText('Fern, skill 2 of 3, 18 holes · Par 50')).toBeTruthy();
-    fireEvent.press(screen.getByTestId('play-course-button'));
+    fireEvent.press(screen.getByRole('button', { name: 'Play Fern' }));
     expect(onPlay).toHaveBeenCalledWith('fern');
   });
 
   it('opens on the course in play', async () => {
     const { onPlay } = await show('slate');
     expect(screen.getByLabelText('Slate, skill 3 of 3, 18 holes · Par 56')).toBeTruthy();
-    expect(screen.getByLabelText('Play Slate')).toBeTruthy();
-    fireEvent.press(screen.getByTestId('play-course-button'));
+    fireEvent.press(screen.getByRole('button', { name: 'Play Slate' }));
     expect(onPlay).toHaveBeenCalledWith('slate');
   });
 

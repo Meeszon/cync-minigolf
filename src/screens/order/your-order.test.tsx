@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { providersFor } from '@/testing/providers';
+import { testOrderStore } from '@/testing/order-store';
 
-import { testOrderStore } from './test-order-store';
 import { YourOrder } from './your-order';
 
 const mockBar = testOrderStore();
@@ -68,7 +68,7 @@ describe('YourOrder', () => {
     const on = handlers();
     await render(<YourOrder {...on} />, { wrapper: providersFor() });
     expect(screen.getByText('Add a card')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId('order-place'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Open tab · $7.56' }));
     expect(on.onCards).toHaveBeenCalledTimes(1);
     expect(mockBar.store.getState().placing).toBe(false);
   });
@@ -77,13 +77,11 @@ describe('YourOrder', () => {
     await withOrder();
     const on = handlers();
     await render(<YourOrder {...on} />, { wrapper: providersFor() });
-    await fireEvent.press(screen.getByTestId('order-place'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Open tab · $7.56' }));
     await act(async () => mockBar.placed({ ok: false, reason: 'declined' }));
-    const note = screen.getByTestId('order-refused');
-    expect(note.props.accessibilityLabel).toBe(
-      'Card declined. Nothing was held. Try another card.',
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Card declined. Nothing was held. Try another card.' }),
     );
-    await fireEvent.press(note);
     expect(on.onCards).toHaveBeenCalledTimes(1);
     expect(on.onPlaced).not.toHaveBeenCalled();
   });

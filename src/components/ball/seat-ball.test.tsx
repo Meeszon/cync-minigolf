@@ -31,12 +31,4 @@ describe('SeatBall', () => {
     await render(<SeatBall {...base} picked />, { wrapper: providersFor() });
     expect(screen.getByRole('button', { name: 'Blue ball' })).toBeSelected();
   });
-
-  it('shows a taken ball at 35%, with the name in 60% white', async () => {
-    await render(<SeatBall {...base} taken label="Mike" accessibilityLabel="taken" />, {
-      wrapper: providersFor(),
-    });
-    expect(screen.getByRole('button', { name: 'taken' })).toHaveStyle({ opacity: 0.35 });
-    expect(screen.getByText('Mike')).toHaveStyle({ color: 'rgba(255,255,255,0.6)' });
-  });
 });

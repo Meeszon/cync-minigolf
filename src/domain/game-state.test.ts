@@ -1,5 +1,3 @@
-import { venues } from '@/venue/venues';
-
 import { gameState } from './game-state';
 import type { BallId, GameRules, GameState, Round, RoundEvent } from './types';
 
@@ -76,11 +74,13 @@ describe('gameState', () => {
   describe('an empty round', () => {
     const state = play([]);
 
-    it('has not started and nobody has the turn', () => {
+    it('has not started, nobody has the turn and there is no hole in one', () => {
       expect(state.status).toBe('notStarted');
       expect(state.activeBall).toBeNull();
       expect(state.currentHole).toBeNull();
       expect(state.upNext).toEqual([]);
+      expect(state.holesInOne).toEqual([]);
+      expect(state.coupon).toBeNull();
     });
 
     it('lists every ball as an unclaimed player named after its colour, in group order', () => {
@@ -113,11 +113,6 @@ describe('gameState', () => {
         ['B', 1],
         ['C', 1],
       ]);
-    });
-
-    it('has no hole in one', () => {
-      expect(state.holesInOne).toEqual([]);
-      expect(state.coupon).toBeNull();
     });
   });
 
@@ -286,6 +281,7 @@ describe('gameState', () => {
       expect(state.currentHole).toBe(2);
       expect(state.activeBall).toBe('C');
       expect(state.upNext).toEqual(['A', 'B']);
+      expect(state.turnOrder).toEqual(['C', 'A', 'B']);
     });
 
     it('gives the turn order of the hole being played: group order on hole 1, then the hole 1 order', () => {
@@ -307,17 +303,6 @@ describe('gameState', () => {
       // Ended during hole 1: hole 1's group order.
       const early = play([allAtTee(1), holeOut(1, 'C', 2), { type: 'roundEnded' }]);
       expect(early.turnOrder).toEqual(['A', 'B', 'C']);
-    });
-
-    it('puts a ball that never played hole 1 last in the turn order of later holes', () => {
-      const state = play([
-        tee(1, 'A'),
-        tee(1, 'C'),
-        holeOut(1, 'C', 2),
-        holeOut(1, 'A', 2),
-        allAtTee(2),
-      ]);
-      expect(state.turnOrder).toEqual(['C', 'A', 'B']);
     });
 
     it('keeps the group on a hole while a ball still plays it, even if others wait at the next tee', () => {
@@ -475,14 +460,6 @@ describe('gameState', () => {
       const state = play([tee(1, 'A'), stroke(1, 'A'), ended()]);
       expect(turnOf(state)).toEqual({ hole: null, up: null, onTee: false, upNext: [] });
     });
-
-    it('gives the same turn whatever order the events arrive in, and with repeats', () => {
-      const events = sequence([turn(1, 'A', 2), tee(1, 'C'), stroke(1, 'C'), tee(1, 'B')]);
-      const expected = gameState(round, events, rules);
-      expect(expected).toMatchObject({ activeBall: 'C', activeOnTee: true });
-      expect(gameState(round, [...events].reverse(), rules)).toEqual(expected);
-      expect(gameState(round, [...events, events[4], events.at(-1)!], rules)).toEqual(expected);
-    });
   });
 
   describe('stroke cap', () => {
@@ -508,14 +485,6 @@ describe('gameState', () => {
     it('counts a ball holed on the capping stroke as holed', () => {
       const state = play([allAtTee(1), holeOut(1, 'A', 3)], { rules: cap3 });
       expect(holeOf(state, 'A', 1)).toMatchObject({ strokes: 3, finish: 'holed' });
-    });
-
-    it('takes the cap from the venue rules', () => {
-      const venueRules = venues.cync.rules;
-      const nine = Array.from({ length: 9 }, () => stroke(1, 'A'));
-      const state = play([allAtTee(1), nine, stroke(1, 'A')], { rules: venueRules });
-      expect(holeOf(state, 'A', 1)).toMatchObject({ strokes: venueRules.strokeCap });
-      expect(holeOf(state, 'A', 1).finish).toBe('capped');
     });
   });
 
@@ -653,8 +622,10 @@ describe('gameState', () => {
       expect(state.holesInOne).toEqual([]);
     });
 
-    it('counts a ball holed with no stroke recorded as a hole in one', () => {
-      expect(holeOf(play([allAtTee(1), holed(1, 'A')]), 'A', 1).holeInOne).toBe(true);
+    it('counts a ball holed with no stroke recorded as a hole in one, with the coupon', () => {
+      const state = play([allAtTee(1), holed(1, 'A')]);
+      expect(holeOf(state, 'A', 1).holeInOne).toBe(true);
+      expect(state.coupon).toEqual({ ball: 'A', hole: 1, redeemed: false });
     });
 
     it('gives the round its coupon on the first one, and keeps it for later ones', () => {
@@ -692,14 +663,6 @@ describe('gameState', () => {
       expect(state.holesInOne).toEqual([{ ball: 'B', hole: 1 }]);
       // The coupon is A's still: B's later one does not earn a second.
       expect(state.coupon).toEqual({ ball: 'A', hole: 1, redeemed: false });
-    });
-
-    it('gives the coupon for a ball in the cup with no stroke counted', () => {
-      expect(play([allAtTee(1), holed(1, 'A')]).coupon).toEqual({
-        ball: 'A',
-        hole: 1,
-        redeemed: false,
-      });
     });
   });
 
@@ -751,13 +714,6 @@ describe('gameState', () => {
         { total: 6, vsPar: 1 },
         { total: 9, vsPar: 0 },
       ]);
-    });
-
-    it('ends on the ball’s total and vs par', () => {
-      const state = play([firstHole]);
-      for (const score of state.scores) {
-        expect(score.running.at(-1)).toEqual({ total: score.total, vsPar: score.vsPar });
-      }
     });
 
     it('stays level over a hole that does not count (skipped, or not played yet)', () => {

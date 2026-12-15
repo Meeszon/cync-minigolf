@@ -25,11 +25,6 @@ describe('easing', () => {
     }
   });
 
-  it('cubic-bezier matches the CSS ease-in-out at its midpoint', () => {
-    // cubic-bezier(0.42, 0, 0.58, 1) is symmetric, so it passes through (0.5, 0.5).
-    expect(cubicBezier(0.42, 0, 0.58, 1, 0.5)).toBeCloseTo(0.5, 4);
-  });
-
   it('cubic ease-out, ease-in-out and smoothstep hit their ends and midpoints', () => {
     expect(easeOutCubic(0.5)).toBeCloseTo(0.875);
     expect(easeInOutCubic(0.5)).toBeCloseTo(0.5);

@@ -27,6 +27,17 @@ const hooksOutsideArrays = {
   message:
     'The React Compiler can skip hooks called inside an array literal on re-render. Call each hook on its own line, or use one hook for the list (useSharedValues).',
 };
+// Worklet callbacks: the 'worklet' directive, the Reanimated hooks and the gesture callbacks.
+const worklet = [
+  ':function[body.body.0.directive="worklet"]',
+  'CallExpression[callee.name=/^use(AnimatedStyle|AnimatedProps|DerivedValue|FrameCallback|AnimatedReaction)$/] > :function',
+  'CallExpression[callee.property.name=/^on(Begin|Start|Update|Change|End|Finalize|Touches[A-Z][a-z]+)$/] > :function',
+].join(', ');
+const noWorkletDefaults = {
+  selector: `:matches(${worklet}) > :matches(AssignmentPattern, ObjectPattern, ArrayPattern) AssignmentPattern, :matches(${worklet}) > AssignmentPattern`,
+  message:
+    'No default parameters in a worklet: on the UI thread they run before its closure is unpacked, and reading the closure there crashes the app.',
+};
 const wordsFromTheCatalogue = [
   {
     selector: 'JSXText[value=/[A-Za-z]/]',
@@ -112,14 +123,19 @@ module.exports = defineConfig([
   prettierConfig,
   {
     rules: {
-      'no-restricted-syntax': ['error', hooksOutsideArrays],
+      'no-restricted-syntax': ['error', hooksOutsideArrays, noWorkletDefaults],
     },
   },
   {
     files: ['src/screens/**/*.tsx', 'src/components/**/*.tsx'],
     ignores: ['src/**/*.test.tsx'],
     rules: {
-      'no-restricted-syntax': ['error', hooksOutsideArrays, ...wordsFromTheCatalogue],
+      'no-restricted-syntax': [
+        'error',
+        hooksOutsideArrays,
+        noWorkletDefaults,
+        ...wordsFromTheCatalogue,
+      ],
     },
   },
   {

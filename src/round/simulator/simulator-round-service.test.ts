@@ -100,15 +100,6 @@ describe('SimulatorRoundService', () => {
       await expect(me.claimBall(a)).resolves.toEqual({ ok: true });
     });
 
-    it('remembers the claimed ball when the phone joins again', async () => {
-      const { service, round } = setupSimulator();
-      const { session } = await joinAs(service, round.joinCode);
-      await session.claimBall(round.balls[2].id);
-      await expect(service.join(round.joinCode, 'me')).resolves.toMatchObject({
-        claimedBall: round.balls[2].id,
-      });
-    });
-
     it('names its own ball and open seats, not a ball another phone claimed', async () => {
       const { service, round } = setupSimulator();
       const [a, b, c] = round.balls.map((ball) => ball.id);

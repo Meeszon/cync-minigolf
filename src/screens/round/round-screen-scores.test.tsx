@@ -4,8 +4,7 @@ import { t } from '@/copy';
 import { setScoresShown } from '@/navigation/round-page';
 import { providersFor } from '@/testing/providers';
 
-import { Connected, setup, wait } from './round-screen-harness';
-import { roundMocks } from './round-screen-mocks';
+import { Connected, live, sense, setup, turn, wait } from './round-screen-harness';
 
 const copy = t();
 
@@ -22,42 +21,48 @@ jest.mock(
   '@/components/motion/haptics',
   () => jest.requireActual('./round-screen-mocks').roundMocks.haptics,
 );
-jest.mock('@/components/ground', () => ({
-  ...jest.requireActual('@/components/ground'),
-  Ground: () => null,
-}));
-jest.mock('expo-router', () => jest.requireActual('./round-screen-mocks').roundMocks.expoRouter);
 
-const { dialCalls } = roundMocks;
+const scoresTab = () => screen.getByRole('tab', { name: 'Scores' });
+const scorecard = 'Scorecard, hole 1 of 18';
 
-describe('RoundScreen, Scores', () => {
-  beforeEach(() => {
-    jest.useFakeTimers();
-    dialCalls.length = 0;
-    jest.clearAllMocks();
-  });
-  afterEach(() => {
-    jest.useRealTimers();
-  });
+beforeEach(() => {
+  jest.useFakeTimers();
+  jest.clearAllMocks();
+});
+afterEach(() => {
+  jest.useRealTimers();
+});
 
-  const scoresTab = () => screen.getByRole('tab', { name: 'Scores' });
-
-  it('has no Scores tab before the round; once on, it opens Scores and the ring goes back', async () => {
-    const { simulator, store } = await setup({ ballCount: 4 });
-    await render(<Connected store={store} />, { wrapper: providersFor() });
+describe('RoundScreen before the round', () => {
+  it('has no Scores tab: the right tab opens Course stats, and the rows take no tap', async () => {
+    const onStats = jest.fn();
+    const { store } = await setup({ ballCount: 2 });
+    await render(<Connected store={store} onStats={onStats} />, { wrapper: providersFor() });
     expect(screen.queryByRole('tab', { name: 'Scores' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Hole 1,/ })).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Stats' }));
+    expect(onStats).toHaveBeenCalledTimes(1);
+  });
+});
 
-    const first = store.getState().round!.balls[0].id;
-    await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
-    await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
-    await wait(2000);
-    expect(screen.queryByLabelText('Scorecard, hole 1 of 18')).toBeNull();
-    expect(scoresTab().props.accessibilityState).toMatchObject({ selected: false });
+describe('RoundScreen, Scores', () => {
+  let ctx: Awaited<ReturnType<typeof live>>;
+  beforeEach(async () => {
+    ctx = await live({ ballCount: 2, strokes: 1, onStats: jest.fn() });
+  });
 
+  const openScores = async () => {
     await fireEvent.press(scoresTab());
     await wait(400);
-    expect(screen.getByLabelText('Scorecard, hole 1 of 18')).toBeOnTheScreen();
+  };
+
+  it('takes the right tab once the round is on; the ring goes back to the hole', async () => {
+    expect(screen.queryByRole('tab', { name: 'Stats' })).toBeNull();
+    expect(screen.queryByLabelText(scorecard)).toBeNull();
+    expect(scoresTab().props.accessibilityState).toMatchObject({ selected: false });
+
+    await openScores();
+    expect(screen.getByLabelText(scorecard)).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Hole 1, being played: Blue 1 so far/)).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: copy.round.scores })).toBeOnTheScreen();
     expect(scoresTab().props.accessibilityState).toMatchObject({ selected: true });
@@ -67,56 +72,29 @@ describe('RoundScreen, Scores', () => {
 
     await fireEvent.press(screen.getByRole('tab', { name: copy.round.backToHole(1) }));
     await wait(400);
-    expect(screen.queryByLabelText('Scorecard, hole 1 of 18')).toBeNull();
+    expect(screen.queryByLabelText(scorecard)).toBeNull();
     expect(screen.getByLabelText('Players on hole 1')).toBeOnTheScreen();
   });
 
-  it('before the round, the right tab opens Course stats; once on, it is Scores', async () => {
-    const onStats = jest.fn();
-    const { simulator, store } = await setup({ ballCount: 4 });
-    await render(<Connected store={store} onStats={onStats} />, { wrapper: providersFor() });
-    await fireEvent.press(screen.getByRole('tab', { name: 'Stats' }));
-    expect(onStats).toHaveBeenCalledTimes(1);
-
-    const first = store.getState().round!.balls[0].id;
-    await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
-    await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
-    await wait(2000);
-    expect(screen.queryByRole('tab', { name: 'Stats' })).toBeNull();
-    expect(scoresTab()).toBeOnTheScreen();
-  });
-
   it('after Order over Scores, the centre comes back to the hole', async () => {
-    const { simulator, store } = await setup({ ballCount: 4 });
-    const view = await render(<Connected store={store} />, { wrapper: providersFor() });
-    const first = store.getState().round!.balls[0].id;
-    await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
-    await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
-    await wait(2000);
-    await fireEvent.press(scoresTab());
-    await wait(400);
-
-    await view.rerender(<Connected store={store} covered />);
+    await openScores();
+    await ctx.view.rerender(<Connected store={ctx.store} covered />);
     await act(async () => {
       setScoresShown(false);
-      view.rerender(<Connected store={store} />);
+      ctx.view.rerender(<Connected store={ctx.store} />);
     });
     await wait(400);
-    expect(screen.queryByLabelText('Scorecard, hole 1 of 18')).toBeNull();
+    expect(screen.queryByLabelText(scorecard)).toBeNull();
     expect(screen.getByLabelText('Players on hole 1')).toBeOnTheScreen();
   });
 
   it('vs par shows each finished hole against par, and the title says so', async () => {
-    const { simulator, store } = await setup({ ballCount: 4 });
-    await render(<Connected store={store} />, { wrapper: providersFor() });
-    const first = store.getState().round!.balls[0].id;
-    await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
-    await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
-    await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
-    await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: first }));
-    await wait(2000);
-    await fireEvent.press(scoresTab());
-    await wait(400);
+    await sense(
+      ctx.simulator,
+      { type: 'stroke', hole: 1, ball: ctx.first },
+      { type: 'ballHoled', hole: 1, ball: ctx.first },
+    );
+    await openScores();
     expect(screen.getByLabelText(/^Hole 1, being played: Blue 2,/)).toBeOnTheScreen();
 
     const vsPar = () => screen.getByRole('togglebutton', { name: copy.round.vsParButton });
@@ -128,20 +106,16 @@ describe('RoundScreen, Scores', () => {
   });
 
   it('a played row opens the hole picker on that hole; holes not reached take no tap', async () => {
-    const { simulator, store } = await setup({ ballCount: 2 });
-    await render(<Connected store={store} />, { wrapper: providersFor() });
-    const balls = store.getState().round!.balls.map((b) => b.id);
-    for (const ball of balls) {
-      await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball }));
-      await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball }));
-      await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball }));
-      await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball }));
-      await wait(2000);
-    }
-    expect(store.getState().game!.currentHole).toBe(2);
+    const second = ctx.store.getState().round!.balls[1].id;
+    await sense(
+      ctx.simulator,
+      { type: 'ballHoled', hole: 1, ball: ctx.first },
+      ...turn(1, second, 2),
+    );
+    await wait(1500);
+    expect(ctx.store.getState().game!.currentHole).toBe(2);
 
-    await fireEvent.press(scoresTab());
-    await wait(400);
+    await openScores();
     expect(screen.queryByRole('button', { name: /^Hole 3: / })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: /^Hole 1: / }));
     await wait(400);

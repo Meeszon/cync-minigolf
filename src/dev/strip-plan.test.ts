@@ -1,6 +1,6 @@
 import type { Player } from '@/domain';
 
-import { namesToFill, seatToTake, stripScreen } from './strip-plan';
+import { namesToFill, seatToTake } from './strip-plan';
 
 const player = (ball: string, overrides: Partial<Player> = {}): Player => ({
   ball,
@@ -11,17 +11,6 @@ const player = (ball: string, overrides: Partial<Player> = {}): Player => ({
 });
 
 describe('the dev strip plan', () => {
-  it('knows each screen by its path', () => {
-    expect(stripScreen('/')).toBe('join');
-    expect(stripScreen('/pick-ball')).toBe('pick');
-    expect(stripScreen('/round')).toBe('round');
-    expect(stripScreen('/group')).toBe('group');
-    expect(stripScreen('/results')).toBe('results');
-    expect(stripScreen('/return-balls')).toBe('returnBalls');
-    expect(stripScreen('/dev/panel')).toBe('dev');
-    expect(stripScreen('/somewhere')).toBe('other');
-  });
-
   it('takes this phone’s ball, or the first open seat', () => {
     const players = [player('red', { claimed: true }), player('blue'), player('green')];
     expect(seatToTake(players, 'green')).toBe('green');

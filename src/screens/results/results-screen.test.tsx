@@ -8,11 +8,6 @@ import { venues } from '@/venue/venues';
 
 import { ResultsScreen } from './results-screen';
 
-// Skia is native; the screen's header and close warning are what is tested here.
-jest.mock('@/components/ground', () => ({
-  ...jest.requireActual('@/components/ground'),
-  Ground: () => null,
-}));
 jest.mock('./podium/podium-card', () => ({ PodiumCard: () => null }));
 jest.mock('./race/race-card', () => ({ RaceCard: () => null }));
 jest.mock('./leaderboard/leaderboard-card', () => ({ LeaderboardCard: () => null }));

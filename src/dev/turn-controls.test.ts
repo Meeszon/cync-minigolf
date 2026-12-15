@@ -21,18 +21,14 @@ function game(events: SensorEvent[]) {
 }
 
 describe('turnControls', () => {
-  it('offers only a ball on tee 1 before the round', () => {
+  it('offers only a ball on tee 1 before the round, or the second ball instead', () => {
     const turn = turnControls(game([]), round, on);
     expect(turn.canTee).toBe(true);
     expect(turn.events.tee).toEqual([{ type: 'ballAtTee', hole: 1, ball: a }]);
+    expect(turn.events.teeOther).toEqual([{ type: 'ballAtTee', hole: 1, ball: b }]);
     expect(turn.canSense).toBe(false);
     expect(turn.canHoleInOne).toBe(false);
     expect(turn.canToLastTurn).toBe(true);
-  });
-
-  it('puts the second ball on tee 1 instead, before the round', () => {
-    const turn = turnControls(game([]), round, on);
-    expect(turn.events.teeOther).toEqual([{ type: 'ballAtTee', hole: 1, ball: b }]);
   });
 
   it('offers Tee for the ball the app waits for, or another ball in its place', () => {

@@ -39,24 +39,14 @@ describe('the cart total with the coupon', () => {
   const totalOf = (cart: OrderLine[], coupon: boolean) =>
     cartMoney({ menu, cart, round: { hole: 1, coupon }, taxPercent: () => 8 }).total;
 
-  it('is free for just the covered drink', () => {
+  it('covers one of the drink and charges the rest', () => {
     expect(totalOf([{ item: 'cola', count: 1 }], true)).toBe(0);
-  });
-
-  it('covers one of two of that drink', () => {
     expect(totalOf([{ item: 'cola', count: 2 }], true)).toBe(378);
-  });
-
-  it('charges a paid item next to the covered drink', () => {
-    expect(
-      totalOf(
-        [
-          { item: 'cola', count: 1 },
-          { item: 'fries', count: 1 },
-        ],
-        true,
-      ),
-    ).toBe(totalOf([{ item: 'fries', count: 1 }], false));
+    const withFries = [
+      { item: 'cola' as const, count: 1 },
+      { item: 'fries' as const, count: 1 },
+    ];
+    expect(totalOf(withFries, true)).toBe(totalOf([{ item: 'fries', count: 1 }], false));
   });
 
   it('charges every drink outside a round, and once the coupon is used', () => {

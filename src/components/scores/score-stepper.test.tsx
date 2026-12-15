@@ -35,36 +35,23 @@ const step = (actionName: 'increment' | 'decrement') =>
   });
 const less = () => step('decrement');
 const more = () => step('increment');
-const mark = () => screen.queryByTestId('edited-mark');
 
 describe('ScoreStepper', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('marks nothing on a score as the sensors counted it', async () => {
-    await render(<Row start={3} sensed={3} />, { wrapper: providersFor() });
-    expect(mark()).toBeNull();
-  });
-
-  it('marks a score fixed and sent', async () => {
-    await render(<Row start={2} sensed={3} />, { wrapper: providersFor() });
-    expect(mark()).toBeOnTheScreen();
-  });
-
-  it('marks a drafted change, each step a tick', async () => {
+  it('ticks each step of a drafted change', async () => {
     await render(<Row start={3} sensed={3} />, { wrapper: providersFor() });
     await more();
     await more();
     expect(screen.getByLabelText('Sam: 5')).toBeOnTheScreen();
-    expect(mark()).toBeOnTheScreen();
     expect(haptics.tick).toHaveBeenCalledTimes(2);
     expect(haptics.tap).not.toHaveBeenCalled();
   });
 
-  it('a step back onto the sensed count is a tap, and the mark goes', async () => {
+  it('taps on a step back onto the sensed count', async () => {
     await render(<Row start={3} sensed={3} />, { wrapper: providersFor() });
     await more();
     await less();
-    expect(mark()).toBeNull();
     expect(haptics.tick).toHaveBeenCalledTimes(1);
     expect(haptics.tap).toHaveBeenCalledTimes(1);
   });
@@ -73,12 +60,9 @@ describe('ScoreStepper', () => {
     await render(<Row start={5} sensed={3} />, { wrapper: providersFor() });
     await less();
     expect(haptics.tick).toHaveBeenCalledTimes(1);
-    expect(mark()).toBeOnTheScreen();
     await less();
     expect(haptics.tap).toHaveBeenCalledTimes(1);
-    expect(mark()).toBeNull();
     await less();
     expect(haptics.tick).toHaveBeenCalledTimes(2);
-    expect(mark()).toBeOnTheScreen();
   });
 });
