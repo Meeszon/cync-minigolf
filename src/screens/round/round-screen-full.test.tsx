@@ -67,5 +67,5 @@ describe('RoundScreen, a whole round', () => {
     expect(dialCalls.filter((c) => c.kind === 'spin').length).toBeGreaterThan(18 * 4);
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
-  }, 120_000);
+  });
 });
