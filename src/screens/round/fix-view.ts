@@ -42,7 +42,7 @@ export interface FixCard {
   reachable: boolean;
   /** The hole being played. */
   now: boolean;
-  /** A score on it was fixed, or is changed here and not sent yet. */
+  /** A score on it differs from what the sensors counted, sent or in the draft. */
   fixed: boolean;
   /** The caption with this card centred; the rail shows it as the card turns white. */
   caption: FixCaption;
@@ -126,16 +126,18 @@ export function fixView(
     };
   });
 
-  const pending = new Set(fixesToSend(game, draft, cap).map((fix) => fix.hole));
   const captionOf = (number: number): FixCaption =>
     number === game.currentHole && range.last > range.first ? 'swipeBack' : 'steppers';
   const cards: FixCard[] = round.course.holes.map(({ number }) => ({
     hole: number,
     reachable: number >= range.first && number <= range.last,
     now: number === game.currentHole,
-    fixed:
-      pending.has(number) ||
-      game.scores.some((s) => s.holes.some((h) => h.hole === number && h.fixed)),
+    fixed: game.scores.some((s) => {
+      const score = s.holes.find((h) => h.hole === number);
+      if (!score) return false;
+      const value = draft[draftKey(s.ball, number)] ?? score.strokes;
+      return value !== score.sensed;
+    }),
     caption: captionOf(number),
   }));
   const caption = captionOf(hole);

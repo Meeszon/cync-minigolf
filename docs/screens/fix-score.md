@@ -25,7 +25,7 @@ state `use-fix-score.ts`; the rail `hole-rail.tsx`, its per-frame math `hole-rai
 | Cards that can be centred | the first course hole to `game.currentHole` (once ended: the last hole played) (`fixRange`) |
 | The hole it opens on | the hole being played, unless the caller names one (`start({ hole })`) |
 | "Now" on a card | `game.currentHole` (no card after the round) |
-| The dot on a card | any score on the hole `fixed`, or a change here not sent yet |
+| The dot on a card | any score on the hole differing from what the sensors counted (`sensed`), sent or in the draft; the same rule as the line under the number |
 | Rows, their order, names, dots | `game.turnOrder`, `game.players`, `round.balls[].colorName` |
 | A stepper's count | the draft if there is one, else `scores[ball].holes[hole].strokes` |
 | The line under a count | the count away from `scores[ball].holes[hole].sensed` (what the sensors counted, kept beside any fix): a fix, drafted or sent |
@@ -139,8 +139,8 @@ draws the edited line in; a step that lands back on it is a `tap` instead of the
 line goes (owner, 15 Dec: you feel the fix come undone). VoiceOver reads each stepper as one
 adjustable control, ", changed" while it is edited ("Sam, hole 3: 2 strokes, changed"), sent or
 not. Stepping back to the game's count undoes the change: nothing is sent for it and the card's
-dot goes (unless the hole was fixed before). Stepping a sent fix back to the sensed count sends
-that count as a fix. There is no undo button (DECISIONS › Scores page and hole picker).
+dot goes once no score on the hole differs from the count. Stepping a sent fix back to the sensed count sends
+that count as a fix, and the hole shows no dot or line after it (owner, 15 Dec: the dot follows the line). There is no undo button (DECISIONS › Scores page and hole picker).
 
 ### 4. Closing (✓, the title, the ring, Scores, Order)
 

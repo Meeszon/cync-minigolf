@@ -281,7 +281,7 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
         finish,
         counted: finish !== null && t.strokes > 0,
         holeInOne,
-        fixed: t.fixed,
+        fixed: t.fixed && t.strokes !== t.sensed,
       };
     });
     const counted = holeScores.filter((h) => h.counted);

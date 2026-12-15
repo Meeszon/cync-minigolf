@@ -560,8 +560,8 @@ describe('gameState', () => {
 
     it('keeps what the sensors counted beside the fix', () => {
       const state = play([firstHole, allAtTee(2), fix(1, 'C', 2), fix(1, 'B', 3)]);
-      expect(holeOf(state, 'C', 1)).toMatchObject({ strokes: 2, sensed: 4 });
-      expect(holeOf(state, 'B', 1)).toMatchObject({ strokes: 3, sensed: 3, fixed: true });
+      expect(holeOf(state, 'C', 1)).toMatchObject({ strokes: 2, sensed: 4, fixed: true });
+      expect(holeOf(state, 'B', 1)).toMatchObject({ strokes: 3, sensed: 3, fixed: false });
       expect(holeOf(state, 'A', 2)).toMatchObject({ strokes: 0, sensed: 0 });
     });
 

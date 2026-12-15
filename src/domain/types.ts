@@ -131,6 +131,7 @@ export interface HoleScore {
   /** The hole is done and has strokes. */
   counted: boolean;
   holeInOne: boolean;
+  /** A phone changed it from what the sensors counted. */
   fixed: boolean;
 }
 
