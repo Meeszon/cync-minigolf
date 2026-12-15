@@ -1,5 +1,13 @@
 import { fixLayout, type roundLayout } from '@/theme/layout';
 
+/** "Reconnecting…" under the header. */
+export const connectionNote = {
+  /** A drop shorter than this shows nothing. */
+  graceMs: 1500,
+  /** From the header's bottom. */
+  top: 6,
+} as const;
+
 export interface RoundGeometry {
   blockTop: number;
   blockBottom: number;

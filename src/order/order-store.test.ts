@@ -94,6 +94,19 @@ describe('the menu', () => {
     state().add('cola');
     expect(state().cart).toEqual([{ item: 'cola', count: 1 }]);
   });
+
+  it('says when it could not be fetched, and fetches it again on asking', async () => {
+    const menu = jest.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(FAKE_MENU);
+    const store = createOrderStore({
+      service: { ...bar, menu },
+      storage: memoryStorage(),
+      taxPercent: () => 8,
+    });
+    await store.ready;
+    expect(store.getState()).toMatchObject({ menu: null, menuFailed: true });
+    await store.getState().loadMenu();
+    expect(store.getState()).toMatchObject({ menu: FAKE_MENU, menuFailed: false });
+  });
 });
 
 describe('placing an order', () => {

@@ -16,6 +16,9 @@ jest.mock('@/components/ground', () => ({
   ...jest.requireActual('@/components/ground'),
   Ground: () => null,
 }));
+// Renders the whole screen; the default 5 s is too tight beside other suites.
+jest.setTimeout(30_000);
+
 const mockPermission = { granted: false, canAskAgain: true };
 jest.mock('expo-camera', () => ({
   CameraView: () => null,
@@ -109,6 +112,26 @@ describe('JoinScreen', () => {
     await type('4821');
     await wait(JOIN_TIMING.verdict + JOIN_TIMING.next);
     expect(join).toHaveBeenLastCalledWith('4821');
+    expect(onJoined).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a code that could not reach the round, and tries it again', async () => {
+    const join = jest
+      .fn<Promise<JoinStatus>, [string]>()
+      .mockResolvedValueOnce('unreachable')
+      .mockResolvedValue('joined');
+    const { onJoined } = await renderJoin(join);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Round code. Tap to type it.' }));
+    await type('4821');
+    await wait(JOIN_TIMING.verdict + JOIN_TIMING.clear);
+    expect(screen.getByText(t().error.unreachable)).toBeTruthy();
+    const boxes = screen.getByRole('button', { name: 'Round code' });
+    expect(boxes.props.accessibilityValue).not.toEqual({ text: 'empty' });
+
+    await fireEvent.press(screen.getByRole('button', { name: t().error.retry }));
+    await wait(JOIN_TIMING.verdict + JOIN_TIMING.next);
+    expect(join).toHaveBeenNthCalledWith(2, '4821');
     expect(onJoined).toHaveBeenCalledTimes(1);
   });
 

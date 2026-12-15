@@ -4,6 +4,7 @@ import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native
 
 import { useCopy } from '@/copy';
 import { EdgeFade } from '@/components/edge-fade';
+import { LoadFailed } from '@/components/load-failed';
 import { GlideView, haptics, type GlideDirection } from '@/components/motion';
 import { BottomNav, useBottomNavSpace, type NavCentre } from '@/components/nav/bottom-nav';
 import { Screen } from '@/components/screen/screen';
@@ -22,6 +23,9 @@ import type { StatsHistory } from './stats-view';
 export interface StatsScreenProps {
   /** Null while the venue's history loads: the ground, header and nav show alone. */
   history: StatsHistory | null;
+  /** The history got no answer: a quiet line and Try again in its place. */
+  historyFailed?: boolean;
+  onRetry?: () => void;
   now: number;
   /** The course shown, where the venue has several. */
   course?: CourseId;
@@ -38,6 +42,8 @@ export interface StatsScreenProps {
 /** Course stats: the venue's finished rounds of today, the week or the month. */
 export function StatsScreen({
   history,
+  historyFailed = false,
+  onRetry,
   now,
   course,
   courses = [],
@@ -117,6 +123,14 @@ export function StatsScreen({
             )}
           </Animated.ScrollView>
         </EdgeFade>
+        {historyFailed && onRetry ? (
+          <LoadFailed
+            message={copy.connection.statsFailed}
+            retryLabel={copy.error.retry}
+            onRetry={onRetry}
+            style={[styles.failed, { top: headerBottom, bottom: navSpace }]}
+          />
+        ) : null}
       </GlideView>
       <StatsHeader
         scrollY={scrollY}
@@ -152,5 +166,10 @@ export function StatsScreen({
 const styles = StyleSheet.create({
   scroll: {
     flex: 1,
+  },
+  failed: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
   },
 });

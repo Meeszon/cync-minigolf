@@ -1,3 +1,4 @@
+import { createFakeNetwork } from '@/backend/fake-network';
 import type { SendResult } from '@/round';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
 
@@ -17,13 +18,15 @@ const request = (freeItem: MenuItemId | null = null): OrderRequest => {
 
 function setup(redeemed: SendResult = { ok: true }) {
   const scheduler = createManualScheduler();
+  const network = createFakeNetwork();
   const redeemCoupon = jest.fn(async () => redeemed);
   const { service, controls } = createFakeOrderService({
     redeemCoupon,
+    network,
     scheduler,
     now: scheduler.now,
   });
-  return { scheduler, redeemCoupon, service, controls };
+  return { scheduler, network, redeemCoupon, service, controls };
 }
 
 describe('the fake bar', () => {
@@ -125,5 +128,33 @@ describe('the fake bar', () => {
     expect(brought.mock.calls).toEqual([['late']]);
     scheduler.advance(5000);
     expect(brought.mock.calls).toEqual([['late'], ['recent']]);
+  });
+
+  describe('offline', () => {
+    it('charges nothing and says it could not be reached', async () => {
+      const { scheduler, network, service } = setup();
+      network.setState({ online: false });
+      const placed = service.place(request());
+      const closed = service.closeTab({ card, orders: [] }, 0);
+      scheduler.runAll();
+      await expect(placed).resolves.toEqual({ ok: false, reason: 'unreachable' });
+      await expect(closed).resolves.toEqual({ ok: false, reason: 'unreachable' });
+    });
+
+    it('charges nothing when the connection drops during the payment', async () => {
+      const { scheduler, network, service } = setup();
+      const placed = service.place(request());
+      network.setState({ online: false });
+      scheduler.runAll();
+      await expect(placed).resolves.toEqual({ ok: false, reason: 'unreachable' });
+    });
+
+    it('gives no menu', async () => {
+      const { scheduler, network, service } = setup();
+      network.setState({ online: false });
+      const menu = service.menu();
+      scheduler.runAll();
+      await expect(menu).rejects.toThrow();
+    });
   });
 });

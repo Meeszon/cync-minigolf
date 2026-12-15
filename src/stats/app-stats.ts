@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useStore } from 'zustand';
 
 import { backend } from '@/backend';
@@ -28,19 +28,38 @@ export function useStats<T>(selector: (state: StatsState) => T): T {
   return useStore(statsStore, selector);
 }
 
-/** The venue's finished rounds up to `now`; null until they arrive. */
-export function useVenueHistory(venueId: string, now: number): FinishedRound[] | null {
-  const [loaded, setLoaded] = useState<{ key: string; rounds: FinishedRound[] } | null>(null);
+export interface VenueHistory {
+  /** The venue's finished rounds up to `now`; null until they arrive. */
+  rounds: FinishedRound[] | null;
+  /** The last try got no answer. */
+  failed: boolean;
+  retry: () => void;
+}
+
+export function useVenueHistory(venueId: string, now: number): VenueHistory {
+  const [loaded, setLoaded] = useState<{ key: string; rounds: FinishedRound[] | 'failed' } | null>(
+    null,
+  );
+  const [tries, setTries] = useState(0);
   const key = `${venueId}@${now}`;
   useEffect(() => {
     let current = true;
     statsService
       .venueHistory(venueId, now)
       .then((rounds) => current && setLoaded({ key, rounds }))
-      .catch(() => undefined);
+      .catch(() => current && setLoaded({ key, rounds: 'failed' }));
     return () => {
       current = false;
     };
-  }, [key, now, venueId]);
-  return loaded?.key === key ? loaded.rounds : null;
+  }, [key, now, venueId, tries]);
+  const retry = useCallback(() => {
+    setLoaded(null);
+    setTries((n) => n + 1);
+  }, []);
+  const mine = loaded?.key === key ? loaded.rounds : null;
+  return {
+    rounds: mine === 'failed' ? null : mine,
+    failed: mine === 'failed',
+    retry,
+  };
 }

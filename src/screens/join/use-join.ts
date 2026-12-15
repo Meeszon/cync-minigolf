@@ -65,6 +65,8 @@ export function useJoin({ join, onJoined, reduceMotion }: UseJoinOptions) {
         }
         haptics.error();
         onWrong?.();
+        // A typed code that could not reach the round stays for Try again.
+        if (result === 'unreachable' && current.current.mode === 'code') return;
         later(JOIN_TIMING.clear, () => send({ type: 'reset' }));
       });
     },
@@ -106,8 +108,14 @@ export function useJoin({ join, onJoined, reduceMotion }: UseJoinOptions) {
     [check, later, send],
   );
 
+  const retry = useCallback(() => {
+    const { before, after } = send({ type: 'retry' });
+    if (after !== before) void check(after.value, JOIN_TIMING.verdict);
+  }, [check, send]);
+
   return {
     state,
+    retry,
     cameraOn: useCallback(() => send({ type: 'cameraOn' }), [send]),
     cameraOff: useCallback(() => send({ type: 'cameraOff' }), [send]),
     openCode: useCallback(() => send({ type: 'openCode' }), [send]),

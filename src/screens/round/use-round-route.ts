@@ -28,6 +28,7 @@ export function useRoundRoute(): RouteState<RoundScreenProps> {
   const game = useRound((s) => s.game);
   const strokeCap = useRound((s) => s.rules.strokeCap);
   const you = useRound((s) => s.claimedBall);
+  const reconnecting = useRound((s) => s.connection === 'reconnecting');
   const { onFixingChange, onMomentChange } = useRoundExit({
     ended: game?.status === 'ended',
     focused: cover.focused && !order.covered,
@@ -67,6 +68,7 @@ export function useRoundRoute(): RouteState<RoundScreenProps> {
       onMomentChange,
       covered,
       you,
+      reconnecting,
     },
   };
 }

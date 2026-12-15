@@ -37,6 +37,10 @@ export type ConnectionStatus = 'connected' | 'reconnecting';
 export interface RoundListener {
   /** On subscribe, every event so far first. May repeat or arrive out of order: sort by `seq`. */
   onEvents(events: readonly RoundEvent[]): void;
+  /**
+   * The session retries with backoff on its own while reconnecting; once back, the events missed
+   * arrive before `connected`.
+   */
   onConnection?(status: ConnectionStatus): void;
 }
 

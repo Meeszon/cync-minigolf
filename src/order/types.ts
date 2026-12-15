@@ -146,6 +146,8 @@ export interface TableMark extends RoundStanding {
 export interface OrderState {
   /** null until it arrives. */
   menu: Menu | null;
+  /** The last try to fetch the menu got no answer. */
+  menuFailed: boolean;
   cart: readonly OrderLine[];
   category: MenuCategoryId;
   /** Added this visit; guests have no account, so none are on file. */
@@ -164,6 +166,8 @@ export interface OrderState {
   /** Why the last order or closing did not go through, until something changes. */
   refused: OrderRejection | null;
 
+  /** Fetches the menu again after it failed. */
+  loadMenu(): Promise<void>;
   setCategory(category: MenuCategoryId): void;
   /** Ignored for what is not on the menu. */
   add(item: MenuItemId): void;

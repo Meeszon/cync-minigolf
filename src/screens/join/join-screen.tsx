@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCopy } from '@/copy';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
+import { TextButton } from '@/components/buttons/text-button';
 import { ScanWindow } from '@/components/camera/scan-window';
 import { useCamera } from '@/components/camera/use-camera';
 import { CodeBoxes } from '@/components/code/code-boxes';
@@ -21,6 +22,7 @@ import type { JoinStatus } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
 import { JOIN_LAYOUT, joinFrame } from './join-layout';
+import { canRetry } from './join-view';
 import { useJoin } from './use-join';
 import { useJoinMotion } from './use-join-motion';
 
@@ -176,7 +178,7 @@ export function JoinScreen({
             { top: state.mode === 'code' ? errorTop.code : errorTop.scan },
             motion.error,
           ]}
-          pointerEvents="none"
+          pointerEvents="box-none"
         >
           <ThemedText
             variant="status"
@@ -190,6 +192,7 @@ export function JoinScreen({
                 ? copy.error.unreachable
                 : ''}
           </ThemedText>
+          {canRetry(state) ? <TextButton label={copy.error.retry} onPress={flow.retry} /> : null}
         </Animated.View>
 
         <Animated.View
@@ -242,6 +245,7 @@ const styles = StyleSheet.create({
   error: {
     left: 24,
     right: 24,
+    alignItems: 'center',
   },
   centre: {
     textAlign: 'center',

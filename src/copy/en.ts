@@ -37,6 +37,21 @@ export const en = {
     unreachable: "Couldn't reach the round. Check your connection and try again.",
   },
 
+  /** The connection drops: the app keeps what it last had and says so quietly. */
+  connection: {
+    /** Under the round's header while the live connection is lost. */
+    reconnecting: 'Reconnecting…',
+    /** Read out once as the note comes and once as it goes. */
+    reconnectingSaid: 'Reconnecting',
+    backOnline: 'Back online',
+    /** A fixed score sent while reconnecting. */
+    fixNotSent: 'No connection. The fixed score was not saved.',
+    /** Order's menu could not be fetched. */
+    menuFailed: "Couldn't load the menu. Check your connection.",
+    /** The venue's history could not be fetched. */
+    statsFailed: "Couldn't load the stats. Check your connection.",
+  },
+
   nav: {
     main: 'Main',
     join: 'Join a round',

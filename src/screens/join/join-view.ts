@@ -29,6 +29,8 @@ export type JoinAction =
   | { type: 'scanned' }
   | { type: 'scanTyped'; value: string }
   | { type: 'verdict'; result: 'joined' | JoinError }
+  /** A typed code that could not reach the round is checked again. */
+  | { type: 'retry' }
   | { type: 'reset' };
 
 export const initialJoinState: JoinState = {
@@ -79,11 +81,19 @@ export function joinReducer(state: JoinState, action: JoinAction): JoinState {
 
     case 'verdict':
       if (action.result === 'joined') return { ...state, accepted: true, error: null };
+      // The typed code was not wrong: it stays, to send again or change.
+      if (action.result === 'unreachable' && state.mode === 'code') {
+        return { ...state, error: 'unreachable', busy: false };
+      }
       return {
         ...state,
         error: action.result,
         shakeCount: action.result === 'wrongCode' ? state.shakeCount + 1 : state.shakeCount,
       };
+
+    case 'retry':
+      if (!canRetry(state)) return state;
+      return { ...state, busy: true, error: null };
 
     case 'reset':
       if (state.accepted) return state;
@@ -94,4 +104,14 @@ export function joinReducer(state: JoinState, action: JoinAction): JoinState {
 /** The code to check, when this action fills the last box. */
 export function completedCode(before: JoinState, after: JoinState): string | null {
   return after.busy && !before.busy && after.mode === 'code' ? after.value : null;
+}
+
+/** A typed, whole code is waiting after the round could not be reached. */
+export function canRetry(state: JoinState): boolean {
+  return (
+    state.mode === 'code' &&
+    state.error === 'unreachable' &&
+    !state.busy &&
+    state.value.length === JOIN_CODE_LENGTH
+  );
 }

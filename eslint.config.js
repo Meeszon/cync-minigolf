@@ -12,6 +12,7 @@ const noDevTools = {
 const onlyTheSeam = {
   group: [
     '@/backend/fake-backend',
+    '@/backend/fake-network',
     '@/backend/dev-controls',
     '@/round/simulator',
     '@/round/simulator/*',
@@ -205,7 +206,7 @@ module.exports = defineConfig([
   },
   {
     // Node scripts (CommonJS)
-    files: ['scripts/**/*.js', 'eslint.config.js'],
+    files: ['scripts/**/*.js', 'eslint.config.js', 'lint-staged.config.js'],
     languageOptions: { globals: { __dirname: 'readonly' } },
   },
   {

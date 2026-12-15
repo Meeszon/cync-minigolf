@@ -46,9 +46,10 @@ export function useToast() {
   return { message, show, hide };
 }
 
-function toastIn(reduceMotion: boolean) {
+/** `down`: it comes down from above, as a note under the header. */
+function toastIn(reduceMotion: boolean, down: boolean) {
   const easing = bezier(motion.easing.out);
-  const from = reduceMotion ? 0 : motion.toast.from;
+  const from = reduceMotion ? 0 : down ? -motion.toast.from : motion.toast.from;
   return (_values: EntryAnimationsValues) => {
     'worklet';
     return {
@@ -65,12 +66,13 @@ function toastIn(reduceMotion: boolean) {
 
 interface ToastProps {
   message: string | null;
-  /** From the bottom of the screen. */
-  bottom: number;
+  /** From the bottom of the screen; or `top`, from its top, to hang under the header. */
+  bottom?: number;
+  top?: number;
   style?: StyleProp<ViewStyle>;
 }
 
-export function Toast({ message, bottom, style }: ToastProps) {
+export function Toast({ message, bottom, top, style }: ToastProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   return (
@@ -78,14 +80,14 @@ export function Toast({ message, bottom, style }: ToastProps) {
       pointerEvents="none"
       style={[
         styles.row,
-        { bottom, left: theme.layout.screenInset, right: theme.layout.screenInset },
+        { bottom, top, left: theme.layout.screenInset, right: theme.layout.screenInset },
         style,
       ]}
     >
       {message ? (
         <Animated.View
           key={message}
-          entering={toastIn(reduceMotion)}
+          entering={toastIn(reduceMotion, top !== undefined)}
           exiting={FadeOut.duration(theme.motion.toast.out).reduceMotion(ReduceMotion.Never)}
           style={[
             {

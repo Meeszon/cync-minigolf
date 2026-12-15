@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
 import { useCopy } from '@/copy';
+import { LoadFailed } from '@/components/load-failed';
 import { FadeSwapView, GlideView, SideGlideView } from '@/components/motion';
-import { BottomNav, type NavCentre } from '@/components/nav/bottom-nav';
+import { BottomNav, useBottomNavSpace, type NavCentre } from '@/components/nav/bottom-nav';
 import { Screen } from '@/components/screen/screen';
+import { useHeaderBottom } from '@/components/screen/screen-header';
 import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { orderStore, useOrder } from '@/order/app-order';
 
@@ -32,6 +34,9 @@ interface OrderScreenProps {
 export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: OrderScreenProps) {
   const copy = useCopy();
   const menuIn = useOrder((state) => state.menu !== null);
+  const menuFailed = useOrder((state) => state.menuFailed);
+  const headerBottom = useHeaderBottom();
+  const navSpace = useBottomNavSpace();
   const empty = useOrder((state) => state.cart.length === 0);
   const where = useOrder(whereLabel);
   const help = useHelpSheet();
@@ -41,6 +46,10 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
   const orderY = useSharedValue(0);
 
   if (reviewing && empty) setReviewing(false);
+  // A menu that failed earlier (offline at launch) gets another go each time Order opens.
+  useEffect(() => {
+    if (orderStore.getState().menuFailed) void orderStore.getState().loadMenu();
+  }, []);
   const opened = useAfterOpening(BUILD_AFTER_MS);
   const yourOrderBuilt = useBuilt(reviewing || opened);
   const scannerBuilt = useBuilt(scanning);
@@ -82,6 +91,13 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
             ) : null}
           </SideGlideView>
         </GlideView>
+      ) : menuFailed ? (
+        <LoadFailed
+          message={copy.connection.menuFailed}
+          retryLabel={copy.error.retry}
+          onRetry={() => void orderStore.getState().loadMenu()}
+          style={[styles.failed, { top: headerBottom, bottom: navSpace }]}
+        />
       ) : null}
       <OrderHeader
         reviewing={reviewing}
@@ -106,3 +122,11 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  failed: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+  },
+});

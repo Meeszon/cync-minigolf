@@ -102,6 +102,14 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 | Quality | Strict TypeScript, ESLint, Prettier |
 | Tests | Jest + React Native Testing Library, Maestro |
 
+**Checks on commit, everything in CI (owner: lean, fast commits; 2026-12-15):**
+
+- **On commit** (simple-git-hooks + lint-staged, `lint-staged.config.js`): prettier and eslint on the staged files, `tsc --noEmit` on the whole project (incremental, cache in `node_modules/.cache`), and `jest --bail --findRelatedTests` on staged `src/` files. Whole-screen tests (`*-screen*.test.tsx`) run on commit only when something in their screen's folder is staged; a shared component's commit runs its own tests and leaves the screens to CI. No source staged, no tests.
+- **In CI** (`.github/workflows/ci.yml`, every push and pull request, Node from `.nvmrc`): `npm ci`, typecheck, lint, knip, the full jest suite and `expo export --platform web` as the build check. Knip and the long tests stay out of the hook.
+- **Locally,** `npm run check` runs typecheck, lint, knip and every test.
+- **Why simple-git-hooks:** one small package with no dependencies, writing a plain `sh` hook that Git runs the same way on macOS and on Windows (Git Bash); `npm install` sets it up (`prepare`). Husky would add a `.husky/` folder for the same job. `SKIP_SIMPLE_GIT_HOOKS=1` skips it once.
+- **Cost:** before screens were skipped, a commit touching shared code pulled in every screen that renders it (Round, Share, Your group) and took 1.5–3 minutes.
+
 **Why 2D for the ball:** it is always seen face-on, a shader covers every design (spin, roll, flight, flat-to-3D, cup clipping), and up to 8 balls on screen stay cheap. Add three.js only if a design needs a real 3D scene.
 
 **Ball decisions after the step 1 spike (2026-12-04)**, checked on an iPhone 13 mini in Expo Go at 60 fps:
@@ -461,3 +469,15 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **VoiceOver:** a radio group "Courses", rows read "Slate, 18 holes, par 56", selected; focus goes to the shown course on open and back to what opened it on close; the title and the button say expanded while it is open.
 - **Change course is a course mark** (Lucide `land-plot`, a flag on its ground; owner, 15 Dec, replacing a signpost): it says "a course", not a hole or any swap; the title's chevron carries "change". Drawn at the `?` button's weight (stroke 2.2, 20 in the 44 circle). Single-course venues keep the venue's mark, not a button.
 - **Generic part:** none yet; the anchored card stays in `screens/stats/` until a second screen needs one.
+
+**When the connection drops (2026-12-15):** guests play on patchy venue wifi and 4G, so a lost connection is ordinary, not an error. The app keeps what it last had, says so once and quietly, and never lets something look done that was not.
+
+- **Detecting it.** No new native dependency (NetInfo would add one to the App Clip): the round's live connection (`RoundSession` reports `reconnecting`) and failed calls tell the app. The session retries on its own with backoff (`round/backoff.ts`: 1, 2, 4, 8 s up to 15 s, each between half and all of its step so a venue's phones don't return together); once back, the events missed arrive before `connected`. On web the fake backend also follows the browser's `online`/`offline` events.
+- **In a round** the screen stays as last seen. After 1.5 s of reconnecting (a blip shows nothing) a toast-style "Reconnecting…" hangs under the header until it is back; VoiceOver hears "Reconnecting" and "Back online" once each. No haptic: a connection change confirms nothing. Back online, the round jumps to where it is: no haptic or hole in one moment for what was missed (`useCatchingUp`).
+- **Sends while reconnecting are turned down at once, not queued.** The screen shows only what the round confirmed, so a queued fix would look lost; and sent late it could overwrite a fix another phone made meanwhile. A fixed score says "No connection. The fixed score was not saved."; a name, a ball pick and the coupon use their existing unreachable toasts.
+- **A relaunch out of reach** lands on Join, as before, and the saved round is retried in the background with the same backoff; once in, the app goes back to the round as a resume does. A join typed by hand is not retried.
+- **Join** keeps a typed code the round could not be reached with, with Try again under the message (a wrong code still shakes and clears).
+- **Order:** a menu already in stays to browse; one that never came shows "Couldn't load the menu." with Try again, and is tried again each time Order opens. Placing or paying offline is the existing No connection note; nothing is charged and nothing looks paid.
+- **Stats:** a history that got no answer shows "Couldn't load the stats." with Try again instead of an endless empty ground.
+- **Web loads every screen up front** (`asyncRoutes: false`): split per route, a screen not yet opened could not load offline and fell to Something went wrong. About 0.5 MB more on the first load; the App Clip is unaffected.
+- **Dev:** Dev panel › Connection drops and restores the fake backend's one network (round, Order and Stats together).

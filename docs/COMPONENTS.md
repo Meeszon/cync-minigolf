@@ -23,7 +23,8 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `SheetStack`, `SheetBox`, `SheetButtons`, `QuietButton` (`sheet/sheet-parts.tsx`) and `ChoiceRow` + `usePickedFade` (`sheet/choice-row.tsx`): a sheet's caps title and parts, its dark list box, and a pick-one row (circle, one or two lines, a tick on the one picked); measurements in `sheetPartsLayout`. Order's sheets.
 - `HelpSheet` + `useHelpSheet`: `sheet/help-sheet.tsx`. What a header's ? opens: caps label, a few lines, Got it; the words are the catalogue's `help` section, Got it its `common.gotIt`. Join, Pick, Name, Group, Group in round, Return balls (the round's ? opens its `InstructionSheet`).
 - `announce`: `announce.ts`, `announce.web.ts`. Has the screen reader say a message (an aria-live region on web, where React Native's call does nothing).
-- `Toast` + `useToast`: `toast.tsx`. Short note above the primary button, read by VoiceOver.
+- `Toast` + `useToast`: `toast.tsx`. Short note above the primary button, read by VoiceOver; with `top` it hangs under the header instead (the round's Reconnecting…).
+- `LoadFailed`: `load-failed.tsx`. A quiet line and Try again in place of something that did not load. Order's menu, Stats' history.
 - `Icon`: `icon.tsx`. The canvas's stroke icons (Order adds `mapPin`, `table`, `receipt`, `cup`; Scores `listOrdered`, `diff`).
 - `ScanWindow` + `useCamera`: `camera/scan-window.tsx`, `camera/use-camera.ts`. The camera window with its corner marks, and the camera's permission and on/off. Join, Order's table scanner.
 - `ThemedText`: `themed-text.tsx`. Text in a theme type style.

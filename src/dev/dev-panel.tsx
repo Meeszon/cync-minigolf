@@ -20,6 +20,7 @@ import {
   startRoundOnly,
 } from './dev-actions';
 import { CourseTee } from './course-tee';
+import { ConnectionSection } from './connection-section';
 import { BALL_COUNTS, HOLE_COUNTS, VENUES, type Play } from './dev-options';
 import {
   DevAction,
@@ -276,6 +277,8 @@ export function DevPanel() {
             />
           </DevRow>
         </DevSection>
+
+        <ConnectionSection />
 
         <OrderSection />
 

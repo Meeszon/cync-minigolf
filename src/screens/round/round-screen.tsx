@@ -10,6 +10,7 @@ import { BottomNav } from '@/components/nav/bottom-nav';
 import { ScoreGrid } from '@/components/scores/score-grid';
 import { scoresView } from '@/components/scores/scores-view';
 import { Screen } from '@/components/screen/screen';
+import { useHeaderBottom } from '@/components/screen/screen-header';
 import { Toast, useToast } from '@/components/toast';
 import type { BallId, GameState, Round } from '@/domain';
 import { setScoresShown, useRoundPage } from '@/navigation/round-page';
@@ -24,8 +25,10 @@ import { HoleInOneLayer, type HoleInOneHandle } from './hole-in-one/hole-in-one-
 import { useHoleInOne } from './hole-in-one/use-hole-in-one';
 import { HoleView } from './hole/hole-view';
 import { useRoundDial } from './hole/use-round-dial';
+import { connectionNote } from './round-layout';
 import { navLabel, roundView } from './round-view';
 import { ScoresLayer } from './scores/scores-layer';
+import { useCatchingUp, useReconnectingNote } from './use-connection-note';
 import { useCourseNote } from './use-course-note';
 import { useMomentStage } from './use-moment-stage';
 import { useNavAway } from './use-nav-away';
@@ -53,6 +56,8 @@ export interface RoundScreenProps {
   covered?: boolean;
   /** This phone's ball: it landing in the live spot gives the your-turn haptic. */
   you?: BallId | null;
+  /** The live connection is lost: the round stays as last seen. */
+  reconnecting?: boolean;
 }
 
 const sendNothing = () => Promise.resolve({ ok: true });
@@ -71,6 +76,7 @@ export function RoundScreen({
   onMomentChange,
   covered = false,
   you = null,
+  reconnecting = false,
 }: RoundScreenProps) {
   const copy = useCopy();
   const theme = useTheme();
@@ -81,6 +87,9 @@ export function RoundScreen({
   const features = useVenueFeatures();
   const { courses } = useVenue();
   useCourseNote(round, game, courses, showToast);
+  const headerBottom = useHeaderBottom();
+  const catchingUp = useCatchingUp(reconnecting, game);
+  const reconnectingShown = useReconnectingNote(reconnecting);
 
   const { phase, sheetOpen, openSheet, closeSheet } = useRoundPhase(
     game.status,
@@ -97,7 +106,10 @@ export function RoundScreen({
   const toggleVsPar = useCallback(() => setVsPar((on) => !on), []);
 
   // The hole picker lives on the hole view: a row on Scores glides back to the hole with it open.
-  const onFixFailed = useCallback(() => showToast(copy.round.fix.failed), [copy, showToast]);
+  const onFixFailed = useCallback(
+    () => showToast(reconnecting ? copy.connection.fixNotSent : copy.round.fix.failed),
+    [copy, reconnecting, showToast],
+  );
   const fix = useFixScore({ game, round, cap: strokeCap, onFix, onFailed: onFixFailed });
   const editing = fix.open;
   const { start: startFix, done: closeFix } = fix;
@@ -123,7 +135,7 @@ export function RoundScreen({
     game,
     round,
     features,
-    skipped: showScores || editing || phase !== 'live',
+    skipped: showScores || editing || phase !== 'live' || catchingUp,
     covered,
   });
   useEffect(() => onMomentChange?.(hio.busy), [hio.busy, onMomentChange]);
@@ -177,7 +189,7 @@ export function RoundScreen({
   useRoundHaptics(
     { phase, hole: view.hole, live: view.live, onTee: view.onTee },
     you,
-    showScores || editing || covered,
+    showScores || editing || covered || catchingUp,
     theme.motion,
   );
 
@@ -228,6 +240,10 @@ export function RoundScreen({
       </GlideView>
 
       <Toast message={toast.message} bottom={layout.toastBottom} />
+      <Toast
+        message={reconnectingShown ? copy.connection.reconnecting : null}
+        top={headerBottom + connectionNote.top}
+      />
 
       <BottomNav
         style={navStyle}

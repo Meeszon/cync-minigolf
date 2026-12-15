@@ -15,6 +15,7 @@ import {
   type ScoreField,
 } from '@/domain';
 
+import { backoffDelay } from './backoff';
 import type {
   ConnectionStatus,
   PhoneId,
@@ -22,6 +23,7 @@ import type {
   RoundSession,
   SendResult,
 } from './round-service';
+import { systemScheduler, type Scheduler } from './scheduler';
 import type { KeyValueStorage } from './storage';
 
 export const JOIN_CODE_KEY = 'round.joinCode';
@@ -33,6 +35,7 @@ export type JoinStatus = 'idle' | 'resuming' | 'joining' | 'joined' | 'wrongCode
 
 export interface RoundState {
   joinStatus: JoinStatus;
+  /** reconnecting: the round stays as last seen and sends are turned down until it is back. */
   connection: 'offline' | ConnectionStatus;
   joinCode: string | null;
   /** On the course in play: the phone's pick until a ball lands on a tee (`courseInPlay`). */
@@ -49,6 +52,7 @@ export interface RoundState {
   pickedCourse: CourseId | null;
 
   join(code: string): Promise<JoinStatus>;
+  /** Unreachable: tries again in the background, with backoff, until it gets in or is told otherwise. */
   resume(): Promise<JoinStatus>;
   /** Also forgets the join code. */
   leave(): Promise<void>;
@@ -72,6 +76,9 @@ interface RoundStoreOptions {
   rules: GameRules;
   pickedCourse?: CourseId | null;
   newPhoneId?: () => PhoneId;
+  /** Times the retries of a resume that could not reach the round. */
+  scheduler?: Scheduler;
+  random?: () => number;
 }
 
 export type RoundStore = StoreApi<RoundState>;
@@ -89,12 +96,16 @@ const noRound = {
 export function createRoundStore(options: RoundStoreOptions): RoundStore {
   const { service, storage } = options;
   const newPhoneId = options.newPhoneId ?? randomPhoneId;
+  const scheduler = options.scheduler ?? systemScheduler;
   let session: RoundSession | null = null;
   /** The round as joined; `round` is it on the course in play. */
   let joined: Round | null = null;
   let unsubscribe: (() => void) | null = null;
   /** Bumped by every join and leave, so a join that finishes late is dropped. */
   let attempt = 0;
+  let cancelRetry: (() => void) | null = null;
+  /** Asked for while the round was out of reach: fetched again once it is back. */
+  let fieldWanted = false;
 
   const phoneId = async () => {
     const saved = await storage.getItem(PHONE_ID_KEY);
@@ -105,6 +116,9 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
   };
 
   const disconnect = () => {
+    cancelRetry?.();
+    cancelRetry = null;
+    fieldWanted = false;
     unsubscribe?.();
     session?.close();
     unsubscribe = null;
@@ -135,19 +149,35 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
       set({ events: merged, ...derive(merged) });
     };
 
-    const connect = async (code: string, status: 'joining' | 'resuming'): Promise<JoinStatus> => {
+    /** `retry` stays on Join, as it is, until it gets in. */
+    const connect = async (
+      code: string,
+      status: 'joining' | 'resuming' | 'retry',
+      tries = 0,
+    ): Promise<JoinStatus> => {
       const mine = ++attempt;
       disconnect();
-      set({ ...noRound, joinStatus: status, connection: 'offline' });
+      if (status !== 'retry') set({ ...noRound, joinStatus: status, connection: 'offline' });
       const result = await service.join(code, await phoneId());
       if (mine !== attempt) {
         if (result.ok) result.session.close();
         return get().joinStatus;
       }
       if (!result.ok) {
-        set({ joinStatus: result.reason });
+        if (result.reason === 'wrongCode') {
+          // A retried round that is gone starts over at Join, as a resume does.
+          set({ joinStatus: status === 'retry' ? 'idle' : 'wrongCode' });
+        } else {
+          set({ joinStatus: 'unreachable' });
+        }
+        if (result.reason === 'unreachable' && status !== 'joining') {
+          cancelRetry = scheduler.schedule(
+            () => void connect(code, 'retry', tries + 1),
+            backoffDelay(tries + 1, options.random),
+          );
+        }
         if (result.reason === 'wrongCode') await storage.removeItem(JOIN_CODE_KEY);
-        return result.reason;
+        return get().joinStatus;
       }
 
       const entered = (await storage.getItem(ENTERED_KEY)) === result.session.round.joinCode;
@@ -166,14 +196,21 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
       });
       unsubscribe = session.subscribe({
         onEvents: receive,
-        onConnection: (connection) => set({ connection }),
+        onConnection: (connection) => {
+          set({ connection });
+          if (connection === 'connected' && fieldWanted) void get().loadScoreField();
+        },
       });
       await storage.setItem(JOIN_CODE_KEY, joined.joinCode);
       return 'joined';
     };
 
+    // Turned down at once while reconnecting rather than queued: the screen shows only what the
+    // round has confirmed, and a late send could overwrite what another phone did meanwhile.
     const send = (action: (session: RoundSession) => Promise<SendResult>): Promise<SendResult> =>
-      session ? action(session) : Promise.resolve({ ok: false, reason: 'unreachable' });
+      session && get().connection !== 'reconnecting'
+        ? action(session)
+        : Promise.resolve({ ok: false, reason: 'unreachable' });
 
     return {
       ...noRound,
@@ -236,7 +273,9 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
         const s = session;
         if (!s || !round || scoreField) return;
         const field = await s.scoreField(round.course.id).catch(() => null);
-        if (s === session && field && get().round === round) set({ scoreField: field });
+        if (s !== session || get().round !== round) return;
+        fieldWanted = !field;
+        if (field) set({ scoreField: field });
       },
 
       setRules(rules) {

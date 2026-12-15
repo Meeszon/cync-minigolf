@@ -1,5 +1,6 @@
 // The venue's history until the backend exists. OPEN: Stats data
 
+import { isOffline, unanswered, type FakeNetwork } from '@/backend/fake-network';
 import { ballColors } from '@/domain';
 import { createRandom, type Random } from '@/round/simulator/random';
 
@@ -40,11 +41,16 @@ const HOUR_MS = 60 * 60 * 1000;
 
 interface FakeStatsSetup {
   courses: (venueId: string) => readonly CourseId[];
+  /** Always online without one. */
+  network?: FakeNetwork;
 }
 
-export function createFakeStatsService({ courses }: FakeStatsSetup): StatsService {
+export function createFakeStatsService({ courses, network }: FakeStatsSetup): StatsService {
   return {
-    venueHistory: (venueId, now) => Promise.resolve(venueHistory(venueId, courses(venueId), now)),
+    venueHistory: (venueId, now) =>
+      isOffline(network)
+        ? unanswered()
+        : Promise.resolve(venueHistory(venueId, courses(venueId), now)),
   };
 }
 

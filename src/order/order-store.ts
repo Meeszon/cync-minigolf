@@ -79,8 +79,15 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
     return {
       ...newPhone(null),
       menu: null,
+      menuFailed: false,
       round: null,
       taxPercent,
+
+      async loadMenu() {
+        if (get().menu) return;
+        set({ menuFailed: false });
+        await fetchMenu();
+      },
 
       setCategory: (category) => set({ category }),
       add(item) {
@@ -189,14 +196,22 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
     saving = saving.then(() => storage.setItem(ORDER_KEY, json)).catch(() => undefined);
   };
 
+  function fetchMenu(): Promise<Menu | null> {
+    return service
+      .menu()
+      .then((menu) => {
+        const { category } = store.getState();
+        store.setState({ menu, menuFailed: false, category: category || firstCategory(menu) });
+        return menu;
+      })
+      .catch(() => {
+        store.setState({ menuFailed: true });
+        return null;
+      });
+  }
+
   // Shown as soon as it is in; what was saved is checked against it.
-  const menuIn = service
-    .menu()
-    .then((menu) => {
-      store.setState({ menu, category: firstCategory(menu) });
-      return menu;
-    })
-    .catch(() => null);
+  const menuIn = fetchMenu();
 
   const restore = async () => {
     const [json, menu] = await Promise.all([storage.getItem(ORDER_KEY).catch(() => null), menuIn]);

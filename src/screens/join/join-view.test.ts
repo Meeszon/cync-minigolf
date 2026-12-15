@@ -1,4 +1,10 @@
-import { completedCode, initialJoinState, joinReducer, type JoinAction } from './join-view';
+import {
+  canRetry,
+  completedCode,
+  initialJoinState,
+  joinReducer,
+  type JoinAction,
+} from './join-view';
 
 const run = (...actions: JoinAction[]) => actions.reduce(joinReducer, initialJoinState);
 const digits = (code: string): JoinAction[] =>
@@ -51,6 +57,29 @@ describe('joinReducer', () => {
       result: 'unreachable',
     });
     expect(state).toMatchObject({ error: 'unreachable', shakeCount: 0 });
+  });
+
+  it('keeps a typed code the round could not be reached with, to try again', () => {
+    const state = run({ type: 'openCode' }, ...digits('4821'), {
+      type: 'verdict',
+      result: 'unreachable',
+    });
+    expect(state).toMatchObject({ value: '4821', busy: false });
+    expect(canRetry(state)).toBe(true);
+    expect(joinReducer(state, { type: 'retry' })).toMatchObject({
+      value: '4821',
+      busy: true,
+      error: null,
+    });
+  });
+
+  it('only retries a code that could not reach the round', () => {
+    const wrong = run({ type: 'openCode' }, ...digits('4821'), {
+      type: 'verdict',
+      result: 'wrongCode',
+    });
+    expect(canRetry(wrong)).toBe(false);
+    expect(joinReducer(wrong, { type: 'retry' })).toBe(wrong);
   });
 
   it('is done once the code is right: nothing else is taken', () => {

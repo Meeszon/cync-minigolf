@@ -2,6 +2,7 @@
 
 import { createStore } from 'zustand/vanilla';
 
+import { isOffline, unanswered, type FakeNetwork } from '@/backend/fake-network';
 import { systemScheduler, type Scheduler } from '@/round/scheduler';
 
 import { cardFrom } from './card';
@@ -57,6 +58,8 @@ const DELIVER_MS = 9000;
 
 interface FakeOrderOptions {
   redeemCoupon: RedeemCoupon;
+  /** Always online without one. */
+  network?: FakeNetwork;
   scheduler?: Scheduler;
   /** Epoch ms. */
   now?: () => number;
@@ -64,6 +67,7 @@ interface FakeOrderOptions {
 
 export function createFakeOrderService({
   redeemCoupon,
+  network,
   scheduler = systemScheduler,
   now = Date.now,
 }: FakeOrderOptions) {
@@ -87,25 +91,29 @@ export function createFakeOrderService({
       );
   };
 
-  /** Takes as long as a payment; false when the card is declined. */
-  const charge = async (total: Cents): Promise<boolean> => {
+  /** Takes as long as a payment. Offline before or during it, nothing is charged. */
+  const charge = async (total: Cents): Promise<'paid' | 'declined' | 'unreachable'> => {
+    if (isOffline(network)) return unanswered(scheduler).catch(() => 'unreachable' as const);
     await new Promise<void>((resolve) => {
       scheduler.schedule(resolve, total === 0 ? PLACE_FREE_MS : PLACE_MS);
     });
+    if (isOffline(network)) return 'unreachable';
     const declined = card.getState().declineNext;
     if (declined) card.setState({ declineNext: false });
-    return !declined;
+    return declined ? 'declined' : 'paid';
   };
 
   const service: OrderService = {
-    menu: async () => FAKE_MENU,
+    menu: async () => (isOffline(network) ? unanswered(scheduler) : FAKE_MENU),
     async addCard(entry) {
+      if (isOffline(network)) return { ok: false, reason: 'unreachable' };
       // Only the brand, last four and expiry come back, as from a real provider.
       const card = cardFrom(entry, `card-${now().toString(36)}-${++added}`);
       return card ? { ok: true, card } : { ok: false, reason: 'declined' };
     },
     async place({ money, freeItem }) {
-      if (!(await charge(money.total))) return { ok: false, reason: 'declined' };
+      const charged = await charge(money.total);
+      if (charged !== 'paid') return { ok: false, reason: charged };
       if (freeItem) {
         const redeemed = await redeemCoupon();
         if (!redeemed.ok) {
@@ -119,8 +127,8 @@ export function createFakeOrderService({
       return { ok: true, id, at };
     },
     async closeTab(tab, tip) {
-      const paid = await charge(tabMoney(tab).total + tip);
-      return paid ? { ok: true } : { ok: false, reason: 'declined' };
+      const charged = await charge(tabMoney(tab).total + tip);
+      return charged === 'paid' ? { ok: true } : { ok: false, reason: charged };
     },
     onDelivered(listener, waiting) {
       listeners.add(listener);

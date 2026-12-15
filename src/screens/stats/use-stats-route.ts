@@ -29,7 +29,8 @@ export function useStatsRoute(): RouteState<StatsScreenProps> {
   const order = useOrderCover(glide);
   const { course, courses, onPick } = useStatsCourse();
   const [now] = useState(Date.now);
-  const venueRounds = useVenueHistory(venueId, now);
+  const venue = useVenueHistory(venueId, now);
+  const venueRounds = venue.rounds;
 
   const history = useMemo(
     () => venueRounds && statsHistory(venueRounds, venueId, now, phoneRounds),
@@ -55,6 +56,8 @@ export function useStatsRoute(): RouteState<StatsScreenProps> {
     glide,
     props: {
       history,
+      historyFailed: venue.failed,
+      onRetry: venue.retry,
       now,
       course,
       courses,
