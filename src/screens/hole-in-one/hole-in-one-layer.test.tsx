@@ -5,6 +5,7 @@ import type { BallDialHandle } from '@/components/dial/ball-dial';
 import { roundHaptics } from '@/components/motion/haptics';
 import { providersFor } from '@/testing/providers';
 
+import { ticketView } from '../order/order-view';
 import { HoleInOneLayer } from './hole-in-one-layer';
 import { HIO_COPY } from './hole-in-one-view';
 import type { MomentLayout } from './moment-plan';
@@ -88,7 +89,8 @@ describe('HoleInOneLayer, the coupon (the round first hole in one)', () => {
   it('mounts the ticket, the title and the buttons without a MaskedView', async () => {
     await renderLayer(coupon);
     // The ticket is clipped by plain views: one copy for VoiceOver, the one in the hole hidden.
-    expect(screen.getByLabelText(`${HIO_COPY.prize}, on the house`)).toBeTruthy();
+    expect(screen.getByLabelText(ticketView(null).label)).toBeTruthy();
+    expect(screen.getByText(HIO_COPY.sub)).toBeTruthy();
     expect(screen.getByLabelText(HIO_COPY.title)).toBeTruthy();
     expect(screen.getByLabelText(HIO_COPY.order)).toBeTruthy();
     expect(screen.getByLabelText(HIO_COPY.keepPlaying)).toBeTruthy();

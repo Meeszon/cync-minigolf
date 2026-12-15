@@ -1,3 +1,5 @@
+import type { TicketSize } from '../order/order-menu-layout';
+
 // Artboard points; tops are measured under the safe area, bottoms above it.
 export const holeInOneLayout = {
   titleTop: 123,
@@ -14,25 +16,21 @@ export const holeInOneLayout = {
   secondaryDelay: 0.12,
   laterTitleAbove: 50,
   lineGap: 8,
+  /** Order's Free drink card, grown for the moment; as wide as Order's. */
   coupon: {
-    width: 290,
-    height: 150,
-    radius: 18,
-    stub: 80,
+    height: 104,
+    radius: 24,
+    stub: 76,
     notch: 10,
-    tearGap: 15,
+    tearGap: 14,
     hole: 3,
-    iconX: 37,
-    iconScale: 0.3,
-    textLeft: 100,
-    textRight: 16,
-    prizeGap: 8,
-    useGap: 6,
-    shadow: { y: 8, blur: 11, opacity: 0.16 },
-    sheenWidth: 60,
-    sheenFrom: -80,
-    sheenSkew: '-20deg',
-  },
+    cup: 40,
+    mark: 28,
+    name: 'couponPrize',
+    lineGap: 4,
+  } satisfies TicketSize,
+  /** Over the part right of the stub, `bleed` past its top and bottom, leaning back `skew` degrees. */
+  sheen: { width: 60, from: -80, bleed: 20, skew: 20 },
 } as const;
 
 // The same in every venue. OPEN: Hole in one colours per venue.

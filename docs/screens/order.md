@@ -44,7 +44,7 @@ The title rises after 60 ms, the line after 150, the tile pops after 240.
 
 ### Coupon ticket
 
-Under the title while the round's coupon is unused, 20 under it; not a button. 342 × 76, radius 20, notches at x 64, a 64 stub in the player's print colour with a 32 cup. Two lines in the menu cards' voice: "Free drink" (16/21 semibold) over "Any drink, on the house" (13/18 muted), which becomes "On your Lemonade" once a drink uses it; a 24 dashed circle at the right fills with the print colour and a check. Lands from −14 at .97 scale (460 ms after 120), the first time Order shows that coupon; after "Order your drink" it is already in place. It covers one drink, the priciest in the order.
+Under the title while the round's coupon is unused, 20 under it; not a button. 342 × 76, radius 20, notches at x 64, a 64 stub in the player's print colour with a 32 cup. Two lines in the menu cards' voice: "Free drink" (16/21 semibold) over "Any drink, on the house" (13/18 muted), which becomes "On your Lemonade" once a drink uses it; a 24 dashed circle at the right fills with the print colour and a check. Lands from −14 at .97 scale (460 ms after 120), the first time Order shows that coupon; after "Order your drink" it is already in place. It covers one drink, the priciest in the order. The hole-in-one moment shows the same card grown (`TicketFace` at 104 high; hole-in-one.md).
 
 ### Your order
 

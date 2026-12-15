@@ -70,7 +70,6 @@ export const MOMENT = {
   line: 0.3,
   lineFrom: 8,
   sheen: 0.7,
-  sheenTravel: 330,
   buttonFade: 0.24,
   buttonSlide: 0.36,
   buttonFrom: 14,
@@ -441,9 +440,9 @@ export function subAt(reduced: boolean, t: number, back: number, waitAt: number)
   return buttonAt(reduced, 0, t, back, waitAt, MOMENT.subFade, MOMENT.subFrom);
 }
 
-/** The sheen across the ticket as it lands: one pass. */
-export function sheenAt(reduced: boolean, t: number, waitAt: number) {
+/** The sheen across the ticket as it lands: one pass, `travel` long. */
+export function sheenAt(reduced: boolean, t: number, waitAt: number, travel: number) {
   'worklet';
   if (reduced || t < waitAt) return { opacity: 0, x: 0 };
-  return { opacity: 1, x: MOMENT.sheenTravel * bez(MOVE, (t - waitAt) / MOMENT.sheen) };
+  return { opacity: 1, x: travel * bez(MOVE, (t - waitAt) / MOMENT.sheen) };
 }

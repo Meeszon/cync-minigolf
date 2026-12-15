@@ -69,19 +69,20 @@ the bottom. On the 13 mini (35 shorter) the gap between the line and the buttons
 **The coupon** (top positions under the safe area; artboard values in brackets)
 - The dim: `rgb(7,22,12)` at 80% over the whole screen. The ball, the cup and the ripples are
   drawn over it.
-- The ticket: 290 × 150, radius 18, white, with a `0 8 11 rgba(0,0,0,0.16)` shadow. It is
-  centred on the ball's x, 283 (330) from the top. Its stub is 80 wide in the ball's `print`,
-  with a half-round notch (10) top and bottom and a tear line between them on the seam: 8 holes
-  (radius 3) punched through the paper, 15 apart, centred, as clear of each notch as of each other
-  (`tearHoles`); the Order ticket does the same (6 holes, radius 2.5, 12 apart). Owner, 14 Dec:
-  the dots go where you'd rip, fewer and bigger. The shadow has the notches and holes too (SVG
-  layers that fall off as the blur does, `TicketPaper`), so through them you see the shaded ground,
-  not a flat shadow. The glass on the stub is white, at 0.3 of its 24-unit art, centred on
-  (37, 75). From 100 to 16 from the right: "ON THE HOUSE" (Lexend 600 11, caps, `#5C6B61`), 8
-  under it "Free drink" (display 700 26/30, `#16201A`), 6 under that "Use it today" (Lexend 13/18,
-  `#5C6B61`).
+- The ticket: Order's Free drink card (`TicketFace`, order.md › Coupon ticket) grown for the
+  moment: as wide as Order's (the screen less 24 a side, 342), 104 high, radius 24, white, with
+  Order's `0 8 16 rgba(0,0,0,0.18)` shadow. It is centred on the ball's x, 283 (330) from the top.
+  Its stub is 76 wide in the ball's `print`, with a half-round notch (10) top and bottom and a tear
+  line between them on the seam: holes (radius 3) punched through the paper, 14 apart, centred, as
+  clear of each notch as of each other (`tearHoles`); Order's ticket does the same (radius 2.5, 12
+  apart). Owner, 14 Dec: the dots go where you'd rip, fewer and bigger. The shadow has the notches
+  and holes too (SVG layers that fall off as the blur does, `TicketPaper`), so through them you
+  see the shaded ground, not a flat shadow. A 40 white cup centred on the stub. 18 right of the
+  stub, two lines centred: "Free drink" (display 700 26/30, `#16201A`), 4 under it "Any drink, on
+  the house" (Lexend 13/18, `#5C6B61`). A 28 dashed circle (`#9AA59E`), 16 from the right,
+  centred; the words stop 12 short of it. Owner, 15 Dec: the Hero pick from the prototypes.
 - "Hole in one!": white, no shadow, its box 123 (170) from the top, the letters 12 into it.
-- The line: "On the house. Order it now, or later from the Order tab." Lexend 15/21, 85% white,
+- The line: "Order it now, or later from the Order tab." Lexend 15/21, 85% white,
   centred, 405 (452) from the top, 40 in from each side.
 - "Order your drink": the primary button (`PrimaryButton`, 60 tall), 24 in from each side, 12
   above "Keep playing".
@@ -206,7 +207,8 @@ ball, when the moment gives it back.
 - 2.085–2.505: the ticket settles onto its spot (0.42 s, `cubic-bezier(.3,0,.2,1.12)`), growing
   to full size.
 - 2.245: "Hole in one!" bounces up from 36 below, as above.
-- 2.505 (`waitAt`): the ticket has landed. A sheen crosses its right part once (0.7 s on `move`).
+- 2.505 (`waitAt`): the ticket has landed. A sheen (60 wide, leaning 20°) crosses its right part
+  once, from 80 left of it until clear of its right edge (0.7 s on `move`).
   The line comes in over 0.22 s, up from 10. "Order your drink" follows at +60 ms and "Keep
   playing" at +120 ms (opacity 240 ms ease-out, up from 14 over 360 ms on `out`). They now take a
   tap.
@@ -286,6 +288,11 @@ autoplay.
   no shadow. Only the ripples keep the player's colour.
 - **The colours of the dim and the ticket** are the walkthrough's in every venue. OPEN: Hole in
   one colours per venue.
+- **The ticket is Order's Card, at Hero size (owner, 15 Dec).** The walkthrough's ticket is
+  290 × 150 with three lines ("ON THE HOUSE" caps, "Free drink", "Use it today") and a drawn
+  glass. Here it is the same two-line card as Order's, grown (104 high, the screen's width less
+  the insets), so the ticket you see land is the one Order shows. The line under it drops "On the
+  house." (the ticket already says it): "Order it now, or later from the Order tab."
 
 ## Shared components
 
@@ -298,6 +305,7 @@ autoplay.
 | `PrimaryButton` | new: `height` (60 here) | |
 | `TextButton` (`components/buttons/text-button.tsx`) | `label`, `onPress`, `height` (48) | Results |
 | `BottomNav` | new: `orderBadge` (the dot, popping in; Order's label says "free coupon waiting") | Order (M2) |
-| `Coupon` (`screens/hole-in-one/coupon.tsx`) | `print`, `sheenStyle` | Order's coupon (M2) |
+| `Coupon` (`screens/hole-in-one/coupon.tsx`) | `width`, `print`, `sheenStyle`: Order's `TicketFace` at `holeInOneLayout.coupon`, with the sheen | |
+| `TicketFace` (`screens/order/coupon-ticket.tsx`) | `size` (`TicketSize`), `width`, `print`, `name`, `line`, `used`, `children` (over the paper); `useTicketWidth` | Order's coupon ticket |
 | `HoleInOneLayer`, `useHoleInOne` | the moment, and its queue and hold | |
-| Text variants | new: `momentTitle`, `aceLine`, `momentLine`, `couponCaps`, `couponPrize`, `couponLine` | |
+| Text variants | new: `momentTitle`, `aceLine`, `momentLine`, `couponPrize`, `couponLine` (`couponCaps` went with the three-line ticket) | |

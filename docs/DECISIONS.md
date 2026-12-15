@@ -391,6 +391,13 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Smaller paper.** 76 high (was 96), a 64 stub with a 32 cup (was 76 and 41), a 24 dashed circle (was 28) that fills with a check. The rhythm holds: 20 under the title, the tabs 32 under the coupon; the sticky tabs follow the ticket's height through `TICKET_ROOM`.
 - **Unchanged:** the landing, the line's swap, the accessibility labels, the tear line and notches (`TicketPaper`). The hole-in-one coupon keeps its own ticket.
 
+**The moment's coupon is the Card ticket at Hero size (owner, 2026-12-15):** from the hole-in-one coupon prototypes the owner picked Hero: Order's two-line Card, grown for the celebration, so the ticket that lands is the one Order shows.
+
+- **One ticket, two sizes.** `TicketFace` (`screens/order/coupon-ticket.tsx`) draws the Card at a `TicketSize`: Order's `ticketLayout` (76 high, 64 stub, 32 cup, 24 mark, radius 20, the cards' name 16/21) or the moment's `holeInOneLayout.coupon` (104 high, 76 stub, 40 cup, 28 mark, radius 24, "Free drink" in the moment's display 26/30, the line 4 under it). The shadow, the mark's inset and the words' gaps are the same at both sizes (`ticketParts`). Both are as wide as Order's (`useTicketWidth`: the screen less its insets); Order's ticket is unchanged to the pixel.
+- **The same copy as Order's** ("Free drink" / "Any drink, on the house", VoiceOver "Free drink, any drink, on the house", from `ticketView`). The three-line ticket (the "ON THE HOUSE" caps, "Use it today", the drawn glass) and its `couponCaps` style are gone.
+- **The line under it drops "On the house."** The ticket already says it, so it reads "Order it now, or later from the Order tab."
+- **Unchanged:** the rise, the clip in the hole, the single sheen pass as it lands (its travel now follows the ticket's width, so it always leaves past the right edge), the timings, the haptics, Keep playing's drop into the Order tab (to 9% about its centre: about 31 × 9 as it fades), and Order your drink opening Order with the ticket in place.
+
 **No caps cue under the name (owner, 2026-12-15):** from the round cue prototypes the owner picked Soft. "TO PUTT" and "PLACE YOUR BALL" in tracked caps went.
 
 - **In play, only the name** (display 700 32/36). Whose ball is in the spot needs no line.

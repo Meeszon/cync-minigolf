@@ -54,14 +54,6 @@ export const textVariants = {
   /** Drawn centred. */
   tileValue: { role: 'display', weight: 700, size: 12, lineHeight: 12, letterSpacing: 0 },
   tileValueLarge: { role: 'display', weight: 700, size: 13, lineHeight: 13, letterSpacing: 0 },
-  couponCaps: {
-    role: 'body',
-    weight: 600,
-    size: 11,
-    lineHeight: 14,
-    caps: true,
-    letterSpacing: 1.6,
-  },
   couponLine: { role: 'body', weight: 400, size: 13, lineHeight: 18 },
   couponPrize: { role: 'display', weight: 700, size: 26, lineHeight: 30, letterSpacing: 0 },
   momentTitle: { role: 'display', weight: 700, size: 32, lineHeight: 36, letterSpacing: -0.5 },

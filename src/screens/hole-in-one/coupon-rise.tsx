@@ -8,6 +8,7 @@ import Animated, {
 
 import { HOLE_IN_ONE } from '@/components/ball/hole-in-one';
 
+import { useTicketWidth } from '../order/coupon-ticket';
 import { Coupon } from './coupon';
 import { holeInOneLayout } from './hole-in-one-layout';
 import { couponAt, sheenAt, type MomentLayout } from './moment-plan';
@@ -45,7 +46,15 @@ export const CouponRise = memo(function CouponRise({
   waitAt,
   ordered,
 }: CouponRiseProps) {
-  const { coupon } = holeInOneLayout;
+  const { coupon, sheen } = holeInOneLayout;
+  const ticketWidth = useTicketWidth();
+  const skew = `${-sheen.skew}deg`;
+  // Until it is clear of the right edge, its leaning lower corner too.
+  const travel =
+    ticketWidth -
+    coupon.stub -
+    sheen.from +
+    Math.tan((sheen.skew * Math.PI) / 180) * (coupon.height / 2 + sheen.bleed);
   const frame = useDerivedValue(() => {
     const c = clock.get();
     return couponAt(reduced, Math.max(0, c), sinceBack(c, backAt.get()), layout, ordered.get());
@@ -56,7 +65,7 @@ export const CouponRise = memo(function CouponRise({
     return {
       opacity: f.opacity,
       transform: [
-        { translateX: f.x - coupon.width / 2 },
+        { translateX: f.x - ticketWidth / 2 },
         { translateY: f.y - coupon.height / 2 },
         { scale: f.scale },
       ],
@@ -67,7 +76,7 @@ export const CouponRise = memo(function CouponRise({
     return {
       opacity: f.opacity,
       transform: [
-        { translateX: f.x - coupon.width / 2 },
+        { translateX: f.x - ticketWidth / 2 },
         { translateY: f.y - coupon.height / 2 },
         { scale: f.scale },
       ],
@@ -77,9 +86,9 @@ export const CouponRise = memo(function CouponRise({
   const line = PixelRatio.roundToNearestPixel(cupY);
   const upper = useAnimatedStyle(() => ({ height: frame.get().clipped ? line : height }));
   const inHole = useAnimatedStyle(() => ({ opacity: frame.get().clipped ? 1 : 0 }));
-  const sheen = useAnimatedStyle(() => {
-    const s = sheenAt(reduced, Math.max(0, clock.get()), waitAt);
-    return { opacity: s.opacity, transform: [{ skewX: coupon.sheenSkew }, { translateX: s.x }] };
+  const sheenStyle = useAnimatedStyle(() => {
+    const s = sheenAt(reduced, Math.max(0, clock.get()), waitAt, travel);
+    return { opacity: s.opacity, transform: [{ skewX: skew }, { translateX: s.x }] };
   });
   const rx = HOLE_IN_ONE.radius * layout.radius;
   // The hole's square before it is squashed, from the lower box's top.
@@ -89,7 +98,7 @@ export const CouponRise = memo(function CouponRise({
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Animated.View style={[styles.clip, { top: 0, left: 0, width }, upper]}>
         <Animated.View style={[styles.ticket, ticket]}>
-          <Coupon print={print} sheenStyle={sheen} />
+          <Coupon width={ticketWidth} print={print} sheenStyle={sheenStyle} />
         </Animated.View>
       </Animated.View>
       <Animated.View
@@ -123,7 +132,7 @@ export const CouponRise = memo(function CouponRise({
             <Animated.View
               style={[styles.ticket, { left: -holeLeft, top: -holeTop }, ticketInHole]}
             >
-              <Coupon print={print} sheenStyle={NO_SHEEN} />
+              <Coupon width={ticketWidth} print={print} sheenStyle={NO_SHEEN} />
             </Animated.View>
           </View>
         </View>

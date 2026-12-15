@@ -14,10 +14,7 @@ import type { MomentKind } from './moment-plan';
 
 export const HIO_COPY = {
   title: 'Hole in one!',
-  onTheHouse: 'On the house',
-  prize: 'Free drink',
-  useIt: 'Use it today',
-  sub: 'On the house. Order it now, or later from the Order tab.',
+  sub: 'Order it now, or later from the Order tab.',
   order: 'Order your drink',
   keepPlaying: 'Keep playing',
 } as const;

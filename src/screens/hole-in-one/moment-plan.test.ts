@@ -295,10 +295,10 @@ describe('the buttons and the sheen', () => {
 
   it('runs one sheen across the ticket as it lands (none under Reduce Motion)', () => {
     const { waitAt } = momentTimes('coupon', false);
-    expect(sheenAt(false, waitAt - 0.01, waitAt).opacity).toBe(0);
-    expectClose(sheenAt(false, waitAt, waitAt), { opacity: 1, x: 0 });
-    expect(sheenAt(false, waitAt + 0.7, waitAt).x).toBeCloseTo(330, 5);
-    expect(sheenAt(true, waitAt + 0.3, waitAt).opacity).toBe(0);
+    expect(sheenAt(false, waitAt - 0.01, waitAt, 300).opacity).toBe(0);
+    expectClose(sheenAt(false, waitAt, waitAt, 300), { opacity: 1, x: 0 });
+    expect(sheenAt(false, waitAt + 0.7, waitAt, 300).x).toBeCloseTo(300, 5);
+    expect(sheenAt(true, waitAt + 0.3, waitAt, 300).opacity).toBe(0);
   });
 });
 
