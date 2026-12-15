@@ -137,7 +137,7 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
 
       <ScreenHeader
         left={<RoundIconButton icon="back" label="Back" onPress={onBack} tint={backTint} />}
-        title="Pick your course"
+        title="Which course?"
         right={
           <RoundIconButton
             icon="question"

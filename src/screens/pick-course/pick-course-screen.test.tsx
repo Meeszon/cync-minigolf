@@ -25,7 +25,7 @@ async function show(startId: string | null) {
 describe('PickCourseScreen', () => {
   it('opens on Fern with nothing picked, and plays it', async () => {
     const { onPlay } = await show(null);
-    expect(screen.getByText('Pick your course')).toBeTruthy();
+    expect(screen.getByText('Which course?')).toBeTruthy();
     expect(screen.getByLabelText('Fern, skill 2 of 3, 18 holes · Par 50')).toBeTruthy();
     fireEvent.press(screen.getByTestId('play-course-button'));
     expect(onPlay).toHaveBeenCalledWith('fern');

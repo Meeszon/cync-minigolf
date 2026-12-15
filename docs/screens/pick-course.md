@@ -28,7 +28,7 @@ Islands: `assets/courses/fern.png`, `slate.png`, 500 × 364, cropped from the ow
 
 ## Layout
 
-- Header 44 high at 54, 24 at the sides: Back, "Pick your course" (header 18/22), Help ? (opens the help sheet in the centred course's colours).
+- Header 44 high at 54, 24 at the sides: Back, "Which course?" (owner, 15 Dec; the board says "Pick your course") (header 18/22), Help ? (opens the help sheet in the centred course's colours).
 - Name and line from 130 (`TitleBlock`: title 32/36, −0.5; 12 gap; body 16/22 at 85%), 300 wide, centred.
 - Carousel from 228, 332 high. The centred island is as big as fits whole (`islandGeometry`): as wide as the screen less 32 a side (20 peek + 12 gap), unless its image box would pass 292 high (from 20 in the carousel). The side island shows its near 20 at the screen's edge. Slot (snap interval) = (screen + island) / 2 − 20. On 375: island 311 × 223 (image box 347 × 253), slot 323. On 430: height-bound, island 359. A drop shadow 0 6 blur 6 at 22% black (iOS layer shadow, which follows the image's alpha).
 - Dots at 576: 8 high, 8 apart, 8 wide (22 for the centred course), 40% → 100% white.
