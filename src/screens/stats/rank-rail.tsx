@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -25,9 +25,11 @@ interface RankRailProps {
   empty: string | null;
   /** What it shows (course and period): a change settles the rail in place. */
   shows: string;
+  /** A stretch was tapped: show the next players from `from`. Leave out for closed stretches. */
+  onOpen?: (from: number) => void;
 }
 
-export function RankRail({ rows, empty, shows }: RankRailProps) {
+export function RankRail({ rows, empty, shows, onOpen }: RankRailProps) {
   const theme = useTheme();
   const settle = useSettle(shows);
   const column = useColumn(rows);
@@ -59,9 +61,11 @@ export function RankRail({ rows, empty, shows }: RankRailProps) {
       ) : (
         rows.map((row) =>
           row.kind === 'player' ? (
-            <RailRow key={row.key} row={row} column={column.width} onPill={column.onPill} />
+            <Grow key={row.key} fresh={row.fresh}>
+              <RailRow row={row} column={column.width} onMark={column.onMark} />
+            </Grow>
           ) : (
-            <RailMore key={row.key} more={row} column={column.width} />
+            <RailMore key={row.key} more={row} column={column.width} onOpen={onOpen} />
           ),
         )
       )}
@@ -97,28 +101,59 @@ function useSettle(shows: string) {
   }));
 }
 
-/** The rail column grows with the widest place pill shown, so every row still lines up. */
+/** Rows an opened stretch shows grow to their height, pushing the rest down. */
+function Grow({ fresh, children }: { fresh: boolean; children: ReactNode }) {
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const p = useSharedValue(fresh ? 0 : 1);
+  useEffect(() => {
+    p.set(
+      withTiming(1, {
+        ...evenWhenReduced,
+        duration: reduceMotion ? theme.motion.reducedFade : statsMotion.grow.duration,
+        easing: bezier(theme.motion.easing.out),
+      }),
+    );
+  }, [p, reduceMotion, theme.motion]);
+  const style = useAnimatedStyle(() => {
+    const t = p.get();
+    if (reduceMotion || t === 1) {
+      return { opacity: t, height: L.row.height, marginTop: 0, overflow: 'visible' };
+    }
+    return {
+      opacity: t,
+      height: t * L.row.height,
+      // The gap above it opens with it.
+      marginTop: (t - 1) * L.rail.gap,
+      overflow: 'hidden',
+    };
+  });
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+
+/** The rail column grows to the widest place shown (a pill may overhang it), so rows line up. */
 function useColumn(rows: readonly RailView[]) {
-  const [pills, setPills] = useState<Readonly<Record<string, number>>>({});
-  const onPill = useCallback(
+  const [marks, setMarks] = useState<Readonly<Record<string, number>>>({});
+  const onMark = useCallback(
     (key: string, width: number) =>
-      setPills((was) => (was[key] === width ? was : { ...was, [key]: width })),
+      setMarks((was) => (was[key] === width ? was : { ...was, [key]: width })),
     [],
   );
-  const widest = rows.reduce(
-    (most, row) => (row.kind === 'player' ? Math.max(most, pills[row.key] ?? 0) : most),
-    0,
-  );
-  return { width: Math.max(L.column, Math.ceil(widest) - 2 * L.pill.overhang), onPill };
+  const widest = rows.reduce((most, row) => {
+    if (row.kind !== 'player') return most;
+    const width = marks[row.key] ?? 0;
+    return Math.max(most, row.mark.kind === 'pill' ? width - 2 * L.pill.overhang : width);
+  }, 0);
+  return { width: Math.max(L.column, Math.ceil(widest)), onMark };
 }
 
 interface RailRowProps {
   row: RailRowView;
   column: number;
-  onPill: (key: string, width: number) => void;
+  onMark: (key: string, width: number) => void;
 }
 
-function RailRow({ row, column, onPill }: RailRowProps) {
+function RailRow({ row, column, onMark }: RailRowProps) {
   const theme = useTheme();
   const gap = row.mark.kind === 'number' ? L.lineGap : 0;
   return (
@@ -139,7 +174,7 @@ function RailRow({ row, column, onPill }: RailRowProps) {
       <View style={[railStyles.column, { width: column }]}>
         <RailLine shown={row.lineAbove} />
         <View style={{ marginVertical: gap }}>
-          <Mark mark={row.mark} fill={row.fill} onPillWidth={(width) => onPill(row.key, width)} />
+          <Mark mark={row.mark} fill={row.fill} onWidth={(width) => onMark(row.key, width)} />
         </View>
         <RailLine shown={row.lineBelow} />
       </View>

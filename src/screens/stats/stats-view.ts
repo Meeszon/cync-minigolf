@@ -3,7 +3,7 @@
 import type { Segment } from '@/components/segmented-tabs';
 import { colorsOf, initialOf, type CourseId } from '@/domain';
 import { formatCount, formatNumber, formatSigned, formatSignedDecimal } from '@/format';
-import { courseStats, type RailItem } from '@/stats/course-stats';
+import { courseStats, MORE_STEP, type RailItem } from '@/stats/course-stats';
 import { lastRound } from '@/stats/phone-rounds';
 import type { FinishedRound, Period, PhoneRound } from '@/stats/types';
 
@@ -53,14 +53,11 @@ export interface StatCell {
   accessibilityLabel: string;
 }
 
-export type PlaceMark =
-  | { kind: 'number'; text: string }
-  /** Tied with the row above. */
-  | { kind: 'dot' }
-  /** Your group's place, in their colour. */
-  | { kind: 'pill'; text: string }
-  /** Your group, tied with the row above. */
-  | { kind: 'node' };
+/** A place, never shortened: your group's in a pill of their colour. */
+export interface PlaceMark {
+  kind: 'number' | 'pill';
+  text: string;
+}
 
 export interface RailRowView {
   kind: 'player';
@@ -74,6 +71,8 @@ export interface RailRowView {
   you: string | null;
   score: string;
   crown: boolean;
+  /** Just shown by opening a stretch: it grows in. */
+  fresh: boolean;
   lineAbove: boolean;
   lineBelow: boolean;
   accessibilityLabel: string;
@@ -82,9 +81,12 @@ export interface RailRowView {
 export interface RailMoreView {
   kind: 'more';
   key: string;
+  /** Opening it shows the next players from here. */
+  from: number;
   text: string;
   tail: boolean;
   accessibilityLabel: string;
+  accessibilityHint: string;
 }
 
 export type RailView = RailRowView | RailMoreView;
@@ -101,11 +103,13 @@ export function statsView(
   period: Period,
   now: number,
   course?: CourseId,
+  opened: readonly number[] = [],
 ): StatsView {
   const stats = courseStats(history.rounds, period, {
     now,
     yourGroup: history.yourGroup,
     course,
+    opened,
   });
   const { said, labels } = statsCopy;
   return {
@@ -145,20 +149,16 @@ function railItemView(item: RailItem): RailView {
     return {
       kind: 'more',
       key: item.key,
+      from: item.from,
       text: `+${formatCount(item.count)}`,
       tail: item.tail,
       accessibilityLabel: statsCopy.said.more(item.count),
+      accessibilityHint: statsCopy.said.showMore(Math.min(item.count, MORE_STEP)),
     };
   }
   // A place is never shortened: "1,284", not "1.3k".
   const place = formatNumber(item.place);
-  const mark: PlaceMark = item.group
-    ? item.tied
-      ? { kind: 'node' }
-      : { kind: 'pill', text: place }
-    : item.tied
-      ? { kind: 'dot' }
-      : { kind: 'number', text: place };
+  const mark: PlaceMark = { kind: item.group ? 'pill' : 'number', text: place };
   const you = item.you ? statsCopy.you : null;
   return {
     kind: 'player',
@@ -170,13 +170,15 @@ function railItemView(item: RailItem): RailView {
     you,
     score: formatSigned(item.vsPar),
     crown: item.crown,
+    fresh: item.fresh,
     lineAbove: item.lineAbove,
     lineBelow: item.lineBelow,
-    accessibilityLabel: statsCopy.said.row(
+    accessibilityLabel: statsCopy.said.row({
       place,
-      you ? `${item.name} ${you}` : item.name,
-      item.vsPar,
-      item.group,
-    ),
+      tied: item.tied,
+      name: you ? `${item.name} ${you}` : item.name,
+      vsPar: item.vsPar,
+      group: item.group,
+    }),
   };
 }

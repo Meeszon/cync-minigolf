@@ -5,7 +5,7 @@ import { PressableScale } from '@/components/buttons/pressable-scale';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
-import { usePickedFade } from './choice-row';
+import { usePickedFade } from '@/components/sheet/choice-row';
 import { orderSheetLayout as layout } from './order-sheets-layout';
 import type { TipOption } from './tab-view';
 

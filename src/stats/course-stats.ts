@@ -4,14 +4,17 @@ import { inPeriod } from './period';
 import type { FinishedRound, Period } from './types';
 
 const BEST_SHOWN = 5;
+/** Players a stretch shows when it is opened. */
+export const MORE_STEP = 10;
 
 export interface RailPlayer {
   kind: 'player';
   key: string;
   /** Tied players share a place (1, 1, 3). */
   place: number;
-  /** Same place as the row right above: the place shows once. */
+  /** Shares its place with another player. */
   tied: boolean;
+  /** Every player placed 1st. */
   crown: boolean;
   name: string;
   /** This phone's ball, in your group. */
@@ -21,6 +24,8 @@ export interface RailPlayer {
   vsPar: number;
   /** In your group's round. */
   group: boolean;
+  /** Shown by the stretch opened last. */
+  fresh: boolean;
   lineAbove: boolean;
   lineBelow: boolean;
 }
@@ -29,6 +34,8 @@ export interface RailPlayer {
 export interface RailMore {
   kind: 'more';
   key: string;
+  /** The first player it stands for, in rank order: opening it shows `MORE_STEP` from here. */
+  from: number;
   count: number;
   tail: boolean;
 }
@@ -49,6 +56,8 @@ interface CourseStatsOptions {
   yourGroup?: string;
   /** Only this course's rounds, where the venue has several. */
   course?: CourseId;
+  /** The `from` of each stretch opened, in any order. */
+  opened?: readonly number[];
 }
 
 interface Entry {
@@ -67,7 +76,7 @@ interface Entry {
 export function courseStats(
   history: readonly FinishedRound[],
   period: Period,
-  { now, yourGroup, course }: CourseStatsOptions,
+  { now, yourGroup, course, opened = [] }: CourseStatsOptions,
 ): CourseStats {
   const rounds = history.filter(
     (r) => inPeriod(r.endedAt, period, now) && (course === undefined || r.courseId === course),
@@ -81,7 +90,7 @@ export function courseStats(
     // Math.round gives −0 for a small negative mean.
     averageVsPar: average === 0 ? 0 : average,
     holesInOne: players.reduce((sum, p) => sum + p.holesInOne, 0),
-    rail: railOf(ranked(rounds, yourGroup)),
+    rail: railOf(ranked(rounds, yourGroup), opened),
   };
 }
 
@@ -116,8 +125,11 @@ function ranked(rounds: readonly FinishedRound[], yourGroup: string | undefined)
   return entries;
 }
 
-/** The best five others, your group at its places, dashed stretches for everyone between. */
-function railOf(entries: readonly Entry[]): RailItem[] {
+/**
+ * The best five others, your group at its places, the players of each opened stretch, and
+ * dashed stretches for everyone between.
+ */
+function railOf(entries: readonly Entry[], opened: readonly number[]): RailItem[] {
   const shown = new Set<number>();
   let best = 0;
   entries.forEach((e, i) => {
@@ -127,30 +139,40 @@ function railOf(entries: readonly Entry[]): RailItem[] {
       best++;
     }
   });
+  const fresh = new Set<number>();
+  opened.forEach((from, n) => {
+    for (let i = from; i < Math.min(from + MORE_STEP, entries.length); i++) {
+      if (n === opened.length - 1 && !shown.has(i)) fresh.add(i);
+      shown.add(i);
+    }
+  });
+  const shares = new Map<number, number>();
+  for (const e of entries) shares.set(e.place, (shares.get(e.place) ?? 0) + 1);
 
   const rail: RailItem[] = [];
   let next = 0;
   const more = (upTo: number, tail: boolean) => {
-    if (upTo > next) rail.push({ kind: 'more', key: `more-${next}`, count: upTo - next, tail });
+    if (upTo > next) {
+      rail.push({ kind: 'more', key: `more-${next}`, from: next, count: upTo - next, tail });
+    }
   };
   [...shown]
     .sort((a, b) => a - b)
     .forEach((i) => {
       more(i, false);
       const e = entries[i];
-      const above = rail.at(-1);
-      const tied = above?.kind === 'player' && above.place === e.place;
       rail.push({
         kind: 'player',
         key: e.key,
         place: e.place,
-        tied,
-        crown: e.place === 1 && !tied,
+        tied: (shares.get(e.place) ?? 0) > 1,
+        crown: e.place === 1,
         name: e.name,
         you: e.you,
         color: e.color,
         vsPar: e.vsPar,
         group: e.group,
+        fresh: fresh.has(i),
         lineAbove: rail.length > 0,
         lineBelow: true,
       });

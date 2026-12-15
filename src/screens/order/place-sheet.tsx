@@ -6,10 +6,10 @@ import { useOutOfSight } from '@/components/sheet/use-out-of-sight';
 import { useOrder } from '@/order/app-order';
 import { useTheme } from '@/theme/theme-provider';
 
-import { ChoiceRow } from './choice-row';
+import { ChoiceRow } from '@/components/sheet/choice-row';
 import { orderSheetLayout as layout } from './order-sheets-layout';
 import { placeView, type PlaceRow } from './place-view';
-import { QuietButton, SheetBox, SheetStack } from './sheet-parts';
+import { QuietButton, SheetBox, SheetStack } from '@/components/sheet/sheet-parts';
 import { useKept } from './use-kept';
 
 interface PlaceSheetProps {

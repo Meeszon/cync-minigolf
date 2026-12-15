@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { TextButton } from '@/components/buttons/text-button';
-import { SheetTitle } from '@/components/sheet/sheet';
-import { SheetScroll } from '@/components/sheet/sheet-scroll';
-import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
-import { orderSheetLayout as layout } from './order-sheets-layout';
+import { TextButton } from '../buttons/text-button';
+import { ThemedText } from '../themed-text';
+import { SheetTitle } from './sheet';
+import { sheetPartsLayout as layout } from './sheet-layout';
+import { SheetScroll } from './sheet-scroll';
 
 interface SheetStackProps {
   title: string;

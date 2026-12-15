@@ -62,17 +62,18 @@ describe('statsView', () => {
     expect([shown(rounds), rounds.accessibilityLabel]).toEqual(['12.3k', '12,345 rounds']);
   });
 
-  it('marks places: numbers, a dot for a tie, your group in a pill or a node', () => {
+  it('marks places: the same number for a tie, your group’s in a pill', () => {
     const view = statsView(history, 'today', NOW);
     expect(rows(view).map((r) => r.mark)).toEqual([
       { kind: 'number', text: '1' },
-      { kind: 'dot' },
+      { kind: 'number', text: '1' },
       { kind: 'number', text: '3' },
       { kind: 'number', text: '4' },
       { kind: 'number', text: '5' },
       { kind: 'pill', text: '7' },
       { kind: 'pill', text: '8' },
     ]);
+    expect(rows(view).map((r) => r.crown)).toEqual([true, true, false, false, false, false, false]);
   });
 
   it('gives each row its ball’s light colour, initial, score and words', () => {
@@ -81,12 +82,17 @@ describe('statsView', () => {
     expect(you).toMatchObject({ name: 'Mees', you: '(you)', fill: '#6EB0F5', initial: 'M' });
     expect(you.score).toBe('+6');
     expect(you.accessibilityLabel).toBe('Place 7, Mees (you), 6 strokes over par, your group');
-    expect(first.accessibilityLabel).toBe('Place 1, Player 0, 2 strokes under par');
+    expect(first.accessibilityLabel).toBe('Place 1, tied, Player 0, 2 strokes under par');
   });
 
   it('says how many players a stretch stands for', () => {
     const more = statsView(history, 'today', NOW).rail.find((r) => r.kind === 'more');
-    expect(more).toMatchObject({ text: '+1', tail: false, accessibilityLabel: '1 more player' });
+    expect(more).toMatchObject({
+      text: '+1',
+      tail: false,
+      accessibilityLabel: '1 more player',
+      accessibilityHint: 'Shows the next 1',
+    });
   });
 
   it('never shortens a place, however far down your group finished', () => {

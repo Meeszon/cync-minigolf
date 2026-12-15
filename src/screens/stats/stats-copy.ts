@@ -17,7 +17,14 @@ export const statsCopy = {
   title: 'Course stats',
   periods: { today: 'Today', week: 'Week', month: 'Month' } satisfies Record<Period, string>,
   periodSwitch: 'Period',
-  courseSwitch: 'Course',
+  /** The course picker's title. */
+  coursePicker: 'Course',
+  courseLine: (holes: number, par: number) =>
+    `${formatNumber(holes)} holes · par ${formatNumber(par)}`,
+  /** The title that opens the course picker. */
+  changeCourse: (course: string) => `Course: ${course}. Change course`,
+  /** The venue's mark, which opens it too. */
+  changeCourseShort: 'Change course',
   empty: {
     today: 'No rounds finished yet today.',
     week: 'No rounds finished this week.',
@@ -36,9 +43,17 @@ export const statsCopy = {
     average: (vsPar: number | null) =>
       vsPar === null ? 'No average score yet' : `${capitalised(parSaid(vsPar))} on average`,
     holesInOne: (n: number) => plural(n, { one: '# ace', other: '# aces' }),
-    row: (place: string, name: string, vsPar: number, group: boolean) =>
-      [`Place ${place}`, name, parSaid(vsPar), ...(group ? ['your group'] : [])].join(', '),
+    row: (row: { place: string; tied: boolean; name: string; vsPar: number; group: boolean }) =>
+      [
+        `Place ${row.place}`,
+        ...(row.tied ? ['tied'] : []),
+        row.name,
+        parSaid(row.vsPar),
+        ...(row.group ? ['your group'] : []),
+      ].join(', '),
     more: (n: number) => plural(n, { one: '# more player', other: '# more players' }),
+    /** What opening a stretch does. */
+    showMore: (n: number) => `Shows the next ${formatNumber(n)}`,
   },
   you: '(you)',
   leaderboard: 'Leaderboard',

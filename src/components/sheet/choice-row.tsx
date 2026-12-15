@@ -2,13 +2,15 @@ import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { PressableScale } from '@/components/buttons/pressable-scale';
-import { Icon } from '@/components/icon';
-import { evenWhenReduced } from '@/components/motion';
-import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
-import { orderSheetLayout as layout } from './order-sheets-layout';
+import { PressableScale } from '../buttons/pressable-scale';
+import { Icon } from '../icon';
+import { evenWhenReduced } from '../motion/easing';
+import { ThemedText } from '../themed-text';
+import { sheetPartsLayout } from './sheet-layout';
+
+const layout = sheetPartsLayout.choice;
 
 interface ChoiceRowProps {
   mark: ReactNode;
@@ -90,9 +92,9 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: layout.choiceGap,
-    paddingLeft: layout.choicePadLeft,
-    paddingRight: layout.choicePadRight,
+    gap: layout.gap,
+    paddingLeft: layout.padLeft,
+    paddingRight: layout.padRight,
   },
   circle: {
     width: layout.circle,

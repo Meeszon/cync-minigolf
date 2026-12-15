@@ -21,6 +21,7 @@ export const en = {
     help: 'Help',
     gotIt: 'Got it',
     close: 'Close',
+    cancel: 'Cancel',
     delete: 'Delete',
     numberPad: 'Number pad',
     ordinal: nth,

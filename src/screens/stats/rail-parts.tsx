@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
+import { Icon } from '@/components/icon';
 import { MaskedView } from '@/components/scores/score-grid-mask';
 import { ThemedText } from '@/components/themed-text';
 import { centredNumberStyle } from '@/theme/fonts/font-metrics';
@@ -31,17 +32,20 @@ export function RailLine({ shown }: { shown: boolean }) {
 interface MarkProps {
   mark: PlaceMark;
   fill: string;
-  /** The pill's width, so the rail column can grow to the widest place. */
-  onPillWidth: (width: number) => void;
+  /** Its width, so the rail column can grow to the widest place shown. */
+  onWidth: (width: number) => void;
 }
 
-export function Mark({ mark, fill, onPillWidth }: MarkProps) {
+/** The place, measured in a stage wider than the column, so no place is ever cut short. */
+export function Mark({ mark, fill, onWidth }: MarkProps) {
   const theme = useTheme();
   const pillNumber = useMemo(() => centredNumberStyle(theme.text.statsPlaceMine), [theme]);
-  switch (mark.kind) {
-    case 'number':
-      return (
+  const measure = (event: LayoutChangeEvent) => onWidth(event.nativeEvent.layout.width);
+  return (
+    <View style={[styles.stage, { width: L.markStage }]}>
+      {mark.kind === 'number' ? (
         <ThemedText
+          onLayout={measure}
           variant="statsPlace"
           color={theme.colors.textTertiary}
           maxFontSizeMultiplier={L.maxFontScale}
@@ -50,22 +54,9 @@ export function Mark({ mark, fill, onPillWidth }: MarkProps) {
         >
           {mark.text}
         </ThemedText>
-      );
-    case 'dot':
-      return (
+      ) : (
         <View
-          style={{
-            width: L.tieDot,
-            height: L.tieDot,
-            borderRadius: L.tieDot / 2,
-            backgroundColor: statsColors.tieDot,
-          }}
-        />
-      );
-    case 'pill':
-      return (
-        <View
-          onLayout={(event) => onPillWidth(event.nativeEvent.layout.width)}
+          onLayout={measure}
           style={[
             styles.pill,
             {
@@ -85,30 +76,30 @@ export function Mark({ mark, fill, onPillWidth }: MarkProps) {
             {mark.text}
           </Text>
         </View>
-      );
-    case 'node':
-      return (
-        <View
-          style={{
-            width: L.node,
-            height: L.node,
-            borderRadius: L.node / 2,
-            borderWidth: L.nodeEdge,
-            borderColor: theme.colors.text,
-            backgroundColor: fill,
-          }}
-        />
-      );
-  }
+      )}
+    </View>
+  );
 }
 
-export function RailMore({ more, column }: { more: RailMoreView; column: number }) {
+interface RailMoreProps {
+  more: RailMoreView;
+  column: number;
+  /** Shows the next players it stands for. */
+  onOpen?: (from: number) => void;
+}
+
+/** A dashed stretch for the players between shown rows; a tap opens it. */
+export function RailMore({ more, column, onOpen }: RailMoreProps) {
   const theme = useTheme();
   const height = more.tail ? L.more.tail : L.more.height;
   const content = (
-    <View
+    <Pressable
       accessible
+      accessibilityRole={onOpen ? 'button' : undefined}
       accessibilityLabel={more.accessibilityLabel}
+      accessibilityHint={onOpen ? more.accessibilityHint : undefined}
+      disabled={!onOpen}
+      onPress={() => onOpen?.(more.from)}
       style={[
         styles.row,
         { height, paddingLeft: L.row.padLeft, paddingRight: L.row.padRight, gap: L.row.gap },
@@ -140,15 +131,20 @@ export function RailMore({ more, column }: { more: RailMoreView; column: number 
           />
         ))}
       </View>
-      <ThemedText
-        variant="statsPlace"
-        color={theme.colors.textTertiary}
-        maxFontSizeMultiplier={L.maxFontScale}
-        style={styles.place}
-      >
-        {more.text}
-      </ThemedText>
-    </View>
+      <View style={[styles.count, { gap: L.more.chevronGap }]}>
+        <ThemedText
+          variant="statsPlace"
+          color={theme.colors.textTertiary}
+          maxFontSizeMultiplier={L.maxFontScale}
+          style={styles.place}
+        >
+          {more.text}
+        </ThemedText>
+        {onOpen ? (
+          <Icon name="chevronDown" size={L.more.chevron} color={theme.colors.textTertiary} />
+        ) : null}
+      </View>
+    </Pressable>
   );
   if (!more.tail) return content;
   return (
@@ -179,9 +175,16 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
   },
+  stage: {
+    alignItems: 'center',
+  },
   pill: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  count: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   bars: {
     flex: 1,

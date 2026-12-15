@@ -8,7 +8,7 @@ import { cardLabel, cardShort } from '@/order/card';
 import type { PaymentCard } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
-import { usePickedFade } from './choice-row';
+import { usePickedFade } from '@/components/sheet/choice-row';
 import { yourOrderLayout as layout } from './your-order-layout';
 
 interface TabTileProps {

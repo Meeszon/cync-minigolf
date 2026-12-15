@@ -1,17 +1,20 @@
 import { venues } from '@/venue/venues';
 
-import { courseSegments, shownCourse } from './stats-course';
+import { courseChoices, shownCourse } from './stats-course';
 
 const { cync, par } = venues;
 
 describe('the course Stats shows', () => {
   it('has no switch where the venue has one course', () => {
-    expect(courseSegments(cync)).toEqual([]);
+    expect(courseChoices(cync)).toEqual([]);
     expect(shownCourse(cync, null, null)).toBeUndefined();
   });
 
-  it('lists the venue’s courses', () => {
-    expect(courseSegments(par).map((c) => c.label)).toEqual(['Fern', 'Slate']);
+  it('lists the venue’s courses with their holes and par', () => {
+    expect(courseChoices(par).map((c) => [c.name, c.line])).toEqual([
+      ['Fern', '18 holes · par 50'],
+      ['Slate', '18 holes · par 56'],
+    ]);
   });
 
   it('follows the ground’s course, the first before any', () => {

@@ -7,7 +7,7 @@ import { menuOf } from '@/order/menu';
 
 import { LineRows, Rule, SumRows, TotalRow } from './money-rows';
 import { receiptView } from './receipt-view';
-import { SheetBox, SheetStack } from './sheet-parts';
+import { SheetBox, SheetStack } from '@/components/sheet/sheet-parts';
 import { useKept } from './use-kept';
 
 /** The last order's. */

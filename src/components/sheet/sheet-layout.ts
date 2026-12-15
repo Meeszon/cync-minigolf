@@ -1,3 +1,5 @@
+import { spacing } from '@/theme/layout';
+
 export const sheetLayout = {
   inset: 10,
   radius: 36,
@@ -15,4 +17,22 @@ export const sheetLayout = {
   videoHeight: 220,
   videoRadius: 24,
   stepResize: 300,
+} as const;
+
+/** A sheet's parts (`sheet-parts.tsx`, `ChoiceRow`); each vertical gap is one of the app's steps. */
+export const sheetPartsLayout = {
+  /** Between a sheet's parts: the title, a box, the buttons. */
+  gap: spacing.lg,
+  /** The small line under a title: the type's. */
+  lineGap: 6,
+  /** The buttons at the foot, and what is said right over them. */
+  buttonGap: spacing.sm,
+  quietHeight: 44,
+  /** The small line under a box. */
+  noteGap: spacing.sm,
+  /** The dark box with the lines and sums. */
+  box: { padX: 18, padY: spacing.lg, gap: spacing.sm },
+  /** Tall rows bring their own room; the box adds only this. */
+  rowsPadY: 4,
+  choice: { padLeft: 12, padRight: 16, gap: 12, circle: 40, tick: 24, tickIcon: 14, tickFade: 160 },
 } as const;

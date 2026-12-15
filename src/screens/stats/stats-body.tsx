@@ -3,11 +3,10 @@ import { View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { haptics, useTimeline } from '@/components/motion';
-import { SEGMENTS, SegmentedTabs, type Segment } from '@/components/segmented-tabs';
+import { SEGMENTS, SegmentedTabs } from '@/components/segmented-tabs';
 import type { CourseId } from '@/domain';
 import type { Period } from '@/stats/types';
 
-import { CourseSwitch } from './course-switch';
 import { RankRail } from './rank-rail';
 import { StatNumbers } from './stat-numbers';
 import { statsCopy } from './stats-copy';
@@ -18,44 +17,36 @@ interface StatsBodyProps {
   history: StatsHistory;
   now: number;
   course?: CourseId;
-  courses: readonly Segment<CourseId>[];
-  onCourse?: (course: CourseId) => void;
   /** The content's width. */
   width: number;
 }
 
-/** The numbers, the switches and the rail; mounts once the history is in. */
-export function StatsBody({ history, now, course, courses, onCourse, width }: StatsBodyProps) {
+const NONE_OPENED: readonly number[] = [];
+
+/** The numbers, the period switch and the rail; mounts once the history is in. */
+export function StatsBody({ history, now, course, width }: StatsBodyProps) {
   const reduceMotion = useReducedMotion();
   const { later, clear } = useTimeline(reduceMotion);
   const [period, setPeriod] = useState<Period>(() => openingPeriod(history, now, course));
+  const shows = `${course ?? ''}/${period}`;
+  // Stretches opened on the rail; another course or period starts closed.
+  const [opening, setOpening] = useState({ shows, opened: NONE_OPENED });
+  const opened = opening.shows === shows ? opening.opened : NONE_OPENED;
   const view = useMemo(
-    () => statsView(history, period, now, course),
-    [course, history, now, period],
+    () => statsView(history, period, now, course, opened),
+    [course, history, now, opened, period],
   );
 
-  const tickOnLanding = () => {
-    clear();
-    later(reduceMotion ? 0 : SEGMENTS.thumbMs, haptics.tick);
-  };
   const pickPeriod = (next: Period) => {
     if (next === period) return;
     setPeriod(next);
-    tickOnLanding();
+    clear();
+    later(reduceMotion ? 0 : SEGMENTS.thumbMs, haptics.tick);
   };
-  const pickCourse = (next: CourseId) => {
-    if (next === course) return;
-    onCourse?.(next);
-    tickOnLanding();
-  };
+  const open = (from: number) => setOpening({ shows, opened: [...opened, from] });
 
   return (
     <>
-      {course !== undefined && courses.length > 1 ? (
-        <View style={{ marginBottom: statsLayout.courses.below }}>
-          <CourseSwitch courses={courses} active={course} onPick={pickCourse} />
-        </View>
-      ) : null}
       <StatNumbers cells={view.cells} width={width} />
       <View style={{ marginTop: statsLayout.periodAbove }}>
         <SegmentedTabs
@@ -68,7 +59,7 @@ export function StatsBody({ history, now, course, courses, onCourse, width }: St
         />
       </View>
       <View style={{ marginTop: statsLayout.railAbove }}>
-        <RankRail rows={view.rail} empty={view.empty} shows={`${course ?? ''}/${period}`} />
+        <RankRail rows={view.rail} empty={view.empty} shows={shows} onOpen={open} />
       </View>
     </>
   );

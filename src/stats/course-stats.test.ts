@@ -92,12 +92,37 @@ describe('courseStats › the rank rail', () => {
     expect(players(rail).map((p) => p.vsPar)).toEqual([-2, 0, 1, 3, 4]);
   });
 
-  it('shares a place between ties and shows it once; the crown only on the first', () => {
-    const { rail } = courseStats([round([-1, -1, 2, 2, 2, 5])], 'today', { now: NOW });
+  it('shares a place between ties, a crown for everyone placed 1st', () => {
+    const { rail } = courseStats([round([-1, -1, 2, 2, 4, 2])], 'today', { now: NOW });
     const rows = players(rail);
     expect(rows.map((p) => p.place)).toEqual([1, 1, 3, 3, 3]);
-    expect(rows.map((p) => p.tied)).toEqual([false, true, false, true, true]);
-    expect(rows.map((p) => p.crown)).toEqual([true, false, false, false, false]);
+    expect(rows.map((p) => p.tied)).toEqual([true, true, true, true, true]);
+    expect(rows.map((p) => p.crown)).toEqual([true, true, false, false, false]);
+    const alone = players(courseStats([round([0, 1])], 'today', { now: NOW }).rail);
+    expect(alone.map((p) => p.tied)).toEqual([false, false]);
+  });
+
+  it('opens a stretch ten players at a time, your group staying at its places', () => {
+    const venue = round(
+      Array.from({ length: 30 }, (_, i) => i),
+      NOW - 2 * HOUR,
+    );
+    const mine = round([12.5], NOW - HOUR);
+    const at = (opened: number[]) =>
+      courseStats([venue, mine], 'today', { now: NOW, yourGroup: mine.id, opened }).rail;
+    const closed = at([]);
+    expect(shape(closed)).toEqual(['1', '2', '3', '4', '5', '+8', '14', '+17 tail']);
+    const gap = closed[5];
+    expect(gap.kind === 'more' && gap.from).toBe(5);
+    expect(shape(at([5]))).toEqual([
+      ...['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15'],
+      '+16 tail',
+    ]);
+    expect(shape(at([5, 15])).slice(-2)).toEqual(['25', '+6 tail']);
+    const fresh = players(at([5, 15])).filter((p) => p.fresh);
+    expect(fresh.map((p) => p.place)).toEqual([16, 17, 18, 19, 20, 21, 22, 23, 24, 25]);
+    expect(players(closed).some((p) => p.fresh)).toBe(false);
+    expect(shape(at([5, 15, 25])).at(-1)).toBe('31');
   });
 
   it('puts your group at its places after a dashed stretch, marking this phone’s ball', () => {
@@ -120,7 +145,7 @@ describe('courseStats › the rank rail', () => {
     const rows = players(rail);
     expect(rows.map((p) => [p.name, p.place, p.tied])).toEqual([
       [`${venue.id}p0`, 1, false],
-      ['Mees', 2, false],
+      ['Mees', 2, true],
       [`${venue.id}p1`, 2, true],
       [`${venue.id}p2`, 2, true],
     ]);

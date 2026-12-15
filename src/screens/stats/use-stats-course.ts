@@ -7,12 +7,12 @@ import { useCourse } from '@/venue/app-course';
 import { groundCourse } from '@/venue/course';
 import type { CourseId } from '@/venue/types';
 
-import { courseSegments, shownCourse, type CoursePick } from './stats-course';
+import { courseChoices, shownCourse, type CoursePick } from './stats-course';
 
 /** Kept for the visit: gone when the app closes. */
 const usePick = create<{ pick: CoursePick | null }>()(() => ({ pick: null }));
 
-/** The course Stats shows and the switch's courses; empty where the venue has one course. */
+/** The course Stats shows and the courses to pick from; empty where the venue has one course. */
 export function useStatsCourse() {
   const { venue } = useTheme();
   const round = useRound((s) => s.round);
@@ -27,6 +27,6 @@ export function useStatsCourse() {
     },
     [fallback],
   );
-  const courses = useMemo(() => courseSegments(venue), [venue]);
+  const courses = useMemo(() => courseChoices(venue), [venue]);
   return { course, courses, onPick };
 }

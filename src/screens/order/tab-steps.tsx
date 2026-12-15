@@ -14,7 +14,7 @@ import { BusyButton } from './busy-button';
 import { LineRows, Rule, SumRows, TotalRow } from './money-rows';
 import { orderSheetLayout as layout } from './order-sheets-layout';
 import { RefusedNote } from './refused-note';
-import { QuietButton, SheetBox, SheetButtons, SheetStack } from './sheet-parts';
+import { QuietButton, SheetBox, SheetButtons, SheetStack } from '@/components/sheet/sheet-parts';
 import { ShimmerText } from './shimmer-text';
 import { closedView, closingView, tabGroups, tipOptions, type TabGroup } from './tab-view';
 import { TickingNumber } from './ticking-number';

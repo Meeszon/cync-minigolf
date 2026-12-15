@@ -11,7 +11,7 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { CardField } from './card-field';
 import { orderSheetLayout as layout } from './order-sheets-layout';
-import { QuietButton, SheetButtons, SheetStack } from './sheet-parts';
+import { QuietButton, SheetButtons, SheetStack } from '@/components/sheet/sheet-parts';
 
 type Input = ComponentRef<typeof TextInput>;
 

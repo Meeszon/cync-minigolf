@@ -1,6 +1,7 @@
-import type { Segment } from '@/components/segmented-tabs';
-import { courseOf, hasCourses } from '@/venue/course';
+import { courseOf, hasCourses, holesOf, parOf } from '@/venue/course';
 import type { CourseId, Venue } from '@/venue/types';
+
+import { statsCopy } from './stats-copy';
 
 /** A course picked on Stats, and the default it was picked over. */
 export interface CoursePick {
@@ -8,10 +9,21 @@ export interface CoursePick {
   over: CourseId;
 }
 
-/** The switch's courses; none where the venue has one. */
-export function courseSegments(venue: Venue): Segment<CourseId>[] {
+/** A row in the course sheet. */
+export interface CourseChoice {
+  id: CourseId;
+  name: string;
+  line: string;
+}
+
+/** The courses to pick from; none where the venue has one. */
+export function courseChoices(venue: Venue): CourseChoice[] {
   if (!hasCourses(venue)) return [];
-  return (venue.courses ?? []).map((c) => ({ id: c.id, label: c.name }));
+  return (venue.courses ?? []).map((c) => ({
+    id: c.id,
+    name: c.name,
+    line: statsCopy.courseLine(holesOf(c), parOf(c)),
+  }));
 }
 
 /**

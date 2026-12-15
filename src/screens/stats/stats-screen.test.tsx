@@ -100,12 +100,12 @@ describe('StatsScreen', () => {
     expect(screen.getByRole('tab', { name: 'Week', selected: true })).toBeTruthy();
   });
 
-  it('switches course where the venue has several, with a tick once it lands', async () => {
+  it('picks the course from the title where the venue has several, with one tick', async () => {
     const onCourse = jest.fn();
     const onFern = { rounds: history.rounds.map((r) => ({ ...r, courseId: 'fern' })) };
     const courses = [
-      { id: 'fern', label: 'Fern' },
-      { id: 'slate', label: 'Slate' },
+      { id: 'fern', name: 'Fern', line: '18 holes · par 50' },
+      { id: 'slate', name: 'Slate', line: '18 holes · par 56' },
     ];
     const view = (course: string) => (
       <StatsScreen
@@ -119,20 +119,22 @@ describe('StatsScreen', () => {
       />
     );
     const { rerender } = await render(view('fern'), { wrapper: providersFor(venues.par) });
-    expect(screen.getByRole('tab', { name: 'Fern', selected: true })).toBeTruthy();
-    await fireEvent.press(screen.getByRole('tab', { name: 'Slate' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Course: Fern. Change course' }));
+    expect(
+      screen.getByRole('radio', { name: 'Fern, 18 holes · par 50', checked: true }),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Slate, 18 holes · par 56' }));
     expect(onCourse).toHaveBeenCalledWith('slate');
+    expect(haptics.tick).toHaveBeenCalledTimes(1);
     await rerender(view('slate'));
     expect(screen.getByText('No rounds finished yet today.')).toBeTruthy();
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-    expect(haptics.tick).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Course: Slate. Change course' })).toBeTruthy();
   });
 
-  it('shows no course switch where the venue has one course', async () => {
+  it('has a plain title where the venue has one course', async () => {
     await show();
-    expect(screen.queryByRole('tablist', { name: 'Course' })).toBeNull();
+    expect(screen.getByRole('header', { name: 'Course stats' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Change course/ })).toBeNull();
   });
 
   it('goes back by the nav’s centre', async () => {
