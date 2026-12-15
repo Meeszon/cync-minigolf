@@ -43,24 +43,23 @@ export const itemCardLayout = {
   stepper: { button: 40, count: 30, icon: 16 },
 } as const;
 
+const TICKET = { height: 76, stub: 64, cup: 32, mark: 24, markRight: 16 } as const;
+
+/** The Free drink card: a stub with the cup, the name and its detail, and the mark it fills. */
 export const ticketLayout = {
+  ...TICKET,
   above: orderRhythm.near,
-  height: 96,
   radius: 20,
-  stub: 76,
   notch: 8,
   tearGap: 12,
   hole: 2.5,
   shadow: { y: 8, blur: 16, opacity: 0.18 },
-  cup: 41,
-  cupLeft: 18,
-  cupTop: 27,
-  textLeft: 94,
-  textRight: 56,
-  lineGap: 4,
-  mark: 28,
-  markRight: 16,
-  check: 16,
+  cupLeft: (TICKET.stub - TICKET.cup) / 2,
+  cupTop: (TICKET.height - TICKET.cup) / 2,
+  textLeft: TICKET.stub + 18,
+  textRight: TICKET.markRight + TICKET.mark + 12,
+  lineGap: itemCardLayout.detailGap,
+  check: 14,
 } as const;
 
 export const menuColors = {

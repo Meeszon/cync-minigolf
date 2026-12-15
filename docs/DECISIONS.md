@@ -384,3 +384,9 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Keep playing is unchanged**: the ticket still drops into the Order tab, and Order shows it landing the first time it opens on that coupon.
 
 **Stats from Order (2026-12-15):** Order's Stats tab did nothing. It now closes Order and the screen under it opens Stats as its own Stats tab would (Join, Return balls; the round before it starts, over the round). That screen's content stays out until Stats goes, so it does not glide back in under Stats. On Order over Stats it just closes Order. A table link's Order, which covered no screen, opens Stats from the screen showing.
+
+**The simpler coupon in Order (owner, 2026-12-15):** from the coupon prototypes the owner picked Card: the two-line ticket, in the menu cards' voice.
+
+- **Two lines, not three.** "Free drink" (the cards' name, 16/21 semibold) over "Any drink, on the house" (the cards' detail, 13/18 muted), which becomes "On your <drink>" once a drink uses the coupon. The caps "On the house" and the 18 bold title are gone.
+- **Smaller paper.** 76 high (was 96), a 64 stub with a 32 cup (was 76 and 41), a 24 dashed circle (was 28) that fills with a check. The rhythm holds: 20 under the title, the tabs 32 under the coupon; the sticky tabs follow the ticket's height through `TICKET_ROOM`.
+- **Unchanged:** the landing, the line's swap, the accessibility labels, the tear line and notches (`TicketPaper`). The hole-in-one coupon keeps its own ticket.

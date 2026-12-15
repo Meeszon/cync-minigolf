@@ -10,7 +10,6 @@ import type { MenuItemId } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
 import { holeInOneColors } from '../hole-in-one/hole-in-one-layout';
-import { HIO_COPY } from '../hole-in-one/hole-in-one-view';
 import { enterFrom } from './enter-from';
 import { menuColors, ticketLayout } from './order-menu-layout';
 import { ticketView } from './order-view';
@@ -24,7 +23,10 @@ interface CouponTicketProps {
   freeItem: MenuItemId | null;
 }
 
-/** The round's unused coupon, under the title. Not a button: adding a drink uses it. */
+/**
+ * The round's coupon under the title, in the menu cards' two lines. Not a button: adding a drink
+ * uses it.
+ */
 export function CouponTicket({ shown, motion, print, freeItem }: CouponTicketProps) {
   const theme = useTheme();
   const window = useWindowDimensions();
@@ -50,16 +52,8 @@ export function CouponTicket({ shown, motion, print, freeItem }: CouponTicketPro
       >
         <Paper width={width} print={print} />
         <View style={styles.words}>
-          <ThemedText variant="couponCaps" color={holeInOneColors.muted} numberOfLines={1}>
-            {HIO_COPY.onTheHouse}
-          </ThemedText>
-          <ThemedText
-            variant="ticketTitle"
-            color={holeInOneColors.ink}
-            numberOfLines={1}
-            style={styles.line}
-          >
-            {HIO_COPY.prize}
+          <ThemedText variant="orderLineName" color={holeInOneColors.ink} numberOfLines={1}>
+            {view.title}
           </ThemedText>
           <TicketLine line={view.line} />
         </View>

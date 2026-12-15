@@ -71,15 +71,22 @@ export function statusView(state: Where & Pick<OrderState, 'tab' | 'paid'>): Sta
   };
 }
 
+const TICKET_TITLE = 'Free drink';
+
 export function ticketView(freeItem: MenuItemId | null) {
   if (freeItem === null) {
     return {
-      line: 'Pick any drink, it’s on us',
-      label: 'Free drink, on the house. Pick any drink',
+      title: TICKET_TITLE,
+      line: 'Any drink, on the house',
+      label: 'Free drink, any drink, on the house',
     };
   }
   const { name } = itemOf(freeItem);
-  return { line: `On your ${name}`, label: `Free drink, on the house, used on your ${name}` };
+  return {
+    title: TICKET_TITLE,
+    line: `On your ${name}`,
+    label: `Free drink, on the house, used on your ${name}`,
+  };
 }
 
 export function pillView(order: { count: number; total: Cents }, tabOpen: boolean) {

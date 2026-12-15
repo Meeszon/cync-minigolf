@@ -44,7 +44,7 @@ The title rises after 60 ms, the line after 150, the tile pops after 240.
 
 ### Coupon ticket
 
-Under the title while the round's coupon is unused, 20 under it; not a button. 342 × 96, radius 20, notches at x 76, a 76 stub in the player's print colour with a cup. "On the house" / "Free drink" / "Pick any drink, it’s on us" → "On your Lemonade"; its dashed circle fills with the print colour and a check. Lands from −14 at .97 scale (460 ms after 120), the first time Order shows that coupon; after "Order your drink" it is already in place. It covers one drink, the priciest in the order.
+Under the title while the round's coupon is unused, 20 under it; not a button. 342 × 76, radius 20, notches at x 64, a 64 stub in the player's print colour with a 32 cup. Two lines in the menu cards' voice: "Free drink" (16/21 semibold) over "Any drink, on the house" (13/18 muted), which becomes "On your Lemonade" once a drink uses it; a 24 dashed circle at the right fills with the print colour and a check. Lands from −14 at .97 scale (460 ms after 120), the first time Order shows that coupon; after "Order your drink" it is already in place. It covers one drink, the priciest in the order.
 
 ### Your order
 
@@ -83,6 +83,7 @@ A layer over the screen (opacity 240 ms, rise 24 in 360 ms): × and "Your table"
   - Pill 20 above the nav (board 16, bottom 122 → 126); the list ends a section (32) over the pill, 108 above the nav (board 220 from the bottom, 114 above the nav, 42 over the pill).
   - Your order: the sums box 20 under the lines (board 12 + 4 = 16); the note 12 over the tile (board 8, bottom 180 → 184); the refusal's room 70 (was 58), so the list's end stands as far over the stack in every state. The sums box padded 20 top and bottom (board 14 and 16), its parts 12 apart (board 10), Subtotal / Tax 6 apart (board 2).
   - Sheets: the box padded 20 top and bottom (board 16), its parts 12 apart (board 10); a receipt's lines 6 apart (board 10), the sums 6 (board 2); Your tab's orders 12 apart (board 16, and 16 to the line under them). The note under a box 12 (board 14), the quiet button 12 under the main one (board 12, kept), the refusal 12 over Pay (board 20). Add a card: fields 12 apart (board 10), the buttons 20 under the fields' line (board 16) and 12 apart (board 10). On a 375 × 812 phone Add a card is 10 taller and still rests 6 over the keyboard; the box gives way and scrolls in a long receipt or tab.
+- Coupon ticket (owner, 15 Dec, the Card pick from the prototypes): 76 high with a 64 stub and a 32 cup (board 96, 76 and 41), two lines ("Free drink" / "Any drink, on the house") in the cards' type instead of the board's three ("On the house" caps, "Free drink" 18 bold, "Pick any drink, it’s on us"); the circle 24 (board 28). The tabs still stand 32 under it.
 - Cards (owner, 15 Dec: "the pictures feel too big, the screen cramped"): 96 high with a 72 picture (board 104 and 88). The words get 16 more width (on a 375 screen 97 instead of 81 next to the full stepper), and the bottle's top lines up with the name. Every item shows a bottle photo for now (owner, 15 Dec: "I only want to see images"); the board draws each item. Your order's lines are the same card.
 
 ## Rules
