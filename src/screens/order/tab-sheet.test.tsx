@@ -18,6 +18,12 @@ async function openTab() {
   await mockBar.store.ready;
   const state = mockBar.store.getState();
   await act(async () => {
+    await state.addCard({
+      number: '4242 4242 4242 4242',
+      expires: '08/28',
+      cvc: '123',
+      zip: '10001',
+    });
     state.setRound({ hole: 3, coupon: false });
     state.add('cola');
     state.add('lemonade');
@@ -52,7 +58,7 @@ describe('TabSheet', () => {
     expect(screen.getByLabelText('Paying')).toBeOnTheScreen();
 
     await act(async () => mockBar.paid({ ok: true }));
-    expect(mockBar.store.getState().tab).toBeNull();
+    expect(mockBar.store.getState()).toMatchObject({ tab: null, cards: [] });
     expect(screen.getByText('Tab closed')).toBeOnTheScreen();
     expect(screen.getByText('1 order this round')).toBeOnTheScreen();
     expect(screen.getByText('Visa •••• 4242 · receipt sent to your email')).toBeOnTheScreen();

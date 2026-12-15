@@ -6,6 +6,7 @@ import { ORDER_KEY, createOrderStore } from './order-store';
 import type { OrderRejection, OrderRequest, OrderService } from './types';
 
 const MINUTE = 60_000;
+const visa = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
 const entry = { number: '5555 4444 3333 1111', expires: '09/29', cvc: '987', zip: '10001' };
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -35,7 +36,6 @@ function setup(storage: KeyValueStorage = memoryStorage(), time = 1_000_000) {
   const closeTab = jest.fn<ReturnType<OrderService['closeTab']>, []>(async () => ({ ok: true }));
   const service: OrderService = {
     menu: bar.menu,
-    cards: bar.cards,
     addCard: bar.addCard,
     place: (request) => {
       requests.push(request);
@@ -77,6 +77,7 @@ function setup(storage: KeyValueStorage = memoryStorage(), time = 1_000_000) {
 async function inRound(storage = memoryStorage()) {
   const all = setup(storage);
   await all.store.ready;
+  await all.state().addCard(visa);
   all.state().setRound({ hole: 3, coupon: false });
   return all;
 }
@@ -134,6 +135,7 @@ describe('placing an order', () => {
   it('works at a table outside a round', async () => {
     const { store, state, requests, order } = setup();
     await store.ready;
+    await state().addCard(visa);
     state().setTable(12);
     await expect(order()).resolves.toBe(true);
     expect(requests[0]).toMatchObject({ table: 12, hole: null });
@@ -141,9 +143,10 @@ describe('placing an order', () => {
 
   it('moves an open tab to another card after a decline', async () => {
     const { state, requests, order, accept, refuse } = await inRound();
+    const first = state().cardId;
     await state().addCard(entry);
     const added = state().cardId;
-    state().pickCard('sample');
+    state().pickCard(first);
     await order();
     state().add('fries');
     const declined = state().place();
@@ -172,7 +175,7 @@ describe('placing an order', () => {
     await expect(state().addCard(entry)).resolves.toBe(true);
     expect(state().tab?.card.last4).toBe('1111');
     const closing = state().closeTab(0);
-    state().pickCard('sample');
+    state().pickCard(state().cards[0].id);
     expect(state().tab?.card.last4).toBe('1111');
     await expect(closing).resolves.toMatchObject({ tab: { card: { last4: '1111' } } });
   });
@@ -248,7 +251,8 @@ describe('closing the tab', () => {
     await expect(state().closeTab(20)).resolves.toBeNull();
     await expect(closing).resolves.toMatchObject({ tipPercent: 20, tip: 70, total: 448 });
     expect(closeTab).toHaveBeenCalledTimes(1);
-    expect(state()).toMatchObject({ tab: null, paid: 448, closing: false });
+    expect(state()).toMatchObject({ tab: null, paid: 448, closing: false, cards: [], cardId: '' });
+    await state().addCard(visa);
     await order();
     expect(state().paid).toBeNull();
   });
@@ -271,15 +275,26 @@ describe('closing the tab', () => {
 });
 
 describe('cards', () => {
-  it('starts with the sample card; an added one is picked, the same one only once', async () => {
+  it('starts with none, and an order waits for one', async () => {
+    const { store, state, requests } = setup();
+    await store.ready;
+    expect(state()).toMatchObject({ cards: [], cardId: '' });
+    state().setRound({ hole: 3, coupon: false });
+    state().add('cola');
+    await expect(state().place()).resolves.toBe(false);
+    expect(requests).toHaveLength(0);
+    expect(state().cart).toHaveLength(1);
+  });
+
+  it('picks an added one, the same one only once', async () => {
     const { state } = await inRound();
-    expect(state().cards).toHaveLength(1);
+    const first = state().cardId;
     await expect(state().addCard({ ...entry, zip: '' })).resolves.toBe(false);
     await expect(state().addCard(entry)).resolves.toBe(true);
     const added = state().cardId;
-    state().pickCard('sample');
+    state().pickCard(first);
     state().pickCard('unknown');
-    expect(state().cardId).toBe('sample');
+    expect(state().cardId).toBe(first);
     await state().addCard(entry);
     expect(state().cardId).toBe(added);
     expect(state().cards).toHaveLength(2);
@@ -287,7 +302,7 @@ describe('cards', () => {
 });
 
 describe('after a relaunch', () => {
-  it('brings back the cart, cards, tab and table, not what was paid', async () => {
+  it('brings back the cart, cards, tab and table, not what was paid or its cards', async () => {
     const storage = memoryStorage();
     const first = await inRound(storage);
     await first.state().addCard(entry);
@@ -314,10 +329,10 @@ describe('after a relaunch', () => {
     await settle();
     const third = setup(storage);
     await third.store.ready;
-    expect(third.state()).toMatchObject({ tab: null, paid: null });
+    expect(third.state()).toMatchObject({ tab: null, paid: null, cards: [], cardId: '' });
   });
 
-  it('counts old orders as delivered and drops a tab and table from another day', async () => {
+  it('counts old orders as delivered and drops a tab, table and cards from another day', async () => {
     const storage = memoryStorage();
     const first = await inRound(storage);
     first.state().setTable(12);
@@ -329,7 +344,13 @@ describe('after a relaunch', () => {
     expect(later.state().table).toBe(12);
     const nextDay = setup(storage, first.clock.now + 12 * 60 * MINUTE + 1);
     await nextDay.store.ready;
-    expect(nextDay.state()).toMatchObject({ tab: null, table: null, tableMark: null });
+    expect(nextDay.state()).toMatchObject({
+      tab: null,
+      table: null,
+      tableMark: null,
+      cards: [],
+      cardId: '',
+    });
   });
 
   it('keeps what was done before the saved order came back', async () => {
@@ -378,8 +399,7 @@ describe('after a relaunch', () => {
   ])('starts afresh from %j', async (json) => {
     const { store, state } = setup(memoryStorage({ [ORDER_KEY]: json }));
     await store.ready;
-    expect(state()).toMatchObject({ cart: [], cardId: 'sample', tab: null, table: null });
-    expect(state().cards).toHaveLength(1);
+    expect(state()).toMatchObject({ cart: [], cards: [], cardId: '', tab: null, table: null });
   });
 
   it('clears everything but the round', async () => {
@@ -387,6 +407,12 @@ describe('after a relaunch', () => {
     state().setTable(12);
     await order();
     state().clear();
-    expect(state()).toMatchObject({ tab: null, table: null, cart: [], round: { hole: 3 } });
+    expect(state()).toMatchObject({
+      tab: null,
+      table: null,
+      cart: [],
+      cards: [],
+      round: { hole: 3 },
+    });
   });
 });

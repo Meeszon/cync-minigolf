@@ -40,12 +40,14 @@ jest.mock('./table-scanner', () => ({ TableScanner: () => null }));
 jest.mock('./order-sheets', () => ({ OrderSheets: () => null }));
 
 const { orderStore } = jest.requireMock('@/order/app-order');
+const VISA = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
 
 const hidden = (testID: string) =>
   screen.getByTestId(testID, { includeHiddenElements: true }).props.accessibilityElementsHidden;
 
 async function open() {
   await orderStore.ready;
+  await orderStore.getState().addCard(VISA);
   orderStore.getState().setRound({ hole: 3, coupon: false });
   await render(<OrderScreen centre={{ kind: 'join' }} onBack={jest.fn()} couponPrint={null} />, {
     wrapper: providersFor(),

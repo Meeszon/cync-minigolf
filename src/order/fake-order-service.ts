@@ -6,7 +6,7 @@ import { systemScheduler, type Scheduler } from '@/round/scheduler';
 
 import { cardFrom } from './card';
 import { tabMoney } from './money';
-import type { Cents, Menu, MenuItem, OrderService, PaymentCard, RedeemCoupon } from './types';
+import type { Cents, Menu, MenuItem, OrderService, RedeemCoupon } from './types';
 
 type Row = [id: string, name: string, description: string, price: Cents, picture: string];
 
@@ -50,13 +50,6 @@ export const FAKE_MENU: Menu = [
     ['softServe', 'Soft serve', 'Vanilla, cone', 375, 'lemonade'],
   ]),
 ];
-
-export const SAMPLE_CARD: PaymentCard = {
-  id: 'sample',
-  brand: 'visa',
-  last4: '4242',
-  expires: '08/28',
-};
 
 const PLACE_MS = 1100;
 const PLACE_FREE_MS = 600;
@@ -106,7 +99,6 @@ export function createFakeOrderService({
 
   const service: OrderService = {
     menu: async () => FAKE_MENU,
-    cards: async () => [SAMPLE_CARD],
     async addCard(entry) {
       // Only the brand, last four and expiry come back, as from a real provider.
       const card = cardFrom(entry, `card-${now().toString(36)}-${++added}`);

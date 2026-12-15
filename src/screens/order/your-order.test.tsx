@@ -27,9 +27,14 @@ const handlers = () => ({
   onPlaced: jest.fn(),
 });
 
-async function withOrder() {
+async function withOrder(card = true) {
   await mockBar.store.ready;
-  await act(() => {
+  await act(async () => {
+    mockBar.store.getState().clear();
+    if (card)
+      await mockBar.store
+        .getState()
+        .addCard({ number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' });
     mockBar.store.getState().setRound({ hole: 3, coupon: false });
     mockBar.store.getState().add('cola');
     mockBar.store.getState().add('cola');
@@ -56,6 +61,16 @@ describe('YourOrder', () => {
     await act(async () => mockBar.placed({ ok: true, id: 'o1', at: Date.now() }));
     expect(on.onPlaced).toHaveBeenCalledTimes(1);
     expect(mockBar.store.getState().tab?.orders).toHaveLength(1);
+  });
+
+  it('asks for a card before the first order', async () => {
+    await withOrder(false);
+    const on = handlers();
+    await render(<YourOrder {...on} />, { wrapper: providersFor() });
+    expect(screen.getByText('Add a card')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('order-place'));
+    expect(on.onCards).toHaveBeenCalledTimes(1);
+    expect(mockBar.store.getState().placing).toBe(false);
   });
 
   it('says a card was declined, and that note opens the cards', async () => {

@@ -54,7 +54,8 @@ export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrd
   const [failed, setFailed] = useState(false);
   if (failed && current.refused === null) setFailed(false);
   const refused = failed ? order.refused : null;
-  const card = order.tab?.card ?? order.cards.find((c) => c.id === order.cardId) ?? order.cards[0];
+  const card =
+    order.tab?.card ?? order.cards.find((c) => c.id === order.cardId) ?? order.cards[0] ?? null;
   const room = refused ? layout.refusedRoom : order.tab ? 0 : layout.noteRoom;
 
   const step = (change: () => void) => {
@@ -64,6 +65,10 @@ export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrd
   const place = async () => {
     if (view.nowhere) {
       onScan();
+      return;
+    }
+    if (!card) {
+      onCards();
       return;
     }
     setFailed(false);

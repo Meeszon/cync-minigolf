@@ -6,6 +6,7 @@ import { DevAction, DevActions, DevRow, DevSection, DevSwitch } from './dev-ui';
 import { orderControls } from './fake-controls';
 
 const DEV_TABLE = 12;
+const DEV_CARD = { number: '4242 4242 4242 4242', expires: '12/30', cvc: '123', zip: '10001' };
 
 export function OrderSection() {
   const orders = useOrder((s) => s.tab?.orders.length ?? 0);
@@ -26,6 +27,11 @@ export function OrderSection() {
         <DevAction
           label={`Set table ${DEV_TABLE}`}
           onPress={() => orderStore.getState().setTable(DEV_TABLE)}
+        />
+        <DevAction
+          label="Add a test card"
+          disabled={busy}
+          onPress={() => void orderStore.getState().addCard(DEV_CARD)}
         />
         <DevAction
           tone="danger"

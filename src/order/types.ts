@@ -99,8 +99,6 @@ export type CardRejection = 'declined' | 'unreachable';
 export interface OrderService {
   /** What the venue sells now. */
   menu(): Promise<Menu>;
-  /** The cards on file for this phone's guest. */
-  cards(): Promise<readonly PaymentCard[]>;
   /**
    * Hands what was typed to the payment provider, which keeps the number and gives back the card
    * to charge, its id the provider's token. A provider with its own fields or Apple Pay sheet
@@ -150,7 +148,9 @@ export interface OrderState {
   menu: Menu | null;
   cart: readonly OrderLine[];
   category: MenuCategoryId;
+  /** Added this visit; guests have no account, so none are on file. */
   cards: readonly PaymentCard[];
+  /** '' with no card. */
   cardId: string;
   tab: Tab | null;
   /** What the last tab came to, until the next order. */
@@ -170,13 +170,13 @@ export interface OrderState {
   remove(item: MenuItemId): void;
   /** An open tab moves to it; ignored while placing or closing. */
   pickCard(id: string): void;
-  /** Saves and picks it; false when the provider refuses it, or while placing or closing. */
+  /** Keeps it for this visit and picks it; false when the provider refuses it, or while placing or closing. */
   addCard(entry: CardEntry): Promise<boolean>;
   /** null: back to where you are playing. */
   setTable(table: number | null): void;
-  /** True once the order is in; the cart is then empty. */
+  /** True once the order is in; the cart is then empty. False without a card. */
   place(): Promise<boolean>;
-  /** Pays the tab; its final lines stay readable through the returned value. */
+  /** Pays the tab and ends the visit, so the cards go; the returned value keeps its lines. */
   closeTab(tipPercent: number): Promise<ClosedTab | null>;
   setRound(round: OrderRound | null): void;
   setTableMark(mark: TableMark): void;

@@ -12,7 +12,8 @@ import { usePickedFade } from './choice-row';
 import { yourOrderLayout as layout } from './your-order-layout';
 
 interface TabTileProps {
-  card: PaymentCard;
+  /** null: no card added yet. */
+  card: PaymentCard | null;
   /** With a tab open: what it comes to with this order. */
   tabAfter: string | null;
   /** The card was declined: a ring points at it. */
@@ -26,14 +27,13 @@ export function TabTile({ card, tabAfter, ringed, onPress }: TabTileProps) {
   const ring = usePickedFade(ringed);
   const shape = { borderRadius: theme.radii.lg };
   const top = tabAfter ? 'On your tab' : 'Open a tab on';
+  const named = card ? cardLabel(card) : 'a card you add';
   return (
     <PressableScale
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={
-        tabAfter
-          ? `${top}, ${cardLabel(card)}, ${tabAfter} with this order`
-          : `${top} ${cardLabel(card)}`
+        tabAfter ? `${top}, ${named}, ${tabAfter} with this order` : `${top} ${named}`
       }
       accessibilityHint={tabAfter ? 'Opens your tab' : 'Opens your cards'}
       testID="order-tile"
@@ -44,7 +44,7 @@ export function TabTile({ card, tabAfter, ringed, onPress }: TabTileProps) {
           {top}
         </ThemedText>
         <ThemedText variant="orderRowBold" numberOfLines={1}>
-          {cardShort(card)}
+          {card ? cardShort(card) : 'Add a card'}
         </ThemedText>
       </View>
       {tabAfter ? (

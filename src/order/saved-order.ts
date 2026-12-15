@@ -98,12 +98,12 @@ function markFrom(value: unknown): TableMark | null {
   return { at, joinCode, holes: Object.fromEntries(holes) };
 }
 
-export function writeOrder(state: SavedOrder): string {
+export function writeOrder(state: SavedOrder, now: number): string {
   const { cart, cards, cardId, tab, table, tableMark } = state;
-  return JSON.stringify({ cart, cards, cardId, tab, table, tableMark });
+  return JSON.stringify({ cart, cards, cardId, tab, table, tableMark, savedAt: now });
 }
 
-/** Only the parts that are right; a table from another day is let go, like the tab. */
+/** Only the parts that are right; a table or cards from another day are let go, like the tab. */
 export function readOrder(
   json: string | null,
   now: number,
@@ -120,7 +120,8 @@ export function readOrder(
   const cart = linesFrom(raw.cart, menu);
   if (cart) saved.cart = cart;
   const cards = listOf(raw.cards, cardFrom);
-  if (cards?.length) {
+  const sameVisit = isTime(raw.savedAt) && now - raw.savedAt <= DAY_OVER;
+  if (cards?.length && sameVisit) {
     saved.cards = cards;
     saved.cardId = (cards.find((card) => card.id === raw.cardId) ?? cards[0]).id;
   }

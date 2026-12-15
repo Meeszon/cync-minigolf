@@ -51,7 +51,7 @@ Under the title while the round's coupon is unused, 20 under it; not a button. 3
 - From 32 under the header, 12 apart; the sums box 20 under the last line. Lines are the menu's card without the detail line: name, price, − n + with both buttons glass. Emptying the order glides back to the menu.
 - Money: Subtotal, Coupon if any, Sales tax, a line, Total (24/30). The same fade, gone 164 above the bottom.
 - The bottom stack is 12 apart: the button, the tile over it, the note or the refusal over the tile; the list's end keeps the same 74 over the stack's top whichever shows.
-- First order: "Opens a tab. Pay once, when you’re done." (bottom 184); a 64 tile (bottom 108) "Open a tab on / Visa 4242 ›" opens the cards; "Open tab · $X" (bottom 40).
+- First order: "Opens a tab. Pay once, when you’re done." (bottom 184); a 64 tile (bottom 108) "Open a tab on / Visa 4242 ›" opens the cards; "Open tab · $X" (bottom 40). With no card yet the tile reads "Open a tab on / Add a card ›" and Open tab opens Add a card.
 - With a tab: the tile says "On your tab / Visa 4242" with the total after this order and opens Your tab; "Add to tab · $X". "Free" in place of $0.
 - Nowhere to bring it: the button says "Scan your table" and opens the scanner.
 - Busy: a spinner, about 1.1 s (600 ms when it is free).
@@ -63,8 +63,8 @@ The app's sheet, at most the screen − 80 high (padding 28 20 20, the app's).
 
 - Vertical rhythm, the menu's three steps (`orderSheetLayout`): 20 between a sheet's parts (title → chips or box, chips → box, box → buttons); 12 from a box to the small line under it, between the buttons at the foot (button → quiet button, the refusal over Pay), between the blocks in a box (lines, rule, sums, rule, total; the tab's orders) and between the card form's fields (12 across too). Inside a block the type's own: title → its line 6, the rows of a block (lines, sums, an order's time and its lines) 6, the chip's 2. The dark box is padded 20 top and bottom, 18 at the sides, as is Your order's sums box; a box of tall rows (cards, Bring it to) only 4, the rows carry their own room.
 
-- **Open a tab on:** cards only, 64-high rows: a white 40 brand circle, "Visa •••• 4242", "Expires 08/28", a radio tick; "Add a card" with a dashed circle; Cancel.
-- **Add a card** (in the same sheet): number in fours, MM/YY, CVC, ZIP; 52-high fields, radius 16; "Saved on this phone for your next order."; Add card / Back. A first digit 2 or 5 is Mastercard, else Visa. Only the brand, last four and expiry are kept.
+- **Open a tab on:** the cards added this visit (none at first: guests have no account), 64-high rows: a white 40 brand circle, "Visa •••• 4242", "Expires 08/28", a radio tick; "Add a card" with a dashed circle; Cancel.
+- **Add a card** (in the same sheet): number in fours, MM/YY, CVC, ZIP; 52-high fields, radius 16; "Kept for this visit only."; Add card / Back (with no card yet it opens on its own and Back closes the sheet). A first digit 2 or 5 is Mastercard, else Visa. Only the brand, last four and expiry are kept.
 - **Receipt:** "Today, 7:54 PM · Table 12", the lines, the coupon, Subtotal, Sales tax, Total, "On your tab · Visa •••• 4242", Done.
 - **Your tab:** "On Visa •••• 4242"; per order its time (· Table N), Being prepared or Delivered, and its items; "So far, incl. tax"; Close tab / Keep ordering.
 - **Close tab:** "Tip once, for everything on the tab"; No tip / 15 / 18 / 20% with amounts, 18% at first, on the subtotal minus the coupon; Tab so far, Tip (18%), Total; Pay $X / Back.
@@ -88,7 +88,7 @@ A layer over the screen (opacity 240 ms, rise 24 in 360 ms): × and "Your table"
 
 ## Rules
 
-- The first order opens a tab on a card: held, not charged. Later orders go on it; one tip and one payment when you close it. Staff close a tab left open at the end of the day.
+- The first order opens a tab on a card: held, not charged. Later orders go on it; one tip and one payment when you close it. Closing it ends the visit: the cards added go with it. Staff close a tab left open at the end of the day.
 - An order is being prepared until it is delivered: 9 s in the fake service, or one more hole played, or 90 min.
 - A table holds until your ball is on the next tee; then orders follow your ball again. A table's code scanned with the phone's own camera opens Order with the table set.
 - Money is in cents. Sales tax is per venue (8%), on the subtotal minus the coupon.

@@ -108,7 +108,7 @@ export function CardForm({ onAdd, onBack }: CardFormProps) {
           testID="card-zip"
         />
         <ThemedText variant="couponLine" color={theme.colors.textSecondary} style={styles.saved}>
-          Saved on this phone for your next order.
+          Kept for this visit only.
         </ThemedText>
       </Animated.View>
       <SheetButtons>

@@ -1,16 +1,18 @@
 import type { SendResult } from '@/round';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
 
-import { FAKE_MENU, SAMPLE_CARD, createFakeOrderService } from './fake-order-service';
+import { FAKE_MENU, createFakeOrderService } from './fake-order-service';
 import { orderMoney } from './money';
-import type { MenuItemId, OrderRequest } from './types';
+import type { MenuItemId, OrderRequest, PaymentCard } from './types';
+
+const card: PaymentCard = { id: 'c', brand: 'visa', last4: '4242', expires: '08/28' };
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 const request = (freeItem: MenuItemId | null = null): OrderRequest => {
   const lines = [{ item: 'cola' as const, count: 1 }];
   const money = orderMoney(FAKE_MENU, lines, freeItem, 8);
-  return { lines, money, freeItem, table: null, hole: 1, card: SAMPLE_CARD };
+  return { lines, money, freeItem, table: null, hole: 1, card };
 };
 
 function setup(redeemed: SendResult = { ok: true }) {
@@ -25,10 +27,9 @@ function setup(redeemed: SendResult = { ok: true }) {
 }
 
 describe('the fake bar', () => {
-  it('gives the menu and the sample card, and keeps a typed number to itself', async () => {
+  it('gives the menu, and keeps a typed number to itself', async () => {
     const { service } = setup();
     await expect(service.menu()).resolves.toBe(FAKE_MENU);
-    await expect(service.cards()).resolves.toEqual([SAMPLE_CARD]);
     const entry = { number: '5555 4444 3333 1111', expires: '09/29', cvc: '987', zip: '10001' };
     const added = await service.addCard(entry);
     expect(added).toEqual({

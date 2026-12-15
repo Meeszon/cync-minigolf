@@ -49,7 +49,8 @@ function CardSteps({ title, open, onClose, cardHeight }: CardStepsProps) {
   const cardId = useOrder((s) => s.cardId);
   const pickCard = useOrder((s) => s.pickCard);
   const addCard = useOrder((s) => s.addCard);
-  const [adding, setAdding] = useState(false);
+  // With no card yet there is nothing to pick: Add a card comes first.
+  const [adding, setAdding] = useState(cards.length === 0);
 
   const pick = (id: string) => {
     pickCard(id);
@@ -63,6 +64,10 @@ function CardSteps({ title, open, onClose, cardHeight }: CardStepsProps) {
   };
 
   const back = () => {
+    if (cards.length === 0) {
+      onClose();
+      return;
+    }
     Keyboard.dismiss();
     setAdding(false);
   };

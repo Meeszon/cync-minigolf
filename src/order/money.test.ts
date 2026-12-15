@@ -1,6 +1,8 @@
-import { FAKE_MENU as menu, SAMPLE_CARD } from './fake-order-service';
+import { FAKE_MENU as menu } from './fake-order-service';
 import { countOf, freeItemOf, orderMoney, tabMoney, tipOf, usd } from './money';
-import type { OrderLine, PlacedOrder, Tab } from './types';
+import type { OrderLine, PaymentCard, PlacedOrder, Tab } from './types';
+
+const card: PaymentCard = { id: 'c', brand: 'visa', last4: '4242', expires: '08/28' };
 
 const lines: OrderLine[] = [
   { item: 'fries', count: 2 },
@@ -42,7 +44,7 @@ describe('money', () => {
       hole: 1,
       delivered: true,
     });
-    const tab: Tab = { card: SAMPLE_CARD, orders: [order('whiteWine'), order(null)] };
+    const tab: Tab = { card, orders: [order('whiteWine'), order(null)] };
     expect(tabMoney(tab)).toEqual({ subtotal: 7600, discount: 900, tax: 536, total: 7236 });
     expect(tipOf(tab, 18)).toBe(1206);
     expect(tipOf(tab, 0)).toBe(0);
