@@ -24,7 +24,8 @@ import { statsLayout } from './stats-layout';
 import { PERIODS, statsView, type StatsHistory } from './stats-view';
 
 interface StatsScreenProps {
-  history: StatsHistory;
+  /** Null while the venue's history loads: the ground, header and nav show alone. */
+  history: StatsHistory | null;
   now: number;
   /** The screen it came from. */
   centre: NavCentre;
@@ -50,7 +51,7 @@ export function StatsScreen({
   const help = useHelpSheet();
   const { later, clear } = useTimeline(reduceMotion);
   const [period, setPeriod] = useState<Period>('today');
-  const view = useMemo(() => statsView(history, period, now), [history, now, period]);
+  const view = useMemo(() => history && statsView(history, period, now), [history, now, period]);
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => scrollY.set(event.contentOffset.y));
   const { nav } = statsLayout;
@@ -82,20 +83,24 @@ export function StatsScreen({
               paddingBottom: navSpace + nav.listEnd,
             }}
           >
-            <StatNumbers cells={view.cells} />
-            <View style={{ marginTop: statsLayout.periodAbove }}>
-              <SegmentedTabs
-                segments={PERIODS}
-                active={period}
-                onPick={pick}
-                width={width - 2 * theme.layout.screenInset}
-                accessibilityLabel="Period"
-                testID="period"
-              />
-            </View>
-            <View style={{ marginTop: statsLayout.railAbove }}>
-              <RankRail rows={view.rail} empty={view.empty} period={period} />
-            </View>
+            {view && (
+              <>
+                <StatNumbers cells={view.cells} />
+                <View style={{ marginTop: statsLayout.periodAbove }}>
+                  <SegmentedTabs
+                    segments={PERIODS}
+                    active={period}
+                    onPick={pick}
+                    width={width - 2 * theme.layout.screenInset}
+                    accessibilityLabel="Period"
+                    testID="period"
+                  />
+                </View>
+                <View style={{ marginTop: statsLayout.railAbove }}>
+                  <RankRail rows={view.rail} empty={view.empty} period={period} />
+                </View>
+              </>
+            )}
           </Animated.ScrollView>
         </EdgeFade>
       </GlideView>

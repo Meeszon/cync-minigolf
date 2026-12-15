@@ -19,7 +19,7 @@ export function daysBefore(now: number, days: number): number {
 }
 
 /** Today, or the last 7 or 30 days counting today. */
-export function periodStart(period: Period, now: number): number {
+function periodStart(period: Period, now: number): number {
   return daysBefore(now, PERIOD_DAYS[period] - 1);
 }
 

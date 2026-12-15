@@ -1,6 +1,6 @@
 export type BallId = string;
 
-export interface Hole {
+interface Hole {
   number: number;
   par: number;
 }
@@ -63,36 +63,36 @@ export interface BallHoledEvent extends SensorBase {
 }
 
 /** At least 1 on a hole the ball is done with; 0 only while it is still playing the hole. */
-export interface ScoreFixedEvent extends EventBase {
+interface ScoreFixedEvent extends EventBase {
   type: 'scoreFixed';
   hole: number;
   ball: BallId;
   strokes: number;
 }
 
-export interface PlayerJoinedEvent extends EventBase {
+interface PlayerJoinedEvent extends EventBase {
   type: 'playerJoined';
   ball: BallId;
 }
 
-export interface PlayerReleasedEvent extends EventBase {
+interface PlayerReleasedEvent extends EventBase {
   type: 'playerReleased';
   ball: BallId;
 }
 
 /** An empty name goes back to the ball's colour. */
-export interface PlayerNamedEvent extends EventBase {
+interface PlayerNamedEvent extends EventBase {
   type: 'playerNamed';
   ball: BallId;
   name: string;
 }
 
-export interface RoundEndedEvent extends EventBase {
+interface RoundEndedEvent extends EventBase {
   type: 'roundEnded';
 }
 
 /** The coupon belongs to the round: any phone may redeem it; only the first counts. */
-export interface CouponRedeemedEvent extends EventBase {
+interface CouponRedeemedEvent extends EventBase {
   type: 'couponRedeemed';
 }
 
@@ -170,7 +170,7 @@ export interface Coupon {
   redeemed: boolean;
 }
 
-export type RoundStatus = 'notStarted' | 'playing' | 'ended';
+type RoundStatus = 'notStarted' | 'playing' | 'ended';
 
 export interface GameState {
   status: RoundStatus;

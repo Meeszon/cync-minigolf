@@ -7,9 +7,9 @@ import { systemScheduler, type Scheduler } from '@/round/scheduler';
 import { tabMoney } from './money';
 import type { Cents, OrderService, RedeemCoupon } from './types';
 
-export const PLACE_MS = 1100;
-export const PLACE_FREE_MS = 600;
-export const DELIVER_MS = 9000;
+const PLACE_MS = 1100;
+const PLACE_FREE_MS = 600;
+const DELIVER_MS = 9000;
 
 interface FakeOrderOptions {
   redeemCoupon: RedeemCoupon;

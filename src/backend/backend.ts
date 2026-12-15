@@ -1,6 +1,7 @@
 import type { Course, CourseId } from '@/domain';
 import type { OrderService, RedeemCoupon } from '@/order/types';
 import type { KeyValueStorage, RoundService } from '@/round';
+import type { StatsService } from '@/stats/types';
 
 export interface RoundServiceSetup {
   /** Keeps what the phone needs across relaunches. */
@@ -20,4 +21,5 @@ export interface OrderServiceSetup {
 export interface Backend {
   roundService(setup: RoundServiceSetup): RoundService;
   orderService(setup: OrderServiceSetup): OrderService;
+  statsService(): StatsService;
 }

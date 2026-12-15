@@ -2,7 +2,7 @@ import type { Edges } from '@/components/edge-fade';
 import { cosineRamp, type Stop } from '@/components/edge-fade-stops';
 
 /** `FadeEdges` down a box `height` high whose top is at `top`. */
-export function screenFadeStops(edges: Edges, top: number, height: number): Stop[] {
+function screenFadeStops(edges: Edges, top: number, height: number): Stop[] {
   const { topGone = 0, topFull, bottomGone, bottomFull } = edges;
   return [
     [top, 0],

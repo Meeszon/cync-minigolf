@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 /** Under reduced motion the order of things stays but nothing lingers. */
-export function reducedDelay(ms: number): number {
+function reducedDelay(ms: number): number {
   return ms >= 1000 ? 1000 : Math.min(ms, 60);
 }
 

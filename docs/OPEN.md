@@ -118,12 +118,8 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 
 - **Stats header buttons** (designer): the board has Help left and Profile right; the app has no Profile and puts Help right on every screen. Built: the venue's mark left (as on Join and Return balls), "Course stats", Help right. Confirm, or pick a left button.
 - **Hole stats and the strip outside a round** (designer): the owner keeps Stats out of the round, so Hole stats and the 18-hole strip (which belong to the hole being played) are not built and the title is not a switch. Are they gone for good, or do they come back somewhere (Results, Scores)?
-- **Stats data** (backend): no venue history exists. Built: rounds generated per venue and day, seeded by date (`src/stats/venue-history.ts`), plus this phone's own finished rounds kept on the phone. The backend decides where the venue's finished rounds come from, how far back, and whether a player's round counts once per player or once per round.
+- **Stats data** (backend): no venue history exists. Built: rounds generated per venue and day, seeded by date (`src/stats/fake-stats-service.ts`, behind `StatsService`), plus this phone's own finished rounds kept on the phone. The backend decides where the venue's finished rounds come from, how far back, and whether a player's round counts once per player or once per round.
 - **Empty period** (designer): early in the day nobody may have finished a round. Built: zeros and one line in the rail, "No rounds finished yet today." Not designed.
-
-## Code
-
-- **VenueLogo** (owner): `src/components/venue-logo.tsx` is not used by any screen. Keep it for a later screen (Order, Stats, the share cards) or delete it.
 
 ## Later features
 

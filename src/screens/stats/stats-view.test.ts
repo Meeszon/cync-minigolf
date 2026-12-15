@@ -84,14 +84,14 @@ describe('statsHistory', () => {
   it('adds this phone’s rounds at this venue, the last one as your group', () => {
     const elsewhere = { ...mine, id: 'par', venueId: 'par', endedAt: NOW - HOUR / 2 };
     const earlier = { ...mine, id: 'earlier', endedAt: NOW - 3 * HOUR };
-    const { rounds, yourGroup } = statsHistory('cync', NOW, [earlier, mine, elsewhere]);
+    const { rounds, yourGroup } = statsHistory([venue], 'cync', NOW, [earlier, mine, elsewhere]);
     expect(yourGroup).toBe('mine');
-    expect(rounds.map((r) => r.id)).toEqual(expect.arrayContaining(['mine', 'earlier']));
+    expect(rounds.map((r) => r.id)).toEqual(expect.arrayContaining(['v', 'mine', 'earlier']));
     expect(rounds.map((r) => r.id)).not.toContain('par');
   });
 
   it('has no group before this phone has finished a round here', () => {
-    expect(statsHistory('cync', NOW, []).yourGroup).toBeUndefined();
+    expect(statsHistory([venue], 'cync', NOW, []).yourGroup).toBeUndefined();
   });
 });
 

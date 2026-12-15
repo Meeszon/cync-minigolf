@@ -1,5 +1,6 @@
 import { gameState, type BallId, type Round, type RoundEvent } from '@/domain';
 
+// eslint-disable-next-line import/no-restricted-paths -- the real words, until the copy catalogue exists
 import { SCORES_COPY } from '@/screens/scores-copy';
 
 import { cellOf, formatVsPar, heatOf, scoresView } from './scores-view';

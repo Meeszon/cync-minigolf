@@ -29,7 +29,7 @@ import { isNameField, ONBOARDING_NAMING, ROUND_NAMING, type GroupRow } from './g
 import type { useGroupNames } from './use-group-names';
 
 /** Your group's entrance, in ms after Continue, timed to the ball rolling into your seat. */
-export const GROUP_IN = {
+const GROUP_IN = {
   heading: 450,
   rows: 520,
   stagger: [0, 40, 70, 90, 105, 115],

@@ -90,4 +90,14 @@ describe('StatsScreen', () => {
     await fireEvent.press(screen.getByTestId('nav-centre'));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
+
+  it('shows only the header and nav while the history loads', async () => {
+    await render(
+      <StatsScreen history={null} now={NOW} centre={{ kind: 'join' }} onBack={jest.fn()} />,
+      { wrapper: providersFor() },
+    );
+    expect(screen.getByText('Course stats')).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Today' })).toBeNull();
+    expect(screen.getByTestId('nav-centre')).toBeTruthy();
+  });
 });

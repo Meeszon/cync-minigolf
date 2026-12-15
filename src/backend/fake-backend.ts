@@ -1,8 +1,9 @@
-// Until the backend exists, the simulator is the round service and a fake runs the bar
-// (docs/DECISIONS.md, Data source).
+// Until the backend exists, the simulator is the round service, a fake runs the bar and the
+// venue's history is generated (docs/DECISIONS.md, Data source).
 
 import { createFakeOrderService } from '@/order/fake-order-service';
 import { createSimulator, deskRoundFrom } from '@/round/simulator';
+import { createFakeStatsService } from '@/stats/fake-stats-service';
 
 import type { Backend } from './backend';
 import { devControls } from './dev-controls';
@@ -26,4 +27,5 @@ export const fakeBackend: Backend = {
     devControls.order = bar.controls;
     return bar.service;
   },
+  statsService: createFakeStatsService,
 };

@@ -1,7 +1,7 @@
 import { cleanName, colorsOf, type Ball, type BallId, type Player } from '@/domain';
 
 /** joined: claimed on another phone, only they name it; open: unclaimed, any phone names it. */
-export type GroupRowKind = 'you' | 'joined' | 'open';
+type GroupRowKind = 'you' | 'joined' | 'open';
 
 export interface GroupRow {
   ball: BallId;

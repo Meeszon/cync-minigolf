@@ -29,7 +29,7 @@ export const PICK_TIMING = {
 } as const;
 
 /** What the screen does with the ball; the flow says when. */
-export interface HeroControls {
+interface HeroControls {
   rise: (ball: BallId) => void;
   back: (ball: BallId) => void;
   /** Your name → Your group. */

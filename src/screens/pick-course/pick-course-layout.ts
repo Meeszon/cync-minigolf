@@ -52,7 +52,7 @@ export function pickCourseFrame(headerBottom: number, buttonTop: number): PickCo
 }
 
 /** Both cutouts' 500 × 364 box; the island fills `island`, the rest is margin and Slate's baked shadow. */
-export const ISLAND_ART = {
+const ISLAND_ART = {
   width: 500,
   height: 364,
   island: { x: 2, y: 3, width: 448, height: 321 },

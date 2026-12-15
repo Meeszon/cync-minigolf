@@ -37,7 +37,7 @@ export interface VenueColors {
   cupLip: string;
 }
 
-export interface VenueLogo {
+interface VenueLogo {
   /** A monochrome SVG, tinted when drawn. */
   source: number;
   /** For the aspect ratio. */
@@ -68,7 +68,7 @@ export interface VenueBall {
   seatMark: BallMark;
 }
 
-export interface VenueGradients {
+interface VenueGradients {
   ground: Gradient;
   sheet: Gradient;
 }

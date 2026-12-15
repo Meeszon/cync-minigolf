@@ -33,7 +33,7 @@ function ballEffect(): SkRuntimeEffect {
 
 let cup: SkRuntimeEffect | null = null;
 
-export function cupEffect(): SkRuntimeEffect {
+function cupEffect(): SkRuntimeEffect {
   if (!cup) {
     cup = Skia.RuntimeEffect.Make(cupShaderSource());
     if (!cup) throw new Error('The cup shader did not compile.');

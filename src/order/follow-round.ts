@@ -10,7 +10,7 @@ interface RoundSource {
 }
 
 /** From going on to the round until it ends. */
-export function orderRoundOf(
+function orderRoundOf(
   state: Pick<RoundState, 'joinStatus' | 'enteredRound' | 'round' | 'game'>,
   couponOn: boolean,
 ): OrderRound | null {

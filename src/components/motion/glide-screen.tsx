@@ -170,7 +170,7 @@ export function GlideProvider({ value, children }: { value: GlideScreen; childre
   return <GlideContext value={value}>{children}</GlideContext>;
 }
 
-export function useGlide(): GlideScreen | null {
+function useGlide(): GlideScreen | null {
   return use(GlideContext);
 }
 

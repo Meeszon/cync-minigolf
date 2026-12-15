@@ -23,3 +23,9 @@ export interface PhoneRound extends FinishedRound {
   venueId: string;
   joinCode: string;
 }
+
+/** The venue's finished rounds. */
+export interface StatsService {
+  /** The venue's finished rounds of the last 30 days up to `now`, oldest first. */
+  venueHistory(venueId: string, now: number): Promise<FinishedRound[]>;
+}

@@ -6,7 +6,6 @@ import { courseStats, type RailItem } from '@/stats/course-stats';
 import { formatAverage, formatCount, formatVsPar } from '@/stats/format';
 import { lastRound } from '@/stats/phone-rounds';
 import type { FinishedRound, Period, PhoneRound } from '@/stats/types';
-import { venueHistory } from '@/stats/venue-history';
 
 export const PERIODS: readonly Segment<Period>[] = [
   { id: 'today', label: 'Today' },
@@ -26,14 +25,15 @@ export interface StatsHistory {
   yourGroup?: string;
 }
 
-/** The venue's generated history with this phone's own rounds at this venue. */
+/** The venue's history with this phone's own rounds at this venue. */
 export function statsHistory(
+  venueRounds: readonly FinishedRound[],
   venueId: string,
   now: number,
   phoneRounds: readonly PhoneRound[],
 ): StatsHistory {
   const mine = phoneRounds.filter((r) => r.venueId === venueId && r.endedAt <= now);
-  return { rounds: [...venueHistory(venueId, now), ...mine], yourGroup: lastRound(mine)?.id };
+  return { rounds: [...venueRounds, ...mine], yourGroup: lastRound(mine)?.id };
 }
 
 export interface StatCell {

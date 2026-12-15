@@ -2,26 +2,27 @@ import { ballColors } from '@/domain';
 
 import { courseStats } from './course-stats';
 import { daysBefore, startOfDay } from './period';
-import { venueHistory } from './venue-history';
+import { createFakeStatsService } from './fake-stats-service';
 
 const EVENING = new Date(2026, 11, 14, 21, 0).getTime();
 const colorNames = ballColors.map((c) => c.name);
+const { venueHistory } = createFakeStatsService();
 
-describe('venueHistory', () => {
-  it('is the same for the same day, later in the day only adding rounds', () => {
-    const early = venueHistory('cync', new Date(2026, 11, 14, 15, 0).getTime());
-    const late = venueHistory('cync', EVENING);
-    expect(venueHistory('cync', EVENING)).toEqual(late);
+describe('the fake venue history', () => {
+  it('is the same for the same day, later in the day only adding rounds', async () => {
+    const early = await venueHistory('cync', new Date(2026, 11, 14, 15, 0).getTime());
+    const late = await venueHistory('cync', EVENING);
+    expect(await venueHistory('cync', EVENING)).toEqual(late);
     expect(late.slice(0, early.length)).toEqual(early);
     expect(late.length).toBeGreaterThan(early.length);
   });
 
-  it('differs per venue', () => {
-    expect(venueHistory('par', EVENING)).not.toEqual(venueHistory('cync', EVENING));
+  it('differs per venue', async () => {
+    expect(await venueHistory('par', EVENING)).not.toEqual(await venueHistory('cync', EVENING));
   });
 
-  it('holds the last 30 days, oldest first, nothing after now', () => {
-    const rounds = venueHistory('cync', EVENING);
+  it('holds the last 30 days, oldest first, nothing after now', async () => {
+    const rounds = await venueHistory('cync', EVENING);
     const ends = rounds.map((r) => r.endedAt);
     expect(ends).toEqual([...ends].sort((a, b) => a - b));
     expect(Math.min(...ends)).toBeGreaterThanOrEqual(daysBefore(EVENING, 29));
@@ -29,8 +30,8 @@ describe('venueHistory', () => {
     expect(rounds.filter((r) => r.endedAt >= startOfDay(EVENING)).length).toBeGreaterThan(0);
   });
 
-  it('makes believable groups: 2–6 balls of different colours, scores within reason', () => {
-    for (const round of venueHistory('cync', EVENING)) {
+  it('makes believable groups: 2–6 balls of different colours, scores within reason', async () => {
+    for (const round of await venueHistory('cync', EVENING)) {
       expect(round.players.length).toBeGreaterThanOrEqual(2);
       expect(round.players.length).toBeLessThanOrEqual(6);
       const colors = round.players.map((p) => p.color);
@@ -44,8 +45,8 @@ describe('venueHistory', () => {
     }
   });
 
-  it('adds up to numbers like the board’s', () => {
-    const history = venueHistory('cync', EVENING);
+  it('adds up to numbers like the board’s', async () => {
+    const history = await venueHistory('cync', EVENING);
     const month = courseStats(history, 'month', { now: EVENING });
     const today = courseStats(history, 'today', { now: EVENING });
     expect(month.rounds.value).toBeGreaterThan(200);

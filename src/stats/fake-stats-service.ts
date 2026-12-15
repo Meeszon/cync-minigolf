@@ -1,10 +1,10 @@
-// OPEN: Stats data (the backend decides where the venue's finished rounds come from)
+// The venue's history until the backend exists. OPEN: Stats data
 
 import { ballColors } from '@/domain';
 import { createRandom, type Random } from '@/round/simulator/random';
 
 import { daysBefore, HISTORY_DAYS } from './period';
-import type { FinishedPlayer, FinishedRound } from './types';
+import type { FinishedPlayer, FinishedRound, StatsService } from './types';
 
 const NAMES = (
   'Olivia Jake Emma Noah Ava Mason Harper Lucas Ella Owen Grace Henry Lily Jack Mia Leo Sophia ' +
@@ -34,8 +34,14 @@ const HISTORY = {
 
 const HOUR_MS = 60 * 60 * 1000;
 
-/** The venue's finished rounds of the last 30 days up to `now`; the same for the same day. */
-export function venueHistory(venueId: string, now: number): FinishedRound[] {
+export function createFakeStatsService(): StatsService {
+  return {
+    venueHistory: (venueId, now) => Promise.resolve(venueHistory(venueId, now)),
+  };
+}
+
+/** The same for the same day. */
+function venueHistory(venueId: string, now: number): FinishedRound[] {
   const rounds: FinishedRound[] = [];
   for (let back = HISTORY_DAYS - 1; back >= 0; back--) {
     const day = daysBefore(now, back);

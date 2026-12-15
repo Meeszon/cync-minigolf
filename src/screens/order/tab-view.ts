@@ -41,7 +41,7 @@ export const tipOptions = (tab: Tab): TipOption[] =>
     amount: percent === 0 ? '$0' : usd(tipOf(tab, percent)),
   }));
 
-export const tipLabel = (percent: number): string => (percent === 0 ? 'Tip' : `Tip (${percent}%)`);
+const tipLabel = (percent: number): string => (percent === 0 ? 'Tip' : `Tip (${percent}%)`);
 
 export function closingView(tab: Tab, tipPercent: number) {
   const soFar = tabMoney(tab).total;

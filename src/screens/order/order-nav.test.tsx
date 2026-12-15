@@ -4,6 +4,7 @@ import { StyleSheet, type ViewStyle } from 'react-native';
 
 import { gameState, type Round } from '@/domain';
 import { closeOrder, openOrder, orderPage } from '@/navigation/order-page';
+// eslint-disable-next-line import/no-restricted-paths -- checks Order's tabs sit where Join's do
 import { JoinScreen } from '@/screens/join/join-screen';
 import { providersFor } from '@/testing/providers';
 import { layout } from '@/theme/layout';
