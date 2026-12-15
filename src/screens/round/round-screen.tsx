@@ -13,7 +13,7 @@ import type { BallId, GameState, Round } from '@/domain';
 import { HoleInOneLayer, type HoleInOneHandle } from '@/screens/hole-in-one/hole-in-one-layer';
 import { useHoleInOne } from '@/screens/hole-in-one/use-hole-in-one';
 import { useTheme, useVenue } from '@/theme/theme-provider';
-import { useVenueFeatures } from '@/venue/venue-store';
+import { useVenueFeatures } from '@/venue/use-venue-features';
 
 import { FIX_COPY } from './fix-copy';
 import type { ScoreFix } from './fix-view';

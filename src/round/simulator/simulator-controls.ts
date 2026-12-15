@@ -3,13 +3,8 @@ import type { BallId, GameState, Round, RoundEvent } from '@/domain';
 import type { SensorEvent } from './autoplay';
 import type { HoleCount } from './course';
 import { randomSeed } from './random';
-import type {
-  AutoplaySpeed,
-  RoundEnding,
-  Simulator,
-  SimulatorStatus,
-  UnsequencedEvent,
-} from './simulator';
+import type { RoundEnding, Simulator, SimulatorStatus, UnsequencedEvent } from './simulator';
+import type { AutoplaySpeed } from './types';
 
 export class SimulatorControls {
   constructor(private readonly simulator: Simulator) {}

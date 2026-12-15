@@ -82,7 +82,6 @@ export function createFakeOrderService({
 
   return {
     service,
-    /** For the dev tools. */
     controls: {
       card,
       declineNext: (declineNext: boolean) => card.setState({ declineNext }),
@@ -90,3 +89,6 @@ export function createFakeOrderService({
     },
   };
 }
+
+/** For the dev tools. */
+export type FakeOrderControls = ReturnType<typeof createFakeOrderService>['controls'];

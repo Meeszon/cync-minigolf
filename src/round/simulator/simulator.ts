@@ -23,11 +23,8 @@ import {
   type SensorEvent,
 } from './autoplay';
 import type { HoleCount } from './course';
-import type { DeskRound } from './desk-round';
 import { randomSeed } from './random';
-
-export type AutoplaySpeed = 1 | 5 | 20;
-export const AUTOPLAY_SPEEDS: readonly AutoplaySpeed[] = [1, 5, 20];
+import type { AutoplaySpeed, DeskRound } from './types';
 
 /** Both reach the app as `roundEnded`. */
 export type RoundEnding = 'ballsReturned' | 'desk';

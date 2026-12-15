@@ -7,6 +7,17 @@ const noDevTools = {
   group: ['@/dev', '@/dev/*'],
   message: 'Product code does not import the dev tools (src/dev).',
 };
+const onlyTheSeam = {
+  group: [
+    '@/backend/fake-backend',
+    '@/backend/dev-controls',
+    '@/round/simulator',
+    '@/round/simulator/*',
+    '@/order/fake-order-service',
+  ],
+  message:
+    'Product code sees services only through @/backend; fakes and their controls stay behind it.',
+};
 const oneHapticsHome = {
   name: 'expo-haptics',
   message: 'Haptics go through @/components/motion/haptics, the one place that calls expo-haptics.',
@@ -31,6 +42,32 @@ module.exports = defineConfig([
     // The dev tools stay out of the product: only they and their routes import them. Haptics
     // have one home.
     files: ['src/**/*.{ts,tsx}'],
+    ignores: [
+      'src/dev/**',
+      'src/app/dev/**',
+      'src/backend/**',
+      'src/round/simulator/**',
+      'src/order/fake-order-service*',
+      'src/stats/venue-history.ts',
+      'src/**/*.test.{ts,tsx}',
+      'src/testing/**',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [oneHapticsHome], patterns: [noDevTools, onlyTheSeam] },
+      ],
+    },
+  },
+  {
+    files: [
+      'src/backend/**',
+      'src/round/simulator/**',
+      'src/order/fake-order-service*',
+      'src/stats/venue-history.ts',
+      'src/**/*.test.{ts,tsx}',
+      'src/testing/**',
+    ],
     ignores: ['src/dev/**', 'src/app/dev/**'],
     rules: {
       'no-restricted-imports': ['error', { paths: [oneHapticsHome], patterns: [noDevTools] }],

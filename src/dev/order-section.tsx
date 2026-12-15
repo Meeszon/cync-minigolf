@@ -1,8 +1,9 @@
 import { useStore } from 'zustand';
 
-import { orderControls, orderStore, useOrder } from '@/order/app-order';
+import { orderStore, useOrder } from '@/order/app-order';
 
 import { DevAction, DevActions, DevRow, DevSection, DevSwitch } from './dev-ui';
+import { orderControls } from './fake-controls';
 
 const DEV_TABLE = 12;
 

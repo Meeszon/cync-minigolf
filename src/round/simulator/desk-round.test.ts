@@ -1,7 +1,8 @@
 import { createManualScheduler } from '../testing/manual-scheduler';
 import { joinAs } from '../testing/simulator-setup';
 import { createSimulator } from './create-simulator';
-import { DESK_ROUND_DEFAULTS, deskRoundFrom, type DeskRound } from './desk-round';
+import { DESK_ROUND_DEFAULTS, deskRoundFrom } from './desk-round';
+import type { DeskRound } from './types';
 
 describe('deskRoundFrom', () => {
   it('takes the defaults when nothing is set', () => {

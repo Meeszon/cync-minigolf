@@ -23,6 +23,7 @@ All must pass before a commit.
 - `src/components/`: parts used by two or more screens. Generic: no screen names, screen-specific props or copy (text comes in as props).
 - `src/domain/`: pure game rules (events → game state). No React, React Native, theme, components or stores.
 - `src/round/`, `src/order/`, `src/stats/`: data and services per feature. Each fake (simulator, fake checkout, generated history) sits behind the feature's service interface; screens never import a fake directly.
+- `src/backend/`: the one seam that picks each service (fake now, the real backend via `EXPO_PUBLIC_BACKEND`). Product code reaches services only through it (lint enforces this).
 - `src/theme/`: shared tokens (colours, type, spacing, motion). A measurement only one screen uses lives in that screen's `*-layout.ts`.
 - `src/venue/`: per-venue brand, rules and features.
 - `src/dev/`: dev panel and simulator controls, `__DEV__` only. Product code never imports it (lint enforces this).

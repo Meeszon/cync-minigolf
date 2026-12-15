@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { simulatorControls, useRound } from '@/round/app-round';
-import { AUTOPLAY_SPEEDS } from '@/round/simulator';
+import { useRound } from '@/round/app-round';
+import { AUTOPLAY_SPEEDS } from '@/round/simulator/types';
 import { closeOrder } from '@/screens/order/order-page';
 import { useVenueStore } from '@/venue/venue-store';
 
@@ -21,6 +21,7 @@ import {
 } from './dev-actions';
 import { BALL_COUNTS, HOLE_COUNTS, VENUES, type Play } from './dev-options';
 import { DevAction, DevSegmented, DevText, devColors, type DevOption } from './dev-ui';
+import { simulatorControls } from './fake-controls';
 import type { StripScreen } from './strip-plan';
 import { useStripStore } from './strip-store';
 import { turnControls } from './turn-controls';

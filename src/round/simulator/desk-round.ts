@@ -1,15 +1,6 @@
-// The round the front desk has open, so the real Join screen always has a code that works.
+// Reads the desk round from the build settings.
 
-import { AUTOPLAY_SPEEDS, type AutoplaySpeed } from './simulator';
-
-export interface DeskRound {
-  joinCode: string;
-  ballCount: number;
-  /** Autoplay starts at this speed once a phone claims its ball. */
-  speed: AutoplaySpeed;
-  /** Unset: every new round is a different one. */
-  seed?: number;
-}
+import { AUTOPLAY_SPEEDS, type DeskRound } from './types';
 
 export const DESK_ROUND_DEFAULTS = { joinCode: '1234', ballCount: 4, speed: 1 } as const;
 

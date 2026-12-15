@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { roundStore, simulatorControls, useRound } from '@/round/app-round';
-import { AUTOPLAY_SPEEDS, type HoleCount } from '@/round/simulator';
+import { roundStore, useRound } from '@/round/app-round';
+import type { HoleCount } from '@/round/simulator';
+import { AUTOPLAY_SPEEDS } from '@/round/simulator/types';
 import { useVenueStore } from '@/venue/venue-store';
 
 import {
@@ -32,6 +33,7 @@ import {
   devMono,
   type DevOption,
 } from './dev-ui';
+import { simulatorControls } from './fake-controls';
 import { nameOf } from './format';
 import { OrderSection } from './order-section';
 import { RoundReadout } from './round-readout';

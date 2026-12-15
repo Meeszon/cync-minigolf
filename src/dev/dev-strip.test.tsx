@@ -50,6 +50,10 @@ jest.mock('@/round/app-round', () => {
   };
 });
 
+jest.mock('./fake-controls', () => ({
+  simulatorControls: jest.requireMock('@/round/app-round').simulatorControls,
+}));
+
 const app = jest.requireMock('@/round/app-round');
 
 async function joinedRound() {

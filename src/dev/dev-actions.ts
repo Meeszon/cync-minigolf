@@ -4,10 +4,11 @@ import { router } from 'expo-router';
 
 import { gameState, type CourseId } from '@/domain';
 
-import { roundStore, simulatorControls } from '@/round/app-round';
+import { roundStore } from '@/round/app-round';
 import type { HoleCount, SensorEvent } from '@/round/simulator';
 import { useVenueStore } from '@/venue/venue-store';
 
+import { simulatorControls } from './fake-controls';
 import { namesToFill, seatToTake, type StripScreen } from './strip-plan';
 import { courseTee, liveStrokes } from './turn-controls';
 

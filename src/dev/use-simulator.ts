@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { simulatorControls } from '@/round/app-round';
+import { simulatorControls } from './fake-controls';
 
 /** The simulated round's status; null with none. */
 export function useSimulator() {

@@ -1,7 +1,5 @@
 import { create } from 'zustand';
 
-import { useTheme } from '@/theme/theme-provider';
-
 import { DEFAULT_VENUE_ID } from './venues';
 import type { VenueFeatures, VenueId } from './types';
 
@@ -26,9 +24,3 @@ export const useVenueStore = create<VenueState>()((set) => ({
       return { featureOverrides: next };
     }),
 }));
-
-export function useVenueFeatures(): VenueFeatures {
-  const { features } = useTheme().venue;
-  const overrides = useVenueStore((state) => state.featureOverrides);
-  return { ...features, ...overrides };
-}
