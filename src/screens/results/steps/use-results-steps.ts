@@ -2,13 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 
 import { haptics, useSharedValues } from '@/components/motion';
 
+import type { useResultsFireworks } from '../fireworks/use-results-fireworks';
+import type { LeaderboardCardHandle } from '../leaderboard/leaderboard-card';
+import type { PodiumCardHandle } from '../podium/podium-card';
+import type { RaceCardHandle } from '../race/race-card';
+import { RESULTS } from '../results-layout';
 import type { DiscSpots, FlyLayerHandle } from './carry';
-import type { LeaderboardCardHandle } from './leaderboard-card';
-import type { PodiumCardHandle } from './podium-card';
-import type { RaceCardHandle } from './race-card';
-import { RESULTS } from './results-layout';
 import type { Step } from './step-track';
-import type { useResultsFireworks } from './use-results-fireworks';
 import { useStepFade } from './use-step-fade';
 
 interface ResultsStepsOptions {

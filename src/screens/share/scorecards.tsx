@@ -6,14 +6,8 @@ import { cssGradient } from '@/components/ground';
 import { Icon } from '@/components/icon';
 import { useTheme } from '@/theme/theme-provider';
 
-import {
-  Paper,
-  PaperBody,
-  PaperGrid,
-  PaperHead,
-  TotalsList,
-  usePaperText,
-} from './scorecard-paper';
+import { PaperGrid } from './paper-grid';
+import { Paper, PaperBody, PaperHead, TotalsList, usePaperText } from './scorecard-paper';
 import { ShareGlyph } from './share-icons';
 import { SHARE } from './share-layout';
 import { SHARE_COPY, type ShareView } from './share-view';

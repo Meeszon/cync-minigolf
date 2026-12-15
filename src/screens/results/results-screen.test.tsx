@@ -5,8 +5,8 @@ import { gameState, type Round, type RoundEvent } from '@/domain';
 import { providersFor } from '@/testing/providers';
 import { venues } from '@/venue/venues';
 
-import { CLOSE_RESULTS_COPY } from './close-results-sheet';
-import { RESULTS_HEADER_COPY } from './results-header';
+import { CLOSE_RESULTS_COPY } from './header/close-results-sheet';
+import { RESULTS_HEADER_COPY } from './header/results-header';
 import { ResultsScreen } from './results-screen';
 
 // Skia is native; the screen's header and close warning are what is tested here.
@@ -14,11 +14,11 @@ jest.mock('@/components/ground', () => ({
   ...jest.requireActual('@/components/ground'),
   Ground: () => null,
 }));
-jest.mock('./podium-card', () => ({ PodiumCard: () => null }));
-jest.mock('./race-card', () => ({ RaceCard: () => null }));
-jest.mock('./leaderboard-card', () => ({ LeaderboardCard: () => null }));
-jest.mock('./fireworks', () => ({ Fireworks: () => null }));
-jest.mock('./carry', () => ({ FlyLayer: () => null, measureView: async () => null }));
+jest.mock('./podium/podium-card', () => ({ PodiumCard: () => null }));
+jest.mock('./race/race-card', () => ({ RaceCard: () => null }));
+jest.mock('./leaderboard/leaderboard-card', () => ({ LeaderboardCard: () => null }));
+jest.mock('./fireworks/fireworks', () => ({ Fireworks: () => null }));
+jest.mock('./steps/carry', () => ({ FlyLayer: () => null, measureView: async () => null }));
 
 const round: Round = {
   joinCode: '1234',

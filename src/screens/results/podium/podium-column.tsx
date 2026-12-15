@@ -8,8 +8,8 @@ import { crownHeight } from '@/components/crown/crown-shape';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
-import { RESULTS } from './results-layout';
-import { podiumSaid, type PodiumColumn as PodiumColumnView } from './results-view';
+import { RESULTS } from '../results-layout';
+import { podiumSaid, type PodiumColumn as PodiumColumnView } from './podium-view';
 import { useRise } from './use-rise';
 
 /** One place on the podium: the crown, the face, the name and the block. */

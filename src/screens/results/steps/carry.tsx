@@ -13,7 +13,7 @@ import { bezier } from '@/components/motion';
 import type { BallId } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
 
-import { RESULTS } from './results-layout';
+import { RESULTS } from '../results-layout';
 
 interface DiscSpot {
   x: number;

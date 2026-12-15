@@ -5,10 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/theme-provider';
 
-import { measureView } from './carry';
+import type { PodiumCardHandle } from '../podium/podium-card';
+import { measureView } from '../steps/carry';
 import type { FireworkHole } from './fireworks';
 import { planFireworks, type FireworksPlan } from './fireworks-plan';
-import type { PodiumCardHandle } from './podium-card';
 
 const MEASURE_AFTER = 500;
 

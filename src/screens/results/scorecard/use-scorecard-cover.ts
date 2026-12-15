@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { RESULTS } from './results-layout';
+import { RESULTS } from '../results-layout';
 
 /** Mounted while `open`: closing plays out before it goes. */
 export function useScorecardCover(reduceMotion: boolean) {

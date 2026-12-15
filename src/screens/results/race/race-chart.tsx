@@ -9,35 +9,18 @@ import {
   StrokeJoin,
   TileMode,
 } from '@shopify/react-native-skia';
-import { memo, useMemo, useState, type ReactNode } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, {
-  useAnimatedReaction,
-  useAnimatedStyle,
-  useDerivedValue,
-  type SharedValue,
-} from 'react-native-reanimated';
+import { useAnimatedReaction, useDerivedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { BallDot } from '@/components/ball/ball-dot';
-import { Crown } from '@/components/crown/crown';
-import { crownHeight } from '@/components/crown/crown-shape';
 import { ThemedText } from '@/components/themed-text';
 
-import {
-  RACE,
-  axisLabelAt,
-  headsAt,
-  raceX,
-  raceY,
-  type RaceFrame,
-  type RaceGeometry,
-  type RaceHeads,
-} from './race-plan';
-import { RESULTS } from './results-layout';
-import type { RaceView } from './results-view';
-
-const SMALL_CROWN = { width: 18, edge: 3 };
+import { RESULTS } from '../results-layout';
+import { AxisLabel, RaceCrown, RaceHead, RaceTotal } from './race-marks';
+import { RACE, headsAt, raceX, raceY, type RaceFrame, type RaceGeometry } from './race-plan';
+import type { RaceView } from './race-view';
 
 /** The lines, balls, totals and crown of one `frame`. */
 export const RaceChart = memo(function RaceChart({
@@ -168,130 +151,7 @@ export const RaceChart = memo(function RaceChart({
   );
 });
 
-function AxisLabel({
-  q,
-  g,
-  frame,
-  top,
-}: {
-  q: number;
-  g: RaceGeometry;
-  frame: SharedValue<RaceFrame>;
-  top: number;
-}) {
-  const box = 30;
-  const regular = useAnimatedStyle(() => {
-    const a = axisLabelAt(g, frame.get(), q);
-    return {
-      opacity: a.shown && !a.current ? 1 : 0,
-      transform: [{ translateX: a.x - box / 2 }],
-    };
-  });
-  const bold = useAnimatedStyle(() => {
-    const a = axisLabelAt(g, frame.get(), q);
-    return {
-      opacity: a.shown && a.current ? 1 : 0,
-      transform: [{ translateX: a.x - box / 2 }],
-    };
-  });
-  return (
-    <>
-      <Animated.View style={[styles.xLabel, { top, width: box }, regular]}>
-        <ThemedText variant="chartAxis" color={RESULTS.race.axis} style={styles.centre}>
-          {String(q)}
-        </ThemedText>
-      </Animated.View>
-      <Animated.View style={[styles.xLabel, { top, width: box }, bold]}>
-        <ThemedText variant="chartAxisBold" style={styles.centre}>
-          {String(q)}
-        </ThemedText>
-      </Animated.View>
-    </>
-  );
-}
-
-function RaceTotal({
-  index,
-  heads,
-  frame,
-  label,
-}: {
-  index: number;
-  heads: SharedValue<RaceHeads>;
-  frame: SharedValue<RaceFrame>;
-  label: string;
-}) {
-  const style = useAnimatedStyle(() => {
-    const h = heads.get();
-    return {
-      opacity: frame.get().played >= 0.5 ? 1 : 0,
-      transform: [
-        { translateX: h.x + RACE.headRadius + RACE.totalGap },
-        { translateY: h.y[index] - 8 },
-      ],
-    };
-  });
-  return (
-    <Animated.View style={[styles.total, style]}>
-      <ThemedText variant="chartValue" style={styles.tabular}>
-        {label}
-      </ThemedText>
-    </Animated.View>
-  );
-}
-
-function RaceHead({
-  index,
-  heads,
-  carried,
-  children,
-}: {
-  index: number;
-  heads: SharedValue<RaceHeads>;
-  carried: SharedValue<boolean>;
-  children: ReactNode;
-}) {
-  const half = RESULTS.dot.size / 2;
-  const style = useAnimatedStyle(() => {
-    const h = heads.get();
-    return {
-      opacity: carried.get() ? 0 : 1,
-      transform: [{ translateX: h.x - half }, { translateY: h.y[index] - half }],
-    };
-  });
-  return <Animated.View style={[styles.head, style]}>{children}</Animated.View>;
-}
-
-function RaceCrown({
-  heads,
-  frame,
-}: {
-  heads: SharedValue<RaceHeads>;
-  frame: SharedValue<RaceFrame>;
-}) {
-  const height = crownHeight(SMALL_CROWN.width);
-  const style = useAnimatedStyle(() => {
-    const h = heads.get();
-    // No leader at the tee: the crown comes once the first hole is played.
-    return {
-      opacity: frame.get().played >= 0.999 ? 1 : 0,
-      transform: [
-        { translateX: h.x - SMALL_CROWN.width / 2 },
-        { translateY: h.crownY - height / 2 },
-      ],
-    };
-  });
-  return (
-    <Animated.View style={[styles.head, style]}>
-      <Crown width={SMALL_CROWN.width} edge={SMALL_CROWN.edge} />
-    </Animated.View>
-  );
-}
-
 const styles = StyleSheet.create({
-  centre: {
-    textAlign: 'center',
-  },
   tabular: {
     fontVariant: ['tabular-nums'],
   },
@@ -299,19 +159,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     textAlign: 'right',
-  },
-  xLabel: {
-    position: 'absolute',
-    left: 0,
-  },
-  total: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-  },
-  head: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
   },
 });

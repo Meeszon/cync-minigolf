@@ -4,7 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 
 import { useTheme } from '@/theme/theme-provider';
 
-import { RESULTS } from './results-layout';
+import { RESULTS } from '../results-layout';
 
 export type Step = 0 | 1 | 2;
 

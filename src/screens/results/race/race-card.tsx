@@ -13,7 +13,8 @@ import { useFrameCallback, useSharedValue, type SharedValue } from 'react-native
 import { ThemedText } from '@/components/themed-text';
 import type { ResultsPlayer } from '@/domain';
 
-import { dotSpot, measureView, type DiscSpots } from './carry';
+import { RESULTS } from '../results-layout';
+import { dotSpot, measureView, type DiscSpots } from '../steps/carry';
 import { RaceChart } from './race-chart';
 import {
   RACE,
@@ -27,8 +28,7 @@ import {
   startFrame,
   type RaceFrame,
 } from './race-plan';
-import { RESULTS } from './results-layout';
-import type { RaceView } from './results-view';
+import type { RaceView } from './race-view';
 
 export interface RaceCardHandle {
   prepare(fresh: boolean): void;

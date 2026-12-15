@@ -10,16 +10,16 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { BallDot } from '@/components/ball/ball-dot';
 import { bezier, useSharedValues } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
-import { measureDisc, measureView, type DiscSpots } from './carry';
-import type { FireworkHole } from './fireworks';
+import type { FireworkHole } from '../fireworks/fireworks';
+import { RESULTS } from '../results-layout';
+import { measureDisc, measureView, type DiscSpots } from '../steps/carry';
 import { PodiumColumn } from './podium-column';
-import { RESULTS } from './results-layout';
-import { restSaid, type PodiumColumn as PodiumColumnView, type PodiumView } from './results-view';
+import { PodiumRest } from './podium-rest';
+import type { PodiumColumn as PodiumColumnView, PodiumView } from './podium-view';
 import { useRevealHaptics } from './use-reveal-haptics';
 import { useRise } from './use-rise';
 
@@ -230,63 +230,18 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
         />
       </View>
       {view.rest.length > 0 ? (
-        <View
-          ref={restRef}
-          accessibilityLabel="Rest of the group"
-          style={{
-            marginTop: P.restTop,
-            padding: P.restPad,
-            borderRadius: P.listRadius,
-            backgroundColor: theme.colors.listBox,
-          }}
-        >
-          {view.rest.map((p) => (
-            <View
-              key={p.ball}
-              accessible
-              accessibilityLabel={restSaid(p)}
-              style={[
-                styles.restRow,
-                { height: view.rowHeight, gap: P.restGap, paddingHorizontal: P.restRowPad },
-              ]}
-            >
-              <ThemedText variant="status" style={[styles.restNumber, { width: P.restNumber }]}>
-                {String(p.place)}
-              </ThemedText>
-              <CarriedDot carried={carried} dotRef={(v) => void restDots.current.set(p.ball, v)}>
-                <BallDot color={p.fill} initial={p.initial} size={RESULTS.dot.size} ring />
-              </CarriedDot>
-              <ThemedText variant="listName" numberOfLines={1} style={styles.restName}>
-                {p.name}
-              </ThemedText>
-              <ThemedText variant="listName" style={styles.tabular}>
-                {String(p.total)}
-              </ThemedText>
-            </View>
-          ))}
-        </View>
+        <PodiumRest
+          rest={view.rest}
+          rowHeight={view.rowHeight}
+          carried={carried}
+          listRef={restRef}
+          onDot={(ball, v) => void restDots.current.set(ball, v)}
+        />
       ) : null}
       <View style={styles.grow} />
     </View>
   );
 });
-
-function CarriedDot({
-  carried,
-  dotRef,
-  children,
-}: {
-  carried: SharedValue<boolean>;
-  dotRef: (view: HostInstance | null) => void;
-  children: React.ReactNode;
-}) {
-  const style = useAnimatedStyle(() => ({ opacity: carried.get() ? 0 : 1 }));
-  return (
-    <Animated.View ref={dotRef} style={style}>
-      {children}
-    </Animated.View>
-  );
-}
 
 const styles = StyleSheet.create({
   card: {
@@ -299,9 +254,6 @@ const styles = StyleSheet.create({
   centre: {
     textAlign: 'center',
   },
-  tabular: {
-    fontVariant: ['tabular-nums'],
-  },
   row: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -309,16 +261,5 @@ const styles = StyleSheet.create({
   },
   base: {
     backgroundColor: 'rgba(0,0,0,0.24)',
-  },
-  restRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  restNumber: {
-    textAlign: 'center',
-  },
-  restName: {
-    flex: 1,
-    minWidth: 0,
   },
 });

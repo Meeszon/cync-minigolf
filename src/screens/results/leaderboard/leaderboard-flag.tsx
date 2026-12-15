@@ -5,8 +5,8 @@ import { BallDot } from '@/components/ball/ball-dot';
 import { ThemedText } from '@/components/themed-text';
 import type { ResultsPlayer } from '@/domain';
 
+import { RESULTS } from '../results-layout';
 import { BOARD } from './leaderboard-layout';
-import { RESULTS } from './results-layout';
 
 /** The players on one total: their balls on a stem, their place above. */
 export function LeaderboardFlag({

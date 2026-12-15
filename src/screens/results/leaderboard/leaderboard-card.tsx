@@ -13,11 +13,11 @@ import { bezier, useSharedValues } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
-import { dotSpot, measureView, type DiscSpots } from './carry';
+import { RESULTS } from '../results-layout';
+import { dotSpot, measureView, type DiscSpots } from '../steps/carry';
 import { LeaderboardFlag } from './leaderboard-flag';
 import { BOARD, leaderboardLayout } from './leaderboard-layout';
-import { RESULTS } from './results-layout';
-import type { LeaderboardView } from './results-view';
+import type { LeaderboardView } from './leaderboard-view';
 
 export interface LeaderboardCardHandle {
   enter(landAt: number): void;

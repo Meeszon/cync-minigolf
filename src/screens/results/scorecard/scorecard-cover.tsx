@@ -12,7 +12,7 @@ import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header
 import type { GameState, Round } from '@/domain';
 import { SCORES_COPY } from '@/screens/scores-copy';
 
-import { RESULTS } from './results-layout';
+import { RESULTS } from '../results-layout';
 
 /** The full scorecard, over the whole of Results. */
 export function ScorecardCover({

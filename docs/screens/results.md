@@ -12,7 +12,7 @@ artboard points (390 × 844) and milliseconds. Where the two differ, this follow
 
 ## Where every value comes from
 
-The screen counts nothing. `src/screens/results/results-view.ts` picks, places and words (the
+The screen counts nothing. `src/screens/results/results-view.ts` (with each part's `podium/`, `race/`, `leaderboard/` `*-view.ts` and the words in `results-copy.ts`) picks, places and words (the
 players and headline are `resultsPlayers` and `headlineOf` in `src/domain/results.ts`); every
 number comes from `gameState` and `fieldPlace` (`src/domain`).
 
@@ -31,12 +31,12 @@ number comes from `gameState` and `fieldPlace` (`src/domain`).
 
 ## Layout
 
-- **Header** (`results-header.tsx`): `ScreenHeader` "Results", Share on the right. On the left:
+- **Header** (`header/results-header.tsx`): `ScreenHeader` "Results", Share on the right. On the left:
   on the podium the × ("Close"), which opens the close warning; on against par and the
   leaderboard a chevron back ("Back"), which goes to the step before (as a swipe back or a tap on
   that step's bar: the same step change, flyers and all). The two cross-fade in place
   (`HeaderSwap`) as the step changes.
-- **Close warning** (`close-results-sheet.tsx`): the shared `Sheet` in the help sheets' style:
+- **Close warning** (`header/close-results-sheet.tsx`): the shared `Sheet` in the help sheets' style:
   caps label "Close results?", the line "You won’t be able to open these results again.", and
   while the balls are still out "Next, bring your balls back to the front desk."; then "Close
   results" (`PrimaryButton`, 24 under the lines), which does what Home does, and "Stay" (a 44

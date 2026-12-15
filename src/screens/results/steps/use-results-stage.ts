@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { useTheme } from '@/theme/theme-provider';
 
-import { stageHeightIn } from './results-layout';
+import { stageHeightIn } from '../results-layout';
 
 /** The room the step cards have; `height` is worked out until `stage` is measured. */
 export function useResultsStage() {

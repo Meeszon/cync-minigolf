@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { RESULTS } from './results-layout';
+import { RESULTS } from '../results-layout';
 
 /** × asks first; going on lets the sheet start down before the screen glides away. */
 export function useCloseWarning(onClose: () => void) {

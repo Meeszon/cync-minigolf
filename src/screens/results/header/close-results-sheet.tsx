@@ -3,7 +3,7 @@ import { TextButton } from '@/components/buttons/text-button';
 import { Sheet, SheetLine, SheetTitle } from '@/components/sheet/sheet';
 import { useTheme } from '@/theme/theme-provider';
 
-import { RESULTS } from './results-layout';
+import { RESULTS } from '../results-layout';
 
 // OPEN: Help copy (the close warning), written by us, for the designer and venue to confirm.
 export const CLOSE_RESULTS_COPY = {

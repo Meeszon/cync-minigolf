@@ -1,4 +1,4 @@
-import { labelWidth, type LeaderboardView } from './results-view';
+import { labelWidth, type LeaderboardView } from './leaderboard-view';
 
 export const BOARD = {
   height: 380,

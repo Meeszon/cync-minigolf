@@ -1,26 +1,26 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import {
   GestureDetector,
   useCompetingGestures,
   usePanGesture,
   useTapGesture,
 } from 'react-native-gesture-handler';
-import Animated, {
+import {
   cancelAnimation,
   useAnimatedReaction,
-  useAnimatedStyle,
   useSharedValue,
   withDelay,
   withSpring,
   withTiming,
-  type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { GlideView, bezier, haptics } from '@/components/motion';
 import { useTheme } from '@/theme/theme-provider';
 
+import { CarouselDot } from './carousel-dot';
+import { CarouselSlide } from './carousel-slide';
 import { SHARE } from './share-layout';
 import { cardSaid, type CardIndex } from './share-view';
 
@@ -169,7 +169,7 @@ export function CardCarousel({
               onAccessibilityAction={(e) => step(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
             >
               {cards.map((card, i) => (
-                <Slide
+                <CarouselSlide
                   key={i}
                   i={i}
                   pos={pos}
@@ -181,13 +181,20 @@ export function CardCarousel({
                   }
                 >
                   {card}
-                </Slide>
+                </CarouselSlide>
               ))}
             </GlideView>
           </GestureDetector>
           <GlideView k={0.66} style={[styles.dots, { top: dotsTop }]}>
             {cards.map((_, i) => (
-              <Dot key={i} i={i} pos={pos} selected={i === index} onPress={() => settle(i, 0)} />
+              <CarouselDot
+                key={i}
+                i={i}
+                count={LAST + 1}
+                pos={pos}
+                selected={i === index}
+                onPress={() => settle(i, 0)}
+              />
             ))}
           </GlideView>
         </>
@@ -196,107 +203,9 @@ export function CardCarousel({
   );
 }
 
-function Slide({
-  i,
-  pos,
-  lay,
-  left,
-  top,
-  onHeight,
-  children,
-}: {
-  i: number;
-  pos: SharedValue<number>;
-  lay: SharedValue<number> | null;
-  left: number;
-  top: number;
-  onHeight: (h: number) => void;
-  children: ReactNode;
-}) {
-  const tilt = C.tilt[i] ?? 0;
-  const slide = useAnimatedStyle(() => {
-    const p = pos.get();
-    const d = Math.min(Math.abs(i - p), 1);
-    return {
-      transform: [
-        { translateX: (i - p) * C.step },
-        { scale: C.scale * (1 - C.sideShrink * d) },
-        { rotate: `${tilt * (1 - d)}deg` },
-      ],
-    };
-  });
-  const dim = useAnimatedStyle(() => ({
-    opacity: C.sideDim * Math.min(Math.abs(i - pos.get()), 1),
-  }));
-  const L = SHARE.layDown;
-  const laid = useAnimatedStyle(() => {
-    const l = lay ? lay.get() : 1;
-    return {
-      transform: [
-        { translateY: L.from * (1 - l) },
-        { rotate: `${L.tilt * (1 - l)}deg` },
-        { scale: L.scale + (1 - L.scale) * l },
-      ],
-    };
-  });
-  return (
-    <Animated.View
-      style={[styles.slide, { left, top, width: C.width, height: C.slot }, slide]}
-      pointerEvents="box-none"
-    >
-      <Animated.View
-        style={laid}
-        onLayout={(e) => onHeight(Math.round(e.nativeEvent.layout.height))}
-      >
-        {children}
-        <Animated.View pointerEvents="none" style={[styles.dim, dim]} />
-      </Animated.View>
-    </Animated.View>
-  );
-}
-
-function Dot({
-  i,
-  pos,
-  selected,
-  onPress,
-}: {
-  i: number;
-  pos: SharedValue<number>;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  const D = SHARE.dot;
-  const style = useAnimatedStyle(() => ({
-    opacity: D.off + (1 - D.off) * Math.max(0, 1 - Math.abs(i - pos.get())),
-  }));
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="tab"
-      accessibilityLabel={`Card ${i + 1} of ${LAST + 1}`}
-      accessibilityState={{ selected }}
-      style={[styles.dotHit, { width: D.hit, height: D.hit }]}
-    >
-      <Animated.View
-        style={[{ width: D.size, height: D.size, borderRadius: D.size / 2 }, styles.dot, style]}
-      />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   fill: {
     flex: 1,
-  },
-  slide: {
-    position: 'absolute',
-    justifyContent: 'center',
-  },
-  dim: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: '#000000',
-    borderRadius: SHARE.paper.radiusBottom,
   },
   dots: {
     position: 'absolute',
@@ -306,12 +215,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     gap: SHARE.dot.gap,
-  },
-  dotHit: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dot: {
-    backgroundColor: '#FFFFFF',
   },
 });
