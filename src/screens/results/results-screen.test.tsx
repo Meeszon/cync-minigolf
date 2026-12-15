@@ -1,12 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { t } from '@/copy';
 import { haptics } from '@/components/motion';
 import { gameState, type Round, type RoundEvent } from '@/domain';
 import { providersFor } from '@/testing/providers';
 import { venues } from '@/venue/venues';
 
-import { CLOSE_RESULTS_COPY } from './header/close-results-sheet';
-import { RESULTS_HEADER_COPY } from './header/results-header';
 import { ResultsScreen } from './results-screen';
 
 // Skia is native; the screen's header and close warning are what is tested here.
@@ -67,7 +66,10 @@ const press = async (label: string) => {
   await settle();
 };
 
-const { close, back } = RESULTS_HEADER_COPY;
+const copy = t();
+const warning = copy.results.close;
+const { close } = copy.common;
+const { back, share } = copy.results;
 
 describe('Results', () => {
   beforeEach(() => jest.useFakeTimers());
@@ -76,7 +78,7 @@ describe('Results', () => {
   describe('the header', () => {
     it('opens Share', async () => {
       const { onShare } = await setup();
-      await press(RESULTS_HEADER_COPY.share);
+      await press(share);
       expect(onShare).toHaveBeenCalledTimes(1);
     });
 
@@ -134,15 +136,15 @@ describe('Results', () => {
   describe('closing', () => {
     it.each(Object.values(venues))('× asks first, and Stay stays ($id)', async (venue) => {
       const { onHome } = await setup(false, venue);
-      expect(screen.queryByText(CLOSE_RESULTS_COPY.gone)).toBeNull();
+      expect(screen.queryByText(warning.gone)).toBeNull();
 
       await press(close);
-      expect(screen.getByText(CLOSE_RESULTS_COPY.gone)).toBeTruthy();
-      expect(screen.getByText(CLOSE_RESULTS_COPY.ballsNext)).toBeTruthy();
+      expect(screen.getByText(warning.gone)).toBeTruthy();
+      expect(screen.getByText(warning.ballsNext)).toBeTruthy();
       expect(onHome).not.toHaveBeenCalled();
 
-      await press(CLOSE_RESULTS_COPY.stay);
-      expect(screen.queryByText(CLOSE_RESULTS_COPY.gone)).toBeNull();
+      await press(warning.stay);
+      expect(screen.queryByText(warning.gone)).toBeNull();
       expect(screen.getByLabelText(close)).toBeTruthy();
       expect(onHome).not.toHaveBeenCalled();
     });
@@ -150,15 +152,15 @@ describe('Results', () => {
     it('goes on once confirmed', async () => {
       const { onHome } = await setup();
       await press(close);
-      await press(CLOSE_RESULTS_COPY.close);
+      await press(warning.close);
       expect(onHome).toHaveBeenCalledTimes(1);
     });
 
     it('says nothing about the balls once they are in', async () => {
       await setup(true);
       await press(close);
-      expect(screen.getByText(CLOSE_RESULTS_COPY.gone)).toBeTruthy();
-      expect(screen.queryByText(CLOSE_RESULTS_COPY.ballsNext)).toBeNull();
+      expect(screen.getByText(warning.gone)).toBeTruthy();
+      expect(screen.queryByText(warning.ballsNext)).toBeNull();
     });
 
     it('Home on the leaderboard does not ask', async () => {
@@ -167,7 +169,7 @@ describe('Results', () => {
       await press('Next: the leaderboard');
       await press('Home');
       expect(onHome).toHaveBeenCalledTimes(1);
-      expect(screen.queryByText(CLOSE_RESULTS_COPY.gone)).toBeNull();
+      expect(screen.queryByText(warning.gone)).toBeNull();
     });
   });
 });

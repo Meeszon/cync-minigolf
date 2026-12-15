@@ -10,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { useCopy } from '@/copy';
 import { bezier, useSharedValues } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
@@ -50,6 +51,7 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
   { view, headline, carried, reduceMotion, onReplay },
   ref,
 ) {
+  const copy = useCopy();
   const theme = useTheme();
   const { podium: P } = RESULTS;
   // The screen arrives with the reveal, so the podium is first drawn where the reveal starts.
@@ -193,7 +195,7 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
       </Animated.View>
       <View style={styles.grow} />
       <View>
-        <View style={[styles.row, { gap: P.gap }]} accessibilityLabel="Podium">
+        <View style={[styles.row, { gap: P.gap }]} accessibilityLabel={copy.results.podium.label}>
           {view.columns.map((column, i) => (
             <PodiumColumn
               key={column.player.ball}
@@ -225,7 +227,7 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
         <Pressable
           style={StyleSheet.absoluteFill}
           accessibilityRole="button"
-          accessibilityLabel="Replay the podium"
+          accessibilityLabel={copy.results.podium.replay}
           onPress={onReplay}
         />
       </View>

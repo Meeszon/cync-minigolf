@@ -9,6 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { formatNumber } from '@/format';
 import { centredNumberStyle } from '@/theme/fonts/font-metrics';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -131,7 +132,7 @@ export const HoleNumber = memo(function HoleNumber({
                 },
               ]}
             >
-              {String(n)}
+              {formatNumber(n)}
             </Text>
           </View>
         ))}

@@ -8,12 +8,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { bezier, evenWhenReduced } from '@/components/motion';
 import { ScoreStepper } from '@/components/scores/score-stepper';
 import { useTheme } from '@/theme/theme-provider';
 
 import type { FixCell } from '../fix/fix-view';
-import { ROUND_COPY } from '../round-copy';
 import type { RoundView } from '../round-view';
 import type { RoundPhaseName } from '../use-round-phase';
 import { RankList } from './rank-list';
@@ -40,6 +40,7 @@ export const PlayerList = memo(function PlayerList({
   onStep: (ball: string, delta: -1 | 1) => void;
 }) {
   const theme = useTheme();
+  const copy = useCopy();
   const reduceMotion = useReducedMotion();
   const { start, reducedFade, cssEase, easing } = theme.motion;
   const visible = phase !== 'wait';
@@ -116,18 +117,14 @@ export const PlayerList = memo(function PlayerList({
       ]}
     >
       <RankList
-        title={ROUND_COPY.players}
-        column={ROUND_COPY.strokes}
+        title={copy.round.players}
+        column={copy.round.strokes}
         rows={rows}
         active={visible ? view.activeRow : null}
         editing={editing}
         editInstant={editInstant}
         editRowHeight={editRowHeight}
-        accessibilityLabel={
-          view.status === 'notStarted'
-            ? 'Players, round not started'
-            : `Players on hole ${view.hole}`
-        }
+        accessibilityLabel={copy.round.playersLabel(view.hole, view.status !== 'notStarted')}
       />
     </Animated.View>
   );

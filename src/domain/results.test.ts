@@ -1,5 +1,5 @@
 import { gameState } from './game-state';
-import { headlineOf, resultsPlayers, type ResultsPlayer } from './results';
+import { outcomeOf, resultsPlayers, type ResultsPlayer } from './results';
 import type { Round, RoundEvent } from './types';
 
 const round: Round = {
@@ -57,12 +57,15 @@ describe('resultsPlayers', () => {
   });
 });
 
-describe('headlineOf', () => {
+describe('outcomeOf', () => {
   it('names a single winner', () => {
-    expect(headlineOf([player(1, 'Mike'), player(2, 'Jess')])).toBe('Mike takes it!');
+    expect(outcomeOf([player(1, 'Mike'), player(2, 'Jess')])).toEqual({
+      kind: 'winner',
+      name: 'Mike',
+    });
   });
 
   it('calls a shared first place a tie', () => {
-    expect(headlineOf([player(1, 'A'), player(1, 'B'), player(1, 'C')])).toBe('It’s a tie!');
+    expect(outcomeOf([player(1, 'A'), player(1, 'B'), player(1, 'C')])).toEqual({ kind: 'tie' });
   });
 });

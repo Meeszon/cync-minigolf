@@ -1,18 +1,10 @@
+import { useCopy } from '@/copy';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { TextButton } from '@/components/buttons/text-button';
 import { Sheet, SheetLine, SheetTitle } from '@/components/sheet/sheet';
 import { useTheme } from '@/theme/theme-provider';
 
 import { RESULTS } from '../results-layout';
-
-// OPEN: Help copy (the close warning), written by us, for the designer and venue to confirm.
-export const CLOSE_RESULTS_COPY = {
-  label: 'Close results?',
-  gone: 'You won’t be able to open these results again.',
-  ballsNext: 'Next, bring your balls back to the front desk.',
-  close: 'Close results',
-  stay: 'Stay',
-} as const;
 
 /** What Results' × asks first. */
 export function CloseResultsSheet({
@@ -27,10 +19,10 @@ export function CloseResultsSheet({
   onClose: () => void;
 }) {
   const theme = useTheme();
-  const copy = CLOSE_RESULTS_COPY;
+  const copy = useCopy().results.close;
   return (
-    <Sheet open={open} onClose={onStay} accessibilityLabel={copy.label}>
-      <SheetTitle>{copy.label}</SheetTitle>
+    <Sheet open={open} onClose={onStay} accessibilityLabel={copy.title}>
+      <SheetTitle>{copy.title}</SheetTitle>
       <SheetLine>{copy.gone}</SheetLine>
       {ballsOut ? <SheetLine>{copy.ballsNext}</SheetLine> : null}
       <PrimaryButton

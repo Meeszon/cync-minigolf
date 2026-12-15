@@ -21,7 +21,7 @@ import { CourseFacts } from './course-facts';
 import { CourseIsland } from './course-island';
 import { Dot, Drift, GroundLayer, useButtonTint } from './course-layers';
 import { PICK_COURSE as L, islandGeometry, pickCourseFrame } from './pick-course-layout';
-import { courseAt, courseSaid, playLabel } from './pick-course-view';
+import { courseAt, courseSaid } from './pick-course-view';
 import { useCourseCarousel } from './use-course-carousel';
 
 export interface PickCourseScreenProps {
@@ -79,8 +79,10 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
       ))}
 
       <ScreenHeader
-        left={<RoundIconButton icon="back" label="Back" onPress={onBack} tint={backTint} />}
-        title="Which course?"
+        left={
+          <RoundIconButton icon="back" label={copy.common.back} onPress={onBack} tint={backTint} />
+        }
+        title={copy.pickCourse.title}
         right={
           <RoundIconButton
             icon="question"
@@ -163,13 +165,13 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
         />
 
         <PrimaryButton
-          label={playLabel(shown)}
+          label={copy.pickCourse.play(shown.name)}
           onPress={() => onPlay(courses[courseAt(pos.get(), count)].id)}
           testID="play-course-button"
           labelContent={courses.map((course, i) => (
             <Drift key={course.id} i={i} pos={pos} still={reduceMotion} style={styles.label}>
               <ThemedText variant="button" color={course.colors.ink} numberOfLines={1}>
-                {playLabel(course)}
+                {copy.pickCourse.play(course.name)}
               </ThemedText>
             </Drift>
           ))}

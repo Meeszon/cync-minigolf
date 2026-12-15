@@ -7,6 +7,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { ScanWindow } from '@/components/camera/scan-window';
 import { useCamera } from '@/components/camera/use-camera';
@@ -50,6 +51,7 @@ export function TableScanner({ open, onClose }: TableScannerProps) {
 }
 
 function Scanner({ open, onClose }: TableScannerProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const setTable = useOrder((s) => s.setTable);
@@ -88,8 +90,8 @@ function Scanner({ open, onClose }: TableScannerProps) {
     <>
       <Ground />
       <ScreenHeader
-        left={<RoundIconButton icon="dismiss" label="Close" onPress={close} />}
-        title="Your table"
+        left={<RoundIconButton icon="dismiss" label={copy.common.close} onPress={close} />}
+        title={copy.order.scanner.title}
       />
       <View style={[styles.window, { top: windowTop }]}>
         <ScanWindow
@@ -120,6 +122,7 @@ function Scanner({ open, onClose }: TableScannerProps) {
 }
 
 function Found({ shown, table, top }: { shown: boolean; table: string; top: number }) {
+  const copy = useCopy();
   const theme = useTheme();
   const style = useFoundMotion(shown);
   return (
@@ -146,7 +149,7 @@ function Found({ shown, table, top }: { shown: boolean; table: string; top: numb
         </ThemedText>
       </View>
       <ThemedText variant="momentLine" color={theme.colors.textSecondary}>
-        We’ll bring your order here.
+        {copy.order.scanner.found}
       </ThemedText>
     </Animated.View>
   );

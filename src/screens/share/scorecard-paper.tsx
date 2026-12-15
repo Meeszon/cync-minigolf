@@ -2,6 +2,7 @@ import { useState, type ReactNode, type Ref } from 'react';
 import { StyleSheet, Text, View, type HostInstance, type TextStyle } from 'react-native';
 import Svg, { Circle, Ellipse, Line, Path } from 'react-native-svg';
 
+import { formatNumber } from '@/format';
 import { useTheme } from '@/theme/theme-provider';
 
 import { SHARE } from './share-layout';
@@ -139,7 +140,7 @@ export function TotalsList({
       {rows.map((r) => (
         <View key={r.ball}>
           <View style={[styles.row, { height: rowHeight - 1 }]}>
-            <Text style={[text.place, styles.place]}>{r.place}</Text>
+            <Text style={[text.place, styles.place]}>{formatNumber(r.place)}</Text>
             <View style={[styles.dot, { backgroundColor: r.fill, borderColor: text.ink }]} />
             <Text style={[text.name, size, styles.name]} numberOfLines={1}>
               {r.name}
@@ -171,7 +172,7 @@ function Total({
         setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })
       }
     >
-      <Text style={[...style, styles.tabular]}>{value}</Text>
+      <Text style={[...style, styles.tabular]}>{formatNumber(value)}</Text>
       {circled && box ? (
         <Svg
           width={ringW}

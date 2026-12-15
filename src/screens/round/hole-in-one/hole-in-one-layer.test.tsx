@@ -1,13 +1,13 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
 
+import { t } from '@/copy';
 import type { BallDialHandle } from '@/components/dial/ball-dial';
 import { roundHaptics } from '@/components/motion/haptics';
 import { ticketView } from '@/order/coupon-view';
 import { providersFor } from '@/testing/providers';
 
 import { HoleInOneLayer } from './hole-in-one-layer';
-import { HIO_COPY } from './hole-in-one-view';
 import type { MomentLayout } from './moment-plan';
 import type { PlayingMoment } from './use-hole-in-one';
 import type { MomentStepHandler } from './use-moment-run';
@@ -90,10 +90,10 @@ describe('HoleInOneLayer, the coupon (the round first hole in one)', () => {
     await renderLayer(coupon);
     // The ticket is clipped by plain views: one copy for VoiceOver, the one in the hole hidden.
     expect(screen.getByLabelText(ticketView(null).label)).toBeTruthy();
-    expect(screen.getByText(HIO_COPY.sub)).toBeTruthy();
-    expect(screen.getByLabelText(HIO_COPY.title)).toBeTruthy();
-    expect(screen.getByLabelText(HIO_COPY.order)).toBeTruthy();
-    expect(screen.getByLabelText(HIO_COPY.keepPlaying)).toBeTruthy();
+    expect(screen.getByText(t().round.holeInOne.sub)).toBeTruthy();
+    expect(screen.getByLabelText(t().round.holeInOne.title)).toBeTruthy();
+    expect(screen.getByLabelText(t().round.holeInOne.order)).toBeTruthy();
+    expect(screen.getByLabelText(t().round.holeInOne.keepPlaying)).toBeTruthy();
     expect(JSON.stringify(screen.toJSON())).not.toContain('RNCMaskedView');
   });
 });

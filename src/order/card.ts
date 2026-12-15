@@ -1,6 +1,6 @@
-import type { CardBrand, CardEntry, PaymentCard } from './types';
+import { t } from '@/copy';
 
-const BRAND_NAMES: Record<CardBrand, string> = { visa: 'Visa', mastercard: 'Mastercard' };
+import type { CardBrand, CardEntry, PaymentCard } from './types';
 
 const digitsOf = (text: string) => text.replace(/\D/g, '');
 
@@ -46,7 +46,12 @@ export function cardFrom(entry: CardEntry, id: string): PaymentCard | null {
 export const isSameCard = (a: PaymentCard, b: PaymentCard): boolean =>
   a.brand === b.brand && a.last4 === b.last4 && a.expires === b.expires;
 
-export const cardLabel = (card: PaymentCard): string =>
-  `${BRAND_NAMES[card.brand]} •••• ${card.last4}`;
+export function cardLabel(card: PaymentCard): string {
+  const copy = t().order.card;
+  return copy.label(copy.brand[card.brand], card.last4);
+}
 
-export const cardShort = (card: PaymentCard): string => `${BRAND_NAMES[card.brand]} ${card.last4}`;
+export function cardShort(card: PaymentCard): string {
+  const copy = t().order.card;
+  return copy.short(copy.brand[card.brand], card.last4);
+}

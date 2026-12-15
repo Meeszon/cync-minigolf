@@ -11,12 +11,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { useCopy } from '@/copy';
 import { bezier, evenWhenReduced } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 import { motion } from '@/theme/motion';
-
-import { ROUND_COPY } from '../round-copy';
 
 function labelIn(delay: number, duration: number, from: number) {
   const easing = bezier(motion.cssEaseOut);
@@ -73,6 +72,7 @@ export const LiveLabel = memo(function LiveLabel({
   momentsPassed: number;
 }) {
   const theme = useTheme();
+  const copy = useCopy();
   const reduceMotion = useReducedMotion();
   const { turnLabel, start, labelSwap, dial } = theme.motion;
   // Under one name the line only goes as that ball rolls onto the tee: on its landing.
@@ -104,7 +104,7 @@ export const LiveLabel = memo(function LiveLabel({
       ]}
       accessible={waiting}
       accessibilityRole={waiting ? 'text' : undefined}
-      accessibilityLabel={waiting ? ROUND_COPY.firstLabel : undefined}
+      accessibilityLabel={waiting ? copy.round.firstLabel : undefined}
       importantForAccessibility={waiting ? 'yes' : 'no-hide-descendants'}
       accessibilityElementsHidden={!waiting}
     >
@@ -116,7 +116,7 @@ export const LiveLabel = memo(function LiveLabel({
           style={styles.labelInner}
         >
           <ThemedText variant="title" numberOfLines={1} style={styles.centre}>
-            {waiting ? ROUND_COPY.first : name}
+            {waiting ? copy.round.first : name}
           </ThemedText>
           {waiting ? (
             <ThemedText
@@ -124,7 +124,7 @@ export const LiveLabel = memo(function LiveLabel({
               color={theme.colors.textSecondary}
               style={[styles.centre, { marginTop: theme.round.labelCueGap }]}
             >
-              {ROUND_COPY.firstCue}
+              {copy.round.firstCue}
             </ThemedText>
           ) : (
             <TeeAsk shown={!onTee} gap={theme.round.labelCueGap} delay={swapAt} />
@@ -138,6 +138,7 @@ export const LiveLabel = memo(function LiveLabel({
 /** Its line keeps its room, so the name stays put as it fades in and out `delay` on. */
 function TeeAsk({ shown, gap, delay }: { shown: boolean; gap: number; delay: number }) {
   const theme = useTheme();
+  const copy = useCopy();
   const { labelSwap } = theme.motion;
   const opacity = useSharedValue(shown ? 1 : 0);
   // Mounted while shown or still fading out.
@@ -173,7 +174,7 @@ function TeeAsk({ shown, gap, delay }: { shown: boolean; gap: number; delay: num
             numberOfLines={1}
             style={styles.centre}
           >
-            {ROUND_COPY.teeCue}
+            {copy.round.teeCue}
           </ThemedText>
         </Animated.View>
       ) : null}

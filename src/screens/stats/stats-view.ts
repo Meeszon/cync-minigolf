@@ -1,20 +1,17 @@
 // What Course stats shows, picked and worded from the finished rounds.
 
 import type { Segment } from '@/components/segmented-tabs';
+import { t, type Copy } from '@/copy';
 import { colorsOf, initialOf, type CourseId } from '@/domain';
 import { formatCount, formatNumber, formatSigned, formatSignedDecimal } from '@/format';
 import { courseStats, MORE_STEP, type RailItem } from '@/stats/course-stats';
 import { lastRound } from '@/stats/phone-rounds';
 import type { FinishedRound, Period, PhoneRound } from '@/stats/types';
 
-import { statsCopy } from './stats-copy';
-
 const PERIOD_ORDER: readonly Period[] = ['today', 'week', 'month'];
 
-export const PERIODS: readonly Segment<Period>[] = PERIOD_ORDER.map((id) => ({
-  id,
-  label: statsCopy.periods[id],
-}));
+export const periodSegments = (copy: Copy): Segment<Period>[] =>
+  PERIOD_ORDER.map((id) => ({ id, label: copy.stats.periods[id] }));
 
 export interface StatsHistory {
   rounds: FinishedRound[];
@@ -111,7 +108,7 @@ export function statsView(
     course,
     opened,
   });
-  const { said, labels } = statsCopy;
+  const { said, labels, empty } = t().stats;
   return {
     cells: [
       {
@@ -140,11 +137,12 @@ export function statsView(
       },
     ],
     rail: stats.rail.map(railItemView),
-    empty: stats.rail.length === 0 ? statsCopy.empty[period] : null,
+    empty: stats.rail.length === 0 ? empty[period] : null,
   };
 }
 
 function railItemView(item: RailItem): RailView {
+  const copy = t().stats;
   if (item.kind === 'more') {
     return {
       kind: 'more',
@@ -152,14 +150,14 @@ function railItemView(item: RailItem): RailView {
       from: item.from,
       text: `+${formatCount(item.count)}`,
       tail: item.tail,
-      accessibilityLabel: statsCopy.said.more(item.count),
-      accessibilityHint: statsCopy.said.showMore(Math.min(item.count, MORE_STEP)),
+      accessibilityLabel: copy.said.more(item.count),
+      accessibilityHint: copy.said.showMore(Math.min(item.count, MORE_STEP)),
     };
   }
   // A place is never shortened: "1,284", not "1.3k".
   const place = formatNumber(item.place);
   const mark: PlaceMark = { kind: item.group ? 'pill' : 'number', text: place };
-  const you = item.you ? statsCopy.you : null;
+  const you = item.you ? copy.you : null;
   return {
     kind: 'player',
     key: item.key,
@@ -173,7 +171,7 @@ function railItemView(item: RailItem): RailView {
     fresh: item.fresh,
     lineAbove: item.lineAbove,
     lineBelow: item.lineBelow,
-    accessibilityLabel: statsCopy.said.row({
+    accessibilityLabel: copy.said.row({
       place,
       tied: item.tied,
       name: you ? `${item.name} ${you}` : item.name,

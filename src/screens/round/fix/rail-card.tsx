@@ -9,11 +9,12 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
+import { formatNumber } from '@/format';
 import { bezier, evenWhenReduced } from '@/components/motion';
 import { lineBoxHeight } from '@/theme/fonts/font-metrics';
 import { useTheme } from '@/theme/theme-provider';
 
-import { FIX_COPY } from '../round-copy';
 import type { FixCard } from './fix-view';
 import { railFade } from './hole-rail-frame';
 
@@ -40,6 +41,7 @@ export const RailCard = memo(function RailCard({
   onPress?: () => void;
 }) {
   const theme = useTheme();
+  const copy = useCopy();
   const rail = theme.fix.rail;
   const number = useMemo(() => railNumberStyle(theme.text.railNumber), [theme]);
   const { slot } = rail;
@@ -101,7 +103,7 @@ export const RailCard = memo(function RailCard({
               allowFontScaling={false}
               style={[number, { color: reachable ? theme.colors.text : later }, ink]}
             >
-              {String(card.hole)}
+              {formatNumber(card.hole)}
             </Animated.Text>
           </View>
           <View style={[styles.centre, { height: card.now ? rail.tagHeight : 0 }]}>
@@ -115,7 +117,7 @@ export const RailCard = memo(function RailCard({
                   ink,
                 ]}
               >
-                {FIX_COPY.now}
+                {copy.round.fix.now}
               </Animated.Text>
             ) : null}
           </View>

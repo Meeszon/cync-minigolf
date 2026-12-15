@@ -1,5 +1,6 @@
+import { t } from '@/copy';
 import {
-  headlineOf,
+  outcomeOf,
   resultsPlayers,
   type BallId,
   type GameState,
@@ -28,7 +29,7 @@ export function resultsView(
   const players = resultsPlayers(game, round, options.you);
   return {
     players,
-    headline: headlineOf(players),
+    headline: t().results.headline(outcomeOf(players)),
     podium: podiumOf(players, options.podiumFit ?? 0),
     race: raceOf(game, players),
     leaderboard: options.field ? leaderboardOf(options.field, players) : null,

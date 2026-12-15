@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
+
 import { SHARE } from './share-layout';
 
 export function CarouselDot({
@@ -16,6 +18,7 @@ export function CarouselDot({
   selected: boolean;
   onPress: () => void;
 }) {
+  const copy = useCopy();
   const D = SHARE.dot;
   const style = useAnimatedStyle(() => ({
     opacity: D.off + (1 - D.off) * Math.max(0, 1 - Math.abs(i - pos.get())),
@@ -24,7 +27,7 @@ export function CarouselDot({
     <Pressable
       onPress={onPress}
       accessibilityRole="tab"
-      accessibilityLabel={`Card ${i + 1} of ${count}`}
+      accessibilityLabel={copy.share.dot(i + 1, count)}
       accessibilityState={{ selected }}
       style={[styles.dotHit, { width: D.hit, height: D.hit }]}
     >

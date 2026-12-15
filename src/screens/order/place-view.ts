@@ -1,3 +1,5 @@
+import { t } from '@/copy';
+
 export interface PlaceRow {
   place: 'hole' | 'table';
   title: string;
@@ -6,27 +8,22 @@ export interface PlaceRow {
   info?: boolean;
 }
 
-const HOLE: PlaceRow = {
-  place: 'hole',
-  title: 'Where you’re playing',
-  line: 'We follow your ball',
-};
-const NO_TABLE: PlaceRow = {
-  place: 'table',
-  title: 'At a table',
-  line: 'Scan the code on your table',
-};
-
 export function placeView(inRound: boolean, table: number | null) {
-  const title = table === null ? '' : `Table ${table}`;
+  const copy = t().order;
+  const words = copy.place;
+  const hole: PlaceRow = { place: 'hole', title: words.hole, line: words.followBall };
+  const noTable: PlaceRow = { place: 'table', title: words.atTable, line: words.scan };
+  const title = table === null ? '' : copy.table(table);
   if (inRound) {
     const tableRow: PlaceRow =
-      table === null ? NO_TABLE : { place: 'table', title, line: 'Scan again to change table' };
-    return { title: 'Bring it to', rows: [HOLE, tableRow], close: 'Cancel' };
+      table === null ? noTable : { place: 'table', title, line: words.rescan };
+    return { title: words.bringTo, rows: [hole, tableRow], close: t().common.cancel };
   }
   const row: PlaceRow =
-    table === null
-      ? NO_TABLE
-      : { place: 'table', title, line: 'We bring it to this table', info: true };
-  return { title: 'Your table', rows: [row], close: table === null ? 'Cancel' : 'Done' };
+    table === null ? noTable : { place: 'table', title, line: words.here, info: true };
+  return {
+    title: words.yourTable,
+    rows: [row],
+    close: table === null ? t().common.cancel : copy.done,
+  };
 }

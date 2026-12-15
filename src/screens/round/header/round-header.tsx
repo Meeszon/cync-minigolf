@@ -5,7 +5,6 @@ import { HeaderToggle } from '@/components/screen/header-toggle';
 import { ScreenHeader } from '@/components/screen/screen-header';
 
 import type { FixScore } from '../fix/use-fix-score';
-import { FIX_COPY, ROUND_COPY } from '../round-copy';
 
 const VS_PAR_ICON = 18;
 
@@ -46,18 +45,20 @@ export function RoundHeader({
       left={
         <HeaderSwap
           swapped={editing}
-          before={<RoundIconButton icon="group" label={ROUND_COPY.group} onPress={onGroup} />}
-          after={<RoundIconButton icon="dismiss" label={FIX_COPY.cancel} onPress={fix.cancel} />}
+          before={<RoundIconButton icon="group" label={copy.round.group} onPress={onGroup} />}
+          after={
+            <RoundIconButton icon="dismiss" label={copy.round.fix.cancel} onPress={fix.cancel} />
+          }
         />
       }
-      title={`Hole ${shownHole}`}
+      title={copy.round.hole(shownHole)}
       titleKey="hole"
       titleDir={vsPar ? 1 : -1}
       chevron={live}
       open={editing}
       onTitlePress={live ? onTitle : undefined}
-      titleAccessibilityLabel={ROUND_COPY.holeTitle(shownHole, editing)}
-      sideTitle={vsPar ? ROUND_COPY.vsPar : ROUND_COPY.scores}
+      titleAccessibilityLabel={copy.round.holeTitle(shownHole, editing)}
+      sideTitle={vsPar ? copy.round.vsPar : copy.round.scores}
       onSide={showScores}
       right={
         <HeaderSwap
@@ -74,7 +75,7 @@ export function RoundHeader({
                   after={
                     <RoundIconButton
                       icon="fixScore"
-                      label={ROUND_COPY.fixScore}
+                      label={copy.round.fixScore}
                       onPress={onOpenFix}
                     />
                   }
@@ -84,7 +85,7 @@ export function RoundHeader({
                 <RoundIconButton
                   icon="check"
                   variant="white"
-                  label={FIX_COPY.done}
+                  label={copy.round.fix.done}
                   onPress={fix.done}
                 />
               }
@@ -94,7 +95,7 @@ export function RoundHeader({
             <HeaderToggle
               icon="diff"
               iconSize={VS_PAR_ICON}
-              label={ROUND_COPY.vsParButton}
+              label={copy.round.vsParButton}
               on={vsPar}
               onPress={onVsPar}
             />

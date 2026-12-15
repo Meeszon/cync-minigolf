@@ -58,11 +58,11 @@ export function OrderHeader({
       <HeaderSwap
         swapped={reviewing}
         before={<RoundIconButton icon="mapPin" label={whereLabel} onPress={onWhere} />}
-        after={<RoundIconButton icon="back" label="Back to the menu" onPress={onBack} />}
+        after={<RoundIconButton icon="back" label={copy.order.header.back} onPress={onBack} />}
       />
       <GlideView k={theme.motion.glide.title} pointerEvents="none" style={styles.titles}>
-        <Title place={reviewing ? -1 : 0}>Order</Title>
-        <Title place={reviewing ? 0 : 1}>Your order</Title>
+        <Title place={reviewing ? -1 : 0}>{copy.order.header.menu}</Title>
+        <Title place={reviewing ? 0 : 1}>{copy.order.header.yourOrder}</Title>
       </GlideView>
       <RoundIconButton icon="question" label={copy.common.help} onPress={onHelp} />
     </Animated.View>

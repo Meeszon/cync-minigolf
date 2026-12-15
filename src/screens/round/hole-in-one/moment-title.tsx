@@ -2,16 +2,14 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
 import { holeInOneLayout } from './hole-in-one-layout';
-import { HIO_COPY } from './hole-in-one-view';
 import { letterAt, lineAt } from './moment-overlay';
 import type { MomentKind, MomentLayout } from './moment-plan';
 import { sinceBack, type ClockProps } from './use-moment-clock';
-
-const LETTERS = Array.from(HIO_COPY.title);
 
 interface MomentTitleProps extends ClockProps {
   kind: MomentKind;
@@ -32,7 +30,9 @@ export const MomentTitle = memo(function MomentTitle({
   color,
   aceLine,
 }: MomentTitleProps) {
+  const copy = useCopy();
   const theme = useTheme();
+  const letters = Array.from(copy.round.holeInOne.title);
   const line = useAnimatedStyle(() => {
     const c = clock.get();
     const l = lineAt(kind, reduced, Math.max(0, c), sinceBack(c, backAt.get()));
@@ -43,11 +43,11 @@ export const MomentTitle = memo(function MomentTitle({
       pointerEvents="none"
       accessible
       accessibilityRole="header"
-      accessibilityLabel={aceLine ? `${HIO_COPY.title} ${aceLine}` : HIO_COPY.title}
+      accessibilityLabel={copy.round.holeInOne.said(aceLine, false)}
       style={[styles.title, { top }]}
     >
       <View style={styles.letters}>
-        {LETTERS.map((ch, i) => (
+        {letters.map((ch, i) => (
           <TitleLetter
             key={i}
             index={i}

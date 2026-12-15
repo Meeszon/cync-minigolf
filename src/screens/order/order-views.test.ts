@@ -148,17 +148,10 @@ describe('placeView', () => {
 });
 
 describe('refusedCopy', () => {
-  it('says why, and that nothing was held', () => {
-    expect(refusedCopy('declined', 'order')).toEqual({
-      title: 'Card declined.',
-      line: 'Nothing was held. Try another card.',
-    });
-    expect(refusedCopy('couponUsed', 'order').line).toBe('Someone in your group got it first.');
-    expect(refusedCopy('unreachable', 'order')).toEqual({
-      title: 'No connection.',
-      line: 'Nothing was held. Try again.',
-    });
+  it('is about the payment when closing the tab, the order otherwise', () => {
+    expect(refusedCopy('declined', 'order').line).toBe('Nothing was held. Try another card.');
     expect(refusedCopy('declined', 'payment').line).toBe('Nothing was paid. Try another card.');
+    expect(refusedCopy('couponUsed', 'payment')).toEqual(refusedCopy('couponUsed', 'order'));
   });
 });
 

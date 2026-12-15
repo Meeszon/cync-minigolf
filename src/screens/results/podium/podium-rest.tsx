@@ -2,6 +2,8 @@ import type { ReactNode, RefObject } from 'react';
 import { StyleSheet, View, type HostInstance } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
+import { formatNumber } from '@/format';
+import { useCopy } from '@/copy';
 import { BallDot } from '@/components/ball/ball-dot';
 import { ThemedText } from '@/components/themed-text';
 import type { BallId, ResultsPlayer } from '@/domain';
@@ -24,12 +26,13 @@ export function PodiumRest({
   listRef: RefObject<HostInstance | null>;
   onDot: (ball: BallId, view: HostInstance | null) => void;
 }) {
+  const copy = useCopy();
   const theme = useTheme();
   const { podium: P } = RESULTS;
   return (
     <View
       ref={listRef}
-      accessibilityLabel="Rest of the group"
+      accessibilityLabel={copy.results.podium.rest}
       style={{
         marginTop: P.restTop,
         padding: P.restPad,
@@ -48,7 +51,7 @@ export function PodiumRest({
           ]}
         >
           <ThemedText variant="status" style={[styles.restNumber, { width: P.restNumber }]}>
-            {String(p.place)}
+            {formatNumber(p.place)}
           </ThemedText>
           <CarriedDot carried={carried} dotRef={(v) => onDot(p.ball, v)}>
             <BallDot color={p.fill} initial={p.initial} size={RESULTS.dot.size} ring />
@@ -57,7 +60,7 @@ export function PodiumRest({
             {p.name}
           </ThemedText>
           <ThemedText variant="listName" style={styles.tabular}>
-            {String(p.total)}
+            {formatNumber(p.total)}
           </ThemedText>
         </View>
       ))}

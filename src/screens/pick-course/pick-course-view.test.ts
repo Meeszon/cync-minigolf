@@ -7,7 +7,6 @@ import {
   dotLook,
   groundOpacity,
   islandLook,
-  playLabel,
   textLook,
 } from './pick-course-view';
 
@@ -41,10 +40,9 @@ describe('Pick your course motion', () => {
     expect(courseAt(1.4, 2)).toBe(1);
   });
 
-  it('reads each course out and labels its button', () => {
+  it('reads each course out', () => {
     expect(courseSaid(fern)).toBe('Fern, skill 2 of 3, 18 holes · Par 50');
     expect(courseSaid(slate)).toBe('Slate, skill 3 of 3, 18 holes · Par 56');
-    expect(playLabel(slate)).toBe('Play Slate');
   });
 });
 

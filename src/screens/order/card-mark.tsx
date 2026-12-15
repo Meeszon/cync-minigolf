@@ -1,17 +1,19 @@
 import { StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
+import { useCopy } from '@/copy';
 import { CentredGlyph } from '@/components/centred-glyph';
 import type { CardBrand } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
 /** The card's brand, for in a white circle. */
 export function CardMark({ brand }: { brand: CardBrand }) {
+  const copy = useCopy();
   const theme = useTheme();
   if (brand === 'visa') {
     return (
       <CentredGlyph variant="cardBrand" color={theme.colors.ink} style={styles.visa}>
-        VISA
+        {copy.order.card.visaMark}
       </CentredGlyph>
     );
   }

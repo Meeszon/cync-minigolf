@@ -7,6 +7,8 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
+import { formatNumber } from '@/format';
 import { useTheme } from '@/theme/theme-provider';
 
 import { BallDot } from '../ball/ball-dot';
@@ -208,7 +210,7 @@ const HoleColumn = memo(function HoleColumn({
               />
             ) : null}
             <Pill
-              label={String(row.hole)}
+              label={formatNumber(row.hole)}
               filled={row.current}
               variant={row.current ? 'gridLabelBold' : 'gridLabel'}
               height={metrics.pillHeight}
@@ -356,6 +358,7 @@ const Totals = memo(function Totals({
   columns: readonly ScoreColumn[];
   metrics: ScoreGridMetrics;
 }) {
+  const copy = useCopy();
   const theme = useTheme();
   return (
     <View
@@ -375,7 +378,7 @@ const Totals = memo(function Totals({
         style={[styles.totLabel, { width: scoresLayout.holeColumn }]}
       >
         <ThemedText variant="cue" color={theme.colors.textSecondary}>
-          Tot
+          {copy.scores.total}
         </ThemedText>
       </View>
       {columns.map((column) => (

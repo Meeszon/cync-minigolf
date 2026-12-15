@@ -3,7 +3,7 @@ import * as MediaLibrary from 'expo-media-library/legacy';
 import { ActionSheetIOS, Share, type HostInstance } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
-import { SHARE_COPY } from './share-view';
+import { t } from '@/copy';
 
 type PhotoResult = { kind: 'photo'; uri: string } | { kind: 'cancelled' } | { kind: 'noCamera' };
 
@@ -27,11 +27,12 @@ export async function saveCard(uri: string): Promise<'saved' | 'denied'> {
 }
 
 function askSource(): Promise<'camera' | 'library' | null> {
+  const copy = t();
   return new Promise((resolve) => {
     ActionSheetIOS.showActionSheetWithOptions(
       {
-        message: SHARE_COPY.pickerMessage,
-        options: [SHARE_COPY.takePhoto, SHARE_COPY.choosePhoto, SHARE_COPY.cancel],
+        message: copy.share.pickerMessage,
+        options: [copy.share.takePhoto, copy.share.choosePhoto, copy.common.cancel],
         cancelButtonIndex: 2,
       },
       (i) => resolve(i === 0 ? 'camera' : i === 1 ? 'library' : null),

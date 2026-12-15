@@ -7,6 +7,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
+import { formatNumber } from '@/format';
 import { centredNumberStyle } from '@/theme/fonts/font-metrics';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -42,6 +44,7 @@ export const ScoreStepper = memo(function ScoreStepper({
   accessibilityLabel,
   name,
 }: ScoreStepperProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const fix = theme.fix;
   const reduceMotion = useReducedMotion();
@@ -113,7 +116,7 @@ export const ScoreStepper = memo(function ScoreStepper({
     >
       <StepButton
         icon="minus"
-        label={`One stroke less for ${name}`}
+        label={copy.scores.oneLess(name)}
         on={canLess}
         onPress={() => step(-1)}
       />
@@ -123,7 +126,7 @@ export const ScoreStepper = memo(function ScoreStepper({
             <Dash width={fix.dashWidth} height={fix.dashHeight} color={theme.colors.text} />
           ) : (
             <Text allowFontScaling={false} style={[number, { color: theme.colors.text }]}>
-              {String(strokes)}
+              {formatNumber(strokes)}
             </Text>
           )}
         </Animated.View>
@@ -147,7 +150,7 @@ export const ScoreStepper = memo(function ScoreStepper({
       </View>
       <StepButton
         icon="plus"
-        label={`One stroke more for ${name}`}
+        label={copy.scores.oneMore(name)}
         on={canMore}
         onPress={() => step(1)}
       />

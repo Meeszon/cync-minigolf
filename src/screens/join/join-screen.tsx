@@ -20,7 +20,6 @@ import { VenueBadge } from '@/components/venue-badge';
 import type { JoinStatus } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
-import { JOIN_ERRORS } from './join-copy';
 import { JOIN_LAYOUT, joinFrame } from './join-layout';
 import { useJoin } from './use-join';
 import { useJoinMotion } from './use-join-motion';
@@ -90,10 +89,12 @@ export function JoinScreen({
           <HeaderSwap
             swapped={typing}
             before={<VenueBadge />}
-            after={<RoundIconButton icon="back" label="Back" onPress={flow.closeCode} />}
+            after={
+              <RoundIconButton icon="back" label={copy.common.back} onPress={flow.closeCode} />
+            }
           />
         }
-        title="Join a round"
+        title={copy.join.title}
         right={<RoundIconButton icon="question" label={copy.common.help} onPress={help.show} />}
       />
 
@@ -139,7 +140,7 @@ export function JoinScreen({
         >
           <Animated.View style={[StyleSheet.absoluteFill, motion.lineA]}>
             <ThemedText variant="body" color={theme.colors.textSecondary} style={styles.centre}>
-              Scan the QR on your receipt, or tap the boxes to type its code.
+              {copy.join.line}
             </ThemedText>
           </Animated.View>
           <Animated.View style={[styles.lineWide, motion.lineB]}>
@@ -151,7 +152,7 @@ export function JoinScreen({
               minimumFontScale={0.85}
               style={styles.centre}
             >
-              Type the 4-digit code on your receipt.
+              {copy.join.typingLine}
             </ThemedText>
           </Animated.View>
         </Animated.View>
@@ -163,7 +164,7 @@ export function JoinScreen({
             shakeCount={state.shakeCount}
             accepted={state.accepted}
             onPress={typing ? undefined : flow.openCode}
-            accessibilityLabel={typing ? 'Round code' : 'Round code. Tap to type it.'}
+            accessibilityLabel={typing ? copy.join.code : copy.join.codeToType}
             testID="join-code"
           />
         </Animated.View>
@@ -183,7 +184,11 @@ export function JoinScreen({
             accessibilityLiveRegion="polite"
             style={styles.centre}
           >
-            {state.error ? JOIN_ERRORS[state.error] : ''}
+            {state.error === 'wrongCode'
+              ? copy.join.wrongCode
+              : state.error === 'unreachable'
+                ? copy.error.unreachable
+                : ''}
           </ThemedText>
         </Animated.View>
 
@@ -204,7 +209,7 @@ export function JoinScreen({
           <Keypad
             onDigit={flow.digit}
             onDelete={flow.deleteDigit}
-            leftKey={{ icon: 'scanQr', label: 'Scan the QR instead', onPress: flow.closeCode }}
+            leftKey={{ icon: 'scanQr', label: copy.join.scanInstead, onPress: flow.closeCode }}
           />
         </Animated.View>
       </GlideView>

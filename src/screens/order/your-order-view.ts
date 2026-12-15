@@ -1,3 +1,4 @@
+import { t } from '@/copy';
 import { formatMoney, formatMoneyOff } from '@/format';
 import { itemOf } from '@/order/menu';
 import { tabMoney } from '@/order/money';
@@ -24,7 +25,8 @@ export function yourOrderView(
   { cart, tab, table, round }: Placed,
   money: OrderMoney & { freeItem: MenuItemId | null },
 ) {
-  const coupon = { label: 'Coupon', amount: formatMoneyOff(money.discount) };
+  const copy = t().order;
+  const coupon = { label: copy.sums.coupon, amount: formatMoneyOff(money.discount) };
   const nowhere = table === null && round === null;
   return {
     lines: cart.map(({ item, count }): YourOrderLineView => {
@@ -41,15 +43,15 @@ export function yourOrderView(
       };
     }),
     sums: [
-      { label: 'Subtotal', amount: formatMoney(money.subtotal) },
+      { label: copy.sums.subtotal, amount: formatMoney(money.subtotal) },
       ...(money.discount > 0 ? [coupon] : []),
-      { label: 'Sales tax', amount: formatMoney(money.tax) },
+      { label: copy.sums.tax, amount: formatMoney(money.tax) },
     ] satisfies SumView[],
     total: totalText(money.total),
     nowhere,
     button: nowhere
-      ? 'Scan your table'
-      : `${tab ? 'Add to tab' : 'Open tab'} · ${totalText(money.total)}`,
+      ? copy.yourOrder.scanTable
+      : copy.yourOrder.place(tab !== null, totalText(money.total)),
     /** What the tab comes to with this order on it. */
     tabAfter: tab ? formatMoney(tabMoney(tab).total + money.total) : null,
   };

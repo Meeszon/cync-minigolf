@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react';
 
+import { t } from '@/copy';
 import type { CourseId, GameState, Round } from '@/domain';
 import type { VenueCourse } from '@/venue/types';
-
-import { ROUND_COPY } from './round-copy';
 
 interface CourseFrame {
   course: CourseId | undefined;
@@ -18,7 +17,7 @@ export function courseNote(
 ): string | null {
   if (!before.started || now.course === undefined || now.course === before.course) return null;
   const name = courses?.find((c) => c.id === now.course)?.name;
-  return name ? ROUND_COPY.playingCourse(name) : null;
+  return name ? t().round.playingCourse(name) : null;
 }
 
 export function useCourseNote(

@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { PressableScale } from '@/components/buttons/pressable-scale';
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
@@ -23,28 +24,28 @@ interface TabTileProps {
 
 /** The card a first order opens a tab on, or the tab that is open. */
 export function TabTile({ card, tabAfter, ringed, onPress }: TabTileProps) {
+  const copy = useCopy().order.tile;
   const theme = useTheme();
   const ring = usePickedFade(ringed);
   const shape = { borderRadius: theme.radii.lg };
-  const top = tabAfter ? 'On your tab' : 'Open a tab on';
-  const named = card ? cardLabel(card) : 'a card you add';
+  const named = card ? cardLabel(card) : null;
   return (
     <PressableScale
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={
-        tabAfter ? `${top}, ${named}, ${tabAfter} with this order` : `${top} ${named}`
+        tabAfter && named ? copy.onTabLabel(named, tabAfter) : copy.openOnLabel(named)
       }
-      accessibilityHint={tabAfter ? 'Opens your tab' : 'Opens your cards'}
+      accessibilityHint={tabAfter ? copy.tabHint : copy.cardsHint}
       testID="order-tile"
       style={[styles.tile, shape, { backgroundColor: theme.colors.listBox }]}
     >
       <View style={styles.text}>
         <ThemedText variant="couponLine" color={theme.colors.textSecondary}>
-          {top}
+          {tabAfter ? copy.onTab : copy.openOn}
         </ThemedText>
         <ThemedText variant="orderRowBold" numberOfLines={1}>
-          {card ? cardShort(card) : 'Add a card'}
+          {card ? cardShort(card) : copy.addCard}
         </ThemedText>
       </View>
       {tabAfter ? (

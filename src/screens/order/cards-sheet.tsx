@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Keyboard } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { Icon } from '@/components/icon';
 import { haptics } from '@/components/motion';
 import { Sheet } from '@/components/sheet/sheet';
@@ -21,8 +22,10 @@ import { QuietButton, SheetBox, SheetStack } from '@/components/sheet/sheet-part
 
 /** Your cards, and Add a card. */
 export function CardsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const copy = useCopy().order.cards;
   const theme = useTheme();
-  const title = useOrder((s) => (s.tab ? 'Pay with' : 'Open a tab on'));
+  const tabOpen = useOrder((s) => s.tab !== null);
+  const title = tabOpen ? copy.payWith : copy.openOn;
   const { visit } = useOutOfSight(open, theme.motion.sheet.out);
   const { lift, cardHeight } = useSheetLift();
   const close = () => {
@@ -44,6 +47,7 @@ interface CardStepsProps {
 }
 
 function CardSteps({ title, open, onClose, cardHeight }: CardStepsProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const cards = useOrder((s) => s.cards);
   const cardId = useOrder((s) => s.cardId);
@@ -90,7 +94,7 @@ function CardSteps({ title, open, onClose, cardHeight }: CardStepsProps) {
                 key={card.id}
                 mark={<CardMark brand={card.brand} />}
                 title={cardLabel(card)}
-                line={`Expires ${card.expires}`}
+                line={copy.order.cards.expires(card.expires)}
                 height={layout.choiceHeight}
                 selected={card.id === cardId}
                 onPress={() => pick(card.id)}
@@ -98,14 +102,14 @@ function CardSteps({ title, open, onClose, cardHeight }: CardStepsProps) {
             ))}
             <ChoiceRow
               mark={<Icon name="plus" size={16} color={theme.colors.text} />}
-              title="Add a card"
+              title={copy.order.cards.add}
               height={layout.choiceHeight}
               dashed
               onPress={() => setAdding(true)}
               testID="cards-add"
             />
           </SheetBox>
-          <QuietButton label="Cancel" onPress={onClose} />
+          <QuietButton label={copy.common.cancel} onPress={onClose} />
         </SheetStack>
       )}
     </SheetSteps>

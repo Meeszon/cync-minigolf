@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { formatMoney } from '@/format';
 import { haptics, SideGlideView, type Place } from '@/components/motion';
 import { orderStore, useOrder } from '@/order/app-order';
@@ -65,6 +66,7 @@ function ItemList({ category, place, lift }: ItemListProps) {
 const MenuCard = memo(function MenuCard({ item }: { item: MenuItem }) {
   const count = useOrder((state) => countIn(state.cart, item.id));
   const free = useOrder((state) => cartMoney(state).freeItem === item.id);
+  const copy = useCopy().order;
   const price = formatMoney(item.price);
 
   const step = (change: 'add' | 'remove') => {
@@ -78,11 +80,11 @@ const MenuCard = memo(function MenuCard({ item }: { item: MenuItem }) {
       picture={item.picture}
       name={item.name}
       detail={item.description}
-      price={free ? 'Free' : price}
+      price={free ? copy.free : price}
       was={free ? price : null}
-      label={`${item.name}, ${item.description}, ${free ? `free, was ${price}` : price}`}
+      label={copy.menu.item(item.name, item.description, price, free)}
       count={count}
-      countLabel={`${count} in your order`}
+      countLabel={copy.menu.inOrder(count)}
       onAdd={() => step('add')}
       onRemove={() => step('remove')}
     />

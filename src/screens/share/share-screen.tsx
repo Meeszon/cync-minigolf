@@ -3,6 +3,7 @@ import { StyleSheet, View, type HostInstance } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCopy } from '@/copy';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { GlideView, haptics } from '@/components/motion';
@@ -16,7 +17,7 @@ import { HolesCard, PhotoCard, TotalsCard } from './scorecards';
 import { SaveButton } from './save-button';
 import { captureCard, pickPhoto, saveCard, sendCard } from './share-actions';
 import { SHARE } from './share-layout';
-import { SHARE_COPY, type CardIndex, type ShareView } from './share-view';
+import type { CardIndex, ShareView } from './share-view';
 
 const PHOTO_CARD: CardIndex = 2;
 const GRID_CARD: CardIndex = 1;
@@ -27,6 +28,7 @@ export interface ShareScreenProps {
 }
 
 export function ShareScreen({ view, onClose }: ShareScreenProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const headerBottom = useHeaderBottom();
@@ -66,7 +68,7 @@ export function ShareScreen({ view, onClose }: ShareScreenProps) {
     try {
       await action();
     } catch {
-      toast.show(SHARE_COPY.failed);
+      toast.show(copy.share.failed);
     } finally {
       busy.current = false;
     }
@@ -81,7 +83,7 @@ export function ShareScreen({ view, onClose }: ShareScreenProps) {
   const addPhoto = () =>
     run(async () => {
       const result = await pickPhoto();
-      if (result.kind === 'noCamera') toast.show(SHARE_COPY.noCameraAccess);
+      if (result.kind === 'noCamera') toast.show(copy.share.noCameraAccess);
       if (result.kind !== 'photo') return;
       later(() => setPhoto(result.uri), reduceMotion ? 0 : SHARE.photoShowAfter);
     });
@@ -97,7 +99,7 @@ export function ShareScreen({ view, onClose }: ShareScreenProps) {
     run(async () => {
       if (needPhoto) return;
       const uri = await capture();
-      if ((await saveCard(uri)) === 'denied') return toast.show(SHARE_COPY.noPhotosAccess);
+      if ((await saveCard(uri)) === 'denied') return toast.show(copy.share.noPhotosAccess);
       setSaved(true);
       later(haptics.tap, reduceMotion ? 0 : SHARE.saved.popIn);
       later(() => setSaved(false), SHARE.saved.hold);
@@ -112,8 +114,8 @@ export function ShareScreen({ view, onClose }: ShareScreenProps) {
   return (
     <Screen testID="share-screen">
       <ScreenHeader
-        title={SHARE_COPY.title}
-        left={<RoundIconButton icon="dismiss" label={SHARE_COPY.close} onPress={onClose} />}
+        title={copy.share.title}
+        left={<RoundIconButton icon="dismiss" label={copy.common.close} onPress={onClose} />}
         right={
           <SaveButton
             saved={saved}
@@ -156,7 +158,7 @@ export function ShareScreen({ view, onClose }: ShareScreenProps) {
         ]}
       >
         <PrimaryButton
-          label={needPhoto ? SHARE_COPY.addPhoto : SHARE_COPY.send}
+          label={needPhoto ? copy.share.addPhoto : copy.share.send}
           onPress={() => void (needPhoto ? addPhoto() : send())}
           testID="share-send"
         />

@@ -51,8 +51,10 @@ export function ScorecardCover({
     <Animated.View style={[styles.cover, style]} accessibilityViewIsModal>
       <Ground />
       <ScreenHeader
-        title="Scores"
-        left={<RoundIconButton icon="dismiss" label="Close the scorecard" onPress={onClose} />}
+        title={copy.results.scorecard.title}
+        left={
+          <RoundIconButton icon="dismiss" label={copy.results.scorecard.close} onPress={onClose} />
+        }
       />
       <View
         style={{ position: 'absolute', top, left: scoresLayout.inset, right: scoresLayout.inset }}

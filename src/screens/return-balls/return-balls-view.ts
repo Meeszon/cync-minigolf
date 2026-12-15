@@ -1,3 +1,4 @@
+import { t } from '@/copy';
 import { colorsOf, type BallId, type GameState, type Round } from '@/domain';
 import { roundOverLabel } from '@/navigation/page-centre';
 
@@ -13,18 +14,19 @@ interface ReturnBallsView {
   navLabel: string;
 }
 
-const COUNT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six'];
-
 export function returnBallsView(game: GameState, round: Round): ReturnBallsView {
   const count = round.balls.length;
   const ballSize = count <= 4 ? RETURN_BALLS.ball : RETURN_BALLS.ballCrowded;
-  const which = count === 2 ? 'both' : `all ${COUNT_WORDS[count] ?? count}`;
+  const words = t().returnBalls;
   return {
     balls: round.balls.map((b) => ({ ball: b.id, print: colorsOf(b.colorName).print })),
     ballSize,
     overlap: Math.round(ballSize * RETURN_BALLS.overlap),
-    line: `Don’t forget to bring ${which} back to the front desk before you leave.`,
-    ballsLabel: `${count} balls to hand in: ${round.balls.map((b) => b.colorName).join(', ')}`,
+    line: words.line(count),
+    ballsLabel: words.ballsLabel(
+      count,
+      round.balls.map((b) => b.colorName),
+    ),
     navLabel: roundOverLabel(game, round),
   };
 }

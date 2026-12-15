@@ -30,7 +30,10 @@ export function resultsPlayers(game: GameState, round: Round, you: BallId | null
   });
 }
 
-export function headlineOf(players: readonly ResultsPlayer[]): string {
+/** Who won: one player, or a tie for first. */
+type ResultsOutcome = { kind: 'winner'; name: string } | { kind: 'tie' };
+
+export function outcomeOf(players: readonly ResultsPlayer[]): ResultsOutcome {
   const winners = players.filter((p) => p.place === 1);
-  return winners.length === 1 ? `${winners[0].name} takes it!` : 'It’s a tie!';
+  return winners.length === 1 ? { kind: 'winner', name: winners[0].name } : { kind: 'tie' };
 }

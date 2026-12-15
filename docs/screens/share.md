@@ -17,7 +17,7 @@ for the phone's own; the app uses the real ones (see "Differences").
 | On the card | From |
 |---|---|
 | Places, names, totals, dot colours | `resultsPlayers` (`src/domain/results.ts`: `game.ranking`, `game.players`, `ballColors`) |
-| Headline ("Mike takes it!", "It’s a tie!") | `headlineOf` (`src/domain/results.ts`) |
+| Headline ("Mike takes it!", "It’s a tie!") | `outcomeOf` (`src/domain/results.ts`), worded by `results.headline` in the catalogue |
 | Red circle on a total | every player placed 1st |
 | Every hole: strokes, the red "1" | `game.scores[ball].holes[]` (`strokes`, `holeInOne`); no strokes shows "–" |
 | "Out" / "Tot" | the first table's own sum / the round's total |

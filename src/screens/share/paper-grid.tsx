@@ -1,5 +1,8 @@
 import { StyleSheet, Text, View, type TextStyle } from 'react-native';
 
+import { useCopy } from '@/copy';
+import { formatNumber } from '@/format';
+
 import { DashedRule, usePaperText } from './scorecard-paper';
 import { SHARE } from './share-layout';
 import { rowSum, type ShareTable, type ShareView } from './share-view';
@@ -7,6 +10,7 @@ import { rowSum, type ShareTable, type ShareView } from './share-view';
 const P = SHARE.paper;
 
 export function PaperGrid({ view, table }: { view: ShareView; table: ShareTable }) {
+  const copy = useCopy();
   const text = usePaperText();
   const G = P.grid;
   const big = table.big;
@@ -18,15 +22,15 @@ export function PaperGrid({ view, table }: { view: ShareView; table: ShareTable 
     <View style={styles.grid}>
       <View style={[styles.gridRow, { paddingVertical: pad }]}>
         <Text style={[text.cell, size, styles.dim, styles.nameCell, { width: nameWidth }]}>
-          Hole
+          {copy.share.grid.hole}
         </Text>
         {table.holes.map((h) => (
           <Text key={h} style={[text.cell, size, styles.dim, styles.cell]}>
-            {h}
+            {formatNumber(h)}
           </Text>
         ))}
         <Text style={[text.cell, size, styles.dim, styles.cell, { width: G.total, flex: 0 }]}>
-          {table.last ? 'Tot' : 'Out'}
+          {table.last ? copy.share.grid.total : copy.share.grid.out}
         </Text>
       </View>
       <DashedRule />
@@ -47,7 +51,9 @@ export function PaperGrid({ view, table }: { view: ShareView; table: ShareTable 
                   </View>
                 ) : (
                   // OPEN: Skipped hole on the share grid.
-                  <Text style={[text.cell, size, styles.tabular]}>{c.strokes ?? '–'}</Text>
+                  <Text style={[text.cell, size, styles.tabular]}>
+                    {c.strokes === null ? '–' : formatNumber(c.strokes)}
+                  </Text>
                 )}
               </View>
             ))}
@@ -60,7 +66,7 @@ export function PaperGrid({ view, table }: { view: ShareView; table: ShareTable 
                 { width: G.total, flex: 0 },
               ]}
             >
-              {rowSum(r, table)}
+              {formatNumber(rowSum(r, table))}
             </Text>
           </View>
           <DashedRule />

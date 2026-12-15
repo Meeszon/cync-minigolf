@@ -1,7 +1,7 @@
 import { gameState, type Round, type RoundEvent } from '@/domain';
 import { venues } from '@/venue/venues';
 
-import { rowSum, shareDate, shareView } from './share-view';
+import { rowSum, shareView } from './share-view';
 
 type Unsequenced = RoundEvent extends infer E
   ? E extends RoundEvent
@@ -34,10 +34,6 @@ function finished(cards: number[][], named = names) {
 }
 
 describe('Share', () => {
-  it('dates the card like the walkthrough', () => {
-    expect(shareDate(NOW)).toBe('Tue, Dec 8');
-  });
-
   it('lists the players best first, the winner marked, and words the totals card', () => {
     const { round, game } = finished([
       [3, 4, 3],

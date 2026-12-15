@@ -1,7 +1,5 @@
-import { formatNumber } from '@/format';
+import { t } from '@/copy';
 import { fieldPlace, fieldSize, type ResultsPlayer, type ScoreField } from '@/domain';
-
-import { fieldRankLabel, strokes } from '../results-copy';
 
 interface LeaderboardFlag {
   total: number;
@@ -38,6 +36,7 @@ export function leaderboardOf(
   field: ScoreField,
   players: readonly ResultsPlayer[],
 ): LeaderboardView {
+  const words = t().results.leaderboard;
   const size = fieldSize(field);
   const mean = size > 0 ? field.totals.reduce((s, t) => s + t.strokes * t.players, 0) / size : 0;
   const sd =
@@ -64,20 +63,16 @@ export function leaderboardOf(
       return {
         total,
         place,
-        label: `${you ? 'You · ' : ''}${fieldRankLabel(place)}`,
+        label: words.flag(words.place(place), you),
         players: sorted,
       };
     });
 
   const ticks: number[] = [];
   for (let t = Math.ceil(lo / 5) * 5; t <= hi; t += 5) ticks.push(t);
-  const intro = `Everyone here in the last ${field.days} days.`;
-  const said = players
-    .map(
-      (p) =>
-        `${p.name}: ${strokes(p.total)}, ${fieldRankLabel(fieldPlace(field, p.total))} of ${formatNumber(size)}`,
-    )
-    .join('; ');
+  const said = players.map((p) =>
+    words.player(p.name, p.total, words.place(fieldPlace(field, p.total)), size),
+  );
   return {
     size,
     lo,
@@ -85,8 +80,8 @@ export function leaderboardOf(
     bins,
     flags,
     ticks,
-    intro,
-    axisLabel: `Total strokes · ${formatNumber(size)} players`,
-    accessibilityLabel: `Total strokes of ${formatNumber(size)} players here in the last ${field.days} days. ${said}.`,
+    intro: words.intro(field.days),
+    axisLabel: words.axis(size),
+    accessibilityLabel: words.label(size, field.days, said),
   };
 }

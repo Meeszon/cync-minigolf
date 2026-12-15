@@ -10,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
+import { useCopy } from '@/copy';
 import { useTheme } from '@/theme/theme-provider';
 
 import { Icon } from '../icon';
@@ -56,6 +57,7 @@ export function ScanWindow({
   onEnable,
   onScanned,
 }: ScanWindowProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const on = useSharedValue(cameraOn ? 1 : 0);
@@ -89,7 +91,7 @@ export function ScanWindow({
         ]}
         accessible={cameraOn}
         accessibilityRole="image"
-        accessibilityLabel="Camera picture, looking for a QR code"
+        accessibilityLabel={copy.camera.picture}
       >
         {feedMounted ? (
           <CameraView
@@ -120,15 +122,15 @@ export function ScanWindow({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Enable camera"
-          accessibilityHint={denied ? 'Opens Settings, where the camera can be allowed' : undefined}
+          accessibilityLabel={copy.camera.enable}
+          accessibilityHint={denied ? copy.camera.enableAfterNo : undefined}
           onPress={onEnable}
           style={[StyleSheet.absoluteFill, styles.off, { gap: theme.spacing.md }]}
         >
           <View style={{ opacity: 0.85 }}>
             <Icon name="camera" size={32} color={theme.colors.text} />
           </View>
-          <ThemedText variant="buttonSmall">Enable camera</ThemedText>
+          <ThemedText variant="buttonSmall">{copy.camera.enable}</ThemedText>
           <Svg
             width={size}
             height={size}

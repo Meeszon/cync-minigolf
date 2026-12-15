@@ -1,11 +1,13 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { t } from '@/copy';
 import { setScoresShown } from '@/navigation/round-page';
 import { providersFor } from '@/testing/providers';
 
-import { FIX_COPY, ROUND_COPY } from './round-copy';
 import { Connected, setup, wait } from './round-screen-harness';
 import { roundMocks } from './round-screen-mocks';
+
+const copy = t();
 
 jest.mock(
   '@/components/dial/ball-dial',
@@ -57,13 +59,13 @@ describe('RoundScreen, Scores', () => {
     await wait(400);
     expect(screen.getByLabelText('Scorecard, hole 1 of 18')).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Hole 1, being played: Blue 1 so far/)).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: ROUND_COPY.scores })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: copy.round.scores })).toBeOnTheScreen();
     expect(scoresTab().props.accessibilityState).toMatchObject({ selected: true });
     // The hole's list and the pen are hidden from VoiceOver while Scores shows.
     expect(screen.queryByLabelText('Players on hole 1')).toBeNull();
-    expect(screen.queryByRole('button', { name: ROUND_COPY.fixScore })).toBeNull();
+    expect(screen.queryByRole('button', { name: copy.round.fixScore })).toBeNull();
 
-    await fireEvent.press(screen.getByRole('tab', { name: ROUND_COPY.backToHole(1) }));
+    await fireEvent.press(screen.getByRole('tab', { name: copy.round.backToHole(1) }));
     await wait(400);
     expect(screen.queryByLabelText('Scorecard, hole 1 of 18')).toBeNull();
     expect(screen.getByLabelText('Players on hole 1')).toBeOnTheScreen();
@@ -117,11 +119,11 @@ describe('RoundScreen, Scores', () => {
     await wait(400);
     expect(screen.getByLabelText(/^Hole 1, being played: Blue 2,/)).toBeOnTheScreen();
 
-    const vsPar = () => screen.getByRole('togglebutton', { name: ROUND_COPY.vsParButton });
+    const vsPar = () => screen.getByRole('togglebutton', { name: copy.round.vsParButton });
     await fireEvent.press(vsPar());
     await wait(400);
     expect(screen.getByLabelText(/^Hole 1, being played: Blue even par,/)).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: ROUND_COPY.vsPar })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: copy.round.vsPar })).toBeOnTheScreen();
     expect(vsPar().props.accessibilityState).toMatchObject({ checked: true });
   });
 
@@ -144,7 +146,7 @@ describe('RoundScreen, Scores', () => {
     await fireEvent.press(screen.getByRole('button', { name: /^Hole 1: / }));
     await wait(400);
     expect(screen.queryByLabelText('Scorecard, hole 2 of 18')).toBeNull();
-    expect(screen.getByRole('button', { name: ROUND_COPY.holeTitle(1, true) })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: FIX_COPY.done })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: copy.round.holeTitle(1, true) })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: copy.round.fix.done })).toBeOnTheScreen();
   });
 });

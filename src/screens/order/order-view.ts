@@ -1,3 +1,4 @@
+import { t } from '@/copy';
 import { formatMoney } from '@/format';
 import { itemOf } from '@/order/menu';
 import { countOf, tabMoney } from '@/order/money';
@@ -6,21 +7,20 @@ import type { Cents, Menu, OrderState } from '@/order/types';
 type Where = Pick<OrderState, 'table' | 'round'>;
 
 export function whereLine({ table, round }: Where): string {
-  if (table !== null) return `Brought to table ${table}.`;
-  return round
-    ? 'Brought straight to whichever hole you’re on.'
-    : 'Scan the code on your table to order.';
+  const copy = t().order.status;
+  if (table !== null) return copy.toTable(table);
+  return round ? copy.toHole : copy.scanTable;
 }
 
 export function whereLabel({ table, round }: Where): string {
-  const where = table !== null ? `table ${table}` : round ? 'where you’re playing' : 'not set yet';
-  return `Where we bring it: ${where}. Change`;
+  const copy = t().order.header;
+  const where = table !== null ? copy.atTable(table) : round ? copy.atHole : copy.nowhere;
+  return copy.where(where);
 }
 
-const items = (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`;
-
 /** An order's total as it is shown everywhere: "Free" for nothing to pay. */
-export const totalText = (cents: Cents): string => (cents === 0 ? 'Free' : formatMoney(cents));
+export const totalText = (cents: Cents): string =>
+  cents === 0 ? t().order.free : formatMoney(cents);
 
 export interface StatusTile {
   opens: 'receipt' | 'tab';
@@ -44,14 +44,15 @@ export function statusView(
   state: Where & Pick<OrderState, 'tab' | 'paid'>,
 ): StatusView {
   const { tab, paid } = state;
+  const copy = t().order;
   if (!tab) {
     const still = { shimmer: null, tile: null };
     return paid === null
-      ? { key: 'menu', title: 'Drinks & snacks', line: whereLine(state), ...still }
+      ? { key: 'menu', title: copy.status.menu, line: whereLine(state), ...still }
       : {
           key: 'closed',
-          title: 'Tab closed.',
-          line: `Thanks! Paid ${formatMoney(paid)}.`,
+          title: copy.status.closed,
+          line: copy.status.paid(formatMoney(paid)),
           ...still,
         };
   }
@@ -60,21 +61,21 @@ export function statusView(
     const soFar = formatMoney(tabMoney(tab).total);
     return {
       key: 'open',
-      title: 'Tab’s open.',
+      title: copy.status.open,
       shimmer: null,
-      line: `${soFar} so far. Pay at the end.`,
-      tile: { opens: 'tab', label: `Your tab, ${soFar} so far`, picture: null },
+      line: copy.status.soFar(soFar),
+      tile: { opens: 'tab', label: copy.status.tab(soFar), picture: null },
     };
   }
   const count = countOf(latest.lines);
   return {
     key: `preparing ${latest.id}`,
-    title: 'Order’s in.',
-    shimmer: 'Being prepared',
-    line: latest.table === null ? ', we’ll bring it out.' : ` for table ${latest.table}.`,
+    title: copy.status.placed,
+    shimmer: copy.preparing,
+    line: latest.table === null ? copy.status.bringOut : copy.status.forTable(latest.table),
     tile: {
       opens: 'receipt',
-      label: `Receipt, ${items(count)}, ${formatMoney(latest.money.total)}`,
+      label: copy.status.receipt(count, formatMoney(latest.money.total)),
       picture: { key: itemOf(menu, latest.lines[0].item).picture, count },
     },
   };
@@ -88,7 +89,8 @@ export function pillView(
   order: { count: number; subtotal: Cents; discount: Cents },
   tabOpen: boolean,
 ) {
-  const action = tabOpen ? 'Add to tab' : 'View order';
+  const copy = t().order.pill;
+  const action = tabOpen ? copy.addToTab : copy.view;
   const amount = totalText(pillAmount(order));
-  return { action, amount, label: `${action}, ${items(order.count)}, ${amount}` };
+  return { action, amount, label: copy.label(action, order.count, amount) };
 }

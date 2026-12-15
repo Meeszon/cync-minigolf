@@ -2,15 +2,15 @@ import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { useTheme } from '@/theme/theme-provider';
 
 import { RESULTS } from '../results-layout';
 
 export type Step = 0 | 1 | 2;
 
-const STEP_NAMES = ['The podium', 'Against par', 'The leaderboard'] as const;
-
 export function StepTrack({ step, onSegment }: { step: Step; onSegment: (s: Step) => void }) {
+  const copy = useCopy();
   const T = RESULTS.track;
   return (
     <View style={[styles.track, { height: T.height, gap: T.gap }]}>
@@ -18,7 +18,7 @@ export function StepTrack({ step, onSegment }: { step: Step; onSegment: (s: Step
         <Segment
           key={s}
           lit={s <= step}
-          label={STEP_NAMES[s]}
+          label={copy.results.steps[s]}
           current={s === step}
           onPress={() => onSegment(s)}
         />
@@ -38,6 +38,7 @@ function Segment({
   label: string;
   onPress: () => void;
 }) {
+  const copy = useCopy();
   const theme = useTheme();
   const T = RESULTS.track;
   const on = useSharedValue(lit ? 1 : 0);
@@ -51,7 +52,7 @@ function Segment({
       style={styles.segment}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={current ? `${label}, replay` : label}
+      accessibilityLabel={current ? copy.results.replayStep(label) : label}
       accessibilityState={{ selected: current }}
     >
       <View style={[bar, { backgroundColor: T.off }]}>

@@ -10,12 +10,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { useCopy } from '@/copy';
 import { bezier, evenWhenReduced } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { motion } from '@/theme/motion';
 import { useTheme } from '@/theme/theme-provider';
 
-import { FIX_COPY } from '../round-copy';
 import type { FixCaption, FixCard } from './fix-view';
 
 function captionIn(duration: number, from: number): EntryExitAnimationFunction {
@@ -65,6 +65,7 @@ export function RailCaption({
   gap: number;
 }) {
   const theme = useTheme();
+  const copy = useCopy();
   const { rail } = theme.fix;
   const reduceMotion = useReducedMotion();
   const color = theme.colors.textSecondary;
@@ -88,11 +89,11 @@ export function RailCaption({
     <ThemedText variant="intro" color={color} style={styles.centreText}>
       {caption === 'swipeBack' ? (
         <>
-          <Text style={theme.text.introBold}>{FIX_COPY.swipeBack[0]}</Text>
-          {` ${FIX_COPY.swipeBack[1]}`}
+          <Text style={theme.text.introBold}>{copy.round.fix.swipeBack.lead}</Text>
+          {` ${copy.round.fix.swipeBack.rest}`}
         </>
       ) : (
-        FIX_COPY.useSteppers
+        copy.round.fix.useSteppers
       )}
     </ThemedText>
   );

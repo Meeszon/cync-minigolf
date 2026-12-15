@@ -12,11 +12,11 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { useCopy } from '@/copy';
 import { bezier, evenWhenReduced, railTick } from '@/components/motion';
 import { MaskedView } from '@/components/scores/score-grid-mask';
 import { useTheme } from '@/theme/theme-provider';
 
-import { FIX_COPY } from '../round-copy';
 import type { FixCaption, FixCard } from './fix-view';
 import { railNearest, railRestingAt } from './hole-rail-frame';
 import { RailCaption } from './rail-caption';
@@ -48,6 +48,7 @@ export const HoleRail = memo(function HoleRail({
   onGoTo,
 }: HoleRailProps) {
   const theme = useTheme();
+  const copy = useCopy();
   const rail = theme.fix.rail;
   const reduceMotion = useReducedMotion();
   const { width } = useWindowDimensions();
@@ -199,7 +200,7 @@ export const HoleRail = memo(function HoleRail({
       <View
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel={FIX_COPY.rail(hole)}
+        accessibilityLabel={copy.round.fix.rail(hole)}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => stepBy(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
         style={{ height: railHeight }}

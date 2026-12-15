@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { useCopy } from '@/copy';
 import { haptics } from '@/components/motion';
 import { Sheet } from '@/components/sheet/sheet';
 import { SheetSteps } from '@/components/sheet/sheet-steps';
@@ -21,6 +22,7 @@ interface TabSheetProps {
 
 /** Your tab, Close tab and Tab closed. */
 export function TabSheet({ open, onClose, onCards }: TabSheetProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const paying = useOrder((s) => s.closing);
   const { visit } = useOutOfSight(open, theme.motion.sheet.out);
@@ -28,7 +30,7 @@ export function TabSheet({ open, onClose, onCards }: TabSheetProps) {
     if (!paying) onClose();
   };
   return (
-    <Sheet open={open} onClose={close} accessibilityLabel="Your tab">
+    <Sheet open={open} onClose={close} accessibilityLabel={copy.order.tab.title}>
       <TabSteps key={visit} open={open} paying={paying} onClose={close} onCards={onCards} />
     </Sheet>
   );

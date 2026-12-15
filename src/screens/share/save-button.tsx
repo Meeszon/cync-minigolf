@@ -7,6 +7,7 @@ import Animated, {
   type EntryAnimationsValues,
 } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { PressableScale } from '@/components/buttons/pressable-scale';
 import { Icon } from '@/components/icon';
 import { bezier, evenWhenReduced } from '@/components/motion';
@@ -15,7 +16,6 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { ShareGlyph } from './share-icons';
 import { SHARE } from './share-layout';
-import { SHARE_COPY } from './share-view';
 
 function popIn(reduceMotion: boolean) {
   const easing = bezier(motion.easing.out);
@@ -44,13 +44,14 @@ export function SaveButton({
   reduceMotion: boolean;
   onPress: () => void;
 }) {
+  const copy = useCopy();
   const theme = useTheme();
   const size = theme.layout.iconButtonSize;
   return (
     <PressableScale
       press="round"
       accessibilityRole="button"
-      accessibilityLabel={saved ? SHARE_COPY.saved : SHARE_COPY.save}
+      accessibilityLabel={saved ? copy.share.saved : copy.share.save}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

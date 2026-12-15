@@ -2,12 +2,11 @@ import type { ComponentProps } from 'react';
 import { StyleSheet, type LayoutChangeEvent } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { TextField } from '@/components/fields/text-field';
 import { TitleBlock } from '@/components/screen/title-block';
 import { NAME_MAX_LENGTH } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
-
-import { MESSAGES } from './pick-ball-view';
 
 type AnimatedStyle = ComponentProps<typeof Animated.View>['style'];
 
@@ -37,7 +36,9 @@ export function NameBlock({
   liftStyle,
   onLayout,
 }: NameBlockProps) {
+  const copy = useCopy();
   const theme = useTheme();
+  const words = copy.pickBall.name;
   return (
     // Two views: two animated styles setting the same transform on one view fight.
     <Animated.View
@@ -52,13 +53,13 @@ export function NameBlock({
       onLayout={onLayout}
     >
       <Animated.View pointerEvents="box-none" style={glideStyle}>
-        <TitleBlock title="What’s your name?" line="Your group sees it on the scoreboard." />
+        <TitleBlock title={words.title} line={words.line} />
         <TextField
           value={name}
           onChangeText={onChangeText}
-          placeholder="Your name"
-          accessibilityLabel="What’s your name?"
-          accessibilityHint="Your group sees it on the scoreboard."
+          placeholder={words.placeholder}
+          accessibilityLabel={words.title}
+          accessibilityHint={words.line}
           autoComplete="given-name"
           textContentType="givenName"
           autoCapitalize="words"
@@ -67,7 +68,7 @@ export function NameBlock({
           maxLength={NAME_MAX_LENGTH}
           returnKeyType="done"
           editable={naming}
-          error={nameError ? MESSAGES.noName : null}
+          error={nameError ? copy.pickBall.noName : null}
           testID="name-field"
           shakeCount={shakeCount}
           style={{ marginTop: theme.spacing.xxl }}

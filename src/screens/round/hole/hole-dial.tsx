@@ -2,6 +2,7 @@ import { memo, useMemo, type RefObject } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import type { BallArt } from '@/components/ball';
 import { BallDial, type BallDialHandle, type DialBall } from '@/components/dial/ball-dial';
 import { DialCircle } from '@/components/dial/dial-circle';
@@ -99,12 +100,10 @@ const LiveBall = memo(function LiveBall({
   view: RoundView;
   geometry: RoundGeometry;
 }) {
+  const copy = useCopy();
   if (!view.live || !view.liveName) return null;
   const size = geometry.ballSize;
-  const strokes = `${view.liveStrokes} ${view.liveStrokes === 1 ? 'stroke' : 'strokes'}`;
-  const label = view.onTee
-    ? `${view.liveName} to putt, ${strokes} on hole ${view.hole}`
-    : `${view.liveName} is up: place the ball in the white circle`;
+  const label = copy.round.liveBall(view.liveName, view.onTee, view.liveStrokes, view.hole);
   return (
     <View
       accessible

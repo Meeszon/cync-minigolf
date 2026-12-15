@@ -1,16 +1,19 @@
-import { LOOKING, NOT_TABLE, scannerView } from './table-scanner-view';
+import { t } from '@/copy';
+
+import { scannerView } from './table-scanner-view';
+
+const { scanner } = t().order;
 
 describe('scannerView', () => {
   it('asks for the code until it finds one', () => {
-    expect(scannerView({ kind: 'looking' })).toMatchObject({ line: LOOKING, found: false });
+    expect(scannerView({ kind: 'looking' })).toMatchObject({ line: scanner.looking, found: false });
   });
 
   it('says quietly when a code is no table', () => {
     expect(scannerView({ kind: 'notTable' })).toMatchObject({
-      line: 'That’s not a table code.',
+      line: scanner.notTable,
       found: false,
     });
-    expect(NOT_TABLE).not.toBe(LOOKING);
   });
 
   it('names the table it found', () => {

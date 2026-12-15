@@ -1,5 +1,6 @@
 // What the Hole in one moment shows and when, from the game state. Pure.
 
+import { t } from '@/copy';
 import {
   colorsOf,
   type BallId,
@@ -11,13 +12,6 @@ import {
 import type { VenueFeatures } from '@/venue/types';
 
 import type { MomentKind } from './moment-plan';
-
-export const HIO_COPY = {
-  title: 'Hole in one!',
-  sub: 'Order it now, or later from the Order tab.',
-  order: 'Order your drink',
-  keepPlaying: 'Keep playing',
-} as const;
 
 /** The coupon moment only for the hole in one that earned a still-unused coupon. */
 export function momentKind(
@@ -99,17 +93,15 @@ export function momentContent(
   const ball = round.balls[seat];
   const name = game.players.find((p) => p.ball === hio.ball)?.name ?? ball?.colorName ?? '';
   const colors = colorsOf(ball?.colorName ?? '');
-  const aceLine = `${name} aced hole ${hio.hole}`;
+  const words = t().round.holeInOne;
+  const aceLine = words.aceLine(name, hio.hole);
   return {
     ball: hio.ball,
     seat,
     print: colors.print,
     fill: colors.fill,
     aceLine,
-    announcement:
-      kind === 'coupon'
-        ? `${HIO_COPY.title} ${aceLine}. A free drink, on the house.`
-        : `${HIO_COPY.title} ${aceLine}`,
+    announcement: words.said(aceLine, kind === 'coupon'),
   };
 }
 

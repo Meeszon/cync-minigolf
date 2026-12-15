@@ -1,5 +1,6 @@
 import { useCallback, useReducer, useRef } from 'react';
 
+import { t } from '@/copy';
 import { announce } from '@/components/announce';
 import { haptics, useTimeline } from '@/components/motion';
 import type { JoinStatus } from '@/round';
@@ -57,7 +58,7 @@ export function useJoin({ join, onJoined, reduceMotion }: UseJoinOptions) {
           status === 'joined' ? 'joined' : status === 'unreachable' ? 'unreachable' : 'wrongCode';
         send({ type: 'verdict', result });
         if (result === 'joined') {
-          announce('Code accepted. Joining the round.');
+          announce(t().join.accepted);
           haptics.success();
           later(JOIN_TIMING.next, onJoined);
           return;

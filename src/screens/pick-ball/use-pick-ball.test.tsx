@@ -1,9 +1,10 @@
 import { act, renderHook } from '@testing-library/react-native';
 
+import { t } from '@/copy';
 import type { Ball, Player } from '@/domain';
 import type { SendResult } from '@/round';
 
-import { initialPickState, MESSAGES, seatsFor, type PickState } from './pick-ball-view';
+import { initialPickState, seatsFor, type PickState } from './pick-ball-view';
 import { PICK_TIMING, usePickBall } from './use-pick-ball';
 
 const balls: Ball[] = [
@@ -61,7 +62,7 @@ describe('usePickBall', () => {
   it('asks for a ball when none is picked', async () => {
     const { result, props } = await setup({});
     await act(() => result.current.confirm());
-    expect(props.toast.show).toHaveBeenCalledWith(MESSAGES.noPick);
+    expect(props.toast.show).toHaveBeenCalledWith(t().pickBall.noPick);
     expect(props.claimBall).not.toHaveBeenCalled();
   });
 
@@ -151,7 +152,7 @@ describe('usePickBall', () => {
     await act(() => result.current.continueOn());
     expect(props.hero.toSeat).not.toHaveBeenCalled();
     expect(result.current.state.phase).toBe('name');
-    expect(props.toast.show).toHaveBeenCalledWith(MESSAGES.unreachable);
+    expect(props.toast.show).toHaveBeenCalledWith(t().error.unreachable);
   });
 
   it('rewinds to Pick your ball on Back, releasing the ball, and leaves from there', async () => {

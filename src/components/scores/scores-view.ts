@@ -8,6 +8,7 @@ import {
   type HoleScore,
   type Round,
 } from '@/domain';
+import { formatNumber } from '@/format';
 
 import type { ScoreColumn, ScoreRow } from './score-grid';
 import type { ScoreCell } from './score-tile';
@@ -117,7 +118,11 @@ export function scoresView(
         state,
         strokes,
         label:
-          strokes === null ? null : done && vsPar ? copy.vsPar(strokes - par) : String(strokes),
+          strokes === null
+            ? null
+            : done && vsPar
+              ? copy.vsPar(strokes - par)
+              : formatNumber(strokes),
         heat: done ? heatOf(strokes, par, vsPar) : null,
         fixed: score?.fixed ?? false,
       };

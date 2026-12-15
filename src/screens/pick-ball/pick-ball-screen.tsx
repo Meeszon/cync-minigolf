@@ -27,7 +27,6 @@ import {
   isAway,
   isGrouping,
   isNaming,
-  MESSAGES,
   pageHelp,
   pageTitle,
   startingState,
@@ -98,7 +97,7 @@ export function PickBallScreen({
     rows: group,
     nameBall,
     toast,
-    unreachable: copy.group.unreachable,
+    unreachable: copy.error.unreachable,
   });
   const help = useHelpSheet();
 
@@ -147,7 +146,7 @@ export function PickBallScreen({
   return (
     <Screen testID="pick-ball-screen">
       <ScreenHeader
-        left={<RoundIconButton icon="back" label="Back" onPress={flow.back} />}
+        left={<RoundIconButton icon="back" label={copy.common.back} onPress={flow.back} />}
         title={pageTitle(phase)}
         titleDir={backwards ? -1 : 1}
         right={<RoundIconButton icon="question" label={copy.common.help} onPress={help.show} />}
@@ -166,7 +165,7 @@ export function PickBallScreen({
             pickStyle,
           ]}
         >
-          <TitleBlock title="Pick your ball" line="Match your ball’s logo color." />
+          <TitleBlock title={copy.pickBall.heading} line={copy.pickBall.line} />
         </Animated.View>
 
         <SeatGrid
@@ -222,7 +221,13 @@ export function PickBallScreen({
         />
 
         <PrimaryButton
-          label={grouping ? copy.group.join.button : away ? 'Continue' : 'This is my ball'}
+          label={
+            grouping
+              ? copy.group.join.button
+              : away
+                ? copy.pickBall.continue
+                : copy.pickBall.confirm
+          }
           onPress={
             grouping
               ? () => void flow.join()
@@ -232,7 +237,7 @@ export function PickBallScreen({
           }
           // Dimmed but still tappable: a tap points at what's missing.
           dimmed={grouping ? false : away ? typed === '' : !flow.picked}
-          accessibilityHint={away && !grouping && typed === '' ? MESSAGES.noName : undefined}
+          accessibilityHint={away && !grouping && typed === '' ? copy.pickBall.noName : undefined}
           testID="pick-ball-button"
           style={[
             styles.absolute,

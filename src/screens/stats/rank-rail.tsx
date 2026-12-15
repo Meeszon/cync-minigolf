@@ -11,10 +11,10 @@ import { BallDot } from '@/components/ball/ball-dot';
 import { Crown } from '@/components/crown/crown';
 import { bezier, evenWhenReduced } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
+import { useCopy } from '@/copy';
 import { useTheme } from '@/theme/theme-provider';
 
 import { Mark, RailLine, RailMore, railStyles } from './rail-parts';
-import { statsCopy } from './stats-copy';
 import { statsLayout, statsMotion } from './stats-layout';
 import type { RailRowView, RailView } from './stats-view';
 
@@ -30,12 +30,13 @@ interface RankRailProps {
 }
 
 export function RankRail({ rows, empty, shows, onOpen }: RankRailProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const settle = useSettle(shows);
   const column = useColumn(rows);
   return (
     <Animated.View
-      accessibilityLabel={statsCopy.leaderboard}
+      accessibilityLabel={copy.stats.leaderboard}
       style={[
         styles.card,
         {

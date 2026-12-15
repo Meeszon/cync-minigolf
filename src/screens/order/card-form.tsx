@@ -2,6 +2,7 @@ import { useRef, useState, type ComponentRef, type RefObject } from 'react';
 import { StyleSheet, View, type TextInput } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { haptics, useShake } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
@@ -29,6 +30,8 @@ interface CardFormProps {
 
 /** What is typed lives only here and goes only to the payment provider; it is gone with the form. */
 export function CardForm({ onAdd, onBack }: CardFormProps) {
+  const copy = useCopy().order;
+  const words = copy.cardForm;
   const theme = useTheme();
   const [entry, setEntry] = useState(EMPTY);
   const [shakes, setShakes] = useState(0);
@@ -58,15 +61,15 @@ export function CardForm({ onAdd, onBack }: CardFormProps) {
   };
 
   return (
-    <SheetStack title="Add a card">
+    <SheetStack title={words.title}>
       <Animated.View style={[styles.fields, shake]}>
         <CardField
           ref={number}
           autoFocus
           value={entry.number}
           onChangeText={(text) => type('number', formatCardNumber(text), number, expires)}
-          placeholder="Card number"
-          accessibilityLabel="Card number"
+          placeholder={words.number}
+          accessibilityLabel={words.number}
           textContentType="creditCardNumber"
           autoComplete="cc-number"
           testID="card-number"
@@ -77,8 +80,8 @@ export function CardForm({ onAdd, onBack }: CardFormProps) {
               ref={expires}
               value={entry.expires}
               onChangeText={(text) => type('expires', formatExpiry(text), expires, cvc)}
-              placeholder="MM/YY"
-              accessibilityLabel="Expiry, month and year"
+              placeholder={words.expiry}
+              accessibilityLabel={words.expiryLabel}
               textContentType="creditCardExpiration"
               autoComplete="cc-exp"
               testID="card-expires"
@@ -89,8 +92,8 @@ export function CardForm({ onAdd, onBack }: CardFormProps) {
               ref={cvc}
               value={entry.cvc}
               onChangeText={(text) => type('cvc', digits(text, FULL.cvc), cvc, zip)}
-              placeholder="CVC"
-              accessibilityLabel="Security code"
+              placeholder={words.cvc}
+              accessibilityLabel={words.cvcLabel}
               textContentType="creditCardSecurityCode"
               autoComplete="cc-csc"
               testID="card-cvc"
@@ -101,25 +104,25 @@ export function CardForm({ onAdd, onBack }: CardFormProps) {
           ref={zip}
           value={entry.zip}
           onChangeText={(text) => type('zip', digits(text, FULL.zip), zip)}
-          placeholder="ZIP code"
-          accessibilityLabel="ZIP code"
+          placeholder={words.zip}
+          accessibilityLabel={words.zip}
           textContentType="postalCode"
           autoComplete="postal-code"
           testID="card-zip"
         />
         <ThemedText variant="couponLine" color={theme.colors.textSecondary} style={styles.saved}>
-          Kept for this visit only.
+          {words.kept}
         </ThemedText>
       </Animated.View>
       <SheetButtons>
         <PrimaryButton
-          label="Add card"
+          label={words.add}
           dimmed={!complete}
-          accessibilityHint={complete ? undefined : 'Fill in all four fields first'}
+          accessibilityHint={complete ? undefined : words.incomplete}
           onPress={add}
           testID="card-add"
         />
-        <QuietButton label="Back" onPress={onBack} />
+        <QuietButton label={copy.back} onPress={onBack} />
       </SheetButtons>
     </SheetStack>
   );

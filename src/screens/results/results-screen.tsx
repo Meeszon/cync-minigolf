@@ -3,6 +3,7 @@ import { StyleSheet, View, type HostInstance } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCopy } from '@/copy';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { TextButton } from '@/components/buttons/text-button';
 import { GlideView } from '@/components/motion';
@@ -31,7 +32,6 @@ import { useResultsStage } from './steps/use-results-stage';
 import { useResultsSteps } from './steps/use-results-steps';
 import { useStepSwipe } from './steps/use-step-swipe';
 
-const NEXT_LABELS = ['Next: against par', 'Next: the leaderboard', 'Home'] as const;
 const HEADING_HEIGHT = 34;
 
 export interface ResultsScreenProps {
@@ -44,6 +44,7 @@ export interface ResultsScreenProps {
 }
 
 export function ResultsScreen({ game, round, you, field, onHome, onShare }: ResultsScreenProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const headerBottom = useHeaderBottom();
@@ -151,13 +152,13 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
         </View>
         <View ref={buttonRef} style={{ marginTop: RESULTS.buttonTop }}>
           <PrimaryButton
-            label={NEXT_LABELS[step]}
+            label={copy.results.next[step]}
             onPress={() => (step === 2 ? goHome() : turn(1))}
             testID="results-next"
           />
         </View>
         <TextButton
-          label="See full scorecard"
+          label={copy.results.fullScorecard}
           height={RESULTS.textButtonHeight}
           onPress={scorecard.show}
           style={{ marginTop: RESULTS.textButtonTop }}

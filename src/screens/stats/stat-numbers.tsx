@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { useCopy } from '@/copy';
 
 import { CountUp } from './count-up';
-import { statsCopy } from './stats-copy';
 import { statsColors, statsLayout } from './stats-layout';
 import type { StatCell } from './stats-view';
 
@@ -15,6 +15,7 @@ interface StatNumbersProps {
 
 /** Rounds · avg vs par · aces, on one baseline. */
 export function StatNumbers({ cells, width }: StatNumbersProps) {
+  const copy = useCopy();
   const { bleed, labelGap, gutter } = statsLayout.numbers;
   const room = (width + 2 * bleed) / cells.length - gutter;
   return (
@@ -29,7 +30,7 @@ export function StatNumbers({ cells, width }: StatNumbersProps) {
           <CountUp
             value={cell.value}
             format={cell.format}
-            empty={statsCopy.noAverage}
+            empty={copy.stats.noAverage}
             variant={cell.large ? 'statValueLarge' : 'statValue'}
             room={room}
           />

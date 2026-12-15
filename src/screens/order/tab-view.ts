@@ -1,3 +1,4 @@
+import { t } from '@/copy';
 import { formatMoney, formatMoneyOff } from '@/format';
 import { tabMoney, tipOf } from '@/order/money';
 import type { ClosedTab, Menu, MenuItemId, OrderLine, Tab } from '@/order/types';
@@ -28,22 +29,23 @@ export const tabGroups = (menu: Menu, tab: Tab): TabGroup[] =>
     lines: orderLineViews(menu, order),
   }));
 
-export const tipOptions = (tab: Tab): TipOption[] =>
-  TIPS.map((percent) => ({
+export function tipOptions(tab: Tab): TipOption[] {
+  const copy = t().order.closing;
+  return TIPS.map((percent) => ({
     percent,
-    label: percent === 0 ? 'No tip' : `${percent}%`,
+    label: percent === 0 ? copy.noTip : copy.percent(percent),
     amount: formatMoney(tipOf(tab, percent), { whole: percent === 0 }),
   }));
-
-const tipLabel = (percent: number): string => (percent === 0 ? 'Tip' : `Tip (${percent}%)`);
+}
 
 export function closingView(tab: Tab, tipPercent: number) {
   const soFar = tabMoney(tab).total;
   const tip = tipOf(tab, tipPercent);
+  const { sums } = t().order;
   return {
     sums: [
-      { label: 'Tab so far', amount: formatMoney(soFar) },
-      { label: tipLabel(tipPercent), amount: formatMoney(tip) },
+      { label: sums.tabSoFar, amount: formatMoney(soFar) },
+      { label: sums.tip(tipPercent), amount: formatMoney(tip) },
     ] satisfies SumView[],
     total: soFar + tip,
   };
@@ -59,18 +61,19 @@ export function allLines(tab: Tab): OrderLine[] {
 }
 
 export function closedView(menu: Menu, { tab, tip, tipPercent, total }: ClosedTab) {
+  const copy = t().order;
+  const { sums } = copy;
   const money = tabMoney(tab);
-  const orders = tab.orders.length === 1 ? '1 order' : `${tab.orders.length} orders`;
   const inRound = tab.orders.some((order) => order.hole !== null);
-  const coupon = { label: 'Coupon', amount: formatMoneyOff(money.discount) };
+  const coupon = { label: sums.coupon, amount: formatMoneyOff(money.discount) };
   return {
-    orders: inRound ? `${orders} this round` : orders,
+    orders: copy.closed.orders(tab.orders.length, inRound),
     lines: lineViews(menu, allLines(tab)),
     sums: [
-      { label: 'Subtotal', amount: formatMoney(money.subtotal) },
+      { label: sums.subtotal, amount: formatMoney(money.subtotal) },
       ...(money.discount > 0 ? [coupon] : []),
-      { label: 'Sales tax', amount: formatMoney(money.tax) },
-      { label: tipLabel(tipPercent), amount: formatMoney(tip) },
+      { label: sums.tax, amount: formatMoney(money.tax) },
+      { label: sums.tip(tipPercent), amount: formatMoney(tip) },
     ] satisfies SumView[],
     paid: formatMoney(total),
   };

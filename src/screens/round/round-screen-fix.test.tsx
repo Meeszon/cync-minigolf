@@ -1,12 +1,14 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { t } from '@/copy';
 import { haptics } from '@/components/motion/haptics';
 import type { RoundStore } from '@/round/round-store';
 import { providersFor } from '@/testing/providers';
 
-import { FIX_COPY, ROUND_COPY } from './round-copy';
 import { Connected, setup, wait } from './round-screen-harness';
 import { roundMocks } from './round-screen-mocks';
+
+const copy = t();
 
 jest.mock(
   '@/components/dial/ball-dial',
@@ -59,15 +61,15 @@ describe('RoundScreen, the hole picker', () => {
     fireEvent(screen.getByLabelText(label), 'accessibilityAction', {
       nativeEvent: { actionName: 'decrement' },
     });
-  const check = () => screen.queryByRole('button', { name: FIX_COPY.done });
+  const check = () => screen.queryByRole('button', { name: copy.round.fix.done });
 
   it('opens from the pen; the check takes its place and sends the fix on close', async () => {
     const { store, first } = await live();
-    await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.round.fixScore }));
     await wait(400);
     expect(check()).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: ROUND_COPY.fixScore })).toBeNull();
-    expect(screen.getByRole('button', { name: ROUND_COPY.holeTitle(1, true) })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: copy.round.fixScore })).toBeNull();
+    expect(screen.getByRole('button', { name: copy.round.holeTitle(1, true) })).toBeOnTheScreen();
 
     await decrement(/^Blue, hole 1/);
     // Nothing is sent until the picker closes.
@@ -79,16 +81,16 @@ describe('RoundScreen, the hole picker', () => {
     expect(strokesOf(store, first, 1)).toMatchObject({ strokes: 1, fixed: true });
     expect(haptics.tap).toHaveBeenCalledTimes(1);
     expect(check()).toBeNull();
-    expect(screen.getByRole('button', { name: ROUND_COPY.fixScore })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: copy.round.fixScore })).toBeOnTheScreen();
   });
 
   it('the title opens and closes it, sending on close', async () => {
     const { store, first } = await live();
-    await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.holeTitle(1, false) }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.round.holeTitle(1, false) }));
     await wait(400);
     expect(check()).toBeOnTheScreen();
     await decrement(/^Blue, hole 1/);
-    await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.holeTitle(1, true) }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.round.holeTitle(1, true) }));
     await wait(400);
     expect(check()).toBeNull();
     expect(strokesOf(store, first, 1)).toMatchObject({ strokes: 1, fixed: true });
@@ -96,15 +98,15 @@ describe('RoundScreen, the hole picker', () => {
 
   it('the ring closes it and sends; so does the Scores tab, which then shows Scores', async () => {
     const { store, first } = await live();
-    await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.round.fixScore }));
     await decrement(/^Blue, hole 1/);
-    await fireEvent.press(screen.getByRole('tab', { name: ROUND_COPY.backToHole(1) }));
+    await fireEvent.press(screen.getByRole('tab', { name: copy.round.backToHole(1) }));
     await wait(400);
     expect(check()).toBeNull();
     expect(strokesOf(store, first, 1)).toMatchObject({ strokes: 1, fixed: true });
     expect(screen.getByLabelText('Players on hole 1')).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.round.fixScore }));
     await decrement(/^Blue, hole 1/);
     await fireEvent.press(screen.getByRole('tab', { name: 'Scores' }));
     await wait(400);
@@ -115,27 +117,27 @@ describe('RoundScreen, the hole picker', () => {
 
   it('the X closes it and sends nothing; Group is back in its place', async () => {
     const { store, first } = await live();
-    await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.round.fixScore }));
     await wait(400);
-    expect(screen.queryByRole('button', { name: ROUND_COPY.group })).toBeNull();
+    expect(screen.queryByRole('button', { name: copy.round.group })).toBeNull();
     await decrement(/^Blue, hole 1/);
-    await fireEvent.press(screen.getByRole('button', { name: FIX_COPY.cancel }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.round.fix.cancel }));
     await wait(400);
     expect(check()).toBeNull();
-    expect(screen.queryByRole('button', { name: FIX_COPY.cancel })).toBeNull();
-    expect(screen.getByRole('button', { name: ROUND_COPY.group })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: copy.round.fix.cancel })).toBeNull();
+    expect(screen.getByRole('button', { name: copy.round.group })).toBeOnTheScreen();
     expect(strokesOf(store, first, 1)).toMatchObject({ strokes: 2, fixed: false });
     expect(haptics.tap).not.toHaveBeenCalled();
 
     // The next open starts from the game, not the dropped draft.
-    await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.round.fixScore }));
     expect(screen.getByLabelText('Blue, hole 1: 2 strokes')).toBeOnTheScreen();
   });
 
   it('Order works while open: it sends the fix, closes it and opens Order', async () => {
     const onOrder = jest.fn();
     const { store, first } = await live({ onOrder });
-    await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.round.fixScore }));
     await decrement(/^Blue, hole 1/);
     await fireEvent.press(screen.getByTestId('nav-order'));
     await wait(400);
@@ -146,9 +148,9 @@ describe('RoundScreen, the hole picker', () => {
 
   it('captions the hole being played: the steppers on hole 1, then Swipe back', async () => {
     const { simulator, store } = await live();
-    await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.round.fixScore }));
     await wait(400);
-    expect(screen.getByText(FIX_COPY.useSteppers)).toBeOnTheScreen();
+    expect(screen.getByText(copy.round.fix.useSteppers)).toBeOnTheScreen();
     expect(screen.queryByText(/Playing now/)).toBeNull();
     await fireEvent.press(check()!);
 
@@ -163,14 +165,14 @@ describe('RoundScreen, the hole picker', () => {
     }
     await act(async () => simulator.sense({ type: 'ballAtTee', hole: 2, ball: balls[0] }));
     await wait(2000);
-    await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.round.fixScore }));
     await wait(400);
-    expect(screen.getByText(`Swipe ${FIX_COPY.swipeBack[1]}`)).toBeOnTheScreen();
+    expect(screen.getByText(`Swipe ${copy.round.fix.swipeBack.rest}`)).toBeOnTheScreen();
   });
 
   it('follows the game while open: a new stroke shows on a stepper nobody touched', async () => {
     const { simulator, first } = await live();
-    await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.round.fixScore }));
     await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
     expect(screen.getByLabelText('Blue, hole 1: 3 strokes')).toBeOnTheScreen();
   });
@@ -186,10 +188,10 @@ describe('RoundScreen, the hole picker', () => {
       await wait(2000);
       await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: first }));
       expect(screen.getByText(`Moment: coupon for ${first}`)).toBeOnTheScreen();
-      await fireEvent.press(screen.getByRole('button', { name: ROUND_COPY.fixScore }));
+      await fireEvent.press(screen.getByRole('button', { name: copy.round.fixScore }));
       await wait(400);
       expect(coupon.keptPlaying).toBe(1);
-      expect(screen.queryByRole('button', { name: FIX_COPY.done })).toBeNull();
+      expect(screen.queryByRole('button', { name: copy.round.fix.done })).toBeNull();
     } finally {
       coupon.waits = false;
     }

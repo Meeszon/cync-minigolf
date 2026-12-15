@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { Ball, type BallArt, type BallSpot } from '@/components/ball';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -27,6 +28,7 @@ interface HeroLayerProps {
 
 /** The one moving 3D ball, its colour ring, and the spot that spins it on Your name. */
 export function HeroLayer({ art, hero, seat, nameSpot, naming, liftStyle }: HeroLayerProps) {
+  const copy = useCopy();
   const theme = useTheme();
   return (
     <>
@@ -50,7 +52,7 @@ export function HeroLayer({ art, hero, seat, nameSpot, naming, liftStyle }: Hero
             <View
               accessible
               accessibilityRole="image"
-              accessibilityLabel={`Your ball, with a ${seat.colorName.toLowerCase()} ${theme.venue.name} logo`}
+              accessibilityLabel={copy.pickBall.yourBall(seat.colorName, theme.venue.name)}
               style={[
                 styles.absolute,
                 {

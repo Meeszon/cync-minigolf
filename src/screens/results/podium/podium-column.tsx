@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { StyleSheet, View, type HostInstance } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
+import { formatNumber } from '@/format';
 import { BallDot } from '@/components/ball/ball-dot';
 import { Crown } from '@/components/crown/crown';
 import { crownHeight } from '@/components/crown/crown-shape';
@@ -92,7 +93,7 @@ export function PodiumColumn({
           variant="status"
           style={[styles.centre, styles.tabular, { marginTop: P.scoreTop }]}
         >
-          {String(player.total)}
+          {formatNumber(player.total)}
         </ThemedText>
       </Animated.View>
       <View
@@ -114,7 +115,7 @@ export function PodiumColumn({
             ]}
           >
             <ThemedText variant={column.number === 48 ? 'podiumFirst' : 'podiumPlace'}>
-              {String(player.place)}
+              {formatNumber(player.place)}
             </ThemedText>
           </Animated.View>
         </Animated.View>

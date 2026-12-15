@@ -9,7 +9,6 @@ import type { GlideDirection } from '@/components/motion';
 import { VenueBadge } from '@/components/venue-badge';
 import { useTheme } from '@/theme/theme-provider';
 
-import { statsCopy } from './stats-copy';
 import { statsLayout } from './stats-layout';
 
 /** The course shown, where the venue has several: the title and the left button open the menu. */
@@ -54,8 +53,8 @@ export function StatsHeader({ scrollY, course, titleRef, buttonRef, onHelp }: St
           course ? (
             <RoundIconButton
               ref={buttonRef}
-              icon="signpost"
-              label={statsCopy.changeCourseShort}
+              icon="course"
+              label={copy.stats.changeCourseShort}
               expanded={course.open}
               onPress={course.onButton}
             />
@@ -63,13 +62,13 @@ export function StatsHeader({ scrollY, course, titleRef, buttonRef, onHelp }: St
             <VenueBadge />
           )
         }
-        title={course?.name ?? statsCopy.title}
+        title={course?.name ?? copy.stats.title}
         titleDir={course?.dir}
         chevron={course !== undefined}
         open={course?.open}
         onTitlePress={course?.onTitle}
         titleRef={titleRef}
-        titleAccessibilityLabel={course && statsCopy.changeCourse(course.name)}
+        titleAccessibilityLabel={course && copy.stats.changeCourse(course.name)}
         right={<RoundIconButton icon="question" label={copy.common.help} onPress={onHelp} />}
       />
     </Animated.View>

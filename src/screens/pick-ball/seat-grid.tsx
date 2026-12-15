@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { SeatBall, type BallArt } from '@/components/ball';
 import type { BallId } from '@/domain';
 
@@ -35,9 +36,10 @@ export function SeatGrid({
   style,
   onTap,
 }: SeatGridProps) {
+  const copy = useCopy();
   return (
     <Animated.View
-      accessibilityLabel="Balls in this round"
+      accessibilityLabel={copy.pickBall.balls}
       pointerEvents={picking ? 'box-none' : 'none'}
       style={StyleSheet.absoluteFill}
       accessibilityElementsHidden={!picking}

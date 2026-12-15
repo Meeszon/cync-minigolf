@@ -1,3 +1,4 @@
+import { t } from '@/copy';
 import { holesOf, parOf } from '@/venue/course';
 import { SKILL_LEVELS, type VenueCourse } from '@/venue/types';
 
@@ -52,9 +53,11 @@ export function courseAt(pos: number, count: number) {
 }
 
 export function courseSaid(course: VenueCourse): string {
-  return `${course.name}, skill ${course.skill} of ${SKILL_LEVELS}, ${holesOf(course)} holes · Par ${parOf(course)}`;
-}
-
-export function playLabel(course: VenueCourse): string {
-  return `Play ${course.name}`;
+  return t().pickCourse.said({
+    name: course.name,
+    skill: course.skill,
+    levels: SKILL_LEVELS,
+    holes: holesOf(course),
+    par: parOf(course),
+  });
 }

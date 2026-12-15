@@ -1,8 +1,6 @@
 import { t } from '@/copy';
 import type { BallId, GameState, ResultsPlayer } from '@/domain';
 
-import { parLabel, parSaid, strokes } from '../results-copy';
-
 interface RaceLine {
   ball: BallId;
   fill: string;
@@ -44,6 +42,7 @@ export function raceOf(game: GameState, players: readonly ResultsPlayer[]): Race
         players.findIndex((p) => p.ball === b.ball) - players.findIndex((p) => p.ball === a.ball),
     );
 
+  const words = t().results.race;
   const all = lines.flatMap((l) => l.vsPar);
   let lo = Math.min(0, ...all);
   let hi = Math.max(0, ...all);
@@ -58,14 +57,9 @@ export function raceOf(game: GameState, players: readonly ResultsPlayer[]): Race
   lo = Math.floor(lo / step) * step;
   hi = Math.ceil(hi / step) * step;
   const grid: RaceView['grid'] = [];
-  for (let v = lo; v <= hi; v += step) grid.push({ value: v, label: parLabel(v) });
+  for (let v = lo; v <= hi; v += step) grid.push({ value: v, label: words.axis(v) });
 
-  const final = players
-    .map(
-      (p) =>
-        `${p.name} ${t().common.ordinal(p.place)} with ${strokes(p.total)}, ${parSaid(p.vsPar)}`,
-    )
-    .join('; ');
+  const final = players.map((p) => words.player(p.name, p.place, p.total, p.vsPar));
   return {
     holes,
     lo,
@@ -73,6 +67,6 @@ export function raceOf(game: GameState, players: readonly ResultsPlayer[]): Race
     step,
     grid,
     lines,
-    accessibilityLabel: `Strokes against par after every hole. Final: ${final}.`,
+    accessibilityLabel: words.label(final),
   };
 }

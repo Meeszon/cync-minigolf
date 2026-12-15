@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
+import { formatNumber } from '@/format';
 import { Crown } from '@/components/crown/crown';
 import { crownHeight } from '@/components/crown/crown-shape';
 import { ThemedText } from '@/components/themed-text';
@@ -41,12 +42,12 @@ export function AxisLabel({
     <>
       <Animated.View style={[styles.xLabel, { top, width: box }, regular]}>
         <ThemedText variant="chartAxis" color={RESULTS.race.axis} style={styles.centre}>
-          {String(q)}
+          {formatNumber(q)}
         </ThemedText>
       </Animated.View>
       <Animated.View style={[styles.xLabel, { top, width: box }, bold]}>
         <ThemedText variant="chartAxisBold" style={styles.centre}>
-          {String(q)}
+          {formatNumber(q)}
         </ThemedText>
       </Animated.View>
     </>

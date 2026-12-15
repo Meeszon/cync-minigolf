@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { t } from '@/copy';
 import { haptics } from '@/components/motion';
 import { gameState, type Round, type RoundEvent } from '@/domain';
 import { providersFor } from '@/testing/providers';
@@ -9,7 +10,7 @@ import { venues } from '@/venue/venues';
 
 import { captureCard, saveCard, sendCard } from './share-actions';
 import { ShareScreen } from './share-screen';
-import { SHARE_COPY, shareView } from './share-view';
+import { shareView } from './share-view';
 
 jest.mock('./share-actions', () => ({
   captureCard: jest.fn(async () => 'file:///card.png'),
@@ -72,13 +73,13 @@ describe('Share', () => {
 
   it('closes with ×', async () => {
     const { onClose } = await setup();
-    fireEvent.press(screen.getByLabelText(SHARE_COPY.close));
+    fireEvent.press(screen.getByLabelText(t().common.close));
     expect(onClose).toHaveBeenCalled();
   });
 
   it('sends the card in view with the share text', async () => {
     const { view: v } = await setup();
-    await act(async () => fireEvent.press(screen.getByText(SHARE_COPY.send)));
+    await act(async () => fireEvent.press(screen.getByText(t().share.send)));
     expect(captureCard).toHaveBeenCalledTimes(1);
     expect(sendCard).toHaveBeenCalledWith('file:///card.png', v.text);
   });
@@ -86,21 +87,21 @@ describe('Share', () => {
   it('saves to Photos and shows the tick for a moment', async () => {
     jest.useFakeTimers();
     await setup();
-    await act(async () => fireEvent.press(screen.getByLabelText(SHARE_COPY.save)));
+    await act(async () => fireEvent.press(screen.getByLabelText(t().share.save)));
     expect(saveCard).toHaveBeenCalledWith('file:///card.png');
-    expect(screen.getByLabelText(SHARE_COPY.saved)).toBeTruthy();
+    expect(screen.getByLabelText(t().share.saved)).toBeTruthy();
     await act(async () => {
       await jest.advanceTimersByTimeAsync(1500);
     });
-    expect(screen.getByLabelText(SHARE_COPY.save)).toBeTruthy();
+    expect(screen.getByLabelText(t().share.save)).toBeTruthy();
     jest.useRealTimers();
   });
 
   it('says so when Photos access is refused', async () => {
     jest.mocked(saveCard).mockResolvedValueOnce('denied');
     await setup();
-    await act(async () => fireEvent.press(screen.getByLabelText(SHARE_COPY.save)));
-    expect(screen.getByText(SHARE_COPY.noPhotosAccess)).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByLabelText(t().share.save)));
+    expect(screen.getByText(t().share.noPhotosAccess)).toBeTruthy();
   });
 
   it('plays nothing and sets no timer once closed while saving', async () => {
@@ -109,7 +110,7 @@ describe('Share', () => {
     let done: (value: 'saved') => void = () => {};
     jest.mocked(saveCard).mockReturnValueOnce(new Promise((resolve) => (done = resolve)));
     await setup();
-    await act(async () => fireEvent.press(screen.getByLabelText(SHARE_COPY.save)));
+    await act(async () => fireEvent.press(screen.getByLabelText(t().share.save)));
     await screen.unmount();
     await act(async () => done('saved'));
     await act(async () => jest.advanceTimersByTimeAsync(2000));

@@ -115,11 +115,10 @@ module.exports = defineConfig([
     },
   },
   {
-    // Warns until each screen's words have moved to the catalogue; then it becomes an error.
     files: ['src/screens/**/*.tsx', 'src/components/**/*.tsx'],
     ignores: ['src/**/*.test.tsx'],
     rules: {
-      'no-restricted-syntax': ['warn', hooksOutsideArrays, ...wordsFromTheCatalogue],
+      'no-restricted-syntax': ['error', hooksOutsideArrays, ...wordsFromTheCatalogue],
     },
   },
   {

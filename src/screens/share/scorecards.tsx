@@ -2,6 +2,7 @@ import { useEffect, type Ref } from 'react';
 import { Image, StyleSheet, Text, View, type HostInstance } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { cssGradient } from '@/components/ground';
 import { Icon } from '@/components/icon';
 import { useTheme } from '@/theme/theme-provider';
@@ -10,7 +11,7 @@ import { PaperGrid } from './paper-grid';
 import { Paper, PaperBody, PaperHead, TotalsList, usePaperText } from './scorecard-paper';
 import { ShareGlyph } from './share-icons';
 import { SHARE } from './share-layout';
-import { SHARE_COPY, type ShareView } from './share-view';
+import type { ShareView } from './share-view';
 
 const P = SHARE.paper;
 
@@ -39,12 +40,13 @@ export function TotalsCard({ view, paperRef }: CardProps) {
 }
 
 export function HolesCard({ view, paperRef }: CardProps) {
+  const copy = useCopy();
   const text = usePaperText();
   return (
     <Paper paperRef={paperRef}>
       <PaperBody>
         <PaperHead view={view} />
-        <Text style={[text.headline.medium, { marginTop: P.listTop }]}>{SHARE_COPY.everyHole}</Text>
+        <Text style={[text.headline.medium, { marginTop: P.listTop }]}>{copy.share.everyHole}</Text>
         {view.tables.map((table, i) => (
           <View key={table.from} style={i > 0 ? { marginTop: P.grid.gap - P.listTop } : null}>
             <PaperGrid view={view} table={table} />
@@ -61,6 +63,7 @@ export function PhotoCard({
   photo,
   reduceMotion,
 }: CardProps & { photo: string | null; reduceMotion: boolean }) {
+  const copy = useCopy();
   const theme = useTheme();
   const text = usePaperText();
   const has = useSharedValue(photo ? 1 : 0);
@@ -96,7 +99,7 @@ export function PhotoCard({
             <Icon name="camera" size={24} color={theme.colors.ink} />
           </View>
           <Text style={[theme.text.button, styles.addLabel, { color: theme.colors.text }]}>
-            {SHARE_COPY.addPhoto}
+            {copy.share.addPhoto}
           </Text>
         </Animated.View>
         <Animated.View style={[StyleSheet.absoluteFill, fullStyle]}>

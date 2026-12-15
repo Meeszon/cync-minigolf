@@ -2,7 +2,9 @@ import { useMemo, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { ThemedText } from '@/components/themed-text';
+import { formatNumber } from '@/format';
 import { centredNumberStyle } from '@/theme/fonts/font-metrics';
 import { useTheme } from '@/theme/theme-provider';
 import { holesOf, parOf } from '@/venue/course';
@@ -20,6 +22,7 @@ interface CourseFactsProps {
 
 /** The skill, holes and par tiles, each cross-fading with the scroll. */
 export function CourseFacts({ courses, pos, still, style }: CourseFactsProps) {
+  const copy = useCopy();
   return (
     <View
       pointerEvents="none"
@@ -27,13 +30,13 @@ export function CourseFacts({ courses, pos, still, style }: CourseFactsProps) {
       importantForAccessibility="no-hide-descendants"
       style={[styles.tiles, style]}
     >
-      <Fact label="Skill" courses={courses} pos={pos} still={still}>
+      <Fact label={copy.pickCourse.skill} courses={courses} pos={pos} still={still}>
         {(course) => <Pips skill={course.skill} />}
       </Fact>
-      <Fact label="Holes" courses={courses} pos={pos} still={still}>
+      <Fact label={copy.pickCourse.holes} courses={courses} pos={pos} still={still}>
         {(course) => <FactNumber value={holesOf(course)} />}
       </Fact>
-      <Fact label="Par" courses={courses} pos={pos} still={still}>
+      <Fact label={copy.pickCourse.par} courses={courses} pos={pos} still={still}>
         {(course) => <FactNumber value={parOf(course)} />}
       </Fact>
     </View>
@@ -75,7 +78,7 @@ function FactNumber({ value }: { value: number }) {
   const style = useMemo(() => centredNumberStyle(theme.text.factValue), [theme]);
   return (
     <Text allowFontScaling={false} style={[style, { color: theme.colors.text }]}>
-      {String(value)}
+      {formatNumber(value)}
     </Text>
   );
 }

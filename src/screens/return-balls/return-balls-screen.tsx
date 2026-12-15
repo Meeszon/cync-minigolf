@@ -61,7 +61,7 @@ export function ReturnBallsScreen({
     <Screen testID="return-balls-screen">
       <ScreenHeader
         left={<VenueBadge />}
-        title="Return balls"
+        title={copy.returnBalls.header}
         right={<RoundIconButton icon="question" label={copy.common.help} onPress={help.show} />}
       />
       <GlideView
@@ -92,7 +92,7 @@ export function ReturnBallsScreen({
             </View>
           ))}
         </View>
-        <TitleBlock title="Return your balls" titleVariant="titleSmall" line={view.line} />
+        <TitleBlock title={copy.returnBalls.title} titleVariant="titleSmall" line={view.line} />
       </GlideView>
       <BottomNav
         centre={{ kind: 'roundOver', label: view.navLabel }}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { Keyboard } from 'react-native';
 
+import { t } from '@/copy';
 import { announce } from '@/components/announce';
 import { haptics, useTimeline } from '@/components/motion';
 import { cleanName, type BallId, type Player } from '@/domain';
@@ -8,7 +9,6 @@ import type { SendResult } from '@/round';
 
 import {
   claimRefusedMessage,
-  MESSAGES,
   nameForField,
   pickedBall,
   pickReducer,
@@ -119,7 +119,7 @@ export function usePickBall({
     const all = round.current.seats;
     const ball = pickedBall(all, current.current.selected);
     if (!ball) {
-      toast.show(MESSAGES.noPick);
+      toast.show(t().pickBall.noPick);
       return;
     }
     toast.hide();
@@ -167,7 +167,7 @@ export function usePickBall({
     later(PICK_TIMING.returned, () => send({ type: 'returned' }));
     // The choice is not locked in until the player goes on: the seat is free again.
     void releaseBall(ball).then((result) => {
-      if (!result.ok) toast.show(MESSAGES.unreachable);
+      if (!result.ok) toast.show(t().error.unreachable);
     });
   }, [clear, hero, later, onLeave, releaseBall, send, toast]);
 
@@ -179,7 +179,7 @@ export function usePickBall({
     if (cleanName(current.current.name) === '') {
       send({ type: 'noName' });
       haptics.error();
-      announce(MESSAGES.noName);
+      announce(t().pickBall.noName);
       return;
     }
     if (!send({ type: 'save' })) return;
@@ -187,7 +187,7 @@ export function usePickBall({
     const result = await nameBall(ball, cleanName(current.current.name));
     if (!result.ok) {
       send({ type: 'saved' });
-      toast.show(MESSAGES.unreachable);
+      toast.show(t().error.unreachable);
       return;
     }
     if (!send({ type: 'seat' })) return;

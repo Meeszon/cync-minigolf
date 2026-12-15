@@ -1,34 +1,8 @@
-import { headlineOf, resultsPlayers, type BallId, type GameState, type Round } from '@/domain';
-import type { Venue, VenueId } from '@/venue/types';
+import { t } from '@/copy';
+import { outcomeOf, resultsPlayers, type BallId, type GameState, type Round } from '@/domain';
+import type { Venue } from '@/venue/types';
 
-const CARD_NAMES = ['Totals', 'Every hole', 'With photo'] as const;
 export type CardIndex = 0 | 1 | 2;
-
-export const SHARE_COPY = {
-  title: 'Share',
-  close: 'Close',
-  save: 'Save to Photos',
-  saved: 'Saved to Photos',
-  send: 'Send to group',
-  addPhoto: 'Add a photo',
-  everyHole: 'Every hole',
-  pickerMessage: 'Add a photo to your scorecard',
-  takePhoto: 'Take photo',
-  choosePhoto: 'Choose from library',
-  cancel: 'Cancel',
-  noPhotosAccess: 'Allow Photos in Settings to save the card',
-  noCameraAccess: 'Allow the camera in Settings to take a photo',
-  failed: 'That didn’t work. Try again.',
-} as const;
-
-const BRAND_LABEL: Record<VenueId, string> = {
-  cync: 'CYNC MINIGOLF',
-  par: 'MINIGOLF',
-  tapins: 'TAP INS',
-};
-
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 interface ShareCell {
   /** `null`: no strokes on the hole. */
@@ -71,10 +45,6 @@ export interface ShareView {
   text: string;
 }
 
-export function shareDate(d: Date): string {
-  return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
-}
-
 function sizeOf(headline: string): ShareView['headlineSize'] {
   if (headline.length > 12) return 'small';
   return headline.length > 8 ? 'medium' : 'large';
@@ -103,11 +73,12 @@ export function shareView(
   venue: Venue,
   now: Date,
 ): ShareView {
+  const words = t().share;
   const players = resultsPlayers(game, round, you);
-  const headline = headlineOf(players);
+  const headline = t().results.headline(outcomeOf(players));
   const holes = round.course.holes.length;
   // OPEN: Share card date.
-  const date = shareDate(now);
+  const date = words.date(now);
   const rows = players.map((p): ShareRow => {
     const score = game.scores.find((s) => s.ball === p.ball);
     return {
@@ -125,21 +96,26 @@ export function shareView(
       }),
     };
   });
-  const list = rows.map((r) => `${r.place}. ${r.name} ${r.total}`).join('\n');
   return {
     headline,
     headlineSize: sizeOf(headline),
-    brand: BRAND_LABEL[venue.id],
+    brand: words.brand[venue.id],
     date,
     holes,
-    totalsLine: `${holes} holes · ${rows.length} players`,
-    photoLine: `${date} · ${holes} holes`,
+    totalsLine: words.totalsLine(holes, rows.length),
+    photoLine: words.photoLine(date, holes),
     rows,
     tables: tablesFor(holes),
-    text: `\u{1F3C6} ${headline} (${venue.brand.appName}, ${holes} holes)\n${list}`,
+    text: words.text(
+      headline,
+      venue.brand.appName,
+      holes,
+      rows.map((r) => words.textRow(r.place, r.name, r.total)),
+    ),
   };
 }
 
 export function cardSaid(index: CardIndex): string {
-  return `${CARD_NAMES[index]}, ${index + 1} of ${CARD_NAMES.length}`;
+  const { cards, cardSaid: said } = t().share;
+  return said(cards[index], index + 1, cards.length);
 }

@@ -2,13 +2,13 @@ import { memo } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { TextButton } from '@/components/buttons/text-button';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
 import { holeInOneColors, holeInOneLayout } from './hole-in-one-layout';
-import { HIO_COPY } from './hole-in-one-view';
 import { buttonAt, subAt } from './moment-overlay';
 import { sinceBack, type ClockProps } from './use-moment-clock';
 
@@ -34,6 +34,7 @@ export const CouponActions = memo(function CouponActions({
   onOrder,
 }: CouponActionsProps) {
   const theme = useTheme();
+  const copy = useCopy();
   const sub = useAnimatedStyle(() => {
     const c = clock.get();
     const s = subAt(reduced, Math.max(0, c), sinceBack(c, backAt.get()), waitAt);
@@ -64,7 +65,7 @@ export const CouponActions = memo(function CouponActions({
         ]}
       >
         <ThemedText variant="momentLine" color={holeInOneColors.onDimSoft} style={styles.centre}>
-          {HIO_COPY.sub}
+          {copy.round.holeInOne.sub}
         </ThemedText>
       </Animated.View>
       <Animated.View
@@ -80,7 +81,7 @@ export const CouponActions = memo(function CouponActions({
         ]}
       >
         <PrimaryButton
-          label={HIO_COPY.order}
+          label={copy.round.holeInOne.order}
           onPress={onOrder}
           testID="coupon-order"
           height={holeInOneLayout.buttonHeight}
@@ -91,7 +92,7 @@ export const CouponActions = memo(function CouponActions({
         style={[styles.button, { left: inset, right: inset, bottom: secondaryBottom }, secondary]}
       >
         <TextButton
-          label={HIO_COPY.keepPlaying}
+          label={copy.round.holeInOne.keepPlaying}
           onPress={onKeepPlaying}
           testID="coupon-keep-playing"
           height={holeInOneLayout.secondaryHeight}

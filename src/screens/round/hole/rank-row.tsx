@@ -8,6 +8,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { BallDot } from '@/components/ball/ball-dot';
 import { bezier, evenWhenReduced } from '@/components/motion/easing';
 import { FadeSwapView } from '@/components/motion/use-fade-swap';
@@ -40,6 +41,7 @@ export const Row = memo(function Row({
   editInstant,
 }: RowProps) {
   const theme = useTheme();
+  const copy = useCopy();
   const reduceMotion = useReducedMotion();
   const { round } = theme;
   const dim = theme.roundFade.done;
@@ -68,7 +70,7 @@ export const Row = memo(function Row({
     <Animated.View
       // While editing the stepper is the control VoiceOver reaches; the row only groups it.
       accessible={!editing}
-      accessibilityLabel={`${name}, ${valueLabel}${note ? `, ${note} on this hole` : ''}`}
+      accessibilityLabel={copy.round.row.label(name, valueLabel, note)}
       accessibilityState={{ selected: current }}
       style={[
         styles.row,

@@ -119,15 +119,15 @@ const icons = {
       <Path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />
     ),
   },
-  /** Lucide's signpost-big, at the `question` mark's weight. */
-  signpost: {
+  /** Lucide's land-plot (a course: a flag on its ground), at the `question` mark's weight. */
+  course: {
     stroke: 2.2,
     body: (
       <>
-        <Path d="M10 9H4L2 7l2-2h6" />
-        <Path d="M14 5h6l2 2-2 2h-6" />
-        <Path d="M10 22V4a2 2 0 1 1 4 0v18" />
-        <Path d="M8 22h8" />
+        <Path d="m12 8 6-3-6-3v10" />
+        <Path d="m8 11.99-5.5 3.14a1 1 0 0 0 0 1.74l8.5 4.86a2 2 0 0 0 2 0l8.5-4.86a1 1 0 0 0 0-1.74L16 12" />
+        <Path d="m6.49 12.85 11.02 6.3" />
+        <Path d="M17.51 12.85 6.5 19.15" />
       </>
     ),
   },

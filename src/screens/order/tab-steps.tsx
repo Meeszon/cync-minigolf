@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { useCopy } from '@/copy';
 import { formatMoney } from '@/format';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { ThemedText } from '@/components/themed-text';
@@ -27,9 +28,10 @@ interface OpenTabProps {
 }
 
 export function OpenTab({ tab, onCloseTab, onKeep }: OpenTabProps) {
+  const copy = useCopy().order;
   const menu = useOrder(menuOf);
   return (
-    <SheetStack title="Your tab" line={`On ${cardLabel(tab.card)}`}>
+    <SheetStack title={copy.tab.title} line={copy.tab.on(cardLabel(tab.card))}>
       <SheetBox>
         <View style={styles.groups}>
           {tabGroups(menu, tab).map((group) => (
@@ -37,19 +39,20 @@ export function OpenTab({ tab, onCloseTab, onKeep }: OpenTabProps) {
           ))}
         </View>
         <Rule />
-        <TotalRow label="So far, incl. tax" light>
+        <TotalRow label={copy.sums.soFarWithTax} light>
           <ThemedText variant="orderSum">{formatMoney(tabMoney(tab).total)}</ThemedText>
         </TotalRow>
       </SheetBox>
       <SheetButtons>
-        <PrimaryButton label="Close tab" onPress={onCloseTab} testID="tab-close" />
-        <QuietButton label="Keep ordering" onPress={onKeep} />
+        <PrimaryButton label={copy.tab.close} onPress={onCloseTab} testID="tab-close" />
+        <QuietButton label={copy.tab.keep} onPress={onKeep} />
       </SheetButtons>
     </SheetStack>
   );
 }
 
 function OrderGroup({ group }: { group: TabGroup }) {
+  const copy = useCopy().order;
   const theme = useTheme();
   const quiet = theme.colors.textSecondary;
   return (
@@ -60,10 +63,10 @@ function OrderGroup({ group }: { group: TabGroup }) {
         </ThemedText>
         {group.delivered ? (
           <ThemedText variant="couponLine" color={quiet}>
-            Delivered
+            {copy.tab.delivered}
           </ThemedText>
         ) : (
-          <ShimmerText variant="couponLine">Being prepared</ShimmerText>
+          <ShimmerText variant="couponLine">{copy.preparing}</ShimmerText>
         )}
       </View>
       <LineRows lines={group.lines} />
@@ -84,49 +87,50 @@ interface ClosingTabProps {
 
 export function ClosingTab(props: ClosingTabProps) {
   const { tab, tip, paying, refused, onTip, onPay, onCards, onBack } = props;
+  const copy = useCopy().order;
   const view = closingView(tab, tip);
   const total = formatMoney(view.total);
   return (
-    <SheetStack title="Close tab" line="Tip once, for everything on the tab">
+    <SheetStack title={copy.closing.title} line={copy.closing.line}>
       <TipChips options={tipOptions(tab)} picked={tip} onPick={onTip} />
       <SheetBox>
         <SumRows sums={view.sums} />
         <Rule />
-        <TotalRow label="Total">
+        <TotalRow label={copy.sums.total}>
           <TickingNumber value={view.total} text={total} variant="sheetHeading" />
         </TotalRow>
       </SheetBox>
       <SheetButtons>
         {refused ? <RefusedNote reason={refused} during="payment" onCards={onCards} /> : null}
         <BusyButton
-          label={`Pay ${total}`}
+          label={copy.closing.pay(total)}
           busy={paying}
-          busyLabel="Paying"
+          busyLabel={copy.closing.paying}
           onPress={onPay}
           testID="tab-pay"
         />
-        <QuietButton label="Back" onPress={onBack} />
+        <QuietButton label={copy.back} onPress={onBack} />
       </SheetButtons>
     </SheetStack>
   );
 }
 
 export function TabClosed({ closed, onDone }: { closed: ClosedTab; onDone: () => void }) {
+  const copy = useCopy().order;
   const menu = useOrder(menuOf);
   const view = closedView(menu, closed);
   return (
-    <SheetStack title="Tab closed" line={view.orders}>
-      {/* OPEN: Receipt by email */}
-      <SheetBox note={`${cardLabel(closed.tab.card)} · receipt sent to your email`}>
+    <SheetStack title={copy.closed.title} line={view.orders}>
+      <SheetBox note={copy.closed.note(cardLabel(closed.tab.card))}>
         <LineRows lines={view.lines} />
         <Rule />
         <SumRows sums={view.sums} />
         <Rule />
-        <TotalRow label="Paid">
+        <TotalRow label={copy.sums.paid}>
           <ThemedText variant="sheetHeading">{view.paid}</ThemedText>
         </TotalRow>
       </SheetBox>
-      <PrimaryButton label="Done" onPress={onDone} testID="tab-done" />
+      <PrimaryButton label={copy.done} onPress={onDone} testID="tab-done" />
     </SheetStack>
   );
 }

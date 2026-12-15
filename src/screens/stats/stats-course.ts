@@ -1,7 +1,6 @@
+import { t } from '@/copy';
 import { courseOf, hasCourses, holesOf, parOf } from '@/venue/course';
 import type { CourseId, Venue } from '@/venue/types';
-
-import { statsCopy } from './stats-copy';
 
 /** A course picked on Stats, and the default it was picked over. */
 export interface CoursePick {
@@ -24,8 +23,8 @@ export function courseChoices(venue: Venue): CourseChoice[] {
   return (venue.courses ?? []).map((c) => ({
     id: c.id,
     name: c.name,
-    line: statsCopy.courseLine(holesOf(c), parOf(c)),
-    said: statsCopy.courseSaid(c.name, holesOf(c), parOf(c)),
+    line: t().stats.courseLine(holesOf(c), parOf(c)),
+    said: t().stats.courseSaid(c.name, holesOf(c), parOf(c)),
   }));
 }
 

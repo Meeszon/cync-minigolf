@@ -1,13 +1,7 @@
+import { useCopy } from '@/copy';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { HeaderSwap } from '@/components/screen/header-swap';
 import { ScreenHeader } from '@/components/screen/screen-header';
-
-export const RESULTS_HEADER_COPY = {
-  title: 'Results',
-  close: 'Close',
-  back: 'Back',
-  share: 'Share',
-} as const;
 
 /** × on the podium; on the later steps a chevron back to the step before. */
 export function ResultsHeader({
@@ -21,18 +15,18 @@ export function ResultsHeader({
   onBack: () => void;
   onShare: () => void;
 }) {
-  const copy = RESULTS_HEADER_COPY;
+  const copy = useCopy();
   return (
     <ScreenHeader
-      title={copy.title}
+      title={copy.results.title}
       left={
         <HeaderSwap
           swapped={!firstStep}
-          before={<RoundIconButton icon="dismiss" label={copy.close} onPress={onClose} />}
-          after={<RoundIconButton icon="back" label={copy.back} onPress={onBack} />}
+          before={<RoundIconButton icon="dismiss" label={copy.common.close} onPress={onClose} />}
+          after={<RoundIconButton icon="back" label={copy.results.back} onPress={onBack} />}
         />
       }
-      right={<RoundIconButton icon="share" label={copy.share} onPress={onShare} />}
+      right={<RoundIconButton icon="share" label={copy.results.share} onPress={onShare} />}
     />
   );
 }

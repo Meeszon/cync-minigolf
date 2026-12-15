@@ -21,10 +21,10 @@ import { Icon } from '@/components/icon';
 import { bezier, evenWhenReduced } from '@/components/motion';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { ThemedText } from '@/components/themed-text';
+import { useCopy } from '@/copy';
 import type { CourseId } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
 
-import { statsCopy } from './stats-copy';
 import { pickerPlace, type CourseChoice, type PickerFrom } from './stats-course';
 import { statsColors, statsLayout, statsMotion } from './stats-layout';
 import { usePickerDismiss } from './use-picker-dismiss';
@@ -56,6 +56,7 @@ export function CoursePicker({
   onPick,
   onClose,
 }: CoursePickerProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const { width: screen } = useWindowDimensions();
@@ -124,7 +125,7 @@ export function CoursePicker({
       />
       <Animated.View
         accessibilityRole="radiogroup"
-        accessibilityLabel={statsCopy.coursePicker}
+        accessibilityLabel={copy.stats.coursePicker}
         accessibilityViewIsModal
         onAccessibilityEscape={onClose}
         style={[

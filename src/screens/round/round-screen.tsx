@@ -24,7 +24,6 @@ import { HoleInOneLayer, type HoleInOneHandle } from './hole-in-one/hole-in-one-
 import { useHoleInOne } from './hole-in-one/use-hole-in-one';
 import { HoleView } from './hole/hole-view';
 import { useRoundDial } from './hole/use-round-dial';
-import { FIX_COPY, ROUND_COPY } from './round-copy';
 import { navLabel, roundView } from './round-view';
 import { ScoresLayer } from './scores/scores-layer';
 import { useCourseNote } from './use-course-note';
@@ -98,7 +97,7 @@ export function RoundScreen({
   const toggleVsPar = useCallback(() => setVsPar((on) => !on), []);
 
   // The hole picker lives on the hole view: a row on Scores glides back to the hole with it open.
-  const onFixFailed = useCallback(() => showToast(FIX_COPY.failed), [showToast]);
+  const onFixFailed = useCallback(() => showToast(copy.round.fix.failed), [copy, showToast]);
   const fix = useFixScore({ game, round, cap: strokeCap, onFix, onFailed: onFixFailed });
   const editing = fix.open;
   const { start: startFix, done: closeFix } = fix;
@@ -223,7 +222,7 @@ export function RoundScreen({
             metrics={layout.gridMetrics}
             accessibilityLabel={scores.accessibilityLabel}
             onRowPress={fixHole}
-            rowHint={ROUND_COPY.rowHint}
+            rowHint={copy.round.rowHint}
           />
         </ScoresLayer>
       </GlideView>
@@ -244,7 +243,7 @@ export function RoundScreen({
           hole: view.hole,
           holes: view.holes,
           started,
-          label: showScores || editing ? ROUND_COPY.backToHole(view.hole) : navLabel(view),
+          label: showScores || editing ? copy.round.backToHole(view.hole) : navLabel(view),
           onPress: editing ? closeFix : undefined,
         }}
       />

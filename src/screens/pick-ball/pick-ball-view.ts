@@ -59,33 +59,24 @@ export function nameForField(player: Player | undefined): string {
   return player?.named ? player.name : '';
 }
 
-export const MESSAGES = {
-  noPick: 'Tap the ball with the same logo color as yours.',
-  noName: 'Type your name to go on.',
-  unreachable: "Couldn't reach the round. Check your connection and try again.",
-} as const;
-
 /** Tapping a ball another phone has. */
 export function takenMessage(seat: Seat): string {
-  const color = seat.colorName.toLowerCase();
-  const who = seat.holder ?? 'Someone else';
-  return `${who} has the ${color} ball. Ask them to swap if it is yours.`;
+  return t().pickBall.taken(seat.colorName, seat.holder);
 }
 
 /** The round service turned the claim down (another phone got the ball first). */
 export function claimRefusedMessage(reason: SendRejection, seat: Seat | undefined): string {
-  const color = seat ? `the ${seat.colorName.toLowerCase()} ball` : 'that ball';
   switch (reason) {
     case 'ballTaken':
-      return `Someone just took ${color}. Check the logo color on yours.`;
+      return t().pickBall.justTaken(seat?.colorName ?? null);
     case 'alreadyClaimed':
-      return 'This phone already has a ball.';
+      return t().pickBall.alreadyHasBall;
     case 'notYourBall':
     case 'invalid':
     case 'noCoupon':
     case 'alreadyRedeemed':
     case 'unreachable':
-      return MESSAGES.unreachable;
+      return t().error.unreachable;
   }
 }
 
@@ -214,8 +205,9 @@ export function isGrouping(phase: PickPhase): boolean {
 }
 
 export function pageTitle(phase: PickPhase): string {
-  if (isGrouping(phase)) return 'Your group';
-  return isAway(phase) ? 'Your name' : 'Your ball';
+  const { title } = t().pickBall;
+  if (isGrouping(phase)) return title.group;
+  return isAway(phase) ? title.name : title.pick;
 }
 
 export function pageHelp(phase: PickPhase): HelpCopy {
@@ -225,8 +217,6 @@ export function pageHelp(phase: PickPhase): HelpCopy {
 
 /** VoiceOver: a seat ball. */
 export function seatLabel(seat: Seat, picked: boolean): string {
-  const ball = `${seat.colorName} ball`;
-  if (seat.taken) return seat.holder ? `${ball}, taken by ${seat.holder}` : `${ball}, taken`;
-  if (seat.mine) return `${ball}, yours`;
-  return picked ? `${ball}, picked` : ball;
+  const state = seat.taken ? 'taken' : seat.mine ? 'mine' : picked ? 'picked' : 'free';
+  return t().pickBall.seat(seat.colorName, state, seat.holder);
 }

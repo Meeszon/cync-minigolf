@@ -12,8 +12,8 @@ artboard points (390 × 844) and milliseconds. Where the two differ, this follow
 
 ## Where every value comes from
 
-The screen counts nothing. `src/screens/results/results-view.ts` (with each part's `podium/`, `race/`, `leaderboard/` `*-view.ts` and the words in `results-copy.ts`) picks, places and words (the
-players and headline are `resultsPlayers` and `headlineOf` in `src/domain/results.ts`); every
+The screen counts nothing. `src/screens/results/results-view.ts` (with each part's `podium/`, `race/`, `leaderboard/` `*-view.ts`, with the words from the catalogue's `results`) picks, places and words (the
+players and the winner or tie are `resultsPlayers` and `outcomeOf` in `src/domain/results.ts`); every
 number comes from `gameState` and `fieldPlace` (`src/domain`).
 
 | On screen | From |

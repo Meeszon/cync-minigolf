@@ -41,7 +41,7 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
     nameBall,
     toast,
     rules: ROUND_NAMING,
-    unreachable: copy.group.unreachable,
+    unreachable: copy.error.unreachable,
   });
   const help = useHelpSheet();
 

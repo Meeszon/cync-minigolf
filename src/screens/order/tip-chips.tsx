@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { PressableScale } from '@/components/buttons/pressable-scale';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
@@ -16,8 +17,13 @@ interface TipChipsProps {
 }
 
 export function TipChips({ options, picked, onPick }: TipChipsProps) {
+  const copy = useCopy();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Tip" style={styles.chips}>
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={copy.order.closing.tip}
+      style={styles.chips}
+    >
       {options.map((option) => (
         <TipChip
           key={option.percent}
@@ -37,6 +43,7 @@ interface TipChipProps {
 }
 
 function TipChip({ option, picked, onPress }: TipChipProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const fade = usePickedFade(picked);
   return (
@@ -45,7 +52,7 @@ function TipChip({ option, picked, onPress }: TipChipProps) {
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ checked: picked }}
-      accessibilityLabel={`${option.label}, ${option.amount}`}
+      accessibilityLabel={copy.order.closing.chip(option.label, option.amount)}
       testID={`tip-${option.percent}`}
       style={[styles.chip, { backgroundColor: theme.colors.listBox }]}
     >

@@ -7,6 +7,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { PressableScale } from '@/components/buttons/pressable-scale';
 import { Icon } from '@/components/icon';
 import { bezier, evenWhenReduced } from '@/components/motion';
@@ -29,6 +30,7 @@ interface ItemStepperProps {
 
 /** − n +; at 0 only a white + is left. */
 export function ItemStepper({ id, name, count, countLabel, onAdd, onRemove }: ItemStepperProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const some = count > 0;
   const fade = useSharedValue(some ? 1 : 0);
@@ -64,7 +66,7 @@ export function ItemStepper({ id, name, count, countLabel, onAdd, onRemove }: It
           testID={`remove-${id}`}
           hitSlop={HIT_SLOP}
           accessibilityRole="button"
-          accessibilityLabel={`One less ${name}`}
+          accessibilityLabel={copy.order.menu.less(name)}
           disabled={!some}
           onPress={onRemove}
           style={[styles.button, styles.glass]}
@@ -85,7 +87,7 @@ export function ItemStepper({ id, name, count, countLabel, onAdd, onRemove }: It
         testID={`add-${id}`}
         hitSlop={HIT_SLOP}
         accessibilityRole="button"
-        accessibilityLabel={`Add ${name}`}
+        accessibilityLabel={copy.order.menu.add(name)}
         onPress={onAdd}
         style={styles.button}
       >

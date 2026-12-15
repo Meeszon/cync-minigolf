@@ -10,6 +10,7 @@ import {
 import { PanResponder, StyleSheet, View, type HostInstance } from 'react-native';
 import { useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { ThemedText } from '@/components/themed-text';
 import type { ResultsPlayer } from '@/domain';
 
@@ -51,6 +52,7 @@ export const RaceCard = forwardRef<RaceCardHandle, RaceCardProps>(function RaceC
   { race, players, width, stageHeight, carried, reduceMotion },
   ref,
 ) {
+  const copy = useCopy();
   const [headingHeight, setHeadingHeight] = useState(34);
   const plot = Math.min(
     RACE.maxPlot,
@@ -172,7 +174,7 @@ export const RaceCard = forwardRef<RaceCardHandle, RaceCardProps>(function RaceC
           accessibilityRole="header"
           style={[styles.centre, { marginTop: RESULTS.headingTop }]}
         >
-          Against par
+          {copy.results.steps[1]}
         </ThemedText>
       </View>
       <View style={styles.grow} />

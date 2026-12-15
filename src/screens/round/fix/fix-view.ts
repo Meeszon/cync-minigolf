@@ -1,5 +1,6 @@
 // What Fix a score shows: the game's scores plus the draft, the numbers set but not sent yet.
 
+import { t } from '@/copy';
 import {
   colorsOf,
   holeOnShow,
@@ -88,10 +89,6 @@ export function fixLimits(score: HoleScore | undefined, live: boolean, cap: numb
   return { editable: false, min: 0, max: cap };
 }
 
-function strokesSaid(n: number): string {
-  return `${n} ${n === 1 ? 'stroke' : 'strokes'}`;
-}
-
 export function fixView(
   game: GameState,
   round: Round,
@@ -101,6 +98,7 @@ export function fixView(
   const range = fixRange(game, round);
   const hole = clampHole(options.hole, range);
 
+  const words = t().round.fix;
   const cells: FixCell[] = game.turnOrder.map((ball) => {
     const name = game.players.find((p) => p.ball === ball)?.name ?? '';
     const score = game.scores.find((s) => s.ball === ball)?.holes.find((h) => h.hole === hole);
@@ -115,8 +113,6 @@ export function fixView(
     // A ball still playing shows its count (0 too); elsewhere no strokes is a dash.
     const counts = (n: number) => n > 0 || (limits.editable && limits.min === 0);
     const strokes = counts(value) ? value : null;
-    const said =
-      strokes === null ? (limits.editable ? 'no strokes' : 'still to play') : strokesSaid(value);
     return {
       ball,
       name,
@@ -126,7 +122,13 @@ export function fixView(
       value,
       sensed,
       limits,
-      accessibilityLabel: `${name}, hole ${hole}: ${said}${value !== sensed ? ', changed' : ''}`,
+      accessibilityLabel: words.cell({
+        name,
+        hole,
+        strokes,
+        editable: limits.editable,
+        changed: value !== sensed,
+      }),
     };
   });
 

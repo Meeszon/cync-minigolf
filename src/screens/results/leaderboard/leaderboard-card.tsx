@@ -9,6 +9,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { bezier, useSharedValues } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
@@ -41,6 +42,7 @@ const UNDER =
 
 export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCardProps>(
   function LeaderboardCard({ view, width, stageHeight, carried, reduceMotion }, ref) {
+    const copy = useCopy();
     const theme = useTheme();
     const B = RESULTS.board;
     const [topHeight, setTopHeight] = useState(8 + 34 + 8 + 22);
@@ -140,7 +142,7 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
             accessibilityRole="header"
             style={[styles.centre, { marginTop: RESULTS.headingTop }]}
           >
-            The leaderboard
+            {copy.results.steps[2]}
           </ThemedText>
           {view ? (
             <ThemedText

@@ -1,18 +1,12 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
+import { useCopy } from '@/copy';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { Sheet, SheetTitle } from '@/components/sheet/sheet';
 import { sheetLayout } from '@/components/sheet/sheet-layout';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
-
-export const INSTRUCTION_COPY = {
-  title: 'Place your ball',
-  line: 'Place your golf ball in the white circle to start the round. Then just play.',
-  button: 'Got it',
-  video: 'A hand places a golf ball inside the white circle on the tee',
-} as const;
 
 interface InstructionSheetProps {
   open: boolean;
@@ -20,20 +14,21 @@ interface InstructionSheetProps {
 }
 
 export function InstructionSheet({ open, onClose }: InstructionSheetProps) {
+  const copy = useCopy();
   const theme = useTheme();
   return (
-    <Sheet open={open} onClose={onClose} accessibilityLabel={INSTRUCTION_COPY.title}>
-      <SheetTitle>{INSTRUCTION_COPY.title}</SheetTitle>
+    <Sheet open={open} onClose={onClose} accessibilityLabel={copy.round.instruction.title}>
+      <SheetTitle>{copy.round.instruction.title}</SheetTitle>
       <VideoStandIn />
       <ThemedText
         variant="body"
         color={theme.colors.textSecondary}
         style={[styles.centre, { marginTop: theme.spacing.lg }]}
       >
-        {INSTRUCTION_COPY.line}
+        {copy.round.instruction.line}
       </ThemedText>
       <PrimaryButton
-        label={INSTRUCTION_COPY.button}
+        label={copy.common.gotIt}
         onPress={onClose}
         style={{ marginTop: theme.spacing.xl }}
       />
@@ -44,6 +39,7 @@ export function InstructionSheet({ open, onClose }: InstructionSheetProps) {
 // OPEN: Instruction video. A labelled stand-in until the clip is in the repo (Expo Go has no
 // video player without expo-video).
 function VideoStandIn() {
+  const copy = useCopy();
   const theme = useTheme();
   const { round } = theme;
   const ring = 96;
@@ -52,7 +48,7 @@ function VideoStandIn() {
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel={INSTRUCTION_COPY.video}
+      accessibilityLabel={copy.round.instruction.video}
       style={[
         styles.video,
         {
@@ -77,7 +73,7 @@ function VideoStandIn() {
         />
       </Svg>
       <ThemedText variant="caps" color={theme.colors.textTertiary}>
-        Video stand-in
+        {copy.round.instruction.standIn}
       </ThemedText>
     </View>
   );

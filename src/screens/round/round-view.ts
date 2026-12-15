@@ -1,6 +1,7 @@
 // What Round not started and In round show, picked and worded from the game state.
 
 import { t } from '@/copy';
+import { formatNumber } from '@/format';
 import {
   colorsOf,
   holeOnShow,
@@ -40,10 +41,6 @@ export interface RoundView {
   balls: DialBallView[];
 }
 
-function strokesLabel(n: number): string {
-  return `${n} ${n === 1 ? 'stroke' : 'strokes'}`;
-}
-
 export function roundView(game: GameState, round: Round): RoundView {
   const started = game.status !== 'notStarted';
   // Once the round is over the last hole played stays on screen until Results takes over.
@@ -59,6 +56,7 @@ export function roundView(game: GameState, round: Round): RoundView {
   const colorOf = (ball: BallId) =>
     colorsOf(round.balls.find((b) => b.id === ball)?.colorName ?? '');
 
+  const words = t().round.row;
   const aced = (ball: BallId) => game.holesInOne.some((h) => h.ball === ball && h.hole === hole);
   const rows: RankRow[] = order.map((ball) => {
     const name = playerOf(ball)?.name ?? '';
@@ -68,16 +66,16 @@ export function roundView(game: GameState, round: Round): RoundView {
     // Holed, capped or left. OPEN: Cap reached.
     const done = started && !isLive && (score?.finish ?? null) !== null;
     const shows = started && (isLive || strokes > 0);
-    const value = shows ? String(strokes) : '–';
+    const value = shows ? formatNumber(strokes) : '–';
     const valueLabel = !started
-      ? 'not started'
+      ? words.notStarted
       : isLive && !onTee
-        ? 'up next, to put the ball on the tee'
+        ? words.toTee
         : isLive
-          ? `putting now, ${strokesLabel(strokes)}`
+          ? words.putting(strokes)
           : shows
-            ? `${aced(ball) ? 'hole in one, ' : ''}${strokesLabel(strokes)} this hole`
-            : 'still to play this hole';
+            ? words.played(strokes, aced(ball))
+            : words.toPlay;
     return {
       key: ball,
       name,
@@ -122,7 +120,5 @@ export function roundView(game: GameState, round: Round): RoundView {
 }
 
 export function navLabel(view: RoundView): string {
-  return view.status === 'notStarted'
-    ? `Round not started, hole ${view.hole} of ${view.holes}`
-    : `Hole ${view.hole} of ${view.holes}`;
+  return t().round.holeOf(view.hole, view.holes, view.status !== 'notStarted');
 }

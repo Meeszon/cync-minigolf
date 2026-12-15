@@ -1,7 +1,6 @@
+import { t } from '@/copy';
 import { crownHeight } from '@/components/crown/crown-shape';
 import type { ResultsPlayer } from '@/domain';
-
-import { strokes } from '../results-copy';
 
 export interface PodiumColumn {
   player: ResultsPlayer;
@@ -82,9 +81,9 @@ export function fitFor(players: readonly ResultsPlayer[], heading: number, room:
 }
 
 export function podiumSaid(p: ResultsPlayer): string {
-  return `${p.name}, place ${p.place}, ${strokes(p.total)}`;
+  return t().results.podium.said(p.name, p.place, p.total);
 }
 
 export function restSaid(p: ResultsPlayer): string {
-  return `${p.place}, ${p.name}, ${strokes(p.total)}`;
+  return t().results.podium.restSaid(p.place, p.name, p.total);
 }

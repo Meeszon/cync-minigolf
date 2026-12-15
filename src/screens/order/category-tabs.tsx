@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 
+import { useCopy } from '@/copy';
 import { SegmentedTabs } from '@/components/segmented-tabs';
 import type { Menu, MenuCategoryId } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
@@ -12,6 +13,7 @@ interface CategoryTabsProps {
 }
 
 export function CategoryTabs({ menu, active, onPick }: CategoryTabsProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const window = useWindowDimensions();
   const segments = useMemo(
@@ -24,7 +26,7 @@ export function CategoryTabs({ menu, active, onPick }: CategoryTabsProps) {
       active={active}
       onPick={onPick}
       width={window.width - 2 * theme.layout.screenInset}
-      accessibilityLabel="Menu"
+      accessibilityLabel={copy.order.menu.tabs}
       testID="category"
     />
   );

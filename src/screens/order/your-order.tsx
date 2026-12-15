@@ -10,6 +10,7 @@ import Animated, {
 import { scheduleOnUI } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCopy } from '@/copy';
 import { EdgeFade } from '@/components/edge-fade';
 import { FadeSwapView, haptics } from '@/components/motion';
 import { useHeaderBottom } from '@/components/screen/screen-header';
@@ -39,6 +40,7 @@ interface YourOrderProps {
 }
 
 export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrderProps) {
+  const copy = useCopy().order;
   const theme = useTheme();
   const top = useHeaderBottom() + layout.top;
   const { bottom, side } = useEdges();
@@ -112,7 +114,7 @@ export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrd
               price={line.price}
               was={line.was}
               count={line.count}
-              countLabel={`${line.count} ${line.name}`}
+              countLabel={copy.yourOrder.count(line.count, line.name)}
               onAdd={() => step(() => order.add(line.item))}
               onRemove={() => step(() => order.remove(line.item))}
             />
@@ -125,7 +127,7 @@ export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrd
           >
             <SumRows sums={view.sums} />
             <Rule />
-            <TotalRow label="Total">
+            <TotalRow label={copy.sums.total}>
               <TickingNumber value={money.total} text={view.total} variant="sheetHeading" />
             </TotalRow>
           </View>
@@ -137,7 +139,7 @@ export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrd
         style={[styles.opens, { bottom: bottom('note') }]}
       >
         <ThemedText variant="couponLine" color={theme.colors.textSecondary}>
-          Opens a tab. Pay once, when you’re done.
+          {copy.yourOrder.opensTab}
         </ThemedText>
       </FadeSwapView>
       {refused ? (
@@ -159,7 +161,7 @@ export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrd
       <BusyButton
         label={view.button}
         busy={order.placing}
-        busyLabel="Placing your order"
+        busyLabel={copy.yourOrder.placing}
         onPress={() => void place()}
         style={[side, { bottom: bottom('button') }]}
         testID="order-place"

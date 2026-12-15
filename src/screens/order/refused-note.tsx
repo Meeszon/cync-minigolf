@@ -2,6 +2,7 @@ import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { useCopy } from '@/copy';
 import { PressableScale } from '@/components/buttons/pressable-scale';
 import { glideInY } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
@@ -19,6 +20,7 @@ interface RefusedNoteProps {
 }
 
 export function RefusedNote({ reason, during, onCards, style }: RefusedNoteProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const { title, line } = refusedCopy(reason, during);
@@ -36,7 +38,7 @@ export function RefusedNote({ reason, during, onCards, style }: RefusedNoteProps
         accessibilityRole={declined ? 'button' : 'alert'}
         accessibilityLiveRegion="polite"
         accessibilityLabel={`${title} ${line}`}
-        accessibilityHint={declined ? 'Opens your cards' : undefined}
+        accessibilityHint={declined ? copy.order.refused.cardsHint : undefined}
         testID="order-refused"
         style={styles.note}
       >
