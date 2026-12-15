@@ -69,6 +69,23 @@ For each screen: build it against the All screens artboard, take the motion from
 ## M3: Share (done, pulled forward)
 - The share scorecards (image capture and the share sheet): built ahead of M2 (owner, 8 Dec; `docs/screens/share.md`). Nothing else is left in M3: there is no Profile and no Save my round (DECISIONS).
 
+## M4: production-ready front end (owner, 15 Dec)
+
+The app ships as an iOS App Clip (everything in it) plus a web app for everyone else (DECISIONS › Platforms), taken over by OWOW developers who mostly work with AI. Behaviour and look stay the same throughout.
+
+1. Spikes: the app on Expo web (what breaks, sizes); the App Clip's size against Apple's limit and how to build it with Expo.
+2. Audit: dead code, duplication, import boundaries, oversized files, hard-coded strings, fakes, missing production basics.
+3. Cleanup, unattended, one committed step at a time:
+   1. `AGENTS.md` (read by every AI tool; `CLAUDE.md` points to it): where things go, naming, rule of two, comments.
+   2. Lint import boundaries (screens never import screens, components never import screens, `domain/` pure), `knip` (dead code), `jscpd` (duplication), a file-size warning.
+   3. Structure: rule of two (shared code in `components/`, never copied, generic), screen folders past ~25 files split by part, the same file roles in every screen.
+   4. Text in one English catalogue behind a translation layer; money, numbers and dates formatted by locale.
+   5. Every fake behind one seam (round service, checkout, stats history, coupon prize), so the real backend plugs in without touching screens.
+   6. Production basics: an error boundary, loading, offline and error states, accessibility pass.
+   7. Web fixes from the spike; App Clip size work.
+   8. A pre-commit hook runs typecheck, lint, knip, jscpd and the tests; nothing failing gets committed.
+4. One phone check and one web check at the end.
+
 ## Later features (not designed yet)
 - Switching balls: a player moves to another ball after picking one.
 
