@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -6,35 +6,34 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Line } from 'react-native-svg';
 
 import { BallDot } from '@/components/ball/ball-dot';
 import { Crown } from '@/components/crown/crown';
 import { bezier, evenWhenReduced } from '@/components/motion';
-import { MaskedView } from '@/components/scores/score-grid-mask';
 import { ThemedText } from '@/components/themed-text';
-import type { Period } from '@/stats/types';
-import { centredNumberStyle } from '@/theme/fonts/font-metrics';
 import { useTheme } from '@/theme/theme-provider';
 
-import { statsColors, statsLayout, statsMotion } from './stats-layout';
-import type { PlaceMark, RailMoreView, RailRowView, RailView } from './stats-view';
+import { Mark, RailLine, RailMore, railStyles } from './rail-parts';
+import { statsCopy } from './stats-copy';
+import { statsLayout, statsMotion } from './stats-layout';
+import type { RailRowView, RailView } from './stats-view';
 
 const L = statsLayout;
 
 interface RankRailProps {
   rows: readonly RailView[];
   empty: string | null;
-  /** A new period settles the rail in place. */
-  period: Period;
+  /** What it shows (course and period): a change settles the rail in place. */
+  shows: string;
 }
 
-export function RankRail({ rows, empty, period }: RankRailProps) {
+export function RankRail({ rows, empty, shows }: RankRailProps) {
   const theme = useTheme();
-  const settle = useSettle(period);
+  const settle = useSettle(shows);
+  const column = useColumn(rows);
   return (
     <Animated.View
-      accessibilityLabel="Leaderboard, whole course"
+      accessibilityLabel={statsCopy.leaderboard}
       style={[
         styles.card,
         {
@@ -47,17 +46,22 @@ export function RankRail({ rows, empty, period }: RankRailProps) {
       ]}
     >
       {empty ? (
-        <View style={[styles.empty, { height: L.row.height }]}>
-          <ThemedText variant="listName" color={theme.colors.textSecondary}>
+        <View style={[styles.empty, { minHeight: L.row.height }]}>
+          <ThemedText
+            variant="listName"
+            color={theme.colors.textSecondary}
+            maxFontSizeMultiplier={L.maxFontScale}
+            style={styles.emptyText}
+          >
             {empty}
           </ThemedText>
         </View>
       ) : (
         rows.map((row) =>
           row.kind === 'player' ? (
-            <RailRow key={row.key} row={row} />
+            <RailRow key={row.key} row={row} column={column.width} onPill={column.onPill} />
           ) : (
-            <RailMore key={row.key} more={row} />
+            <RailMore key={row.key} more={row} column={column.width} />
           ),
         )
       )}
@@ -65,8 +69,8 @@ export function RankRail({ rows, empty, period }: RankRailProps) {
   );
 }
 
-/** Opacity and a small rise on a new period; nothing on the first show. */
-function useSettle(period: Period) {
+/** Opacity and a small rise when what it shows changes; nothing on the first show. */
+function useSettle(shows: string) {
   const reduceMotion = useReducedMotion();
   const theme = useTheme();
   const p = useSharedValue(1);
@@ -85,7 +89,7 @@ function useSettle(period: Period) {
         easing: bezier(theme.motion.easing.out),
       }),
     );
-  }, [p, period, reduceMotion, theme.motion]);
+  }, [p, shows, reduceMotion, theme.motion]);
   const { from, dim } = statsMotion.settle;
   return useAnimatedStyle(() => ({
     opacity: dim + (1 - dim) * p.get(),
@@ -93,7 +97,28 @@ function useSettle(period: Period) {
   }));
 }
 
-function RailRow({ row }: { row: RailRowView }) {
+/** The rail column grows with the widest place pill shown, so every row still lines up. */
+function useColumn(rows: readonly RailView[]) {
+  const [pills, setPills] = useState<Readonly<Record<string, number>>>({});
+  const onPill = useCallback(
+    (key: string, width: number) =>
+      setPills((was) => (was[key] === width ? was : { ...was, [key]: width })),
+    [],
+  );
+  const widest = rows.reduce(
+    (most, row) => (row.kind === 'player' ? Math.max(most, pills[row.key] ?? 0) : most),
+    0,
+  );
+  return { width: Math.max(L.column, Math.ceil(widest) - 2 * L.pill.overhang), onPill };
+}
+
+interface RailRowProps {
+  row: RailRowView;
+  column: number;
+  onPill: (key: string, width: number) => void;
+}
+
+function RailRow({ row, column, onPill }: RailRowProps) {
   const theme = useTheme();
   const gap = row.mark.kind === 'number' ? L.lineGap : 0;
   return (
@@ -101,7 +126,7 @@ function RailRow({ row }: { row: RailRowView }) {
       accessible
       accessibilityLabel={row.accessibilityLabel}
       style={[
-        styles.row,
+        railStyles.row,
         {
           height: L.row.height,
           borderRadius: L.row.radius,
@@ -111,10 +136,10 @@ function RailRow({ row }: { row: RailRowView }) {
         },
       ]}
     >
-      <View style={[styles.column, { width: L.column }]}>
+      <View style={[railStyles.column, { width: column }]}>
         <RailLine shown={row.lineAbove} />
         <View style={{ marginVertical: gap }}>
-          <Mark mark={row.mark} fill={row.fill} />
+          <Mark mark={row.mark} fill={row.fill} onPillWidth={(width) => onPill(row.key, width)} />
         </View>
         <RailLine shown={row.lineBelow} />
       </View>
@@ -135,139 +160,35 @@ function RailRow({ row }: { row: RailRowView }) {
           </View>
         ) : null}
       </View>
-      <ThemedText variant="listName" numberOfLines={1} style={styles.name}>
-        {row.name}
-      </ThemedText>
+      <View style={styles.name}>
+        <ThemedText
+          variant="listName"
+          numberOfLines={1}
+          maxFontSizeMultiplier={L.maxFontScale}
+          style={styles.nameText}
+        >
+          {row.name}
+        </ThemedText>
+        {row.you ? (
+          <ThemedText
+            variant="listName"
+            numberOfLines={1}
+            maxFontSizeMultiplier={L.maxFontScale}
+            style={styles.you}
+          >
+            {/* Non-breaking: the web drops a plain leading space. */}
+            {`\u00A0${row.you}`}
+          </ThemedText>
+        ) : null}
+      </View>
       <Text
         allowFontScaling={false}
+        numberOfLines={1}
         style={[theme.text.statsScore, styles.score, { color: theme.colors.text }]}
       >
         {row.score}
       </Text>
     </View>
-  );
-}
-
-/** The 2 px line above or below the place; it reaches into the gap between rows. */
-function RailLine({ shown }: { shown: boolean }) {
-  return (
-    <View
-      style={[
-        styles.line,
-        {
-          width: L.line,
-          marginVertical: -L.rail.gap / 2,
-          backgroundColor: shown ? statsColors.line : 'transparent',
-        },
-      ]}
-    />
-  );
-}
-
-function Mark({ mark, fill }: { mark: PlaceMark; fill: string }) {
-  const theme = useTheme();
-  const pillNumber = useMemo(() => centredNumberStyle(theme.text.statsPlaceMine), [theme]);
-  switch (mark.kind) {
-    case 'number':
-      return (
-        <ThemedText variant="statsPlace" color={theme.colors.textTertiary} style={styles.place}>
-          {mark.text}
-        </ThemedText>
-      );
-    case 'dot':
-      return (
-        <View
-          style={{
-            width: L.tieDot,
-            height: L.tieDot,
-            borderRadius: L.tieDot / 2,
-            backgroundColor: statsColors.tieDot,
-          }}
-        />
-      );
-    case 'pill':
-      return (
-        <View
-          style={[
-            styles.pill,
-            {
-              minWidth: L.pill.minWidth,
-              height: L.pill.height,
-              borderRadius: L.pill.height / 2,
-              paddingHorizontal: L.pill.padX,
-              backgroundColor: fill,
-            },
-          ]}
-        >
-          <Text allowFontScaling={false} style={[pillNumber, { color: theme.colors.ink }]}>
-            {mark.text}
-          </Text>
-        </View>
-      );
-    case 'node':
-      return (
-        <View
-          style={{
-            width: L.node,
-            height: L.node,
-            borderRadius: L.node / 2,
-            borderWidth: L.nodeEdge,
-            borderColor: theme.colors.text,
-            backgroundColor: fill,
-          }}
-        />
-      );
-  }
-}
-
-function RailMore({ more }: { more: RailMoreView }) {
-  const theme = useTheme();
-  const height = more.tail ? L.more.tail : L.more.height;
-  const content = (
-    <View
-      accessible
-      accessibilityLabel={more.accessibilityLabel}
-      style={[
-        styles.row,
-        { height, paddingLeft: L.row.padLeft, paddingRight: L.row.padRight, gap: L.row.gap },
-      ]}
-    >
-      <View style={[styles.column, { width: L.column, marginVertical: -L.rail.gap / 2 }]}>
-        <Svg width={L.line} height={height + L.rail.gap}>
-          <Line
-            x1={L.line / 2}
-            x2={L.line / 2}
-            y1={0}
-            y2={height + L.rail.gap}
-            stroke={statsColors.dash}
-            strokeWidth={L.line}
-            strokeDasharray={[...L.more.dash]}
-          />
-        </Svg>
-      </View>
-      <View style={[styles.bars, { gap: L.more.barGap }]}>
-        {L.more.bars.map((width, i) => (
-          <View
-            key={width}
-            style={{
-              width,
-              height: L.more.bar,
-              borderRadius: L.more.bar / 2,
-              backgroundColor: statsColors.bars[i],
-            }}
-          />
-        ))}
-      </View>
-      <ThemedText variant="statsPlace" color={theme.colors.textTertiary}>
-        {more.text}
-      </ThemedText>
-    </View>
-  );
-  if (!more.tail) return content;
-  return (
-    <MaskedView maskElement={<View style={[StyleSheet.absoluteFill, styles.tailMask]} />}>
-      {content}
-    </MaskedView>
   );
 }
 
@@ -278,40 +199,27 @@ const styles = StyleSheet.create({
   empty: {
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: L.row.padRight,
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  column: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  line: {
-    flex: 1,
-  },
-  place: {
-    fontVariant: ['tabular-nums'],
+  emptyText: {
     textAlign: 'center',
-  },
-  pill: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   crown: {
     position: 'absolute',
   },
   name: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'baseline',
+  },
+  nameText: {
+    flexShrink: 1,
+  },
+  you: {
+    flexShrink: 0,
   },
   score: {
     fontVariant: ['tabular-nums'],
-  },
-  bars: {
-    flex: 1,
-  },
-  tailMask: {
-    backgroundImage: 'linear-gradient(180deg, black, transparent)',
+    flexShrink: 0,
   },
 });

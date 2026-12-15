@@ -216,7 +216,7 @@ differs from the walkthrough, and why:
 |---|---|---|
 | `GroupList` (`components/group/group-list.tsx`) | new: `round` (your row a field with "You", named fields light, the round's line, no entrance of its own) | rows are one `SeatRow` (always a `PlayerRow`), so a seat claimed live keeps its row and plays the arrival (also on the onboarding Your group) |
 | `useGroupNames` | new: `rules` (`ROUND_NAMING`: your own row too, an emptied field keeps its name) | |
-| `group-rows.ts` (`seatFieldLabel` and `GROUP_ROUND_COPY` in `screens/group-copy.ts`) | new: `NamingRules`, `ONBOARDING_NAMING`, `ROUND_NAMING`, `isNameField`, `seatFieldLabel`, `GROUP_ROUND_COPY`; `commitName` and `nextEmptySeat` take the rules | pure, tested |
+| `group-rows.ts` (the field labels and Group in round's words now in the catalogue's `group` section) | new: `NamingRules`, `ONBOARDING_NAMING`, `ROUND_NAMING`, `isNameField`, `seatFieldLabel`, `GROUP_ROUND_COPY`; `commitName` and `nextEmptySeat` take the rules | pure, tested |
 | `PlayerRow` | new: a field's `tag` (after the pen); a `filled` field hides its light fill while typed in | |
 | `Sheet` | new: `SheetTitle size="large"` (display 700 24/30, at most 320), `SheetLine` (16/22, 85%, at most 300, 10 under) | Results' close warning |
 | `Icon` | new: `dismiss` (× at 2.2), `question` (a bare ?) | |

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { useBallArt } from '@/components/ball';
 import type { BallDialHandle } from '@/components/dial/ball-dial';
 import { GlideView, SideGlideView } from '@/components/motion';
@@ -12,7 +13,6 @@ import { Screen } from '@/components/screen/screen';
 import { Toast, useToast } from '@/components/toast';
 import type { BallId, GameState, Round } from '@/domain';
 import { setScoresShown, useRoundPage } from '@/navigation/round-page';
-import { SCORES_COPY } from '@/screens/scores-copy';
 import { useTheme, useVenue } from '@/theme/theme-provider';
 import { useVenueFeatures } from '@/venue/use-venue-features';
 
@@ -73,6 +73,7 @@ export function RoundScreen({
   covered = false,
   you = null,
 }: RoundScreenProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const art = useBallArt();
@@ -151,8 +152,8 @@ export function RoundScreen({
 
   const view = useMemo(() => roundView(hio.shownGame, round), [hio.shownGame, round]);
   const scores = useMemo(
-    () => scoresView(game, round, SCORES_COPY, { vsPar }),
-    [game, round, vsPar],
+    () => scoresView(game, round, copy.scores, { vsPar }),
+    [game, round, vsPar, copy],
   );
   const layout = useRoundGeometry({
     players: round.balls.length,

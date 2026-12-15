@@ -34,25 +34,54 @@ describe('courseStats › the three numbers', () => {
       round([0], NOW + HOUR),
     ];
     const today = courseStats(history, 'today', { now: NOW });
-    expect(today.rounds).toEqual({ value: 1, text: '1' });
-    expect(today.averageVsPar).toEqual({ value: 3, text: '+3.0' });
-    expect(today.holesInOne).toEqual({ value: 3, text: '3' });
+    expect([today.rounds, today.averageVsPar, today.holesInOne]).toEqual([1, 3, 3]);
 
     const week = courseStats(history, 'week', { now: NOW });
-    expect(week.rounds.value).toBe(2);
-    expect(week.averageVsPar.text).toBe('+1.7');
+    expect([week.rounds, week.averageVsPar]).toEqual([2, 1.7]);
 
-    expect(courseStats(history, 'month', { now: NOW }).rounds.value).toBe(3);
+    expect(courseStats(history, 'month', { now: NOW }).rounds).toBe(3);
   });
 
-  it('is all zero with nothing played', () => {
+  it('has no average with nothing played, and never a signed zero', () => {
     const empty = courseStats([], 'today', { now: NOW });
-    expect([empty.rounds.text, empty.averageVsPar.text, empty.holesInOne.text]).toEqual([
-      '0',
-      '0.0',
-      '0',
+    expect([empty.rounds, empty.averageVsPar, empty.holesInOne, empty.rail]).toEqual([
+      0,
+      null,
+      0,
+      [],
     ]);
-    expect(empty.rail).toEqual([]);
+    const nearlyEven = round([-1, ...Array<number>(20).fill(0)]);
+    expect(Object.is(courseStats([nearlyEven], 'today', { now: NOW }).averageVsPar, 0)).toBe(true);
+  });
+
+  it('averages large and negative scores to one decimal', () => {
+    expect(courseStats([round([-3, -3, -4])], 'today', { now: NOW }).averageVsPar).toBe(-3.3);
+    expect(courseStats([round([24, 25, 25, 25, 25])], 'today', { now: NOW }).averageVsPar).toBe(
+      24.8,
+    );
+  });
+});
+
+describe('courseStats › courses', () => {
+  const on = (courseId: string, scores: number[]) => ({ ...round(scores), courseId });
+
+  it('counts only the picked course’s rounds, numbers and rail alike', () => {
+    const history = [on('fern', [1, 3]), on('slate', [10]), on('fern', [-2])];
+    const fern = courseStats(history, 'today', { now: NOW, course: 'fern' });
+    expect([fern.rounds, fern.averageVsPar]).toEqual([2, 0.7]);
+    expect(players(fern.rail).map((p) => p.vsPar)).toEqual([-2, 1, 3]);
+    const slate = courseStats(history, 'today', { now: NOW, course: 'slate' });
+    expect([slate.rounds, slate.averageVsPar]).toEqual([1, 10]);
+    expect(courseStats(history, 'today', { now: NOW }).rounds).toBe(3);
+  });
+
+  it('shows your group only on the course its round ended on', () => {
+    const mine = on('slate', [4]);
+    const history = [on('fern', [1]), mine];
+    const fern = courseStats(history, 'today', { now: NOW, course: 'fern', yourGroup: mine.id });
+    expect(players(fern.rail).some((p) => p.group)).toBe(false);
+    const slate = courseStats(history, 'today', { now: NOW, course: 'slate', yourGroup: mine.id });
+    expect(players(slate.rail)[0].group).toBe(true);
   });
 });
 
@@ -71,13 +100,16 @@ describe('courseStats › the rank rail', () => {
     expect(rows.map((p) => p.crown)).toEqual([true, false, false, false, false]);
   });
 
-  it('puts your group at its places after a dashed stretch, with (you) on this phone’s ball', () => {
+  it('puts your group at its places after a dashed stretch, marking this phone’s ball', () => {
     const venue = round([0, 1, 2, 3, 4, 5, 6, 7], NOW - 2 * HOUR);
     const mine = round([6, 9], NOW - HOUR, [{ name: 'Mees', you: true }, { name: 'Sam' }]);
     const { rail } = courseStats([venue, mine], 'today', { now: NOW, yourGroup: mine.id });
     expect(shape(rail)).toEqual(['1', '2', '3', '4', '5', '+1', '7', '+2', '10']);
     const group = players(rail).filter((p) => p.group);
-    expect(group.map((p) => p.name)).toEqual(['Mees (you)', 'Sam']);
+    expect(group.map((p) => [p.name, p.you])).toEqual([
+      ['Mees', true],
+      ['Sam', false],
+    ]);
     expect(group.map((p) => p.place)).toEqual([7, 10]);
   });
 
@@ -88,7 +120,7 @@ describe('courseStats › the rank rail', () => {
     const rows = players(rail);
     expect(rows.map((p) => [p.name, p.place, p.tied])).toEqual([
       [`${venue.id}p0`, 1, false],
-      ['Mees (you)', 2, false],
+      ['Mees', 2, false],
       [`${venue.id}p1`, 2, true],
       [`${venue.id}p2`, 2, true],
     ]);

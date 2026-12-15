@@ -64,6 +64,20 @@ describe('phoneRoundOf', () => {
       ],
     });
   });
+
+  it('keeps the course the round ended on, where the venue has several', () => {
+    const onSlate = { ...round, course: { ...round.course, id: 'slate' } };
+    const game = gameState(onSlate, events(true), { strokeCap: 9 });
+    const phone = phoneRoundOf({
+      round: onSlate,
+      game,
+      claimedBall: null,
+      venueId: 'par',
+      endedAt: at,
+    });
+    expect(phone?.courseId).toBe('slate');
+    expect(kept()).not.toHaveProperty('courseId');
+  });
 });
 
 describe('keepRound', () => {

@@ -3,6 +3,7 @@ import { StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCopy } from '@/copy';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { ScanWindow } from '@/components/camera/scan-window';
 import { useCamera } from '@/components/camera/use-camera';
@@ -13,13 +14,12 @@ import { BottomNav, useBottomNavSpace } from '@/components/nav/bottom-nav';
 import { HeaderSwap } from '@/components/screen/header-swap';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
-import { HELP_BUTTON_LABEL, HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
+import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { VenueBadge } from '@/components/venue-badge';
 import type { JoinStatus } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
-import { HELP_COPY } from '../help-copy';
 import { JOIN_ERRORS } from './join-copy';
 import { JOIN_LAYOUT, joinFrame } from './join-layout';
 import { useJoin } from './use-join';
@@ -45,6 +45,7 @@ export function JoinScreen({
   orderBadge,
   cameraLive = true,
 }: JoinScreenProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -93,7 +94,7 @@ export function JoinScreen({
           />
         }
         title="Join a round"
-        right={<RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={help.show} />}
+        right={<RoundIconButton icon="question" label={copy.common.help} onPress={help.show} />}
       />
 
       {/* Before the content: the number pad comes up over it. */}
@@ -208,7 +209,7 @@ export function JoinScreen({
         </Animated.View>
       </GlideView>
 
-      <HelpSheet copy={HELP_COPY.join} open={help.open} onClose={help.hide} />
+      <HelpSheet copy={copy.help.join} open={help.open} onClose={help.hide} />
     </Screen>
   );
 }

@@ -52,7 +52,7 @@ export function SeatRow({
         {...shared}
         kind="joined"
         name={row.name}
-        tag={row.kind === 'you' ? copy.you : copy.joinedTag(row)}
+        tag={row.kind === 'you' ? copy.you : copy.joinedTag(row.named)}
       />
     );
   }
@@ -76,7 +76,7 @@ export function SeatRow({
       maxLength={NAME_MAX_LENGTH}
       editable={editable}
       inputRef={names.inputRef(row.ball)}
-      accessibilityLabel={copy.fieldLabel(row)}
+      accessibilityLabel={copy.fieldLabel(row.colorName, row.kind === 'you')}
     />
   );
 }

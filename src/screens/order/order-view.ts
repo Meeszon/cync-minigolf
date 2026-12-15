@@ -1,5 +1,6 @@
+import { formatMoney } from '@/format';
 import { itemOf } from '@/order/menu';
-import { countOf, tabMoney, usd } from '@/order/money';
+import { countOf, tabMoney } from '@/order/money';
 import type { Cents, Menu, OrderState } from '@/order/types';
 
 type Where = Pick<OrderState, 'table' | 'round'>;
@@ -19,7 +20,7 @@ export function whereLabel({ table, round }: Where): string {
 const items = (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`;
 
 /** An order's total as it is shown everywhere: "Free" for nothing to pay. */
-export const totalText = (cents: Cents): string => (cents === 0 ? 'Free' : usd(cents));
+export const totalText = (cents: Cents): string => (cents === 0 ? 'Free' : formatMoney(cents));
 
 export interface StatusTile {
   opens: 'receipt' | 'tab';
@@ -47,11 +48,16 @@ export function statusView(
     const still = { shimmer: null, tile: null };
     return paid === null
       ? { key: 'menu', title: 'Drinks & snacks', line: whereLine(state), ...still }
-      : { key: 'closed', title: 'Tab closed.', line: `Thanks! Paid ${usd(paid)}.`, ...still };
+      : {
+          key: 'closed',
+          title: 'Tab closed.',
+          line: `Thanks! Paid ${formatMoney(paid)}.`,
+          ...still,
+        };
   }
   const latest = tab.orders[tab.orders.length - 1];
   if (latest.delivered) {
-    const soFar = usd(tabMoney(tab).total);
+    const soFar = formatMoney(tabMoney(tab).total);
     return {
       key: 'open',
       title: 'Tab’s open.',
@@ -68,7 +74,7 @@ export function statusView(
     line: latest.table === null ? ', we’ll bring it out.' : ` for table ${latest.table}.`,
     tile: {
       opens: 'receipt',
-      label: `Receipt, ${items(count)}, ${usd(latest.money.total)}`,
+      label: `Receipt, ${items(count)}, ${formatMoney(latest.money.total)}`,
       picture: { key: itemOf(menu, latest.lines[0].item).picture, count },
     },
   };

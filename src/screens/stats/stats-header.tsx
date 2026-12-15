@@ -1,12 +1,13 @@
 import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
-import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
 import { VenueBadge } from '@/components/venue-badge';
 import { useTheme } from '@/theme/theme-provider';
 
+import { statsCopy } from './stats-copy';
 import { statsLayout } from './stats-layout';
 
 interface StatsHeaderProps {
@@ -17,6 +18,7 @@ interface StatsHeaderProps {
 // OPEN: Stats header buttons
 /** Scrolls away with the content, fading under the status bar. */
 export function StatsHeader({ scrollY, onHelp }: StatsHeaderProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const headerBottom = useHeaderBottom();
   const top = headerBottom - theme.layout.iconButtonSize;
@@ -33,8 +35,8 @@ export function StatsHeader({ scrollY, onHelp }: StatsHeaderProps) {
     <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.layer, follow]}>
       <ScreenHeader
         left={<VenueBadge />}
-        title="Course stats"
-        right={<RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={onHelp} />}
+        title={statsCopy.title}
+        right={<RoundIconButton icon="question" label={copy.common.help} onPress={onHelp} />}
       />
     </Animated.View>
   );

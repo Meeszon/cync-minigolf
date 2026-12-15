@@ -28,6 +28,7 @@ export function phoneRoundOf({
     venueId,
     joinCode: round.joinCode,
     endedAt,
+    ...(round.course.id !== undefined && { courseId: round.course.id }),
     players: round.balls.map((ball) => ({
       name: game.players.find((p) => p.ball === ball.id)?.name ?? ball.colorName,
       color: ball.colorName,

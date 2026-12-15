@@ -6,7 +6,10 @@ import { createFakeStatsService } from './fake-stats-service';
 
 const EVENING = new Date(2026, 11, 14, 21, 0).getTime();
 const colorNames = ballColors.map((c) => c.name);
-const { venueHistory } = createFakeStatsService();
+const PAR_COURSES = ['fern', 'slate'];
+const { venueHistory } = createFakeStatsService({
+  courses: (venueId) => (venueId === 'par' ? PAR_COURSES : []),
+});
 
 describe('the fake venue history', () => {
   it('is the same for the same day, later in the day only adding rounds', async () => {
@@ -19,6 +22,15 @@ describe('the fake venue history', () => {
 
   it('differs per venue', async () => {
     expect(await venueHistory('par', EVENING)).not.toEqual(await venueHistory('cync', EVENING));
+  });
+
+  it('gives each course of a venue with several its own rounds, the later one harder', async () => {
+    const history = await venueHistory('par', EVENING);
+    const month = (course: string) =>
+      courseStats(history, 'month', { now: EVENING, course }).averageVsPar ?? 0;
+    expect(new Set(history.map((r) => r.courseId))).toEqual(new Set(PAR_COURSES));
+    expect(month('slate')).toBeGreaterThan(month('fern'));
+    expect((await venueHistory('cync', EVENING)).every((r) => r.courseId === undefined)).toBe(true);
   });
 
   it('holds the last 30 days, oldest first, nothing after now', async () => {
@@ -49,11 +61,11 @@ describe('the fake venue history', () => {
     const history = await venueHistory('cync', EVENING);
     const month = courseStats(history, 'month', { now: EVENING });
     const today = courseStats(history, 'today', { now: EVENING });
-    expect(month.rounds.value).toBeGreaterThan(200);
-    expect(month.rounds.value).toBeLessThan(600);
-    expect(today.rounds.value).toBeGreaterThan(3);
-    expect(month.averageVsPar.value).toBeGreaterThan(3);
-    expect(month.averageVsPar.value).toBeLessThan(8);
-    expect(month.holesInOne.value).toBeGreaterThan(0);
+    expect(month.rounds).toBeGreaterThan(200);
+    expect(month.rounds).toBeLessThan(600);
+    expect(today.rounds).toBeGreaterThan(3);
+    expect(month.averageVsPar).toBeGreaterThan(3);
+    expect(month.averageVsPar).toBeLessThan(8);
+    expect(month.holesInOne).toBeGreaterThan(0);
   });
 });

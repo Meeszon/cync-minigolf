@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { FadeSwapView, GlideView, SideGlideView } from '@/components/motion';
 import { BottomNav, type NavCentre } from '@/components/nav/bottom-nav';
 import { Screen } from '@/components/screen/screen';
 import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { orderStore, useOrder } from '@/order/app-order';
 
-import { HELP_COPY } from '../help-copy';
 import { OrderHeader } from './order-header';
 import { OrderMenu } from './order-menu';
 import { OrderSheets, type OrderSheet } from './order-sheets';
@@ -30,6 +30,7 @@ interface OrderScreenProps {
 
 /** The menu and Your order, two layers under one header and nav. */
 export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: OrderScreenProps) {
+  const copy = useCopy();
   const menuIn = useOrder((state) => state.menu !== null);
   const empty = useOrder((state) => state.cart.length === 0);
   const where = useOrder(whereLabel);
@@ -99,7 +100,7 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
           onScores={onScores}
         />
       </FadeSwapView>
-      <HelpSheet copy={HELP_COPY.order} open={help.open} onClose={help.hide} />
+      <HelpSheet copy={copy.help.order} open={help.open} onClose={help.hide} />
       {menuIn ? <OrderSheets sheet={sheet} onSheet={setSheet} onScan={scan} /> : null}
       {scannerBuilt ? <TableScanner open={scanning} onClose={() => setScanning(false)} /> : null}
     </Screen>

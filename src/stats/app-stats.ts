@@ -4,13 +4,21 @@ import { useStore } from 'zustand';
 
 import { backend } from '@/backend';
 import type { RoundStore } from '@/round/round-store';
+import { hasCourses } from '@/venue/course';
+import type { VenueId } from '@/venue/types';
 import { useVenueStore } from '@/venue/venue-store';
+import { venues } from '@/venue/venues';
 
 import { createStatsStore, followRounds, type StatsState } from './stats-store';
 import type { FinishedRound } from './types';
 
 const statsStore = createStatsStore(AsyncStorage);
-const statsService = backend.statsService();
+const statsService = backend.statsService({
+  courses: (venueId) => {
+    const venue = venues[venueId as VenueId];
+    return venue && hasCourses(venue) ? (venue.courses ?? []).map((c) => c.id) : [];
+  },
+});
 
 export function followFinishedRounds(rounds: RoundStore) {
   followRounds(rounds, statsStore, () => useVenueStore.getState().venueId, Date.now);

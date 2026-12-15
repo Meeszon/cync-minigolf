@@ -1,9 +1,10 @@
+import { formatMoney, formatMoneyOff } from '@/format';
 import { itemOf } from '@/order/menu';
-import { tabMoney, usd } from '@/order/money';
+import { tabMoney } from '@/order/money';
 import type { Menu, MenuItemId, OrderMoney, OrderState } from '@/order/types';
 
 import { totalText } from './order-view';
-import { minusUsd, type SumView } from './receipt-view';
+import type { SumView } from './receipt-view';
 
 type Placed = Pick<OrderState, 'cart' | 'tab' | 'table' | 'round'>;
 
@@ -23,7 +24,7 @@ export function yourOrderView(
   { cart, tab, table, round }: Placed,
   money: OrderMoney & { freeItem: MenuItemId | null },
 ) {
-  const coupon = { label: 'Coupon', amount: minusUsd(money.discount) };
+  const coupon = { label: 'Coupon', amount: formatMoneyOff(money.discount) };
   const nowhere = table === null && round === null;
   return {
     lines: cart.map(({ item, count }): YourOrderLineView => {
@@ -35,14 +36,14 @@ export function yourOrderView(
         name,
         picture,
         count,
-        price: free ? totalText(full - price) : usd(full),
-        was: free ? usd(full) : null,
+        price: free ? totalText(full - price) : formatMoney(full),
+        was: free ? formatMoney(full) : null,
       };
     }),
     sums: [
-      { label: 'Subtotal', amount: usd(money.subtotal) },
+      { label: 'Subtotal', amount: formatMoney(money.subtotal) },
       ...(money.discount > 0 ? [coupon] : []),
-      { label: 'Sales tax', amount: usd(money.tax) },
+      { label: 'Sales tax', amount: formatMoney(money.tax) },
     ] satisfies SumView[],
     total: totalText(money.total),
     nowhere,
@@ -50,6 +51,6 @@ export function yourOrderView(
       ? 'Scan your table'
       : `${tab ? 'Add to tab' : 'Open tab'} · ${totalText(money.total)}`,
     /** What the tab comes to with this order on it. */
-    tabAfter: tab ? usd(tabMoney(tab).total + money.total) : null,
+    tabAfter: tab ? formatMoney(tabMoney(tab).total + money.total) : null,
   };
 }

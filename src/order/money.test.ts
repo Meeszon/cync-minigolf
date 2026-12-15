@@ -1,5 +1,5 @@
 import { FAKE_MENU as menu } from './fake-order-service';
-import { countOf, freeItemOf, orderMoney, tabMoney, tipOf, usd } from './money';
+import { countOf, freeItemOf, orderMoney, tabMoney, tipOf } from './money';
 import type { OrderLine, PaymentCard, PlacedOrder, Tab } from './types';
 
 const card: PaymentCard = { id: 'c', brand: 'visa', last4: '4242', expires: '08/28' };
@@ -11,10 +11,6 @@ const lines: OrderLine[] = [
 ];
 
 describe('money', () => {
-  it('writes dollars', () => {
-    expect([0, 5, 350, 123456].map(usd)).toEqual(['$0.00', '$0.05', '$3.50', '$1234.56']);
-  });
-
   it('gives the priciest drink away, the first of equals, never a snack', () => {
     expect(freeItemOf(menu, lines, true)).toBe('whiteWine');
     expect(freeItemOf(menu, lines, false)).toBeNull();

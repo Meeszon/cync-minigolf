@@ -17,9 +17,14 @@ export interface OrderServiceSetup {
   redeemCoupon: RedeemCoupon;
 }
 
+export interface StatsServiceSetup {
+  /** The venue's courses where it has several (PAR); none where it has one. */
+  courses: (venueId: string) => readonly CourseId[];
+}
+
 /** Makes the services the app talks to; screens and stores only see their interfaces. */
 export interface Backend {
   roundService(setup: RoundServiceSetup): RoundService;
   orderService(setup: OrderServiceSetup): OrderService;
-  statsService(): StatsService;
+  statsService(setup: StatsServiceSetup): StatsService;
 }

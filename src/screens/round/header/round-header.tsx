@@ -1,8 +1,8 @@
+import { useCopy } from '@/copy';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { HeaderSwap } from '@/components/screen/header-swap';
 import { HeaderToggle } from '@/components/screen/header-toggle';
 import { ScreenHeader } from '@/components/screen/screen-header';
-import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
 
 import type { FixScore } from '../fix/use-fix-score';
 import { FIX_COPY, ROUND_COPY } from '../round-copy';
@@ -37,6 +37,7 @@ export function RoundHeader({
   onHelp: () => void;
   onOpenFix: () => void;
 }) {
+  const copy = useCopy();
   const editing = fix.open;
   const shownHole = editing ? fix.view.hole : hole;
   // OPEN: Not started header.
@@ -68,7 +69,7 @@ export function RoundHeader({
                 <HeaderSwap
                   swapped={live}
                   before={
-                    <RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={onHelp} />
+                    <RoundIconButton icon="question" label={copy.common.help} onPress={onHelp} />
                   }
                   after={
                     <RoundIconButton

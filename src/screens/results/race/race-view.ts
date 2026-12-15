@@ -1,6 +1,7 @@
+import { t } from '@/copy';
 import type { BallId, GameState, ResultsPlayer } from '@/domain';
 
-import { ordinal, parLabel, parSaid, strokes } from '../results-copy';
+import { parLabel, parSaid, strokes } from '../results-copy';
 
 interface RaceLine {
   ball: BallId;
@@ -60,7 +61,10 @@ export function raceOf(game: GameState, players: readonly ResultsPlayer[]): Race
   for (let v = lo; v <= hi; v += step) grid.push({ value: v, label: parLabel(v) });
 
   const final = players
-    .map((p) => `${p.name} ${ordinal(p.place)} with ${strokes(p.total)}, ${parSaid(p.vsPar)}`)
+    .map(
+      (p) =>
+        `${p.name} ${t().common.ordinal(p.place)} with ${strokes(p.total)}, ${parSaid(p.vsPar)}`,
+    )
     .join('; ');
   return {
     holes,

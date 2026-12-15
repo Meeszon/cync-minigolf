@@ -3,6 +3,7 @@ import { StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, { useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCopy } from '@/copy';
 import { useBallArt } from '@/components/ball';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
@@ -13,14 +14,13 @@ import { useGroupNames } from '@/components/group/use-group-names';
 import { GlideView, useGlideSwap } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
-import { HELP_BUTTON_LABEL, HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
+import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { TitleBlock } from '@/components/screen/title-block';
 import { Toast, useToast } from '@/components/toast';
 import { cleanName, type BallId, type Player } from '@/domain';
 import type { SendResult } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
-import { GROUP_COPY, GROUP_LIST_COPY, GROUP_MESSAGES } from '../group-copy';
 import { HeroLayer } from './hero-layer';
 import { NameBlock } from './name-block';
 import {
@@ -62,6 +62,7 @@ export function PickBallScreen({
   onLeave,
   onJoin,
 }: PickBallScreenProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -97,7 +98,7 @@ export function PickBallScreen({
     rows: group,
     nameBall,
     toast,
-    unreachable: GROUP_MESSAGES.unreachable,
+    unreachable: copy.group.unreachable,
   });
   const help = useHelpSheet();
 
@@ -149,7 +150,7 @@ export function PickBallScreen({
         left={<RoundIconButton icon="back" label="Back" onPress={flow.back} />}
         title={pageTitle(phase)}
         titleDir={backwards ? -1 : 1}
-        right={<RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={help.show} />}
+        right={<RoundIconButton icon="question" label={copy.common.help} onPress={help.show} />}
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
@@ -191,7 +192,7 @@ export function PickBallScreen({
           top={headerBottom}
           bottom={buttonTop - theme.layout.listBottom}
           geometry={geometry}
-          copy={GROUP_LIST_COPY}
+          copy={{ ...copy.group, ...copy.group.join }}
         />
 
         <HeroLayer
@@ -221,7 +222,7 @@ export function PickBallScreen({
         />
 
         <PrimaryButton
-          label={grouping ? GROUP_COPY.button : away ? 'Continue' : 'This is my ball'}
+          label={grouping ? copy.group.join.button : away ? 'Continue' : 'This is my ball'}
           onPress={
             grouping
               ? () => void flow.join()

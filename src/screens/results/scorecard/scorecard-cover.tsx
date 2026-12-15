@@ -3,6 +3,7 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCopy } from '@/copy';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { Ground } from '@/components/ground';
 import { ScoreGrid } from '@/components/scores/score-grid';
@@ -10,7 +11,6 @@ import { scoreGridMetrics, scoresLayout } from '@/components/scores/score-grid-l
 import { scoresView } from '@/components/scores/scores-view';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import type { GameState, Round } from '@/domain';
-import { SCORES_COPY } from '@/screens/scores-copy';
 
 import { RESULTS } from '../results-layout';
 
@@ -26,10 +26,11 @@ export function ScorecardCover({
   progress: SharedValue<number>;
   onClose: () => void;
 }) {
+  const copy = useCopy();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const headerBottom = useHeaderBottom();
-  const scores = useMemo(() => scoresView(game, round, SCORES_COPY), [game, round]);
+  const scores = useMemo(() => scoresView(game, round, copy.scores), [game, round, copy]);
   const top = headerBottom + scoresLayout.top;
   const metrics = useMemo(
     () =>

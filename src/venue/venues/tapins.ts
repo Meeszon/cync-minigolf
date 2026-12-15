@@ -5,6 +5,7 @@ import type { Venue } from '../types';
 export const tapins: Venue = {
   id: 'tapins',
   name: 'Tap Ins',
+  currency: 'USD',
   brand: {
     appName: 'Tap Ins at the Greenhouse',
     colors: {

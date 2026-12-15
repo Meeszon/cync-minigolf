@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useMemo } from 'react';
 import { useStore } from 'zustand';
 
+import { t } from '@/copy';
 import { groupRows } from '@/components/group/group-rows';
 import { createRoundStore, type RoundStore } from '@/round/round-store';
 import { createSimulator } from '@/round/simulator';
@@ -9,8 +10,6 @@ import { memoryStorage } from '@/round/storage';
 import { createManualScheduler } from '@/round/testing/manual-scheduler';
 import { providersFor } from '@/testing/providers';
 
-import { GROUP_ROUND_COPY } from '../group-copy';
-import { HELP_COPY } from '../help-copy';
 import { GroupRoundScreen } from './group-round-screen';
 
 jest.mock('@/components/ball', () => ({ useBallArt: () => null, FlatBall: () => null }));
@@ -57,7 +56,7 @@ describe('Your group during the round', () => {
   it('shows your own name as a field you can change, tagged You', async () => {
     const { store, round } = await setup();
     const you = round.balls[0];
-    expect(screen.getByText(GROUP_ROUND_COPY.line)).toBeTruthy();
+    expect(screen.getByText(t().group.inRound.line)).toBeTruthy();
     expect(screen.getByText('You', { includeHiddenElements: true })).toBeTruthy();
     const field = screen.getByTestId(`group-row-${you.id}-field`);
     expect(field.props.value).toBe('Sam');
@@ -101,9 +100,9 @@ describe('Your group during the round', () => {
 
   it('explains adding or removing a player in a sheet', async () => {
     await setup();
-    const { lines } = HELP_COPY.groupInRound;
+    const { lines } = t().help.groupInRound;
     expect(screen.queryByText(lines[0])).toBeNull();
-    await act(async () => fireEvent.press(screen.getByLabelText(GROUP_ROUND_COPY.help)));
+    await act(async () => fireEvent.press(screen.getByLabelText(t().group.inRound.help)));
     expect(screen.getByText(lines[0])).toBeTruthy();
   });
 });

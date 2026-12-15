@@ -21,6 +21,22 @@ const onlyTheSeam = {
   message:
     'Product code sees services only through @/backend; fakes and their controls stay behind it.',
 };
+const hooksOutsideArrays = {
+  selector: 'ArrayExpression > CallExpression[callee.name=/^use[A-Z]/]',
+  message:
+    'The React Compiler can skip hooks called inside an array literal on re-render. Call each hook on its own line, or use one hook for the list (useSharedValues).',
+};
+const wordsFromTheCatalogue = [
+  {
+    selector: 'JSXText[value=/[A-Za-z]/]',
+    message: 'User-facing words come from the copy catalogue (@/copy), not JSX text.',
+  },
+  {
+    selector:
+      'JSXAttribute[name.name=/^(accessibilityLabel|accessibilityHint|label|title|line|placeholder)$/] > Literal[value=/[A-Za-z]/]',
+    message: 'User-facing words come from the copy catalogue (@/copy), not string props.',
+  },
+];
 const oneHapticsHome = {
   name: 'expo-haptics',
   message: 'Haptics go through @/components/motion/haptics, the one place that calls expo-haptics.',
@@ -46,8 +62,6 @@ const domainStaysPure = {
   message: 'src/domain is pure game rules: no React, React Native, Expo or zustand.',
 };
 
-// Until the copy catalogue exists, the copy shared by several screens sits at the screens root.
-const sharedScreenCopy = ['./help-copy.ts', './group-copy.ts', './scores-copy.ts'];
 const screenFolders = fs
   .readdirSync(path.join(__dirname, 'src/screens'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
@@ -56,7 +70,7 @@ const layers = [
   ...screenFolders.map((screen) => ({
     target: `./src/screens/${screen}`,
     from: './src/screens',
-    except: [`./${screen}`, ...sharedScreenCopy],
+    except: [`./${screen}`],
     message:
       'Screens never import other screens: move what both use to src/components (or src/domain for logic).',
   })),
@@ -97,14 +111,15 @@ module.exports = defineConfig([
   prettierConfig,
   {
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: 'ArrayExpression > CallExpression[callee.name=/^use[A-Z]/]',
-          message:
-            'The React Compiler can skip hooks called inside an array literal on re-render. Call each hook on its own line, or use one hook for the list (useSharedValues).',
-        },
-      ],
+      'no-restricted-syntax': ['error', hooksOutsideArrays],
+    },
+  },
+  {
+    // Warns until each screen's words have moved to the catalogue; then it becomes an error.
+    files: ['src/screens/**/*.tsx', 'src/components/**/*.tsx'],
+    ignores: ['src/**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': ['warn', hooksOutsideArrays, ...wordsFromTheCatalogue],
     },
   },
   {

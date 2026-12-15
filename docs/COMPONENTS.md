@@ -13,14 +13,14 @@ Paths below are under `src/components/` unless they start with `screens/`.
 
 - `Screen`: `screen/screen.tsx`, `ground.tsx`. The venue's gradient ground behind every screen.
 - `LoadingView`: `screen/loading-view.tsx`. The ground while something loads (a route resuming); `mark` adds the venue's mark, as the web page's static splash (`public/index.html`) shows it, which `removePageSplash` (`screen/page-splash.web.ts`) takes away once the app draws.
-- `ErrorView`: `screen/error-view.tsx`. A calm stop on the ground with a Try again; the root layout's `ErrorBoundary` shows it (copy in `screen/error-copy.ts`) and reports through `src/monitoring/report-error.ts`.
+- `ErrorView`: `screen/error-view.tsx`. A calm stop on the ground with a Try again; the root layout's `ErrorBoundary` shows it (words in the catalogue's `error`) and reports through `src/monitoring/report-error.ts`.
 - `ScreenHeader`: `screen/screen-header.tsx`. Header row: round button each side, title between; title swaps, title-as-switch with a chevron that turns over (`open`), and a page beside's title gliding in sideways (`sideTitle` + `onSide`, Scores).
 - `HeaderSwap`: `screen/header-swap.tsx`. Two header buttons in one place, cross-fading. Join, Round, Results.
 - `HeaderToggle`: `screen/header-toggle.tsx`. A header round button that stays on (white, ink icon), its colours cross-fading. Scores' vs par.
 - `BottomNav`: `nav/bottom-nav.tsx`, `nav/nav-centre.tsx`, `nav/nav-number.tsx`, `nav/nav-motion.ts`. The Ring nav, one geometry on every screen (`layout.nav`). Order · centre · Stats, with Scores in Stats' place once a round has started (`onScores`), except on Stats itself; bare line icons with a dot under the lit one; the centre is a white ring, with a quieter progress ring round it in a round and after it (holes played), and Join's +, the round's rolling hole number or the finished round's flag; `useBottomNavSpace` for content above the nav, `useNavBottom` for the nav's bottom; `active` (`'order'`, `'stats'`, `'scores'`) lights that tab and makes the centre the way back (`onCentre`). Join, Not started, Round, Scores, HIO, Return balls, Order, Stats.
 - `TitleBlock`: `screen/title-block.tsx`. Centred heading with an optional line under it (`titleVariant`). Pick, Name, Group, Group in round, Return balls.
 - `Sheet` + `SheetTitle` + `SheetLine`: `sheet/sheet.tsx`. Floating card over a scrim (and over the header); always mounted, built on Reanimated (not @gorhom/bottom-sheet, see DECISIONS). Not started, Group in round, Results, Order. At most the screen − 80 high; `SheetSteps` (`sheet/sheet-steps.tsx`) swaps steps in place, `SheetScroll` scrolls a long one, `lift` keeps a form above the keyboard (`use-sheet-lift.ts`).
-- `HelpSheet` + `useHelpSheet`: `sheet/help-sheet.tsx`. What a header's ? opens: caps label, a few lines, Got it; the copy is data in `screens/help-copy.ts`. Join, Pick, Name, Group, Group in round, Return balls (the round's ? opens its `InstructionSheet`).
+- `HelpSheet` + `useHelpSheet`: `sheet/help-sheet.tsx`. What a header's ? opens: caps label, a few lines, Got it; the words are the catalogue's `help` section, Got it its `common.gotIt`. Join, Pick, Name, Group, Group in round, Return balls (the round's ? opens its `InstructionSheet`).
 - `announce`: `announce.ts`, `announce.web.ts`. Has the screen reader say a message (an aria-live region on web, where React Native's call does nothing).
 - `Toast` + `useToast`: `toast.tsx`. Short note above the primary button, read by VoiceOver.
 - `Icon`: `icon.tsx`. The canvas's stroke icons (Order adds `mapPin`, `table`, `receipt`, `cup`; Scores `listOrdered`, `diff`).
@@ -60,11 +60,11 @@ Paths below are under `src/components/` unless they start with `screens/`.
 
 - `PlayerRow`: `players/player-row.tsx`. Player card with seat ball, name and tag, or an inline name field. Group, Group in round.
 - `Crown`: `crown/crown.tsx`, shape and `crownHeight` in `crown/crown-shape.ts`. The gold crown, with an optional shine. Results, Stats.
-- `GroupList` + `useGroupGeometry`: `group/group-list.tsx` (rows: `group/seat-row.tsx`, keyboard lift: `group/use-list-lift.ts`), `group/group-geometry.ts`, `group/group-layout.ts`. Your group's heading and player rows (a `PlayerRow` each, fields for open seats), the entrance, the keyboard lift, and where your seat is for the ball landing in it (`yourSeatSpot`, `GroupSeat`); words come in as `copy` (`GroupListCopy` in `group/group-rows.ts`, filled in `screens/group-copy.ts`). Group, Group in round.
+- `GroupList` + `useGroupGeometry`: `group/group-list.tsx` (rows: `group/seat-row.tsx`, keyboard lift: `group/use-list-lift.ts`), `group/group-geometry.ts`, `group/group-layout.ts`. Your group's heading and player rows (a `PlayerRow` each, fields for open seats), the entrance, the keyboard lift, and where your seat is for the ball landing in it (`yourSeatSpot`, `GroupSeat`); words come in as `copy` (`GroupListCopy` in `group/group-rows.ts`, filled from the catalogue's `group` section). Group, Group in round.
 - `groupRows` + naming rules: `group/group-rows.ts`. Pure: the rows (yours first), which rows are name fields (`ONBOARDING_NAMING`, `ROUND_NAMING`), what leaving a field sends (`commitName`), where Return jumps (`nextEmptySeat`). Group, Group in round.
 - `useGroupNames`: `group/use-group-names.ts`. Names typed in the list stay on the phone until the field is left, then go to every phone; a failed send shows the `unreachable` toast. Group, Group in round.
 - `ScoreGrid`: `scores/score-grid.tsx`, `score-tile.tsx`, `score-grid-mask.tsx`, `score-grid-layout.ts`, `heat.ts`. The heat grid of holes × players. Scores, Results.
-- `scoresView` + `formatVsPar`: `scores/scores-view.ts`. Pure: the grid's columns and rows from the game state (`cellOf`, `heatOf`); words come in as `copy` (`screens/scores-copy.ts`). Scores, Results.
+- `scoresView`: `scores/scores-view.ts`. Pure: the grid's columns and rows from the game state (`cellOf`, `heatOf`); words and vs par come in as `copy` (the catalogue's `scores`). Scores, Results.
 - `TicketFace` + `useTicketWidth`: `ticket/ticket-face.tsx`, `ticket/ticket-paper.tsx`, `ticket/ticket-shape.ts`, `ticket/ticket-layout.ts`. The coupon ticket at a `TicketSize` (stub with the cup, name and line in as props, the mark it fills), as wide as the screen less its insets; the words in `src/order/coupon-view.ts`. Order, HIO.
 
 ## Masks
@@ -76,6 +76,15 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - Glide transition: `motion/glide-screen.tsx`, stack options in `app/_layout.tsx`. The push between screens (`useGlideScreen`, `GlideProvider`, `GlideView`). Join stays mounted under the round's screens (Back and leaving go down to it with `dismissTo`).
 - Motion helpers: `motion/`. `bezier`, `evenWhenReduced`, `enterFrom`, `useTimeline`, `useShake`, `useGlideSwap` / `GlideSwapView`, `useSideGlide` / `SideGlideView` (layers side by side: Order's menu and Your order, the hole and Scores), `useFadeSwap` / `FadeSwapView`, `useKeyboardHeight`.
 - Haptics: `motion/haptics.ts`. `haptics.tick / soft / tap / thud / success / error`, the app's only haptics (DECISIONS › Haptics): at most one per 150 ms (success and error win over a quieter one), silent with the app not in front; `roundHaptics` names the round's on top. The only importer of `expo-haptics` (ESLint).
+
+## Copy and formats (`src/copy/`, `src/format/`)
+
+- `t` + `useCopy`: `copy/index.ts`. The catalogue in the app's language (`copy/en.ts`, type `Copy`); `t()` in views and plain code, `useCopy()` in components.
+- `pluralsOf` + `englishRules`: `copy/plural.ts`. Plurals and ordinals by a language's CLDR rules, `#` for the number.
+- `formatMoney` + `formatMoneyOff`: `format/money.ts`. Cents in the venue's currency ("$4.50"; `whole`: "$0"; off: "−$4.50").
+- `formatNumber`, `formatCount`, `formatSigned`, `formatSignedDecimal`: `format/numbers.ts`. "1,284"; "12.3k" from 10 000; "−2" / "+4" with a word for 0 ("E", "Par", "0"); "+5.3".
+- `formatClockTime`: `format/time.ts`. The local time of day, "7:54 PM".
+- `LOCALE`: `format/locale.ts`. The app's language and locale, the one place that says them.
 
 ## Navigation (`src/navigation/`)
 
@@ -98,7 +107,7 @@ Cross-screen page state: which page is up, glides between pages, leaving a round
 
 - `screens/join/`: the Join flow: the pure state in `join-view.ts`, its timers and verdicts in `use-join.ts`, the scan ⇄ type motion in `use-join-motion.ts`, the stack's places in `join-layout.ts`.
 - `screens/pick-course/`: Pick your course (PAR only, `pick-course-screen.tsx`, route `app/pick-course.tsx`): the islands' pager (`use-course-carousel.ts`, `course-island.tsx`), the grounds' cross-fade (`course-layers.tsx`), the facts tiles (`course-facts.tsx`); the motion maths in the tested `pick-course-view.ts`, sizes in `pick-course-layout.ts`; which step comes after Join is in `navigation/course-flow.ts`. The course data and the picked course are in `src/venue/` (`course.ts`, `course-store.ts`, `app-course.ts`).
-- `screens/pick-ball/`: Pick your ball, Your name and Your group as one screen; the pure state in `pick-ball-view.ts`, its steps in `use-pick-ball.ts`, seat layout, seat grid (`seat-grid.tsx`), hero ball (`hero-layer.tsx`, `use-hero-ball.ts`), Your name (`name-block.tsx`, `use-keyboard-lift.ts`), colour ring (`color-ring.tsx`). Your group's words for both screens are in `screens/group-copy.ts`.
+- `screens/pick-ball/`: Pick your ball, Your name and Your group as one screen; the pure state in `pick-ball-view.ts`, its steps in `use-pick-ball.ts`, seat layout, seat grid (`seat-grid.tsx`), hero ball (`hero-layer.tsx`, `use-hero-ball.ts`), Your name (`name-block.tsx`, `use-keyboard-lift.ts`), colour ring (`color-ring.tsx`). Your group's words for both screens are the catalogue's `group` section.
 - `screens/your-group/`: Your group during the round (`group-round-screen.tsx`); the list, rows and naming are in `components/group/`.
 - `screens/round/`: Not started, In round, Scores and Fix a score as one screen (`round-screen.tsx`, words in `round-copy.ts`), by part: `header/` (`RoundHeader`, `InstructionSheet`: the header's ? before the round); `hole/` (hole view, dial runner, `LiveLabel`: who's up, with "Place your ball" while their ball is awaited, or "Who's first?" before the round; the player list on `RankList`: ranked players with a gliding highlight on the active row, edit mode for Fix); `tee/` (`TeeCircle`, `tee-gap.ts`); `fix/` (Fix state, `HoleRail`); `scores/` (Scores layer; Scores shown or not in `navigation/round-page.ts`, so Order's Scores tab can open it). Pure, tested logic in `*-view.ts`, `dial-plan.ts`, `round-layout.ts`.
 - `screens/round/hole-in-one/`: `HoleInOneLayer` + `useHoleInOne` and the `Coupon` (the shared `TicketFace` at the moment's size, with the sheen); plan in `moment-plan.ts` (clock, ball, hole) and `moment-overlay.ts` (coupon, title, buttons), what shows in `hole-in-one-view.ts`.

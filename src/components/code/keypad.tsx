@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useCopy } from '@/copy';
 import { useTheme } from '@/theme/theme-provider';
 
 import { PressableScale } from '../buttons/pressable-scale';
@@ -21,11 +22,12 @@ const ROWS = [
 ];
 
 export function Keypad({ onDigit, onDelete, leftKey }: KeypadProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const gap = theme.layout.keyGap;
 
   return (
-    <View accessibilityLabel="Number pad" style={{ gap }}>
+    <View accessibilityLabel={copy.common.numberPad} style={{ gap }}>
       {ROWS.map((row) => (
         <View key={row[0]} style={[styles.row, { gap }]}>
           {row.map((digit) => (
@@ -42,7 +44,7 @@ export function Keypad({ onDigit, onDelete, leftKey }: KeypadProps) {
           <View style={styles.key} />
         )}
         <DigitKey digit="0" onPress={() => onDigit('0')} />
-        <Key label="Delete" onPress={onDelete}>
+        <Key label={copy.common.delete} onPress={onDelete}>
           <Icon name="delete" size={26} color={theme.colors.textSecondary} />
         </Key>
       </View>

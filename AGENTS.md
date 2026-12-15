@@ -20,13 +20,14 @@ All must pass before a commit.
 
 - `src/app/`: expo-router routes only. A route renders its screen with props from a `use-<screen>-route` hook; no logic, effects or timers in routes.
 - `src/screens/<screen>/`: everything only that screen uses. Past ~25 files, split into sub-folders by part (`menu/`, `sheets/`, …).
-- `src/components/`: parts used by two or more screens. Generic: no screen names, screen-specific props or copy (text comes in as props).
+- `src/components/`: parts used by two or more screens. Generic: no screen names, screen-specific props or copy (a screen's words come in as props; generic words such as Help or Close come from `@/copy`).
 - `src/navigation/`: cross-screen page state (which page is up, glides between pages, leaving a round).
 - `src/domain/`: pure game rules (events → game state). No React, React Native, theme, components or stores.
 - `src/round/`, `src/order/`, `src/stats/`: data and services per feature. Each fake (simulator, fake checkout, generated history) sits behind the feature's service interface; screens never import a fake directly.
 - `src/backend/`: the one seam that picks each service (fake now, the real backend via `EXPO_PUBLIC_BACKEND`). Product code reaches services only through it (lint enforces this).
 - `src/theme/`: shared tokens (colours, type, spacing, motion). A measurement only one screen uses lives in that screen's `*-layout.ts`.
 - `src/venue/`: per-venue brand, rules and features.
+- `src/copy/`: the copy catalogue (`en.ts`, typed; a new language is a file typed `Copy`), read through `t()` in views and `useCopy()` in components. `src/format/`: money, numbers, vs par and times in the app's locale (`format/locale.ts`) and the venue's currency.
 - `src/dev/`: dev panel and simulator controls, `__DEV__` only. Product code never imports it (lint enforces this).
 
 ## Rules

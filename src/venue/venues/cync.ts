@@ -5,6 +5,7 @@ import { lexendBody, unboundedDisplay, unboundedLabel } from '../typefaces';
 export const cync: Venue = {
   id: 'cync',
   name: 'CYNC',
+  currency: 'USD',
   brand: {
     appName: 'CYNC Minigolf',
     colors: {

@@ -1,8 +1,6 @@
 import { itemOf } from './menu';
 import type { Cents, Menu, MenuItemId, OrderLine, OrderMoney, Tab } from './types';
 
-export const usd = (cents: Cents): string => `$${(cents / 100).toFixed(2)}`;
-
 export const lineTotal = (menu: Menu, line: OrderLine): Cents =>
   itemOf(menu, line.item).price * line.count;
 

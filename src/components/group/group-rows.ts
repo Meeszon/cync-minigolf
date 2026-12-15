@@ -96,6 +96,7 @@ export interface GroupListCopy {
   /** VoiceOver: the list. */
   list: string;
   you: string;
-  joinedTag: (row: GroupRow) => string;
-  fieldLabel: (row: GroupRow) => string;
+  joinedTag: (named: boolean) => string;
+  /** VoiceOver: a name field, your own or an open seat's. */
+  fieldLabel: (colorName: string, yours: boolean) => string;
 }

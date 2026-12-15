@@ -1,10 +1,9 @@
 // Pick your ball → Your name → Your group, as one screen's pure state.
 
+import { t } from '@/copy';
 import { colorsOf, NAME_MAX_LENGTH, type Ball, type BallId, type Player } from '@/domain';
 import type { HelpCopy } from '@/components/sheet/help-sheet';
 import type { SendRejection } from '@/round';
-
-import { HELP_COPY } from '../help-copy';
 
 /** One ball of the round, as Pick your ball shows it. */
 export interface Seat {
@@ -220,8 +219,8 @@ export function pageTitle(phase: PickPhase): string {
 }
 
 export function pageHelp(phase: PickPhase): HelpCopy {
-  if (isGrouping(phase)) return HELP_COPY.yourGroup;
-  return isAway(phase) ? HELP_COPY.yourName : HELP_COPY.pickBall;
+  if (isGrouping(phase)) return t().help.yourGroup;
+  return isAway(phase) ? t().help.yourName : t().help.pickBall;
 }
 
 /** VoiceOver: a seat ball. */

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import { haptics } from '@/components/motion';
 import type { FinishedRound } from '@/stats/types';
@@ -43,7 +43,10 @@ function show(onBack = jest.fn()) {
 }
 
 describe('StatsScreen', () => {
-  beforeEach(() => jest.useFakeTimers());
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.mocked(haptics.tick).mockClear();
+  });
   afterEach(() => jest.useRealTimers());
 
   it.each(Object.values(venues))('shows Course stats for today ($id)', async (venue) => {
@@ -53,7 +56,7 @@ describe('StatsScreen', () => {
     );
     expect(screen.getByText('Course stats')).toBeTruthy();
     expect(screen.getByLabelText('1 round')).toBeTruthy();
-    expect(screen.getByLabelText('Place 1, Today 0, 1 over par')).toBeTruthy();
+    expect(screen.getByLabelText('Place 1, Today 0, 1 stroke over par')).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Today', selected: true })).toBeTruthy();
   });
 
@@ -62,7 +65,7 @@ describe('StatsScreen', () => {
     await act(async () => {
       jest.advanceTimersByTime(1500);
     });
-    expect(screen.getByLabelText('1 round')).toHaveTextContent('1rounds');
+    expect(within(screen.getByLabelText('1 round')).getByText('1')).toBeTruthy();
     expect(screen.getByText('+1.5')).toBeTruthy();
   });
 
@@ -70,7 +73,7 @@ describe('StatsScreen', () => {
     await show();
     await fireEvent.press(screen.getByRole('tab', { name: 'Week' }));
     expect(screen.getByRole('tab', { name: 'Week', selected: true })).toBeTruthy();
-    expect(screen.getByLabelText('Place 1, Earlier 0, 4 under par')).toBeTruthy();
+    expect(screen.getByLabelText('Place 1, Earlier 0, 4 strokes under par')).toBeTruthy();
     expect(haptics.tick).not.toHaveBeenCalled();
     await act(async () => {
       jest.advanceTimersByTime(300);
@@ -82,6 +85,54 @@ describe('StatsScreen', () => {
       jest.advanceTimersByTime(300);
     });
     expect(haptics.tick).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens on the week when nobody finished a round today', async () => {
+    await render(
+      <StatsScreen
+        history={{ rounds: [history.rounds[1]] }}
+        now={NOW}
+        centre={{ kind: 'join' }}
+        onBack={jest.fn()}
+      />,
+      { wrapper: providersFor() },
+    );
+    expect(screen.getByRole('tab', { name: 'Week', selected: true })).toBeTruthy();
+  });
+
+  it('switches course where the venue has several, with a tick once it lands', async () => {
+    const onCourse = jest.fn();
+    const onFern = { rounds: history.rounds.map((r) => ({ ...r, courseId: 'fern' })) };
+    const courses = [
+      { id: 'fern', label: 'Fern' },
+      { id: 'slate', label: 'Slate' },
+    ];
+    const view = (course: string) => (
+      <StatsScreen
+        history={onFern}
+        now={NOW}
+        course={course}
+        courses={courses}
+        onCourse={onCourse}
+        centre={{ kind: 'join' }}
+        onBack={jest.fn()}
+      />
+    );
+    const { rerender } = await render(view('fern'), { wrapper: providersFor(venues.par) });
+    expect(screen.getByRole('tab', { name: 'Fern', selected: true })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Slate' }));
+    expect(onCourse).toHaveBeenCalledWith('slate');
+    await rerender(view('slate'));
+    expect(screen.getByText('No rounds finished yet today.')).toBeTruthy();
+    await act(async () => {
+      jest.advanceTimersByTime(300);
+    });
+    expect(haptics.tick).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows no course switch where the venue has one course', async () => {
+    await show();
+    expect(screen.queryByRole('tablist', { name: 'Course' })).toBeNull();
   });
 
   it('goes back by the nav’s centre', async () => {

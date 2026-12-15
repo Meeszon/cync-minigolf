@@ -2,6 +2,7 @@ import { useCallback, useRef } from 'react';
 import { Keyboard, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCopy } from '@/copy';
 import { useBallArt } from '@/components/ball';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
@@ -18,9 +19,6 @@ import type { BallId } from '@/domain';
 import type { SendResult } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
-import { HELP_COPY } from '../help-copy';
-import { GROUP_MESSAGES, GROUP_ROUND_COPY, GROUP_ROUND_LIST_COPY } from '../group-copy';
-
 export interface GroupRoundScreenProps {
   /** This phone's player first, then the others in group order. */
   rows: readonly GroupRow[];
@@ -30,6 +28,7 @@ export interface GroupRoundScreenProps {
 
 /** Your group during the round: rename only, as a page over the round, which goes on underneath. */
 export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -42,7 +41,7 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
     nameBall,
     toast,
     rules: ROUND_NAMING,
-    unreachable: GROUP_MESSAGES.unreachable,
+    unreachable: copy.group.unreachable,
   });
   const help = useHelpSheet();
 
@@ -67,13 +66,13 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
         left={
           <RoundIconButton
             icon="dismiss"
-            label={GROUP_ROUND_COPY.close}
+            label={copy.group.inRound.close}
             onPress={() => void close()}
           />
         }
-        title={GROUP_ROUND_COPY.header}
+        title={copy.group.inRound.header}
         right={
-          <RoundIconButton icon="question" label={GROUP_ROUND_COPY.help} onPress={help.show} />
+          <RoundIconButton icon="question" label={copy.group.inRound.help} onPress={help.show} />
         }
       />
 
@@ -89,7 +88,7 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
           top={headerBottom}
           bottom={buttonTop - theme.layout.listBottom}
           geometry={geometry}
-          copy={GROUP_ROUND_LIST_COPY}
+          copy={{ ...copy.group, ...copy.group.inRound }}
           round
         />
 
@@ -99,7 +98,7 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
         />
 
         <PrimaryButton
-          label={GROUP_ROUND_COPY.button}
+          label={copy.group.inRound.button}
           onPress={() => void close()}
           testID="group-round-button"
           style={[
@@ -113,7 +112,7 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
         />
       </GlideView>
 
-      <HelpSheet copy={HELP_COPY.groupInRound} open={help.open} onClose={help.hide} />
+      <HelpSheet copy={copy.help.groupInRound} open={help.open} onClose={help.hide} />
     </Screen>
   );
 }

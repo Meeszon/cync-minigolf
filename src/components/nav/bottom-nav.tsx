@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCopy } from '@/copy';
 import { useTheme } from '@/theme/theme-provider';
 
 import { PressableScale } from '../buttons/pressable-scale';
@@ -73,6 +74,7 @@ export function BottomNav({
   inert = false,
   orderBadge: couponWaits = false,
 }: BottomNavProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const { features } = theme.venue;
   const bottom = useNavBottom();
@@ -84,7 +86,7 @@ export function BottomNav({
   return (
     <Animated.View
       accessibilityRole="tablist"
-      accessibilityLabel="Main"
+      accessibilityLabel={copy.nav.main}
       pointerEvents={inert ? 'none' : 'auto'}
       style={[
         styles.nav,
@@ -100,9 +102,7 @@ export function BottomNav({
       <View style={styles.cell}>
         {features.order ? (
           <SideTab
-            label={
-              orderBadge ? 'Order food and drinks, free coupon waiting' : 'Order food and drinks'
-            }
+            label={orderBadge ? copy.nav.orderCoupon : copy.nav.order}
             lit={onOrderPage}
             testID="nav-order"
             onPress={onOrder}
@@ -122,7 +122,7 @@ export function BottomNav({
       <View style={styles.cell}>
         {features.stats || scoresTab ? (
           <SideTab
-            label={scoresTab ? 'Scores' : 'Stats'}
+            label={scoresTab ? copy.nav.scores : copy.nav.stats}
             lit={active === (scoresTab ? 'scores' : 'stats')}
             testID={scoresTab ? 'nav-scores' : 'nav-stats'}
             onPress={scoresTab ? onScores : onStats}

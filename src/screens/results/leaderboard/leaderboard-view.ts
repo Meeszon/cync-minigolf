@@ -1,6 +1,7 @@
+import { formatNumber } from '@/format';
 import { fieldPlace, fieldSize, type ResultsPlayer, type ScoreField } from '@/domain';
 
-import { fieldRankLabel, formatCount, strokes } from '../results-copy';
+import { fieldRankLabel, strokes } from '../results-copy';
 
 interface LeaderboardFlag {
   total: number;
@@ -74,7 +75,7 @@ export function leaderboardOf(
   const said = players
     .map(
       (p) =>
-        `${p.name}: ${strokes(p.total)}, ${fieldRankLabel(fieldPlace(field, p.total))} of ${formatCount(size)}`,
+        `${p.name}: ${strokes(p.total)}, ${fieldRankLabel(fieldPlace(field, p.total))} of ${formatNumber(size)}`,
     )
     .join('; ');
   return {
@@ -85,7 +86,7 @@ export function leaderboardOf(
     flags,
     ticks,
     intro,
-    axisLabel: `Total strokes · ${formatCount(size)} players`,
-    accessibilityLabel: `Total strokes of ${formatCount(size)} players here in the last ${field.days} days. ${said}.`,
+    axisLabel: `Total strokes · ${formatNumber(size)} players`,
+    accessibilityLabel: `Total strokes of ${formatNumber(size)} players here in the last ${field.days} days. ${said}.`,
   };
 }

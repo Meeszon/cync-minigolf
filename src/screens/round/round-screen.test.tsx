@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { t } from '@/copy';
 import { roundHaptics } from '@/components/motion/haptics';
-import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
 import { providersFor } from '@/testing/providers';
 
 import { INSTRUCTION_COPY } from './header/instruction-sheet';
@@ -56,7 +56,7 @@ describe('RoundScreen', () => {
     await fireEvent.press(screen.getByRole('button', { name: INSTRUCTION_COPY.button }));
     await wait(600);
     expect(screen.queryByRole('button', { name: INSTRUCTION_COPY.button })).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: HELP_BUTTON_LABEL }));
+    await fireEvent.press(screen.getByRole('button', { name: t().common.help }));
     expect(screen.getByRole('button', { name: INSTRUCTION_COPY.button })).toBeOnTheScreen();
   });
 
@@ -165,7 +165,7 @@ describe('RoundScreen', () => {
     const { simulator, store } = await setup({ ballCount: 2 });
     await render(<Connected store={store} />, { wrapper: providersFor() });
     expect(screen.queryByRole('button', { name: ROUND_COPY.fixScore })).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: HELP_BUTTON_LABEL }));
+    await fireEvent.press(screen.getByRole('button', { name: t().common.help }));
     expect(screen.getByText(INSTRUCTION_COPY.line)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: INSTRUCTION_COPY.button }));
 
@@ -173,7 +173,7 @@ describe('RoundScreen', () => {
     await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
     await wait(2000);
     expect(screen.getByRole('button', { name: ROUND_COPY.fixScore })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: HELP_BUTTON_LABEL })).toBeNull();
+    expect(screen.queryByRole('button', { name: t().common.help })).toBeNull();
   });
 
   it('comes in live for a round that is already on (joined late, relaunched)', async () => {

@@ -1,23 +1,20 @@
 // What Course stats shows, picked and worded from the finished rounds.
 
 import type { Segment } from '@/components/segmented-tabs';
-import { colorsOf, initialOf } from '@/domain';
+import { colorsOf, initialOf, type CourseId } from '@/domain';
+import { formatCount, formatNumber, formatSigned, formatSignedDecimal } from '@/format';
 import { courseStats, type RailItem } from '@/stats/course-stats';
-import { formatAverage, formatCount, formatVsPar } from '@/stats/format';
 import { lastRound } from '@/stats/phone-rounds';
 import type { FinishedRound, Period, PhoneRound } from '@/stats/types';
 
-export const PERIODS: readonly Segment<Period>[] = [
-  { id: 'today', label: 'Today' },
-  { id: 'week', label: 'Week' },
-  { id: 'month', label: 'Month' },
-];
+import { statsCopy } from './stats-copy';
 
-const EMPTY: Readonly<Record<Period, string>> = {
-  today: 'No rounds finished yet today.',
-  week: 'No rounds finished this week.',
-  month: 'No rounds finished this month.',
-};
+const PERIOD_ORDER: readonly Period[] = ['today', 'week', 'month'];
+
+export const PERIODS: readonly Segment<Period>[] = PERIOD_ORDER.map((id) => ({
+  id,
+  label: statsCopy.periods[id],
+}));
 
 export interface StatsHistory {
   rounds: FinishedRound[];
@@ -36,9 +33,20 @@ export function statsHistory(
   return { rounds: [...venueRounds, ...mine], yourGroup: lastRound(mine)?.id };
 }
 
+// OPEN: Stats opening period
+/** Today, or the first longer period with a round in it, so the page never opens empty. */
+export function openingPeriod(history: StatsHistory, now: number, course?: CourseId): Period {
+  return (
+    PERIOD_ORDER.find(
+      (period) => courseStats(history.rounds, period, { now, course }).rounds > 0,
+    ) ?? 'today'
+  );
+}
+
 export interface StatCell {
   key: 'rounds' | 'average' | 'holesInOne';
-  value: number;
+  /** Null: nothing to show yet. */
+  value: number | null;
   format: (value: number) => string;
   label: string;
   large: boolean;
@@ -62,6 +70,8 @@ export interface RailRowView {
   fill: string;
   initial: string;
   name: string;
+  /** After the name, never cut off: this phone's ball. */
+  you: string | null;
   score: string;
   crown: boolean;
   lineAbove: boolean;
@@ -86,53 +96,62 @@ export interface StatsView {
   empty: string | null;
 }
 
-export function statsView(history: StatsHistory, period: Period, now: number): StatsView {
-  const stats = courseStats(history.rounds, period, { now, yourGroup: history.yourGroup });
-  const roundCount = stats.rounds.value;
+export function statsView(
+  history: StatsHistory,
+  period: Period,
+  now: number,
+  course?: CourseId,
+): StatsView {
+  const stats = courseStats(history.rounds, period, {
+    now,
+    yourGroup: history.yourGroup,
+    course,
+  });
+  const { said, labels } = statsCopy;
   return {
     cells: [
       {
         key: 'rounds',
-        value: roundCount,
+        value: stats.rounds,
         format: formatCount,
-        label: 'rounds',
+        label: labels.rounds(stats.rounds),
         large: false,
-        accessibilityLabel: `${stats.rounds.text} ${roundCount === 1 ? 'round' : 'rounds'}`,
+        accessibilityLabel: said.rounds(stats.rounds),
       },
       {
         key: 'average',
-        value: stats.averageVsPar.value,
-        format: formatAverage,
-        label: 'avg vs par',
+        value: stats.averageVsPar,
+        format: formatSignedDecimal,
+        label: labels.average,
         large: true,
-        accessibilityLabel: `Average ${parSaid(stats.averageVsPar.value)}`,
+        accessibilityLabel: said.average(stats.averageVsPar),
       },
       {
         key: 'holesInOne',
-        value: stats.holesInOne.value,
+        value: stats.holesInOne,
         format: formatCount,
-        label: 'aces',
+        label: labels.holesInOne(stats.holesInOne),
         large: false,
-        accessibilityLabel: `${stats.holesInOne.text} ${stats.holesInOne.value === 1 ? 'ace' : 'aces'}`,
+        accessibilityLabel: said.holesInOne(stats.holesInOne),
       },
     ],
     rail: stats.rail.map(railItemView),
-    empty: stats.rail.length === 0 ? EMPTY[period] : null,
+    empty: stats.rail.length === 0 ? statsCopy.empty[period] : null,
   };
 }
 
 function railItemView(item: RailItem): RailView {
   if (item.kind === 'more') {
-    const count = formatCount(item.count);
     return {
       kind: 'more',
       key: item.key,
-      text: `+${count}`,
+      text: `+${formatCount(item.count)}`,
       tail: item.tail,
-      accessibilityLabel: `${count} more ${item.count === 1 ? 'player' : 'players'}`,
+      accessibilityLabel: statsCopy.said.more(item.count),
     };
   }
-  const place = formatCount(item.place);
+  // A place is never shortened: "1,284", not "1.3k".
+  const place = formatNumber(item.place);
   const mark: PlaceMark = item.group
     ? item.tied
       ? { kind: 'node' }
@@ -140,6 +159,7 @@ function railItemView(item: RailItem): RailView {
     : item.tied
       ? { kind: 'dot' }
       : { kind: 'number', text: place };
+  const you = item.you ? statsCopy.you : null;
   return {
     kind: 'player',
     key: item.key,
@@ -147,21 +167,16 @@ function railItemView(item: RailItem): RailView {
     fill: colorsOf(item.color).fill,
     initial: initialOf(item.name),
     name: item.name,
-    score: formatVsPar(item.vsPar),
+    you,
+    score: formatSigned(item.vsPar),
     crown: item.crown,
     lineAbove: item.lineAbove,
     lineBelow: item.lineBelow,
-    accessibilityLabel: [
-      `Place ${place}`,
-      item.name,
-      parSaid(item.vsPar),
-      ...(item.group ? ['your group'] : []),
-    ].join(', '),
+    accessibilityLabel: statsCopy.said.row(
+      place,
+      you ? `${item.name} ${you}` : item.name,
+      item.vsPar,
+      item.group,
+    ),
   };
-}
-
-function parSaid(vsPar: number): string {
-  const rounded = Math.round(vsPar * 10) / 10;
-  if (rounded === 0) return 'even par';
-  return `${Math.abs(rounded)} ${rounded < 0 ? 'under' : 'over'} par`;
 }

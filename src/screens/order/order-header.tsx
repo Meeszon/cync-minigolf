@@ -8,11 +8,11 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { bezier, evenWhenReduced, GlideView, SideGlideView, type Place } from '@/components/motion';
 import { HeaderSwap } from '@/components/screen/header-swap';
 import { useHeaderBottom } from '@/components/screen/screen-header';
-import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -36,6 +36,7 @@ export function OrderHeader({
   onBack,
   onWhere,
 }: OrderHeaderProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const size = theme.layout.iconButtonSize;
   const top = useHeaderBottom() - size;
@@ -63,7 +64,7 @@ export function OrderHeader({
         <Title place={reviewing ? -1 : 0}>Order</Title>
         <Title place={reviewing ? 0 : 1}>Your order</Title>
       </GlideView>
-      <RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={onHelp} />
+      <RoundIconButton icon="question" label={copy.common.help} onPress={onHelp} />
     </Animated.View>
   );
 }

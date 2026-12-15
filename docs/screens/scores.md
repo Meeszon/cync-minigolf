@@ -14,7 +14,7 @@ otherwise. Where the board and the walkthrough differ, this follows the walkthro
 ## Where every value comes from
 
 Every number on the screen comes from `gameState` (`src/domain`). The screen counts nothing; the
-view (`src/components/scores/scores-view.ts`, words from `src/screens/scores-copy.ts`) only picks and words.
+view (`src/components/scores/scores-view.ts`, words from the catalogue's `scores` section, `src/copy/en.ts`) only picks and words.
 
 | On screen | From |
 |---|---|

@@ -1,7 +1,8 @@
+import { formatClockTime, formatMoney, formatMoneyOff } from '@/format';
 import { COUPON_PRIZE } from '@/order/coupon-view';
 import { itemOf } from '@/order/menu';
-import { lineTotal, usd } from '@/order/money';
-import type { Cents, Menu, OrderLine, PlacedOrder } from '@/order/types';
+import { lineTotal } from '@/order/money';
+import type { Menu, OrderLine, PlacedOrder } from '@/order/types';
 
 export interface LineView {
   key: string;
@@ -15,28 +16,19 @@ export interface SumView {
   amount: string;
 }
 
-export const minusUsd = (cents: Cents): string => `−${usd(cents)}`;
-
-export function clockTime(at: number): string {
-  const date = new Date(at);
-  const hours = date.getHours();
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  return `${hours % 12 || 12}:${minutes} ${hours < 12 ? 'AM' : 'PM'}`;
-}
-
 const withTable = (text: string, table: number | null): string =>
   table === null ? text : `${text} · Table ${table}`;
 
 /** "7:54 PM · Table 12". */
 export const orderTime = (order: PlacedOrder): string =>
-  withTable(clockTime(order.at), order.table);
+  withTable(formatClockTime(order.at), order.table);
 
 export const lineViews = (menu: Menu, lines: readonly OrderLine[]): LineView[] =>
   lines.map((line) => ({
     key: line.item,
     count: `${line.count}×`,
     name: itemOf(menu, line.item).name,
-    price: usd(lineTotal(menu, line)),
+    price: formatMoney(lineTotal(menu, line)),
   }));
 
 /** An order's lines, and the coupon's line when it paid for one. */
@@ -46,7 +38,7 @@ export function orderLineViews(menu: Menu, order: PlacedOrder): LineView[] {
     key: 'coupon',
     count: '',
     name: `Coupon · ${COUPON_PRIZE}`,
-    price: minusUsd(discount),
+    price: formatMoneyOff(discount),
   };
   return [...lineViews(menu, order.lines), ...(discount > 0 ? [coupon] : [])];
 }
@@ -57,9 +49,9 @@ export function receiptView(menu: Menu, order: PlacedOrder) {
     when: `Today, ${orderTime(order)}`,
     lines: orderLineViews(menu, order),
     sums: [
-      { label: 'Subtotal', amount: usd(subtotal) },
-      { label: 'Sales tax', amount: usd(tax) },
+      { label: 'Subtotal', amount: formatMoney(subtotal) },
+      { label: 'Sales tax', amount: formatMoney(tax) },
     ] satisfies SumView[],
-    total: usd(total),
+    total: formatMoney(total),
   };
 }

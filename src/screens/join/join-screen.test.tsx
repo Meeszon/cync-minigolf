@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { HELP_BUTTON_LABEL } from '@/components/sheet/help-sheet';
+import { t } from '@/copy';
 import type { JoinStatus } from '@/round';
 import { ThemeProvider } from '@/theme/theme-provider';
 import { venues } from '@/venue/venues';
@@ -149,12 +149,12 @@ describe('JoinScreen', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Round code. Tap to type it.' }));
     expect(cameraIsOn()).toBe(false);
-    expect(screen.getByRole('button', { name: HELP_BUTTON_LABEL })).toBeTruthy();
+    expect(screen.getByRole('button', { name: t().common.help })).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('button', { name: 'Round code. Tap to type it.' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
-    expect(screen.getByRole('button', { name: HELP_BUTTON_LABEL })).toBeTruthy();
+    expect(screen.getByRole('button', { name: t().common.help })).toBeTruthy();
     expect(cameraIsOn()).toBe(false);
   });
 

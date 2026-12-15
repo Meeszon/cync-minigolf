@@ -2,10 +2,10 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
+import { formatMoney } from '@/format';
 import { haptics, SideGlideView, type Place } from '@/components/motion';
 import { orderStore, useOrder } from '@/order/app-order';
 import { cartMoney, countIn } from '@/order/cart';
-import { usd } from '@/order/money';
 import type { Menu, MenuCategory, MenuCategoryId, MenuItem } from '@/order/types';
 
 import { ItemCard } from './item-card';
@@ -65,7 +65,7 @@ function ItemList({ category, place, lift }: ItemListProps) {
 const MenuCard = memo(function MenuCard({ item }: { item: MenuItem }) {
   const count = useOrder((state) => countIn(state.cart, item.id));
   const free = useOrder((state) => cartMoney(state).freeItem === item.id);
-  const price = usd(item.price);
+  const price = formatMoney(item.price);
 
   const step = (change: 'add' | 'remove') => {
     haptics.tick();

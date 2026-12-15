@@ -1,11 +1,12 @@
 import { StyleSheet, View } from 'react-native';
 
+import { formatMoney } from '@/format';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { ThemedText } from '@/components/themed-text';
 import { useOrder } from '@/order/app-order';
 import { cardLabel } from '@/order/card';
 import { menuOf } from '@/order/menu';
-import { tabMoney, usd } from '@/order/money';
+import { tabMoney } from '@/order/money';
 import type { ClosedTab, OrderRejection, Tab } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -37,7 +38,7 @@ export function OpenTab({ tab, onCloseTab, onKeep }: OpenTabProps) {
         </View>
         <Rule />
         <TotalRow label="So far, incl. tax" light>
-          <ThemedText variant="orderSum">{usd(tabMoney(tab).total)}</ThemedText>
+          <ThemedText variant="orderSum">{formatMoney(tabMoney(tab).total)}</ThemedText>
         </TotalRow>
       </SheetBox>
       <SheetButtons>
@@ -84,7 +85,7 @@ interface ClosingTabProps {
 export function ClosingTab(props: ClosingTabProps) {
   const { tab, tip, paying, refused, onTip, onPay, onCards, onBack } = props;
   const view = closingView(tab, tip);
-  const total = usd(view.total);
+  const total = formatMoney(view.total);
   return (
     <SheetStack title="Close tab" line="Tip once, for everything on the tab">
       <TipChips options={tipOptions(tab)} picked={tip} onPick={onTip} />

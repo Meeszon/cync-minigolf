@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Keyboard } from 'react-native';
 
+import { useCopy } from '@/copy';
 import { useTheme } from '@/theme/theme-provider';
 
 import { PrimaryButton } from '../buttons/primary-button';
@@ -12,9 +13,6 @@ export interface HelpCopy {
   lines: readonly string[];
 }
 
-export const HELP_BUTTON_LABEL = 'Help';
-const GOT_IT = 'Got it';
-
 /** What a header's ? opens: a few lines about the screen it is on. */
 export function HelpSheet({
   copy,
@@ -25,6 +23,7 @@ export function HelpSheet({
   open: boolean;
   onClose: () => void;
 }) {
+  const words = useCopy();
   const theme = useTheme();
   return (
     <Sheet open={open} onClose={onClose} accessibilityLabel={copy.label}>
@@ -32,7 +31,11 @@ export function HelpSheet({
       {copy.lines.map((line) => (
         <SheetLine key={line}>{line}</SheetLine>
       ))}
-      <PrimaryButton label={GOT_IT} onPress={onClose} style={{ marginTop: theme.spacing.xl }} />
+      <PrimaryButton
+        label={words.common.gotIt}
+        onPress={onClose}
+        style={{ marginTop: theme.spacing.xl }}
+      />
     </Sheet>
   );
 }

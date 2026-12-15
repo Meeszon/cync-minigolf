@@ -34,7 +34,7 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 ## Join a round, Pick your ball, Your name, Your group
 
 - **Spec pages for the onboarding screens** (owner): Join, Pick your ball, Your name and Your group have no page in `docs/screens/`, so their motion lives only as values in the code. Write them (from the walkthrough) or accept the code as their spec. Your name's spin the ball is written up in DECISIONS (Spin the ball) for now.
-- **Help copy** (designer/venue): written by us, to confirm. Every ? opens a `HelpSheet` (caps label, a few lines, Got it), except the round's, which opens the instruction video sheet; the words are in `src/screens/help-copy.ts`:
+- **Help copy** (designer/venue): written by us, to confirm. Every ? opens a `HelpSheet` (caps label, a few lines, Got it), except the round's, which opens the instruction video sheet; the words are in the catalogue's `help` section (`src/copy/en.ts`):
   - The words for every screen are in that file; read them there or on the phone.
   - Results' close warning (`screens/results/header/close-results-sheet.tsx`): "Close results?", "You won’t be able to open these results again.", "Next, bring your balls back to the front desk." (while the balls are out), Close results / Stay. The walkthrough's version offers Save my round, which this app does not have (DECISIONS: No Profile, no Save my round).
 - **Join's header while typing** (designer): not designed. Built: the top left is a chevron back (owner, 7 Dec), fading in while typing; Help stays top right in both states (owner, 8 Dec). Confirm.
@@ -119,6 +119,8 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 - **Stats header buttons** (designer): the board has Help left and Profile right; the app has no Profile and puts Help right on every screen. Built: the venue's mark left (as on Join and Return balls), "Course stats", Help right. Confirm, or pick a left button.
 - **Hole stats and the strip outside a round** (designer): the owner keeps Stats out of the round, so Hole stats and the 18-hole strip (which belong to the hole being played) are not built and the title is not a switch. Are they gone for good, or do they come back somewhere (Results, Scores)?
 - **Stats data** (backend): no venue history exists. Built: rounds generated per venue and day, seeded by date (`src/stats/fake-stats-service.ts`, behind `StatsService`), plus this phone's own finished rounds kept on the phone. The backend decides where the venue's finished rounds come from, how far back, and whether a player's round counts once per player or once per round.
+- **Stats course switch** (designer): the owner asked to swap courses on Stats (PAR); no board has it. Built: a quiet capsule under the header, Fern · Slate, a 14% white thumb (the period switch keeps the white one); it opens on the ground's course and keeps a pick for the visit; the ground keeps its own course's colours. Confirm the look and place, and whether the ground should take the shown course's colours.
+- **Stats opening period** (designer): Today shows an empty rail until the venue's first round ends (11:00 in the generated data). Built: opens on Today, or on Week (then Month) when nobody finished a round today. Alternative: always Today.
 - **Empty period** (designer): early in the day nobody may have finished a round. Built: zeros and one line in the rail, "No rounds finished yet today." Not designed.
 
 ## Later features

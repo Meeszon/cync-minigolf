@@ -49,6 +49,7 @@ const slate: VenueCourse = {
 export const par: Venue = {
   id: 'par',
   name: 'PAR',
+  currency: 'USD',
   brand: {
     appName: 'PAR Minigolf',
     // Fern's until a course is picked.

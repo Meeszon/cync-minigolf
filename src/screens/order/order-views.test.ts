@@ -4,7 +4,7 @@ import type { ClosedTab, OrderLine, PlacedOrder, Tab } from '@/order/types';
 
 import { pillView } from './order-view';
 import { placeView } from './place-view';
-import { clockTime, receiptView } from './receipt-view';
+import { receiptView } from './receipt-view';
 import { refusedCopy } from './refused-view';
 import { allLines, closedView, closingView, tabGroups, tipOptions } from './tab-view';
 import { yourOrderView } from './your-order-view';
@@ -39,14 +39,6 @@ const second: PlacedOrder = {
   delivered: false,
 };
 const tab: Tab = { card, orders: [first, second] };
-
-describe('clockTime', () => {
-  it('is 12-hour', () => {
-    expect(clockTime(at(0, 7))).toBe('12:07 AM');
-    expect(clockTime(at(12, 0))).toBe('12:00 PM');
-    expect(clockTime(at(19, 54))).toBe('7:54 PM');
-  });
-});
 
 describe('receiptView', () => {
   it('lists the order, the coupon and the money', () => {

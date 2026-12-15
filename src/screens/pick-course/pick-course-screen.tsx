@@ -3,6 +3,7 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCopy } from '@/copy';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { cssGradient } from '@/components/ground';
@@ -10,13 +11,12 @@ import { GlideView } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { TitleBlock } from '@/components/screen/title-block';
-import { HELP_BUTTON_LABEL, HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
+import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { ThemeProvider, useTheme } from '@/theme/theme-provider';
 import { withCourse } from '@/venue/course';
 import type { CourseId, VenueCourse } from '@/venue/types';
 
-import { HELP_COPY } from '../help-copy';
 import { CourseFacts } from './course-facts';
 import { CourseIsland } from './course-island';
 import { Dot, Drift, GroundLayer, useButtonTint } from './course-layers';
@@ -34,6 +34,7 @@ export interface PickCourseScreenProps {
 
 /** PAR's courses as floating islands; the page's ground and everything on it follow the scroll. */
 export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCourseScreenProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -83,7 +84,7 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
         right={
           <RoundIconButton
             icon="question"
-            label={HELP_BUTTON_LABEL}
+            label={copy.common.help}
             onPress={help.show}
             tint={helpTint}
           />
@@ -184,7 +185,7 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
       </GlideView>
 
       <ThemeProvider venue={helpVenue}>
-        <HelpSheet copy={HELP_COPY.pickCourse} open={help.open} onClose={help.hide} />
+        <HelpSheet copy={copy.help.pickCourse} open={help.open} onClose={help.hide} />
       </ThemeProvider>
     </Screen>
   );

@@ -1,20 +1,12 @@
-export function ordinal(n: number): string {
-  const s = n % 100;
-  if (s >= 11 && s <= 13) return `${n}th`;
-  return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
-}
-
-export function formatCount(n: number): string {
-  return Math.round(n).toLocaleString('en-US');
-}
+import { formatNumber, formatSigned } from '@/format';
+import { t } from '@/copy';
 
 export function fieldRankLabel(place: number): string {
-  return place <= 3 ? ordinal(place) : `#${formatCount(place)}`;
+  return place <= 3 ? t().common.ordinal(place) : `#${formatNumber(place)}`;
 }
 
 export function parLabel(v: number): string {
-  if (v === 0) return 'Par';
-  return v < 0 ? `−${-v}` : `+${v}`;
+  return formatSigned(v, 'Par');
 }
 
 export function parSaid(v: number): string {

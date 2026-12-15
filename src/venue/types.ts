@@ -116,6 +116,8 @@ export const SKILL_LEVELS = 3;
 export interface Venue {
   id: VenueId;
   name: string;
+  /** ISO 4217, for prices and the tab. */
+  currency: string;
   brand: VenueBrand;
   rules: VenueRules;
   features: VenueFeatures;

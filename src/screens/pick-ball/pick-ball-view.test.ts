@@ -1,6 +1,6 @@
+import { t } from '@/copy';
 import type { Ball, Player } from '@/domain';
 
-import { HELP_COPY } from '../help-copy';
 import {
   claimRefusedMessage,
   initialPickState,
@@ -221,9 +221,9 @@ describe('pickReducer', () => {
 
 describe('pageHelp', () => {
   it('explains the page that shows', () => {
-    expect(pageHelp('pick')).toBe(HELP_COPY.pickBall);
-    expect(pageHelp('claiming')).toBe(HELP_COPY.pickBall);
-    expect(pageHelp('name')).toBe(HELP_COPY.yourName);
-    expect(pageHelp('group')).toBe(HELP_COPY.yourGroup);
+    expect(pageHelp('pick')).toBe(t().help.pickBall);
+    expect(pageHelp('claiming')).toBe(t().help.pickBall);
+    expect(pageHelp('name')).toBe(t().help.yourName);
+    expect(pageHelp('group')).toBe(t().help.yourGroup);
   });
 });

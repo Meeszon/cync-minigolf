@@ -44,13 +44,8 @@ export interface ScoresCopy {
   }) => string;
   row: (hole: number, current: boolean, cells: string[]) => string;
   grid: (holes: number, current: number | null) => string;
-}
-
-/** Vs par as the round shows it: "−2" (a real minus), "E", "+1". */
-export function formatVsPar(diff: number): string {
-  if (diff < 0) return `−${-diff}`;
-  if (diff > 0) return `+${diff}`;
-  return 'E';
+  /** "−2", "E", "+1". */
+  vsPar: (diff: number) => string;
 }
 
 /**
@@ -102,7 +97,7 @@ export function scoresView(
       initial: initialOf(name),
       color: colorsOf(round.balls.find((b) => b.id === ball)?.colorName ?? '').fill,
       active: ball === live,
-      vsPar: formatVsPar(vsPar),
+      vsPar: copy.vsPar(vsPar),
       place,
       first: rank === 1,
       pending,
@@ -122,7 +117,7 @@ export function scoresView(
         state,
         strokes,
         label:
-          strokes === null ? null : done && vsPar ? formatVsPar(strokes - par) : String(strokes),
+          strokes === null ? null : done && vsPar ? copy.vsPar(strokes - par) : String(strokes),
         heat: done ? heatOf(strokes, par, vsPar) : null,
         fixed: score?.fixed ?? false,
       };

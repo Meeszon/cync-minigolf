@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useCopy } from '@/copy';
 import { FlatBall, useBallArt } from '@/components/ball';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { GlideView, haptics } from '@/components/motion';
 import { BottomNav, useBottomNavSpace } from '@/components/nav/bottom-nav';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
-import { HELP_BUTTON_LABEL, HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
+import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { TitleBlock } from '@/components/screen/title-block';
 import { VenueBadge } from '@/components/venue-badge';
 import type { GameState, Round } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
 
-import { HELP_COPY } from '../help-copy';
 import { RETURN_BALLS } from './return-balls-layout';
 import { returnBallsView } from './return-balls-view';
 
@@ -37,6 +37,7 @@ export function ReturnBallsScreen({
   onStats,
   covered = false,
 }: ReturnBallsScreenProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const art = useBallArt();
   const headerBottom = useHeaderBottom();
@@ -61,7 +62,7 @@ export function ReturnBallsScreen({
       <ScreenHeader
         left={<VenueBadge />}
         title="Return balls"
-        right={<RoundIconButton icon="question" label={HELP_BUTTON_LABEL} onPress={help.show} />}
+        right={<RoundIconButton icon="question" label={copy.common.help} onPress={help.show} />}
       />
       <GlideView
         pointerEvents="box-none"
@@ -98,7 +99,7 @@ export function ReturnBallsScreen({
         onOrder={onOrder}
         onStats={onStats}
       />
-      <HelpSheet copy={HELP_COPY.returnBalls} open={help.open} onClose={help.hide} />
+      <HelpSheet copy={copy.help.returnBalls} open={help.open} onClose={help.hide} />
     </Screen>
   );
 }

@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { useCopy } from '@/copy';
 import { useTheme } from '@/theme/theme-provider';
 
 import { PressableScale } from '../buttons/pressable-scale';
@@ -33,6 +34,7 @@ interface CentreTabProps {
  * round and after it, a quieter progress ring round it counts the holes played.
  */
 export function CentreTab({ centre, current, onPress }: CentreTabProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const { nav } = theme.layout;
@@ -57,7 +59,7 @@ export function CentreTab({ centre, current, onPress }: CentreTabProps) {
     <PressableScale
       press="none"
       accessibilityRole="tab"
-      accessibilityLabel={centre.kind === 'join' ? 'Join a round' : centre.label}
+      accessibilityLabel={centre.kind === 'join' ? copy.nav.join : centre.label}
       accessibilityState={{ selected: current }}
       disabled={!onPress}
       testID="nav-centre"

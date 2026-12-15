@@ -14,6 +14,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { useTheme } from '@/theme/theme-provider';
 
 import { cssGradient } from '../ground';
@@ -32,6 +33,7 @@ interface SheetProps {
 
 /** Stays mounted, so it rises on the very next frame. Reduce Motion: it fades instead. */
 export function Sheet({ open, onClose, accessibilityLabel, lift, children }: SheetProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const { height: screenHeight } = useWindowDimensions();
@@ -81,7 +83,7 @@ export function Sheet({ open, onClose, accessibilityLabel, lift, children }: She
           style={StyleSheet.absoluteFill}
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={copy.common.close}
           importantForAccessibility="no"
           accessibilityElementsHidden
         />

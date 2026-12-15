@@ -1,14 +1,9 @@
-import { formatAverage, formatCount } from './format';
+import type { CourseId } from '@/domain';
+
 import { inPeriod } from './period';
 import type { FinishedRound, Period } from './types';
 
 const BEST_SHOWN = 5;
-const YOU = ' (you)';
-
-export interface StatNumber {
-  value: number;
-  text: string;
-}
 
 export interface RailPlayer {
   kind: 'player';
@@ -18,8 +13,9 @@ export interface RailPlayer {
   /** Same place as the row right above: the place shows once. */
   tied: boolean;
   crown: boolean;
-  /** With " (you)" for this phone's ball. */
   name: string;
+  /** This phone's ball, in your group. */
+  you: boolean;
   /** The ball's colour name. */
   color: string;
   vsPar: number;
@@ -40,10 +36,10 @@ export interface RailMore {
 export type RailItem = RailPlayer | RailMore;
 
 export interface CourseStats {
-  rounds: StatNumber;
-  /** Over every player's round in the period. */
-  averageVsPar: StatNumber;
-  holesInOne: StatNumber;
+  rounds: number;
+  /** Over every player's round in the period, to one decimal; null when nobody played. */
+  averageVsPar: number | null;
+  holesInOne: number;
   rail: RailItem[];
 }
 
@@ -51,11 +47,14 @@ interface CourseStatsOptions {
   now: number;
   /** Your group's finished round, shown at its places when it is in the period. */
   yourGroup?: string;
+  /** Only this course's rounds, where the venue has several. */
+  course?: CourseId;
 }
 
 interface Entry {
   key: string;
   name: string;
+  you: boolean;
   color: string;
   vsPar: number;
   group: boolean;
@@ -64,24 +63,25 @@ interface Entry {
   place: number;
 }
 
-/** The finished rounds of `period`: the three numbers and the rank rail. */
+/** The finished rounds of `period` (on `course`): the three numbers and the rank rail. */
 export function courseStats(
   history: readonly FinishedRound[],
   period: Period,
-  { now, yourGroup }: CourseStatsOptions,
+  { now, yourGroup, course }: CourseStatsOptions,
 ): CourseStats {
-  const rounds = history.filter((r) => inPeriod(r.endedAt, period, now));
-  const entries = ranked(rounds, yourGroup);
+  const rounds = history.filter(
+    (r) => inPeriod(r.endedAt, period, now) && (course === undefined || r.courseId === course),
+  );
   const players = rounds.flatMap((r) => r.players);
   const average = players.length
     ? Math.round((10 * players.reduce((sum, p) => sum + p.vsPar, 0)) / players.length) / 10
-    : 0;
-  const holesInOne = players.reduce((sum, p) => sum + p.holesInOne, 0);
+    : null;
   return {
-    rounds: { value: rounds.length, text: formatCount(rounds.length) },
-    averageVsPar: { value: average, text: formatAverage(average) },
-    holesInOne: { value: holesInOne, text: formatCount(holesInOne) },
-    rail: railOf(entries),
+    rounds: rounds.length,
+    // Math.round gives −0 for a small negative mean.
+    averageVsPar: average === 0 ? 0 : average,
+    holesInOne: players.reduce((sum, p) => sum + p.holesInOne, 0),
+    rail: railOf(ranked(rounds, yourGroup)),
   };
 }
 
@@ -92,7 +92,8 @@ function ranked(rounds: readonly FinishedRound[], yourGroup: string | undefined)
       const group = round.id === yourGroup;
       return {
         key: `${round.id}/${seat}`,
-        name: group && p.you ? `${p.name}${YOU}` : p.name,
+        name: p.name,
+        you: group && p.you === true,
         color: p.color,
         vsPar: p.vsPar,
         group,
@@ -146,6 +147,7 @@ function railOf(entries: readonly Entry[]): RailItem[] {
         tied,
         crown: e.place === 1 && !tied,
         name: e.name,
+        you: e.you,
         color: e.color,
         vsPar: e.vsPar,
         group: e.group,

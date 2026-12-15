@@ -1,6 +1,6 @@
 // What Round not started and In round show, picked and worded from the game state.
 
-import { formatVsPar } from '@/components/scores/scores-view';
+import { t } from '@/copy';
 import {
   colorsOf,
   holeOnShow,
@@ -86,7 +86,7 @@ export function roundView(game: GameState, round: Round): RoundView {
       value,
       valueLabel,
       // OPEN: In round vs par.
-      note: done && score && strokes > 0 ? formatVsPar(strokes - score.par) : null,
+      note: done && score && strokes > 0 ? t().scores.vsPar(strokes - score.par) : null,
       done,
       bold: isLive,
       marked: shows && (score?.fixed ?? false),

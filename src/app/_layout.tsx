@@ -7,10 +7,10 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { loadGlyphFont, preloadBallArt } from '@/components/ball';
 import { cssGradient } from '@/components/ground';
 import { glideStackOptions } from '@/components/motion';
-import { ERROR_COPY } from '@/components/screen/error-copy';
 import { ErrorView } from '@/components/screen/error-view';
 import { LoadingView } from '@/components/screen/loading-view';
 import { removePageSplash } from '@/components/screen/page-splash';
@@ -32,14 +32,15 @@ export const unstable_settings = { anchor: 'index' };
 
 // In place of the whole layout, so it brings its own theme (the venue's, before any course).
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  const copy = useCopy();
   const venueId = useVenueStore((state) => state.venueId);
   useEffect(() => reportError(error), [error]);
   return (
     <ThemeProvider venue={venues[venueId]}>
       <ErrorView
-        title={ERROR_COPY.title}
-        line={ERROR_COPY.line}
-        retryLabel={ERROR_COPY.retry}
+        title={copy.error.title}
+        line={copy.error.line}
+        retryLabel={copy.error.retry}
         onRetry={() => void retry()}
       />
     </ThemeProvider>

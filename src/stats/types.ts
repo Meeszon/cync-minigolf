@@ -1,3 +1,5 @@
+import type { CourseId } from '@/domain';
+
 export type Period = 'today' | 'week' | 'month';
 
 export interface FinishedPlayer {
@@ -14,6 +16,8 @@ export interface FinishedRound {
   id: string;
   /** Epoch ms. */
   endedAt: number;
+  /** The course it ended on, where the venue has several (PAR). */
+  courseId?: CourseId;
   /** In group order. */
   players: readonly FinishedPlayer[];
 }
@@ -26,6 +30,6 @@ export interface PhoneRound extends FinishedRound {
 
 /** The venue's finished rounds. */
 export interface StatsService {
-  /** The venue's finished rounds of the last 30 days up to `now`, oldest first. */
+  /** The venue's finished rounds of the last 30 days up to `now`, every course, oldest first. */
   venueHistory(venueId: string, now: number): Promise<FinishedRound[]>;
 }
