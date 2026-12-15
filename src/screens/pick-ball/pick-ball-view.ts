@@ -106,7 +106,7 @@ export type PickPhase =
   | 'joining'
   | 'unseating';
 
-export interface PickFlowState {
+export interface PickState {
   phase: PickPhase;
   /** The ball last tapped (it may have been taken since). */
   selected: BallId | null;
@@ -117,7 +117,7 @@ export interface PickFlowState {
   shakeCount: number;
 }
 
-export type PickFlowAction =
+export type PickAction =
   | { type: 'select'; ball: BallId }
   | { type: 'claim' }
   /** The claim went through (or the ball was already this phone's). */
@@ -139,7 +139,7 @@ export type PickFlowAction =
   | { type: 'joinDone' }
   | { type: 'unseated' };
 
-export const initialPickFlow: PickFlowState = {
+export const initialPickState: PickState = {
   phase: 'pick',
   selected: null,
   name: '',
@@ -148,12 +148,12 @@ export const initialPickFlow: PickFlowState = {
 };
 
 /** After a relaunch past Your name, start on Your group; otherwise on Pick your ball. */
-export function startingFlow(mine: Player | undefined): PickFlowState {
-  if (!mine?.claimed || !mine.named) return initialPickFlow;
-  return { ...initialPickFlow, phase: 'group', selected: mine.ball, name: mine.name };
+export function startingState(mine: Player | undefined): PickState {
+  if (!mine?.claimed || !mine.named) return initialPickState;
+  return { ...initialPickState, phase: 'group', selected: mine.ball, name: mine.name };
 }
 
-export function pickFlow(state: PickFlowState, action: PickFlowAction): PickFlowState {
+export function pickReducer(state: PickState, action: PickAction): PickState {
   switch (action.type) {
     case 'select':
       return state.phase === 'pick' ? { ...state, selected: action.ball } : state;
@@ -222,4 +222,12 @@ export function pageTitle(phase: PickPhase): string {
 export function pageHelp(phase: PickPhase): HelpCopy {
   if (isGrouping(phase)) return HELP_COPY.yourGroup;
   return isAway(phase) ? HELP_COPY.yourName : HELP_COPY.pickBall;
+}
+
+/** VoiceOver: a seat ball. */
+export function seatLabel(seat: Seat, picked: boolean): string {
+  const ball = `${seat.colorName} ball`;
+  if (seat.taken) return seat.holder ? `${ball}, taken by ${seat.holder}` : `${ball}, taken`;
+  if (seat.mine) return `${ball}, yours`;
+  return picked ? `${ball}, picked` : ball;
 }

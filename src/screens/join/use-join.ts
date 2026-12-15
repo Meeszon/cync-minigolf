@@ -5,7 +5,7 @@ import { haptics, useTimeline } from '@/components/motion';
 import type { JoinStatus } from '@/round';
 
 import { joinCodeFromQr } from './join-code';
-import { completedCode, initialJoinFlow, joinFlow, type JoinFlowState } from './join-flow';
+import { completedCode, initialJoinState, joinReducer, type JoinState } from './join-view';
 
 /** In ms. */
 export const JOIN_TIMING = {
@@ -24,23 +24,23 @@ export const JOIN_TIMING = {
   scanRetry: 3000,
 } as const;
 
-interface UseJoinFlowOptions {
+interface UseJoinOptions {
   join: (code: string) => Promise<JoinStatus>;
   onJoined: () => void;
   reduceMotion: boolean;
 }
 
-export function useJoinFlow({ join, onJoined, reduceMotion }: UseJoinFlowOptions) {
-  const [state, dispatch] = useReducer(joinFlow, initialJoinFlow);
+export function useJoin({ join, onJoined, reduceMotion }: UseJoinOptions) {
+  const [state, dispatch] = useReducer(joinReducer, initialJoinState);
   const { later } = useTimeline(reduceMotion);
   // The reducer's state, readable in callbacks without making them change on every digit. Only
   // `send` changes it, with the same pure reducer, so it never falls behind `state`.
-  const current = useRef<JoinFlowState>(initialJoinFlow);
+  const current = useRef<JoinState>(initialJoinState);
   const rejected = useRef<{ data: string; at: number } | null>(null);
 
-  const send = useCallback((action: Parameters<typeof joinFlow>[1]) => {
+  const send = useCallback((action: Parameters<typeof joinReducer>[1]) => {
     const before = current.current;
-    const after = joinFlow(before, action);
+    const after = joinReducer(before, action);
     current.current = after;
     dispatch(action);
     return { before, after };

@@ -4,7 +4,7 @@ import { JOIN_CODE_LENGTH } from './join-code';
 
 type JoinError = 'wrongCode' | 'unreachable';
 
-export interface JoinFlowState {
+export interface JoinState {
   mode: 'scan' | 'code';
   /** The player turned the camera on (it is off on arrival, while typing and in the background). */
   cameraOn: boolean;
@@ -18,7 +18,7 @@ export interface JoinFlowState {
   accepted: boolean;
 }
 
-export type JoinFlowAction =
+export type JoinAction =
   | { type: 'cameraOn' }
   | { type: 'cameraOff' }
   | { type: 'openCode' }
@@ -31,7 +31,7 @@ export type JoinFlowAction =
   | { type: 'verdict'; result: 'joined' | JoinError }
   | { type: 'reset' };
 
-export const initialJoinFlow: JoinFlowState = {
+export const initialJoinState: JoinState = {
   mode: 'scan',
   cameraOn: false,
   value: '',
@@ -42,7 +42,7 @@ export const initialJoinFlow: JoinFlowState = {
   accepted: false,
 };
 
-export function joinFlow(state: JoinFlowState, action: JoinFlowAction): JoinFlowState {
+export function joinReducer(state: JoinState, action: JoinAction): JoinState {
   switch (action.type) {
     case 'cameraOn':
       return state.cameraOn ? state : { ...state, cameraOn: true };
@@ -92,6 +92,6 @@ export function joinFlow(state: JoinFlowState, action: JoinFlowAction): JoinFlow
 }
 
 /** The code to check, when this action fills the last box. */
-export function completedCode(before: JoinFlowState, after: JoinFlowState): string | null {
+export function completedCode(before: JoinState, after: JoinState): string | null {
   return after.busy && !before.busy && after.mode === 'code' ? after.value : null;
 }

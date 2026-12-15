@@ -11,12 +11,12 @@ import {
   MESSAGES,
   nameForField,
   pickedBall,
-  pickFlow,
+  pickReducer,
   takenMessage,
-  type PickFlowAction,
-  type PickFlowState,
+  type PickAction,
+  type PickState,
   type Seat,
-} from './pick-flow';
+} from './pick-ball-view';
 
 /** When each step's ball move has (almost) arrived, in ms after the tap. */
 export const PICK_TIMING = {
@@ -38,7 +38,7 @@ interface HeroControls {
   fromSeat: (ball: BallId) => void;
 }
 
-interface UsePickFlowOptions {
+interface UsePickBallOptions {
   seats: readonly Seat[];
   players: readonly Player[];
   claimBall: (ball: BallId) => Promise<SendResult>;
@@ -46,7 +46,7 @@ interface UsePickFlowOptions {
   nameBall: (ball: BallId, name: string) => Promise<SendResult>;
   hero: HeroControls;
   toast: { show: (message: string) => void; hide: () => void };
-  initial: PickFlowState;
+  initial: PickState;
   /** Sends the names still being typed on Your group; false if one was turned down. */
   flushNames: () => Promise<boolean>;
   onLeave: () => void;
@@ -54,7 +54,7 @@ interface UsePickFlowOptions {
   reduceMotion: boolean;
 }
 
-export function usePickFlow({
+export function usePickBall({
   seats,
   players,
   claimBall,
@@ -67,19 +67,19 @@ export function usePickFlow({
   onLeave,
   onJoin,
   reduceMotion,
-}: UsePickFlowOptions) {
-  const [state, dispatch] = useReducer(pickFlow, initial);
+}: UsePickBallOptions) {
+  const [state, dispatch] = useReducer(pickReducer, initial);
   const { later, clear } = useTimeline(reduceMotion);
   // The latest state and round, readable in callbacks without re-creating them.
-  const current = useRef<PickFlowState>(initial);
+  const current = useRef<PickState>(initial);
   const round = useRef({ seats, players });
   useEffect(() => {
     round.current = { seats, players };
   }, [players, seats]);
 
-  const send = useCallback((action: PickFlowAction) => {
+  const send = useCallback((action: PickAction) => {
     const before = current.current;
-    const after = pickFlow(before, action);
+    const after = pickReducer(before, action);
     current.current = after;
     dispatch(action);
     return after !== before;

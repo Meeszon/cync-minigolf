@@ -3,19 +3,19 @@ import type { Ball, Player } from '@/domain';
 import { HELP_COPY } from '../help-copy';
 import {
   claimRefusedMessage,
-  initialPickFlow,
+  initialPickState,
   isNaming,
   pageHelp,
   nameForField,
   pageTitle,
   pickedBall,
-  pickFlow,
+  pickReducer,
   seatsFor,
-  startingFlow,
+  startingState,
   takenMessage,
-  type PickFlowAction,
-  type PickFlowState,
-} from './pick-flow';
+  type PickAction,
+  type PickState,
+} from './pick-ball-view';
 
 const balls: Ball[] = [
   { id: 'blue', colorName: 'Blue' },
@@ -30,8 +30,8 @@ function player(ball: string, over: Partial<Player> = {}): Player {
 
 const open = balls.map((b) => player(b.id));
 
-function run(actions: PickFlowAction[], from: PickFlowState = initialPickFlow) {
-  return actions.reduce(pickFlow, from);
+function run(actions: PickAction[], from: PickState = initialPickState) {
+  return actions.reduce(pickReducer, from);
 }
 
 describe('seatsFor', () => {
@@ -125,7 +125,7 @@ describe('messages', () => {
   });
 });
 
-describe('pickFlow', () => {
+describe('pickReducer', () => {
   it('goes on to Your group and back to Your name', () => {
     const named = run([
       { type: 'select', ball: 'red' },
@@ -149,9 +149,9 @@ describe('pickFlow', () => {
 
   it('starts on Your group when this phone’s ball already has a name', () => {
     const mine = { ball: 'red', name: 'Sam', named: true, claimed: true };
-    expect(startingFlow(mine)).toMatchObject({ phase: 'group', selected: 'red', name: 'Sam' });
-    expect(startingFlow({ ...mine, named: false }).phase).toBe('pick');
-    expect(startingFlow(undefined).phase).toBe('pick');
+    expect(startingState(mine)).toMatchObject({ phase: 'group', selected: 'red', name: 'Sam' });
+    expect(startingState({ ...mine, named: false }).phase).toBe('pick');
+    expect(startingState(undefined).phase).toBe('pick');
   });
 
   it('claims, rises, lands on Your name and saves the name', () => {

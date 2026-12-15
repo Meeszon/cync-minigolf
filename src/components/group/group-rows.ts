@@ -88,3 +88,14 @@ export function nextEmptySeat(
     .find((r) => isNameField(r, rules) && cleanName(typed[r.ball] ?? fieldValue(r)) === '');
   return next?.ball ?? null;
 }
+
+/** The list's words, from the screen. */
+export interface GroupListCopy {
+  title: string;
+  line: string;
+  /** VoiceOver: the list. */
+  list: string;
+  you: string;
+  joinedTag: (row: GroupRow) => string;
+  fieldLabel: (row: GroupRow) => string;
+}

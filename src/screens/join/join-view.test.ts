@@ -1,12 +1,12 @@
-import { completedCode, initialJoinFlow, joinFlow, type JoinFlowAction } from './join-flow';
+import { completedCode, initialJoinState, joinReducer, type JoinAction } from './join-view';
 
-const run = (...actions: JoinFlowAction[]) => actions.reduce(joinFlow, initialJoinFlow);
-const digits = (code: string): JoinFlowAction[] =>
+const run = (...actions: JoinAction[]) => actions.reduce(joinReducer, initialJoinState);
+const digits = (code: string): JoinAction[] =>
   code.split('').map((digit) => ({ type: 'digit', digit }));
 
-describe('joinFlow', () => {
+describe('joinReducer', () => {
   it('starts on the camera window, camera off', () => {
-    expect(initialJoinFlow).toMatchObject({ mode: 'scan', cameraOn: false, value: '' });
+    expect(initialJoinState).toMatchObject({ mode: 'scan', cameraOn: false, value: '' });
   });
 
   it('takes digits only while typing', () => {
@@ -17,15 +17,15 @@ describe('joinFlow', () => {
   it('is busy once the fourth digit is in, and takes no more', () => {
     const full = run({ type: 'openCode' }, ...digits('48219'));
     expect(full).toMatchObject({ value: '4821', busy: true });
-    expect(joinFlow(full, { type: 'delete' })).toBe(full);
-    expect(joinFlow(full, { type: 'closeCode' })).toBe(full);
+    expect(joinReducer(full, { type: 'delete' })).toBe(full);
+    expect(joinReducer(full, { type: 'closeCode' })).toBe(full);
   });
 
   it('reports the code the last digit completes, once', () => {
     const three = run({ type: 'openCode' }, ...digits('482'));
-    const four = joinFlow(three, { type: 'digit', digit: '1' });
+    const four = joinReducer(three, { type: 'digit', digit: '1' });
     expect(completedCode(three, four)).toBe('4821');
-    expect(completedCode(four, joinFlow(four, { type: 'digit', digit: '5' }))).toBeNull();
+    expect(completedCode(four, joinReducer(four, { type: 'digit', digit: '5' }))).toBeNull();
   });
 
   it('deletes the last digit', () => {
@@ -39,10 +39,10 @@ describe('joinFlow', () => {
     });
     expect(wrong).toMatchObject({ error: 'wrongCode', shakeCount: 1, busy: true });
 
-    const cleared = joinFlow(wrong, { type: 'reset' });
+    const cleared = joinReducer(wrong, { type: 'reset' });
     expect(cleared).toMatchObject({ value: '', busy: false, error: 'wrongCode' });
     // The next digit takes the error away.
-    expect(joinFlow(cleared, { type: 'digit', digit: '4' }).error).toBeNull();
+    expect(joinReducer(cleared, { type: 'digit', digit: '4' }).error).toBeNull();
   });
 
   it('does not shake when the round service is unreachable', () => {
@@ -59,19 +59,19 @@ describe('joinFlow', () => {
       result: 'joined',
     });
     expect(accepted.accepted).toBe(true);
-    expect(joinFlow(accepted, { type: 'reset' })).toBe(accepted);
-    expect(joinFlow(accepted, { type: 'closeCode' })).toBe(accepted);
+    expect(joinReducer(accepted, { type: 'reset' })).toBe(accepted);
+    expect(joinReducer(accepted, { type: 'closeCode' })).toBe(accepted);
   });
 
   it('turns the camera off for typing, and it stays off back on the window', () => {
     const typing = run({ type: 'cameraOn' }, { type: 'openCode' });
     expect(typing.cameraOn).toBe(false);
-    expect(joinFlow(typing, { type: 'closeCode' }).cameraOn).toBe(false);
+    expect(joinReducer(typing, { type: 'closeCode' }).cameraOn).toBe(false);
   });
 
   it('turns the camera off when asked', () => {
     expect(run({ type: 'cameraOn' }, { type: 'cameraOff' }).cameraOn).toBe(false);
-    expect(joinFlow(initialJoinFlow, { type: 'cameraOff' })).toBe(initialJoinFlow);
+    expect(joinReducer(initialJoinState, { type: 'cameraOff' })).toBe(initialJoinState);
   });
 
   it('closes the pad back to the camera and empties the boxes', () => {
@@ -80,12 +80,12 @@ describe('joinFlow', () => {
   });
 
   it('scans only with the camera on, and locks on the QR', () => {
-    expect(run({ type: 'scanned' })).toBe(initialJoinFlow);
+    expect(run({ type: 'scanned' })).toBe(initialJoinState);
     const locked = run({ type: 'cameraOn' }, { type: 'scanned' });
     expect(locked).toMatchObject({ locked: true, busy: true });
     // The boxes can't be opened while a scanned code is checked.
-    expect(joinFlow(locked, { type: 'openCode' })).toBe(locked);
-    expect(joinFlow(locked, { type: 'scanTyped', value: '48' }).value).toBe('48');
+    expect(joinReducer(locked, { type: 'openCode' })).toBe(locked);
+    expect(joinReducer(locked, { type: 'scanTyped', value: '48' }).value).toBe('48');
   });
 
   it('unlocks after a wrong scan', () => {

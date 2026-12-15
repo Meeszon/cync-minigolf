@@ -15,7 +15,7 @@ import {
   type Wobble,
 } from '@/components/ball';
 import { RISE_BACK, SEAT } from '@/components/ball/motions';
-import type { GroupSeat } from '@/components/group/group-list';
+import type { GroupSeat } from '@/components/group/group-geometry';
 import type { BallId } from '@/domain';
 
 import { RING } from './color-ring';

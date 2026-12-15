@@ -1,5 +1,4 @@
-import type { GroupListCopy } from '@/components/group/group-list';
-import type { GroupRow } from '@/components/group/group-rows';
+import type { GroupListCopy, GroupRow } from '@/components/group/group-rows';
 
 export const GROUP_COPY = {
   title: 'Who’s playing?',

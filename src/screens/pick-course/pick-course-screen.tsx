@@ -1,52 +1,28 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, {
-  interpolateColor,
-  useAnimatedReaction,
-  useAnimatedRef,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useDerivedValue,
-  useReducedMotion,
-  useSharedValue,
-  type SharedValue,
-} from 'react-native-reanimated';
+import { useMemo, useState } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { scheduleOnRN } from 'react-native-worklets';
 
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { cssGradient } from '@/components/ground';
-import { GlideView, haptics } from '@/components/motion';
+import { GlideView } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { TitleBlock } from '@/components/screen/title-block';
 import { HELP_BUTTON_LABEL, HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { ThemedText } from '@/components/themed-text';
-import { centredNumberStyle } from '@/theme/fonts/font-metrics';
 import { ThemeProvider, useTheme } from '@/theme/theme-provider';
-import { holesOf, parOf, withCourse } from '@/venue/course';
-import { SKILL_LEVELS, type CourseId, type VenueCourse } from '@/venue/types';
+import { withCourse } from '@/venue/course';
+import type { CourseId, VenueCourse } from '@/venue/types';
 
 import { HELP_COPY } from '../help-copy';
-import {
-  PICK_COURSE,
-  islandGeometry,
-  pickCourseFrame,
-  snapOffset,
-  type IslandGeometry,
-} from './pick-course-layout';
-import {
-  courseAt,
-  courseSaid,
-  dotLook,
-  groundOpacity,
-  islandLook,
-  playLabel,
-  textLook,
-} from './pick-course-view';
-
-const L = PICK_COURSE;
+import { CourseFacts } from './course-facts';
+import { CourseIsland } from './course-island';
+import { Dot, Drift, GroundLayer, useButtonTint } from './course-layers';
+import { PICK_COURSE as L, islandGeometry, pickCourseFrame } from './pick-course-layout';
+import { courseAt, courseSaid, playLabel } from './pick-course-view';
+import { useCourseCarousel } from './use-course-carousel';
 
 export interface PickCourseScreenProps {
   courses: readonly VenueCourse[];
@@ -78,46 +54,12 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
       courses.findIndex((c) => c.id === startId),
     ),
   );
-  const [startOffset] = useState(() => ({ x: snapOffset(start, slot), y: 0 }));
-  const [index, setIndex] = useState(start);
-  const scroller = useAnimatedRef<Animated.ScrollView>();
-  const x = useSharedValue(snapOffset(start, slot));
-  const pos = useDerivedValue(() => x.get() / slot);
-  const dragging = useSharedValue(false);
-  const coasting = useSharedValue(false);
-  const landed = useSharedValue(start);
-
-  const onScroll = useAnimatedScrollHandler({
-    onScroll: (e) => x.set(e.contentOffset.x),
-    onBeginDrag: () => dragging.set(true),
-    onEndDrag: () => dragging.set(false),
-    onMomentumBegin: () => coasting.set(true),
-    onMomentumEnd: () => coasting.set(false),
+  const { scroller, startOffset, onScroll, pos, index, goTo } = useCourseCarousel({
+    count,
+    start,
+    slot,
+    reduceMotion,
   });
-
-  const land = (i: number) => {
-    setIndex(i);
-    haptics.tick();
-  };
-  // Ticks as a course comes to rest in the centre, not as the finger lets go.
-  useAnimatedReaction(
-    () => {
-      if (dragging.get() || coasting.get()) return -1;
-      const p = pos.get();
-      return Math.abs(p - Math.round(p)) < 0.01 ? courseAt(p, count) : -1;
-    },
-    (i) => {
-      if (i < 0 || i === landed.get()) return;
-      landed.set(i);
-      scheduleOnRN(land, i);
-    },
-  );
-
-  const goTo = (i: number) => {
-    if (i < 0 || i >= count || i === landed.get()) return;
-    if (reduceMotion) x.set(snapOffset(i, slot));
-    scroller.current?.scrollTo({ x: snapOffset(i, slot), animated: !reduceMotion });
-  };
 
   const backTint = useButtonTint(pos, courses);
   const helpTint = useButtonTint(pos, courses);
@@ -189,7 +131,7 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
             }}
           >
             {courses.map((course, i) => (
-              <Island
+              <CourseIsland
                 key={course.id}
                 course={course}
                 i={i}
@@ -208,29 +150,16 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
           ))}
         </View>
 
-        <View
-          pointerEvents="none"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={[
-            styles.tiles,
-            {
-              top: frame.tilesTop,
-              left: theme.layout.screenInset,
-              right: theme.layout.screenInset,
-            },
-          ]}
-        >
-          <Fact label="Skill" courses={courses} pos={pos} still={reduceMotion}>
-            {(course) => <Pips skill={course.skill} />}
-          </Fact>
-          <Fact label="Holes" courses={courses} pos={pos} still={reduceMotion}>
-            {(course) => <FactNumber value={holesOf(course)} />}
-          </Fact>
-          <Fact label="Par" courses={courses} pos={pos} still={reduceMotion}>
-            {(course) => <FactNumber value={parOf(course)} />}
-          </Fact>
-        </View>
+        <CourseFacts
+          courses={courses}
+          pos={pos}
+          still={reduceMotion}
+          style={{
+            top: frame.tilesTop,
+            left: theme.layout.screenInset,
+            right: theme.layout.screenInset,
+          }}
+        />
 
         <PrimaryButton
           label={playLabel(shown)}
@@ -261,160 +190,9 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
   );
 }
 
-function useButtonTint(pos: SharedValue<number>, courses: readonly VenueCourse[]) {
-  const stops = courses.map((_, i) => i);
-  const fills = courses.map((c) => c.colors.buttonFill);
-  const edges = courses.map((c) => c.colors.buttonEdge);
-  return useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(pos.get(), stops, fills),
-    borderColor: interpolateColor(pos.get(), stops, edges),
-  }));
-}
-
-function GroundLayer({ i, pos, ground }: { i: number; pos: SharedValue<number>; ground: string }) {
-  const style = useAnimatedStyle(() => ({ opacity: groundOpacity(i, pos.get()) }));
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { backgroundImage: ground }, style]}
-    />
-  );
-}
-
-/** One course's copy of a cross-fading part: gone half way to the next course, drifting with it. */
-function Drift({
-  i,
-  pos,
-  still,
-  style,
-  children,
-}: {
-  i: number;
-  pos: SharedValue<number>;
-  still: boolean;
-  style: object;
-  children: ReactNode;
-}) {
-  const look = useAnimatedStyle(() => {
-    const { opacity, translateX } = textLook(i, pos.get(), still);
-    return { opacity, transform: [{ translateX }] };
-  });
-  return <Animated.View style={[style, look]}>{children}</Animated.View>;
-}
-
-function Island({
-  course,
-  i,
-  pos,
-  still,
-  geometry,
-  onPress,
-}: {
-  course: VenueCourse;
-  i: number;
-  pos: SharedValue<number>;
-  still: boolean;
-  geometry: IslandGeometry;
-  onPress: () => void;
-}) {
-  const { shadow } = L;
-  const { drift } = geometry;
-  const look = useAnimatedStyle(() => {
-    const { opacity, translateX, scale } = islandLook(i, pos.get(), still, drift);
-    return { opacity, transform: [{ translateX }, { scale }] };
-  });
-  return (
-    <Animated.View
-      style={[
-        styles.island,
-        {
-          left: geometry.left + snapOffset(i, geometry.slot),
-          top: geometry.top,
-          width: geometry.width,
-          height: geometry.height,
-          shadowOffset: { width: 0, height: shadow.y },
-          shadowRadius: shadow.radius,
-          shadowOpacity: shadow.opacity,
-        },
-        look,
-      ]}
-    >
-      <Pressable onPress={onPress} accessible={false} style={styles.fill}>
-        {/* Sized outright: an unsized Image takes the asset's own 500 pt width. */}
-        <Image
-          source={course.island}
-          resizeMode="contain"
-          style={[styles.absolute, geometry.art]}
-        />
-      </Pressable>
-    </Animated.View>
-  );
-}
-
-function Dot({ i, pos }: { i: number; pos: SharedValue<number> }) {
-  const style = useAnimatedStyle(() => {
-    const { width, opacity } = dotLook(i, pos.get());
-    return { width, opacity };
-  });
-  return <Animated.View style={[styles.dot, style]} />;
-}
-
-function Fact({
-  label,
-  courses,
-  pos,
-  still,
-  children,
-}: {
-  label: string;
-  courses: readonly VenueCourse[];
-  pos: SharedValue<number>;
-  still: boolean;
-  children: (course: VenueCourse) => ReactNode;
-}) {
-  const theme = useTheme();
-  return (
-    <View style={styles.tile}>
-      <ThemedText variant="factLabel" style={styles.factLabel}>
-        {label}
-      </ThemedText>
-      <View style={[styles.factValue, { height: theme.text.factValue.lineHeight }]}>
-        {courses.map((course, i) => (
-          <Drift key={course.id} i={i} pos={pos} still={still} style={styles.label}>
-            {children(course)}
-          </Drift>
-        ))}
-      </View>
-    </View>
-  );
-}
-
-function FactNumber({ value }: { value: number }) {
-  const theme = useTheme();
-  const style = useMemo(() => centredNumberStyle(theme.text.factValue), [theme]);
-  return (
-    <Text allowFontScaling={false} style={[style, { color: theme.colors.text }]}>
-      {String(value)}
-    </Text>
-  );
-}
-
-function Pips({ skill }: { skill: number }) {
-  return (
-    <View style={styles.pips}>
-      {Array.from({ length: SKILL_LEVELS }, (_, i) => (
-        <View key={i} style={[styles.pip, i < skill && styles.pipOn]} />
-      ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   absolute: {
     position: 'absolute',
-  },
-  fill: {
-    flex: 1,
   },
   band: {
     position: 'absolute',
@@ -430,10 +208,6 @@ const styles = StyleSheet.create({
   text: {
     width: L.textWidth,
   },
-  island: {
-    position: 'absolute',
-    shadowColor: '#000000',
-  },
   dots: {
     position: 'absolute',
     left: 0,
@@ -443,49 +217,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: L.dot.gap,
   },
-  dot: {
-    height: L.dot.height,
-    borderRadius: L.dot.height / 2,
-    backgroundColor: '#FFFFFF',
-  },
-  tiles: {
-    position: 'absolute',
-    height: L.tile.height,
-    flexDirection: 'row',
-    gap: L.tile.gap,
-  },
-  tile: {
-    flex: 1,
-    borderRadius: L.tile.radius,
-    backgroundColor: L.tile.fill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: L.tile.lineGap,
-  },
-  factLabel: {
-    opacity: L.tile.labelOpacity,
-    textAlign: 'center',
-  },
-  factValue: {
-    alignSelf: 'stretch',
-  },
   label: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  pips: {
-    flexDirection: 'row',
-    gap: L.pip.gap,
-  },
-  pip: {
-    width: L.pip.size,
-    height: L.pip.size,
-    borderRadius: L.pip.size / 2,
-    borderWidth: L.pip.border,
-    borderColor: '#FFFFFF',
-  },
-  pipOn: {
-    backgroundColor: '#FFFFFF',
   },
 });

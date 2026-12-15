@@ -3,8 +3,8 @@ import { act, renderHook } from '@testing-library/react-native';
 import type { Ball, Player } from '@/domain';
 import type { SendResult } from '@/round';
 
-import { initialPickFlow, MESSAGES, seatsFor, type PickFlowState } from './pick-flow';
-import { PICK_TIMING, usePickFlow } from './use-pick-flow';
+import { initialPickState, MESSAGES, seatsFor, type PickState } from './pick-ball-view';
+import { PICK_TIMING, usePickBall } from './use-pick-ball';
 
 const balls: Ball[] = [
   { id: 'blue', colorName: 'Blue' },
@@ -26,7 +26,7 @@ async function setup(options: {
   name?: SendResult;
   players?: Player[];
   claimedBall?: string | null;
-  initial?: PickFlowState;
+  initial?: PickState;
   flush?: boolean;
 }) {
   const ps = options.players ?? players();
@@ -38,13 +38,13 @@ async function setup(options: {
     nameBall: jest.fn(async () => options.name ?? ({ ok: true } as const)),
     hero: { rise: jest.fn(), back: jest.fn(), toSeat: jest.fn(), fromSeat: jest.fn() },
     toast: { show: jest.fn(), hide: jest.fn() },
-    initial: options.initial ?? initialPickFlow,
+    initial: options.initial ?? initialPickState,
     flushNames: jest.fn(async () => options.flush ?? true),
     onLeave: jest.fn(),
     onJoin: jest.fn(),
     reduceMotion: false,
   };
-  const hook = await renderHook((p: typeof props) => usePickFlow(p), { initialProps: props });
+  const hook = await renderHook((p: typeof props) => usePickBall(p), { initialProps: props });
   return { ...hook, props };
 }
 
@@ -54,7 +54,7 @@ async function wait(ms: number) {
   });
 }
 
-describe('usePickFlow', () => {
+describe('usePickBall', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
@@ -188,7 +188,7 @@ describe('usePickFlow', () => {
 
   it('goes back up to Your name from Your group, keeping the ball', async () => {
     const ps = players({ blue: { claimed: true, named: true, name: 'Sam' } });
-    const initial = { ...initialPickFlow, phase: 'group' as const, selected: 'blue', name: 'Sam' };
+    const initial = { ...initialPickState, phase: 'group' as const, selected: 'blue', name: 'Sam' };
     const { result, props } = await setup({ players: ps, claimedBall: 'blue', initial });
     await act(() => result.current.back());
     expect(props.hero.fromSeat).toHaveBeenCalledWith('blue');
@@ -200,7 +200,7 @@ describe('usePickFlow', () => {
 
   it('joins the round once the names typed on Your group are sent', async () => {
     const ps = players({ blue: { claimed: true, named: true, name: 'Sam' } });
-    const initial = { ...initialPickFlow, phase: 'group' as const, selected: 'blue', name: 'Sam' };
+    const initial = { ...initialPickState, phase: 'group' as const, selected: 'blue', name: 'Sam' };
     const { result, props } = await setup({ players: ps, claimedBall: 'blue', initial });
     await act(() => result.current.join());
     expect(props.flushNames).toHaveBeenCalled();
@@ -210,7 +210,7 @@ describe('usePickFlow', () => {
 
   it('stays on Your group when a typed name is turned down', async () => {
     const ps = players({ blue: { claimed: true, named: true, name: 'Sam' } });
-    const initial = { ...initialPickFlow, phase: 'group' as const, selected: 'blue', name: 'Sam' };
+    const initial = { ...initialPickState, phase: 'group' as const, selected: 'blue', name: 'Sam' };
     const { result, props } = await setup({
       players: ps,
       claimedBall: 'blue',

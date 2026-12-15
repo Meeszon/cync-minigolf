@@ -9,7 +9,7 @@ import { ThemeProvider } from '@/theme/theme-provider';
 import { venues } from '@/venue/venues';
 
 import { JoinScreen } from './join-screen';
-import { JOIN_TIMING } from './use-join-flow';
+import { JOIN_TIMING } from './use-join';
 
 // Skia (the ground) and the camera are native; the screen's logic is what is tested here.
 jest.mock('@/components/ground', () => ({
