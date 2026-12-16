@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { closeOrder } from '@/navigation/order-page';
+import { fillCard, useCardFill } from '@/order/card-fill';
 import { useRound } from '@/round/app-round';
 import { AUTOPLAY_SPEEDS } from '@/round/simulator/types';
 import { useVenueStore } from '@/venue/venue-store';
@@ -313,6 +314,22 @@ function ReturnBallsActions() {
       />
       <ResultsActions />
     </>
+  );
+}
+
+export function CardActions() {
+  const formOpen = useCardFill((s) => s.formOpen);
+  if (!formOpen) return null;
+  return (
+    <DevAction
+      compact
+      tone="accent"
+      label="Fill card"
+      accessibilityLabel="Fill in a test card"
+      onPress={() =>
+        fillCard({ number: '4242 4242 4242 4242', expires: '12/30', cvc: '123', zip: '10001' })
+      }
+    />
   );
 }
 

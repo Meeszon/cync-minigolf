@@ -7,6 +7,7 @@ import { PrimaryButton } from '@/components/buttons/primary-button';
 import { haptics, useShake } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { formatCardNumber, formatExpiry, isCompleteCard } from '@/order/card';
+import { useCardFill } from '@/order/card-fill';
 import type { CardEntry } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -45,6 +46,20 @@ export function CardForm({ open, onAdd, onBack }: CardFormProps) {
   // Not autoFocus: the form is rebuilt while the sheet is closed.
   useEffect(() => {
     if (open) number.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    useCardFill.setState({ formOpen: true });
+    const stop = useCardFill.subscribe(({ entry: filled }) => {
+      if (!filled) return;
+      setEntry(filled);
+      useCardFill.setState({ entry: null });
+    });
+    return () => {
+      stop();
+      useCardFill.setState({ formOpen: false, entry: null });
+    };
   }, [open]);
 
   // A number pad has no Next key. Autofill also fills fields you are not in: those move nothing.

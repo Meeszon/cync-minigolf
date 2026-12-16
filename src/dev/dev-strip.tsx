@@ -20,7 +20,7 @@ import { useRound } from '@/round/app-round';
 import { DevAction, DevText, devColors } from './dev-ui';
 import { clampDock, dockAfterDrag, dockX, type DockArea } from './dock';
 import { nameOf } from './format';
-import { AlwaysActions, ScreenActions } from './strip-actions';
+import { AlwaysActions, CardActions, ScreenActions } from './strip-actions';
 import { stripScreen, type StripScreen } from './strip-plan';
 import { useStripStore } from './strip-store';
 import { liveStrokes } from './turn-controls';
@@ -138,6 +138,7 @@ export function DevStrip() {
             <StripBar screen={screen} onFold={() => setCollapsed(true)} />
           </View>
           <View style={styles.controls}>
+            <CardActions />
             <ScreenActions screen={screen} />
             <AlwaysActions />
           </View>
