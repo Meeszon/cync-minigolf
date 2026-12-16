@@ -2,7 +2,12 @@ import { test as base, expect, type ConsoleMessage, type Page } from '@playwrigh
 
 export { expect };
 
-const ALLOWED: { text: RegExp; why: string }[] = [];
+const ALLOWED: { text: RegExp; why: string }[] = [
+  {
+    text: /GL Driver Message .*GPU stall due to ReadPixels/,
+    why: "CI Chrome's software GL, not the app",
+  },
+];
 
 interface Problem {
   kind: string;
