@@ -1,6 +1,9 @@
 node_modules/
 .expo/
 dist/
+dist-e2e/
+test-results/
+playwright-report/
 coverage/
 assets/
 package-lock.json

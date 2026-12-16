@@ -12,7 +12,7 @@ The front end of a venue minigolf companion app: guests join a round from a rece
 
 ## Commands
 
-`npm run typecheck` · `npm run lint` · `npm test` · `npm start` (Expo Go) · `npm run web` · `npm run check` (typecheck, lint, knip and every test)
+`npm run typecheck` · `npm run lint` · `npm test` · `npm start` (Expo Go) · `npm run web` · `npm run check` (typecheck, lint, knip and every test) · `npm run e2e:web` (Playwright: the web build on a phone-sized Chrome; CI only, not in `check`)
 
 A commit runs prettier and eslint on the staged files only; CI (GitHub) runs typecheck, knip, every test and a web export. Locally, run what your change touches (`npx jest --findRelatedTests <files>`), not the whole suite.
 

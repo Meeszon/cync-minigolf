@@ -246,6 +246,9 @@ module.exports = defineConfig([
   {
     ignores: [
       'dist/*',
+      'dist-e2e/*',
+      'test-results/*',
+      'playwright-report/*',
       '.expo/*',
       '.claude/**',
       'coverage/*',
