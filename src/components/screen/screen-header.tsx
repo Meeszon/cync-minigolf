@@ -7,7 +7,6 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/theme-provider';
 
@@ -22,6 +21,7 @@ import {
   type GlideDirection,
 } from '../motion';
 import { ThemedText } from '../themed-text';
+import { useScreenInsets } from './use-screen-size';
 
 interface ScreenHeaderProps {
   left?: ReactNode;
@@ -65,7 +65,7 @@ export function ScreenHeader({
   right,
 }: ScreenHeaderProps) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
+  const insets = useScreenInsets();
   const k = theme.motion.glide.title;
   const main = (
     <Title
@@ -206,7 +206,7 @@ function Chevron({ open }: { open: boolean }) {
 
 export function useHeaderBottom(): number {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
+  const insets = useScreenInsets();
   return insets.top + theme.layout.headerOffset + theme.layout.iconButtonSize;
 }
 

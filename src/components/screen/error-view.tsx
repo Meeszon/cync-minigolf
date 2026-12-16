@@ -1,11 +1,11 @@
 import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/theme-provider';
 
 import { PrimaryButton } from '../buttons/primary-button';
 import { Screen } from './screen';
 import { TitleBlock } from './title-block';
+import { useScreenInsets } from './use-screen-size';
 
 interface ErrorViewProps {
   title: string;
@@ -17,7 +17,7 @@ interface ErrorViewProps {
 /** A calm stop on the ground when a screen fails, with one way on. */
 export function ErrorView({ title, line, retryLabel, onRetry }: ErrorViewProps) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
+  const insets = useScreenInsets();
   const inset = theme.layout.screenInset;
   return (
     <Screen>
