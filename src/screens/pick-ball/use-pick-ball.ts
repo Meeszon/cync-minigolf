@@ -73,6 +73,7 @@ export function usePickBall({
   // The latest state and round, readable in callbacks without re-creating them.
   const current = useRef<PickState>(initial);
   const round = useRef({ seats, players });
+  const joinWhenSeated = useRef(false);
   useEffect(() => {
     round.current = { seats, players };
   }, [players, seats]);
@@ -152,6 +153,7 @@ export function usePickBall({
     if (phase === 'seating' || phase === 'group') {
       // The ball stays yours: it was locked in when you went on.
       if (!send({ type: 'back' })) return;
+      joinWhenSeated.current = false;
       clear();
       Keyboard.dismiss();
       toast.hide();
@@ -170,6 +172,18 @@ export function usePickBall({
       if (!result.ok) toast.show(t().error.unreachable);
     });
   }, [clear, hero, later, onLeave, releaseBall, send, toast]);
+
+  const join = useCallback(async () => {
+    if (current.current.phase === 'seating') {
+      joinWhenSeated.current = true;
+      return;
+    }
+    if (!send({ type: 'join' })) return;
+    Keyboard.dismiss();
+    const ok = await flushNames();
+    send({ type: 'joinDone' });
+    if (ok) onJoin();
+  }, [flushNames, onJoin, send]);
 
   const typeName = useCallback((name: string) => send({ type: 'typed', name }), [send]);
 
@@ -193,16 +207,14 @@ export function usePickBall({
     if (!send({ type: 'seat' })) return;
     clear();
     hero.toSeat(ball);
-    later(PICK_TIMING.seated, () => send({ type: 'seated' }));
-  }, [clear, hero, later, nameBall, send, toast]);
-
-  const join = useCallback(async () => {
-    if (!send({ type: 'join' })) return;
-    Keyboard.dismiss();
-    const ok = await flushNames();
-    send({ type: 'joinDone' });
-    if (ok) onJoin();
-  }, [flushNames, onJoin, send]);
+    joinWhenSeated.current = false;
+    later(PICK_TIMING.seated, () => {
+      send({ type: 'seated' });
+      if (!joinWhenSeated.current) return;
+      joinWhenSeated.current = false;
+      void join();
+    });
+  }, [clear, hero, join, later, nameBall, send, toast]);
 
   return { state, picked, tapSeat, confirm, back, typeName, continueOn, join };
 }

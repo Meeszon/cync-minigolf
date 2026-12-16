@@ -187,6 +187,19 @@ describe('usePickBall', () => {
     expect(result.current.state.phase).toBe('group');
   });
 
+  it('joins once seated when Join the round is tapped while the ball rolls to its seat', async () => {
+    const { result, props } = await setup({});
+    await act(() => result.current.tapSeat('blue'));
+    await act(() => result.current.confirm());
+    await wait(PICK_TIMING.landed);
+    await act(() => result.current.typeName('Sam'));
+    await act(() => result.current.continueOn());
+    await act(() => result.current.join());
+    expect(props.onJoin).not.toHaveBeenCalled();
+    await wait(PICK_TIMING.seated);
+    expect(props.onJoin).toHaveBeenCalledTimes(1);
+  });
+
   it('goes back up to Your name from Your group, keeping the ball', async () => {
     const ps = players({ blue: { claimed: true, named: true, name: 'Sam' } });
     const initial = { ...initialPickState, phase: 'group' as const, selected: 'blue', name: 'Sam' };
