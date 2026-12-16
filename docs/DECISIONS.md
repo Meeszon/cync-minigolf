@@ -484,3 +484,16 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Stats:** a history that got no answer shows "Couldn't load the stats." with Try again instead of an endless empty ground.
 - **Web loads every screen up front** (`asyncRoutes: false`): split per route, a screen not yet opened could not load offline and fell to Something went wrong. About 0.5 MB more on the first load; the App Clip is unaffected.
 - **Dev:** Dev panel › Connection drops and restores the fake backend's one network (round, Order and Stats together).
+
+**Screen sizes: more room, not a bigger design (owner, 2026-12-16):** every layout was tuned on the iPhone 13 mini (375×812, safe area 50 top, 34 bottom). On the web at Pixel 9 size (412×923) the header touched the top edge, the nav did not adapt and the round's parts sat out of place. The owner: bigger screens get more room, with sizes as on the mini and the extra space shared out so parts keep their places, "but some things will need to get a bit bigger".
+
+- **The mini is the reference and stays pixel-identical.** Everything below is a no-op at 375×812 with its real insets.
+- **Safe area with a floor** (`theme/screen-size.ts`, `minInsets`): a screen reporting no inset (desktop web, Android Chrome, phones without a notch or home bar) still keeps 17 on top and 16 at the bottom, so the header sits 24 off the top and the nav 24 off the bottom. Expo-router gives the web zero insets, so the web gets its own `SafeAreaProvider` (`components/screen/safe-area.web.tsx`) and iOS Safari reads its notch and home bar.
+- **Scale:** the lesser of width and height between the insets against the mini's, never under 1 (Pixel 9 about 1.10, Pro Max about 1.15).
+- **Growth is modest and capped:** `grow(size, scale, { share, max })` takes a share of the scale (default half, at most +10%). The nav grows by half the scale, at most 6% (ring 58 → 62 on a Pro Max), its rings and row keeping their gaps; the header and its buttons keep their size.
+- **Extra height is shared out:** `roomY` is the height beyond the mini's between the insets; `spread(room, weights)` splits it between a screen's named gaps by weight, never below the mini's.
+- **Adopting it in a screen** (one line each):
+  - insets: `useScreenInsets()` in place of `useSafeAreaInsets()`;
+  - header and nav room: `useHeaderBottom()` and `useBottomNavSpace()` already follow the rule;
+  - extra room: `const { roomY, scale } = useScreenSize()`, then `spread(roomY, { … })` for the screen's gaps;
+  - a hero that may grow: `grow(size, scale)` with the screen's own cap in its `*-layout.ts`.
