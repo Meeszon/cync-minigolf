@@ -50,7 +50,6 @@ export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrd
   const money = cartMoney(order);
   const view = yourOrderView(menu, order, money);
   const [listRef, onScroll] = useListScroll(filled, scrollY);
-  // The store's refusal can be about closing the tab instead.
   const [failed, setFailed] = useState(false);
   if (failed && current.refused === null) setFailed(false);
   const refused = failed ? order.refused : null;

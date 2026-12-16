@@ -233,7 +233,6 @@ export function PickBallScreen({
                 ? () => void flow.continueOn()
                 : () => void flow.confirm()
           }
-          // Dimmed but still tappable: a tap points at what's missing.
           dimmed={grouping ? false : away ? typed === '' : !flow.picked}
           accessibilityHint={away && !grouping && typed === '' ? copy.pickBall.noName : undefined}
           testID="pick-ball-button"

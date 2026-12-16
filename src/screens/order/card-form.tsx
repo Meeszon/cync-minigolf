@@ -28,7 +28,6 @@ interface CardFormProps {
   onBack: () => void;
 }
 
-// Card details stay in this form and go only to the payment provider.
 export function CardForm({ open, onAdd, onBack }: CardFormProps) {
   const copy = useCopy().order;
   const words = copy.cardForm;

@@ -1,7 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, type Ref } from 'react';
 import { Text } from 'react-native';
 
-// Each round-screen test file points its jest.mock factories here, so they share one instance.
 const dialCalls: { kind: 'place' | 'roll' | 'spin' | 'glyphs'; seat: number }[] = [];
 const coupon = { waits: false, keptPlaying: 0 };
 

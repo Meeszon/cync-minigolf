@@ -58,7 +58,6 @@ export function PlaceSheet({ open, onClose, onScan }: PlaceSheetProps) {
               title={row.title}
               line={row.line}
               height={layout.placeHeight}
-              // Not the kept table: the tick goes to your pick as the sheet leaves.
               selected={row.info ? undefined : (row.place === 'table') === (table !== null)}
               onPress={row.info ? undefined : () => pick(row.place)}
               testID={`place-${row.place}`}

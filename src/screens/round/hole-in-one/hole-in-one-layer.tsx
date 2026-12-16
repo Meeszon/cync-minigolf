@@ -134,7 +134,6 @@ export const HoleInOneLayer = memo(function HoleInOneLayer({
           reduced={reduced}
           layout={layout}
           top={titleTop}
-          // Never the player's colour: it read badly on the phone.
           color={kind === 'coupon' ? holeInOneColors.onDim : theme.colors.text}
           aceLine={kind === 'later' ? content.aceLine : null}
         />

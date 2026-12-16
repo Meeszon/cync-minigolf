@@ -41,7 +41,6 @@ function TabSteps({ open, paying, onClose, onCards }: TabSheetProps & { paying: 
   const closeTab = useOrder((s) => s.closeTab);
   const [closing, setClosing] = useState(false);
   const [tip, setTip] = useState<number>(FIRST_TIP);
-  // The store's refusal can be about an order instead.
   const [failed, setFailed] = useState(false);
   const [closed, setClosed] = useState<ClosedTab | null>(null);
   if (failed && refused === null) setFailed(false);
