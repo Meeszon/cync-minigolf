@@ -4,7 +4,7 @@ import { expectOnTop, tap } from './tap';
 // The desk round at 20× plays 18 holes in about 2½ minutes.
 const ROUND_MS = 5 * 60_000;
 
-test('a whole round: Join → Pick your ball → Your group → the round → Results → Share → Join', async ({
+test('a whole round: Join → Which course → Pick your ball → Your group → the round → Results → Share → Join', async ({
   app,
 }) => {
   test.setTimeout(ROUND_MS + 3 * 60_000);
@@ -15,6 +15,9 @@ test('a whole round: Join → Pick your ball → Your group → the round → Re
     await tap(button('Round code. Tap to type it.'));
     const pad = app.getByLabel('Number pad');
     for (const digit of '1234') await tap(pad.getByRole('button', { name: digit, exact: true }));
+    await expect(screen('pick-course-screen')).toBeVisible({ timeout: 15_000 });
+    await expectOnTop(screen('pick-course-screen'));
+    await tap(screen('play-course-button'));
     await expect(screen('pick-ball-screen')).toBeVisible({ timeout: 15_000 });
     await expectOnTop(screen('pick-ball-screen'));
   });

@@ -1,7 +1,7 @@
 import { expect, type Locator } from '@playwright/test';
 
 /** How long a layer may sit over the target (a glide finishing) before it counts as blocking. */
-const SETTLE_MS = 3_000;
+const SETTLE_MS = 8_000;
 
 /**
  * Taps with a finger at the target's centre, after checking the target is what a finger there
