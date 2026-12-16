@@ -6,12 +6,9 @@ import type { FontFace } from './font-faces';
 
 interface FontMetrics {
   unitsPerEm: number;
-  /** hhea: the line box iOS lays a line out in. */
   ascender: number;
   descender: number;
-  /** hhea; 0 unless given. Part of the line box when no lineHeight is set. */
   lineGap?: number;
-  /** OS/2 sCapHeight. */
   capHeight: number;
 }
 
@@ -39,7 +36,6 @@ const newKansas = (capHeight: number): FontMetrics => ({
   capHeight,
 });
 
-/** From the font files' head, hhea and OS/2 tables. */
 export const fontMetrics: Readonly<Record<FontFace, FontMetrics>> = {
   Unbounded_400Regular: unbounded,
   Unbounded_500Medium: unbounded,
@@ -70,15 +66,11 @@ export const fontMetrics: Readonly<Record<FontFace, FontMetrics>> = {
   'AreaNormal-Extrablack': area,
 };
 
-/** Web font kits' families (`Typeface.webFaces`), by the face they are; measured per weight. */
 const webFontMetrics: Record<string, FontMetrics> = {};
 
 const webFaceKey = (family: string, weight: TextStyle['fontWeight']) => `${family} ${weight}`;
 
-/**
- * A kit face as the browser sets it, in em: Windows lays some fonts out on their win metrics rather
- * than hhea, and each weight has its own capitals.
- */
+// Windows lays some kit fonts out on their win metrics rather than hhea.
 export function setWebMetrics(
   { family, weight }: WebFontFace,
   measured: { ascender: number; descender: number; capHeight: number },
@@ -94,7 +86,6 @@ export function setWebMetrics(
   };
 }
 
-/** Of the first family in a CSS list: the one drawn whenever a web font kit is in use. */
 function metricsOf({ fontFamily, fontWeight }: TextStyle): FontMetrics | undefined {
   const first = fontFamily?.split(',')[0]?.trim();
   if (first === undefined) return undefined;
@@ -105,22 +96,17 @@ function metricsOf({ fontFamily, fontWeight }: TextStyle): FontMetrics | undefin
   );
 }
 
-/** Em, down positive, from the line box's middle to a capital's ink centre. */
 export function capCentreOffset(metrics: FontMetrics): number {
   const { unitsPerEm, ascender, descender, capHeight } = metrics;
   return (-descender - ascender + capHeight) / 2 / unitsPerEm;
 }
 
-/** Points down that put a capital's ink on its line box's middle; 0 for an unknown font. */
 export function capCentreNudge({ fontFamily, fontWeight, fontSize = 14 }: TextStyle): number {
   const metrics = metricsOf({ fontFamily, fontWeight });
   return metrics ? Math.round(capCentreOffset(metrics) * fontSize * 100) / 100 : 0;
 }
 
-/**
- * The font's own line box. A Text in a box shorter than this is measured and drawn only as tall
- * as the box on iOS, which cuts its glyphs off at the bottom; giving it this height keeps them.
- */
+// iOS draws a Text only as tall as a box shorter than its font's line box, cutting the glyphs off.
 export function lineBoxHeight({
   fontFamily,
   fontWeight,
@@ -132,10 +118,7 @@ export function lineBoxHeight({
   return Math.round(((ascender - descender + lineGap) / unitsPerEm) * fontSize * 100) / 100;
 }
 
-/**
- * Centres a lone capital in any font. No lineHeight: one under the font's own box makes iOS skip
- * RN's centring offset. No letter-spacing: iOS adds it after the last letter too.
- */
+// No lineHeight: iOS then skips RN's centring offset. No letter-spacing: iOS adds it after the last letter.
 export function centredGlyphStyle(base: TextStyle): TextStyle {
   const { fontFamily, fontSize = 14, fontWeight, textTransform } = base;
   const offset = capCentreNudge({ fontFamily, fontWeight, fontSize });
@@ -151,10 +134,7 @@ export function centredGlyphStyle(base: TextStyle): TextStyle {
   };
 }
 
-/**
- * Centres lining digits like centredGlyphStyle (their tops sit within 0.15 pt of the cap height in
- * every display face), keeping tracking and making up for the space iOS adds after the last digit.
- */
+// iOS adds letter-spacing after the last digit too; that space is made up for.
 export function centredNumberStyle(base: TextStyle): TextStyle {
   const { fontFamily, fontSize = 14, fontWeight, letterSpacing = 0 } = base;
   const offset = capCentreNudge({ fontFamily, fontWeight, fontSize });

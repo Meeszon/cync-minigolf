@@ -3,8 +3,6 @@ import type { Venue } from '../types';
 
 const monogramBox = { x: 118.95, y: 0, width: 40.48, height: 30.49 };
 
-// The site's dark teal (#2E4042) with the green of its pines and fairways, the ground's top only as
-// light as keeps cream text at 7:1; sheets, card and cup derive from it as for the other venues.
 export const sandvalley: Venue = {
   id: 'sandvalley',
   name: 'Sand Valley',
@@ -25,7 +23,6 @@ export const sandvalley: Venue = {
       sheet: { colors: ['#326562', '#2A5653'], positions: [0, 1] },
     },
     type: {
-      // One weight: its contrast and size carry the hierarchy, as the site's regular headings do.
       display: {
         faces: {
           400: 'DMSerifDisplay_400Regular',
@@ -37,7 +34,6 @@ export const sandvalley: Venue = {
         capsTracking: 0.1,
         fixedTracking: true,
       },
-      // DM Serif's hairlines thin out at score sizes; the site sets its figures in its sans too.
       figures: {
         faces: {
           400: 'Rubik_500Medium',
@@ -60,7 +56,6 @@ export const sandvalley: Venue = {
         capsTracking: 0.1,
         fixedTracking: true,
       },
-      // A step lighter than nominal, so Rubik's labels stand clear of the text.
       body: {
         faces: {
           400: 'HankenGrotesk_400Regular',
@@ -76,7 +71,6 @@ export const sandvalley: Venue = {
     // OPEN: Sand Valley logo
     logo: { source: require('../../../assets/brand/sandvalley/logo.svg'), width: 279, height: 80 },
     ball: {
-      // Stroke is CYNC's 12 scaled by the monogram's 40.48 / 915.
       mark: { paths: sandValleyMonogramPaths, box: monogramBox, size: 0.5209, stroke: 0.53 },
       seatMark: { paths: sandValleyMonogramPaths, box: monogramBox, size: 0.552, stroke: 0 },
     },

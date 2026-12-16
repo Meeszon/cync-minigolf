@@ -7,9 +7,7 @@ import type { CourseId } from './types';
 export const COURSE_KEY = 'venue.course';
 
 export interface CourseState {
-  /** The last course picked on this phone; null: none yet. */
   courseId: CourseId | null;
-  /** The saved pick has been read, so the first frame shows the right ground. */
   ready: boolean;
   pick: (id: CourseId) => void;
 }

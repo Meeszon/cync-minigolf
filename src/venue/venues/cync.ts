@@ -28,14 +28,12 @@ export const cync: Venue = {
     },
     logo: { source: require('../../../assets/brand/cync/logo.svg'), width: 330, height: 330 },
     ball: {
-      // 430 of the 512 px print.
       mark: {
         paths: cyncLogoPaths,
         box: { x: 0, y: 0, width: 915, height: 624 },
         size: 0.5209,
         stroke: 12,
       },
-      // The box is centred on the sparkle.
       seatMark: {
         paths: [cyncSparkle],
         box: { x: 286, y: -6, width: 342, height: 342 },

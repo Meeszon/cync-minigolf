@@ -13,7 +13,6 @@ const newKansas: Typeface = {
   fixedTracking: true,
 };
 
-// Tap Ins sets its type heavier than the nominal weight (the venue's own CSS weight ranges).
 export const tapins: Venue = {
   id: 'tapins',
   name: 'Tap Ins',
@@ -60,14 +59,12 @@ export const tapins: Venue = {
     // OPEN: Tap Ins logo.
     logo: { source: require('../../../assets/brand/tapins/logo.svg'), width: 472, height: 472 },
     ball: {
-      // 330 of the 512 px print; stroke is CYNC's 12 scaled by 158 / 915.
       mark: {
         paths: tapinsMarkPaths,
         box: { x: 15.5, y: 22, width: 472, height: 472 },
         size: 0.3996,
         stroke: 2.07,
       },
-      // 0.9 × the CYNC sparkle's size.
       seatMark: {
         paths: tapinsMarkPaths,
         box: { x: 15.5, y: 22, width: 472, height: 472 },

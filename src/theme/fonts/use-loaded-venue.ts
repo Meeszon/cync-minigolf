@@ -8,7 +8,6 @@ import type { Venue, VenueId } from '@/venue/types';
 import { licensedFontAssets } from './licensed-fonts';
 import { loadWebFonts } from './web-fonts';
 
-// A slow kit shows the stand-ins first and swaps in when it lands.
 const WEB_FONT_WAIT_MS = 2500;
 
 function withoutWebFonts(venue: Venue): Venue {
@@ -23,7 +22,6 @@ function withoutWebFonts(venue: Venue): Venue {
   return { ...venue, brand: { ...brand, type } };
 }
 
-/** Returns the previous venue until the fonts are ready, so a switch never shows unloaded fonts. */
 export function useLoadedVenue(venueId: VenueId): Venue | null {
   const [loaded, setLoaded] = useState<Venue | null>(null);
 

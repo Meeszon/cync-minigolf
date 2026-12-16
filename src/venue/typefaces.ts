@@ -1,7 +1,5 @@
 import type { Typeface } from './types';
 
-// Shared by CYNC and PAR.
-
 export const unboundedDisplay: Typeface = {
   faces: {
     400: 'Unbounded_400Regular',

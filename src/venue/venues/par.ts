@@ -2,8 +2,6 @@ import { parLogoPaths } from '../marks/par-paths';
 import type { Venue, VenueCourse } from '../types';
 import { lexendBody, unboundedDisplay, unboundedLabel } from '../typefaces';
 
-// Sheets are the ground's top colour × 1.12 and × 0.95, as for the other venues; the cup's edge is
-// the ground's middle a little lighter.
 const fern: VenueCourse = {
   id: 'fern',
   name: 'Fern',
@@ -52,7 +50,6 @@ export const par: Venue = {
   currency: 'USD',
   brand: {
     appName: 'PAR Minigolf',
-    // Fern's until a course is picked.
     colors: fern.colors,
     gradients: fern.gradients,
     type: {
@@ -63,14 +60,12 @@ export const par: Venue = {
     },
     logo: { source: require('../../../assets/brand/par/logo.svg'), width: 158, height: 115 },
     ball: {
-      // 430 of the 512 px print; stroke is CYNC's 12 scaled by 158 / 915.
       mark: {
         paths: parLogoPaths,
         box: { x: 0, y: 0, width: 157.64, height: 114.3 },
         size: 0.5209,
         stroke: 2.07,
       },
-      // 1.2 × the CYNC sparkle's size.
       seatMark: {
         paths: parLogoPaths,
         box: { x: 0, y: 0, width: 157.64, height: 114.3 },

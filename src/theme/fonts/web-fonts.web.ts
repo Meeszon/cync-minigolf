@@ -41,7 +41,6 @@ function measureFace(face: WebFontFace): void {
   });
 }
 
-/** Links the venue's web font kit and resolves whether all its faces arrived. */
 export function loadWebFonts(venue: Venue): Promise<boolean> {
   const kit = venue.brand.webFontKit;
   const all = Object.values(venue.brand.type).flatMap((type) => Object.values(type.webFaces ?? {}));
@@ -59,7 +58,6 @@ export function loadWebFonts(venue: Venue): Promise<boolean> {
     );
 }
 
-/** The kit's face first, the bundled stand-in after it should the kit go missing. */
 export function webFontStyle(
   typeface: Typeface,
   weight: FontWeight,

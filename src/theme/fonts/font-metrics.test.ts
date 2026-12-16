@@ -16,7 +16,6 @@ describe('fontMetrics', () => {
   });
 
   it('matches the font files', () => {
-    // The licensed files are not in the repo; checked where they are linked.
     const files = [
       ...Object.keys(googleFontFaces).map((face) => [face, googleFontFile(face)] as const),
       ...Object.keys(licensedFontFaces).map((face) => [face, licensedFontFile(face)] as const),
@@ -80,7 +79,6 @@ describe('centredNumberStyle', () => {
     });
     expect(style.lineHeight).toBeUndefined();
     expect(style.letterSpacing).toBe(-0.5);
-    // Unbounded's digits sit mid-line; only the space after the last digit is made up for.
     expect(style.transform).toEqual([{ translateX: -0.25 }]);
   });
 

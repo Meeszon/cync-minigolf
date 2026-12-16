@@ -22,7 +22,7 @@ import { Unbounded_800ExtraBold } from '@expo-google-fonts/unbounded/800ExtraBol
 
 import type { LicensedFontAssets } from './licensed-fonts';
 
-/** Each weight is imported on its own so only the faces in use end up in the bundle. */
+// Each weight imported on its own, so only the faces in use are bundled.
 export const googleFontFaces = {
   Unbounded_400Regular,
   Unbounded_500Medium,
@@ -48,7 +48,6 @@ export const googleFontFaces = {
 
 type GoogleFontFace = keyof typeof googleFontFaces;
 
-/** Licensed faces, each with the free stand-in used when the file is not on this machine. */
 export const licensedFontFaces = {
   'NewKansas-Medium': 'Fraunces_500Medium',
   'NewKansas-SemiBold': 'Fraunces_600SemiBold',
@@ -61,7 +60,6 @@ export const licensedFontFaces = {
 
 type LicensedFontFace = keyof typeof licensedFontFaces;
 
-/** A family's own lighter file beats the stand-in, so one family never mixes in another. */
 const lighterLicensedFace: Partial<Record<LicensedFontFace, LicensedFontFace>> = {
   'AreaNormal-Extrablack': 'AreaNormal-Black',
 };
@@ -69,7 +67,6 @@ const lighterLicensedFace: Partial<Record<LicensedFontFace, LicensedFontFace>> =
 export type FontFace = GoogleFontFace | LicensedFontFace;
 
 export interface ResolvedFontFace {
-  /** Registered under this and used as `fontFamily`. */
   family: string;
   asset: number;
 }
@@ -95,7 +92,6 @@ export function resolveFontFace(face: FontFace, licensed: LicensedFontAssets): R
   return { family: fallback, asset: googleFontFaces[fallback] };
 }
 
-/** Drawn by Skia from the file for the ball print, never registered for text. */
 const ballOnlyFontFaces = { Unbounded_800ExtraBold } as const;
 
 export type BallFontFace = FontFace | keyof typeof ballOnlyFontFaces;

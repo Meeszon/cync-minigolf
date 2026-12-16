@@ -1,4 +1,3 @@
-// The SV monogram of the sandvalley.com logo in one colour, in the logo's 278.93 x 79.8 artwork box.
 import type { MarkPath } from '../types';
 
 export const sandValleyMonogramPaths: readonly MarkPath[] = [
