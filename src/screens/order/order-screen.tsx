@@ -66,6 +66,7 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
           <SideGlideView place={reviewing ? -1 : 0} style={StyleSheet.absoluteFill}>
             <OrderMenu
               away={reviewing}
+              covered={sheet !== null}
               couponPrint={couponPrint}
               onOpen={setSheet}
               onReview={() => setReviewing(true)}

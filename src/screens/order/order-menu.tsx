@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useShallow } from 'zustand/react/shallow';
@@ -20,16 +21,18 @@ import { OrderPill } from './order-pill';
 import { OrderStatus } from './order-status';
 import { statusView, type StatusTile } from './order-view';
 import { useMenuScroll } from './use-menu-scroll';
+import { useKept } from './use-kept';
 import { useTicketMotion } from './use-ticket-motion';
 
 interface OrderMenuProps {
   away: boolean;
+  covered: boolean;
   couponPrint: string | null;
   onOpen: (sheet: StatusTile['opens']) => void;
   onReview: () => void;
 }
 
-export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProps) {
+export function OrderMenu({ away, covered, couponPrint, onOpen, onReview }: OrderMenuProps) {
   const theme = useTheme();
   const headerBottom = useHeaderBottom();
   const navSpace = useBottomNavSpace();
@@ -44,6 +47,12 @@ export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProp
     })),
   );
   const menu = useOrder(menuOf);
+  const status = useMemo(
+    () => statusView(menu, { tab, paid, table, round }),
+    [menu, tab, paid, table, round],
+  );
+  // A status that enters under a sheet can stay unpainted on iOS until the next touch.
+  const shownStatus = useKept(status, !covered);
   const money = useOrder(cartMoney);
   const coupon = round?.coupon ?? false;
   const ticket = useTicketMotion(coupon, away);
@@ -99,7 +108,7 @@ export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProp
         >
           <View style={{ paddingTop: contentTop, paddingHorizontal: inset }}>
             <View onLayout={onStatusLayout}>
-              <OrderStatus view={statusView(menu, { tab, paid, table, round })} onOpen={onOpen} />
+              <OrderStatus view={shownStatus} onOpen={onOpen} />
             </View>
             <CouponTicket
               shown={coupon}
