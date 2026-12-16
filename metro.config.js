@@ -10,6 +10,12 @@ linkLicensedFonts();
 
 const config = getDefaultConfig(__dirname);
 
+// Agent worktrees each hold a full copy of the app and node_modules; watching them times Metro out.
+config.resolver.blockList = [].concat(
+  config.resolver.blockList ?? [],
+  /[/\\]\.claude[/\\]worktrees[/\\].*/,
+);
+
 const resolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const resolution = (resolveRequest ?? context.resolveRequest)(context, moduleName, platform);
