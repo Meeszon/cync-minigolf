@@ -8,6 +8,7 @@
     />
     <title>%WEB_TITLE%</title>
     <!-- The default venue's ground (CYNC); per-venue builds change these colours and the mark. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#23803F" />
     <meta name="color-scheme" content="dark" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -31,10 +32,12 @@
         overscroll-behavior: none;
         -webkit-tap-highlight-color: transparent;
       }
+      /* A page gliding in from the side would otherwise widen the phone's layout viewport. */
       #root {
         display: flex;
         height: 100%;
         flex: 1;
+        overflow: hidden;
       }
       #splash {
         position: fixed;
