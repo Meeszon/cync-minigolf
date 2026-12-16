@@ -1,5 +1,17 @@
 import { tapinsMarkPaths } from '../marks/tapins-paths';
-import type { Venue } from '../types';
+import type { Typeface, Venue } from '../types';
+
+const newKansas: Typeface = {
+  faces: {
+    400: 'NewKansas-Medium',
+    500: 'NewKansas-SemiBold',
+    600: 'NewKansas-SemiBold',
+    700: 'NewKansas-Bold',
+  },
+  tracking: 0.035,
+  capsTracking: 0.1,
+  fixedTracking: true,
+};
 
 // Tap Ins sets its type heavier than the nominal weight (the venue's own CSS weight ranges).
 export const tapins: Venue = {
@@ -21,17 +33,8 @@ export const tapins: Venue = {
       sheet: { colors: ['#007357', '#00614A'], positions: [0, 1] },
     },
     type: {
-      display: {
-        faces: {
-          400: 'NewKansas-Medium',
-          500: 'NewKansas-SemiBold',
-          600: 'NewKansas-SemiBold',
-          700: 'NewKansas-Bold',
-        },
-        tracking: 0.035,
-        capsTracking: 0.1,
-        fixedTracking: true,
-      },
+      display: newKansas,
+      figures: newKansas,
       label: {
         faces: {
           400: 'AreaNormal-Extrabold',

@@ -20,8 +20,8 @@ interface GlyphFont {
 const fonts = new Map<string, GlyphFont>();
 
 function glyphFace(venue: Venue): ResolvedFontFace {
-  const display = venue.brand.type.display;
-  return resolveBallFontFace(display.ballFace ?? display.faces[700], licensedFontAssets);
+  const figures = venue.brand.type.figures;
+  return resolveBallFontFace(figures.ballFace ?? figures.faces[700], licensedFontAssets);
 }
 
 function glyphFont(venue: Venue): GlyphFont {

@@ -39,10 +39,11 @@ describe('createTheme', () => {
     expect(createTheme(venues.tapins, {}).text.title.fontFamily).toBe('Fraunces_700Bold');
   });
 
-  it('puts display capitals mid-line in every face, as Unbounded sets them', () => {
+  it('puts display capitals and figures mid-line in every face, as Unbounded sets them', () => {
     expect(createTheme(venues.cync, {}).text.keyDigit.transform).toBeUndefined();
     const sandvalley = createTheme(venues.sandvalley, {}).text;
-    expect(sandvalley.keyDigit.transform).toEqual([{ translateY: -0.53 }]);
+    expect(sandvalley.title.transform).toEqual([{ translateY: -0.66 }]);
+    expect(sandvalley.keyDigit.transform).toEqual([{ translateY: 0.2 }]);
     expect(sandvalley.body.transform).toBeUndefined();
   });
 

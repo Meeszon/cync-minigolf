@@ -34,7 +34,8 @@ function textStyle(venue: Venue, spec: TextVariantSpec, licensed: LicensedFontAs
   const tracking = spec.caps ? typeface.capsTracking : typeface.tracking;
   const own = typeface.fixedTracking ? undefined : spec.letterSpacing;
   const fonts = { fontFamily: family, ...webFontStyle(typeface, spec.weight, family) };
-  const nudge = spec.role === 'display' ? capCentreNudge({ ...fonts, fontSize: spec.size }) : 0;
+  const boxed = spec.role === 'display' || spec.role === 'figures';
+  const nudge = boxed ? capCentreNudge({ ...fonts, fontSize: spec.size }) : 0;
   return {
     ...fonts,
     fontSize: spec.size,

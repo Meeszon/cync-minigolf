@@ -20,7 +20,12 @@ export const cync: Venue = {
       ground: { colors: ['#23803F', '#1A6B34', '#0E4321'], positions: [0, 0.45, 1] },
       sheet: { colors: ['#279045', '#1F7C3A'], positions: [0, 1] },
     },
-    type: { display: unboundedDisplay, label: unboundedLabel, body: lexendBody },
+    type: {
+      display: unboundedDisplay,
+      figures: unboundedDisplay,
+      label: unboundedLabel,
+      body: lexendBody,
+    },
     logo: { source: require('../../../assets/brand/cync/logo.svg'), width: 330, height: 330 },
     ball: {
       // 430 of the 512 px print.

@@ -55,7 +55,12 @@ export const par: Venue = {
     // Fern's until a course is picked.
     colors: fern.colors,
     gradients: fern.gradients,
-    type: { display: unboundedDisplay, label: unboundedLabel, body: lexendBody },
+    type: {
+      display: unboundedDisplay,
+      figures: unboundedDisplay,
+      label: unboundedLabel,
+      body: lexendBody,
+    },
     logo: { source: require('../../../assets/brand/par/logo.svg'), width: 158, height: 115 },
     ball: {
       // 430 of the 512 px print; stroke is CYNC's 12 scaled by 158 / 915.

@@ -6,8 +6,11 @@ export type VenueId = 'cync' | 'par' | 'tapins' | 'sandvalley';
 /** Nominal weights; each venue maps them to its own font files (some set heavier). */
 export type FontWeight = 400 | 500 | 600 | 700;
 
-/** display: headings and numbers. label: buttons, short labels, caps. body: running text. */
-export type TextRole = 'display' | 'label' | 'body';
+/**
+ * display: headings. figures: numbers (scores, counts, keys, prices, the ball). label: buttons,
+ * short labels, caps. body: running text.
+ */
+export type TextRole = 'display' | 'figures' | 'label' | 'body';
 
 export interface Typeface {
   faces: Readonly<Record<FontWeight, FontFace>>;
