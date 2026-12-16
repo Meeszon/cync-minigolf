@@ -221,7 +221,7 @@ export function Icon({ name, size, color }: IconProps) {
       strokeWidth={icon.stroke}
       strokeLinecap="round"
       strokeLinejoin="round"
-      accessible={false}
+      aria-hidden
       pointerEvents="none"
     >
       {icon.body}

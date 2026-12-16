@@ -30,7 +30,7 @@ export function ShareGlyph({
       strokeWidth={glyph.stroke}
       strokeLinecap="round"
       strokeLinejoin="round"
-      accessible={false}
+      aria-hidden
       pointerEvents="none"
     >
       {glyph.body}
