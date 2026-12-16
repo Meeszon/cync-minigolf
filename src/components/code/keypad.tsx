@@ -11,7 +11,6 @@ import { ThemedText } from '../themed-text';
 interface KeypadProps {
   onDigit: (digit: string) => void;
   onDelete: () => void;
-  /** The key left of 0, e.g. back to the camera. */
   leftKey?: { icon: IconName; label: string; onPress: () => void };
 }
 

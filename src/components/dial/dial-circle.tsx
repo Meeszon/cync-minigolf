@@ -19,24 +19,19 @@ import { gapArcs, gapHalfAngle } from './dial-gap';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-/** Matches Blink's CSS dashed border: under 3 px, dashes 3× the width and gaps 2×. */
 function cssDashes(width: number): [number, number] {
   return width >= 3 ? [2 * width, width] : [3 * width, 2 * width];
 }
 
 interface DialCircleProps {
-  /** `radius` is the outer edge, like a CSS border box. */
   cx: number;
   cy: number;
   radius: number;
-  /** Leave out the part within this distance of its top point (round the tee)… */
   gap: number;
-  /** …this much of it: 0 closed, 1 the full gap. The ends trim; the dashes stay put. */
   open: DerivedValue<number>;
   hidden?: boolean;
 }
 
-/** The dashed line the balls roll along; memoised so it never redraws while the round plays. */
 export const DialCircle = memo(function DialCircle({
   cx,
   cy,

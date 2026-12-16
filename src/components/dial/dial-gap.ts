@@ -1,23 +1,17 @@
-// Pure worklets: they run on the UI thread while the gap moves, and in unit tests.
-
 const QUARTER = Math.PI / 2;
 
-/** Half the angle to leave out, so nothing is within `gap` of the circle's top point. */
 export function gapHalfAngle(gap: number, radius: number): number {
   'worklet';
   return gap > 0 ? 2 * Math.asin(Math.min(1, gap / (2 * radius))) : 0;
 }
 
 interface GapArcs {
-  /** From the gap's right end to 3 o'clock; empty when closed. */
   head: string;
   headOffset: number;
-  /** From 3 o'clock round to the gap's left end, or the whole circle when closed. */
   tail: string;
   tailOffset: number;
 }
 
-/** Offset so the dashes sit where a whole circle's do: as the gap moves, only its ends trim. */
 export function gapArcs(c: number, r: number, half: number, period: number): GapArcs {
   'worklet';
   const wrap = (d: number) => ((d % period) + period) % period;

@@ -13,13 +13,11 @@ import { bezier, evenWhenReduced } from './easing';
 import type { GlideDirection } from './glide';
 
 interface GlideSwapOptions {
-  /** Share of the distances: 1 for content, 0.5 for titles. */
   k?: number;
   inDelay?: number;
   inDuration?: number;
 }
 
-/** Vertical Glide for content that swaps in place on one screen. It mounts without motion. */
 export function useGlideSwap(
   visible: boolean,
   dir: GlideDirection,
@@ -46,8 +44,7 @@ export function useGlideSwap(
       shown.set(withTiming(0, { ...evenWhenReduced, duration, easing }));
       y.set(withTiming(-glide.away * travel * dir, { ...evenWhenReduced, duration, easing }));
     }
-    // `dir` is read when `visible` changes; it does not start a swap by itself.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `dir` is read when `visible` changes
   }, [visible]);
 
   return useAnimatedStyle(() => ({

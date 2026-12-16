@@ -1,5 +1,3 @@
-// What the score grid shows, picked from the game state; the words come in as `copy`.
-
 import {
   colorsOf,
   initialOf,
@@ -14,16 +12,13 @@ import type { ScoreColumn, ScoreRow } from './score-grid';
 import type { ScoreCell } from './score-tile';
 
 export interface ScoresView {
-  /** In turn order, as the hole's list. */
   columns: ScoreColumn[];
   rows: ScoreRow[];
   holes: number;
-  /** Null before or after the round. */
   current: number | null;
   accessibilityLabel: string;
 }
 
-/** Where a player is on the hole being played, for VoiceOver. */
 export type ScoresPlayerStatus = 'putting' | 'toPlay' | 'played';
 
 export interface ScoresCopy {
@@ -36,7 +31,6 @@ export interface ScoresCopy {
     status: ScoresPlayerStatus | null;
     hole: number | null;
   }) => string;
-  /** `vsPar` only for a finished tile with vs par on. */
   cell: (said: {
     name: string;
     state: ScoreCell['state'];
@@ -45,26 +39,19 @@ export interface ScoresCopy {
   }) => string;
   row: (hole: number, current: boolean, cells: string[]) => string;
   grid: (holes: number, current: number | null) => string;
-  /** "−2", "E", "+1". */
   vsPar: (diff: number) => string;
 }
 
-/**
- * playing: on the hole and not done (the live ball even at 0, or strokes counted out of turn);
- * empty: not reached, or left with no strokes (a skipped hole, which a fix fills in later).
- */
 export function cellOf(score: HoleScore | undefined, live: boolean): ScoreCell['state'] {
   if (!score) return 'empty';
   if (score.finish !== null) return score.strokes > 0 ? 'done' : 'empty';
   return live || score.strokes > 0 ? 'playing' : 'empty';
 }
 
-/** 1 (the brightest) to 5: by strokes, or with vs par on by strokes − par (−2 or better is 1). */
 export function heatOf(strokes: number, par: number, vsPar: boolean): number {
   return Math.max(1, Math.min(5, vsPar ? strokes - par + 3 : strokes));
 }
 
-/** With `vsPar`, a finished tile shows and is coloured by its vs par; a live tile keeps its count. */
 export function scoresView(
   game: GameState,
   round: Round,

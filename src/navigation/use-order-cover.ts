@@ -6,13 +6,8 @@ import { motion } from '@/theme/motion';
 
 import { openOrder, orderPage, useOrderPage } from './order-page';
 
-/** Order has come all the way in; till then the screen under it keeps still, not re-rendering. */
 const SETTLED_AFTER_MS = motion.glide.in;
 
-/**
- * Opens Order over this screen, whose content glides out and back in as Order comes and goes.
- * `onStats`: this screen's way to Stats, for Order's Stats tab (none on Stats: Order just closes).
- */
 export function useOrderCover(glide: GlideScreen, onStats?: () => void) {
   const navigation = useNavigation();
   const open = useOrderPage((s) => s.open);
@@ -26,9 +21,7 @@ export function useOrderCover(glide: GlideScreen, onStats?: () => void) {
     if (!closing) return;
     const coveredByMe = mine.current;
     mine.current = false;
-    // Stats glides in over the content, still out; it comes back as Stats goes.
     if (orderPage.getState().toStats && onStats && navigation.isFocused()) onStats();
-    // Whatever happened underneath meanwhile, the content is put back for when this screen shows.
     else if (coveredByMe) glide.uncover(1);
   }, [open, glide, navigation, onStats]);
 
@@ -42,7 +35,6 @@ export function useOrderCover(glide: GlideScreen, onStats?: () => void) {
   return { covered, open: cover };
 }
 
-/** True once `on` has held through the glide in; false at once when it goes. */
 function useSettled(on: boolean): boolean {
   const [settled, setSettled] = useState(on);
   if (!on && settled) setSettled(false);

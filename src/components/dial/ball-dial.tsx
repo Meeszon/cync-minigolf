@@ -40,31 +40,20 @@ export { DIAL_PRINT_SCALE } from './dial-seat';
 
 const DIAL_SEATS = 6;
 
-/** Seen a little from above; every pose has pitch = restPitch, so a ball at rest shows its print straight on. */
 export const DIAL_PITCH = 0.35;
-/** Every ball rolls as if this radius, whatever its drawn size. */
 const ROLL_RADIUS = 72;
-/** Changes the print on a still ball in view. */
 const TUMBLE = { turns: 1, duration: 760, tilt: 0.25 };
 
 export interface DialBall {
-  /** 0–5, fixed for the round. */
   seat: number;
   color: string;
 }
 
 export interface BallDialHandle {
-  /** With a glyph, that shows at once too. */
   place: (seat: number, spot: DialSpot, glyph?: string) => void;
-  /** `fromRest`: the ball's live spot until now. */
   roll: (seat: number, to: DialSpot, fromRest: number, duration: number) => void;
   spin: (seat: number, turns: number, heading: number, tilt: number, duration: number) => void;
-  /** Prints to show in turn ("0" is the logo). A count never changes while it faces you. */
   glyphs: (seat: number, queue: readonly string[]) => void;
-  /**
-   * Calls `onStill` once the ball is still, so another canvas can take it over from exactly where
-   * it is. The taker hides it here (pose opacity) while it draws it itself.
-   */
   lend: (seat: number, onStill: (pose: SharedValue<BallPose>) => void) => void;
 }
 
@@ -86,10 +75,6 @@ function useSeatPoses(): SharedValue<BallPose>[] {
   return useMemo(() => [a, b, c, d, e, f], [a, b, c, d, e, f]);
 }
 
-/**
- * One UI-thread frame callback runs only while something moves or a print waits, and only while
- * focused. Reduce Motion: a roll or tumble jumps to its end, and a new print shows at once.
- */
 export const BallDial = memo(
   forwardRef(function BallDial(
     { art, balls, geometry, style }: BallDialProps,
@@ -129,7 +114,7 @@ export const BallDial = memo(
       [geo, poses, tracks],
     );
 
-    // Bumped by each command, so an idle report from before a newer command doesn't switch off.
+    // Bumped per command, so an idle report from an older command doesn't switch off.
     const generation = useRef(0);
     const frameRef = useRef<ReturnType<typeof useFrameCallback> | null>(null);
     const idle = useCallback((gen: number) => {
@@ -137,7 +122,6 @@ export const BallDial = memo(
     }, []);
     const seenGeneration = useSharedValue(0);
     const rotation = useSharedValue<number[]>(Array(9).fill(0));
-    // Seat to lend once still, or -1.
     const lending = useSharedValue(-1);
     const lendCallbacks = useRef(new Map<number, (pose: SharedValue<BallPose>) => void>());
     const lent = useCallback(

@@ -7,14 +7,11 @@ import { ThemedText } from './themed-text';
 
 interface PillProps {
   label: string;
-  /** White with ink text; else clear. */
   filled?: boolean;
   variant: TextVariant;
   height: number;
-  /** `minWidth` keeps a one-digit label round. */
   padX?: number;
   minWidth?: number;
-  /** The label's colour when clear. */
   color?: string;
   style?: StyleProp<ViewStyle>;
 }

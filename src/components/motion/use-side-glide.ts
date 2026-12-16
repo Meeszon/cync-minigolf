@@ -11,18 +11,14 @@ import { motion } from '@/theme/motion';
 
 import { bezier, evenWhenReduced } from './easing';
 
-/** Where a layer is: showing (0), or away to the left or right of the one that shows. */
 export type Place = -1 | 0 | 1;
 
 interface SideGlideOptions {
-  /** Share of the distances: 1 for content, 0.5 for titles. */
   k?: number;
   inDelay?: number;
-  /** Out of sight (a page covers the screen): a swap jumps, also as the cover lifts. */
   hidden?: boolean;
 }
 
-/** Glides a layer out towards its new side, and back in from the side it was on. */
 export function useSideGlide(place: Place, options: SideGlideOptions = {}) {
   const { k = 1, inDelay = motion.glide.gap, hidden = false } = options;
   const reduceMotion = useReducedMotion();

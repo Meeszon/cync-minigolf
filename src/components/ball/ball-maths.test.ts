@@ -37,12 +37,10 @@ describe('sphere', () => {
       const c = markCentre(m);
       expect(c.x).toBeCloseTo(0, 6);
       expect(c.y).toBeCloseTo(0, 6);
-      // The print's up stays straight up: not turned away towards the top.
       const up = ballToView(m, [0, 1, 0]);
       expect(up[0]).toBeCloseTo(0, 6);
       expect(up[1]).toBeCloseTo(1, 6);
     }
-    // Seen a little from above: as it rolls, the print rises towards the sides (a smile).
     expect(markCentre(rotation(Math.PI / 2, p.pitch, 0, p.restPitch)).y).toBeGreaterThan(0.3);
   });
 
@@ -62,10 +60,9 @@ describe('sphere', () => {
   });
 
   it('moves the mark the way each angle says', () => {
-    expect(markCentre(rotation(0.5)).x).toBeGreaterThan(0); // yaw: right
-    expect(markCentre(rotation(0, 0.5)).y).toBeLessThan(0); // pitch: down
-    expect(markCentre(rotation(0, 0, 0, 0, [1, 0, 0], 0.6)).y).toBeLessThan(0); // looks down
-    // Roll turns the mark's up direction counter-clockwise.
+    expect(markCentre(rotation(0.5)).x).toBeGreaterThan(0);
+    expect(markCentre(rotation(0, 0.5)).y).toBeLessThan(0);
+    expect(markCentre(rotation(0, 0, 0, 0, [1, 0, 0], 0.6)).y).toBeLessThan(0);
     const up = ballToView(rotation(0, 0, 0.5), [0, 1, 0]);
     expect(up[0]).toBeLessThan(0);
   });
@@ -76,7 +73,6 @@ describe('sphere', () => {
   });
 
   it('turns the mark in the direction a tumble heads', () => {
-    // heading 0 (right): the axis is (0, 1, tilt); the front travels right.
     const m = rotation(0, 0, 0, 0, [0, 1, 0], 0.4);
     expect(markCentre(m).x).toBeGreaterThan(0);
   });
@@ -90,16 +86,12 @@ describe('sphere', () => {
 
   it('maps the print onto the front, upright, and follows the ball as it turns', () => {
     expect(printAt(rotation(), [0, 0, 1])).toEqual([0.5, 0.5]);
-    // Above the centre of the ball is the top half of the print (v < 0.5).
     expect(printAt(rotation(), sphereAt(0, 0.3)!)![1]).toBeLessThan(0.5);
-    // Beyond the print's reach there is no print.
     expect(printAt(rotation(), sphereAt(0.7, 0)!)).toBeNull();
-    // Turned right, the print's centre is seen to the right of the ball's centre.
     const m = rotation(0.3);
     const centre = ballToView(m, [0, 0, 1]);
     expect(printAt(m, centre)![0]).toBeCloseTo(0.5);
     expect(centre[0]).toBeGreaterThan(0);
-    // Round the back, none of it shows.
     expect(printAt(rotation(Math.PI), [0, 0, 1])).toBeNull();
   });
 });

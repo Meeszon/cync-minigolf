@@ -7,7 +7,6 @@ import { Ball } from './ball';
 import { useBallArt } from './ball-art';
 import { restingPose } from './pose';
 
-/** Draws one tiny, near-invisible ball so the GPU has compiled the shader before a screen needs it. */
 export function BallWarmup() {
   // Mounted late so it never holds up the screen's first frame.
   const [ready, setReady] = useState(false);

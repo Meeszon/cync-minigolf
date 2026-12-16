@@ -26,25 +26,18 @@ import { useScreenInsets } from './use-screen-size';
 interface ScreenHeaderProps {
   left?: ReactNode;
   title: string;
-  /** Which way a changed title glides in place. */
   titleDir?: GlideDirection;
-  /** A title with the same key changes without the swap. Defaults to the title itself. */
   titleKey?: string;
-  /** The title is a switch: a chevron shows beside it. */
   chevron?: boolean;
-  /** What the switch opens is open: the chevron is turned over. */
   open?: boolean;
   onTitlePress?: () => void;
   titleAccessibilityLabel?: string;
-  /** The title's button, to give it focus back. */
   titleRef?: Ref<HostInstance>;
-  /** The title of a page beside this one; `onSide` glides it in from the right as the title goes left. */
   sideTitle?: string;
   onSide?: boolean;
   right?: ReactNode;
 }
 
-/** Keeps a missing side button's space, so the title stays centred. */
 function Slot({ children }: { children?: ReactNode }) {
   const { layout } = useTheme();
   return <View style={{ width: layout.iconButtonSize }}>{children}</View>;
@@ -111,7 +104,6 @@ export function ScreenHeader({
   );
 }
 
-/** A title that glides in place when its key changes. */
 function Title({
   title,
   dir,

@@ -26,19 +26,15 @@ interface SeatBallProps {
   width: number;
   labelGap: number;
   label: string;
-  /** Another phone has this ball: greyed out, but it still takes a tap. */
   taken?: boolean;
   picked?: boolean;
-  /** The ring goes at once instead of fading (a 3D ball takes over the spot). */
   ringInstant?: boolean;
-  /** The 3D ball is drawn over this spot instead. */
   ballHidden?: boolean;
   onPress?: () => void;
   accessibilityLabel: string;
   testID?: string;
 }
 
-/** A ball in its seat with its label. The selection ring leaves quicker than it came. */
 export function SeatBall({
   art,
   color,

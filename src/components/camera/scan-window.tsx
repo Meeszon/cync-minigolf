@@ -17,7 +17,6 @@ import { Icon } from '../icon';
 import { bezier } from '../motion';
 import { ThemedText } from '../themed-text';
 
-// The corner marks are drawn in the artboard window's units.
 const ART = 318;
 const CORNERS = [
   { d: 'M22 68 V42 A20 20 0 0 1 42 22 H68', x: 1, y: 1 },
@@ -35,17 +34,13 @@ interface ScanWindowProps {
   cameraOn: boolean;
   access: CameraAccess;
   locked: boolean;
-  /** Not while a code is checked, or while typing. */
   scanning: boolean;
-  /** The camera picture runs; off while the window is put away. */
   active: boolean;
-  /** How far the corners close on a find, in the artboard window's units. */
   lockTravel?: number;
   onEnable: () => void;
   onScanned: (data: string) => void;
 }
 
-/** The camera window; after a no, "Enable camera" opens Settings, as iOS does not ask twice. */
 export function ScanWindow({
   size,
   cameraOn,
@@ -155,7 +150,6 @@ export function ScanWindow({
   );
 }
 
-/** True while `shown`, and for `ms` after, so the picture fades out instead of cutting. */
 function useFadingOut(shown: boolean, ms: number) {
   const [wasShown, setWasShown] = useState(shown);
   const [fading, setFading] = useState(false);

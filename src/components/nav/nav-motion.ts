@@ -5,7 +5,6 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { bezier, evenWhenReduced } from '../motion/easing';
 
-/** Follows `to` over the nav's tab timing, under Reduce Motion too; the first value shows at once. */
 export function useNavFade(to: number) {
   const theme = useTheme();
   const value = useSharedValue(to);
@@ -21,7 +20,6 @@ export function useNavFade(to: number) {
   return value;
 }
 
-/** 0 to 1 while a nav tab is held, for PressableScale's onPressIn and onPressOut. */
 export function useNavPress() {
   const theme = useTheme();
   const pressed = useSharedValue(0);

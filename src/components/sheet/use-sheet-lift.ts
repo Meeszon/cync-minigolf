@@ -7,7 +7,6 @@ import { useKeyboardHeight } from '../motion/use-keyboard-height';
 import { useScreenInsets } from '../screen/use-screen-size';
 import { sheetLayout } from './sheet-layout';
 
-/** Rests a sheet just above the keyboard, or as high as fits under the status bar. */
 export function useSheetLift() {
   const { layout } = useTheme();
   const insets = useScreenInsets();

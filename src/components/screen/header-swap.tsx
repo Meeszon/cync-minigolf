@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { FadeSwapView } from '../motion';
 
-/** Two buttons in one spot: the one going fades out as the other fades in, so it's never empty. */
 export function HeaderSwap({
   swapped,
   before,

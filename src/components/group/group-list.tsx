@@ -32,7 +32,6 @@ interface GroupListProps {
   bottom: number;
   geometry: GroupGeometry;
   copy: GroupListCopy;
-  /** Your group during the round: your own row is a field too, and rows have no entrance. */
   round?: boolean;
 }
 
@@ -149,10 +148,6 @@ export function GroupList({
   );
 }
 
-/**
- * Opens at once, shuts once the parts have glided out: off Your group nothing in it can show in
- * any frame, whatever its parts' own styles are doing.
- */
 function useGate(visible: boolean) {
   const theme = useTheme();
   const open = useSharedValue(visible ? 1 : 0);

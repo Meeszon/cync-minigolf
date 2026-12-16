@@ -17,16 +17,12 @@ interface ChoiceRowProps {
   title: string;
   line?: string;
   height: number;
-  /** Leave out for a row that is no choice. */
   selected?: boolean;
-  /** An empty spot instead of a white circle. */
   dashed?: boolean;
-  /** Leave out for a row that only tells. */
   onPress?: () => void;
   testID?: string;
 }
 
-/** A row in a sheet's list: a circle, one or two lines, and a tick for the one picked. */
 export function ChoiceRow({
   mark,
   title,
@@ -79,7 +75,6 @@ function Tick({ shown }: { shown: boolean }) {
   );
 }
 
-/** Fades in what marks the picked one. */
 export function usePickedFade(picked: boolean) {
   const opacity = useSharedValue(picked ? 1 : 0);
   useEffect(() => {

@@ -20,9 +20,7 @@ import { useShake } from '../motion/use-shake';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-/** When each step of the code-accepted sequence starts, in ms after the code is right. */
 const ACCEPTED = {
-  /** Between one box turning white and the next. */
   stagger: 50,
   merge: 420,
   disc: 540,
@@ -31,9 +29,7 @@ const ACCEPTED = {
 interface CodeBoxesProps {
   value: string;
   length?: number;
-  /** Rings the box the next digit goes in. */
   typing: boolean;
-  /** Goes up by one per wrong code; each bump shakes the row. */
   shakeCount: number;
   accepted: boolean;
   onPress?: () => void;
@@ -208,7 +204,6 @@ function AcceptedDisc({ shown, size }: { shown: boolean; size: number }) {
   }, [motion, progress, reduceMotion, shown, tick]);
 
   const discStyle = useAnimatedStyle(() => ({
-    // Fully opaque early in the scale-up.
     opacity: Math.min(1, progress.get() * 2.6),
     transform: reduceMotion ? [] : [{ scale: 0.4 + 0.6 * progress.get() }],
   }));

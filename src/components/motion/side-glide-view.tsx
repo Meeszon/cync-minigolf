@@ -14,7 +14,6 @@ interface SideGlideViewProps {
   children: ReactNode;
 }
 
-/** Away, it takes no touches and VoiceOver skips it. */
 export function SideGlideView({
   place,
   k,

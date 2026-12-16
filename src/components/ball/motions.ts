@@ -1,42 +1,42 @@
-// Motions are plain data so they can cross to the UI thread. Each starts from the ball's current
-// pose, so one can interrupt another.
+// Plain data, so a motion can cross to the UI thread.
 
-import { clamp01, easeGlide, easeOut, easeSpin, lerp, progress, smoothstep } from '../motion/easing';
+import {
+  clamp01,
+  easeGlide,
+  easeOut,
+  easeSpin,
+  lerp,
+  progress,
+  smoothstep,
+} from '../motion/easing';
 import type { BallPose } from './pose';
 
 const TAU = 2 * Math.PI;
 
-/** Centre and diameter, in points. */
 export interface BallSpot {
   x: number;
   y: number;
   size: number;
 }
 
-/** The lean of a rising ball's spin axis, random each time. */
 export interface Wobble {
-  /** 1 or -1: which way it spins. */
   direction: number;
   pitch: number;
   roll: number;
 }
 
 export type BallMotion =
-  /** Runs until another motion starts. */
   | { type: 'sway' }
   | { type: 'riseAndSpin'; to: BallSpot; wobble: Wobble }
   | { type: 'riseBack'; to: BallSpot; wobble: Wobble }
   | { type: 'toSeat'; to: BallSpot; seatMark?: number }
   | { type: 'fromSeat'; to: BallSpot };
 
-// In seconds.
 const RISE = { fade: [0.02, 0.2], move: 0.36, glide: 0.92, spin: 1.06 } as const;
 export const RISE_BACK = { glide: 0.62, spin: 0.7, fadeOut: [0.7, 0.84], end: 0.9 } as const;
 export const SEAT = { to: 1.0, from: 0.8 } as const;
-/** The logo tipped a touch towards you. */
 export const NAME_PITCH = 0.06;
 
-/** Seconds; Infinity for one that runs until replaced. */
 export function motionDuration(m: BallMotion): number {
   'worklet';
   switch (m.type) {
@@ -58,7 +58,6 @@ function wholeTurn(angle: number): number {
   return Math.round(angle / TAU) * TAU;
 }
 
-/** Writes the pose at t into `p`; undriven fields keep `s`'s values. True once it is over. */
 export function applyMotion(m: BallMotion, t: number, s: BallPose, p: BallPose): boolean {
   'worklet';
   const end = motionDuration(m);

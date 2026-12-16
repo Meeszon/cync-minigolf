@@ -15,7 +15,6 @@ interface SheetStackProps {
   children: ReactNode;
 }
 
-/** A sheet's parts under its caps title; a `SheetBox` among them gives way when it gets long. */
 export function SheetStack({ title, line, children }: SheetStackProps) {
   return (
     <View style={styles.stack}>
@@ -38,14 +37,11 @@ function SmallLine({ children }: { children: string }) {
 }
 
 interface SheetBoxProps {
-  /** Tall rows, which bring their own room. */
   rows?: boolean;
-  /** A small line right under the box. */
   note?: string;
   children: ReactNode;
 }
 
-/** The dark box a sheet's list or sums sit in. */
 export function SheetBox({ rows = false, note, children }: SheetBoxProps) {
   const theme = useTheme();
   const box = (
@@ -65,7 +61,6 @@ export function SheetBox({ rows = false, note, children }: SheetBoxProps) {
   );
 }
 
-/** The buttons at a sheet's foot, with a note about them on top. */
 export function SheetButtons({ children }: { children: ReactNode }) {
   return <View style={styles.buttons}>{children}</View>;
 }

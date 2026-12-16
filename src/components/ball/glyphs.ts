@@ -1,5 +1,3 @@
-// Glyphs are drawn once per face, white on transparent; the shader tints them.
-
 import { Skia, type SkFont, type SkImage, type SkTypeface } from '@shopify/react-native-skia';
 import { assetUri } from '@/components/asset-uri';
 import { resolveBallFontFace, type ResolvedFontFace } from '@/theme/fonts/font-faces';
@@ -8,24 +6,19 @@ import type { Venue } from '@/venue/types';
 
 import { PRINT_PIXELS } from './print-layout';
 
-/** One size fits every venue's display face: their digits all stand 273–309 px tall at 380. */
 const GLYPH_PX = 380;
-/** A glyph with wider ink is drawn smaller so it stays on the print. */
 const GLYPH_MAX_INK = 0.9 * PRINT_PIXELS;
 
 interface GlyphFont {
   typeface: SkTypeface | null;
   font: SkFont | null;
   loading: Promise<SkTypeface | null>;
-  /** Loading has finished, either way. */
   settled: boolean;
   images: Map<string, SkImage>;
 }
 
-/** By font family (the resolved face's name). */
 const fonts = new Map<string, GlyphFont>();
 
-/** The face a venue's ball glyphs are drawn in. */
 function glyphFace(venue: Venue): ResolvedFontFace {
   const display = venue.brand.type.display;
   return resolveBallFontFace(display.ballFace ?? display.faces[700], licensedFontAssets);
@@ -61,23 +54,14 @@ function glyphFont(venue: Venue): GlyphFont {
   return entry;
 }
 
-/**
- * Loads the venue's glyph font. Resolves to null if it cannot (the balls then show logos).
- * Loading the same face again returns the same promise.
- */
 export function loadGlyphFont(venue: Venue): Promise<SkTypeface | null> {
   return glyphFont(venue).loading;
 }
 
-/** Whether loading the venue's glyph font has finished, either way. */
 export function glyphFontSettled(venue: Venue): boolean {
   return glyphFont(venue).settled;
 }
 
-/**
- * The print image for a digit or initial, or null while the font loads (or failed). "0" is not a
- * glyph: a ball with no putts shows the venue's logo.
- */
 export function glyphPrint(venue: Venue, text: string): SkImage | null {
   if (text === '' || text === '0') return null;
   const entry = glyphFont(venue);
@@ -97,7 +81,6 @@ export function glyphPrint(venue: Venue, text: string): SkImage | null {
   const paint = Skia.Paint();
   paint.setColor(Skia.Color('white'));
   paint.setAntiAlias(true);
-  // Centred on the advance horizontally (like CSS text-align), on the ink vertically.
   const width = font.getGlyphWidths(font.getGlyphIDs(text)).reduce((sum, w) => sum + w, 0);
   const ink = font.measureText(text);
   const x = PRINT_PIXELS / 2 - width / 2;

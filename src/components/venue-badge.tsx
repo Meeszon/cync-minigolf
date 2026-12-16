@@ -5,11 +5,9 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { useRoundButtonLook } from './buttons/round-icon-button';
 
-/** The venue's mark in a round header button's circle. */
 export function VenueBadge() {
   const look = useRoundButtonLook();
   return (
-    // Decorative: the title beside it already says where you are.
     <View
       pointerEvents="none"
       accessibilityElementsHidden

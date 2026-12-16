@@ -8,7 +8,6 @@ import { useGlideSwap } from './use-glide-swap';
 interface GlideSwapViewProps extends ViewProps {
   visible: boolean;
   dir: GlideDirection;
-  /** Share of the distances: 1 for content, 0.5 for titles. */
   k?: number;
   inDelay?: number;
   style?: StyleProp<ViewStyle>;

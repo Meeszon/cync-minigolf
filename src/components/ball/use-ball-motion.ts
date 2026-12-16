@@ -18,16 +18,11 @@ interface RunningMotion {
 }
 
 interface BallMotionControls {
-  /** Starts from wherever the ball is now, replacing any running motion. */
   play: (motion: BallMotion, onDone?: () => void) => void;
   stop: () => void;
   place: (pose: BallPose) => void;
 }
 
-/**
- * A UI-thread frame callback writes the pose only while a motion runs and the screen is focused.
- * Reduce Motion: a motion jumps to its end, and the sway stays still.
- */
 export function useBallMotion(initial: BallPose): [SharedValue<BallPose>, BallMotionControls] {
   const pose = useSharedValue<BallPose>(initial);
   const running = useSharedValue<RunningMotion | null>(null);

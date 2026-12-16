@@ -12,16 +12,13 @@ interface BallDotProps {
   ring?: boolean;
   ringWidth?: number;
   glyph?: TextVariant;
-  /** A default drop shadow; `shadow` overrides it. */
   raised?: boolean;
   shadow?: string;
-  /** A ring with a gap outside the dot (whoever's turn it is). */
   outline?: boolean;
 }
 
 const OUTLINE = { width: 2, gap: 2 };
 
-/** A player's ball in lists: a plain view, no shader. */
 export function BallDot({
   color,
   size = 28,

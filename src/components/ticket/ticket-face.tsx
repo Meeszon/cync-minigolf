@@ -11,7 +11,6 @@ import { useTheme } from '@/theme/theme-provider';
 import { ticketColors, ticketParts, type TicketSize } from './ticket-layout';
 import { TicketPaper } from './ticket-paper';
 
-/** The ticket's width wherever it shows: the screen less its insets. */
 export function useTicketWidth(): number {
   const theme = useTheme();
   const window = useWindowDimensions();
@@ -25,11 +24,9 @@ interface TicketFaceProps {
   name: string;
   line: string;
   used: boolean;
-  /** Drawn over the paper, under the words. */
   children?: ReactNode;
 }
 
-/** The Free drink card at any size, in a box of `width` × `size.height` that its parent gives it. */
 export const TicketFace = memo(function TicketFace({
   size,
   width,
@@ -142,7 +139,6 @@ function UsedMark({ used, print, size }: { used: boolean; print: string; size: n
             fill="none"
             stroke={ticketColors.dash}
             strokeWidth={2}
-            // 12 even dashes round the circle.
             strokeDasharray={(Math.PI * (size - 2)) / 24}
           />
         </Svg>

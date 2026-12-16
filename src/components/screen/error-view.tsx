@@ -14,7 +14,6 @@ interface ErrorViewProps {
   onRetry: () => void;
 }
 
-/** A calm stop on the ground when a screen fails, with one way on. */
 export function ErrorView({ title, line, retryLabel, onRetry }: ErrorViewProps) {
   const theme = useTheme();
   const insets = useScreenInsets();

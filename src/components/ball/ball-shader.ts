@@ -1,12 +1,8 @@
-// The golf ball as a Skia runtime shader: drawn per pixel, so it stays round and sharp at any size.
-
 import { PRINT_REACH } from './sphere';
 
-/** Sin and cos of the hole-in-one camera's tilt over the green. */
 const CAM_S = 0.5;
 const CAM_C = Math.sqrt(1 - CAM_S * CAM_S);
 
-/** The key light in view space, and in the ground's frame (for the cup). */
 const LIGHT = [-0.55, 0.68, 0.48];
 const LIGHT_GROUND = (() => {
   const v = [LIGHT[0], LIGHT[1] * CAM_S - LIGHT[2] * CAM_C, LIGHT[1] * CAM_C + LIGHT[2] * CAM_S];
@@ -16,10 +12,7 @@ const LIGHT_GROUND = (() => {
 
 const f = (x: number) => x.toFixed(6);
 
-/**
- * `print`/`seatPrint` are white masks covering ±PRINT_REACH × printScale of the ball's front.
- * `ballFromView` is the turn M uploaded row-major: SkSL reads it column-major as Mᵀ (view → ball).
- */
+// ballFromView is uploaded row-major; SkSL reads it column-major, as its transpose.
 export function ballShaderSource(dimpleRadius: number): string {
   return `
 uniform shader dimples;
@@ -161,7 +154,5 @@ half4 main(float2 xy) {
 `;
 }
 
-/** The cup's centre sits this many ball radii below the ball's centre on screen. */
 export const CUP_DROP = CAM_C;
-/** The cup's ellipse is this squashed (seen at the camera's tilt). */
 export const CUP_SQUASH = CAM_S;

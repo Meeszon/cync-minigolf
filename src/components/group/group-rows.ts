@@ -1,21 +1,16 @@
 import { cleanName, colorsOf, type Ball, type BallId, type Player } from '@/domain';
 
-/** joined: claimed on another phone, only they name it; open: unclaimed, any phone names it. */
 type GroupRowKind = 'you' | 'joined' | 'open';
 
 export interface GroupRow {
   ball: BallId;
   colorName: string;
-  /** The logo color printed on it. */
   print: string;
   kind: GroupRowKind;
-  /** The player's name: the typed one, or the ball's color. */
   name: string;
-  /** Somebody typed a name. */
   named: boolean;
 }
 
-/** The rows of Your group: this phone's ball first, then the others in group order. */
 export function groupRows(
   balls: readonly Ball[],
   players: readonly Player[],
@@ -37,15 +32,10 @@ export function groupRows(
   return [...mine, ...rows.filter((r) => r.kind !== 'you')];
 }
 
-/** What an open seat's field holds when nobody is typing in it. */
 export function fieldValue(row: GroupRow): string {
   return row.named ? row.name : '';
 }
 
-/**
- * Whether your own row is a field, and whether an emptied field keeps its name (mid-round, so a
- * slip never renames a player to a colour on everyone's scoreboard).
- */
 export interface NamingRules {
   you: boolean;
   keepOnEmpty: boolean;
@@ -58,7 +48,6 @@ export function isNameField(row: GroupRow, rules: NamingRules = ONBOARDING_NAMIN
   return row.kind === 'open' || (rules.you && row.kind === 'you');
 }
 
-/** What leaving a name field does with what was typed. Two players may share a name. */
 export type NameCommit = { type: 'keep' } | { type: 'send'; name: string };
 
 export function commitName(
@@ -75,7 +64,6 @@ export function commitName(
   return { type: 'send', name };
 }
 
-/** Where Return jumps: the next empty name field, or none. `typed` is what's in the fields. */
 export function nextEmptySeat(
   rows: readonly GroupRow[],
   after: BallId,
@@ -89,14 +77,11 @@ export function nextEmptySeat(
   return next?.ball ?? null;
 }
 
-/** The list's words, from the screen. */
 export interface GroupListCopy {
   title: string;
   line: string;
-  /** VoiceOver: the list. */
   list: string;
   you: string;
   joinedTag: (named: boolean) => string;
-  /** VoiceOver: a name field, your own or an open seat's. */
   fieldLabel: (colorName: string, yours: boolean) => string;
 }

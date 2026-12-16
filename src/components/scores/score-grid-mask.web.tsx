@@ -17,10 +17,7 @@ import { edgeFades, scoresLayout, type ScoreGridMetrics } from './score-grid-lay
 
 const MaskTarget = createContext<RefObject<ComponentRef<typeof View> | null> | null>(null);
 
-/**
- * The web has no mask views, so the mask becomes a CSS mask on the content: either a plain View
- * whose backgroundImage is the mask, or a mask part that paints itself onto `MaskTarget`.
- */
+// The web has no mask views, so the mask becomes a CSS mask on the content.
 export function MaskedView({
   maskElement,
   style,
@@ -43,7 +40,6 @@ function stillMask(element: ReactElement): string | null {
   return typeof image === 'string' ? image : null;
 }
 
-/** Fades the scrolling columns at the card's edges, and the tiles at the hole numbers. */
 export function EdgeMask({ x, metrics }: { x: SharedValue<number>; metrics: ScoreGridMetrics }) {
   const target = useContext(MaskTarget);
   const { fadeStart, fadeEnd } = scoresLayout;
@@ -60,7 +56,6 @@ export function EdgeMask({ x, metrics }: { x: SharedValue<number>; metrics: Scor
   return null;
 }
 
-/** The three strips of the native mask, each a row: hidden lead, start fade, whole, end fade. */
 function edgeLayers(metrics: ScoreGridMetrics, start: number, end: number): MaskLayer[] {
   const { fadeStart, fadeEnd, headHeight, holeColumn } = scoresLayout;
   const strip = (lead: number, top: number, height?: number): MaskLayer => ({

@@ -11,10 +11,6 @@ import {
 const SHAKE = [-8, 7, -5, 3, 0];
 const SHAKE_MS = 360;
 
-/**
- * Shakes sideways each time `count` goes up; fire `haptics.error` with it. Under reduced motion
- * nothing moves: the error line that comes with it says enough.
- */
 export function useShake(count: number) {
   const reduceMotion = useReducedMotion();
   const x = useSharedValue(0);

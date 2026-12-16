@@ -20,17 +20,14 @@ import { PressableScale } from './pressable-scale';
 interface PrimaryButtonProps {
   label: string;
   onPress: () => void;
-  /** Not ready yet, but it still takes a tap so the screen can say what is missing. */
   dimmed?: boolean;
   accessibilityHint?: string;
   height?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
-  /** Drawn instead of the label (which VoiceOver still reads), for a label driven from outside. */
   labelContent?: ReactNode;
 }
 
-/** A new label cross-fades in place, so it reads as the same button. */
 export function PrimaryButton({
   label,
   onPress,

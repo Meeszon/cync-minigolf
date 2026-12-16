@@ -41,13 +41,11 @@ function view(...steps: Step[]) {
   return scoresView(gameState(round, events(steps), { strokeCap: 9 }), round, t().scores);
 }
 
-/** `n` strokes and in. */
 const holeOut = (hole: number, ball: BallId, n: number): Step[] => [
   ...Array.from({ length: n }, (): Step => ['stroke', hole, ball]),
   ['holed', hole, ball],
 ];
 
-/** Hole 1: blue in 2, red in 3, pink in 1 (a hole in one); then everyone on hole 2. */
 const firstHole: Step[] = [
   ['tee', 1, 'blue'],
   ...holeOut(1, 'blue', 2),
@@ -90,7 +88,6 @@ describe('scoresView', () => {
 
   it('totals: vs par so far from the game state, faded for whoever still has to play', () => {
     const v = view(...firstHole, ...holeOut(2, 'blue', 2), ['stroke', 2, 'red']);
-    // Blue: 2 (E) + 2 on a par 3 = −1, done with hole 2. Red: +1, playing. Pink: −1, to play.
     expect(v.columns.map((c) => [c.vsPar, c.pending])).toEqual([
       ['−1', false],
       ['+1', true],
@@ -100,7 +97,6 @@ describe('scoresView', () => {
 
   it('places only count holes everyone is done with, so going first never puts you ahead', () => {
     const v = view(...firstHole, ...holeOut(2, 'blue', 1));
-    // Blue's hole in one on 2 does not count yet: pink (−1 on hole 1) still leads.
     expect(v.columns.map((c) => [c.name, c.place, c.first])).toEqual([
       ['Blue', '2nd', false],
       ['Red', '3rd', false],
@@ -121,7 +117,6 @@ describe('scoresView', () => {
   });
 
   it('leaves a skipped hole empty', () => {
-    // Red is seen on hole 2 without finishing hole 1: it left hole 1 with no strokes.
     const v = view(['tee', 1, 'blue'], ...holeOut(1, 'blue', 2), ['tee', 2, 'red']);
     expect(v.rows[0].cells[1].state).toBe('empty');
   });
@@ -160,7 +155,6 @@ describe('scoresView', () => {
       t().scores,
       { vsPar: true },
     );
-    // Hole 1 is a par 2: blue 2 (E), red 3 (+1), pink 1 (−1).
     expect(v.rows[0].cells.map((c) => [c.label, c.heat])).toEqual([
       ['E', 3],
       ['+1', 4],

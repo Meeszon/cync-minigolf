@@ -1,8 +1,6 @@
-// The hole-in-one cup as a Skia runtime shader. Everything scales with the hole as it opens.
-
 import { HOLE_IN_ONE } from './hole-in-one';
 
-/** Must match ball-shader.ts: camera tilt (sin, cos) and key light in the ground's frame. */
+// Must match ball-shader.ts.
 const S = 0.5;
 const C = Math.sqrt(1 - S * S);
 const LIGHT = [-0.55, 0.68, 0.48];
@@ -12,16 +10,10 @@ const LIGHT_GROUND = (() => {
   return v.map((x) => x / l);
 })();
 
-/** How far round the hole the cup's image reaches, in ball radii (its halo). */
 export const CUP_MARGIN = 1.25;
-/** How deep the white band reaches, in ball radii. */
 const CUP_BAND = 0.6;
-/** Lip line widths are in units of a 56 pt ball radius. */
 const CUP_UNIT = 56;
-/**
- * Screen pixels every edge fades over, computed from the drawn size since runtime shaders have
- * no fwidth. One pixel reads hard on a 3× screen.
- */
+// Runtime shaders have no fwidth, so edges fade over this many screen pixels.
 const CUP_SOFT = 1.5;
 
 const f = (x: number) => x.toFixed(6);

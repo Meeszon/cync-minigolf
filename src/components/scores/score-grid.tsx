@@ -25,28 +25,21 @@ export interface ScoreColumn {
   name: string;
   initial: string;
   color: string;
-  /** Whoever's turn it is. */
   active: boolean;
   vsPar: string;
   place: string;
   first: boolean;
-  /** Still to play the current hole. */
   pending: boolean;
   accessibilityLabel: string;
 }
 
 export interface ScoreRow {
   hole: number;
-  /** The hole being played. */
   current: boolean;
-  /** Not reached yet. */
   later: boolean;
-  /** Played or being played, in a round still on: a tap can open it to fix a score. */
   fixable: boolean;
-  /** In the columns' order. */
   cells: ScoreCell[];
   accessibilityLabel: string;
-  /** Changes whenever anything in the row does, so a row redraws only then. */
   signature: string;
 }
 
@@ -55,7 +48,7 @@ interface ScoreGridProps {
   rows: readonly ScoreRow[];
   metrics: ScoreGridMetrics;
   accessibilityLabel: string;
-  /** A fixable row takes a tap; keep it the same function, or every row redraws. */
+  // Keep it the same function, or every row redraws.
   onRowPress?: (hole: number) => void;
   rowHint?: string;
 }
@@ -73,7 +66,6 @@ export const ScoreGrid = memo(function ScoreGrid({
     x.set(event.contentOffset.x);
   });
 
-  // Spans the whole card: heads and totals scroll to its left edge; tiles are masked at the numbers.
   const viewport = scoresLayout.holeColumn + metrics.scrollerWidth;
   const players = (
     <View
@@ -164,8 +156,6 @@ const HoleColumn = memo(function HoleColumn({
   x: SharedValue<number>;
 }) {
   const theme = useTheme();
-  // This piece of the band joins the tiles' band at rest and fades once they scroll either way
-  // (including the bounce past the start).
   const bandFade = scoresLayout.bandFade;
   const band = useAnimatedStyle(() => ({
     opacity: 1 - Math.min(1, Math.abs(x.get()) / bandFade),
@@ -328,7 +318,6 @@ const GridRow = memo(
     a.hint === b.hint,
 );
 
-/** Its left end rounds in step with the hole column's piece fading out. */
 function RowBand({ x }: { x: SharedValue<number> }) {
   const { bandRadius, bandFade } = scoresLayout;
   const ends = useAnimatedStyle(() => {

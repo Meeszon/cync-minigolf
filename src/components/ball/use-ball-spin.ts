@@ -25,18 +25,11 @@ import {
 } from './spin';
 
 interface BallSpinControls {
-  /** Lets the finger spin the ball (true) or not; a running spin carries on. */
   setEnabled: (on: boolean) => void;
-  /** Rolls home over `seconds` while a motion takes the ball elsewhere. */
   glideHome: (seconds: number) => void;
-  /** Logo forward at once. */
   reset: () => void;
 }
 
-/**
- * A finger turns the ball (the pose's extra turn) on the UI thread; the frame callback runs only
- * while it is spinning or can be spun. Each whole turn ticks, but not the glide home.
- */
 export function useBallSpin(pose: SharedValue<BallPose>) {
   const spin = useSharedValue(restingSpin());
   const enabled = useSharedValue(false);

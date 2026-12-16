@@ -1,16 +1,12 @@
 import { heatTile, scoresColors } from './heat';
 import { edgeFades, scoreGridMetrics, scoresLayout } from './score-grid-layout';
 
-// The artboard: 390 wide, the card 16 in from each side; under the header (98) by 18 to 8 above
-// the nav (738): 116 to 730.
 const artboard = { width: 390 - 32, height: 730 - 116, layout: scoresLayout };
-// The 13 mini: 375 wide; header ends at 101, nav top 812 − 34 − 72 = 706.
 const mini = { width: 375 - 32, height: 706 - 8 - 119, layout: scoresLayout };
 
 describe('scoreGridMetrics', () => {
   it('closes the rows up on the 13 mini so the card still fits above the nav', () => {
     const m = scoreGridMetrics({ ...mini, holes: 18, players: 4 });
-    // 35 points short: two points off each row.
     expect(m.rowHeight).toBe(21);
     expect(m.tileHeight).toBe(18);
     expect(m.height).toBeLessThanOrEqual(mini.height);
@@ -33,7 +29,6 @@ describe('scoreGridMetrics', () => {
 
   it('shares the width between up to 3 players, and nothing scrolls', () => {
     const m = scoreGridMetrics({ ...artboard, holes: 18, players: 3 });
-    // 358 − 40 for the holes = 318; less the end padding (8) and two gaps of 6.
     expect(m.columnWidth).toBeCloseTo((318 - 8 - 12) / 3);
     expect(m.columnGap).toBe(6);
     expect(m.scrolls).toBe(false);
@@ -45,13 +40,11 @@ describe('scoreGridMetrics', () => {
   it('keeps 84 per column from 4 players and scrolls sideways, resting on a column', () => {
     const four = scoreGridMetrics({ ...artboard, holes: 18, players: 4 });
     expect(four).toMatchObject({ columnWidth: 84, columnGap: 4, scrolls: true });
-    // 4 × 84 + 3 × 4 + 8 = 356 in 318.
     expect(four.contentWidth).toBe(356);
     expect(four.maxScroll).toBe(38);
     expect(four.snapOffsets).toEqual([0, 38]);
 
     const six = scoreGridMetrics({ ...mini, holes: 18, players: 6 });
-    // 6 × 84 + 5 × 4 + 8 = 532 in 303.
     expect(six.maxScroll).toBe(229);
     expect(six.snapOffsets).toEqual([0, 88, 176, 229]);
   });

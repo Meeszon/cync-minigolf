@@ -4,16 +4,11 @@ import { AppState, Linking } from 'react-native';
 
 import type { CameraAccess } from './scan-window';
 
-/**
- * The camera comes on only when asked for (iOS asks the first time) and goes off in the
- * background. Permission is checked again when the app comes back (e.g. from Settings).
- */
 export function useCamera(turnOn: () => void, turnOff: () => void) {
   const [permission, request, check] = useCameraPermissions();
   const granted = permission?.granted ?? false;
   const askedInSettings = useRef(false);
 
-  // Allowed in Settings after a tap on the window: that tap asked for the camera.
   useEffect(() => {
     if (!granted || !askedInSettings.current) return;
     askedInSettings.current = false;

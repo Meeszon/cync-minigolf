@@ -1,37 +1,24 @@
-/** One object, so a motion writes it in place and the ball redraws once per frame. */
 export interface BallPose {
-  /** Centre of the ball at rest on the ground, in points. */
   x: number;
   y: number;
-  /** Diameter in points. */
   size: number;
-  /** Points above its spot; the shadow shrinks and fades with it. */
   lift: number;
-  /** Radians; see sphere.ts. */
   yaw: number;
   pitch: number;
   roll: number;
-  /** The logo faces you only while `pitch` equals this; `restingPose` sets both. */
   restPitch: number;
-  /** One extra turn about a view-space axis. */
   turnX: number;
   turnY: number;
   turnZ: number;
   turnAngle: number;
-  /** 0 = the 3D ball, 1 = the flat seat ball it turns into. */
   flat: number;
-  /** The flat ball's mark scale relative to a seat's; applies as far as the ball is flat. */
   seatMark: number;
   opacity: number;
-  /** Opacity of the soft shadow on the ground under the ball. */
   shadow: number;
-  /** Height of the ball's centre above the ground, in ball radii: 1 rests on it, less sinks. */
   sink: number;
-  /** Radius of an open hole under the ball, in ball radii: 0 when there is none. */
   hole: number;
 }
 
-/** A ball resting logo forward; pitch defaults to restPitch so the print faces you squarely. */
 export function restingPose(
   x: number,
   y: number,

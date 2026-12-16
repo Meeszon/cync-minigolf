@@ -7,16 +7,10 @@ interface TicketPaperProps {
   shape: TicketShape;
   shadow: TicketShadow;
   paper: string;
-  /** The stub's colour. */
   print: string;
-  /** Drawn over the paper, in the ticket's points. */
   children?: ReactNode;
 }
 
-/**
- * The ticket's paper and its shadow, drawn over the ticket's box and past it for the blur. The
- * shadow has the notches and holes too, so through them you see the ground the ticket shades.
- */
 export const TicketPaper = memo(function TicketPaper({
   shape,
   shadow,

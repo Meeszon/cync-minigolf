@@ -12,7 +12,6 @@ import { useTheme } from '@/theme/theme-provider';
 
 import type { GroupGeometry } from './group-geometry';
 
-// Lifts the list just enough that the row being typed in sits `keyboardGap` above the keyboard.
 export function useListLift(
   geometry: GroupGeometry,
   focusedRow: SharedValue<number>,
@@ -36,7 +35,6 @@ export function useListLift(
       row.set(moving ? withTiming(next, { duration: 250 }) : next);
     },
   );
-  // Once the keyboard is down and Your group has gone, no row is being typed in.
   useAnimatedReaction(
     () => keyboard.get() <= 0 && !active.get(),
     (idle) => {

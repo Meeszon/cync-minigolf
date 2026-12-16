@@ -13,17 +13,12 @@ import { motion } from '@/theme/motion';
 import { bezier, evenWhenReduced } from './easing';
 
 interface FadeSwapOptions {
-  /** Comes in only after what it replaces has started to go. */
   late?: boolean;
-  /** Rises this far as it comes in, and drops as far as it goes. */
   lift?: number;
-  /** Read when `shown` changes: jump without motion (for a layer that is out of sight). */
   instant?: boolean;
-  /** In place of Fix a score's own timings; `delay` is how late a `late` part comes in. */
   timing?: { out: number; in: number; delay: number };
 }
 
-/** Parts that cross-fade in place; the fades overlap so the place is never empty. */
 export function useFadeSwap(shown: boolean, options: FadeSwapOptions = {}) {
   const { late = false, lift = 0, instant = false, timing } = options;
   const reduceMotion = useReducedMotion();
@@ -58,8 +53,7 @@ export function useFadeSwap(shown: boolean, options: FadeSwapOptions = {}) {
       opacity.set(withTiming(0, curve));
       y.set(withTiming(travel, curve));
     }
-    // The options are read when `shown` changes; they start nothing by themselves.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the options are read when `shown` changes
   }, [shown]);
 
   return useAnimatedStyle(() =>
@@ -76,7 +70,6 @@ interface FadeSwapViewProps extends FadeSwapOptions {
   children?: ReactNode;
 }
 
-/** Hidden, it takes no touches and VoiceOver skips it. */
 export function FadeSwapView({
   shown,
   style,

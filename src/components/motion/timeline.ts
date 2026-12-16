@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-/** Under reduced motion the order of things stays but nothing lingers. */
 function reducedDelay(ms: number): number {
   return ms >= 1000 ? 1000 : Math.min(ms, 60);
 }
 
-/** Timed steps, dropped on unmount or `clear`, so a sequence never runs on a screen that is gone. */
 export function useTimeline(reduceMotion: boolean) {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const mounted = useRef(true);

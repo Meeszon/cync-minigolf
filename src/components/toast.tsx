@@ -9,7 +9,6 @@ import { announce } from './announce';
 import { layoutMove } from './motion';
 import { ThemedText } from './themed-text';
 
-/** A new note replaces the one showing and restarts its time. VoiceOver reads each note out. */
 export function useToast() {
   const [message, setMessage] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -40,7 +39,6 @@ export function useToast() {
   return { message, show, hide };
 }
 
-/** `down`: it comes down from above, as a note under the header. */
 function toastIn(reduceMotion: boolean, down: boolean) {
   const from = reduceMotion ? 0 : down ? -motion.toast.from : motion.toast.from;
   return layoutMove(
@@ -52,7 +50,6 @@ function toastIn(reduceMotion: boolean, down: boolean) {
 
 interface ToastProps {
   message: string | null;
-  /** From the bottom of the screen; or `top`, from its top, to hang under the header. */
   bottom?: number;
   top?: number;
   style?: StyleProp<ViewStyle>;

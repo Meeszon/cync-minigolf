@@ -27,7 +27,6 @@ interface DialSeatProps {
   shadow: { shadowX: number; shadowY: number; shadowBlur: number; ball: number };
 }
 
-/** One ball on the dial's canvas, with its shadow. */
 export const DialSeat = memo(function DialSeat({
   art,
   seat,
@@ -40,7 +39,6 @@ export const DialSeat = memo(function DialSeat({
   shadow,
 }: DialSeatProps) {
   const centre = useDerivedValue(() => {
-    // Follows the roll, not the putt's nudge.
     pose.get();
     const t = tracks.get()[seat];
     const g = geo.get();

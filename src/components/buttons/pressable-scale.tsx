@@ -23,16 +23,13 @@ import { bezier, evenWhenReduced } from '../motion/easing';
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 interface PressableScaleProps extends Omit<PressableProps, 'style' | 'children'> {
-  /** How far it shrinks while pressed. */
   press?: 'pill' | 'round' | 'none';
-  /** A fill that fades in while pressed. */
   pressedFill?: string;
   style?: StyleProp<AnimatedStyle<ViewStyle>>;
   children?: ReactNode;
   ref?: Ref<HostInstance>;
 }
 
-/** The press feedback every button shares. Under reduced motion it does not scale; a fill still fades. */
 export function PressableScale({
   press = 'pill',
   pressedFill,

@@ -6,7 +6,6 @@ describe('dial motion', () => {
     startRoll(t, 0, 0, 0, 760);
     expect(stepTrack(t, 1000)).toBe(true);
     stepTrack(t, 1380);
-    // Halfway: the turn is half done (ease-in-out), the position a little behind the curve.
     expect(t.yaw).toBeCloseTo(2.5);
     expect(t.angle).toBeGreaterThan(0);
     expect(t.angle).toBeLessThan(54);
@@ -72,13 +71,10 @@ describe('dial motion', () => {
     const t = newTrack(0, 0);
     t.pending = 2;
     t.rolling = true;
-    // Facing you, or only half way round: not yet.
     expect(printGate(t, 0.9, true)).toBe('wait');
     expect(printGate(t, -0.3, true)).toBe('wait');
-    // Round the back: the next one.
     expect(printGate(t, -0.8, true)).toBe('next');
     t.pending -= 1;
-    // Still round the back: the one after waits until the print has faced you again.
     expect(printGate(t, -0.9, true)).toBe('wait');
     expect(printGate(t, 0.5, true)).toBe('wait');
     expect(printGate(t, -0.6, true)).toBe('next');

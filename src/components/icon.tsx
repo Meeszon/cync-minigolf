@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
-// 24-unit box, round caps and joins; each keeps the stroke width the design gives it.
 const icons = {
   back: { stroke: 2.2, body: <Path d="M15 6l-6 6 6 6" /> },
   camera: {
@@ -119,7 +118,6 @@ const icons = {
       <Path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />
     ),
   },
-  /** Lucide's land-plot (a course: a flag on its ground), at the `question` mark's weight. */
   course: {
     stroke: 2.2,
     body: (
@@ -137,7 +135,6 @@ const icons = {
     stroke: 2.2,
     body: <Path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />,
   },
-  /** An × a little heavier than `close`. */
   dismiss: { stroke: 2.2, body: <Path d="M6 6l12 12M18 6L6 18" /> },
   question: {
     stroke: 2.2,
@@ -187,7 +184,6 @@ const icons = {
       </>
     ),
   },
-  /** Solid, with a straw. */
   cup: {
     stroke: 18,
     body: (
@@ -207,7 +203,6 @@ interface IconProps {
   color: string;
 }
 
-/** Decorative: the button around it carries the label. */
 export function Icon({ name, size, color }: IconProps) {
   const icon = icons[name];
   return (

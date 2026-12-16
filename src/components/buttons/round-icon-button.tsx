@@ -9,14 +9,11 @@ import { PressableScale } from './pressable-scale';
 
 interface RoundIconButtonProps {
   icon: IconName;
-  /** For VoiceOver: the button shows only its icon. */
   label: string;
   onPress?: () => void;
   disabled?: boolean;
   variant?: 'tinted' | 'white';
-  /** Over the look: e.g. a fill and edge that follow a scroll between grounds. */
   tint?: StyleProp<AnimatedStyle<ViewStyle>>;
-  /** What it opens is open: VoiceOver says expanded. */
   expanded?: boolean;
   ref?: Ref<HostInstance>;
 }
@@ -52,7 +49,6 @@ export function RoundIconButton({
   );
 }
 
-/** The round button's circle, for anything that should sit in the header looking like one. */
 export function useRoundButtonLook(variant: RoundIconButtonProps['variant'] = 'tinted') {
   const theme = useTheme();
   const size = theme.layout.iconButtonSize;

@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import type { GlideScreen } from '@/components/motion';
 
-/** Glides on to Join a round; `onGone` runs once this screen has unmounted, so it never shows empty. */
 export function useLeaveToJoin(glide: GlideScreen, onGone: () => void) {
   const leaving = useRef(false);
   const gone = useRef(onGone);

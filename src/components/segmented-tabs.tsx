@@ -30,13 +30,11 @@ interface SegmentedTabsProps<T extends string> {
   segments: readonly Segment<T>[];
   active: T;
   onPick: (id: T) => void;
-  /** Its full width. */
   width: number;
   accessibilityLabel: string;
   testID?: string;
 }
 
-/** The white thumb carries a dark copy of the labels, so they turn dark exactly where it passes. */
 export function SegmentedTabs<T extends string>({
   segments,
   active,

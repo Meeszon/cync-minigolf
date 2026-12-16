@@ -7,7 +7,6 @@ interface SheetScrollProps {
   children: ReactNode;
 }
 
-/** The part of a sheet that gives way and scrolls once the card is as high as it goes. */
 export function SheetScroll({ style, contentStyle, children }: SheetScrollProps) {
   return (
     <ScrollView

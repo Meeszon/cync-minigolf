@@ -25,15 +25,10 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 interface CentreTabProps {
   centre: NavCentre;
-  /** Its page shows: the ring and glyph full white, the progress ring at its own strength. */
   current: boolean;
   onPress?: () => void;
 }
 
-/**
- * A ring with no fill and its glyph: + on Join, the hole number in a round, the flag after it. In a
- * round and after it, a quieter progress ring round it counts the holes played.
- */
 export function CentreTab({ centre, current, onPress }: CentreTabProps) {
   const copy = useCopy();
   const theme = useTheme();
@@ -94,21 +89,18 @@ export function CentreTab({ centre, current, onPress }: CentreTabProps) {
   );
 }
 
-/** Holes played, 0 to 1, and all of them once the round is over; none to count on Join. */
 export function holesPlayed(centre: NavCentre): number | null {
   if (centre.kind === 'join') return null;
   if (centre.kind === 'roundOver') return 1;
   return Math.max(0, Math.min(centre.holes, centre.hole - 1)) / centre.holes;
 }
 
-/** The progress ring keeps the round's last count while it fades out on Join. */
 function useLastPlayed(played: number | null) {
   const [last, setLast] = useState(played ?? 0);
   if (played !== null && played !== last) setLast(played);
   return last;
 }
 
-/** The round's last hole stays drawn while its number fades out for another face. */
 function useLastHole(centre: NavCentre) {
   const [last, setLast] = useState(
     centre.kind === 'round' ? { hole: centre.hole, holes: centre.holes } : null,
@@ -119,7 +111,6 @@ function useLastHole(centre: NavCentre) {
   return last;
 }
 
-/** The centre's own ring, full white; its layer sets how strong. */
 function Ring() {
   const theme = useTheme();
   const { ring, ringStroke: stroke } = useNavLayout();
@@ -138,11 +129,6 @@ function Ring() {
   );
 }
 
-/**
- * Round the centre's ring, on the same centre: a faint track and over it the played arc from
- * 12 o'clock, clockwise, with round caps like the glyphs' lines. The caps are counted in the arc,
- * so its ends span the holes played, and no dot shows before the first hole is done.
- */
 function ProgressRing({ played: to, shown }: { played: number; shown: boolean }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -156,7 +142,6 @@ function ProgressRing({ played: to, shown }: { played: number; shown: boolean })
   const wasShown = useRef(shown);
 
   useEffect(() => {
-    // Coming in, it jumps: the arc never runs down from the last round's count as it fades in.
     const jump = reduceMotion || !wasShown.current;
     wasShown.current = shown;
     const { easing, navRing } = theme.motion;
@@ -200,7 +185,6 @@ function ProgressRing({ played: to, shown }: { played: number; shown: boolean })
   );
 }
 
-/** Lucide's plus at the side icons' size and weight. */
 function Plus() {
   const theme = useTheme();
   const { icon, iconStroke } = useNavLayout();

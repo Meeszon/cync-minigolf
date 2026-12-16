@@ -3,9 +3,7 @@ import { createStore } from 'zustand/vanilla';
 
 interface OrderPageState {
   open: boolean;
-  /** Built the first time it opens, then kept, so it opens without building again. */
   built: boolean;
-  /** Closed by the Stats tab: the screen under it opens Stats. */
   toStats: boolean;
 }
 

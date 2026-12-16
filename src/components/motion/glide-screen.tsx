@@ -23,12 +23,10 @@ import { motion } from '@/theme/motion';
 import { bezier, evenWhenReduced } from './easing';
 import type { GlideDirection } from './glide';
 
-// The old content starts leaving only on the new screen's first frame, so the ground never shows
-// alone while the next screen renders; the native cross-fade keeps the old screen underneath.
+// The old content leaves only on the new screen's first frame, so the ground never shows alone.
 let incoming: GlideDirection | null = null;
 let leaveNow: (() => void) | null = null;
 
-/** No swipe back: Back is a button. */
 export function glideStackOptions(reduceMotion: boolean) {
   const { glide, glideReduced } = motion;
   return {
@@ -39,24 +37,18 @@ export function glideStackOptions(reduceMotion: boolean) {
 }
 
 export interface GlideScreen {
-  /** 0 → 1 as the content comes in. */
   shown: SharedValue<number>;
-  /** 0 → 1 as the content leaves. */
   gone: SharedValue<number>;
   inDir: SharedValue<number>;
   outDir: SharedValue<number>;
   reduceMotion: boolean;
-  /** Calls `navigate` at once; this content glides out as the next screen's glides in. */
   go: (dir: GlideDirection, navigate: () => void) => void;
-  /** A layer comes over this screen without a route change: the content glides out. */
   cover: (dir: GlideDirection) => void;
-  /** The layer has gone: the content glides back in. */
   uncover: (dir: GlideDirection) => void;
 }
 
 const GlideContext = createContext<GlideScreen | null>(null);
 
-/** One per route; pass it to <GlideProvider>. The app's first screen simply shows. */
 export function useGlideScreen(): GlideScreen {
   const reduceMotion = useReducedMotion();
   const shown = useSharedValue(incoming === null ? 1 : 0);
@@ -90,8 +82,7 @@ export function useGlideScreen(): GlideScreen {
   // A layout effect, so it starts before the first frame is drawn.
   useLayoutEffect(() => {
     arrive();
-    // Only on mount; refocus is handled below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount; refocus is handled below
   }, []);
 
   useFocusEffect(
@@ -182,7 +173,6 @@ function useGlide(): GlideScreen | null {
 }
 
 interface GlideViewProps extends ViewProps {
-  /** Share of the distances: 1 for content, 0.5 for titles. */
   k?: number;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;

@@ -1,9 +1,7 @@
-/** Offsets from the bottom of the header row. */
 export const GROUP_LAYOUT = {
   titleTop: 32,
 } as const;
 
-/** Your group's entrance, in ms after Continue, timed to the ball rolling into your seat. */
 export const GROUP_IN = {
   heading: 450,
   rows: 520,

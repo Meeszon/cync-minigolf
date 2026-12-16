@@ -6,13 +6,8 @@ export function bezier([x1, y1, x2, y2]: Bezier) {
   return Easing.bezier(x1, y1, x2, y2);
 }
 
-/**
- * For timings whose code already handles Reduce Motion itself: Reanimated's default would skip
- * them, turning reduced fades into jumps.
- */
+// Reanimated would skip these under Reduce Motion; their code handles it itself.
 export const evenWhenReduced = { reduceMotion: ReduceMotion.Never } as const;
-
-// The maths below are pure worklets: they run on the UI thread every frame, and in unit tests.
 
 export function clamp01(x: number): number {
   'worklet';
@@ -35,7 +30,6 @@ export function progress(a: number, b: number, x: number): number {
   return clamp01((x - a) / (b - a));
 }
 
-/** A CSS cubic-bezier evaluated at x, solving for the curve parameter with Newton steps. */
 export function cubicBezier(x1: number, y1: number, x2: number, y2: number, x: number): number {
   'worklet';
   if (x <= 0) return 0;
@@ -52,7 +46,6 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number, x: n
   return 3 * y1 * t * u * u + 3 * y2 * t * t * u + t * t * t;
 }
 
-/** `cubicBezier` for a curve given as its control points. */
 export function cubicBezierAt(curve: Bezier, x: number): number {
   'worklet';
   return cubicBezier(curve[0], curve[1], curve[2], curve[3], x);
@@ -60,13 +53,11 @@ export function cubicBezierAt(curve: Bezier, x: number): number {
 
 const OUT = motion.easing.out;
 
-/** Leaves at once, lands soft. */
 export function easeGlide(x: number): number {
   'worklet';
   return cubicBezier(0.5, 0, 0.18, 1, x);
 }
 
-/** Settles just after easeGlide. */
 export function easeSpin(x: number): number {
   'worklet';
   return cubicBezier(0.38, 0, 0.12, 1, x);
@@ -95,7 +86,6 @@ export function easeInOutCubic(x: number): number {
   return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 }
 
-/** Ease-out with an overshoot of strength k. */
 export function easeOutBack(x: number, k: number): number {
   'worklet';
   const u = clamp01(x);

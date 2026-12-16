@@ -10,7 +10,6 @@ jest.mock('@/components/motion/haptics', () => ({
   haptics: { tick: jest.fn(), tap: jest.fn() },
 }));
 
-/** One row of Fix a score: `start` is the game's score, `sensed` what the sensors counted. */
 function Row({ start, sensed }: { start: number; sensed: number }) {
   const [value, setValue] = useState(start);
   return (
@@ -28,7 +27,6 @@ function Row({ start, sensed }: { start: number; sensed: number }) {
   );
 }
 
-// The parent is one adjustable control, so its − and + are reached through its actions.
 const step = (actionName: 'increment' | 'decrement') =>
   fireEvent(screen.getByLabelText(/^Sam: /), 'accessibilityAction', {
     nativeEvent: { actionName },

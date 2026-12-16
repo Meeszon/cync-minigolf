@@ -26,12 +26,10 @@ interface SheetProps {
   open: boolean;
   onClose: () => void;
   accessibilityLabel: string;
-  /** How far the keyboard raises it (`useSheetLift`). */
   lift?: SharedValue<number>;
   children: ReactNode;
 }
 
-/** Stays mounted, so it rises on the very next frame. Reduce Motion: it fades instead. */
 export function Sheet({ open, onClose, accessibilityLabel, lift, children }: SheetProps) {
   const copy = useCopy();
   const theme = useTheme();
@@ -134,7 +132,6 @@ export function SheetTitle({
   );
 }
 
-/** Running text under a SheetTitle. */
 export function SheetLine({ children }: { children: string }) {
   const theme = useTheme();
   return (
@@ -149,7 +146,7 @@ export function SheetLine({ children }: { children: string }) {
 }
 
 const styles = StyleSheet.create({
-  // The header sits over the screen's content; the scrim covers it too.
+  // Above the header, which sits over the screen's content.
   overHeader: {
     zIndex: 4,
   },

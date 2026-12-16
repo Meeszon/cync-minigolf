@@ -5,15 +5,12 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { Screen } from './screen';
 
-/** As big as the web splash's mark, so the page's splash hands over to this without a jump. */
 const MARK_SIZE = 64;
 
 interface LoadingViewProps {
-  /** The venue's mark in the middle, as the web page's static splash shows it. */
   mark?: boolean;
 }
 
-/** The ground while something loads; nothing moves or speaks. */
 export function LoadingView({ mark = false }: LoadingViewProps) {
   return <Screen>{mark ? <VenueMark /> : null}</Screen>;
 }

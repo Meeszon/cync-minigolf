@@ -10,7 +10,6 @@ export const MaskedView = MaskedViewClass as unknown as ComponentType<
   ViewProps & { maskElement: ReactElement }
 >;
 
-/** Fades the scrolling columns at the card's edges, and the tiles at the hole numbers. */
 export function EdgeMask({ x, metrics }: { x: SharedValue<number>; metrics: ScoreGridMetrics }) {
   return (
     <View style={StyleSheet.absoluteFill}>
@@ -40,7 +39,6 @@ function MaskStrip({
   const { fadeStart, fadeEnd } = scoresLayout;
   const { maxScroll } = metrics;
   const fades = { start: fadeStart, end: fadeEnd };
-  // A solid layer over each gradient edge sets how much of the fade shows.
   const startSolid = useAnimatedStyle(() => ({
     opacity: 1 - edgeFades(x.get(), maxScroll, fades).start,
   }));

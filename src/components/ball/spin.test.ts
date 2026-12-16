@@ -20,7 +20,6 @@ function run(s: SpinState, seconds: number) {
   for (let t = 0; t < seconds; t += FRAME) stepSpin(s, FRAME);
 }
 
-/** Where the logo's centre shows, in ball radii. */
 function mark(s: SpinState) {
   const p = restingPose(0, 0, 100);
   applySpin(s, p);
@@ -29,7 +28,6 @@ function mark(s: SpinState) {
   return markCentre(m);
 }
 
-/** A drag of dx, dy points in moves of one frame each, over a ball of radius 50. */
 function drag(s: SpinState, dx: number, dy: number, moves: number, start = 0) {
   grabSpin(s, start);
   for (let i = 1; i <= moves; i++) {
@@ -64,7 +62,6 @@ describe('spinning the ball', () => {
     const s = restingSpin();
     drag(s, 20, 0, 4);
     run(s, 0.3);
-    // Dragged right, the logo has moved right.
     expect(mark(s).x).toBeGreaterThan(0.2);
   });
 

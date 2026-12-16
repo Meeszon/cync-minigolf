@@ -1,10 +1,5 @@
-// The shader needs the two nearest dimple centres for any direction: an equirectangular map holds
-// the nearest (left half) and second nearest (right half) as RGB directions.
-
-/** Each face of the icosahedron is split this many times: 10 × 6² + 2 = 362 dimples. */
 const FREQUENCY = 6;
 
-/** Texels per half of the lookup map (about 0.7 degrees each). */
 export const DIMPLE_MAP_WIDTH = 512;
 export const DIMPLE_MAP_HEIGHT = 256;
 
@@ -68,10 +63,6 @@ export function dimpleCentres(frequency = FREQUENCY): Direction[] {
   return points;
 }
 
-/**
- * The bowl radius (chord length): a little over half the dimple spacing, so neighbours meet in a
- * thin ridge with almost no flat land between them.
- */
 export function dimpleRadius(count: number): number {
   return 0.55 * Math.sqrt((8 * Math.PI) / (Math.sqrt(3) * count));
 }
@@ -83,22 +74,17 @@ export function texelDirection(i: number, j: number, width: number, height: numb
   return [Math.cos(lon) * s, Math.cos(lat), Math.sin(lon) * s];
 }
 
-/** The shader unpacks it as byte / 255 × 2 − 1. */
+// The shader unpacks it as byte / 255 × 2 − 1.
 export function packUnit(x: number): number {
   return Math.round(127.5 + 127.5 * x);
 }
 
 interface DimpleMap {
-  /** Per half: the image is twice this wide. */
   width: number;
   height: number;
   pixels: Uint8Array;
 }
 
-/**
- * Hill-climbs the neighbour graph from the previous texel's answer; the second nearest is always
- * one of the nearest's neighbours.
- */
 export function buildDimpleMap(
   width = DIMPLE_MAP_WIDTH,
   height = DIMPLE_MAP_HEIGHT,

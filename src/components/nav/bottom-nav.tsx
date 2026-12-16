@@ -22,7 +22,6 @@ import { useNavFade, useNavPress } from './nav-motion';
 
 export type NavCentre =
   | { kind: 'join' }
-  /** The round is over and this phone has not left it yet. */
   | { kind: 'roundOver'; label: string }
   | {
       kind: 'round';
@@ -30,13 +29,11 @@ export type NavCentre =
       holes: number;
       started: boolean;
       label: string;
-      /** While the round's own page shows; not a button before the round starts. */
       onPress?: () => void;
     };
 
 interface BottomNavProps {
   centre: NavCentre;
-  /** The tab that is open; the centre then leads back. */
   active?: 'order' | 'stats' | 'scores';
   onCentre?: () => void;
   onOrder?: () => void;
@@ -44,25 +41,18 @@ interface BottomNavProps {
   onScores?: () => void;
   style?: AnimatedStyle<ViewStyle>;
   inert?: boolean;
-  /** The round's coupon waits in Order. */
   orderBadge?: boolean;
 }
 
-/** How far the nav's top stands above the screen's bottom edge: the room content keeps clear. */
 export function useBottomNavSpace(): number {
   return useNavBottom() + useNavLayout().height;
 }
 
-/** How far the nav's bottom stands above the screen's: on the home bar's area, lifted. */
 export function useNavBottom(): number {
   const { layout } = useTheme();
   return useScreenInsets().bottom + layout.nav.lift;
 }
 
-/**
- * Order and Stats show only when the venue has them. Once a round has started, Scores takes Stats'
- * place, except on Stats itself (opened before the start).
- */
 export function BottomNav({
   centre,
   active,
@@ -139,7 +129,6 @@ export function BottomNav({
 
 interface SideTabProps {
   label: string;
-  /** Its page shows: full white with a dot under it, and not a button. */
   lit: boolean;
   testID: string;
   onPress?: () => void;
@@ -147,7 +136,6 @@ interface SideTabProps {
   children: ReactNode;
 }
 
-/** A bare line icon in a square as tall as the row; the icon dips while held. */
 function SideTab({ label, lit, testID, onPress, badge, children }: SideTabProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -205,7 +193,6 @@ function SideTab({ label, lit, testID, onPress, badge, children }: SideTabProps)
   );
 }
 
-/** Stats and Scores share one tab; only the icon cross-fades. */
 function SwapIcon({ name, shown, late }: { name: IconName; shown: boolean; late?: boolean }) {
   const theme = useTheme();
   const { icon } = useNavLayout();
@@ -217,7 +204,6 @@ function SwapIcon({ name, shown, late }: { name: IconName; shown: boolean; late?
   );
 }
 
-/** The coupon's dot, full white beside the icon; pops in, fades under Reduce Motion. */
 function OrderBadge({ shown }: { shown: boolean }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -268,7 +254,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // A width, never a flex basis: Yoga keeps one it already holds (DECISIONS, 15 Dec).
+  // A width, never a flex basis: Yoga keeps one it already holds.
   centreCell: {
     width: `${100 / 3}%`,
     alignItems: 'center',

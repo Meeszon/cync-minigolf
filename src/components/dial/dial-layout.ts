@@ -1,5 +1,4 @@
-// Angles are degrees clockwise from twelve o'clock and only ever count down, so a ball always rolls
-// the same way round and never back across the screen, even when a ball is taken out of turn.
+// Angles only count down, so a ball never rolls back across the screen.
 
 import type { BallId } from '@/domain';
 
@@ -14,7 +13,6 @@ export const SLOT_ANGLE: Readonly<Record<DialSlot, number>> = {
 
 export interface DialSpot {
   angle: number;
-  /** The angle at which this ball is in the live spot, print upright. */
   rest: number;
 }
 
@@ -22,14 +20,9 @@ interface DialMove {
   ball: BallId;
   from: DialSpot;
   to: DialSpot;
-  /**
-   * When the ball that just played is also next up, it rolls off left like the others, then is
-   * parked here out of sight.
-   */
   park: DialSpot | null;
 }
 
-/** The angle `slot` is at, at or below `from`: a ball in its slot stays where it is. */
 export function slotAngle(from: number, slot: DialSlot): number {
   const at = SLOT_ANGLE[slot];
   return at + 360 * Math.floor((from - at) / 360);
@@ -71,7 +64,6 @@ export function dialSlots({ balls, live, next, previous }: DialTurn): Map<BallId
   return slots;
 }
 
-/** Balls already in their slot stay (from and to are the same). */
 export function planTurn(spots: ReadonlyMap<BallId, DialSpot>, turn: DialTurn): DialMove[] {
   const slots = dialSlots(turn);
   return turn.balls.map((ball) => {
@@ -86,12 +78,10 @@ export function planTurn(spots: ReadonlyMap<BallId, DialSpot>, turn: DialTurn): 
   });
 }
 
-/** The first live ball starts at the next-up spot, so it is seen rolling onto the tee. */
 export function landingStart(move: DialMove): DialSpot {
   return { angle: move.to.angle + SLOT_ANGLE.next, rest: move.to.rest };
 }
 
-/** Radians of yaw per degree travelled, so the ball rolls as far as it travels. */
 export function rollPerDegree(dialRadius: number, ballRadius: number): number {
   return ((Math.PI / 180) * dialRadius) / ballRadius;
 }

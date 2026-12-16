@@ -12,7 +12,6 @@ import {
 
 const mod = (a: number) => ((a % 360) + 360) % 360;
 
-/** Plays turns in order (each ball live in turn) and returns the moves of each. */
 function playTurns(balls: string[], turns: number, start = new Map<string, DialSpot>()) {
   const spots = new Map(start);
   const all = [];
@@ -35,7 +34,6 @@ describe('the dial', () => {
     expect(slotAngle(-54, 'under')).toBe(-180);
     expect(slotAngle(-180, 'next')).toBe(-306);
     expect(slotAngle(-306, 'live')).toBe(-360);
-    // Already there: it stays.
     expect(slotAngle(-180, 'under')).toBe(-180);
     expect(slotAngle(-360, 'live')).toBe(-360);
   });
@@ -48,7 +46,6 @@ describe('the dial', () => {
       for (const moves of all) {
         for (const m of moves) {
           expect(m.to.angle).toBeLessThanOrEqual(m.from.angle);
-          // Never more than one lap.
           expect(m.from.angle - m.to.angle).toBeLessThan(360);
           if (m.park) expect(m.park.angle).toBeLessThanOrEqual(m.to.angle);
         }
@@ -59,7 +56,6 @@ describe('the dial', () => {
   it('brings next up in from the right and sends the live ball off to the left, 54 degrees each', () => {
     const balls = ['a', 'b', 'c', 'd'];
     const { all } = playTurns(balls, 8, new Map(balls.map((b) => [b, spotFor('under')])));
-    // From the second turn on, the dial is in its steady state.
     for (let t = 2; t < all.length; t++) {
       const live = balls[t % 4];
       const before = balls[(t - 1) % 4];
@@ -79,7 +75,6 @@ describe('the dial', () => {
     for (let t = 1; t < all.length; t++) {
       const live = all[t].find((m) => m.ball === balls[t % 3])!;
       expect(yawAt(live.to, per)).toBeCloseTo(0);
-      // Rolling in (54 → 0) and off (0 → −54), the live spot does not move: no jump in its turn.
       expect(live.from.rest).toBe(live.to.rest);
       const off = all[t].find((m) => m.ball === balls[(t - 1) % 3])!;
       expect(off.from.rest).toBe(off.to.rest);
@@ -94,7 +89,6 @@ describe('the dial', () => {
     expect(mod(off.to.angle)).toBe(mod(SLOT_ANGLE.previous));
     expect(off.park).not.toBeNull();
     expect(mod(off.park!.angle)).toBe(SLOT_ANGLE.next);
-    // From the parked spot it rolls in 54 degrees, like any other next ball.
     const back = all[3].find((m) => m.ball === 'b')!;
     expect(back.from.angle - back.to.angle).toBe(54);
   });
@@ -107,7 +101,6 @@ describe('the dial', () => {
       ['c', spotFor('under')],
       ['d', spotFor('previous')],
     ]);
-    // C strokes while B was next: C comes in, A rolls off, B is next again.
     const moves = planTurn(spots, { balls, live: 'c', next: 'b', previous: 'a' });
     const c = moves.find((m) => m.ball === 'c')!;
     expect(mod(c.to.angle)).toBe(0);

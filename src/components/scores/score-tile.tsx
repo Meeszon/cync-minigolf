@@ -11,11 +11,8 @@ export interface ScoreCell {
   key: string;
   state: 'empty' | 'playing' | 'done';
   strokes: number | null;
-  /** What the tile shows: the strokes, or on a done tile with vs par on, '−1', 'E', '+2'. */
   label: string | null;
-  /** A done tile's heat, 1 (the brightest) to 5. */
   heat: number | null;
-  /** A phone fixed this score. */
   fixed: boolean;
 }
 

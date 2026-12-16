@@ -1,7 +1,6 @@
 import { useKeyboardHandler } from 'react-native-keyboard-controller';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
-/** How much of the screen the keyboard covers right now, followed every frame on the UI thread. */
 export function useKeyboardHeight(): SharedValue<number> {
   const height = useSharedValue(0);
   const follow = (event: { height: number }) => {

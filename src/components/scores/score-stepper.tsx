@@ -18,11 +18,8 @@ import { bezier, evenWhenReduced } from '../motion/easing';
 import { haptics } from '../motion/haptics';
 
 interface ScoreStepperProps {
-  /** Null shows a dash. */
   strokes: number | null;
-  /** What − and + step from (0 for a dash). */
   value: number;
-  /** What the sensors counted: away from it the count is marked; a step back onto it is a `tap`. */
   sensed: number;
   min: number;
   max: number;
@@ -32,7 +29,6 @@ interface ScoreStepperProps {
   name: string;
 }
 
-/** VoiceOver reads it as one adjustable control: swipe up or down to step. */
 export const ScoreStepper = memo(function ScoreStepper({
   strokes,
   value,
@@ -53,7 +49,6 @@ export const ScoreStepper = memo(function ScoreStepper({
   const canMore = editable && value < max;
   const edited = value !== sensed;
 
-  // The count pops and the mark draws on this phone's steps, not when the hole or the game moves.
   const stepped = useRef(false);
   const popY = useSharedValue(0);
   const popOpacity = useSharedValue(1);
@@ -158,7 +153,7 @@ export const ScoreStepper = memo(function ScoreStepper({
   );
 });
 
-/** Drawn: no font has a dash on centre. */
+// Drawn: no font has a dash on centre.
 function Dash({ width, height, color }: { width: number; height: number; color: string }) {
   return <View style={{ width, height, borderRadius: height / 2, backgroundColor: color }} />;
 }

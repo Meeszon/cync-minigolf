@@ -13,7 +13,6 @@ interface LoadFailedProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** In place of something that did not load: a quiet line and a way to try again. */
 export function LoadFailed({ message, retryLabel, onRetry, style }: LoadFailedProps) {
   const theme = useTheme();
   return (

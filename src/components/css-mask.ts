@@ -1,11 +1,9 @@
 import type { ViewStyle } from 'react-native';
 
-/** Down or across a box: where (px, or any CSS length) and how much shows, 0 to 1. */
 export type MaskStop = readonly [at: number | string, alpha: number];
 
 export interface MaskLayer {
   image: string;
-  /** CSS mask-size and mask-position; the whole box when left out. */
   size?: string;
   position?: string;
 }
@@ -17,12 +15,10 @@ export function maskGradient(angle: number, stops: readonly MaskStop[]): string 
   return `linear-gradient(${angle}deg, ${list.join(', ')})`;
 }
 
-/** A still mask as a style: react-native-web passes it through, prefixed. */
 export function maskStyle(image: string): ViewStyle {
   return { maskImage: image, maskRepeat: 'no-repeat' } as ViewStyle;
 }
 
-/** Web only: paints a moving mask straight onto a View's element, skipping React per frame. */
 export function paintMask(view: unknown, layers: readonly MaskLayer[]) {
   const style = (view as HTMLElement | null)?.style;
   if (!style) return;

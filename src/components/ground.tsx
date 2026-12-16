@@ -13,10 +13,7 @@ export function cssGradient({ colors, positions }: Gradient): string {
   return `linear-gradient(180deg, ${stops.join(', ')})`;
 }
 
-/**
- * A native gradient, not Skia: it draws in the screen's first frame, where a canvas lags behind.
- * A new ground (the round moving to another course) fades in over the one before.
- */
+// A native gradient, not Skia: a canvas misses the screen's first frame.
 export function Ground() {
   const { gradients } = useTheme();
   const image = cssGradient(gradients.ground);

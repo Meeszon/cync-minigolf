@@ -8,11 +8,9 @@ import type { TextVariant } from '@/theme/typography';
 interface CentredGlyphProps extends Omit<TextProps, 'children'> {
   variant: TextVariant;
   color?: string;
-  /** One capital. */
   children: string;
 }
 
-/** Puts the capital's ink on the exact centre in any venue font; place it in a centring view. */
 export function CentredGlyph({ variant, color, style, ...props }: CentredGlyphProps) {
   const theme = useTheme();
   const glyph = useMemo(() => centredGlyphStyle(theme.text[variant]), [theme, variant]);

@@ -1,4 +1,3 @@
-/** Holes down, players across. Artboard points. */
 export const scoresLayout = {
   inset: 16,
   top: 18,
@@ -12,7 +11,6 @@ export const scoresLayout = {
   boxPad: 8,
   boxRadius: 20,
   bandRadius: 8,
-  /** The band's piece behind the hole number fades over this much sideways scroll. */
   bandFade: 4,
   rows18: {
     rowHeight: 23,
@@ -31,7 +29,6 @@ export const scoresLayout = {
     pillWidth: 24,
   },
   splitGap: 8,
-  /** A shorter phone squeezes the rows, but never closer to their tiles than this. */
   minRowOverTile: 2,
   tileEdge: 1.5,
   fixedDot: 4,
@@ -41,7 +38,6 @@ export const scoresLayout = {
   totalsInnerGap: 4,
   placeHeight: 18,
   placePadX: 8,
-  /** From this many players each column keeps `columnWidth` and the players scroll. */
   scrollFrom: 4,
   columnWidth: 84,
   columnGapShared: 6,
@@ -72,7 +68,6 @@ export interface ScoreGridMetrics {
   snapOffsets: number[];
 }
 
-/** On a short phone the rows close up first; only if the card still does not fit does it scroll. */
 export function scoreGridMetrics(options: {
   width: number;
   height: number;
@@ -138,7 +133,6 @@ export function scoreGridMetrics(options: {
   };
 }
 
-/** Each edge's fade (0–1) at a scroll offset, so nothing pops at the start of a scroll. */
 export function edgeFades(
   x: number,
   maxScroll: number,

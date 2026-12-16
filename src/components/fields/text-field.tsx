@@ -15,9 +15,7 @@ import { ThemedText } from '../themed-text';
 import { useFieldFocus } from './use-field-focus';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style' | 'placeholderTextColor'> {
-  /** Shown under the field, which takes a full ring instead of the focus layer; null for none. */
   error?: string | null;
-  /** Goes up by one each time the field should shake. */
   shakeCount?: number;
   style?: StyleProp<ViewStyle>;
 }
@@ -81,7 +79,6 @@ export function TextField({
           style={[theme.text.field, styles.input, { color: theme.colors.text }]}
         />
       </Animated.View>
-      {/* The line keeps its room, so nothing under the field moves when it shows. */}
       <ThemedText
         variant="status"
         color={theme.colors.textSecondary}

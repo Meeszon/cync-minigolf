@@ -26,13 +26,9 @@ import { ballRotation } from './sphere';
 
 interface BallProps {
   art: BallArt;
-  /** The print's colour. */
   color: string;
-  /** Written by a motion (useBallMotion). */
   pose: SharedValue<BallPose>;
-  /** Relative to PRINT_REACH. */
   printScale?: number;
-  /** Replaces the venue's mark on the 3D ball (a putt count or an initial). */
   print?: SkImage | null;
 }
 
@@ -52,10 +48,7 @@ const printSampling = { filter: FilterMode.Linear, mipmap: MipmapMode.Linear };
 const SHADOW_COLORS = ['rgba(0,0,0,0.42)', 'rgba(0,0,0,0.16)', 'rgba(0,0,0,0)'];
 const SHADOW_POSITIONS = [0, 0.45, 0.72];
 
-/**
- * Draw inside a Skia <Canvas colorSpace="srgb">: the dimple map is data and must not be colour
- * managed. Everything follows `pose` on the UI thread; React never re-renders per frame.
- */
+// Needs a <Canvas colorSpace="srgb">: the dimple map is data and must not be colour managed.
 export function Ball({ art, color, pose, printScale = 1, print }: BallProps) {
   const printColor = useMemo(() => rgb(color), [color]);
   const pixelRatio = PixelRatio.get();
@@ -113,14 +106,12 @@ export function Ball({ art, color, pose, printScale = 1, print }: BallProps) {
     return p.shadow * p.opacity * (1 - p.flat) * Math.max(0.35, 1 - p.lift / 60);
   });
 
-  // The flat seat ball's own drop shadow.
   const seatTransform = useDerivedValue(() => {
     const p = pose.get();
     return [{ translateX: p.x }, { translateY: p.y - p.lift + p.size / 30 }, { scale: p.size / 2 }];
   });
   const seatOpacity = useDerivedValue(() => 0.14 * pose.get().flat * pose.get().opacity);
 
-  // With no hole the cup is an empty rect and costs nothing.
   const cupColors = useMemo(() => ({ turf: rgb(art.cupEdge), lip: rgba(art.cupLip) }), [art]);
   const cupUniforms = useDerivedValue(() => {
     const p = pose.get();

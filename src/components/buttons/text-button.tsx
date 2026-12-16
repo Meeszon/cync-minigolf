@@ -15,7 +15,6 @@ interface TextButtonProps {
   testID?: string;
 }
 
-/** A quiet button: only its label. */
 export function TextButton({
   label,
   onPress,

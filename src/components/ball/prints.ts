@@ -4,7 +4,6 @@ import type { BallMark } from '@/venue/types';
 
 import { PRINT_PIXELS, printLayout } from './print-layout';
 
-/** White on transparent, so the shader tints one image for every ball. Raster, so any thread can draw it. */
 export function makePrintImage(mark: BallMark, pixels = PRINT_PIXELS): SkImage {
   const surface = Skia.Surface.Make(pixels, pixels);
   if (!surface) throw new Error('Could not make a surface for the ball print.');
@@ -31,7 +30,6 @@ export function makePrintImage(mark: BallMark, pixels = PRINT_PIXELS): SkImage {
     const path = Skia.PathBuilder.MakeFromPath(parsed)
       .setFillType(evenOdd ? FillType.EvenOdd : FillType.Winding)
       .build();
-    // A stroke in the same colour thickens the mark's lines so it reads at ball size.
     if (mark.stroke > 0) canvas.drawPath(path, stroke);
     canvas.drawPath(path, fill);
   }

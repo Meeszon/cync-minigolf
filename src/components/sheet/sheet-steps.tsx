@@ -16,16 +16,13 @@ import { sheetLayout } from './sheet-layout';
 
 interface SheetStepsProps {
   open: boolean;
-  /** A new step swaps in place; the card grows or shrinks along. */
   step: string;
   dir: GlideDirection;
   inert?: boolean;
-  /** Told the card's height, for `useSheetLift`. */
   cardHeight?: SharedValue<number>;
   children: ReactNode;
 }
 
-/** Fills a Sheet, padding included, so a taller step is clipped by the card's own edge. */
 export function SheetSteps({
   open,
   step,
@@ -71,7 +68,6 @@ export function SheetSteps({
   );
 }
 
-// A change while the sheet is closed, or only just opening, should not be seen resizing.
 function useInView(open: boolean) {
   const inView = useRef(false);
   useEffect(() => {

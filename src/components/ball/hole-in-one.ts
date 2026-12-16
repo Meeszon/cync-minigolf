@@ -1,5 +1,3 @@
-// Lengths in ball radii, times in seconds from when the hole starts to open.
-
 import { clamp01, easeInCubic, easeOutBack, smoothstep } from '../motion/easing';
 
 export const HOLE_IN_ONE = {
@@ -8,14 +6,11 @@ export const HOLE_IN_ONE = {
   openAt: 0.06,
   open: 0.24,
   overshoot: 0.7,
-  /** It hangs on the lip, looks down into the hole and back up at you, then lets go. */
   hangAt: 0.3,
   hang: 0.74,
   lookDown: 0.6,
   lookUp: 0.75,
-  /** Radii per second squared. */
   gravity: 110,
-  /** Its centre this far down counts as in; below `gone` it is out of sight. */
   inDepth: -2.3,
   gone: -2.4,
   closeDelay: 0.1,
@@ -39,7 +34,6 @@ export function holeClosing(w: number, duration: number): number {
   return HOLE_IN_ONE.radius * (1 - easeInCubic(w / duration));
 }
 
-/** Radians about view x. */
 export function holeLook(t: number): number {
   'worklet';
   const H = HOLE_IN_ONE;
@@ -48,7 +42,6 @@ export function holeLook(t: number): number {
   return H.lookDown * smoothstep(0.04, 0.2, u) - H.lookUp * smoothstep(0.36, 0.52, u);
 }
 
-/** The ball's centre above the ground: 1 resting on it, then falling to the cup's bottom. */
 export function holeSink(t: number): number {
   'worklet';
   const H = HOLE_IN_ONE;
@@ -56,7 +49,6 @@ export function holeSink(t: number): number {
   return Math.max(1 - H.depth, 1 - 0.5 * H.gravity * fall * fall);
 }
 
-/** The ball's shadow stays while the hole is hidden under the ball, and goes as it sinks. */
 export function holeShadow(hole: number, sink: number): number {
   'worklet';
   return (1 - clamp01((hole - 0.5) / 0.7)) * clamp01((sink - 0.6) / 0.4);

@@ -1,4 +1,3 @@
-/** The heat grid's fills: fewer strokes (or better vs par), a brighter tile; the best solid white. */
 export const scoresColors = {
   heat1: '#FFFFFF',
   heat2: 'rgba(255,255,255,0.28)',
@@ -10,11 +9,9 @@ export const scoresColors = {
   band: 'rgba(255,255,255,0.16)',
   box: 'rgba(0,0,0,0.16)',
   rowPressed: 'rgba(255,255,255,0.08)',
-  /** Totals opacity while the player is still to play the current hole. */
   totalsDim: 0.45,
 } as const;
 
-/** A finished tile's fill and text colour for its heat: 1 the brightest, 5 and up the darkest. */
 export function heatTile(
   heat: number,
   colors: typeof scoresColors,

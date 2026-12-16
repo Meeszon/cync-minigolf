@@ -16,16 +16,9 @@ import { useTheme } from '@/theme/theme-provider';
 import { bezier, evenWhenReduced } from '../motion/easing';
 import { useNavLayout } from './nav-layout';
 
-/** Size the nudges were derived at; other sizes scale them. */
-const OPTICAL_SIZE = 22;
+const NUDGES_FONT_SIZE = 22;
 
-/**
- * Optical-centre nudges for Unbounded 500 at 22, from the advance-centred number (trailing tracking
- * already made up for): each number's ink centred from the font file, then the walkthrough's
- * browser-measured optical nudges scaled to 22, their vertical part halved as the "7" was
- * re-measured (0.5 left, 0.75 down from its ink centre).
- */
-const OPTICAL: Readonly<Record<number, readonly [number, number]>> = {
+const UNBOUNDED_OPTICAL_NUDGES: Readonly<Record<number, readonly [number, number]>> = {
   1: [-0.25, 0],
   2: [-0.25, 0.25],
   3: [-0.5, 0.25],
@@ -54,24 +47,22 @@ function numberNudge(n: number, style: TextStyle): { x: number; y: number } {
     x += t.translateX ?? 0;
     y += t.translateY ?? 0;
   }
-  const optical = style.fontFamily?.startsWith('Unbounded') ? OPTICAL[n] : undefined;
+  const optical = style.fontFamily?.startsWith('Unbounded')
+    ? UNBOUNDED_OPTICAL_NUDGES[n]
+    : undefined;
   if (optical) {
-    const scale = (style.fontSize ?? OPTICAL_SIZE) / OPTICAL_SIZE;
+    const scale = (style.fontSize ?? NUDGES_FONT_SIZE) / NUDGES_FONT_SIZE;
     x += optical[0] * scale;
     y += optical[1] * scale;
   }
   return { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 };
 }
 
-/** The ring's stroke on whole device pixels: 1.5 is 4.5 px at @3x, which would draw soft. */
+// Whole device pixels: 1.5 is 4.5 px at @3x, which draws soft.
 export function ringStroke(stroke: number): number {
   return PixelRatio.roundToNearestPixel(stroke);
 }
 
-/**
- * The hole number, rolling to the next one inside the ring and clipped by its inner edge. Reduce
- * Motion: a fade.
- */
 export const HoleNumber = memo(function HoleNumber({
   hole,
   holes,

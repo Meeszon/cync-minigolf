@@ -7,20 +7,17 @@ import type { BallArt } from './ball-art';
 import { Ball } from './ball';
 import { restingPose } from './pose';
 
-/** Room round the ball on its canvas for its drop shadow. */
 const SHADOW_ROOM = 0.2;
 
 interface FlatBallProps {
   art: BallArt | null;
   color: string;
   size: number;
-  /** See BallPose.seatMark. */
   seatMark?: number;
-  /** Hidden rather than unmounted, so it is back on the very next frame. */
+  // Hidden rather than unmounted, so it is back on the very next frame.
   hidden?: boolean;
 }
 
-/** Drawn by the same `Ball` at rest, so a 3D ball can land on it without a jump. */
 export function FlatBall({ art, color, size, seatMark = 1, hidden = false }: FlatBallProps) {
   const room = Math.ceil(size * SHADOW_ROOM);
   const canvasSize = size + 2 * room;

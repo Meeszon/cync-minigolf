@@ -22,11 +22,9 @@ interface UseGroupNamesOptions {
   nameBall: (ball: BallId, name: string) => Promise<SendResult>;
   toast: { show: (message: string) => void; hide: () => void };
   rules?: NamingRules;
-  /** What the toast says when a name doesn't reach the round. */
   unreachable: string;
 }
 
-/** Names typed on Your group stay on this phone until the field is left, then go to every phone. */
 export function useGroupNames({
   rows,
   nameBall,
@@ -34,11 +32,9 @@ export function useGroupNames({
   rules = ONBOARDING_NAMING,
   unreachable,
 }: UseGroupNamesOptions) {
-  // By ball; a field not in here shows its name.
   const [typed, setTyped] = useState<Record<BallId, string>>({});
   const current = useRef({ rows, typed, rules });
   const inputs = useRef(new Map<BallId, Input>());
-  // The row being typed in, by index, for the keyboard lift; -1 for none.
   const focusedRow = useSharedValue(-1);
 
   useEffect(() => {
@@ -54,15 +50,13 @@ export function useGroupNames({
     setTyped(next);
   }, []);
 
-  // A seat a friend claims mid-typing drops what was typed there.
   useEffect(() => {
     const open = new Set(rows.filter((r) => isNameField(r, rules)).map((r) => r.ball));
     const gone = Object.keys(current.current.typed).filter((ball) => !open.has(ball));
     gone.forEach((ball) => setDraft(ball, undefined));
   }, [rows, rules, setDraft]);
 
-  // The draft is taken out first, so a second commit (the field blurring as Join the round
-  // flushes it) does nothing.
+  // The draft goes first, so the blur as Join the round flushes it commits nothing.
   const commit = useCallback(
     async (ball: BallId): Promise<boolean> => {
       const text = current.current.typed[ball];

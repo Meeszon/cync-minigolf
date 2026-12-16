@@ -1,7 +1,3 @@
-// Spinning the ball with a finger: the spot under the finger rolls with it in any direction, the
-// ball trailing a little as if it has weight. Let go and it coasts; once almost still it rolls on
-// to the logo (the way it was going) and settles there. Pure worklets, written in place.
-
 import {
   QUAT_IDENTITY,
   quatFromVector,
@@ -17,51 +13,35 @@ import type { BallPose } from './pose';
 const TAU = 2 * Math.PI;
 
 export const SPIN = {
-  /** Radians a second, per axis. */
   maxSpeed: 20,
-  /** Coasting slows by e^(−friction · seconds). */
   friction: 0.95,
-  /** Radians a second: slower than this, it stops coasting and turns to the logo. */
   settleSpeed: 0.65,
-  /** The spring that turns it to the logo, critically damped. */
   stiffness: 13,
   damping: 2 * Math.sqrt(13),
-  /** How fast the ball catches up with the finger, per second. */
   lag: 16,
-  /** Held still this long before letting go, it is not flung. */
   holdMs: 90,
-  /** Seconds; a long frame is stepped as this. */
   maxStep: 0.033,
-  /** Seconds; the shortest gap between moves used for their speed. */
   minMoveGap: 0.008,
 } as const;
 
-/** Rolling home to the logo over a set time, so a ball motion can take over. */
 interface HomeGlide {
   t: number;
   duration: number;
   axis: Vec3;
   speed: number;
-  /** Whole turns about `axis`, in radians. */
   turns: number;
   from: Vec3;
 }
 
 export interface SpinState {
   dragging: boolean;
-  /** Milliseconds; when the finger last moved. */
   movedAt: number;
-  /** The extra turn over the ball's own pose, in view space. */
   q: Quat;
-  /** Where the finger has turned it; the ball trails it. */
   target: Quat;
-  /** Radians a second, view space. */
   w: Vec3;
   settling: boolean;
-  /** Settling the long way round, to keep rolling the way it was going. */
   longWay: boolean;
   glide: HomeGlide | null;
-  /** Radians turned by the finger and its coasting since the ball last rested; not the glide. */
   rolled: number;
 }
 
@@ -80,7 +60,6 @@ export function restingSpin(): SpinState {
   };
 }
 
-/** Logo forward and still. */
 export function isSpinAtRest(s: SpinState): boolean {
   'worklet';
   return (
@@ -101,7 +80,6 @@ export function resetSpin(s: SpinState): void {
   Object.assign(s, restingSpin());
 }
 
-/** A finger lands: it catches the ball wherever it is. */
 export function grabSpin(s: SpinState, now: number): void {
   'worklet';
   if (s.glide) return;
@@ -117,7 +95,6 @@ const clampSpeed = (v: number) => {
   return Math.max(-SPIN.maxSpeed, Math.min(SPIN.maxSpeed, v));
 };
 
-/** The finger moved dx, dy points (y down) over a ball of `radius` points. */
 export function dragSpin(s: SpinState, dx: number, dy: number, radius: number, now: number): void {
   'worklet';
   if (!s.dragging || radius <= 0) return;
@@ -160,7 +137,6 @@ function turnBy(s: SpinState, v: Vec3): void {
   s.rolled += length(v);
 }
 
-/** Whole turns rolled since the ball last rested. */
 export function spinTurns(s: SpinState): number {
   'worklet';
   return Math.floor(s.rolled / TAU);
@@ -173,7 +149,6 @@ function stepGlide(s: SpinState, dt: number): void {
   g.t += dt;
   const u = Math.min(1, g.t / g.duration);
   const k = u * u * (3 - 2 * u);
-  // Hermite: leaves at the spin's speed, arrives still on whole turns.
   const a =
     g.speed * g.duration * (u - 2 * u * u + u * u * u) + g.turns * (3 * u * u - 2 * u * u * u);
   s.q = quatNormalize(
@@ -182,7 +157,6 @@ function stepGlide(s: SpinState, dt: number): void {
   if (u >= 1) resetSpin(s);
 }
 
-/** Advances `seconds`. */
 export function stepSpin(s: SpinState, seconds: number): void {
   'worklet';
   const dt = Math.min(SPIN.maxStep, seconds);
@@ -219,10 +193,6 @@ export function stepSpin(s: SpinState, seconds: number): void {
   if (!s.longWay && length(quatToVector(s.q)) < 0.0005 && length(s.w) < 0.01) resetSpin(s);
 }
 
-/**
- * Lets go and rolls home over `seconds`: on the way it was spinning, slowing, and resting on
- * whole turns exactly at the end, so the logo never snaps.
- */
 export function glideSpinHome(s: SpinState, seconds: number): void {
   'worklet';
   const speed = length(s.w);
@@ -240,7 +210,6 @@ export function glideSpinHome(s: SpinState, seconds: number): void {
   };
 }
 
-/** Writes the spin as the pose's extra turn. */
 export function applySpin(s: SpinState, p: BallPose): void {
   'worklet';
   const v = quatToVector(s.q);

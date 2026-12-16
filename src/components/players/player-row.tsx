@@ -28,23 +28,15 @@ import { ThemedText } from '../themed-text';
 type AnimatedViewStyle = StyleProp<AnimatedStyle<StyleProp<ViewStyle>>>;
 
 interface PlayerRowProps {
-  /** From useBallArt(), shared by every ball on the screen. */
   art: BallArt | null;
-  /** BallColor.print. */
   color: string;
-  /** joined: a name and tag; field: a name field showing `value`, or `placeholder` when empty. */
   kind: 'joined' | 'field';
   name?: string;
-  /** "You", "Joined"; a field shows it after the pen. */
   tag?: string;
-  /** Light fill while not typed in; defaults to light for joined, dark for a field. */
   filled?: boolean;
-  /** For a seat nobody has named yet. */
   ballDimmed?: boolean;
-  /** The 3D ball is drawn over its spot. */
   ballHidden?: boolean;
 
-  // A field row.
   value?: string;
   placeholder?: string;
   onChangeText?: (text: string) => void;
@@ -56,11 +48,9 @@ interface PlayerRowProps {
   maxLength?: number;
   editable?: boolean;
   inputRef?: Ref<ComponentRef<typeof TextInput>>;
-  /** The field's label; a joined row builds its own from name and tag. */
   accessibilityLabel?: string;
   accessibilityHint?: string;
 
-  /** A screen's choreography may move the card, name and tag on their own. */
   cardStyle?: AnimatedViewStyle;
   nameStyle?: AnimatedViewStyle;
   tagStyle?: AnimatedViewStyle;
@@ -103,7 +93,6 @@ export function PlayerRow({
   const arrival = useArrival(joined, reduceMotion);
   const ballStyle = useBallDim(ballDimmed);
   const light = filled ?? joined;
-  // A light field hides its light fill while it is typed in, so it focuses exactly as a dark one.
   const lightFill = useAnimatedStyle(() => ({ opacity: joined ? 1 : 1 - focused.get() }));
 
   return (
@@ -165,7 +154,6 @@ export function PlayerRow({
         </Animated.View>
         {joined ? (
           <>
-            {/* Nested views: the screen's style and the arrival both set opacity. */}
             <Animated.View style={[styles.grow, nameStyle]}>
               <Animated.View style={arrival}>
                 <ThemedText variant="rowName" numberOfLines={1}>
@@ -234,16 +222,12 @@ export function PlayerRow({
   );
 }
 
-/** The seat-mark factor that prints the mark `mark` across on a `ball` ball. */
 export function rowSeatMark(ball: number, mark: number): number {
   return mark / ball / SEAT_MARK;
 }
 
-// Pick your ball's seat mark as a share of the ball; a venue's seatMark.size scales it.
 const SEAT_MARK = 0.46;
 
-// Only a row that turns joined after it first showed fades in, with a soft haptic as it lands; one
-// joined from the start shows.
 function useArrival(joined: boolean, reduceMotion: boolean) {
   const theme = useTheme();
   const { arrival } = theme.motion;

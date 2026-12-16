@@ -8,7 +8,6 @@ interface ScreenProps {
   testID?: string;
 }
 
-/** Content places itself against the safe area, as the artboards measure from the screen's edges. */
 export function Screen({ children, testID }: ScreenProps) {
   return (
     <View style={styles.screen} testID={testID}>

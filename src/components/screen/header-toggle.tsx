@@ -14,7 +14,6 @@ import { PressableScale } from '../buttons/pressable-scale';
 import { Icon, type IconName } from '../icon';
 import { bezier, evenWhenReduced } from '../motion';
 
-/** A header round button that stays on: white with an ink icon, the colours cross-fading. */
 export function HeaderToggle({
   icon,
   iconSize,

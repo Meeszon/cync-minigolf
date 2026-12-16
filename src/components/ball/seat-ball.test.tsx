@@ -4,7 +4,6 @@ import { providersFor } from '@/testing/providers';
 
 import { SeatBall } from './seat-ball';
 
-// The ball itself is drawn by Skia (native); here only the seat around it is tested.
 jest.mock('@shopify/react-native-skia', () => ({ Canvas: () => null }));
 jest.mock('./ball', () => ({ Ball: () => null }));
 
