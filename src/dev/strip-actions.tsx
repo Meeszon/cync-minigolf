@@ -19,7 +19,7 @@ import {
   skipToRound,
   startRoundOnly,
 } from './dev-actions';
-import { BALL_COUNTS, HOLE_COUNTS, VENUES, type Play } from './dev-options';
+import { BALL_COUNTS, HOLE_COUNTS, STRIP_VENUES, type Play } from './dev-options';
 import { DevAction, DevSegmented, DevText, devColors, type DevOption } from './dev-ui';
 import { simulatorControls } from './fake-controls';
 import type { StripScreen } from './strip-plan';
@@ -326,7 +326,7 @@ export function AlwaysActions() {
         <DevSegmented
           compact
           accessibilityLabel="Venue"
-          options={VENUES}
+          options={STRIP_VENUES}
           value={venueId}
           onChange={setVenueId}
         />
