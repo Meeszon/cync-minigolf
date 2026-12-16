@@ -1,19 +1,19 @@
-import { Besley_400Regular } from '@expo-google-fonts/besley/400Regular';
-import { Besley_700Bold } from '@expo-google-fonts/besley/700Bold';
+import { DMSerifDisplay_400Regular } from '@expo-google-fonts/dm-serif-display/400Regular';
 import { Fraunces_500Medium } from '@expo-google-fonts/fraunces/500Medium';
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
+import { HankenGrotesk_400Regular } from '@expo-google-fonts/hanken-grotesk/400Regular';
+import { HankenGrotesk_500Medium } from '@expo-google-fonts/hanken-grotesk/500Medium';
+import { HankenGrotesk_600SemiBold } from '@expo-google-fonts/hanken-grotesk/600SemiBold';
 import { HankenGrotesk_700Bold } from '@expo-google-fonts/hanken-grotesk/700Bold';
 import { HankenGrotesk_800ExtraBold } from '@expo-google-fonts/hanken-grotesk/800ExtraBold';
 import { HankenGrotesk_900Black } from '@expo-google-fonts/hanken-grotesk/900Black';
-import { LibreFranklin_400Regular } from '@expo-google-fonts/libre-franklin/400Regular';
-import { LibreFranklin_500Medium } from '@expo-google-fonts/libre-franklin/500Medium';
-import { LibreFranklin_600SemiBold } from '@expo-google-fonts/libre-franklin/600SemiBold';
-import { LibreFranklin_700Bold } from '@expo-google-fonts/libre-franklin/700Bold';
 import { Lexend_400Regular } from '@expo-google-fonts/lexend/400Regular';
 import { Lexend_500Medium } from '@expo-google-fonts/lexend/500Medium';
 import { Lexend_600SemiBold } from '@expo-google-fonts/lexend/600SemiBold';
 import { Lexend_700Bold } from '@expo-google-fonts/lexend/700Bold';
+import { Rubik_500Medium } from '@expo-google-fonts/rubik/500Medium';
+import { Rubik_600SemiBold } from '@expo-google-fonts/rubik/600SemiBold';
 import { Unbounded_400Regular } from '@expo-google-fonts/unbounded/400Regular';
 import { Unbounded_500Medium } from '@expo-google-fonts/unbounded/500Medium';
 import { Unbounded_600SemiBold } from '@expo-google-fonts/unbounded/600SemiBold';
@@ -35,15 +35,15 @@ export const googleFontFaces = {
   Fraunces_500Medium,
   Fraunces_600SemiBold,
   Fraunces_700Bold,
+  HankenGrotesk_400Regular,
+  HankenGrotesk_500Medium,
+  HankenGrotesk_600SemiBold,
   HankenGrotesk_700Bold,
   HankenGrotesk_800ExtraBold,
   HankenGrotesk_900Black,
-  LibreFranklin_400Regular,
-  LibreFranklin_500Medium,
-  LibreFranklin_600SemiBold,
-  LibreFranklin_700Bold,
-  Besley_400Regular,
-  Besley_700Bold,
+  Rubik_500Medium,
+  Rubik_600SemiBold,
+  DMSerifDisplay_400Regular,
 } as const;
 
 type GoogleFontFace = keyof typeof googleFontFaces;
@@ -57,15 +57,13 @@ export const licensedFontFaces = {
   'AreaNormal-Extrabold': 'HankenGrotesk_800ExtraBold',
   'AreaNormal-Black': 'HankenGrotesk_900Black',
   'AreaNormal-Extrablack': 'HankenGrotesk_900Black',
-  'ClarendonWide-Regular': 'Besley_400Regular',
-  'ClarendonWide-Bold': 'Besley_700Bold',
 } as const satisfies Record<string, GoogleFontFace>;
 
 type LicensedFontFace = keyof typeof licensedFontFaces;
 
 /** A family's own lighter file beats the stand-in, so one family never mixes in another. */
 const lighterLicensedFace: Partial<Record<LicensedFontFace, LicensedFontFace>> = {
-  'ClarendonWide-Bold': 'ClarendonWide-Regular',
+  'AreaNormal-Extrablack': 'AreaNormal-Black',
 };
 
 export type FontFace = GoogleFontFace | LicensedFontFace;

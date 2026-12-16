@@ -41,9 +41,9 @@ describe('createTheme', () => {
 
   it('puts display capitals mid-line in every face, as Unbounded sets them', () => {
     expect(createTheme(venues.cync, {}).text.keyDigit.transform).toBeUndefined();
-    const pga = createTheme(venues.pgafrisco, {}).text;
-    expect(pga.keyDigit.transform).toEqual([{ translateY: -0.97 }]);
-    expect(pga.body.transform).toBeUndefined();
+    const sandvalley = createTheme(venues.sandvalley, {}).text;
+    expect(sandvalley.keyDigit.transform).toEqual([{ translateY: -0.53 }]);
+    expect(sandvalley.body.transform).toBeUndefined();
   });
 
   it('turns em tracking into points', () => {

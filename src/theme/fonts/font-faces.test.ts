@@ -25,12 +25,12 @@ describe('resolveFontFace', () => {
   });
 
   it("keeps a family's lighter licensed file before mixing in the stand-in", () => {
-    const regular = { 'ClarendonWide-Regular': 7 };
-    expect(resolveFontFace('ClarendonWide-Bold', regular)).toEqual({
-      family: 'ClarendonWide-Regular',
+    const black = { 'AreaNormal-Black': 7 };
+    expect(resolveFontFace('AreaNormal-Extrablack', black)).toEqual({
+      family: 'AreaNormal-Black',
       asset: 7,
     });
-    expect(resolveFontFace('ClarendonWide-Bold', {}).family).toBe('Besley_700Bold');
+    expect(resolveFontFace('AreaNormal-Extrablack', {}).family).toBe('HankenGrotesk_900Black');
   });
 });
 

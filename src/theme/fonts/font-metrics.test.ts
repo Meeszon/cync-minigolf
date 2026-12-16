@@ -58,11 +58,8 @@ describe('centredGlyphStyle', () => {
   });
 
   it('takes the first family of a web font list', () => {
-    const kit = centredGlyphStyle({
-      fontFamily: 'clarendon-wide, Besley_400Regular',
-      fontSize: 20,
-    });
-    const file = centredGlyphStyle({ fontFamily: 'ClarendonWide-Regular', fontSize: 20 });
+    const kit = centredGlyphStyle({ fontFamily: 'NewKansas-Bold, Fraunces_700Bold', fontSize: 20 });
+    const file = centredGlyphStyle({ fontFamily: 'NewKansas-Bold', fontSize: 20 });
     expect(kit.transform).toEqual(file.transform);
   });
 

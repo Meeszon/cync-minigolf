@@ -27,14 +27,16 @@ function readFontMetrics(file) {
 /** The file of a Google face, e.g. HankenGrotesk_700Bold, in node_modules/@expo-google-fonts. */
 function googleFontFile(face) {
   const [family, weight] = face.split('_');
-  const pkg = family.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const pkg = family
+    .replace(/([a-z])([A-Z])/g, '$1-$2')
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
+    .toLowerCase();
   return path.join(root, 'node_modules', '@expo-google-fonts', pkg, weight, `${face}.ttf`);
 }
 
 const licensedFontDirs = {
   NewKansas: 'new-kansas',
   AreaNormal: 'area',
-  ClarendonWide: 'clarendon-wide',
 };
 
 /** The file of a licensed face, or null when it is not on this machine. */

@@ -31,8 +31,6 @@ const licensedFontFiles = [
   'area/AreaNormal-Bold.otf',
   'area/AreaNormal-Extrablack.otf',
   'area/AreaNormal-Extrabold.otf',
-  'clarendon-wide/ClarendonWide-Bold.otf',
-  'clarendon-wide/ClarendonWide-Regular.otf',
   'new-kansas/NewKansas-Bold.otf',
   'new-kansas/NewKansas-Medium.otf',
   'new-kansas/NewKansas-SemiBold.otf',
@@ -74,9 +72,7 @@ module.exports = { linkLicensedFonts, licensedFontFiles, faceName, fallbackFile,
 if (require.main === module) {
   const { linked, missing } = linkLicensedFonts();
   if (linked.length === 0) {
-    console.log(
-      'No licensed fonts found in assets/fonts/licensed/. Tap Ins and PGA Frisco use fallback fonts.',
-    );
+    console.log('No licensed fonts found in assets/fonts/licensed/. Tap Ins uses fallback fonts.');
   } else {
     console.log(`Linked ${linked.length} licensed fonts: ${linked.join(', ')}`);
   }

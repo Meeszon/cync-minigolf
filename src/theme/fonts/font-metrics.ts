@@ -25,21 +25,12 @@ const fraunces: FontMetrics = {
 };
 const hanken: FontMetrics = { unitsPerEm: 1000, ascender: 1000, descender: -303, capHeight: 697 };
 const area: FontMetrics = { unitsPerEm: 1000, ascender: 950, descender: -250, capHeight: 780 };
-const libreFranklin: FontMetrics = {
+const rubik: FontMetrics = { unitsPerEm: 1000, ascender: 935, descender: -250, capHeight: 700 };
+const dmSerifDisplay: FontMetrics = {
   unitsPerEm: 1000,
-  ascender: 966,
-  descender: -246,
-  capHeight: 742,
-};
-const besley: FontMetrics = { unitsPerEm: 2000, ascender: 2500, descender: -850, capHeight: 1500 };
-// OPEN: Clarendon Wide licence. The kit serves the same font; Windows browsers alone set it on its
-// taller win metrics (963 / 313).
-const clarendonWide: FontMetrics = {
-  unitsPerEm: 1000,
-  ascender: 745,
-  descender: -255,
-  lineGap: 30,
-  capHeight: 693,
+  ascender: 1036,
+  descender: -335,
+  capHeight: 660,
 };
 const newKansas = (capHeight: number): FontMetrics => ({
   unitsPerEm: 1000,
@@ -61,15 +52,15 @@ export const fontMetrics: Readonly<Record<FontFace, FontMetrics>> = {
   Fraunces_500Medium: fraunces,
   Fraunces_600SemiBold: fraunces,
   Fraunces_700Bold: fraunces,
+  HankenGrotesk_400Regular: hanken,
+  HankenGrotesk_500Medium: hanken,
+  HankenGrotesk_600SemiBold: hanken,
   HankenGrotesk_700Bold: hanken,
   HankenGrotesk_800ExtraBold: hanken,
   HankenGrotesk_900Black: hanken,
-  LibreFranklin_400Regular: libreFranklin,
-  LibreFranklin_500Medium: libreFranklin,
-  LibreFranklin_600SemiBold: libreFranklin,
-  LibreFranklin_700Bold: libreFranklin,
-  Besley_400Regular: besley,
-  Besley_700Bold: besley,
+  Rubik_500Medium: rubik,
+  Rubik_600SemiBold: rubik,
+  DMSerifDisplay_400Regular: dmSerifDisplay,
   'NewKansas-Medium': newKansas(709),
   'NewKansas-SemiBold': newKansas(712),
   'NewKansas-Bold': newKansas(716),
@@ -77,15 +68,10 @@ export const fontMetrics: Readonly<Record<FontFace, FontMetrics>> = {
   'AreaNormal-Extrabold': area,
   'AreaNormal-Black': area,
   'AreaNormal-Extrablack': area,
-  'ClarendonWide-Regular': clarendonWide,
-  // OPEN: Clarendon Wide licence. Assumed as the Regular's until the file is here to check.
-  'ClarendonWide-Bold': clarendonWide,
 };
 
 /** Web font kits' families (`Typeface.webFaces`), by the face they are; measured per weight. */
-const webFontMetrics: Record<string, FontMetrics> = {
-  'clarendon-wide': clarendonWide,
-};
+const webFontMetrics: Record<string, FontMetrics> = {};
 
 const webFaceKey = (family: string, weight: TextStyle['fontWeight']) => `${family} ${weight}`;
 
