@@ -39,6 +39,6 @@ A commit runs prettier and eslint on the staged files only; CI (GitHub) runs typ
 - **Both platforms:** anything native-only gets a `.web.ts(x)` version or a guarded fallback. Keep the App Clip small: no new heavy native dependency without a reason.
 - **Haptics** only through `@/components/motion/haptics`, with the named haptics in DECISIONS (confirm, never decorate; never two within ~150 ms).
 - **Motion:** ease-out, honour Reduce Motion, values from `theme/motion` or the screen's layout.
-- **Comments:** only a non-obvious *why*, one short line. No narration, specs, dates or history in code.
+- **No comments** unless strictly needed: only where the code would otherwise be "fixed" into a bug (a platform workaround, a constraint you can't see from the code), one short line. Names and types carry the meaning; no doc comments restating them, no narration, specs, dates or history. `// OPEN:` markers and lint directives stay.
 - **Files over ~300 lines** get split by part.
 - **No dead code:** delete it; git keeps history.
