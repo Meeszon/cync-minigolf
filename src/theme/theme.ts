@@ -3,6 +3,7 @@ import type { TextStyle } from 'react-native';
 import type { Venue, VenueColors } from '@/venue/types';
 
 import { resolveFontFace } from './fonts/font-faces';
+import { capCentreNudge } from './fonts/font-metrics';
 import type { LicensedFontAssets } from './fonts/licensed-fonts';
 import { webFontStyle } from './fonts/web-fonts';
 import { buttonShadow, fade, roundFade, sharedColors, toastShadow } from './colors';
@@ -33,12 +34,15 @@ function textStyle(venue: Venue, spec: TextVariantSpec, licensed: LicensedFontAs
   const tracking = spec.caps ? typeface.capsTracking : typeface.tracking;
   const own = typeface.fixedTracking ? undefined : spec.letterSpacing;
   const fonts = { fontFamily: family, ...webFontStyle(typeface, family) };
+  // Display text sits in boxes: its capitals go mid-line in every face, as Unbounded's do.
+  const nudge = spec.role === 'display' ? capCentreNudge({ ...fonts, fontSize: spec.size }) : 0;
   return {
     ...fonts,
     fontSize: spec.size,
     lineHeight: spec.lineHeight,
     letterSpacing: own ?? Math.round(spec.size * tracking * 100) / 100,
     ...(spec.caps && { textTransform: 'uppercase' }),
+    ...(nudge !== 0 && { transform: [{ translateY: nudge }] }),
   };
 }
 

@@ -149,11 +149,12 @@ export const RailCard = memo(function RailCard({
  * cuts the number to the 30 line.
  */
 function railNumberStyle(base: TextStyle): TextStyle {
-  const { fontFamily, fontSize, fontWeight } = base;
+  const { fontFamily, fontSize, fontWeight, transform } = base;
   return {
     fontFamily,
     fontSize,
     fontWeight,
+    transform,
     height: lineBoxHeight(base),
     letterSpacing: 0,
     textAlign: 'center',

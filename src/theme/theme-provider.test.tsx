@@ -39,6 +39,13 @@ describe('createTheme', () => {
     expect(createTheme(venues.tapins, {}).text.title.fontFamily).toBe('Fraunces_700Bold');
   });
 
+  it('puts display capitals mid-line in every face, as Unbounded sets them', () => {
+    expect(createTheme(venues.cync, {}).text.keyDigit.transform).toBeUndefined();
+    const pga = createTheme(venues.pgafrisco, {}).text;
+    expect(pga.keyDigit.transform).toEqual([{ translateY: -0.97 }]);
+    expect(pga.body.transform).toBeUndefined();
+  });
+
   it('turns em tracking into points', () => {
     expect(createTheme(venues.cync, {}).text.title.letterSpacing).toBe(-0.5);
     const tapins = createTheme(venues.tapins, {}).text;

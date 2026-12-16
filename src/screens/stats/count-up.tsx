@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { capCentreNudge } from '@/theme/fonts/font-metrics';
 import { useTheme } from '@/theme/theme-provider';
 import type { TextVariant } from '@/theme/typography';
 
@@ -63,6 +64,7 @@ export function CountUp({ value, format, empty, variant, room }: CountUpProps) {
   // Fitted to the final value, so the size holds still while the digits count.
   const final = value === null ? empty : format(value);
   const scale = natural > room ? room / natural : 1;
+  const nudge = capCentreNudge(theme.text[variant]);
   const style = [
     theme.text[variant],
     styles.value,
@@ -71,7 +73,10 @@ export function CountUp({ value, format, empty, variant, room }: CountUpProps) {
   return (
     <View style={[styles.room, { width: room }]}>
       <View style={styles.unbounded}>
-        <Text allowFontScaling={false} style={[style, { transform: [{ scale }] }]}>
+        <Text
+          allowFontScaling={false}
+          style={[style, { transform: [{ translateY: nudge }, { scale }] }]}
+        >
           {value === null ? empty : text}
         </Text>
         <View
