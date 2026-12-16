@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentRef, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import { StyleSheet, View, type TextInput } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -23,13 +23,14 @@ const digits = (text: string, most: number) => text.replace(/\D/g, '').slice(0, 
 type Field = RefObject<Input | null>;
 
 interface CardFormProps {
+  open: boolean;
   /** False when the card could not be added. */
   onAdd: (entry: CardEntry) => Promise<boolean>;
   onBack: () => void;
 }
 
 /** What is typed lives only here and goes only to the payment provider; it is gone with the form. */
-export function CardForm({ onAdd, onBack }: CardFormProps) {
+export function CardForm({ open, onAdd, onBack }: CardFormProps) {
   const copy = useCopy().order;
   const words = copy.cardForm;
   const theme = useTheme();
@@ -42,6 +43,11 @@ export function CardForm({ onAdd, onBack }: CardFormProps) {
   const zip = useRef<Input>(null);
   const complete = isCompleteCard(entry);
   const adding = useRef(false);
+
+  // Not autoFocus: the form is rebuilt while the sheet is closed.
+  useEffect(() => {
+    if (open) number.current?.focus();
+  }, [open]);
 
   // A number pad has no Next key. Autofill also fills fields you are not in: those move nothing.
   const type = (key: keyof CardEntry, value: string, field: Field, next?: Field) => {
@@ -65,7 +71,6 @@ export function CardForm({ onAdd, onBack }: CardFormProps) {
       <Animated.View style={[styles.fields, shake]}>
         <CardField
           ref={number}
-          autoFocus
           value={entry.number}
           onChangeText={(text) => type('number', formatCardNumber(text), number, expires)}
           placeholder={words.number}

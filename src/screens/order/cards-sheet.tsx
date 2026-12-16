@@ -85,7 +85,7 @@ function CardSteps({ title, open, onClose, cardHeight }: CardStepsProps) {
       cardHeight={cardHeight}
     >
       {adding ? (
-        <CardForm onAdd={add} onBack={back} />
+        <CardForm open={open} onAdd={add} onBack={back} />
       ) : (
         <SheetStack title={title}>
           <SheetBox rows>
