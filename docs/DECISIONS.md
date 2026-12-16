@@ -35,6 +35,8 @@ One codebase. No forks. Everything that differs between venues lives in a **venu
 
 Screens never hard-code a colour, font or rule; they read them from the current venue. A real layout difference becomes a feature flag or a small component per venue, never a copied screen. All three designed venues (CYNC, PAR, Tap Ins) are built from M1 on, and the dev panel switches between them.
 
+**PGA Frisco (2026-12-16):** a fourth venue, from pgafrisco.com rather than the canvas, to see the app in its brand; only its fonts, mark and ground differ, the rest mirrors the others. Fonts: Clarendon Wide Regular for every display weight (the site sets all headings at Regular, tracking 0) and Libre Franklin (Google, OFL) for labels and body at the site's 0.03 em, caps 0.12 em, labels from Medium. Ground: the site's navies `#001F5B` → `#001641` → `#03112C`, with sheets, card and cup derived as for PAR; buttons in the site's gold outline `#D5B98C`.
+
 **Shipping:** each venue will eventually be its own App Store app, with its own name, icon and store page, built from the same code with one EAS build profile per venue. The venue stays data that the app reads, so one shared app would also work without a rewrite.
 
 ## Audience and devices

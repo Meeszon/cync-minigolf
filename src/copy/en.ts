@@ -619,7 +619,7 @@ export const en = {
     cardSaid: (card: string, index: number, count: number) => `${card}, ${index} of ${count}`,
     dot: (index: number, count: number) => `Card ${index} of ${count}`,
     /** The venue's name on the card, by venue id. */
-    brand: { cync: 'CYNC MINIGOLF', par: 'MINIGOLF', tapins: 'TAP INS' },
+    brand: { cync: 'CYNC MINIGOLF', par: 'MINIGOLF', tapins: 'TAP INS', pgafrisco: 'PGA FRISCO' },
     date: (d: Date) =>
       `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]}, ${
         ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][

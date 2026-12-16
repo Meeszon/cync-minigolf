@@ -1,7 +1,7 @@
 import type { CourseId } from '@/domain';
 import type { BallFontFace, FontFace } from '@/theme/fonts/font-faces';
 
-export type VenueId = 'cync' | 'par' | 'tapins';
+export type VenueId = 'cync' | 'par' | 'tapins' | 'pgafrisco';
 
 /** Nominal weights; each venue maps them to its own font files (some set heavier). */
 export type FontWeight = 400 | 500 | 600 | 700;

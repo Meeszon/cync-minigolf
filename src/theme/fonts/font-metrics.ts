@@ -21,6 +21,15 @@ const fraunces: FontMetrics = {
 };
 const hanken: FontMetrics = { unitsPerEm: 1000, ascender: 1000, descender: -303, capHeight: 697 };
 const area: FontMetrics = { unitsPerEm: 1000, ascender: 950, descender: -250, capHeight: 780 };
+const libreFranklin: FontMetrics = {
+  unitsPerEm: 1000,
+  ascender: 966,
+  descender: -246,
+  capHeight: 742,
+};
+const besley: FontMetrics = { unitsPerEm: 2000, ascender: 2500, descender: -850, capHeight: 1500 };
+// OPEN: Clarendon Wide licence. Besley's until the file is in; the test then checks it against it.
+const clarendonWide: FontMetrics = besley;
 const newKansas = (capHeight: number): FontMetrics => ({
   unitsPerEm: 1000,
   ascender: 964,
@@ -44,6 +53,11 @@ export const fontMetrics: Readonly<Record<FontFace, FontMetrics>> = {
   HankenGrotesk_700Bold: hanken,
   HankenGrotesk_800ExtraBold: hanken,
   HankenGrotesk_900Black: hanken,
+  LibreFranklin_400Regular: libreFranklin,
+  LibreFranklin_500Medium: libreFranklin,
+  LibreFranklin_600SemiBold: libreFranklin,
+  LibreFranklin_700Bold: libreFranklin,
+  Besley_400Regular: besley,
   'NewKansas-Medium': newKansas(709),
   'NewKansas-SemiBold': newKansas(712),
   'NewKansas-Bold': newKansas(716),
@@ -51,6 +65,7 @@ export const fontMetrics: Readonly<Record<FontFace, FontMetrics>> = {
   'AreaNormal-Extrabold': area,
   'AreaNormal-Black': area,
   'AreaNormal-Extrablack': area,
+  'ClarendonWide-Regular': clarendonWide,
 };
 
 function metricsOf(family: string | undefined): FontMetrics | undefined {

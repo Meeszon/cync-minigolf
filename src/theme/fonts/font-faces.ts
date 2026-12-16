@@ -1,9 +1,14 @@
+import { Besley_400Regular } from '@expo-google-fonts/besley/400Regular';
 import { Fraunces_500Medium } from '@expo-google-fonts/fraunces/500Medium';
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { HankenGrotesk_700Bold } from '@expo-google-fonts/hanken-grotesk/700Bold';
 import { HankenGrotesk_800ExtraBold } from '@expo-google-fonts/hanken-grotesk/800ExtraBold';
 import { HankenGrotesk_900Black } from '@expo-google-fonts/hanken-grotesk/900Black';
+import { LibreFranklin_400Regular } from '@expo-google-fonts/libre-franklin/400Regular';
+import { LibreFranklin_500Medium } from '@expo-google-fonts/libre-franklin/500Medium';
+import { LibreFranklin_600SemiBold } from '@expo-google-fonts/libre-franklin/600SemiBold';
+import { LibreFranklin_700Bold } from '@expo-google-fonts/libre-franklin/700Bold';
 import { Lexend_400Regular } from '@expo-google-fonts/lexend/400Regular';
 import { Lexend_500Medium } from '@expo-google-fonts/lexend/500Medium';
 import { Lexend_600SemiBold } from '@expo-google-fonts/lexend/600SemiBold';
@@ -32,6 +37,11 @@ export const googleFontFaces = {
   HankenGrotesk_700Bold,
   HankenGrotesk_800ExtraBold,
   HankenGrotesk_900Black,
+  LibreFranklin_400Regular,
+  LibreFranklin_500Medium,
+  LibreFranklin_600SemiBold,
+  LibreFranklin_700Bold,
+  Besley_400Regular,
 } as const;
 
 type GoogleFontFace = keyof typeof googleFontFaces;
@@ -45,6 +55,7 @@ export const licensedFontFaces = {
   'AreaNormal-Extrabold': 'HankenGrotesk_800ExtraBold',
   'AreaNormal-Black': 'HankenGrotesk_900Black',
   'AreaNormal-Extrablack': 'HankenGrotesk_900Black',
+  'ClarendonWide-Regular': 'Besley_400Regular',
 } as const satisfies Record<string, GoogleFontFace>;
 
 type LicensedFontFace = keyof typeof licensedFontFaces;

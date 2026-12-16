@@ -31,9 +31,15 @@ function googleFontFile(face) {
   return path.join(root, 'node_modules', '@expo-google-fonts', pkg, weight, `${face}.ttf`);
 }
 
+const licensedFontDirs = {
+  NewKansas: 'new-kansas',
+  AreaNormal: 'area',
+  ClarendonWide: 'clarendon-wide',
+};
+
 /** The file of a licensed face, or null when it is not on this machine. */
 function licensedFontFile(face) {
-  const dir = face.startsWith('NewKansas') ? 'new-kansas' : 'area';
+  const dir = licensedFontDirs[face.split('-')[0]];
   const file = path.join(root, 'assets', 'fonts', 'licensed', dir, `${face}.otf`);
   return fs.existsSync(file) ? file : null;
 }
