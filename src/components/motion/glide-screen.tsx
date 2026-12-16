@@ -8,7 +8,7 @@ import {
   useRef,
   type ReactNode,
 } from 'react';
-import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
+import { Platform, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -111,15 +111,22 @@ export function useGlideScreen(): GlideScreen {
       leaving.current = true;
       const { glide, glideReduced } = motion;
       outDir.set(dir);
-      incoming = dir;
-      leaveNow = () =>
+      const out = reduceMotion ? glideReduced.out : glide.out;
+      const leave = () =>
         gone.set(
-          withTiming(1, {
-            ...evenWhenReduced,
-            duration: reduceMotion ? glideReduced.out : glide.out,
-            easing: bezier(motion.easing.out),
-          }),
+          withTiming(1, { ...evenWhenReduced, duration: out, easing: bezier(motion.easing.out) }),
         );
+      if (Platform.OS === 'web') {
+        // The web stack hides the old screen at once, so its content leaves before the route changes.
+        leave();
+        setTimeout(() => {
+          incoming = dir;
+          navigate();
+        }, out);
+        return;
+      }
+      incoming = dir;
+      leaveNow = leave;
       navigate();
     },
     [gone, outDir, reduceMotion],
