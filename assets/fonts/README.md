@@ -2,7 +2,7 @@
 
 ## Free fonts (installed as packages, not kept here)
 - **CYNC and PAR**: Unbounded (display) and Lexend (body), from Google Fonts under the OFL licence, installed through `@expo-google-fonts`.
-- **PGA Frisco**: Libre Franklin (labels and body), and Besley as Clarendon Wide's stand-in, from Google Fonts under the OFL licence.
+- **PGA Frisco**: Libre Franklin (labels and body), and Besley as Clarendon Wide's stand-in, from Google Fonts under the OFL licence. The web app links Clarendon Wide from the owner's Adobe Fonts kit (`webFontKit` in the venue); never download or keep the kit's files.
 
 ## Licensed fonts: `licensed/`, gitignored
 This repo is public, so these files are never committed. Put them in place by hand on each machine.

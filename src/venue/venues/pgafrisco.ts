@@ -23,7 +23,7 @@ const libreFranklin: Typeface['faces'] = {
   700: 'LibreFranklin_700Bold',
 };
 
-// The ground runs through the site's navies (logo, buttons, dark sections); sheets, card and cup
+// The ground is the site's navies (logo, buttons, dark sections) a step lighter; sheets, card and cup
 // derive from it as for the other venues, and buttons take the site's gold outline.
 export const pgafrisco: Venue = {
   id: 'pgafrisco',
@@ -33,16 +33,16 @@ export const pgafrisco: Venue = {
     // OPEN: Venue app names
     appName: 'PGA Frisco',
     colors: {
-      ink: '#001641',
-      card: '#001131',
+      ink: '#051F51',
+      card: '#04173D',
       buttonFill: 'rgba(213,185,140,0.14)',
       buttonEdge: 'rgba(213,185,140,0.38)',
-      cupEdge: '#081A45',
+      cupEdge: '#0D2355',
       cupLip: 'rgba(255,255,255,0.12)',
     },
     gradients: {
-      ground: { colors: ['#001F5B', '#001641', '#03112C'], positions: [0, 0.45, 1] },
-      sheet: { colors: ['#002366', '#001D56'], positions: [0, 1] },
+      ground: { colors: ['#062A6D', '#051F51', '#061535'], positions: [0, 0.45, 1] },
+      sheet: { colors: ['#072F7A', '#062868'], positions: [0, 1] },
     },
     type: {
       display: clarendonWide,
