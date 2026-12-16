@@ -58,7 +58,6 @@ describe('RoundScreen, the hole picker', () => {
     expect(screen.getByText(copy.round.fix.useSteppers)).toBeOnTheScreen();
 
     await decrement();
-    // Nothing is sent until the picker closes.
     expect(strokes()).toMatchObject({ strokes: 2, fixed: false });
     expect(haptics.tap).not.toHaveBeenCalled();
 

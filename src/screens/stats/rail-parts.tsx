@@ -13,7 +13,6 @@ import type { PlaceMark, RailMoreView } from './stats-view';
 
 const L = statsLayout;
 
-/** The 2 px line above or below the place; it reaches into the gap between rows. */
 export function RailLine({ shown }: { shown: boolean }) {
   return (
     <View
@@ -32,11 +31,9 @@ export function RailLine({ shown }: { shown: boolean }) {
 interface MarkProps {
   mark: PlaceMark;
   fill: string;
-  /** Its width, so the rail column can grow to the widest place shown. */
   onWidth: (width: number) => void;
 }
 
-/** The place, measured in a stage wider than the column, so no place is ever cut short. */
 export function Mark({ mark, fill, onWidth }: MarkProps) {
   const theme = useTheme();
   const pillNumber = useMemo(() => centredNumberStyle(theme.text.statsPlaceMine), [theme]);
@@ -84,11 +81,9 @@ export function Mark({ mark, fill, onWidth }: MarkProps) {
 interface RailMoreProps {
   more: RailMoreView;
   column: number;
-  /** Shows the next players it stands for. */
   onOpen?: (from: number) => void;
 }
 
-/** A dashed stretch for the players between shown rows; a tap opens it. */
 export function RailMore({ more, column, onOpen }: RailMoreProps) {
   const theme = useTheme();
   const height = more.tail ? L.more.tail : L.more.height;

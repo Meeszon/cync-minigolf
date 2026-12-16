@@ -51,7 +51,6 @@ export function closingView(tab: Tab, tipPercent: number) {
   };
 }
 
-/** Every order's lines as one list, the same item on one line. */
 export function allLines(tab: Tab): OrderLine[] {
   const counts = new Map<MenuItemId, number>();
   for (const { item, count } of tab.orders.flatMap((order) => order.lines)) {

@@ -26,13 +26,11 @@ function openScores() {
   closeOrder();
 }
 
-// The centre leads back to the hole, even when Order was opened from Scores.
 function backToScreen() {
   setScoresShown(false);
   closeOrder();
 }
 
-/** Order over whatever screen is showing; built once, then only shown and hidden. */
 export function OrderLayer() {
   const built = useOrderPage((s) => s.built);
   useEffect(() => {
@@ -65,7 +63,6 @@ function Layer() {
   );
 }
 
-/** Memoised so opening and closing re-render only the layer, not the page. */
 const OrderPage = memo(function OrderPage() {
   const round = useRound((s) => s.round);
   const game = useRound((s) => s.game);
@@ -87,7 +84,6 @@ const OrderPage = memo(function OrderPage() {
 
 const fadeDuration = (reduced: boolean) => (reduced ? motion.glideReduced.in : motion.glide.in);
 
-/** The layer fades as the native screen swap does. */
 function useLayerFade(open: boolean) {
   const reduceMotion = useReducedMotion();
   const opacity = useSharedValue(0);
@@ -103,7 +99,6 @@ function useLayerFade(open: boolean) {
   return useAnimatedStyle(() => ({ opacity: opacity.get() }));
 }
 
-/** Order's content comes in from the left, where it sits in the nav, and goes back out there. */
 function useLayerGlide(open: boolean): GlideScreen {
   const reduceMotion = useReducedMotion();
   const shown = useSharedValue(0);

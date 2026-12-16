@@ -25,7 +25,6 @@ export function OrderSheets({ sheet, onSheet, onScan }: OrderSheetsProps) {
     setCardsForTab(true);
     onSheet('cards');
   };
-  // Each is built the first time it opens, so opening Order builds none of them.
   const receipt = useBuilt(sheet === 'receipt');
   const tab = useBuilt(sheet === 'tab');
   const place = useBuilt(sheet === 'place');

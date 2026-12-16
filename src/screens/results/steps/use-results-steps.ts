@@ -17,12 +17,10 @@ interface ResultsStepsOptions {
   boardRef: RefObject<LeaderboardCardHandle | null>;
   flyRef: RefObject<FlyLayerHandle | null>;
   fireworks: ReturnType<typeof useResultsFireworks>;
-  /** You are in the leaderboard's top three: it gets fireworks too. */
   inTopThree: boolean;
   reduceMotion: boolean;
 }
 
-/** The podium, the race and the leaderboard: the balls fly from one step's card to the next's. */
 export function useResultsSteps({
   podiumRef,
   raceRef,
@@ -36,7 +34,6 @@ export function useResultsSteps({
   const carried = useSharedValues([false, false, false]);
   const { shown, shift, crossFade } = useStepFade(reduceMotion);
   const { launch, launchAfterReveal, stop: stopFireworks } = fireworks;
-  // The race plays the first time it is reached; later visits show it at rest.
   const raced = useRef(false);
 
   const busy = useRef(false);
@@ -61,7 +58,6 @@ export function useResultsSteps({
     [launchAfterReveal, podiumRef],
   );
 
-  // The reveal starts as the screen arrives, so the podium never shows at rest first.
   const arrived = useRef(false);
   useLayoutEffect(() => {
     if (arrived.current) return;

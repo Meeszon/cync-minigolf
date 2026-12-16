@@ -1,5 +1,3 @@
-// What Fix a score shows: the game's scores plus the draft, the numbers set but not sent yet.
-
 import { t } from '@/copy';
 import {
   colorsOf,
@@ -11,64 +9,49 @@ import {
   type Round,
 } from '@/domain';
 
-/** The strokes a player has set, per ball and hole (`draftKey`), not sent yet. */
 export type FixDraft = Readonly<Record<string, number>>;
 
 export function draftKey(ball: BallId, hole: number): string {
   return `${ball}@${hole}`;
 }
 
-/** What a ball's score on a hole can be fixed to. */
 interface FixLimits {
   editable: boolean;
   min: number;
   max: number;
 }
 
-/** One player's stepper on the centred hole. */
 export interface FixCell {
   ball: BallId;
   name: string;
   initial: string;
   color: string;
-  /** What the stepper shows; null for a dash. */
   strokes: number | null;
-  /** The number − and + start from (0 for a dash). */
   value: number;
-  /** What the sensors counted; a `value` away from it is a fix, drafted or sent. */
   sensed: number;
   limits: FixLimits;
   accessibilityLabel: string;
 }
 
-/** One card on the rail. */
 export interface FixCard {
   hole: number;
-  /** Played (or being played): it can be centred. */
   reachable: boolean;
-  /** The hole being played. */
   now: boolean;
-  /** A score on it differs from what the sensors counted, sent or in the draft. */
   fixed: boolean;
-  /** The caption with this card centred; the rail shows it as the card turns white. */
   caption: FixCaption;
 }
 
-/** `swipeBack` on the hole being played with an earlier one to go to; else `steppers`. */
 export type FixCaption = 'swipeBack' | 'steppers';
 
 export interface FixView {
-  /** The centred hole. */
   hole: number;
   first: number;
   last: number;
-  /** In the hole's turn order. */
   cells: FixCell[];
   cards: FixCard[];
   caption: FixCaption;
 }
 
-/** From the first hole to the one being played (or the last played). */
 export function fixRange(game: GameState, round: Round): { first: number; last: number } {
   const first = round.course.holes[0]?.number ?? 1;
   return { first, last: holeOnShow(game, round) };
@@ -78,10 +61,7 @@ export function clampHole(hole: number, range: { first: number; last: number }) 
   return Math.max(range.first, Math.min(range.last, hole));
 }
 
-/**
- * A finished hole fixes to 1..cap; the hole being played to 0..cap (a stroke counted by mistake
- * can go); an unplayed hole not at all. OPEN: Cap reached.
- */
+// OPEN: Cap reached.
 export function fixLimits(score: HoleScore | undefined, live: boolean, cap: number): FixLimits {
   if (!score) return { editable: false, min: 0, max: cap };
   if (score.finish !== null) return { editable: true, min: 1, max: cap };
@@ -110,7 +90,6 @@ export function fixView(
       limits.editable && typed !== undefined
         ? Math.max(limits.min, Math.min(limits.max, typed))
         : (score?.strokes ?? 0);
-    // A ball still playing shows its count (0 too); elsewhere no strokes is a dash.
     const counts = (n: number) => n > 0 || (limits.editable && limits.min === 0);
     const strokes = counts(value) ? value : null;
     return {
@@ -151,7 +130,6 @@ export function fixView(
   return { hole, first: range.first, last: range.last, cells, cards, caption };
 }
 
-/** The draft with a ball's strokes on a hole moved by `delta`, within its limits. */
 export function bumpDraft(
   game: GameState,
   draft: FixDraft,
@@ -169,14 +147,12 @@ export function bumpDraft(
   return { ...draft, [key]: to };
 }
 
-/** A fix to send: the ball's strokes on the hole are to be `strokes`. */
 export interface ScoreFix {
   hole: number;
   ball: BallId;
   strokes: number;
 }
 
-/** What closing sends, held to today's limits: a hole finished meanwhile no longer takes 0. */
 export function fixesToSend(game: GameState, draft: FixDraft, cap: number): ScoreFix[] {
   const fixes: ScoreFix[] = [];
   for (const score of game.scores) {

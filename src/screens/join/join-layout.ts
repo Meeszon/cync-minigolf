@@ -1,6 +1,4 @@
-/** Artboard points, measured from the header and the window. */
 export const JOIN_LAYOUT = {
-  /** The share of the free space above the stack: a touch over the middle reads as centred. */
   aboveShare: 0.45,
   minUnderHeader: 32,
   windowMax: 318,
@@ -8,7 +6,6 @@ export const JOIN_LAYOUT = {
   lineAbove: 30,
   lineHeight: 44,
   lineBelow: 34,
-  /** Where the line and the boxes travel to while typing, from the header's bottom. */
   typingLineTop: 58,
   typingBoxesTop: 108,
   typingErrorTop: 204,
@@ -21,7 +18,6 @@ export interface JoinFrame {
   boxesTop: number;
   lineShift: number;
   boxesShift: number;
-  /** The error line's top while scanning and while typing. */
   errorTop: { scan: number; code: number };
 }
 
@@ -34,7 +30,6 @@ interface JoinFrameInput {
   errorGap: number;
 }
 
-/** The window, its line and the boxes centre as one stack between the header and the nav. */
 export function joinFrame({
   width,
   height,

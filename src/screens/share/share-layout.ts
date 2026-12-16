@@ -2,14 +2,12 @@ export const SHARE = {
   card: {
     width: 318,
     slot: 420,
-    /** Every card shows at this size; the one off-centre a little smaller. */
     scale: 0.9,
     sideShrink: 0.06,
     step: 302,
     tilt: [-1.2, 1, -0.8] as const,
     sideDim: 0.18,
   },
-  /** Under the tallest card. */
   dotsGap: 22,
   dotsRoom: 32,
   dot: { size: 7, hit: 20, gap: 8, off: 0.4 },
@@ -17,7 +15,6 @@ export const SHARE = {
   swipe: {
     slop: 6,
     rubber: 0.35,
-    /** Share of a step, or points per ms, that turns the card. */
     distance: 0.25,
     flick: 0.35,
     spring: { stiffness: 170, damping: 26, mass: 1 },
@@ -39,7 +36,6 @@ export const SHARE = {
     padBottom: 16,
     holes: { spacing: 12, radius: 3, y: -1, color: 'rgba(0,0,0,0.42)', height: 8 },
     logo: 16,
-    /** A wide mark (PAR) stands taller. */
     logoWide: 19,
     headlineTop: 16,
     subTop: 4,

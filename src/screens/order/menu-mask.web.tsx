@@ -14,17 +14,13 @@ import { menuLayout } from './order-menu-layout';
 const SEAM = 1;
 
 interface MenuMaskProps {
-  /** On the screen. */
   edges: Edges;
   scrollY: SharedValue<number>;
-  /** In the content, as the tabs stand. */
   tabsTop: SharedValue<number>;
-  /** How much of the fade under the tabs shows, 0 to 1. */
   strength: SharedValue<number>;
   children: ReactNode;
 }
 
-/** The native mask as one CSS gradient down the content, redrawn as the scroll and tabs move. */
 export function MenuMask({ edges, scrollY, tabsTop, strength, children }: MenuMaskProps) {
   const { height } = useWindowDimensions();
   const node = useRef<ComponentRef<typeof View>>(null);

@@ -5,7 +5,6 @@ import { useTheme } from '@/theme/theme-provider';
 
 import type { Step } from './step-track';
 
-/** The step cards' cross-fade: the old one leaves a little to the side, the new one comes in. */
 export function useStepFade(reduceMotion: boolean) {
   const theme = useTheme();
   const shown = useSharedValues([1, 0, 0]);

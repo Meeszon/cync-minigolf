@@ -116,7 +116,6 @@ export function RaceCrown({
   const height = crownHeight(SMALL_CROWN.width);
   const style = useAnimatedStyle(() => {
     const h = heads.get();
-    // No leader at the tee: the crown comes once the first hole is played.
     return {
       opacity: frame.get().played >= 0.999 ? 1 : 0,
       transform: [

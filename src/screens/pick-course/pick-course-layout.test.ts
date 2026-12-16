@@ -3,7 +3,6 @@ import { islandLook } from './pick-course-view';
 
 const { peek, gap } = PICK_COURSE.island;
 
-/** The visible island's left and right edges on screen, course i at scroll position `pos`. */
 function edges(width: number, areaHeight: number, i: number, pos: number) {
   const g = islandGeometry(width, areaHeight, 2);
   const { translateX, scale } = islandLook(i, pos, false, g.drift);

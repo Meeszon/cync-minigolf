@@ -18,7 +18,6 @@ import type { TextVariant } from '@/theme/typography';
 
 import { useLayerShown } from './layer-shown';
 
-/** The light's width and the way it goes per sweep, in text widths. */
 const SHIMMER = { sweep: 2400, dim: 0.62, light: 0.75, travel: 2.5 } as const;
 
 const hexAlpha = (alpha: number) =>
@@ -29,14 +28,10 @@ const hexAlpha = (alpha: number) =>
 interface ShimmerTextProps {
   children: string;
   variant: TextVariant;
-  /** #RRGGBB. */
   color?: string;
 }
 
-/**
- * One line of text with a soft light sweeping over it. Reduce Motion: plain text. The web has no
- * mask views, so the dim text and the light are backgrounds clipped to the glyphs.
- */
+// The web has no mask views: the dim text and the light are backgrounds clipped to the glyphs.
 export function ShimmerText({ children, variant, color }: ShimmerTextProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();

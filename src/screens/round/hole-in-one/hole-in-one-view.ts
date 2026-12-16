@@ -1,5 +1,3 @@
-// What the Hole in one moment shows and when, from the game state. Pure.
-
 import { t } from '@/copy';
 import {
   colorsOf,
@@ -13,7 +11,6 @@ import type { VenueFeatures } from '@/venue/types';
 
 import type { MomentKind } from './moment-plan';
 
-/** The coupon moment only for the hole in one that earned a still-unused coupon. */
 export function momentKind(
   game: GameState,
   hio: HoleInOne,
@@ -24,7 +21,6 @@ export function momentKind(
   return features.coupon && earned && !coupon.redeemed ? 'coupon' : 'later';
 }
 
-/** The Order tab's dot: a coupon earned and unused, where the venue has the coupon and Order. */
 export function couponWaiting(
   game: GameState,
   features: Pick<VenueFeatures, 'coupon' | 'order'>,
@@ -32,13 +28,8 @@ export function couponWaiting(
   return features.coupon && features.order && game.coupon !== null && !game.coupon.redeemed;
 }
 
-/**
- * The game as shown while a moment plays: the turn held on the ball that holed. The game itself
- * has already moved on, so nothing that happens meanwhile is lost.
- */
 export function holdTurn(game: GameState, round: Round, hio: HoleInOne): GameState {
   const firstHole = round.course.holes[0]?.number;
-  // Hole 1 goes round in group order; every later hole in the same order (the game's turnOrder).
   const turnOrder =
     game.status === 'playing' && game.currentHole === hio.hole
       ? game.turnOrder
@@ -72,7 +63,6 @@ export function holdTurn(game: GameState, round: Round, hio: HoleInOne): GameSta
 
 export interface MomentContent {
   ball: BallId;
-  /** The ball's seat on the dial. */
   seat: number;
   print: string;
   fill: string;
@@ -107,23 +97,17 @@ export function momentContent(
 
 const keyOf = (hio: HoleInOne) => `${hio.ball}@${hio.hole}`;
 
-/** New holes in one, marked seen: a fix that takes one away and back never replays it. */
 export function unseenHolesInOne(seen: Set<string>, holesInOne: readonly HoleInOne[]): HoleInOne[] {
   const fresh = holesInOne.filter((hio) => !seen.has(keyOf(hio)));
   for (const hio of fresh) seen.add(keyOf(hio));
   return fresh;
 }
 
-// Not marked seen: the turn is held in the very render it arrives in, so the dial never sees the
-// turn pass and come back.
+// Not marked seen: the turn is held in the render it arrives in, so the dial never sees it pass.
 export function firstUnseen(seen: Set<string>, holesInOne: readonly HoleInOne[]): HoleInOne | null {
   return holesInOne.find((hio) => !seen.has(keyOf(hio))) ?? null;
 }
 
-/**
- * One update finished several turns and ended the round (a phone catching up): its holes in one
- * are skipped, as Results is next.
- */
 export function finishedAtOnce(before: GameState, after: GameState): boolean {
   return after.status === 'ended' && turnsDone(after) - turnsDone(before) > 1;
 }
@@ -132,7 +116,6 @@ function turnsDone(game: GameState): number {
   return game.scores.reduce((n, s) => n + s.holes.filter((h) => h.finish !== null).length, 0);
 }
 
-/** waiting: its ball still settling on the dial; passed: the turn moved on, finishing. */
 type MomentStage = 'waiting' | 'playing' | 'passed';
 
 interface QueuedMoment {
@@ -150,7 +133,6 @@ interface Moments {
 type MomentsAction =
   | { type: 'found'; found: readonly { hio: HoleInOne; kind: MomentKind }[] }
   | { type: 'started' | 'passed' | 'ended'; id: number }
-  /** A page came over the round: what has not started never plays. */
   | { type: 'covered' };
 
 export function emptyMoments(): Moments {
@@ -178,7 +160,6 @@ export function moments(state: Moments, action: MomentsAction): Moments {
   return { ...state, current: next ? { ...next, stage: 'waiting' } : null, queue: rest };
 }
 
-/** The hole in one the turn is held on: the current moment's until it passes, then the next's. */
 export function heldHoleInOne(state: Moments): HoleInOne | null {
   const { current } = state;
   if (!current) return null;

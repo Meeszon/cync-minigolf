@@ -1,5 +1,3 @@
-// Measured from the header and the button, so things keep their places on the 13 mini.
-
 import type { BallSpot } from '@/components/ball';
 import { GROUP_LAYOUT } from '@/components/group/group-layout';
 
@@ -14,12 +12,10 @@ const GRIDS = {
 const LABEL_ROOM = 40;
 
 export interface SeatSpot extends BallSpot {
-  /** The ball's column; its label is centred in it. */
   colW: number;
   labelGap: number;
 }
 
-/** The seat balls in rows of 2 or 3, centred in the band between the heading and the button. */
 export function seatLayout(
   count: number,
   area: { width: number; top: number; bottom: number },
@@ -45,11 +41,9 @@ export function seatLayout(
   return spots;
 }
 
-/** Offsets from the bottom of the header row. */
 export const PICK_LAYOUT = {
   titleTop: GROUP_LAYOUT.titleTop,
   bandTop: 118,
-  /** Above the button. */
   bandGap: 28,
   heroY: 134,
   heroSize: 136,

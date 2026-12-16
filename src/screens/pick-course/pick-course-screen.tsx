@@ -26,13 +26,11 @@ import { useCourseCarousel } from './use-course-carousel';
 
 export interface PickCourseScreenProps {
   courses: readonly VenueCourse[];
-  /** The course in play, which the carousel opens on. */
   startId: CourseId | null;
   onBack: () => void;
   onPlay: (id: CourseId) => void;
 }
 
-/** PAR's courses as floating islands; the page's ground and everything on it follow the scroll. */
 export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCourseScreenProps) {
   const copy = useCopy();
   const theme = useTheme();

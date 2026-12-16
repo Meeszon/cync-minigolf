@@ -46,7 +46,6 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
     const theme = useTheme();
     const B = RESULTS.board;
     const [topHeight, setTopHeight] = useState(8 + 34 + 8 + 22);
-    // The chart takes what the heading and the line leave (a long line may wrap).
     const chartHeight = Math.min(
       BOARD.height,
       Math.max(BOARD.minHeight, stageHeight - topHeight - UNDER - RESULTS.minGrow * 2),
@@ -125,7 +124,6 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
       },
     }));
 
-    // Clip reveal: the box slides out of the clip while its content stays put.
     const clip = useAnimatedStyle(() => ({
       transform: [{ translateY: (1 - bars.get()) * chartHeight }],
     }));

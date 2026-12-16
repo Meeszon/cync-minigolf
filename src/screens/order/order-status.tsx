@@ -19,7 +19,6 @@ interface OrderStatusProps {
   onOpen: (sheet: StatusTile['opens']) => void;
 }
 
-/** The menu's title, or how the order stands. A new status arrives; one already there just shows. */
 export function OrderStatus({ view, onOpen }: OrderStatusProps) {
   const { motion } = useTheme();
   const reduceMotion = useReducedMotion();
@@ -60,7 +59,6 @@ export function OrderStatus({ view, onOpen }: OrderStatusProps) {
   );
 }
 
-/** Where it is brought can change under the same title: then only the line comes in anew. */
 function StatusLine({ view }: { view: StatusView }) {
   const { motion } = useTheme();
   const reduceMotion = useReducedMotion();

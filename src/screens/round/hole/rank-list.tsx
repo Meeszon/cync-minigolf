@@ -15,44 +15,30 @@ import { useTheme } from '@/theme/theme-provider';
 import { Row } from './rank-row';
 
 export interface RankRow {
-  /** Stable per player (the ball). */
   key: string;
   name: string;
   initial: string;
   color: string;
-  /** The count at the end of the row, e.g. strokes on the hole, or "–". */
   value: string;
-  /** The count for VoiceOver. */
   valueLabel: string;
-  /** e.g. vs par; null for none. */
   note: string | null;
-  /** Done with the hole: the row dims. */
   done: boolean;
-  /** Whoever's turn it is. */
   bold: boolean;
-  /** A score a phone fixed: a dot left of the note. */
   marked?: boolean;
-  /** Takes the note and count's place while the list is `editing`; the name gives way to it. */
   editor?: ReactNode;
 }
 
 interface RankListProps {
   title: string;
-  /** The heading over the counts, e.g. "Strokes". */
   column: string;
   rows: readonly RankRow[];
-  /** The highlighted row, or null for none. */
   active: number | null;
   accessibilityLabel: string;
-  /** Each row's `editor` replaces its note and count, and the highlight fades out. */
   editing?: boolean;
-  /** Read when `editing` changes: swap without motion (the list is out of sight). */
   editInstant?: boolean;
-  /** The rows grow to this while `editing`, so the editors have room. */
   editRowHeight?: number;
 }
 
-/** How long the highlight takes to glide `rows` rows. */
 function highlightDuration(
   rows: number,
   timing: { base: number; perRow: number; max: number },
@@ -60,7 +46,6 @@ function highlightDuration(
   return Math.min(timing.max, timing.base + timing.perRow * (Math.max(1, rows) - 1));
 }
 
-/** The rows never move; a highlight box glides to whoever's turn it is. */
 export const RankList = memo(function RankList({
   title,
   column,
@@ -96,7 +81,6 @@ export const RankList = memo(function RankList({
     height: count * rowH.get() + Math.max(0, count - 1) * rowGap,
   }));
 
-  // In rows, so it stays on its row as the rows grow.
   const y = useSharedValue(active ?? 0);
   const shown = useSharedValue(active === null ? 0 : 1);
   const lastActive = useRef(active);
@@ -112,7 +96,6 @@ export const RankList = memo(function RankList({
       before === null ? 1 : Math.abs(active - before),
       theme.motion.highlight,
     );
-    // From no highlight it starts on its row; after that it glides.
     if (before === null || reduceMotion) y.set(active);
     else
       y.set(
@@ -136,7 +119,6 @@ export const RankList = memo(function RankList({
     opacity: shown.get(),
     transform: [{ translateY: y.get() * (rowH.get() + rowGap) }],
   }));
-  // While editing nobody is to putt here: the highlight fades with the counts.
   const reading = useFadeSwap(!editing, { instant: editInstant });
 
   return (
@@ -206,7 +188,6 @@ const styles = StyleSheet.create({
   column: {
     alignItems: 'center',
   },
-  // Wider than its column: it centres over the counts and spills over both sides, as on the board.
   columnText: {
     width: 96,
     textAlign: 'center',

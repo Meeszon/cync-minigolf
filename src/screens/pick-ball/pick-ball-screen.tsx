@@ -50,7 +50,6 @@ export interface PickBallScreenProps {
   onJoin: () => void;
 }
 
-/** Pick your ball, Your name and Your group as one screen, so the picked ball travels across. */
 export function PickBallScreen({
   seats,
   players,
@@ -129,7 +128,6 @@ export function PickBallScreen({
   const heroSeat = seats.find((s) => s.ball === hero.ball);
 
   const pickStyle = useGlideSwap(!away, away ? 1 : -1);
-  // Back from Your group, Your name waits for the ball to pass it.
   const nameStyle = useGlideSwap(naming, backwards || (!naming && !grouping) ? -1 : 1, {
     inDelay: phase === 'unseating' ? NAME_BACK_IN_MS : undefined,
   });

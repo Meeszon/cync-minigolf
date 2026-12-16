@@ -12,7 +12,6 @@ import { planFireworks, type FireworksPlan } from './fireworks-plan';
 
 const MEASURE_AFTER = 500;
 
-/** Fireworks from the podium's crown, kept off the podium and the button. */
 export function useResultsFireworks(
   podiumRef: RefObject<PodiumCardHandle | null>,
   buttonRef: RefObject<HostInstance | null>,

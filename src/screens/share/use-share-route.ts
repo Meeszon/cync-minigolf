@@ -9,7 +9,6 @@ import { useTheme } from '@/theme/theme-provider';
 import type { ShareScreenProps } from './share-screen';
 import { shareView } from './share-view';
 
-/** Share, over Results (docs/screens/share.md). */
 export function useShareRoute(): RouteState<ShareScreenProps> {
   const glide = useGlideScreen();
   const { venue } = useTheme();

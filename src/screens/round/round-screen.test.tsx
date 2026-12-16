@@ -19,7 +19,6 @@ jest.mock(
   './hole-in-one/hole-in-one-layer',
   () => jest.requireActual('./round-screen-mocks').roundMocks.holeInOneLayer,
 );
-// The hole picker's rail and the Scores grid are tested in their own files; here they only cost time.
 jest.mock('./fix/hole-rail', () => ({ HoleRail: () => null }));
 jest.mock('@/components/scores/score-grid', () => ({ ScoreGrid: () => null }));
 jest.mock(
@@ -42,13 +41,11 @@ describe('RoundScreen', () => {
   it('waits for the first ball, with the instruction sheet coming up, then Got it and the ?', async () => {
     const { store } = await setup();
     await render(<Connected store={store} />, { wrapper: providersFor() });
-    // The tee wait's label, with "Who's first?" in the name's place.
     expect(screen.getByLabelText(copy.round.firstLabel)).toBeOnTheScreen();
     expect(screen.getByText(copy.round.first)).toBeOnTheScreen();
     expect(screen.getByText(copy.round.firstCue)).toBeOnTheScreen();
     expect(screen.getByText('Hole 1')).toBeOnTheScreen();
     expect(screen.getByLabelText('Round not started, hole 1 of 18')).toBeOnTheScreen();
-    // Every ball waits under the screen.
     expect(dialCalls.filter((c) => c.kind === 'place')).toHaveLength(4);
     expect(screen.queryByRole('button', { name: copy.round.fixScore })).toBeNull();
 
@@ -69,18 +66,14 @@ describe('RoundScreen', () => {
 
     const first = store.getState().round!.balls[0].id;
     await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: first }));
-    // The sheet goes down at once; the ball waits 280 ms for it.
     expect(screen.queryByRole('button', { name: copy.common.gotIt })).toBeNull();
-    // Until the sheet is down nothing else changes (the walkthrough's tee → teeGo).
     expect(screen.getByText(copy.round.first)).toBeOnTheScreen();
     await wait(279);
     expect(dialCalls).toEqual([]);
     await wait(1);
-    // Put at next up, then 40 ms later it rolls onto the tee (and the next ball round to next up).
     expect(dialCalls.filter((c) => c.kind !== 'glyphs')).toEqual([{ kind: 'place', seat: 0 }]);
     await wait(40);
     expect(dialCalls.filter((c) => c.kind === 'roll').map((c) => c.seat)).toEqual([0, 1]);
-    // "Who's first?" gives way to the first player's name alone; the spot tells VoiceOver to putt.
     await wait(1000);
     expect(screen.queryByText(copy.round.first)).toBeNull();
     const firstName = store.getState().game!.players.find((p) => p.ball === first)!.name;
@@ -91,20 +84,16 @@ describe('RoundScreen', () => {
   it('plays a turn: a putt tumbles the ball, holed it rolls off and the next ball rolls in', async () => {
     const { simulator, store, first } = await live({ strokes: 0 });
 
-    // The label is hidden from VoiceOver (the spot says it); the sheet's title has the same words.
     const hidden = { includeHiddenElements: true };
     const sheetTitles = screen.queryAllByText(copy.round.teeCue, hidden).length;
     const teeCues = () => screen.queryAllByText(copy.round.teeCue, hidden).length - sheetTitles;
 
-    // A putt tumbles the live ball.
     dialCalls.length = 0;
     await act(async () => simulator.sense({ type: 'stroke', hole: 1, ball: first }));
     expect(dialCalls).toEqual([
       { kind: 'glyphs', seat: 0 },
       { kind: 'spin', seat: 0 },
     ]);
-    // Holed: the ball rolls off and the spot stays empty; the next player is named, and asked to
-    // put their ball down.
     dialCalls.length = 0;
     await act(async () => simulator.sense({ type: 'ballHoled', hole: 1, ball: first }));
     const second = store.getState().round!.balls[1].id;
@@ -113,12 +102,10 @@ describe('RoundScreen', () => {
     expect(dialCalls.filter((c) => c.kind === 'roll').map((c) => c.seat)).toEqual([0]);
     expect(screen.getAllByText(name).length).toBeGreaterThanOrEqual(1);
     expect(teeCues()).toBe(1);
-    // Top right, the ? (the instruction video) gives way to Fix a score.
     expect(screen.getByRole('button', { name: copy.round.fixScore })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: copy.common.help })).toBeNull();
     expect(screen.getByLabelText(`${name} is up: place the ball in the white circle`)).toBeTruthy();
 
-    // On the tee: it rolls in from next up, the ball after it round to next up.
     dialCalls.length = 0;
     await act(async () => simulator.sense({ type: 'ballAtTee', hole: 1, ball: second }));
     expect(
@@ -135,15 +122,12 @@ describe('RoundScreen', () => {
   it('comes in live for a round that is already on (joined late, relaunched)', async () => {
     const { scheduler, simulator, store } = await setup({ ballCount: 3, seed: 5 });
     await act(async () => simulator.play(20));
-    // Play into the round before the screen comes in.
     while (store.getState().game!.status === 'notStarted') await step(scheduler);
     for (let i = 0; i < 12; i++) await step(scheduler);
     dialCalls.length = 0;
     await render(<Connected store={store} />, { wrapper: providersFor() });
-    // No landing: every ball is put in its place, nothing rolls in.
     expect(dialCalls.filter((c) => c.kind === 'place')).toHaveLength(3);
     expect(dialCalls.filter((c) => c.kind === 'roll')).toHaveLength(0);
-    // No instruction sheet: the round is on.
     await wait(1000);
     expect(screen.queryByRole('button', { name: copy.common.gotIt })).toBeNull();
     expect(screen.queryByText(copy.round.first)).toBeNull();
@@ -160,7 +144,6 @@ describe('RoundScreen', () => {
       const { simulator, store, first } = await live({ strokes: 0, covered });
       await sense(simulator, { type: 'ballHoled', hole: 1, ball: first });
       expect(store.getState().game!.holesInOne).toHaveLength(1);
-      // The round's first: the coupon moment (skipped under Your group, never played later).
       expect(screen.queryAllByText(`Moment: coupon for ${first}`)).toHaveLength(moments);
     },
   );
@@ -193,7 +176,6 @@ describe('RoundScreen over a round', () => {
     expect(screen.getByText('Hole 1')).toBeOnTheScreen();
     expect(screen.getByLabelText(`${name} to putt, 0 strokes on hole 1`)).toBeTruthy();
 
-    // The header follows the hole; the first ball is asked onto the next tee.
     await sense(simulator, ...turn(1, first, 2).slice(1), ...turn(1, second, 3));
     await wait(1500);
     expect(screen.getByText('Hole 2')).toBeOnTheScreen();

@@ -1,5 +1,3 @@
-// What rises over the green, as pure worklets on the plan's clock; `back` is time since a tap.
-
 import {
   clamp01,
   cubicBezierAt,
@@ -26,16 +24,13 @@ const MOVE = motion.easing.move;
 const CSS_EASE_OUT = motion.cssEaseOut;
 
 interface CouponFrame {
-  /** Its centre, and its scale. */
   x: number;
   y: number;
   scale: number;
   opacity: number;
-  /** Still coming out of the hole: only what is above the hole's middle, or in the hole, shows. */
   clipped: boolean;
 }
 
-/** The free-drink ticket (the coupon kind only). `ordered`: the tap was Order your drink. */
 export function couponAt(
   reduced: boolean,
   t: number,
@@ -58,7 +53,6 @@ export function couponAt(
       clipped: false,
     };
   }
-  // No flight to the tab: Order comes over it with its own ticket in place.
   if (back >= 0 && ordered) {
     const opacity = 1 - clamp01(back / M.exit);
     return { x, y: layout.couponY, scale: 1, opacity, clipped: false };
@@ -93,13 +87,10 @@ export function couponAt(
 
 interface LetterFrame {
   opacity: number;
-  /** Below its place, in points (negative: above, as it leaves). */
   y: number;
   scale: number;
-  /** Degrees. */
   rotate: number;
 }
-/** Seconds since the letters started (negative before), and since they started to go (or -1). */
 function letterClock(kind: MomentKind, reduced: boolean, t: number, back: number) {
   'worklet';
   const M = MOMENT;
@@ -111,7 +102,6 @@ function letterClock(kind: MomentKind, reduced: boolean, t: number, back: number
   return { since, exit };
 }
 
-/** One letter of "Hole in one!", the i-th. */
 export function letterAt(
   kind: MomentKind,
   reduced: boolean,
@@ -144,7 +134,6 @@ export function letterAt(
   return { opacity, y, scale, rotate: -14 * (1 - e) };
 }
 
-/** "Alex aced hole 7" under a later one's letters. */
 export function lineAt(
   kind: MomentKind,
   reduced: boolean,
@@ -168,7 +157,6 @@ export function lineAt(
   return { opacity, y };
 }
 
-/** A button (or the line) under the coupon: in once it has landed, after `delay`. */
 export function buttonAt(
   reduced: boolean,
   delay: number,
@@ -180,8 +168,7 @@ export function buttonAt(
 ): { opacity: number; y: number } {
   'worklet';
   const M = MOMENT;
-  // Not default parameters: on the UI thread a worklet's defaults run before its closure is
-  // unpacked, so reading MOMENT there crashes the app (DECISIONS: the coupon crash).
+  // No default parameters: on the UI thread they run before the closure (DECISIONS: the coupon crash).
   const fade = fadeFor ?? M.buttonFade;
   const from = fromFor ?? M.buttonFrom;
   if (reduced) {
@@ -206,13 +193,11 @@ export function buttonAt(
   return { opacity, y: from * (1 - lift) };
 }
 
-/** The line under the coupon: in and out with the buttons. */
 export function subAt(reduced: boolean, t: number, back: number, waitAt: number) {
   'worklet';
   return buttonAt(reduced, 0, t, back, waitAt, MOMENT.subFade, MOMENT.subFrom);
 }
 
-/** The sheen across the ticket as it lands: one pass, `travel` long. */
 export function sheenAt(reduced: boolean, t: number, waitAt: number, travel: number) {
   'worklet';
   if (reduced || t < waitAt) return { opacity: 0, x: 0 };

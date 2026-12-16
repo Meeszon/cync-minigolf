@@ -17,7 +17,6 @@ import { useMomentClock } from './use-moment-clock';
 import { useMomentRun, type MomentStepHandler } from './use-moment-run';
 
 export interface HoleInOneHandle {
-  /** As a tap on Keep playing; nothing until the coupon has landed. */
   keepPlaying: () => void;
 }
 
@@ -27,16 +26,12 @@ interface HoleInOneLayerProps {
   dial: RefObject<BallDialHandle | null>;
   art: BallArt | null;
   layout: MomentLayout;
-  /** The ball is not given back on the tee (Results comes next). */
   roundOver: boolean;
   onStep: MomentStepHandler;
-  /** Order your drink: Order comes in at once, over the moment as it goes. */
   onOrder?: () => void;
-  /** A page is over the round: no haptics. */
   covered?: boolean;
 }
 
-/** The Hole in one moment over the whole round screen, driven by one UI-thread clock. */
 export const HoleInOneLayer = memo(function HoleInOneLayer({
   handle,
   moment,

@@ -21,7 +21,6 @@ import { sinceBack, type ClockProps } from './use-moment-clock';
 
 interface MomentCanvasProps extends ClockProps {
   active: boolean;
-  /** The dial has hidden its own ball: this canvas draws it now. */
   handed: SharedValue<boolean>;
   pose: SharedValue<BallPose>;
   kind: MomentKind;
@@ -32,7 +31,6 @@ interface MomentCanvasProps extends ClockProps {
   height: number;
 }
 
-/** The Skia part of the moment: the dim, the lent ball and its shadow, and the hole's ripples. */
 export const MomentCanvas = memo(function MomentCanvas({
   clock,
   backAt,
@@ -49,8 +47,7 @@ export const MomentCanvas = memo(function MomentCanvas({
 }: MomentCanvasProps) {
   const theme = useTheme();
   const cupY = cupCentreY(layout);
-  // Each derived value reads `clock` itself: Reanimated subscribes a derived value only to the
-  // shared values in its own closure, not to those a helper it calls reads.
+  // Each reads `clock` itself: Reanimated subscribes only to the shared values in its own closure.
   const dimOpacity = useDerivedValue(() => {
     const c = clock.get();
     const b = backAt.get();
@@ -123,7 +120,6 @@ export const MomentCanvas = memo(function MomentCanvas({
   );
 });
 
-// Never seen: the pose is off screen or faded out between moments.
 const IDLE_COLOR = '#000000';
 
 function ovalRect(r: { rx: number; ry: number }, cx: number, cy: number) {

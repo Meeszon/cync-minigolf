@@ -14,7 +14,6 @@ import { refusedCopy } from './refused-view';
 interface RefusedNoteProps {
   reason: OrderRejection;
   during: 'order' | 'payment';
-  /** Only a declined card can be swapped for another. */
   onCards: () => void;
   style?: StyleProp<ViewStyle>;
 }

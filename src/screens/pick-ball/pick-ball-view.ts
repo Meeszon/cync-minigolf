@@ -1,27 +1,18 @@
-// Pick your ball → Your name → Your group, as one screen's pure state.
-
 import { t } from '@/copy';
 import { colorsOf, NAME_MAX_LENGTH, type Ball, type BallId, type Player } from '@/domain';
 import type { HelpCopy } from '@/components/sheet/help-sheet';
 import type { SendRejection } from '@/round';
 
-/** One ball of the round, as Pick your ball shows it. */
 export interface Seat {
   ball: BallId;
   colorName: string;
-  /** The logo color printed on it. */
   print: string;
-  /** Another phone has it. */
   taken: boolean;
-  /** This phone has it. */
   mine: boolean;
-  /** Under the ball: its color, or the name of the player who has it. */
   label: string;
-  /** The name of the player who has it, if they typed one. */
   holder: string | null;
 }
 
-/** The round's balls in group order, with who has which. */
 export function seatsFor(
   balls: readonly Ball[],
   players: readonly Player[],
@@ -44,7 +35,6 @@ export function seatsFor(
   });
 }
 
-/** The tapped ball while free, else this phone's ball, else the only free ball left. */
 export function pickedBall(seats: readonly Seat[], selected: BallId | null): BallId | null {
   const tapped = seats.find((s) => s.ball === selected);
   if (tapped && !tapped.taken) return tapped.ball;
@@ -54,17 +44,14 @@ export function pickedBall(seats: readonly Seat[], selected: BallId | null): Bal
   return free.length === 1 ? free[0].ball : null;
 }
 
-/** What the name field starts with: the name typed before, or nothing. */
 export function nameForField(player: Player | undefined): string {
   return player?.named ? player.name : '';
 }
 
-/** Tapping a ball another phone has. */
 export function takenMessage(seat: Seat): string {
   return t().pickBall.taken(seat.colorName, seat.holder);
 }
 
-/** The round service turned the claim down (another phone got the ball first). */
 export function claimRefusedMessage(reason: SendRejection, seat: Seat | undefined): string {
   switch (reason) {
     case 'ballTaken':
@@ -80,10 +67,6 @@ export function claimRefusedMessage(reason: SendRejection, seat: Seat | undefine
   }
 }
 
-/**
- * claiming/saving/joining wait on the round service; rising, returning, seating and unseating are
- * the ball's moves between Pick your ball, Your name and Your group.
- */
 export type PickPhase =
   | 'pick'
   | 'claiming'
@@ -98,19 +81,15 @@ export type PickPhase =
 
 export interface PickState {
   phase: PickPhase;
-  /** The ball last tapped (it may have been taken since). */
   selected: BallId | null;
   name: string;
-  /** Continue was tapped with no name: the field shows its error. */
   nameError: boolean;
-  /** Goes up by one each time the field should shake. */
   shakeCount: number;
 }
 
 export type PickAction =
   | { type: 'select'; ball: BallId }
   | { type: 'claim' }
-  /** The claim went through (or the ball was already this phone's). */
   | { type: 'rise'; name: string }
   | { type: 'refused' }
   | { type: 'landed' }
@@ -119,13 +98,10 @@ export type PickAction =
   | { type: 'typed'; name: string }
   | { type: 'noName' }
   | { type: 'save' }
-  /** The name was not taken in. */
   | { type: 'saved' }
-  /** The name is in. */
   | { type: 'seat' }
   | { type: 'seated' }
   | { type: 'join' }
-  /** Join the round is done (gone on, or a name was turned down). */
   | { type: 'joinDone' }
   | { type: 'unseated' };
 
@@ -137,7 +113,6 @@ export const initialPickState: PickState = {
   shakeCount: 0,
 };
 
-/** After a relaunch past Your name, start on Your group; otherwise on Pick your ball. */
 export function startingState(mine: Player | undefined): PickState {
   if (!mine?.claimed || !mine.named) return initialPickState;
   return { ...initialPickState, phase: 'group', selected: mine.ball, name: mine.name };
@@ -191,7 +166,6 @@ export function pickReducer(state: PickState, action: PickAction): PickState {
   }
 }
 
-/** Your name or Your group shows (or the ball is on its way there). */
 export function isAway(phase: PickPhase): boolean {
   return phase !== 'pick' && phase !== 'claiming' && phase !== 'returning';
 }
@@ -215,7 +189,6 @@ export function pageHelp(phase: PickPhase): HelpCopy {
   return isAway(phase) ? t().help.yourName : t().help.pickBall;
 }
 
-/** VoiceOver: a seat ball. */
 export function seatLabel(seat: Seat, picked: boolean): string {
   const state = seat.taken ? 'taken' : seat.mine ? 'mine' : picked ? 'picked' : 'free';
   return t().pickBall.seat(seat.colorName, state, seat.holder);

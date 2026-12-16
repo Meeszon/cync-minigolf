@@ -15,7 +15,6 @@ import type { RoundPhaseName } from '../use-round-phase';
 import { HoleDial } from './hole-dial';
 import { Dimmed, PlayerList } from './player-list';
 
-/** The hole (dial, label, list). Stays mounted and up to date while Scores shows. */
 export function HoleView({
   dial,
   art,

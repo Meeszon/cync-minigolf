@@ -9,11 +9,9 @@ import type { StatCell } from './stats-view';
 
 interface StatNumbersProps {
   cells: readonly StatCell[];
-  /** The content's width. */
   width: number;
 }
 
-/** Rounds · avg vs par · aces, on one baseline. */
 export function StatNumbers({ cells, width }: StatNumbersProps) {
   const copy = useCopy();
   const { bleed, labelGap, gutter } = statsLayout.numbers;

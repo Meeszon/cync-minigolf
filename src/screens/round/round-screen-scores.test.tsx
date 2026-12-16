@@ -66,7 +66,6 @@ describe('RoundScreen, Scores', () => {
     expect(screen.getByLabelText(/^Hole 1, being played: Blue 1 so far/)).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: copy.round.scores })).toBeOnTheScreen();
     expect(scoresTab().props.accessibilityState).toMatchObject({ selected: true });
-    // The hole's list and the pen are hidden from VoiceOver while Scores shows.
     expect(screen.queryByLabelText('Players on hole 1')).toBeNull();
     expect(screen.queryByRole('button', { name: copy.round.fixScore })).toBeNull();
 

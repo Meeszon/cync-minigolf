@@ -32,11 +32,6 @@ function labelOut(delay: number, duration: number, lift: number) {
   );
 }
 
-/**
- * Who's up under the live spot: the name, with "Place your ball" under it while the app waits for
- * that ball on the tee. Before the round, "Who's first?" in the name's place. Shown at once if the
- * screen came in with it.
- */
 export const LiveLabel = memo(function LiveLabel({
   name,
   live,
@@ -50,19 +45,16 @@ export const LiveLabel = memo(function LiveLabel({
   name: string | null;
   live: string | null;
   onTee: boolean;
-  /** The round waits for its first ball. */
   waiting: boolean;
   top: number;
   landing: boolean;
   makingRoom: boolean;
-  /** The label comes in again after each moment, even for the same player. */
   momentsPassed: number;
 }) {
   const theme = useTheme();
   const copy = useCopy();
   const reduceMotion = useReducedMotion();
   const { turnLabel, start, labelSwap, dial } = theme.motion;
-  // Under one name the line only goes as that ball rolls onto the tee: on its landing.
   const swapAt = reduceMotion ? 0 : dial.travel - labelSwap.gap;
   const awayStyle = useMakingRoomStyle(makingRoom);
   const [turns, setTurns] = useState({ live, count: live ? 1 : 0 });
@@ -72,8 +64,6 @@ export const LiveLabel = memo(function LiveLabel({
     landing && turns.count <= 1
       ? labelIn(start.label, start.labelDuration, turnLabel.from)
       : labelIn(turnLabel.delay, turnLabel.duration, turnLabel.from);
-  // Gone before the next name starts in, so two names never show at once. "Who's first?" stays
-  // while the first ball rolls in, and goes as long before its name as a turn's name would.
   const exiting = labelOut(
     waiting && !reduceMotion ? start.label - turnLabel.delay : 0,
     turnLabel.out,
@@ -122,13 +112,11 @@ export const LiveLabel = memo(function LiveLabel({
   );
 });
 
-/** Its line keeps its room, so the name stays put as it fades in and out `delay` on. */
 function TeeAsk({ shown, gap, delay }: { shown: boolean; gap: number; delay: number }) {
   const theme = useTheme();
   const copy = useCopy();
   const { labelSwap } = theme.motion;
   const opacity = useSharedValue(shown ? 1 : 0);
-  // Mounted while shown or still fading out.
   const [present, setPresent] = useState(shown);
   if (shown && !present) setPresent(true);
   useEffect(() => {
@@ -169,7 +157,6 @@ function TeeAsk({ shown, gap, delay }: { shown: boolean; gap: number; delay: num
   );
 }
 
-// Back at once as the turn passes: the next name comes in on its own.
 function useMakingRoomStyle(makingRoom: boolean) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();

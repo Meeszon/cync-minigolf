@@ -48,7 +48,6 @@ function Connected({ store, onClose }: { store: RoundStore; onClose: () => void 
   );
 }
 
-/** A seat's name field, found by its label. */
 const field = (ball: { colorName: string }, yours = false) =>
   screen.queryByLabelText(t().group.fieldLabel(ball.colorName, yours));
 

@@ -19,7 +19,6 @@ export interface SumView {
 const withTable = (text: string, table: number | null): string =>
   table === null ? text : t().order.receipt.atTable(text, t().order.table(table));
 
-/** "7:54 PM · Table 12". */
 export const orderTime = (order: PlacedOrder): string =>
   withTable(formatClockTime(order.at), order.table);
 
@@ -31,7 +30,6 @@ export const lineViews = (menu: Menu, lines: readonly OrderLine[]): LineView[] =
     price: formatMoney(lineTotal(menu, line)),
   }));
 
-/** An order's lines, and the coupon's line when it paid for one. */
 export function orderLineViews(menu: Menu, order: PlacedOrder): LineView[] {
   const { discount } = order.money;
   const { coupon: words } = t().order;

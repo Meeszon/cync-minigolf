@@ -14,7 +14,6 @@ import type { RoundScreenProps } from './round-screen';
 import { useRoundCover } from './use-round-cover';
 import { useRoundExit } from './use-round-exit';
 
-/** Round not started and In round (docs/screens/in-round.md). */
 export function useRoundRoute(): RouteState<RoundScreenProps> {
   const glide = useGlideScreen();
   const cover = useRoundCover(glide);

@@ -46,7 +46,6 @@ describe('TabSheet', () => {
       wrapper: providersFor(),
     });
     expect(screen.getByText('7:54 PM')).toBeOnTheScreen();
-    // $3.50 + $4.00, 8% tax.
     expect(screen.getByText('$8.10')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Close tab' }));

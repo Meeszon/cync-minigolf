@@ -25,7 +25,6 @@ interface OrderPillProps {
   onPress: () => void;
 }
 
-/** Over the menu with something in the order: the way to Your order. */
 export function OrderPill({ money, tabOpen, onPress }: OrderPillProps) {
   const theme = useTheme();
   const navSpace = useBottomNavSpace();

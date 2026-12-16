@@ -17,7 +17,6 @@ export const TICKET_ROOM = ticketLayout.above + ticketLayout.height;
 
 export type TicketMotion = ReturnType<typeof useTicketMotion>;
 
-/** The room under the title opens and closes; the ticket lands in it. `away`: nobody sees it. */
 export function useTicketMotion(shown: boolean, away: boolean) {
   const reduceMotion = useReducedMotion();
   const [there] = useState(() => shown && couponLanding.done());
@@ -52,7 +51,6 @@ export function useTicketMotion(shown: boolean, away: boolean) {
 
   const { from, scale } = motion.orderMenu.ticket;
   return {
-    /** How far the room is open, 0 to 1. */
     open: room,
     room: useAnimatedStyle(() => ({ height: TICKET_ROOM * room.get() })),
     ticket: useAnimatedStyle(() => {

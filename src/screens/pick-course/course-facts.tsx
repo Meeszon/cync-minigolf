@@ -20,7 +20,6 @@ interface CourseFactsProps {
   style: StyleProp<ViewStyle>;
 }
 
-/** The skill, holes and par tiles, each cross-fading with the scroll. */
 export function CourseFacts({ courses, pos, still, style }: CourseFactsProps) {
   const copy = useCopy();
   return (

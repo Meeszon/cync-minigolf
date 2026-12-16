@@ -9,10 +9,6 @@ import {
 import { bezier, evenWhenReduced } from '@/components/motion';
 import { useTheme } from '@/theme/theme-provider';
 
-/**
- * The coupon's takeover sends the nav down and fades it; under Reduce Motion it only fades. Under a
- * page (`covered`) it just jumps.
- */
 export function useNavAway(away: boolean, covered: boolean) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();

@@ -18,7 +18,6 @@ import { useTeeCue } from '../tee/use-tee-cue';
 import type { RoundPhaseName } from '../use-round-phase';
 import { LiveLabel } from './live-label';
 
-/** The dial, the tee (before the round, and while each ball is awaited), and who's up. */
 export function HoleDial({
   dial,
   art,
@@ -35,7 +34,6 @@ export function HoleDial({
   round: Round;
   view: RoundView;
   geometry: RoundGeometry;
-  /** Balls only ever show above the list. */
   canvasBottom: number;
   phase: RoundPhaseName;
   makingRoom: boolean;
@@ -92,7 +90,6 @@ export function HoleDial({
   );
 }
 
-/** The ball on the tee, for VoiceOver. */
 const LiveBall = memo(function LiveBall({
   view,
   geometry,

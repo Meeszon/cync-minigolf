@@ -18,10 +18,6 @@ interface CouponTicketProps {
   freeItem: MenuItemId | null;
 }
 
-/**
- * The round's coupon under the title, in the menu cards' two lines. Not a button: adding a drink
- * uses it.
- */
 export function CouponTicket({ shown, motion, print, freeItem }: CouponTicketProps) {
   const width = useTicketWidth();
   const menu = useOrder(menuOf);

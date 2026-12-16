@@ -11,8 +11,6 @@ import {
   type MomentLayout,
 } from './moment-plan';
 
-// The artboard: 4 players, the live spot at (195, 246), a 144 ball; the coupon rests at 330, the
-// Order tab's centre is (75, 774).
 const layout: MomentLayout = {
   ballX: 195,
   ballY: 246,
@@ -24,7 +22,6 @@ const layout: MomentLayout = {
 const NOT_YET = -1;
 const C = Math.sqrt(1 - 0.25);
 
-/** Every field of `actual` close to `expected`'s. */
 function expectClose(actual: object, expected: Record<string, number>) {
   for (const [key, value] of Object.entries(expected)) {
     expect((actual as Record<string, number>)[key]).toBeCloseTo(value, 5);
@@ -97,7 +94,6 @@ describe('letterAt', () => {
     expect(first.y).toBeGreaterThan(0);
     expect(first.rotate).toBeLessThan(0);
     expect(letterAt('later', false, 3, start + 0.1, NOT_YET, layout).opacity).toBe(0);
-    // From where the hole is to the rest line: the cup's centre is 20 under the ball's.
     expect(laterRise(layout)).toBeCloseTo(C * 72 + 20, 5);
     const settled = letterAt('later', false, 11, start + 0.5 + 11 * 0.035, NOT_YET, layout);
     expectClose(settled, { opacity: 1, y: 0, scale: 1, rotate: 0 });
@@ -155,7 +151,6 @@ describe('the buttons and the sheen', () => {
       y: 0,
     });
     expect(buttonAt(false, 0.12, waitAt + 0.12, NOT_YET, waitAt).y).toBeCloseTo(14, 5);
-    // A tap takes them out again, with the same delays.
     const out = buttonAt(false, 0.06, waitAt + 5, 0.06 + 0.36, waitAt);
     expectClose(out, { opacity: 0, y: 14 });
   });

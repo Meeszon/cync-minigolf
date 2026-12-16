@@ -3,7 +3,6 @@ import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { HeaderSwap } from '@/components/screen/header-swap';
 import { ScreenHeader } from '@/components/screen/screen-header';
 
-/** × on the podium; on the later steps a chevron back to the step before. */
 export function ResultsHeader({
   firstStep,
   onClose,

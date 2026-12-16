@@ -23,7 +23,6 @@ import { RING } from './color-ring';
 const random = (a: number, b: number) => a + Math.random() * (b - a);
 const sign = () => (Math.random() < 0.5 ? -1 : 1);
 
-/** The little lean of the spin axis, different each time. */
 function randomWobble(): Wobble {
   return {
     direction: sign(),
@@ -35,10 +34,6 @@ function randomWobble(): Wobble {
 // The 3D ball stays over the identical seat ball this long after it shows, so no frame is empty.
 const SEAT_HANDOVER_MS = 160;
 
-/**
- * Your ball as the one moving 3D shader ball, taking over from the flat seat balls. `lift` is how
- * far the keyboard has lifted the hero's layer.
- */
 export function useHeroBall(spots: {
   seat: (ball: BallId) => BallSpot | undefined;
   name: BallSpot;
@@ -48,13 +43,11 @@ export function useHeroBall(spots: {
   const reduceMotion = useReducedMotion();
   const [pose, motion] = useBallMotion(restingPose(0, 0, 0, { opacity: 0 }));
   const { gesture: spinGesture, controls: spin } = useBallSpin(pose);
-  // Spinnable only while it floats on Your name.
   const sway = useCallback(() => {
     motion.play({ type: 'sway' });
     spin.setEnabled(true);
   }, [motion, spin]);
   const [ball, setBall] = useState<BallId | null>(null);
-  // Seconds into the color ring's close (-1: no ring).
   const ring = useSharedValue(-1);
   const wobble = useRef<Wobble>(randomWobble());
   const trip = useRef(0);
@@ -67,7 +60,6 @@ export function useHeroBall(spots: {
       wobble.current = randomWobble();
       setBall(id);
       spin.reset();
-      // The 3D ball starts as the flat ball, exactly over it, so the swap does not show.
       motion.place(restingPose(from.x, from.y, from.size, { flat: 1, shadow: 0 }));
       motion.play({ type: 'riseAndSpin', to: spots.name, wobble: wobble.current }, sway);
       ring.set(0);
@@ -133,7 +125,6 @@ export function useHeroBall(spots: {
       cancelHandover();
       setBall(id);
       ring.set(-1);
-      // Exactly over the flat seat ball (wherever it is now), so the swap does not show.
       motion.place(
         restingPose(seat.x, seat.y + spots.lift.get(), seat.size, {
           flat: 1,

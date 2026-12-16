@@ -16,13 +16,11 @@ const TICK = { duration: 180, from: 4, dim: 0.35 } as const;
 
 interface TickingNumberProps {
   value: number;
-  /** What it says, when not the bare number. */
   text?: string;
   variant: TextVariant;
   color?: string;
 }
 
-/** Ticks up or down when its value changes. Its digits centre in a centring view. */
 export function TickingNumber({ value, text, variant, color }: TickingNumberProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();

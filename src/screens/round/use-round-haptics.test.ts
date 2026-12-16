@@ -39,11 +39,9 @@ describe('roundBeat', () => {
     expect(roundBeat(waiting({ live: 'c' }), live({ live: 'c' }), 'b', motion, false)).toEqual(
       turn,
     );
-    // Another ball put down while waiting.
     expect(roundBeat(waiting({ live: 'c' }), live({ live: 'a' }), 'b', motion, false)).toEqual(
       turn,
     );
-    // Put down early: straight in as the ball before it finishes.
     expect(roundBeat(live({ live: 'a' }), live({ live: 'c' }), 'b', motion, false)).toEqual(turn);
     expect(roundBeat(waiting({ live: 'c' }), live({ live: 'c' }), null, motion, true)).toEqual({
       haptic: 'turn',
@@ -74,7 +72,6 @@ describe('roundBeat', () => {
     expect(roundBeat(next, live({ hole: 2, live: 'a' }), 'a', motion, false)?.haptic).toBe(
       'yourTurn',
     );
-    // A ball put down early on the next hole's tee comes with the hole: your turn wins.
     expect(roundBeat(before, live({ hole: 2, live: 'a' }), 'a', motion, false)?.haptic).toBe(
       'yourTurn',
     );

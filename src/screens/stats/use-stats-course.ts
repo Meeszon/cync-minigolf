@@ -9,10 +9,8 @@ import type { CourseId } from '@/venue/types';
 
 import { courseChoices, shownCourse, type CoursePick } from './stats-course';
 
-/** Kept for the visit: gone when the app closes. */
 const usePick = create<{ pick: CoursePick | null }>()(() => ({ pick: null }));
 
-/** The course Stats shows and the courses to pick from; empty where the venue has one course. */
 export function useStatsCourse() {
   const { venue } = useTheme();
   const round = useRound((s) => s.round);

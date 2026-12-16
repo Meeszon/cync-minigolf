@@ -16,11 +16,9 @@ import { useKept } from './use-kept';
 interface TabSheetProps {
   open: boolean;
   onClose: () => void;
-  /** Another card, after a declined one. */
   onCards: () => void;
 }
 
-/** Your tab, Close tab and Tab closed. */
 export function TabSheet({ open, onClose, onCards }: TabSheetProps) {
   const copy = useCopy();
   const theme = useTheme();
@@ -83,7 +81,6 @@ function TabSteps({ open, paying, onClose, onCards }: TabSheetProps & { paying: 
         <ClosingTab
           tab={tab}
           tip={tip}
-          // Paid, and about to say so.
           paying={paying || current === null}
           refused={failed ? refused : null}
           onTip={pickTip}

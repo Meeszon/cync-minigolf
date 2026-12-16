@@ -9,7 +9,6 @@ import { roundStore, useRound } from '@/round/app-round';
 
 import type { GroupRoundScreenProps } from './group-round-screen';
 
-/** Your group during the round (docs/screens/group-in-round.md). */
 export function useGroupRoute(): RouteState<GroupRoundScreenProps> {
   const glide = useGlideScreen();
   const status = useRound((s) => s.joinStatus);

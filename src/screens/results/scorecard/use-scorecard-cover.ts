@@ -4,7 +4,6 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { RESULTS } from '../results-layout';
 
-/** Mounted while `open`: closing plays out before it goes. */
 export function useScorecardCover(reduceMotion: boolean) {
   const [open, setOpen] = useState(false);
   const progress = useSharedValue(0);

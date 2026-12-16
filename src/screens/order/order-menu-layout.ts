@@ -1,12 +1,10 @@
 import type { TicketSize } from '@/components/ticket/ticket-layout';
 import { layout, spacing } from '@/theme/layout';
 
-/** Order's only vertical steps: between items, from a part to what it leads to, between sections. */
 export const orderRhythm = { item: spacing.sm, near: spacing.lg, section: spacing.xxxl } as const;
 
 const PILL_ABOVE_NAV = orderRhythm.near;
 
-/** Artboard points; `nav` is measured up from the top of the nav. */
 export const menuLayout = {
   belowHeader: orderRhythm.section,
   headerGone: 160,
@@ -14,29 +12,22 @@ export const menuLayout = {
     fadeGone: -42,
     fadeFull: 94,
     pill: PILL_ABOVE_NAV,
-    /** A section above the pill, whether it shows or not, so the list's end never moves. */
     listEnd: PILL_ABOVE_NAV + layout.buttonHeight + orderRhythm.section,
   },
   status: { indent: 6, height: 59, lineGap: 4, tileGap: 12 },
   tile: { size: 64, top: 2, radius: 20, picture: 56, icon: 26 },
   badge: { size: 24, padX: 7, offset: -4 },
   segments: { above: orderRhythm.section, below: orderRhythm.near },
-  /**
-   * The tabs stick `aboveTabs` under the header, with the content hidden from there to their
-   * bottom; under them it eases back in over `fade`, a fade that grows in over the first `grows` of scroll.
-   */
   sticky: { aboveTabs: orderRhythm.item, fade: 48, grows: 40 },
   pill: { padLeft: 8, padRight: 22, gap: 12, count: 40, countPad: 10 },
 } as const;
 
-/** The menu cards and the Your order lines are one card. */
 export const itemCardLayout = {
   height: 96,
   radius: 24,
   gap: orderRhythm.item,
   pad: 12,
   picture: 72,
-  /** The bottle stands this far into the bottom padding. */
   pictureSink: 4,
   detailGap: 2,
   priceGap: 4,
@@ -44,7 +35,6 @@ export const itemCardLayout = {
   stepper: { button: 40, count: 30, icon: 16 },
 } as const;
 
-/** The Free drink card: a stub with the cup, the name and its detail, and the mark it fills. */
 export const ticketLayout = {
   height: 76,
   radius: 20,

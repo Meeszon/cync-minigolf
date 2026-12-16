@@ -7,7 +7,6 @@ import { useTheme } from '@/theme/theme-provider';
 import { orderSheetLayout } from './order-sheets-layout';
 import type { LineView, SumView } from './receipt-view';
 
-/** Subtotal, tax and the like: what it is, and how much. */
 export function SumRows({ sums }: { sums: readonly SumView[] }) {
   const theme = useTheme();
   return (
@@ -26,7 +25,6 @@ export function SumRows({ sums }: { sums: readonly SumView[] }) {
   );
 }
 
-/** "2× Coca-Cola $7.00". */
 export function LineRows({ lines }: { lines: readonly LineView[] }) {
   return (
     <View style={styles.rows}>
@@ -49,7 +47,6 @@ export function LineRows({ lines }: { lines: readonly LineView[] }) {
 
 interface TotalRowProps {
   label: string;
-  /** A running sum, not the last word. */
   light?: boolean;
   children: ReactNode;
 }

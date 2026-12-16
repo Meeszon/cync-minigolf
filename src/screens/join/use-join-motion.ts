@@ -19,7 +19,6 @@ interface JoinMotionInput {
   boxesShift: number;
 }
 
-// Scanning ⇄ typing. Under Reduce Motion only opacity changes; things that move jump.
 export function useJoinMotion({
   typing,
   padShown,
@@ -77,7 +76,6 @@ export function useJoinMotion({
     lineOp.set(withTiming(accepted ? 0 : 1, { duration: 200 }));
   }, [accepted, lineOp]);
 
-  // Plain numbers, read on the UI thread.
   const windowAway = reduceMotion ? 0 : -glide.away;
   const padFrom = reduceMotion ? 0 : glide.away;
 

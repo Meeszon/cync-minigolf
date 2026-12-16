@@ -1,7 +1,6 @@
 import type { Edges } from '@/components/edge-fade';
 import { cosineRamp, type Stop } from '@/components/edge-fade-stops';
 
-/** `FadeEdges` down a box `height` high whose top is at `top`. */
 function screenFadeStops(edges: Edges, top: number, height: number): Stop[] {
   const { topGone = 0, topFull, bottomGone, bottomFull } = edges;
   return [
@@ -24,7 +23,6 @@ function alphaAt(stops: readonly Stop[], y: number): number {
   return stops[stops.length - 1][1];
 }
 
-/** The stops between lo and hi, with their values at both ends. */
 export function clipStops(stops: readonly Stop[], lo: number, hi: number): Stop[] {
   if (hi <= lo) return [];
   const inside = stops.filter(([y]) => y > lo && y < hi);
@@ -34,7 +32,6 @@ export function clipStops(stops: readonly Stop[], lo: number, hi: number): Stop[
 
 export interface MenuMaskShape {
   edges: Edges;
-  /** The window's. */
   height: number;
   scrollY: number;
   tabsTop: number;
@@ -45,10 +42,6 @@ export interface MenuMaskShape {
   seam: number;
 }
 
-/**
- * The menu mask down the content: the screen's fades above the tabs, nothing from just above them
- * to their bottom, the fade under them (as strong as `strength`), then the screen's fades again.
- */
 export function menuMaskStops(shape: MenuMaskShape): Stop[] {
   const { edges, height, scrollY, tabsTop, strength, aboveTabs, tabs, fade, seam } = shape;
   const screen = screenFadeStops(edges, scrollY, height);

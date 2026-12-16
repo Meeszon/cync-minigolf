@@ -13,7 +13,6 @@ import { useVenue } from '@/theme/theme-provider';
 import type { PickBallScreenProps } from './pick-ball-screen';
 import { seatsFor } from './pick-ball-view';
 
-/** Pick your ball, Your name and Your group, as one screen. */
 export function usePickBallRoute(): RouteState<PickBallScreenProps> {
   const glide = useGlideScreen();
   const status = useRound((s) => s.joinStatus);

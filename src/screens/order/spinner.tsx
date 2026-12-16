@@ -15,7 +15,7 @@ const SPINNER = { size: 20, stroke: 2.5, turn: 800 } as const;
 const RADIUS = (SPINNER.size - SPINNER.stroke) / 2;
 const ROUND = 2 * Math.PI * RADIUS;
 
-/** Turns until it is gone; it keeps turning under Reduce Motion, as the system's does. */
+// It keeps turning under Reduce Motion, as the system's spinner does.
 export function Spinner({ color }: { color: string }) {
   const turn = useSharedValue(0);
   useEffect(() => {

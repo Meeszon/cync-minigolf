@@ -12,14 +12,11 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 interface TeeCircleProps {
   x: number;
   y: number;
-  /** Smaller with 5 and 6 players. */
   scale: number;
-  /** Its fade and its landing flash (`useTee`). */
   shown: SharedValue<number>;
   ring: SharedValue<number>;
 }
 
-/** The dashed tee circle each ball rolls onto. */
 export const TeeCircle = memo(function TeeCircle({ x, y, scale, shown, ring }: TeeCircleProps) {
   const theme = useTheme();
   const { ball, teeRadius, teeStroke, teeStrokeLanded, teeDash } = theme.round;

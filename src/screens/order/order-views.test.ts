@@ -80,7 +80,6 @@ describe('the tab', () => {
   });
 
   it('tips on what was bought, less the coupon', () => {
-    // (1100 - 400 + 1650) = 2350.
     expect(tipOptions(tab)).toEqual([
       { percent: 0, label: 'No tip', amount: '$0' },
       { percent: 15, label: '15%', amount: '$3.53' },

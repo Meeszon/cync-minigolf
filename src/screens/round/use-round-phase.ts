@@ -4,18 +4,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GameState } from '@/domain';
 import type { motion as motionTokens } from '@/theme/motion';
 
-/** landing: the round has started and the first ball rolls onto the tee. */
 export type RoundPhaseName = 'wait' | 'landing' | 'live';
 
 interface RoundPhase {
   phase: RoundPhaseName;
   sheetOpen: boolean;
-  /** The header's ?: only while the round waits. */
   openSheet: () => void;
   closeSheet: () => void;
 }
 
-/** Round not started → In round. Joined late or relaunched, it starts live. */
 export function useRoundPhase(
   status: GameState['status'],
   reduceMotion: boolean,
@@ -25,7 +22,6 @@ export function useRoundPhase(
   const [starting, setStarting] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  // With the sheet up, it goes down first and the landing waits for it.
   if (status !== 'notStarted' && phase === 'wait' && !starting) {
     setStarting(true);
     if (sheetOpen && !reduceMotion) setSheetOpen(false);
@@ -47,8 +43,6 @@ export function useRoundPhase(
     return () => clearTimeout(timer);
   }, [motion, phase, reduceMotion]);
 
-  // The sheet comes up each time the screen comes in while the round waits, but not after it was
-  // put away: the header's ? is there for that.
   const waiting = useRef(phase === 'wait' && !starting);
   const seen = useRef(false);
   useEffect(() => {

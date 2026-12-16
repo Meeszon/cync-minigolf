@@ -3,7 +3,6 @@ import { Image, type ImageSourcePropType, View } from 'react-native';
 
 import { assetUri } from '@/components/asset-uri';
 
-// Square, the bottle cut off at the bottom edge, as on the board.
 const BOTTLES = {
   cola: require('../../../assets/order/cola.png'),
   lemonade: require('../../../assets/order/lemonade.png'),
@@ -14,10 +13,8 @@ const BOTTLES = {
 
 const isBottle = (picture: string): picture is keyof typeof BOTTLES => picture in BOTTLES;
 
-// Measured from the alpha: every photo is empty down to 15.8–15.9% of its height.
 const EMPTY_ABOVE_BOTTLE = 0.159;
 
-/** Fills the image cache ahead of the first open, so the photos don't pop in. */
 export function preloadItemPhotos() {
   for (const photo of Object.values(BOTTLES)) {
     const uri = assetUri(photo);
@@ -26,13 +23,10 @@ export function preloadItemPhotos() {
 }
 
 interface ItemPictureProps {
-  /** The menu item's picture key. */
   picture: string;
-  /** The bottle fills this square from its top to its bottom edge. */
   size: number;
 }
 
-/** Decorative: the name beside it says what it is. */
 export const ItemPicture = memo(function ItemPicture({ picture, size }: ItemPictureProps) {
   const photo = size / (1 - EMPTY_ABOVE_BOTTLE);
   return (

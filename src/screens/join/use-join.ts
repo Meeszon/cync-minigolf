@@ -8,20 +8,13 @@ import type { JoinStatus } from '@/round';
 import { joinCodeFromQr } from './join-code';
 import { completedCode, initialJoinState, joinReducer, type JoinState } from './join-view';
 
-/** In ms. */
 export const JOIN_TIMING = {
-  /** Between a typed code's last digit and the verdict. */
   verdict: 260,
-  /** After the shake starts. */
   clear: 560,
-  /** After the boxes start turning white. */
   next: 1000,
-  /** A scanned QR: the corners close on it, then its digits type in this far apart… */
   scanLock: 300,
   scanDigit: 110,
-  /** …and the verdict comes this long after the last digit. */
   scanVerdict: 450,
-  /** A wrong QR is probably still in view: don't retry it for this long. */
   scanRetry: 3000,
 } as const;
 
@@ -34,8 +27,7 @@ interface UseJoinOptions {
 export function useJoin({ join, onJoined, reduceMotion }: UseJoinOptions) {
   const [state, dispatch] = useReducer(joinReducer, initialJoinState);
   const { later } = useTimeline(reduceMotion);
-  // The reducer's state, readable in callbacks without making them change on every digit. Only
-  // `send` changes it, with the same pure reducer, so it never falls behind `state`.
+  // Only `send` changes it, with the same reducer, so it never falls behind `state`.
   const current = useRef<JoinState>(initialJoinState);
   const rejected = useRef<{ data: string; at: number } | null>(null);
 
@@ -47,7 +39,6 @@ export function useJoin({ join, onJoined, reduceMotion }: UseJoinOptions) {
     return { before, after };
   }, []);
 
-  /** Checks the code; the verdict shows no sooner than `minDelay` after it started. */
   const check = useCallback(
     async (code: string, minDelay: number, onWrong?: () => void) => {
       const started = Date.now();
@@ -65,7 +56,6 @@ export function useJoin({ join, onJoined, reduceMotion }: UseJoinOptions) {
         }
         haptics.error();
         onWrong?.();
-        // A typed code that could not reach the round stays for Try again.
         if (result === 'unreachable' && current.current.mode === 'code') return;
         later(JOIN_TIMING.clear, () => send({ type: 'reset' }));
       });
@@ -89,7 +79,6 @@ export function useJoin({ join, onJoined, reduceMotion }: UseJoinOptions) {
       const { before, after } = send({ type: 'scanned' });
       if (after === before) return;
 
-      // A QR without a round's code is checked like a typed one: it shakes.
       const code = joinCodeFromQr(data) ?? '';
       const typed = code.length;
       for (let i = 1; i <= typed; i++) {

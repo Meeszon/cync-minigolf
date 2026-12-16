@@ -11,10 +11,8 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { statsLayout } from './stats-layout';
 
-/** The course shown, where the venue has several: the title and the left button open the menu. */
 export interface HeaderCourse {
   name: string;
-  /** Which way a new course's name glides in. */
   dir: GlideDirection;
   open: boolean;
   onTitle: () => void;
@@ -24,14 +22,12 @@ export interface HeaderCourse {
 interface StatsHeaderProps {
   scrollY: SharedValue<number>;
   course?: HeaderCourse;
-  /** The title's and left button's, to give the focus back to. */
   titleRef: RefObject<HostInstance | null>;
   buttonRef: RefObject<HostInstance | null>;
   onHelp: () => void;
 }
 
 // OPEN: Stats header buttons
-/** Scrolls away with the content, fading under the status bar. */
 export function StatsHeader({ scrollY, course, titleRef, buttonRef, onHelp }: StatsHeaderProps) {
   const copy = useCopy();
   const theme = useTheme();

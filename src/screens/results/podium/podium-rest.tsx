@@ -12,7 +12,6 @@ import { useTheme } from '@/theme/theme-provider';
 import { RESULTS } from '../results-layout';
 import { restSaid } from './podium-view';
 
-/** The players below the podium; their dots hide while the carry flies them. */
 export function PodiumRest({
   rest,
   rowHeight,

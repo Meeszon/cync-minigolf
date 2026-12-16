@@ -71,7 +71,6 @@ describe('couponWaiting', () => {
     const aced = play([allAtTee(1), holeOut(1, 'A', 1)]);
     expect(couponWaiting(aced, features)).toBe(true);
     expect(couponWaiting(aced, { ...features, coupon: false })).toBe(false);
-    // The Order tab is where it waits: without Order there is no dot to show.
     expect(couponWaiting(aced, { ...features, order: false })).toBe(false);
     const used = play([allAtTee(1), holeOut(1, 'A', 1), { type: 'couponRedeemed' }]);
     expect(couponWaiting(used, features)).toBe(false);
@@ -89,7 +88,6 @@ describe('holdTurn', () => {
     const view = roundView(held, round);
     expect(view.live).toBe('A');
     expect(view.next).toBe('B');
-    // The ball shows its 1, its row is still the live one.
     expect(view.balls[0].glyph).toBe('1');
     expect(view.rows[0]).toMatchObject({ value: '1', bold: true, done: false });
     expect(view.activeRow).toBe(0);
@@ -102,7 +100,6 @@ describe('holdTurn', () => {
     expect(held.currentHole).toBe(1);
     expect(held.activeBall).toBe('C');
     expect(held.upNext).toEqual([]);
-    // Hole 1 goes round in group order.
     expect(held.turnOrder).toEqual(['A', 'B', 'C']);
     const view = roundView(held, round);
     expect(view.rows.map((r) => r.done)).toEqual([true, true, false]);
@@ -223,7 +220,6 @@ describe('moments (the queue)', () => {
     state = moments(state, { type: 'passed', id });
     expect(state.current?.stage).toBe('passed');
     expect(heldHoleInOne(state)).toBeNull();
-    // Still busy until it is over (Results waits).
     expect(momentsBusy(state)).toBe(true);
     state = moments(state, { type: 'ended', id });
     expect(state.current).toBeNull();
@@ -237,7 +233,6 @@ describe('moments (the queue)', () => {
     state = moments(state, { type: 'found', found: [b] });
     expect(heldHoleInOne(state)).toEqual(a.hio);
     state = moments(state, { type: 'passed', id: first });
-    // The second ball rolls in as the live ball, showing its 1.
     expect(heldHoleInOne(state)).toEqual(b.hio);
     state = moments(state, { type: 'ended', id: first });
     expect(state.current).toMatchObject({ hio: b.hio, stage: 'waiting' });

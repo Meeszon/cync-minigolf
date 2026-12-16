@@ -52,7 +52,6 @@ const holeOut = (hole: number, ball: BallId, strokes: number): Step[] => [
 ];
 const allAtTee = (hole: number): Step[] => round.balls.map((b): Step => ['tee', hole, b.id]);
 
-/** Hole 1 done (blue 2, red 3, pink 4); on hole 2 blue has played 1 and is live. */
 const midRound = (...more: Step[]) =>
   play(
     ...allAtTee(1),
@@ -176,7 +175,6 @@ describe('fixView', () => {
   });
 
   it('a skipped hole shows a dash that can be filled in', () => {
-    // Blue went on to hole 2 without playing hole 1.
     const game = play(['tee', 1, 'blue'], ['tee', 1, 'red'], ['tee', 2, 'blue']);
     expect(view(game, 1).cells[0]).toMatchObject({
       strokes: null,
@@ -262,7 +260,6 @@ describe('fixesToSend', () => {
   });
 
   it('holds a draft to the limits as they are when the picker closes', () => {
-    // Blue set to 0 while playing hole 2, then it holed: a finished hole keeps at least 1.
     const draft = { [draftKey('blue', 2)]: 0 };
     const game = midRound(['stroke', 2, 'blue'], ['holed', 2, 'blue']);
     expect(fixesToSend(game, draft, cap)).toEqual([{ hole: 2, ball: 'blue', strokes: 1 }]);

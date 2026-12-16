@@ -7,7 +7,6 @@ import { providersFor } from '@/testing/providers';
 import { MomentCanvas } from './moment-canvas';
 import { ballAt, type MomentKind, type MomentLayout } from './moment-plan';
 
-// Skia is native: stand-ins that record what each node is given, and each mount and unmount.
 const drawn: { type: string; props: Record<string, unknown> }[] = [];
 const mounts: string[] = [];
 jest.mock('@shopify/react-native-skia', () => {
@@ -67,7 +66,6 @@ const content = {
 const valueOf = (v: unknown) =>
   v !== null && typeof v === 'object' && 'value' in v ? (v as { value: unknown }).value : v;
 
-/** Every number in a prop, however deep. */
 function numbers(v: unknown): number[] {
   const x = valueOf(v);
   if (typeof x === 'number') return [x];
@@ -76,7 +74,6 @@ function numbers(v: unknown): number[] {
   return [];
 }
 
-/** The pose the clock has written half a second in: the dial's ball, the hole open under it. */
 function poseAt(kind: MomentKind, t: number): BallPose {
   const dial = restingPose(layout.ballX, layout.ballY, layout.radius * 2, { restPitch: 0.35 });
   const p = copyPose(dial, restingPose(-1000, -1000, layout.radius * 2, { restPitch: 0.35 }));
@@ -135,8 +132,6 @@ describe.each(['later', 'coupon'] as const)('MomentCanvas, %s', (kind) => {
 });
 
 describe('MomentCanvas between moments', () => {
-  // A stroke, then the cup: the dial's ball is already still, so the clock starts a frame or two
-  // after the moment arrives. Its ball and ripples must already be on the canvas by then.
   it('has the ball, its cup and the ripples mounted before a moment comes in', async () => {
     drawn.length = 0;
     mounts.length = 0;

@@ -20,7 +20,6 @@ export interface LeaderboardView {
   accessibilityLabel: string;
 }
 
-/** An estimate; only used to keep two labels apart. */
 export function labelWidth(text: string): number {
   let w = 0;
   for (const ch of text) {

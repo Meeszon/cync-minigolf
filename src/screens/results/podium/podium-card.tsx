@@ -27,7 +27,6 @@ import { useRise } from './use-rise';
 export interface PodiumCardHandle {
   reveal(): number;
   show(): void;
-  /** The reveal goes on without its haptics. */
   quiet(): void;
   discs(): Promise<DiscSpots>;
   crown(): Promise<{ x: number; y: number } | null>;
@@ -54,7 +53,6 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
   const copy = useCopy();
   const theme = useTheme();
   const { podium: P } = RESULTS;
-  // The screen arrives with the reveal, so the podium is first drawn where the reveal starts.
   const before = reduceMotion ? 1 : 0;
   const blocks = useSharedValues([before, before, before]);
   const faces = useSharedValues([before, before, before]);
@@ -87,7 +85,6 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
         const tb = P.start + seqOf(column, view.columns.length) * P.step;
         const tf = tb + P.faceAfter;
         blocks[i].set(0);
-        // The places below first land softly; the winner's moment is the crown.
         const soft = !column.winner;
         blocks[i].set(
           withDelay(
@@ -176,7 +173,6 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
     opacity: crownIn.get(),
     transform: [{ translateY: (1 - crownIn.get()) * -P.crownDrop }],
   }));
-  // Tied winners share the crown's look; one is measured for the fireworks.
   const crownedColumn = view.columns.findIndex((c) => c.winner);
 
   return (

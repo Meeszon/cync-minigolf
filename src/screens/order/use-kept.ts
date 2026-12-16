@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-/** The value as it was when `fresh` was last true. It must keep its identity between renders. */
+// `value` must keep its identity between renders, or this sets state on every render.
 export function useKept<T>(value: T, fresh: boolean): T {
   const [kept, setKept] = useState({ value });
   if (fresh && kept.value !== value) setKept({ value });

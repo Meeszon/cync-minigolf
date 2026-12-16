@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-/** Keeps a row of texts on one line: it shrinks as a whole when it is wider than its place. */
 export function FitLine({ children }: { children: ReactNode }) {
   const [room, setRoom] = useState(0);
   const [width, setWidth] = useState(0);

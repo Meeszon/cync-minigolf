@@ -10,7 +10,6 @@ import { roundStore, useRound } from '@/round/app-round';
 
 import type { ReturnBallsScreenProps } from './return-balls-screen';
 
-/** Return balls (docs/screens/return-balls.md). */
 export function useReturnBallsRoute(): RouteState<ReturnBallsScreenProps> {
   const glide = useGlideScreen();
   const status = useRound((s) => s.joinStatus);

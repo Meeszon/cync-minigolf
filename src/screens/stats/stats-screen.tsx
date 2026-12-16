@@ -21,25 +21,19 @@ import { statsLayout } from './stats-layout';
 import type { StatsHistory } from './stats-view';
 
 export interface StatsScreenProps {
-  /** Null while the venue's history loads: the ground, header and nav show alone. */
   history: StatsHistory | null;
-  /** The history got no answer: a quiet line and Try again in its place. */
   historyFailed?: boolean;
   onRetry?: () => void;
   now: number;
-  /** The course shown, where the venue has several. */
   course?: CourseId;
-  /** The courses to pick from; none where the venue has one. */
   courses?: readonly CourseChoice[];
   onCourse?: (course: CourseId) => void;
-  /** The screen it came from. */
   centre: NavCentre;
   onBack: () => void;
   onOrder?: () => void;
   orderBadge?: boolean;
 }
 
-/** Course stats: the venue's finished rounds of today, the week or the month. */
 export function StatsScreen({
   history,
   historyFailed = false,

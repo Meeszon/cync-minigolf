@@ -35,7 +35,6 @@ interface YourOrderProps {
   onTab: () => void;
   onScan: () => void;
   onPlaced: () => void;
-  /** Told how far the list is scrolled, for the header. */
   scrollY?: SharedValue<number>;
 }
 
@@ -47,7 +46,6 @@ export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrd
   const menu = useOrder(menuOf);
   const current = useOrder((s) => s);
   const filled = current.cart.length > 0;
-  // Once the order is empty this glides away looking as it did.
   const order = useKept(current, filled);
   const money = cartMoney(order);
   const view = yourOrderView(menu, order, money);
@@ -181,7 +179,6 @@ function useEdges() {
   };
 }
 
-/** A new order starts at the top of the list. */
 function useListScroll(filled: boolean, scrollY?: SharedValue<number>) {
   const ref = useAnimatedRef<Animated.ScrollView>();
   const own = useSharedValue(0);

@@ -61,7 +61,6 @@ export function ShareScreen({ view, onClose }: ShareScreenProps) {
 
   const needPhoto = shown === PHOTO_CARD && !photo;
 
-  /** One native action at a time; a failure says so in a toast. */
   const run = async (action: () => Promise<void>) => {
     if (busy.current) return;
     busy.current = true;

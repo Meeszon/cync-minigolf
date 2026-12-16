@@ -17,10 +17,9 @@ import {
 } from './moment-plan';
 import type { MomentRun, RunStep } from './use-moment-run';
 
-// A hitch moves the clock on by no more than this.
 const MAX_STEP = 0.05;
 const GIVE_BACK = 0.3;
-// The fresh canvas needs a few frames before its first picture; until then the dial's ball shows.
+// The fresh canvas needs a few frames before its first picture.
 const HAND_OVER = 0.08;
 
 interface FiredSteps {
@@ -34,12 +33,10 @@ interface FiredSteps {
 
 export interface ClockProps {
   clock: SharedValue<number>;
-  /** The clock when a coupon button was tapped, or -1. */
   backAt: SharedValue<number>;
   reduced: boolean;
 }
 
-/** Seconds since a button was tapped, or -1. */
 export function sinceBack(clock: number, back: number): number {
   'worklet';
   return back < 0 ? -1 : Math.max(0, clock - back);
@@ -52,7 +49,6 @@ interface MomentClockOptions {
   report: (id: number, step: RunStep) => void;
 }
 
-/** The moment's one UI-thread clock: moves the lent ball's pose and reports each step once. */
 export function useMomentClock(
   run: MomentRun | null,
   { layout, roundOver, covered, report }: MomentClockOptions,
@@ -96,7 +92,6 @@ export function useMomentClock(
     if (!quiet.current) roundHaptics[haptic]();
   }, []);
 
-  // Only without a dial to lend the ball, which never happens on the round screen.
   const fallback = useMemo(
     () =>
       restingPose(layout.ballX, layout.ballY, layout.radius * 2, {
@@ -112,14 +107,12 @@ export function useMomentClock(
     const p = pose.get();
     let t = clock.get();
     if (t < 0) {
-      // The first frame: the ball exactly where the dial has it.
       t = 0;
       copyPose(source ? source.get() : fallback, p);
       start.set({ x: p.x, y: p.y });
     } else {
       t += Math.min(MAX_STEP, (info.timeSincePreviousFrame ?? 16.7) / 1000);
       if (!handed.get() && t >= HAND_OVER) {
-        // From here this canvas draws it: the dial hides its own, with its shadow.
         handed.set(true);
         if (source) {
           source.get().opacity = 0;
@@ -173,12 +166,10 @@ export function useMomentClock(
 
     const end = endAt.get();
     if (t >= end) {
-      // Give the ball back; if it is still on the tee (its turn again), it fades in, not pops.
       let shown = 1;
       if (source) {
         const s = source.get();
         const st = start.get();
-        // Still on the tee: within a putt's nudge of where it was (a new hole tumbles it there).
         const inPlace = Math.hypot(s.x - st.x, s.y - st.y) < s.size * 0.1;
         if (keepHidden.get()) shown = 0;
         else if (inPlace) shown = clamp01((t - end) / (reduced ? 0.2 : GIVE_BACK));
@@ -213,7 +204,6 @@ export function useMomentClock(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runId]);
 
-  /** A coupon button was tapped; `toOrder`: Order your drink, so the ticket does not fly. */
   const markBack = useCallback(
     (toOrder: boolean) => {
       scheduleOnUI(() => {
@@ -241,7 +231,6 @@ function noneFired(): FiredSteps {
   };
 }
 
-/** When the turn passes: on the plan for a later one, after a button for the coupon. */
 function passTime(kind: MomentKind, back: number, times: MomentTimes): number {
   'worklet';
   if (kind === 'later') return times.passAt;

@@ -4,10 +4,8 @@ import type { motion as motionTokens } from '@/theme/motion';
 
 import type { RoundPhaseName } from '../use-round-phase';
 
-/** waiting: the empty live spot shows the tee; landing: the ball rolls onto it and it flashes. */
 export type TeeCue = 'off' | 'waiting' | 'landing';
 
-/** The tee circle on each turn, as on the round's first: there while the up ball is awaited. */
 export function useTeeCue(
   phase: RoundPhaseName,
   live: string | null,

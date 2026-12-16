@@ -1,6 +1,3 @@
-// The tee and the dial's gap round it are one thing, driven by two values: `shown` (its fade, 0–1)
-// and `ring` (0–1 through the landing flash). The gap is read off both, so it can never drift.
-
 import { cubicBezierAt } from '@/components/motion/easing';
 import { motion as motionTokens } from '@/theme/motion';
 
@@ -9,16 +6,13 @@ import type { TeeCue } from './use-tee-cue';
 
 const CSS_EASE_OUT = motionTokens.cssEaseOut;
 
-/** CSS ease-out, applied per keyframe step as a CSS animation does. */
 function teeEaseOut(x: number): number {
   'worklet';
   return cubicBezierAt(CSS_EASE_OUT, x);
 }
 
-/** The landing flash, as parts of its run: it holds, peaks, then fades out. */
 export const TEE_FLASH = { hold: 0.55, peak: 0.7 } as const;
 
-/** How far the flash has taken the tee away, 0–1. */
 export function flashGone(ring: number): number {
   'worklet';
   const { peak } = TEE_FLASH;
@@ -45,16 +39,11 @@ export function ringStroke(
   return { strokeOpacity: shown * (1 - flashGone(ring)), strokeWidth: landed };
 }
 
-/** How much of the dial's gap is open, 0–1. */
 export function gapOpen(shown: number, ring: number): number {
   'worklet';
   return shown * (1 - flashGone(ring));
 }
 
-/**
- * notStarted: there from the start; firstTee: the round's first ball lands on it; waiting: it comes
- * in on the empty spot; landing: a ball lands on it; closed: none.
- */
 export type TeeMode = 'notStarted' | 'firstTee' | 'waiting' | 'landing' | 'closed';
 
 export function teeMode(phase: RoundPhaseName, cue: TeeCue): TeeMode {
@@ -62,7 +51,6 @@ export function teeMode(phase: RoundPhaseName, cue: TeeCue): TeeMode {
   return cue === 'off' ? 'closed' : cue;
 }
 
-/** `from`: jump there first. `shown` eases out (CSS), `ring` runs linear (the flash eases per step). */
 export interface TeeTiming {
   from?: number;
   to: 0 | 1;
@@ -70,13 +58,11 @@ export interface TeeTiming {
   duration: number;
 }
 
-/** null leaves that value's move in flight alone. */
 interface TeeMove {
   shown: TeeTiming | null;
   ring: TeeTiming | null;
 }
 
-/** `now`: how much of the tee shows (`gapOpen`), so an interruption carries on from there. */
 export function teeMove(
   from: TeeMode | null,
   to: TeeMode,
@@ -103,12 +89,10 @@ export function teeMove(
       };
     case 'firstTee':
     case 'landing':
-      // Reduce Motion: no flash, it fades as the ball jumps in.
       return reduceMotion
         ? { shown: { to: 0, delay: 0, duration: reducedFade }, ring: null }
         : {
             shown: null,
-            // The first ball sets off `start.roll` late (dial-plan.ts): the flash keeps time with it.
             ring: {
               from: 0,
               to: 1,
@@ -129,7 +113,6 @@ export function teeMove(
   }
 }
 
-/** How much the tee shows when the round screen comes in; `teeMove` from null takes it on. */
 export function teeStart(mode: TeeMode): 0 | 1 {
   return mode === 'notStarted' ? 1 : 0;
 }

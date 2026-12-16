@@ -5,7 +5,6 @@ import type { Venue } from '@/venue/types';
 export type CardIndex = 0 | 1 | 2;
 
 interface ShareCell {
-  /** `null`: no strokes on the hole. */
   strokes: number | null;
   holeInOne: boolean;
 }
@@ -22,11 +21,8 @@ export interface ShareRow {
 }
 
 export interface ShareTable {
-  /** Course hole numbers in this table. */
   holes: number[];
-  /** Index of the first hole in `cells`. */
   from: number;
-  /** The last table ends in the round's total ("Tot"), the others in their own sum ("Out"). */
   last: boolean;
   big: boolean;
 }
@@ -41,7 +37,6 @@ export interface ShareView {
   photoLine: string;
   rows: ShareRow[];
   tables: ShareTable[];
-  /** Sent with the totals and the photo card; the grid goes alone. */
   text: string;
 }
 

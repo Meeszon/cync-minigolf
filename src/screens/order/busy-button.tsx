@@ -11,14 +11,12 @@ const FADE = 120;
 interface BusyButtonProps {
   label: string;
   busy: boolean;
-  /** For VoiceOver while the spinner shows. */
   busyLabel: string;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
-/** A PrimaryButton with a spinner over its label while `busy`; it then takes no taps. */
 export function BusyButton({ label, busy, busyLabel, onPress, style, testID }: BusyButtonProps) {
   const theme = useTheme();
   const { colors, radii } = theme;

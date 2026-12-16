@@ -19,7 +19,6 @@ function popIn(reduceMotion: boolean) {
   );
 }
 
-/** The header's Save to Photos; a tick shows for a moment once saved. */
 export function SaveButton({
   saved,
   disabled,

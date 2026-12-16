@@ -1,5 +1,3 @@
-// The In round dial as a pure step: from its memory and the new game state, the dial's commands.
-
 import {
   SLOT_ANGLE,
   dialSlots,
@@ -15,7 +13,6 @@ import type { RoundPhaseName } from '../use-round-phase';
 export interface DialBallInput {
   ball: BallId;
   seat: number;
-  /** What it shows now: its count while live ("0": the logo), else the initial. */
   glyph: string;
   strokes: Readonly<Record<number, number>>;
 }
@@ -23,9 +20,7 @@ export interface DialBallInput {
 export interface DialInput {
   phase: RoundPhaseName;
   hole: number;
-  /** Who is up. */
   live: BallId | null;
-  /** False while the app waits for `live` to be put on the tee: the live spot stays empty. */
   onTee: boolean;
   next: BallId | null;
   balls: readonly DialBallInput[];
@@ -33,12 +28,9 @@ export interface DialInput {
 
 export interface DialMemory {
   started: boolean;
-  /** The first ball has landed (or the screen came in with the round on). */
   landed: boolean;
   spots: Map<BallId, DialSpot>;
-  /** The ball in the live spot. */
   live: BallId | null;
-  /** The ball that last left the live spot: it stays just past the left edge. */
   previous: BallId | null;
   up: BallId | null;
   hole: number;
@@ -47,20 +39,14 @@ export interface DialMemory {
 }
 
 export type DialCommand =
-  /** At once, out of sight; with a glyph, that shows at once too. */
   | { kind: 'place'; seat: number; spot: DialSpot; glyph?: string }
-  /** Rolls from where it is (`fromRest`: its live spot until now), after `delay` ms. */
   | { kind: 'roll'; seat: number; to: DialSpot; fromRest: number; delay: number }
   | { kind: 'spin'; seat: number }
-  /** Parked at next up after `after` ms, unless something newer happens to it first. */
   | { kind: 'park'; seat: number; spot: DialSpot; after: number }
-  /** Prints to show in turn, each the next time the print faces away. */
   | { kind: 'glyphs'; seat: number; queue: string[] };
 
 interface DialTimings {
-  /** The landing's roll starts this long after the ball is placed. */
   landingRoll: number;
-  /** Two players: the ball that just played is parked after this long. */
   park: number;
 }
 
@@ -94,7 +80,6 @@ export function planDial(
   const seatOf = (ball: BallId) => byId.get(ball)!.seat;
   const spots = new Map(memory.spots);
   const glyphs = new Map(memory.glyphs);
-  // Waiting, the up ball holds next up and the spot stays empty until it is on the tee.
   const inSpot = input.onTee ? input.live : null;
   const leaving = memory.live !== null && memory.live !== inSpot;
   const previous = leaving ? memory.live : memory.previous;
@@ -115,7 +100,6 @@ export function planDial(
     liveStrokes: inSpot ? strokesOn(byId.get(inSpot), input.hole) : 0,
   };
 
-  // First time: every ball where it is, showing what it shows, without motion.
   if (!memory.started) {
     next.started = true;
     next.previous = null;
@@ -137,7 +121,6 @@ export function planDial(
   const before = new Map<BallId, string[]>();
 
   if (!memory.landed) {
-    // The round starts: the first ball is put at next up, then rolls onto the tee.
     next.landed = true;
     next.previous = null;
     const moves = planTurn(spots, { ...turn, previous: null });
@@ -160,13 +143,12 @@ export function planDial(
     const moves = planTurn(spots, turn);
     for (const move of moves) {
       spots.set(move.ball, move.park ?? move.to);
-      if (sameSpot(move.from, move.to)) {
-        // Already where it goes: nothing to roll.
-      } else if (move.ball !== inSpot && atNext(move.from) && move.to.angle < move.from.angle) {
-        // Next up dropping back in the queue (another ball went first): it would roll across
-        // the live spot, so it moves out of sight instead.
+      const moved = !sameSpot(move.from, move.to);
+      const dropsBack =
+        move.ball !== inSpot && atNext(move.from) && move.to.angle < move.from.angle;
+      if (moved && dropsBack) {
         commands.push({ kind: 'place', seat: seatOf(move.ball), spot: move.to });
-      } else {
+      } else if (moved) {
         rolling.add(move.ball);
         commands.push({
           kind: 'roll',
@@ -185,8 +167,6 @@ export function planDial(
         });
       }
     }
-    // Its last stroke came with the pass (the cap, or a stroke and the cup at once): it tumbles
-    // to its final count as it rolls off, then shows its initial.
     if (leaving && memory.live && byId.has(memory.live)) {
       const final = strokesOn(byId.get(memory.live), memory.hole);
       if (final > memory.liveStrokes) {
@@ -194,15 +174,12 @@ export function planDial(
         before.set(memory.live, [String(final)]);
       }
     }
-    // Taken out of turn with a stroke: it tumbles as it rolls in.
     if (inSpot && next.liveStrokes > 0) spinning.add(inSpot);
   } else if (inSpot) {
-    // The same ball plays on: a putt, or a new hole for it (its count starts again).
     const newHole = input.hole !== memory.hole;
     if (newHole || next.liveStrokes > memory.liveStrokes) spinning.add(inSpot);
   }
 
-  // A live ball at rest whose print changes (a fixed score) tumbles, so it never changes in view.
   for (const b of input.balls) {
     if (glyphs.get(b.ball) === b.glyph && !before.has(b.ball)) continue;
     glyphs.set(b.ball, b.glyph);

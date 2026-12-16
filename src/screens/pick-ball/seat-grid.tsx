@@ -16,11 +16,9 @@ interface SeatGridProps {
   spots: readonly SeatSpot[];
   art: BallArt | null;
   picked: BallId | null;
-  /** The ball the 3D hero ball has taken over. */
   heroBall: BallId | null;
   picking: boolean;
   selecting: boolean;
-  /** The grid's fade as Your name comes and goes. */
   style: AnimatedStyle;
   onTap: (ball: BallId) => void;
 }

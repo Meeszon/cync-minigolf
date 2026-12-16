@@ -22,7 +22,6 @@ import { AxisLabel, RaceCrown, RaceHead, RaceTotal } from './race-marks';
 import { RACE, headsAt, raceX, raceY, type RaceFrame, type RaceGeometry } from './race-plan';
 import type { RaceView } from './race-view';
 
-/** The lines, balls, totals and crown of one `frame`. */
 export const RaceChart = memo(function RaceChart({
   g,
   race,
@@ -99,7 +98,7 @@ export const RaceChart = memo(function RaceChart({
     );
     c.drawRect(Skia.XYWHRect(0, 0, RACE.gutterLeft + RACE.fade, g.height), mask);
     c.restore();
-    if (f.mode === 2) {
+    if (f.mode === 'scrubbing') {
       paint.setStrokeWidth(1);
       paint.setColor(Skia.Color(C.hair));
       c.drawLine(x, RACE.top - 6, x, RACE.top + g.plot, paint);

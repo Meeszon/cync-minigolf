@@ -33,7 +33,6 @@ export const RailCard = memo(function RailCard({
   i: number;
   x: SharedValue<number>;
   near: SharedValue<number>;
-  /** Read once, for the colour it starts in. */
   centred: boolean;
   instantColour: SharedValue<boolean>;
   left: number;
@@ -143,11 +142,7 @@ export const RailCard = memo(function RailCard({
   );
 });
 
-/**
- * No lineHeight and no offset: the font's own line box centred in the 30 pt line is where a
- * browser puts a line-height 1 number, in every venue font. It keeps that box's height, or iOS
- * cuts the number to the 30 line.
- */
+// No lineHeight or offset: iOS cuts the number to a set line; the font's own box centres it in every font.
 function railNumberStyle(base: TextStyle): TextStyle {
   const { fontFamily, fontSize, fontWeight, transform } = base;
   return {

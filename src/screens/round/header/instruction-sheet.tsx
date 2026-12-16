@@ -36,8 +36,7 @@ export function InstructionSheet({ open, onClose }: InstructionSheetProps) {
   );
 }
 
-// OPEN: Instruction video. A labelled stand-in until the clip is in the repo (Expo Go has no
-// video player without expo-video).
+// OPEN: Instruction video.
 function VideoStandIn() {
   const copy = useCopy();
   const theme = useTheme();

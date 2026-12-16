@@ -53,7 +53,6 @@ describe('JoinScreen', () => {
     await type('4821');
     expect(join).toHaveBeenCalledWith('4821');
 
-    // The verdict, then the accepted sequence, then on to Pick your ball.
     await wait(JOIN_TIMING.verdict);
     expect(onJoined).not.toHaveBeenCalled();
     await wait(JOIN_TIMING.next);

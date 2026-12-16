@@ -10,7 +10,6 @@ import { OrderLayer } from './order-layer';
 
 let mockBuilds = 0;
 let mockRenders = 0;
-// Each screen keeps the focus it was made with.
 let mockFocused = true;
 jest.mock('expo-router', () => ({
   useNavigation: () => {

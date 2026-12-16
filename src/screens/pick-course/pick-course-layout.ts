@@ -1,10 +1,8 @@
-/** Artboard points (390 × 844), tops measured from the header's bottom (98 on the artboard). */
 export const PICK_COURSE = {
   titleTop: 32,
   textWidth: 300,
   carouselTop: 130,
   carouselHeight: 332,
-  /** The side island shows `peek` at the screen's edge, `gap` clear of the centred one. */
   island: { top: 20, height: 292, peek: 20, gap: 12 },
   shadow: { y: 6, radius: 3, opacity: 0.22 },
   dotsTop: 478,
@@ -19,7 +17,6 @@ export const PICK_COURSE = {
     lineGap: 4,
   },
   pip: { size: 11, border: 1.5, gap: 5 },
-  /** Tiles to the button: 50 on the artboard, down to `minGap` before the islands give way. */
   ctaGap: 50,
   minGap: 24,
   motion: { islandShrink: 0.5, islandFade: 0.4, textDrift: 28 },
@@ -34,7 +31,6 @@ export interface PickCourseFrame {
   tilesTop: number;
 }
 
-/** Short phones (the 13 mini) close the gap above the button first, then shrink the islands. */
 export function pickCourseFrame(headerBottom: number, buttonTop: number): PickCourseFrame {
   const L = PICK_COURSE;
   const room = buttonTop - headerBottom;
@@ -51,7 +47,6 @@ export function pickCourseFrame(headerBottom: number, buttonTop: number): PickCo
   };
 }
 
-/** Both cutouts' 500 × 364 box; the island fills `island`, the rest is margin and Slate's baked shadow. */
 const ISLAND_ART = {
   width: 500,
   height: 364,
@@ -59,21 +54,16 @@ const ISLAND_ART = {
 };
 
 export interface IslandGeometry {
-  /** Scroll distance between courses: course i is centred at offset i × slot. */
   slot: number;
   contentWidth: number;
-  /** The visible island (not the image box), centred in its slot. */
   width: number;
   height: number;
   left: number;
   top: number;
-  /** The image box, relative to the visible island. */
   art: { left: number; top: number; width: number; height: number };
-  /** How far a side island moves in as it shrinks, so its near edge holds still. */
   drift: number;
 }
 
-/** The centred island as big as fits whole; its neighbour peeks in from the edge. */
 export function islandGeometry(
   screenWidth: number,
   areaHeight: number,

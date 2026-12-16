@@ -18,22 +18,18 @@ export function whereLabel({ table, round }: Where): string {
   return copy.where(where);
 }
 
-/** An order's total as it is shown everywhere: "Free" for nothing to pay. */
 export const totalText = (cents: Cents): string =>
   cents === 0 ? t().order.free : formatMoney(cents);
 
 export interface StatusTile {
   opens: 'receipt' | 'tab';
   label: string;
-  /** null: a receipt in place of the picture. */
   picture: { key: string; count: number } | null;
 }
 
 export interface StatusView {
-  /** A new key is a new status, which arrives. */
   key: string;
   title: string;
-  /** The start of the line, with the light over it. */
   shimmer: string | null;
   line: string;
   tile: StatusTile | null;
@@ -81,7 +77,6 @@ export function statusView(
   };
 }
 
-/** Before tax: the tax shows from Your order on. */
 export const pillAmount = (order: { subtotal: Cents; discount: Cents }): Cents =>
   order.subtotal - order.discount;
 

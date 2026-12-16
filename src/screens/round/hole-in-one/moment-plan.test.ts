@@ -15,8 +15,6 @@ import {
   type MomentLayout,
 } from './moment-plan';
 
-// The artboard: 4 players, the live spot at (195, 246), a 144 ball; the coupon rests at 330, the
-// Order tab's centre is (75, 774).
 const layout: MomentLayout = {
   ballX: 195,
   ballY: 246,
@@ -33,7 +31,6 @@ describe('momentTimes', () => {
     const times = momentTimes('later', false);
     expect(times.closeAt).toBeCloseTo(HOLE_CLOSE_AT, 5);
     expect(times.closeAt).toBeCloseTo(1.385, 3);
-    // "Hole in one!" 0.1 s after the hole starts to close, held 2.2 s, out over 0.22, then the pass.
     expect(times.passAt).toBeCloseTo(times.closeAt + 0.1 + 2.2 + 0.22, 5);
     expect(times.endAfterPass).toBeCloseTo(0.86, 5);
   });
@@ -42,7 +39,6 @@ describe('momentTimes', () => {
     const times = momentTimes('coupon', false);
     expect(times.couponAt).toBeCloseTo(times.closeAt + 0.1, 5);
     expect(times.waitAt).toBeCloseTo(times.closeAt + 1.12, 5);
-    // It waits for a tap: no pass of its own.
     expect(times.passAt).toBe(Infinity);
     expect(times.passAfterBack).toBeCloseTo(0.5, 5);
     expect(times.dropAfterBack).toBeCloseTo(0.7, 5);
@@ -74,7 +70,6 @@ describe('ballAt', () => {
     expect(ballAt('later', false, 0.3).hole).toBeCloseTo(HOLE_IN_ONE.radius, 5);
     const peak = Math.max(...[0.15, 0.18, 0.2, 0.22].map((t) => ballAt('later', false, t).hole));
     expect(peak).toBeGreaterThan(HOLE_IN_ONE.radius);
-    // The shadow goes as the rim shows.
     expect(ballAt('later', false, 0.3).shadow).toBe(0);
   });
 

@@ -3,6 +3,7 @@ import { Keyboard } from 'react-native';
 
 import { t } from '@/copy';
 import { announce } from '@/components/announce';
+import { SEAT } from '@/components/ball/motions';
 import { haptics, useTimeline } from '@/components/motion';
 import { cleanName, type BallId, type Player } from '@/domain';
 import type { SendResult } from '@/round';
@@ -18,23 +19,17 @@ import {
   type Seat,
 } from './pick-ball-view';
 
-/** When each step's ball move has (almost) arrived, in ms after the tap. */
 export const PICK_TIMING = {
   landed: 840,
   returned: 580,
-  /** SEAT.to */
-  seated: 1000,
-  /** SEAT.from */
-  unseated: 800,
+  seated: SEAT.to * 1000,
+  unseated: SEAT.from * 1000,
 } as const;
 
-/** What the screen does with the ball; the flow says when. */
 interface HeroControls {
   rise: (ball: BallId) => void;
   back: (ball: BallId) => void;
-  /** Your name → Your group. */
   toSeat: (ball: BallId) => void;
-  /** Your group → Your name. */
   fromSeat: (ball: BallId) => void;
 }
 
@@ -47,7 +42,6 @@ interface UsePickBallOptions {
   hero: HeroControls;
   toast: { show: (message: string) => void; hide: () => void };
   initial: PickState;
-  /** Sends the names still being typed on Your group; false if one was turned down. */
   flushNames: () => Promise<boolean>;
   onLeave: () => void;
   onJoin: () => void;
@@ -70,7 +64,6 @@ export function usePickBall({
 }: UsePickBallOptions) {
   const [state, dispatch] = useReducer(pickReducer, initial);
   const { later, clear } = useTimeline(reduceMotion);
-  // The latest state and round, readable in callbacks without re-creating them.
   const current = useRef<PickState>(initial);
   const round = useRef({ seats, players });
   const joinWhenSeated = useRef(false);
@@ -151,7 +144,6 @@ export function usePickBall({
     const ball = pickedBall(round.current.seats, current.current.selected);
     if (!ball) return;
     if (phase === 'seating' || phase === 'group') {
-      // The ball stays yours: it was locked in when you went on.
       if (!send({ type: 'back' })) return;
       joinWhenSeated.current = false;
       clear();
@@ -167,7 +159,6 @@ export function usePickBall({
     toast.hide();
     hero.back(ball);
     later(PICK_TIMING.returned, () => send({ type: 'returned' }));
-    // The choice is not locked in until the player goes on: the seat is free again.
     void releaseBall(ball).then((result) => {
       if (!result.ok) toast.show(t().error.unreachable);
     });

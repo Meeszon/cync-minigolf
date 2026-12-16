@@ -45,7 +45,6 @@ export function leaderboardLayout(
   const kOf = (t: number) => Math.min(nb - 1, Math.max(0, t - view.lo));
   const xOf = (t: number) => binX(kOf(t)) + Math.floor(bw / 2);
 
-  // Each flag takes the lowest spot where its balls and label touch no other flag's.
   const placed: { x: number; half: number; b: number; bot: number; top: number; index: number }[] =
     [];
   view.flags.forEach((flag, index) => {

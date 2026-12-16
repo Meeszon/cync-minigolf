@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { SideGlideView } from '@/components/motion';
 import { scoresLayout } from '@/components/scores/score-grid-layout';
 
-/** Mounted from the start (away to the right), so the first glide to Scores has nothing to build. */
 export function ScoresLayer({
   shown,
   hidden,
@@ -11,7 +10,6 @@ export function ScoresLayer({
   children,
 }: {
   shown: boolean;
-  /** A page covers the round: Scores comes and goes without motion. */
   hidden: boolean;
   top: number;
   children: ReactNode;

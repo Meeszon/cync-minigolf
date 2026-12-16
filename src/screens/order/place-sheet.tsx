@@ -18,7 +18,6 @@ interface PlaceSheetProps {
   onScan: () => void;
 }
 
-/** Where the order is brought: where you play, or a table. */
 export function PlaceSheet({ open, onClose, onScan }: PlaceSheetProps) {
   const theme = useTheme();
   const { away } = useOutOfSight(open, theme.motion.sheet.out);

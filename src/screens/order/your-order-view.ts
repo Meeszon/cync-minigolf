@@ -12,10 +12,8 @@ type Placed = Pick<OrderState, 'cart' | 'tab' | 'table' | 'round'>;
 export interface YourOrderLineView {
   item: MenuItemId;
   name: string;
-  /** Its picture key. */
   picture: string;
   price: string;
-  /** The price the coupon struck. */
   was: string | null;
   count: number;
 }
@@ -52,7 +50,6 @@ export function yourOrderView(
     button: nowhere
       ? copy.yourOrder.scanTable
       : copy.yourOrder.place(tab !== null, totalText(money.total)),
-    /** What the tab comes to with this order on it. */
     tabAfter: tab ? formatMoney(tabMoney(tab).total + money.total) : null,
   };
 }

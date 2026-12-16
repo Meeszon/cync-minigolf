@@ -10,7 +10,6 @@ import type { ShareRow, ShareView } from './share-view';
 
 const P = SHARE.paper;
 
-/** The paper card; only `inner` is captured, so `overlay` (controls) stays out of the image. */
 export function Paper({
   paperRef,
   children,

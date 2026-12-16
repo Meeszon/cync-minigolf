@@ -7,7 +7,6 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { stageHeightIn } from '../results-layout';
 
-/** The room the step cards have; `height` is worked out until `stage` is measured. */
 export function useResultsStage() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();

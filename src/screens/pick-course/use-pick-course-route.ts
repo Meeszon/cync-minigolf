@@ -11,7 +11,6 @@ import type { CourseId } from '@/venue/types';
 
 import type { PickCourseScreenProps } from './pick-course-screen';
 
-/** Pick your course (docs/screens/pick-course.md): PAR only, between Join and Pick your ball. */
 export function usePickCourseRoute(): RouteState<PickCourseScreenProps> {
   const glide = useGlideScreen();
   const status = useRound((s) => s.joinStatus);

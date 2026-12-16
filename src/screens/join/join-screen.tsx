@@ -31,13 +31,10 @@ export interface JoinScreenProps {
   onJoined: () => void;
   onOrder?: () => void;
   onStats?: () => void;
-  /** The round's coupon waits in Order. */
   orderBadge?: boolean;
-  /** False while the screen is covered (or still gliding in): the camera goes off. */
   cameraLive?: boolean;
 }
 
-/** Join a round: scan the receipt's QR in the camera window, or type its 4-digit code. */
 export function JoinScreen({
   join,
   onJoined,

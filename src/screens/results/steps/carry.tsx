@@ -53,7 +53,6 @@ export async function measureDisc(
   return { x: box.x + box.width / 2, y: box.y + box.height / 2, size: box.width, ring, glyph };
 }
 
-/** A chart's small ball, its middle at x, y. */
 export function dotSpot(x: number, y: number): DiscSpot {
   return { x, y, size: RESULTS.dot.size, ring: RESULTS.dot.ring, glyph: 12 };
 }

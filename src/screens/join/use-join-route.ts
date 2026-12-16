@@ -16,7 +16,6 @@ const FRESH_AFTER_MS = 600;
 
 type JoinRoute = { kind: 'loading' } | Ready<JoinScreenProps>;
 
-/** Join a round; stays mounted under the round's screens and is made fresh while covered. */
 export function useJoinRoute(): JoinRoute {
   const glide = useGlideScreen();
   const navigation = useNavigation();
@@ -38,8 +37,7 @@ export function useJoinRoute(): JoinRoute {
   const onStats = useOpenStats(glide);
   const order = useOrderCover(glide, onStats);
 
-  // Joined elsewhere (a resumed round, the dev panel): the pick screens are pushed under the round
-  // so the round's group button has them to go back to.
+  // The pick screens go under the round, so its group button has them to go back to.
   useEffect(() => {
     if (status === 'idle') joiningHere.current = false;
     if (status === 'joined' && !joiningHere.current && navigation.isFocused()) {

@@ -35,7 +35,6 @@ export function raceOf(game: GameState, players: readonly ResultsPlayer[]): Race
         totals: [0, ...score.running.map((r) => r.total)],
       };
     })
-    // Worst first, so the best line is drawn on top.
     .sort(
       (a, b) =>
         b.place - a.place ||

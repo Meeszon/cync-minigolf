@@ -30,15 +30,11 @@ const LAST = 2;
 interface CardCarouselProps {
   cards: readonly ReactNode[];
   reduceMotion: boolean;
-  /** The card nearest the centre, live while dragging. */
   onShown: (index: CardIndex) => void;
-  /** The card the carousel settles on. */
   onIndex: (index: CardIndex) => void;
-  /** A tap on the centred card, `y` in the card's own points. */
   onCardTap: (index: CardIndex, y: number) => void;
 }
 
-/** One position drives every card, so a drag, the settle and the dots never disagree. */
 export function CardCarousel({
   cards,
   reduceMotion,
@@ -74,7 +70,6 @@ export function CardCarousel({
       if (now !== before) scheduleOnRN(setIndex, now as CardIndex);
     },
   );
-  // Ticks as the spring brings a new card home, not when the finger lets go.
   useAnimatedReaction(
     () => (Math.abs(pos.get() - target.get()) < 0.05 ? target.get() : landed.get()),
     (now) => {

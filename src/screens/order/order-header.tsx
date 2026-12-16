@@ -20,7 +20,6 @@ import { menuLayout } from './order-menu-layout';
 
 interface OrderHeaderProps {
   reviewing: boolean;
-  /** Your order's scroll; the menu's header holds still. */
   orderY: SharedValue<number>;
   whereLabel: string;
   onHelp: () => void;
@@ -80,7 +79,6 @@ function Title({ place, children }: { place: Place; children: string }) {
   );
 }
 
-/** On Your order it scrolls away with the list, fading under the status bar; a swap slides it back. */
 function useFollowScroll(reviewing: boolean, orderY: SharedValue<number>, top: number) {
   const { layout, motion } = useTheme();
   const reduceMotion = useReducedMotion();

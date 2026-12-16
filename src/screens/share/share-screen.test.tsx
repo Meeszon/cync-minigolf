@@ -51,7 +51,6 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 async function setup() {
   const v = view();
   await render(<ShareScreen view={v} onClose={jest.fn()} />, { wrapper });
-  // The cards wait for their frame's height, the only view measured before they show.
   const [frame] = screen.container.queryAll((node) => typeof node.props.onLayout === 'function');
   await act(async () => {
     fireEvent(frame, 'layout', {

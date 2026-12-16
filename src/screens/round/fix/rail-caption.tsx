@@ -16,7 +16,6 @@ import { useTheme } from '@/theme/theme-provider';
 
 import type { FixCaption, FixCard } from './fix-view';
 
-/** The centred card's caption, live with the white; the old one fades out as the new one comes. */
 export function RailCaption({
   cards,
   landed,
@@ -25,11 +24,9 @@ export function RailCaption({
   gap,
 }: {
   cards: readonly FixCard[];
-  /** The landed hole's, until the rail moves. */
   landed: FixCaption;
   index: number;
   near: SharedValue<number>;
-  /** Under the rail; below 0 it overlaps the rail's padding, which keeps the swipes there. */
   gap: number;
 }) {
   const theme = useTheme();

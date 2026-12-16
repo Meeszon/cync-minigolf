@@ -83,7 +83,6 @@ export const RESULTS = {
   closeSheet: { buttonGap: 10, leaveAfter: 120 },
 } as const;
 
-/** The stage's height before it is measured: the body less the track and the buttons under it. */
 export function stageHeightIn(body: number, buttonHeight: number): number {
   const { track, buttonTop, textButtonTop, textButtonHeight } = RESULTS;
   return body - track.height - buttonTop - buttonHeight - textButtonTop - textButtonHeight;

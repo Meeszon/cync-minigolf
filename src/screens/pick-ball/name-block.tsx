@@ -17,14 +17,11 @@ interface NameBlockProps {
   naming: boolean;
   nameError: boolean;
   shakeCount: number;
-  /** The glide in and out. */
   glideStyle: AnimatedStyle;
-  /** The keyboard's lift. */
   liftStyle: AnimatedStyle;
   onLayout: (event: LayoutChangeEvent) => void;
 }
 
-/** Your name: its heading and the name field. */
 export function NameBlock({
   top,
   name,

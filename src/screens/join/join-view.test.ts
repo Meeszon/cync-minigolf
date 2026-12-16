@@ -47,7 +47,6 @@ describe('joinReducer', () => {
 
     const cleared = joinReducer(wrong, { type: 'reset' });
     expect(cleared).toMatchObject({ value: '', busy: false, error: 'wrongCode' });
-    // The next digit takes the error away.
     expect(joinReducer(cleared, { type: 'digit', digit: '4' }).error).toBeNull();
   });
 
@@ -112,7 +111,6 @@ describe('joinReducer', () => {
     expect(run({ type: 'scanned' })).toBe(initialJoinState);
     const locked = run({ type: 'cameraOn' }, { type: 'scanned' });
     expect(locked).toMatchObject({ locked: true, busy: true });
-    // The boxes can't be opened while a scanned code is checked.
     expect(joinReducer(locked, { type: 'openCode' })).toBe(locked);
     expect(joinReducer(locked, { type: 'scanTyped', value: '48' }).value).toBe('48');
   });

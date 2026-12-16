@@ -12,7 +12,6 @@ function roundOf(balls: number, holes = 3): Round {
   };
 }
 
-/** Every ball holes out on the first `played` holes. */
 function viewOf(balls: number, played: number, holes = 3) {
   const round = roundOf(balls, holes);
   const events: RoundEvent[] = [];

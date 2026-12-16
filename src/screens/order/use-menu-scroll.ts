@@ -18,13 +18,11 @@ import { backToTabs, fadeStrength, tabsAt } from './menu-scroll';
 import { menuLayout } from './order-menu-layout';
 import { TICKET_ROOM } from './use-ticket-motion';
 
-/** The list that is leaving, lifted by what a switch scrolled back, so it goes from where it was. */
 export interface Lift {
   id: MenuCategoryId | null;
   by: number;
 }
 
-/** One scroll for the whole menu; the tabs ride it up to just under the header and stick there. */
 export function useMenuScroll(couponOpen: SharedValue<number>) {
   const headerBottom = useHeaderBottom();
   const window = useWindowDimensions();
@@ -40,7 +38,6 @@ export function useMenuScroll(couponOpen: SharedValue<number>) {
   const restTop = useDerivedValue(
     () => contentTop + statusHeight.get() + TICKET_ROOM * couponOpen.get() + segments.above,
   );
-  // One value for the tabs and the mask's cut round them, so the two never disagree.
   const tabsTop = useDerivedValue(() => tabsAt(y.get(), restTop.get(), stuck));
   const strength = useDerivedValue(() => fadeStrength(y.get(), sticky.grows));
 
@@ -71,9 +68,7 @@ export function useMenuScroll(couponOpen: SharedValue<number>) {
     onScroll,
     scrollY: y,
     contentTop,
-    /** The lists fill the screen under the stuck tabs, so a short one still scrolls them there. */
     listsMinHeight: window.height - stuck - SEGMENTS.height,
-    /** In the content. */
     tabsTop,
     tabsStyle,
     strength,

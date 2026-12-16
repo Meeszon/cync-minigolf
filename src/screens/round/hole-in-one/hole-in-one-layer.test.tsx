@@ -12,7 +12,6 @@ import type { MomentLayout } from './moment-plan';
 import type { PlayingMoment } from './use-hole-in-one';
 import type { MomentStepHandler } from './use-moment-run';
 
-// Skia (the dim, the ball, the ripples) is native: stand-ins that draw nothing.
 jest.mock('@shopify/react-native-skia', () => {
   const Nothing = () => null;
   return {
@@ -24,9 +23,7 @@ jest.mock('@shopify/react-native-skia', () => {
     Rect: Nothing,
   };
 });
-// MaskedView is a legacy (Paper) component that runs only through the New Architecture's interop
-// layer; mounted for the coupon it closed Expo Go on the phone (DECISIONS: Hole in one after the
-// first phone check). Rendering it here fails the test.
+// MaskedView closed Expo Go in the moment (DECISIONS: Hole in one after the first phone check).
 jest.mock('@react-native-masked-view/masked-view', () => () => {
   throw new Error('No MaskedView in the Hole in one moment: it crashes Expo Go.');
 });
@@ -88,7 +85,6 @@ const playFor = (seconds: number) =>
 describe('HoleInOneLayer, the coupon (the round first hole in one)', () => {
   it('mounts the ticket, the title and the buttons without a MaskedView', async () => {
     await renderLayer(coupon);
-    // The ticket is clipped by plain views: one copy for VoiceOver, the one in the hole hidden.
     expect(screen.getByLabelText(ticketView(null).label)).toBeTruthy();
     expect(screen.getByText(t().round.holeInOne.sub)).toBeTruthy();
     expect(screen.getByLabelText(t().round.holeInOne.title)).toBeTruthy();

@@ -12,7 +12,6 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { roundGeometry } from './round-layout';
 
-/** Where everything on the round screen sits, for this window. */
 export function useRoundGeometry({
   players,
   scores,
@@ -45,7 +44,6 @@ export function useRoundGeometry({
 
   const momentLayout = useMemo<MomentLayout>(() => {
     const inset = theme.layout.screenInset;
-    // Where the coupon drops: the Order tab's middle (the row's first third), or the ring's.
     const third = (width - inset * 2) / 3;
     return {
       ballX: geometry.cx,

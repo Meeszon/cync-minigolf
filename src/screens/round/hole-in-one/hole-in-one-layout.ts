@@ -1,6 +1,5 @@
 import type { TicketSize } from '@/components/ticket/ticket-layout';
 
-// Artboard points; tops are measured under the safe area, bottoms above it.
 export const holeInOneLayout = {
   titleTop: 123,
   titleMargin: 12,
@@ -11,12 +10,10 @@ export const holeInOneLayout = {
   secondaryHeight: 48,
   buttonGap: 12,
   secondaryBottom: 16,
-  /** Seconds after the coupon has landed. */
   primaryDelay: 0.06,
   secondaryDelay: 0.12,
   laterTitleAbove: 50,
   lineGap: 8,
-  /** Order's Free drink card, grown for the moment; as wide as Order's. */
   coupon: {
     height: 104,
     radius: 24,
@@ -29,11 +26,10 @@ export const holeInOneLayout = {
     name: 'couponPrize',
     lineGap: 4,
   } satisfies TicketSize,
-  /** Over the part right of the stub, `bleed` past its top and bottom, leaning back `skew` degrees. */
   sheen: { width: 60, from: -80, bleed: 20, skew: 20 },
 } as const;
 
-// The same in every venue. OPEN: Hole in one colours per venue.
+// OPEN: Hole in one colours per venue.
 export const holeInOneColors = {
   dim: 'rgb(7,22,12)',
   onDim: '#FFFFFF',

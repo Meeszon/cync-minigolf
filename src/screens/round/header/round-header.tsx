@@ -8,10 +8,6 @@ import type { FixScore } from '../fix/use-fix-score';
 
 const VS_PAR_ICON = 18;
 
-/**
- * The hole and Scores, side by side under one header. Until the round is live, the ? (the
- * instruction video) holds the pen's place, so the corner is never empty.
- */
 export function RoundHeader({
   fix,
   hole,
@@ -30,7 +26,6 @@ export function RoundHeader({
   showScores: boolean;
   vsPar: boolean;
   onVsPar: () => void;
-  /** "Hole N": opens and closes the hole picker. */
   onTitle: () => void;
   onGroup: () => void;
   onHelp: () => void;

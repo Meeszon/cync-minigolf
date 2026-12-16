@@ -9,7 +9,6 @@ interface CourseFrame {
   started: boolean;
 }
 
-/** "Playing Slate now" once a started round moves to another course; null otherwise. */
 export function courseNote(
   before: CourseFrame,
   now: CourseFrame,

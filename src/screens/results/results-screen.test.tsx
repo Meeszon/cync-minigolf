@@ -49,7 +49,6 @@ async function setup(returned = false, venue = venues.cync) {
   return { onHome, onShare };
 }
 
-/** Lets a step change land, so the next one is taken. */
 async function settle() {
   await act(async () => {
     await jest.advanceTimersByTimeAsync(1000);

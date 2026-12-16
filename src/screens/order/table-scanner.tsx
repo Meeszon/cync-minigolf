@@ -32,7 +32,6 @@ interface TableScannerProps {
   onClose: () => void;
 }
 
-/** A layer over Order that sets the table from the code on it. */
 export function TableScanner({ open, onClose }: TableScannerProps) {
   const { away, visit } = useOutOfSight(open, layout.slide);
   const shown = useLayerMotion(open);
@@ -155,7 +154,6 @@ function Found({ shown, table, top }: { shown: boolean; table: string; top: numb
   );
 }
 
-// Opacity, and a rise; Reduce Motion: opacity only.
 function useLayerMotion(open: boolean) {
   const { motion } = useTheme();
   const reduceMotion = useReducedMotion();

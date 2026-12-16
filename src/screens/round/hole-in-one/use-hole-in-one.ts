@@ -20,10 +20,6 @@ import {
 } from './hole-in-one-view';
 import type { MomentKind } from './moment-plan';
 
-/**
- * Where the playing moment is, as the layer reports it from its clock. After a coupon button:
- * `back` for Keep playing, `ordered` for Order your drink.
- */
 export type MomentStep = 'ball' | 'coupon' | 'wait' | 'back' | 'ordered' | 'dropped' | 'passed';
 
 export interface PlayingMoment {
@@ -33,14 +29,10 @@ export interface PlayingMoment {
 }
 
 interface HoleInOneState {
-  /** The game as shown: the turn held on the ball that holed until its moment lets go. */
   shownGame: GameState;
   moment: PlayingMoment | null;
-  /** null: none, or its ball is still settling. */
   step: MomentStep | null;
-  /** Results waits while this is true. */
   busy: boolean;
-  /** The Order tab's dot. */
   badge: boolean;
   onStep: (id: number, step: MomentStep | 'started' | 'ended') => void;
 }
@@ -57,10 +49,6 @@ function useAppActive(): boolean {
   return active;
 }
 
-/**
- * Plays each new hole in one's moment, one at a time, holding the turn meanwhile. One that comes in
- * while it can't play is skipped for good (CONTEXT: it plays only on the hole view).
- */
 export function useHoleInOne({
   game,
   round,
@@ -71,13 +59,10 @@ export function useHoleInOne({
   game: GameState;
   round: Round;
   features: VenueFeatures;
-  /** Not on the hole view (Scores, Fix a score or Your group open). */
   skipped: boolean;
-  /** A page is over the round. */
   covered: boolean;
 }): HoleInOneState {
   const active = useAppActive();
-  // Those already in the game on mount (a relaunch) are never played.
   const [seen] = useState(() => {
     const set = new Set<string>();
     unseenHolesInOne(set, game.holesInOne);
@@ -123,8 +108,7 @@ export function useHoleInOne({
     }
   }, []);
 
-  // Held in the very render it arrives in, before the effect queues it: otherwise the dial starts
-  // rolling the balls on and has to roll them back.
+  // Held in the render it arrives in, before the effect queues it, or the dial rolls the balls on and back.
   const arriving = cannot ? null : firstUnseen(seen, game.holesInOne);
   const held = heldHoleInOne(state) ?? arriving;
   const shownGame = useMemo(() => (held ? holdTurn(game, round, held) : game), [game, held, round]);

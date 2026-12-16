@@ -6,7 +6,6 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { RESULTS } from '../results-layout';
 
-/** What Results' × asks first. */
 export function CloseResultsSheet({
   open,
   ballsOut,

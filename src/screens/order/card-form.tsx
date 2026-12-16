@@ -24,12 +24,11 @@ type Field = RefObject<Input | null>;
 
 interface CardFormProps {
   open: boolean;
-  /** False when the card could not be added. */
   onAdd: (entry: CardEntry) => Promise<boolean>;
   onBack: () => void;
 }
 
-/** What is typed lives only here and goes only to the payment provider; it is gone with the form. */
+// Card details stay in this form and go only to the payment provider.
 export function CardForm({ open, onAdd, onBack }: CardFormProps) {
   const copy = useCopy().order;
   const words = copy.cardForm;

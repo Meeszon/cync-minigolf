@@ -97,7 +97,6 @@ describe('usePickBall', () => {
     expect(props.toast.show).toHaveBeenCalledWith(
       'Mike has the red ball. Ask them to swap if it is yours.',
     );
-    // The only free ball is picked for you.
     expect(result.current.picked).toBe('blue');
   });
 
@@ -107,7 +106,6 @@ describe('usePickBall', () => {
     expect(result.current.picked).toBe('red');
     await act(() => result.current.confirm());
     expect(props.claimBall).not.toHaveBeenCalled();
-    // The field starts with the name typed before.
     expect(result.current.state.name).toBe('Robin');
   });
 
@@ -166,7 +164,6 @@ describe('usePickBall', () => {
     expect(props.onLeave).not.toHaveBeenCalled();
     await wait(PICK_TIMING.returned);
     expect(result.current.state.phase).toBe('pick');
-    // Still picked (the ring closes round it), but free to pick another.
     expect(result.current.picked).toBe('blue');
     await act(() => result.current.tapSeat('red'));
     expect(result.current.picked).toBe('red');

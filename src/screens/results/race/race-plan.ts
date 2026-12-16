@@ -28,10 +28,8 @@ export interface RaceGeometry {
   anchor: number;
 }
 
-/** 0 replaying, 1 at rest, 2 scrubbing. */
-type RaceMode = 0 | 1 | 2;
+type RaceMode = 'replaying' | 'rest' | 'scrubbing';
 
-/** `played` counts holes, fractional while a hole is replayed. */
 export interface RaceFrame {
   played: number;
   holeWidth: number;
@@ -71,7 +69,7 @@ export function replayLength(holes: number): number {
 
 export function restFrame(g: RaceGeometry): RaceFrame {
   'worklet';
-  return { played: g.holes, holeWidth: g.fitW, scroll: 0, mode: 1 };
+  return { played: g.holes, holeWidth: g.fitW, scroll: 0, mode: 'rest' };
 }
 
 function follow(g: RaceGeometry, played: number, mode: RaceMode): RaceFrame {
@@ -86,7 +84,9 @@ function follow(g: RaceGeometry, played: number, mode: RaceMode): RaceFrame {
 
 export function startFrame(g: RaceGeometry): RaceFrame {
   'worklet';
-  return g.holes > 9 ? follow(g, 0, 0) : { played: 0, holeWidth: g.fitW, scroll: 0, mode: 0 };
+  return g.holes > 9
+    ? follow(g, 0, 'replaying')
+    : { played: 0, holeWidth: g.fitW, scroll: 0, mode: 'replaying' };
 }
 
 export function replayFrame(g: RaceGeometry, ms: number): RaceFrame {
@@ -98,7 +98,9 @@ export function replayFrame(g: RaceGeometry, ms: number): RaceFrame {
     const k = Math.floor(q);
     const f = q - k;
     const played = k + f * f * (3 - 2 * f);
-    return g.holes > 9 ? follow(g, played, 0) : { played, holeWidth: g.fitW, scroll: 0, mode: 0 };
+    return g.holes > 9
+      ? follow(g, played, 'replaying')
+      : { played, holeWidth: g.fitW, scroll: 0, mode: 'replaying' };
   }
   if (g.holes > 9 && ms < travel + RACE.zoomBack) {
     const u = (ms - travel) / RACE.zoomBack;
@@ -108,7 +110,7 @@ export function replayFrame(g: RaceGeometry, ms: number): RaceFrame {
       played: g.holes,
       holeWidth,
       scroll: Math.max(0, g.x0 + g.holes * holeWidth - g.x1),
-      mode: 0,
+      mode: 'replaying',
     };
   }
   return restFrame(g);
@@ -116,7 +118,12 @@ export function replayFrame(g: RaceGeometry, ms: number): RaceFrame {
 
 export function scrubFrame(g: RaceGeometry, hole: number): RaceFrame {
   'worklet';
-  return { played: Math.min(g.holes, Math.max(0, hole)), holeWidth: g.fitW, scroll: 0, mode: 2 };
+  return {
+    played: Math.min(g.holes, Math.max(0, hole)),
+    holeWidth: g.fitW,
+    scroll: 0,
+    mode: 'scrubbing',
+  };
 }
 
 export function holeAt(g: RaceGeometry, x: number): number {
@@ -142,7 +149,6 @@ export interface RaceHeads {
   hole: number;
 }
 
-/** `order` is each line's final place (0 best); it breaks ties. */
 export function headsAt(
   g: RaceGeometry,
   lines: number[][],
@@ -167,7 +173,6 @@ export function headsAt(
       leader = i;
   }
 
-  // Balls closer than their width spread evenly round their cluster's middle.
   const gap = RACE.headRadius * 2 + 1;
   const idx: number[] = [];
   for (let i = 0; i < n; i++) idx.push(i);
@@ -223,7 +228,7 @@ export function axisLabelAt(
 ): { x: number; shown: boolean; current: boolean } {
   'worklet';
   const p0 = Math.min(Math.max(Math.floor(f.played + 1e-6), 0), g.holes);
-  const rest = f.mode === 1;
+  const rest = f.mode === 'rest';
   const every = f.holeWidth >= 26;
   const current = !rest && q === p0;
   const labelled = every || q % 2 === 0;

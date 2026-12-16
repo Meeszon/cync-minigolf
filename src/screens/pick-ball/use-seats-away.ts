@@ -10,8 +10,6 @@ import {
 import { bezier } from '@/components/motion';
 import { useTheme } from '@/theme/theme-provider';
 
-// The other balls fade in place rather than glide (too busy around the rising ball); the picked
-// one is hidden under the 3D ball meanwhile, so the grid can fade as one.
 export function useSeatsAway(away: boolean) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();

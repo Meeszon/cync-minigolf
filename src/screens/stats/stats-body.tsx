@@ -17,13 +17,11 @@ interface StatsBodyProps {
   history: StatsHistory;
   now: number;
   course?: CourseId;
-  /** The content's width. */
   width: number;
 }
 
 const NONE_OPENED: readonly number[] = [];
 
-/** The numbers, the period switch and the rail; mounts once the history is in. */
 export function StatsBody({ history, now, course, width }: StatsBodyProps) {
   const copy = useCopy();
   const segments = useMemo(() => periodSegments(copy), [copy]);
@@ -31,7 +29,6 @@ export function StatsBody({ history, now, course, width }: StatsBodyProps) {
   const { later, clear } = useTimeline(reduceMotion);
   const [period, setPeriod] = useState<Period>(() => openingPeriod(history, now, course));
   const shows = `${course ?? ''}/${period}`;
-  // Stretches opened on the rail; another course or period starts closed.
   const [opening, setOpening] = useState({ shows, opened: NONE_OPENED });
   const opened = opening.shows === shows ? opening.opened : NONE_OPENED;
   const view = useMemo(

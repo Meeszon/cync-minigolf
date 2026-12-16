@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 
 import { haptics } from '@/components/motion';
 
-/** A reveal's haptics; none play once it is stopped or started again. */
 export function revealHaptics() {
   let run = 0;
   return {

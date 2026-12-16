@@ -13,16 +13,13 @@ export function easeOutQuart(u: number): number {
 }
 
 interface CountUpProps {
-  /** Null shows `empty`. */
   value: number | null;
   format: (value: number) => string;
   empty: string;
   variant: TextVariant;
-  /** Its width; a wider final value shrinks to fit. */
   room: number;
 }
 
-/** Counts up from 0 when it mounts, and from the old value to a new one. */
 export function CountUp({ value, format, empty, variant, room }: CountUpProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -61,7 +58,6 @@ export function CountUp({ value, format, empty, variant, room }: CountUpProps) {
     return () => cancelAnimationFrame(frame);
   }, [reduceMotion, target]);
 
-  // Fitted to the final value, so the size holds still while the digits count.
   const final = value === null ? empty : format(value);
   const scale = natural > room ? room / natural : 1;
   const nudge = capCentreNudge(theme.text[variant]);

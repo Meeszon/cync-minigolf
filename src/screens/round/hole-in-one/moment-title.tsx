@@ -19,7 +19,6 @@ interface MomentTitleProps extends ClockProps {
   aceLine: string | null;
 }
 
-/** "Hole in one!", each letter its own view so each can bounce. */
 export const MomentTitle = memo(function MomentTitle({
   clock,
   backAt,

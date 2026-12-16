@@ -13,16 +13,12 @@ import { usePickedFade } from '@/components/sheet/choice-row';
 import { yourOrderLayout as layout } from './your-order-layout';
 
 interface TabTileProps {
-  /** null: no card added yet. */
   card: PaymentCard | null;
-  /** With a tab open: what it comes to with this order. */
   tabAfter: string | null;
-  /** The card was declined: a ring points at it. */
   ringed: boolean;
   onPress: () => void;
 }
 
-/** The card a first order opens a tab on, or the tab that is open. */
 export function TabTile({ card, tabAfter, ringed, onPress }: TabTileProps) {
   const copy = useCopy().order.tile;
   const theme = useTheme();

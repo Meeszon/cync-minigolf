@@ -43,7 +43,6 @@ describe('the race chart', () => {
     expect(start.holeWidth).toBeCloseTo(eighteen.zoomW);
     const mid = replayFrame(eighteen, 12 * 480);
     expect(mid.holeWidth).toBeCloseTo(eighteen.zoomW);
-    // The balls stay at the anchor once the view scrolls.
     expect(raceX(eighteen, mid, mid.played)).toBeCloseTo(eighteen.anchor);
     const back = replayFrame(eighteen, 18 * 480 + 450);
     expect(back.holeWidth).toBeLessThan(eighteen.zoomW);
@@ -55,7 +54,7 @@ describe('the race chart', () => {
     expect(holeAt(nine, 0)).toBe(0);
     expect(holeAt(nine, 48 + 28 * 3.4)).toBe(3);
     expect(holeAt(nine, 999)).toBe(9);
-    expect(scrubFrame(nine, 4)).toMatchObject({ played: 4, mode: 2 });
+    expect(scrubFrame(nine, 4)).toMatchObject({ played: 4, mode: 'scrubbing' });
   });
 
   describe('the balls', () => {
@@ -104,7 +103,12 @@ describe('the race chart', () => {
     it('move between holes as the replay runs', () => {
       const lines = [[0, 2]];
       const g = raceGeometry(342, 300, { holes: 1, lo: -2, hi: 2 });
-      const half = headsAt(g, lines, [0], { played: 0.5, holeWidth: g.fitW, scroll: 0, mode: 0 });
+      const half = headsAt(g, lines, [0], {
+        played: 0.5,
+        holeWidth: g.fitW,
+        scroll: 0,
+        mode: 'replaying',
+      });
       expect(half.y[0]).toBeCloseTo(raceY(g, 1));
     });
   });

@@ -2,11 +2,8 @@ import { fixLayout, roundLayout } from '@/theme/layout';
 
 import { roundGeometry } from './round-layout';
 
-// The artboard: 390 × 844, header row 54–98, nav top 844 − 34 − 72.
 const artboard = { width: 390, height: 844, headerBottom: 98, navTop: 738, layout: roundLayout };
-// 375 × 812, safe area 50 / 34: header 57–101.
 const mini = { ...artboard, width: 375, height: 812, headerBottom: 101, navTop: 706 };
-// 375 × 667, no notch.
 const se = { ...artboard, width: 375, height: 667, headerBottom: 71, navTop: 595 };
 
 describe('roundGeometry', () => {
@@ -30,7 +27,6 @@ describe('roundGeometry', () => {
       const below = g.fixListTop - (captionMiddle + line / 2);
       expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
       expect(above).toBeGreaterThan(16);
-      // The pointer and cards clear the header.
       expect(g.railTop + rail.triangleTop).toBeGreaterThan(phone.headerBottom);
       expect(cardsTop).toBeGreaterThanOrEqual(g.blockTop);
     });

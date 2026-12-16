@@ -13,7 +13,6 @@ const colours = ['Blue', 'Red', 'Pink'];
 const names = ['Mike', 'Brittany', 'Kaitlyn'];
 const NOW = new Date(2026, 11, 8);
 
-/** A finished round: `cards[ball][hole]` strokes, everyone named. */
 function finished(cards: number[][], named = names) {
   const round: Round = {
     joinCode: '1234',

@@ -1,9 +1,6 @@
-/** Artboard points. */
 export const scannerLayout = {
   windowMax: 318,
-  /** Left free beside the window on a narrow phone. */
   windowSides: 72,
-  /** Under the header's buttons. */
   windowTop: 70,
   lineGap: 22,
   lineInset: 40,
@@ -19,7 +16,6 @@ export const scannerLayout = {
   slide: 360,
   foundFrom: 8,
   foundScale: 0.96,
-  /** The table shows this long before the scanner goes back. */
   foundHold: 1300,
   notTableHold: 2600,
 } as const;

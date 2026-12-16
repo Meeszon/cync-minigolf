@@ -26,11 +26,9 @@ interface OrderScreenProps {
   onBack: () => void;
   onStats?: () => void;
   onScores?: () => void;
-  /** Print colour of the player who earned the coupon. */
   couponPrint: string | null;
 }
 
-/** The menu and Your order, two layers under one header and nav. */
 export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: OrderScreenProps) {
   const copy = useCopy();
   const menuIn = useOrder((state) => state.menu !== null);
@@ -46,7 +44,6 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
   const orderY = useSharedValue(0);
 
   if (reviewing && empty) setReviewing(false);
-  // A menu that failed earlier (offline at launch) gets another go each time Order opens.
   useEffect(() => {
     if (orderStore.getState().menuFailed) void orderStore.getState().loadMenu();
   }, []);
@@ -64,7 +61,6 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
 
   return (
     <Screen testID="order-screen">
-      {/* Until the menu is in, only the ground shows. */}
       {menuIn ? (
         <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <SideGlideView place={reviewing ? -1 : 0} style={StyleSheet.absoluteFill}>

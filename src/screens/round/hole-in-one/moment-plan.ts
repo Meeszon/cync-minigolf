@@ -1,5 +1,3 @@
-// The Hole in one moment as pure worklets, in seconds; `back` is time since a tap, negative before.
-
 import {
   HOLE_BALL_IN,
   HOLE_CLOSE_AT,
@@ -14,24 +12,18 @@ import { clamp01, easeInOutCubic, easeOutCubic } from '@/components/motion/easin
 
 export type MomentKind = 'coupon' | 'later';
 
-/** Where the moment happens, in the screen's points. */
 export interface MomentLayout {
-  /** The live ball's centre and radius. */
   ballX: number;
   ballY: number;
   radius: number;
-  /** The coupon's resting centre (its x is the ball's). */
   couponY: number;
-  /** The Order tab's centre: where the coupon drops. */
   orderX: number;
   orderY: number;
 }
 
-// Sin and cos of the camera's tilt over the green.
-const S = 0.5;
-const C = Math.sqrt(1 - S * S);
+const TILT_SIN = 0.5;
+const TILT_COS = Math.sqrt(1 - TILT_SIN * TILT_SIN);
 
-// Times after the hole starts to close (or after a tap), in seconds; distances in points.
 export const MOMENT = {
   dim: 0.8,
   dimIn: 0.35,
@@ -67,26 +59,18 @@ export const MOMENT = {
   buttonFrom: 14,
   subFade: 0.22,
   subFrom: 10,
-  /** Reduce Motion: every fade, and how long after the pass the moment is over. */
   reduced: 0.2,
   reducedEnd: 0.3,
   laterBelow: 20,
 } as const;
 
 export interface MomentTimes {
-  /** The hole starts to close; under Reduce Motion, the ball has faded. */
   closeAt: number;
-  /** The coupon starts to rise. */
   couponAt: number;
-  /** The coupon has landed: its buttons take a tap. */
   waitAt: number;
-  /** A later one: the turn passes. The coupon waits for a tap (Infinity). */
   passAt: number;
-  /** After a tap: the turn passes. */
   passAfterBack: number;
-  /** After a tap: Keep playing's ticket is in the Order tab. */
   dropAfterBack: number;
-  /** The moment is over this long after the turn passed. */
   endAfterPass: number;
 }
 
@@ -117,31 +101,24 @@ export function momentTimes(kind: MomentKind, reduced: boolean): MomentTimes {
   };
 }
 
-/** How far below their place a later one's letters start. */
 export function laterRise(layout: MomentLayout): number {
   'worklet';
-  return C * layout.radius + MOMENT.laterBelow;
+  return TILT_COS * layout.radius + MOMENT.laterBelow;
 }
 
-/** The hole's middle on screen. */
 export function cupCentreY(layout: MomentLayout): number {
   'worklet';
-  return layout.ballY + C * layout.radius;
+  return layout.ballY + TILT_COS * layout.radius;
 }
 
 interface BallFrame {
-  /** The open hole's radius, in ball radii (0: none). */
   hole: number;
-  /** The ball's centre above the ground, in radii (1: resting). */
   sink: number;
-  /** Its lean into the hole and back (radians about the view's x axis). */
   look: number;
   opacity: number;
-  /** Its soft shadow, as a share of the dial's. */
   shadow: number;
 }
 
-/** The ball and the hole under it. */
 export function ballAt(kind: MomentKind, reduced: boolean, t: number): BallFrame {
   'worklet';
   if (reduced) {
@@ -174,7 +151,6 @@ interface RingFrame {
   opacity: number;
 }
 
-/** A ripple round the hole: 0 as the ball goes in, 1 a puff as the hole shuts. */
 export function ringAt(
   which: 0 | 1,
   kind: MomentKind,
@@ -192,7 +168,7 @@ export function ringAt(
       : HOLE_CLOSE_AT + (kind === 'later' ? 0.22 : MOMENT.shutAt + MOMENT.shut);
   const duration = which === 0 ? 0.55 : 0.45;
   const w = which === 0 ? 2 * R * layout.radius : 40;
-  const h = which === 0 ? 2 * R * layout.radius * S : 20;
+  const h = which === 0 ? 2 * R * layout.radius * TILT_SIN : 20;
   const line = which === 0 ? 3.4 : 3.2;
   const grow = 110;
   const p = (t - start) / duration;
@@ -206,7 +182,6 @@ export function ringAt(
   };
 }
 
-/** How dark the screen is behind the coupon. A later one never dims. */
 export function dimAt(kind: MomentKind, reduced: boolean, t: number, back: number): number {
   'worklet';
   if (kind === 'later') return 0;
@@ -221,14 +196,12 @@ export function dimAt(kind: MomentKind, reduced: boolean, t: number, back: numbe
   return M.dim * easeInOutCubic(w / M.dimIn) * (1 - lift);
 }
 
-/** When "Hole in one!" starts to come in. */
 export function titleAt(kind: MomentKind, reduced: boolean): number {
   'worklet';
   const { closeAt } = momentTimes(kind, reduced);
   return reduced ? closeAt : closeAt + (kind === 'later' ? MOMENT.laterText : MOMENT.couponText);
 }
 
-/** The haptic beats: the ball in the cup (none under Reduce Motion, it only fades) and the title. */
 export function hapticTimes(kind: MomentKind, reduced: boolean): { ballIn: number; title: number } {
   'worklet';
   return { ballIn: reduced ? Infinity : HOLE_BALL_IN, title: titleAt(kind, reduced) };

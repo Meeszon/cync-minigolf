@@ -16,13 +16,11 @@ import { courseAt } from './pick-course-view';
 
 interface CourseCarouselInput {
   count: number;
-  /** The index the carousel opens on. */
   start: number;
   slot: number;
   reduceMotion: boolean;
 }
 
-/** The islands' pager: where it is (`pos`, in slots), the course at rest, and stepping to one. */
 export function useCourseCarousel({ count, start, slot, reduceMotion }: CourseCarouselInput) {
   const [startOffset] = useState(() => ({ x: snapOffset(start, slot), y: 0 }));
   const [index, setIndex] = useState(start);
@@ -45,7 +43,6 @@ export function useCourseCarousel({ count, start, slot, reduceMotion }: CourseCa
     setIndex(i);
     haptics.tick();
   };
-  // Ticks as a course comes to rest in the centre, not as the finger lets go.
   useAnimatedReaction(
     () => {
       if (dragging.get() || coasting.get()) return -1;

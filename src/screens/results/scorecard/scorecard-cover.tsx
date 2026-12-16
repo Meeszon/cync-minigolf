@@ -14,7 +14,6 @@ import type { GameState, Round } from '@/domain';
 
 import { RESULTS } from '../results-layout';
 
-/** The full scorecard, over the whole of Results. */
 export function ScorecardCover({
   game,
   round,

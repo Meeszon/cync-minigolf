@@ -25,12 +25,10 @@ export async function setup({ ballCount = 4, seed = 11 } = {}) {
 type Simulator = Awaited<ReturnType<typeof setup>>['simulator'];
 type SensorEvent = Parameters<Simulator['sense']>[0];
 
-/** Senses the events in one go: the screen catches up once, as after a burst from the course. */
 export async function sense(simulator: Simulator, ...events: SensorEvent[]) {
   await act(async () => events.forEach((event) => simulator.sense(event)));
 }
 
-/** A turn on the tee: `strokes` putts, then holed unless `holed` is false. */
 export function turn(hole: number, ball: string, strokes: number, holed = true): SensorEvent[] {
   const putts = Array.from({ length: strokes }, () => ({ type: 'stroke', hole, ball }) as const);
   return [
@@ -40,7 +38,6 @@ export function turn(hole: number, ball: string, strokes: number, holed = true):
   ];
 }
 
-/** The round on and on screen: the first ball on hole 1 with `strokes` so far, the landing done. */
 export async function live({
   ballCount = 3,
   strokes = 2,
@@ -87,7 +84,6 @@ export function Connected({
   );
 }
 
-/** Runs the simulator's next step and lets the screen's own time catch up with it. */
 export async function step(scheduler: ReturnType<typeof createManualScheduler>): Promise<boolean> {
   const before = scheduler.now();
   let ran = 0;
@@ -98,7 +94,6 @@ export async function step(scheduler: ReturnType<typeof createManualScheduler>):
   return ran > 0;
 }
 
-/** Lets the screen's own time pass. */
 export async function wait(ms: number) {
   await act(async () => {
     jest.advanceTimersByTime(ms);

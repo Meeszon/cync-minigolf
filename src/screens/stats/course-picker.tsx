@@ -33,11 +33,8 @@ const L = statsLayout.picker;
 
 interface CoursePickerProps {
   open: boolean;
-  /** What opened it: the menu hangs under it and grows from it. */
   from: PickerFrom;
-  /** How far the header had scrolled away when it opened. */
   scrolled: number;
-  /** Gets the focus back when it closes. */
   trigger: RefObject<HostInstance | null>;
   courses: readonly CourseChoice[];
   current?: CourseId;
@@ -45,7 +42,6 @@ interface CoursePickerProps {
   onClose: () => void;
 }
 
-/** The course menu: a small card under the title or the left button. Any touch outside closes it. */
 export function CoursePicker({
   open,
   from,
@@ -191,7 +187,6 @@ function moveFocus(target: HostInstance | null) {
 }
 
 const styles = StyleSheet.create({
-  // Over the header and the nav, like a sheet.
   layer: {
     zIndex: 4,
   },

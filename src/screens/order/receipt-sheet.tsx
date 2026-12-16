@@ -11,7 +11,6 @@ import { receiptView } from './receipt-view';
 import { SheetBox, SheetStack } from '@/components/sheet/sheet-parts';
 import { useKept } from './use-kept';
 
-/** The last order's. */
 export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const copy = useCopy().order;
   const menu = useOrder(menuOf);

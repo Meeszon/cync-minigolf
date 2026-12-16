@@ -11,14 +11,11 @@ import { itemCardLayout as card, menuColors } from './order-menu-layout';
 
 interface ItemCardProps {
   item: MenuItemId;
-  /** The item's picture key. */
   picture: string;
   name: string;
   detail?: string;
   price: string;
-  /** The price the coupon struck. */
   was?: string | null;
-  /** Read instead of the words, when given. */
   label?: string;
   count: number;
   countLabel: string;
@@ -26,7 +23,6 @@ interface ItemCardProps {
   onRemove: () => void;
 }
 
-/** A menu item or a Your order line: the picture, its words, a stepper. */
 export function ItemCard({
   item,
   picture,
@@ -99,7 +95,6 @@ const { button, count: countWidth } = card.stepper;
 const PLUS_ONLY = button + card.gap;
 const STEPPER = 2 * button + countWidth + card.gap;
 
-/** At 0 the words run up to the +; they give the room back before − fades in, and take it after − has faded out. */
 function useRoomWithoutMinus(count: number, fadeMs: number): boolean {
   const [roomy, setRoomy] = useState(count === 0);
   const [prevCount, setPrevCount] = useState(count);

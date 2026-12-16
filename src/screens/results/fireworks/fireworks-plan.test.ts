@@ -1,6 +1,5 @@
 import { FIREWORKS, planFireworks, sparkAt, sparkLook, streakAt } from './fireworks-plan';
 
-/** A fixed sequence, so plans are the same every run. */
 function seeded(seed = 1) {
   let s = seed;
   return () => {

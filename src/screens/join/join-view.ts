@@ -1,20 +1,15 @@
-// Join a round as a pure state machine: scanning a QR, or typing the code on the number pad.
-
 import { JOIN_CODE_LENGTH } from './join-code';
 
 type JoinError = 'wrongCode' | 'unreachable';
 
 export interface JoinState {
   mode: 'scan' | 'code';
-  /** The player turned the camera on (it is off on arrival, while typing and in the background). */
   cameraOn: boolean;
   value: string;
-  /** A code is being checked, or the boxes are clearing after a wrong one: no input. */
   busy: boolean;
   locked: boolean;
   error: JoinError | null;
   shakeCount: number;
-  /** The code was right: the accepted sequence plays, then the next screen. */
   accepted: boolean;
 }
 
@@ -25,11 +20,9 @@ export type JoinAction =
   | { type: 'closeCode' }
   | { type: 'digit'; digit: string }
   | { type: 'delete' }
-  /** A QR with a code came into view; its digits then type in with `scanTyped`. */
   | { type: 'scanned' }
   | { type: 'scanTyped'; value: string }
   | { type: 'verdict'; result: 'joined' | JoinError }
-  /** A typed code that could not reach the round is checked again. */
   | { type: 'retry' }
   | { type: 'reset' };
 
@@ -81,7 +74,6 @@ export function joinReducer(state: JoinState, action: JoinAction): JoinState {
 
     case 'verdict':
       if (action.result === 'joined') return { ...state, accepted: true, error: null };
-      // The typed code was not wrong: it stays, to send again or change.
       if (action.result === 'unreachable' && state.mode === 'code') {
         return { ...state, error: 'unreachable', busy: false };
       }
@@ -101,12 +93,10 @@ export function joinReducer(state: JoinState, action: JoinAction): JoinState {
   }
 }
 
-/** The code to check, when this action fills the last box. */
 export function completedCode(before: JoinState, after: JoinState): string | null {
   return after.busy && !before.busy && after.mode === 'code' ? after.value : null;
 }
 
-/** A typed, whole code is waiting after the round could not be reached. */
 export function canRetry(state: JoinState): boolean {
   return (
     state.mode === 'code' &&

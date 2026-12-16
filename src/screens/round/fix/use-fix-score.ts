@@ -23,24 +23,15 @@ interface FixState {
 
 export interface FixScore {
   open: boolean;
-  /** Opened from Scores: the hole view glides in whole, its parts swap without motion. */
   instant: boolean;
-  /** `view.hole` is the centred hole. */
   view: FixView;
-  /** Opens on `hole`, by default the hole being played, with nothing changed. */
   start: (options?: { hole?: number; fromScores?: boolean }) => void;
-  /** Closes and sends the draft. */
   done: () => void;
-  /** Closes and sends nothing. */
   cancel: () => void;
   goTo: (hole: number) => void;
   bump: (ball: BallId, delta: -1 | 1) => void;
 }
 
-/**
- * The draft lives only here until the picker closes; the scores come back as `scoreFixed` events.
- * Closing keeps the draft until the next open, so the steppers fading out hold their numbers.
- */
 export function useFixScore(options: {
   game: GameState;
   round: Round;
@@ -50,7 +41,6 @@ export function useFixScore(options: {
 }): FixScore {
   const { game, round, cap, onFix, onFailed } = options;
   const [state, setState] = useState<FixState>({ open: false, hole: 1, draft: {}, instant: false });
-  // Read when the callbacks run, so they stay the same functions from render to render.
   const latest = useRef({ game, round, cap, onFix, onFailed, state });
   useLayoutEffect(() => {
     latest.current = { game, round, cap, onFix, onFailed, state };
@@ -91,7 +81,6 @@ export function useFixScore(options: {
         },
       ),
     );
-    // One tap once the whole save has landed; a failure has its toast instead.
     void Promise.all(sent).then((oks) => {
       if (oks.every(Boolean)) haptics.tap();
     });

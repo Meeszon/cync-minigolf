@@ -37,7 +37,6 @@ export function podiumOf(players: readonly ResultsPlayer[], fit = 0): PodiumView
   const n = Math.min(6, Math.max(2, players.length));
   const sizes = PODIUM_SIZES[n];
   const top = players.slice(0, n === 2 ? 2 : 3);
-  // Left to right: second, first, third (two players: second, first).
   const order = top.length === 2 ? [1, 0] : [1, 0, 2];
   const h1 = Math.max(sizes.h1 * 0.55, sizes.h1 - fit);
   const columns = order
@@ -75,7 +74,6 @@ export function podiumHeight(podium: PodiumView, heading: number): number {
   return 8 + heading + 8 + column + 14 + rest + 8;
 }
 
-/** Points to take off the blocks so the podium step fits in `room`. */
 export function fitFor(players: readonly ResultsPlayer[], heading: number, room: number): number {
   return Math.max(0, Math.ceil(podiumHeight(podiumOf(players), heading) - room));
 }

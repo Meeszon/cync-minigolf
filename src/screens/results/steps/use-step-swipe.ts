@@ -3,7 +3,6 @@ import { PanResponder } from 'react-native';
 
 import { RESULTS } from '../results-layout';
 
-/** A sideways swipe over the stage turns one step on or back. */
 export function useStepSwipe(turn: (by: 1 | -1) => void) {
   const turnRef = useRef(turn);
   useLayoutEffect(() => {

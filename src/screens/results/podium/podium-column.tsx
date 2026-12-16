@@ -13,7 +13,6 @@ import { RESULTS } from '../results-layout';
 import { podiumSaid, type PodiumColumn as PodiumColumnView } from './podium-view';
 import { useRise } from './use-rise';
 
-/** One place on the podium: the crown, the face, the name and the block. */
 export function PodiumColumn({
   column,
   crownWidth,
@@ -45,7 +44,6 @@ export function PodiumColumn({
     opacity: carried.get() ? 0 : face.get(),
     transform: [{ translateY: (1 - face.get()) * P.rise }],
   }));
-  // A wipe from the bottom: the window slides up while the block inside stays put.
   const wipeWindow = useAnimatedStyle(() => ({
     transform: [{ translateY: (1 - block.get()) * column.height }],
   }));

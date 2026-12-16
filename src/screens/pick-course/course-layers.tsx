@@ -39,7 +39,6 @@ export function GroundLayer({
   );
 }
 
-/** One course's copy of a cross-fading part: gone half way to the next course, drifting with it. */
 export function Drift({
   i,
   pos,

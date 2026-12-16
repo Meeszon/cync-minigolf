@@ -20,13 +20,11 @@ import type { SendResult } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
 export interface GroupRoundScreenProps {
-  /** This phone's player first, then the others in group order. */
   rows: readonly GroupRow[];
   nameBall: (ball: BallId, name: string) => Promise<SendResult>;
   onClose: () => void;
 }
 
-/** Your group during the round: rename only, as a page over the round, which goes on underneath. */
 export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenProps) {
   const copy = useCopy();
   const theme = useTheme();
@@ -48,7 +46,6 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
   const buttonBottom = insets.bottom + theme.layout.buttonBottom;
   const buttonTop = height - buttonBottom - theme.layout.buttonHeight;
 
-  // Closing sends what is still being typed first; if a name doesn't go through, the page stays.
   const closing = useRef(false);
   const flush = names.flush;
   const close = useCallback(async () => {

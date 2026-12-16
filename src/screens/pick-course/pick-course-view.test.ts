@@ -48,7 +48,6 @@ describe('Pick your course motion', () => {
 
 describe('Pick your course layout', () => {
   it('is the board on a 390 × 844 phone', () => {
-    // Header bottom 98, button top 738.
     expect(pickCourseFrame(98, 738)).toEqual({
       titleTop: 130,
       carouselTop: 228,
@@ -60,7 +59,6 @@ describe('Pick your course layout', () => {
   });
 
   it('fits the 13 mini by closing the gap to the button, then shrinking the islands', () => {
-    // Header bottom 50 + 7 + 44, button top 812 − 34 − 16 − 56.
     const frame = pickCourseFrame(101, 706);
     expect(frame.carouselHeight).toBe(323);
     expect(frame.islandHeight).toBe(283);

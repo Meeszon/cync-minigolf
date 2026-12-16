@@ -24,19 +24,15 @@ import { RailCard } from './rail-card';
 
 interface HoleRailProps {
   shown: boolean;
-  /** Read when `shown` changes: no motion, as the hole view is out of sight. */
   instant: boolean;
-  /** Screen y of the rail's top and of the caption's (`roundGeometry`). */
   top: number;
   captionTop: number;
   cards: readonly FixCard[];
-  /** The centred hole. */
   hole: number;
   caption: FixCaption;
   onGoTo: (hole: number) => void;
 }
 
-/** The hole picker in the dial's place: played holes coast and snap to the centre, a tick each. */
 export const HoleRail = memo(function HoleRail({
   shown,
   instant,
@@ -65,12 +61,9 @@ export const HoleRail = memo(function HoleRail({
   const x = useSharedValue(index * rail.slot);
   const dragging = useSharedValue(false);
   const coasting = useSharedValue(false);
-  /** A tapped card the rail is gliding to; the cards it passes are not landings. */
   const aimed = useSharedValue(-1);
   const landed = useSharedValue(index);
-  /** The card nearest the centre: white, ticked and captioned live; the list follows on landing. */
   const near = useSharedValue(index);
-  /** Colours switch without the cross-fade and with no tick, as on opening. */
   const instantColour = useSharedValue(false);
 
   const latest = useRef({ cards, onGoTo, shown });
@@ -123,7 +116,6 @@ export const HoleRail = memo(function HoleRail({
     scroller.current?.scrollTo({ x: i * slot, animated });
   };
 
-  // Centred on the open hole without motion; after that it follows a hole set from elsewhere.
   const wasShown = useRef(shown);
   useEffect(() => {
     const opening = shown && !wasShown.current;

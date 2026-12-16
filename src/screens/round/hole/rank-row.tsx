@@ -60,8 +60,6 @@ export const Row = memo(function Row({
   const fade = useAnimatedStyle(() => ({ height: height.get(), opacity: opacity.get() }));
 
   const { fix } = theme;
-  // The note and count, and the editor in their place, share one box at the row's right: as wide
-  // as whichever shows (the name gives way), each right-aligned, so neither moves as they swap.
   const readingWidth = round.noteWidth - round.rowPad + round.rowInnerGap + round.valueWidth;
   const editorWidth = fix.stepperButton * 2 + fix.stepperValue - fix.stepperPull;
   const swaps = editor !== undefined;
@@ -152,7 +150,6 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
-  // The fixed dot sits just left of the right-aligned note (or where it would end).
   note: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -8,17 +8,14 @@ import { t } from '@/copy';
 type PhotoResult = { kind: 'photo'; uri: string } | { kind: 'cancelled' } | { kind: 'noCamera' };
 
 // OPEN: The shared image.
-/** The card as a PNG in the app's temporary folder. */
 export function captureCard(view: HostInstance): Promise<string> {
   return captureRef(view, { format: 'png', result: 'tmpfile' });
 }
 
-/** The phone's share sheet; the text goes along as its own item. */
 export async function sendCard(uri: string, text?: string): Promise<void> {
   await Share.share(text ? { url: uri, message: text } : { url: uri });
 }
 
-/** Asks only to add to Photos, never to read them. */
 export async function saveCard(uri: string): Promise<'saved' | 'denied'> {
   const permission = await MediaLibrary.requestPermissionsAsync(true);
   if (!permission.granted) return 'denied';

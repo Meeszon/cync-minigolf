@@ -28,7 +28,6 @@ interface ItemStepperProps {
   onRemove: () => void;
 }
 
-/** − n +; at 0 only a white + is left. */
 export function ItemStepper({ id, name, count, countLabel, onAdd, onRemove }: ItemStepperProps) {
   const copy = useCopy();
   const theme = useTheme();

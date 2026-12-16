@@ -15,9 +15,7 @@ import { couponAt, sheenAt } from './moment-overlay';
 import type { MomentLayout } from './moment-plan';
 import { sinceBack, type ClockProps } from './use-moment-clock';
 
-// The camera's tilt: the hole is an ellipse half as tall as it is wide.
 const SQUASH = 0.5;
-// The copy in the hole is gone before the sheen runs.
 const NO_SHEEN = { opacity: 0 };
 
 interface CouponRiseProps extends ClockProps {
@@ -27,14 +25,10 @@ interface CouponRiseProps extends ClockProps {
   height: number;
   print: string;
   waitAt: number;
-  /** The tap was Order your drink. */
   ordered: SharedValue<boolean>;
 }
 
-/**
- * Until the hole has shut, only what is above its middle or inside it shows: two copies of the
- * ticket clipped by plain views, not a MaskedView (DECISIONS: No MaskedView in the moment).
- */
+// Plain views clip the ticket, not a MaskedView (DECISIONS: No MaskedView in the moment).
 export const CouponRise = memo(function CouponRise({
   clock,
   backAt,
@@ -50,7 +44,6 @@ export const CouponRise = memo(function CouponRise({
   const { coupon, sheen } = holeInOneLayout;
   const ticketWidth = useTicketWidth();
   const skew = `${-sheen.skew}deg`;
-  // Until it is clear of the right edge, its leaning lower corner too.
   const travel =
     ticketWidth -
     coupon.stub -
@@ -92,7 +85,6 @@ export const CouponRise = memo(function CouponRise({
     return { opacity: s.opacity, transform: [{ skewX: skew }, { translateX: s.x }] };
   });
   const rx = HOLE_IN_ONE.radius * layout.radius;
-  // The hole's square before it is squashed, from the lower box's top.
   const holeLeft = layout.ballX - rx;
   const holeTop = cupY - rx;
   return (

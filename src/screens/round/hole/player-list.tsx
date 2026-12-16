@@ -18,7 +18,6 @@ import type { RoundView } from '../round-view';
 import type { RoundPhaseName } from '../use-round-phase';
 import { RankList } from './rank-list';
 
-/** The players in turn order, with the highlight on whoever's turn it is. */
 export const PlayerList = memo(function PlayerList({
   view,
   phase,
@@ -32,7 +31,6 @@ export const PlayerList = memo(function PlayerList({
   view: RoundView;
   phase: RoundPhaseName;
   bottom: number;
-  /** The hole picker: each row's stepper in place of its count. */
   editing: boolean;
   editInstant: boolean;
   editRowHeight: number;
@@ -53,7 +51,6 @@ export const PlayerList = memo(function PlayerList({
       return;
     }
     if (opacity.get() === 1) return;
-    // From the moment the ball starts rolling.
     const delay = reduceMotion ? 0 : start.roll + start.list;
     opacity.set(
       withDelay(
@@ -82,8 +79,7 @@ export const PlayerList = memo(function PlayerList({
     opacity: opacity.get(),
     transform: [{ translateY: rise.get() }],
   }));
-  // The steppers stay mounted (hidden) once the round is on, so they can fade both ways. While
-  // fixing, nobody is to putt: no bold name, no dimmed row.
+  // The steppers stay mounted once the round is on, so they can fade both ways.
   const rows = useMemo(() => {
     if (phase === 'wait') return view.rows;
     const byBall = new Map(cells.map((cell) => [cell.ball, cell]));

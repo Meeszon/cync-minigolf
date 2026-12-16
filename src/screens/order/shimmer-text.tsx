@@ -18,17 +18,14 @@ import type { TextVariant } from '@/theme/typography';
 
 import { useLayerShown } from './layer-shown';
 
-/** The light's width and the way it goes per sweep, in text widths. */
 const SHIMMER = { sweep: 2400, dim: 0.62, light: 0.75, travel: 2.5 } as const;
 
 interface ShimmerTextProps {
   children: string;
   variant: TextVariant;
-  /** #RRGGBB. */
   color?: string;
 }
 
-/** One line of text with a soft light sweeping over it. Reduce Motion: plain text. */
 export function ShimmerText({ children, variant, color }: ShimmerTextProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();

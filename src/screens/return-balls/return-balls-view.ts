@@ -7,7 +7,6 @@ import { RETURN_BALLS } from './return-balls-layout';
 interface ReturnBallsView {
   balls: { ball: BallId; print: string }[];
   ballSize: number;
-  /** How far each ball tucks under the one before it. */
   overlap: number;
   line: string;
   ballsLabel: string;

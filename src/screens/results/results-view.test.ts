@@ -19,7 +19,6 @@ function roundOf(balls: number, pars: number[]): Round {
   };
 }
 
-/** A finished round: `cards[ball][hole]` strokes, everyone named. */
 function finished(cards: number[][], pars = cards[0].map(() => 3)) {
   const round = roundOf(cards.length, pars);
   const events: Unsequenced[] = [];
@@ -76,7 +75,6 @@ describe('Results', () => {
       );
       const race = resultsView(game, round, { you: null, field: null }).race;
       expect(race.holes).toBe(3);
-      // Worst first, so the winner's line is drawn last (on top).
       expect(race.lines.map((l) => l.ball)).toEqual(['blue', 'red']);
       expect(race.lines[1].vsPar).toEqual([0, -1, -2, -2]);
       expect(race.lines[1].totals).toEqual([0, 2, 4, 7]);

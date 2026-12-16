@@ -1,5 +1,3 @@
-// What Round not started and In round show, picked and worded from the game state.
-
 import { t } from '@/copy';
 import { formatNumber } from '@/format';
 import {
@@ -14,28 +12,22 @@ import {
 
 import type { RankRow } from './hole/rank-list';
 
-/** One ball on the dial; its seat is its place in the group, fixed for the round. */
 interface DialBallView {
   ball: BallId;
   seat: number;
-  /** The putt count while it is live ("0": the venue's logo), else the initial. */
   glyph: string;
   strokes: Readonly<Record<number, number>>;
 }
 
 export interface RoundView {
   status: GameState['status'];
-  /** 1 before the round starts. */
   hole: number;
   holes: number;
-  /** Who is up; null before the round starts. */
   live: BallId | null;
-  /** False while the app waits for `live` to be put on the tee: the live spot is empty. */
   onTee: boolean;
   next: BallId | null;
   liveName: string | null;
   liveStrokes: number;
-  /** In turn order. */
   rows: RankRow[];
   activeRow: number | null;
   balls: DialBallView[];
@@ -43,7 +35,6 @@ export interface RoundView {
 
 export function roundView(game: GameState, round: Round): RoundView {
   const started = game.status !== 'notStarted';
-  // Once the round is over the last hole played stays on screen until Results takes over.
   const hole = holeOnShow(game, round);
   const live = started ? game.activeBall : null;
   const onTee = live !== null && game.activeOnTee;
@@ -63,7 +54,7 @@ export function roundView(game: GameState, round: Round): RoundView {
     const score = scoreOn(ball);
     const strokes = score?.strokes ?? 0;
     const isLive = ball === live;
-    // Holed, capped or left. OPEN: Cap reached.
+    // OPEN: Cap reached.
     const done = started && !isLive && (score?.finish ?? null) !== null;
     const shows = started && (isLive || strokes > 0);
     const value = shows ? formatNumber(strokes) : '–';

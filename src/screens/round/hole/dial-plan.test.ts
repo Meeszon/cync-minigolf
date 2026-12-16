@@ -17,10 +17,6 @@ interface BallState {
   strokes?: Record<number, number>;
 }
 
-/**
- * A dial input: who is up and next, each ball's strokes; glyphs as roundView words them.
- * `onTee` false: the app waits for the up ball to be put on the tee.
- */
 function input(
   phase: DialInput['phase'],
   hole: number,
@@ -52,7 +48,6 @@ function input(
 const waiting = (hole: number, up: string, next: string | null, balls: Record<string, BallState>) =>
   input('live', hole, up, next, balls, false);
 
-/** Runs the inputs in order; returns the last step's commands and the memory. */
 function run(...inputs: DialInput[]): { commands: DialCommand[]; memory: DialMemory } {
   let memory = emptyDialMemory();
   let commands: DialCommand[] = [];
@@ -65,7 +60,6 @@ const of = (commands: DialCommand[], kind: DialCommand['kind']) =>
 
 type Roll = Extract<DialCommand, { kind: 'roll' }>;
 type Place = Extract<DialCommand, { kind: 'place' }>;
-/** Seat → the angle it rolls to (mod 360). */
 const rollsOf = (commands: DialCommand[]) =>
   Object.fromEntries((of(commands, 'roll') as Roll[]).map((r) => [r.seat, mod(r.to.angle)]));
 
@@ -94,7 +88,6 @@ describe('planDial', () => {
     const rolls = of(commands, 'roll') as Extract<DialCommand, { kind: 'roll' }>[];
     expect(rolls.map((r) => r.seat)).toEqual([0, 1]);
     expect(rolls.every((r) => r.delay === 40)).toBe(true);
-    // The others now show their initials (out of sight, so at once).
     expect(of(commands, 'glyphs')).toEqual([
       { kind: 'glyphs', seat: 1, queue: ['B'] },
       { kind: 'glyphs', seat: 2, queue: ['C'] },
@@ -146,7 +139,6 @@ describe('planDial', () => {
 
   it('a stroke and the cup in one update, the last ball on the hole: the count it ended on first', () => {
     const start = input('live', 1, 'c', 'a', three({ a: { 1: 2 }, b: { 1: 3 }, c: { 1: 1 } }));
-    // C strokes and holes at once; it was the last on hole 1, so hole 2 starts with A.
     const both = input('live', 2, 'a', 'b', three({ a: { 1: 2 }, b: { 1: 3 }, c: { 1: 2 } }));
     const { commands } = run(start, both);
     expect(of(commands, 'spin')).toEqual([{ kind: 'spin', seat: 2 }]);
@@ -189,7 +181,6 @@ describe('planDial', () => {
       const { commands, memory } = run(start, waiting(1, 'b', 'c', done));
       expect(rollsOf(commands)).toEqual({ 0: mod(SLOT_ANGLE.previous) });
       expect(memory.live).toBeNull();
-      // The up ball keeps its initial until it is on the tee.
       expect(of(commands, 'glyphs')).toEqual([{ kind: 'glyphs', seat: 0, queue: ['A'] }]);
     });
 
@@ -197,7 +188,6 @@ describe('planDial', () => {
       const wait = waiting(1, 'b', 'c', done);
       const { commands } = run(start, wait, input('live', 1, 'b', 'c', done));
       expect(rollsOf(commands)).toEqual({ 1: 0, 2: SLOT_ANGLE.next });
-      // The ball that played stays just past the left edge.
       expect(of(commands, 'glyphs')).toEqual([{ kind: 'glyphs', seat: 1, queue: ['0'] }]);
       expect((of(commands, 'roll') as Roll[]).every((r) => r.delay === 0)).toBe(true);
     });
@@ -218,7 +208,6 @@ describe('planDial', () => {
         input('live', 1, 'c', 'd', four),
       );
       expect(rollsOf(commands)).toEqual({ 2: 0, 3: SLOT_ANGLE.next });
-      // Rolling down to under the screen would take B across the live spot.
       const place = of(commands, 'place') as Place[];
       expect(place.map((p) => [p.seat, mod(p.spot.angle)])).toEqual([[1, mod(SLOT_ANGLE.under)]]);
     });
@@ -248,7 +237,6 @@ describe('planDial', () => {
       expect(rollsOf(commands)[2]).toBe(mod(SLOT_ANGLE.previous));
       expect(rollsOf(commands)[0]).toBe(SLOT_ANGLE.next);
       expect(memory.live).toBeNull();
-      // C's last stroke came with the cup: it tumbles to 2 as it rolls off.
       expect(commands).toContainEqual({ kind: 'glyphs', seat: 2, queue: ['2', 'C'] });
     });
 

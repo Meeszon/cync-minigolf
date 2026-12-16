@@ -20,7 +20,6 @@ import { ChoiceRow } from '@/components/sheet/choice-row';
 import { orderSheetLayout as layout } from './order-sheets-layout';
 import { QuietButton, SheetBox, SheetStack } from '@/components/sheet/sheet-parts';
 
-/** Your cards, and Add a card. */
 export function CardsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const copy = useCopy().order.cards;
   const theme = useTheme();
@@ -53,7 +52,6 @@ function CardSteps({ title, open, onClose, cardHeight }: CardStepsProps) {
   const cardId = useOrder((s) => s.cardId);
   const pickCard = useOrder((s) => s.pickCard);
   const addCard = useOrder((s) => s.addCard);
-  // With no card yet there is nothing to pick: Add a card comes first.
   const [adding, setAdding] = useState(cards.length === 0);
 
   const pick = (id: string) => {

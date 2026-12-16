@@ -4,7 +4,6 @@ export interface PlaceRow {
   place: 'hole' | 'table';
   title: string;
   line: string;
-  /** Only says where the order goes; there is nothing to pick. */
   info?: boolean;
 }
 

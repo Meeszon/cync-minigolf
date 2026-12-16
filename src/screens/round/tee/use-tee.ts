@@ -19,11 +19,9 @@ import { gapOpen, teeMove, teeStart, type TeeMode, type TeeTiming } from './tee-
 export interface Tee {
   shown: SharedValue<number>;
   ring: SharedValue<number>;
-  /** The dial's gap round the tee, 0 closed to 1 full. */
   gap: DerivedValue<number>;
 }
 
-/** The tee and the dial's gap round it, from wherever they are. */
 export function useTee(mode: TeeMode, reduceMotion: boolean, motion: typeof motionTokens): Tee {
   const shown = useSharedValue<number>(teeStart(mode));
   const ring = useSharedValue<number>(0);

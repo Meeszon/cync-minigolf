@@ -16,7 +16,6 @@ import type { StatsScreenProps } from './stats-screen';
 import { statsHistory } from './stats-view';
 import { useStatsCourse } from './use-stats-course';
 
-/** Course stats (docs/screens/stats.md), over Join, Return balls or the round before it starts. */
 export function useStatsRoute(): RouteState<StatsScreenProps> {
   const glide = useGlideScreen();
   const statsOn = useVenueFeatures().stats;

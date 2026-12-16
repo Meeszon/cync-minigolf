@@ -23,9 +23,7 @@ const L = statsLayout;
 interface RankRailProps {
   rows: readonly RailView[];
   empty: string | null;
-  /** What it shows (course and period): a change settles the rail in place. */
   shows: string;
-  /** A stretch was tapped: show the next players from `from`. Leave out for closed stretches. */
   onOpen?: (from: number) => void;
 }
 
@@ -74,7 +72,6 @@ export function RankRail({ rows, empty, shows, onOpen }: RankRailProps) {
   );
 }
 
-/** Opacity and a small rise when what it shows changes; nothing on the first show. */
 function useSettle(shows: string) {
   const reduceMotion = useReducedMotion();
   const theme = useTheme();
@@ -102,7 +99,6 @@ function useSettle(shows: string) {
   }));
 }
 
-/** Rows an opened stretch shows grow to their height, pushing the rest down. */
 function Grow({ fresh, children }: { fresh: boolean; children: ReactNode }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -124,7 +120,6 @@ function Grow({ fresh, children }: { fresh: boolean; children: ReactNode }) {
     return {
       opacity: t,
       height: t * L.row.height,
-      // The gap above it opens with it.
       marginTop: (t - 1) * L.rail.gap,
       overflow: 'hidden',
     };
@@ -132,7 +127,6 @@ function Grow({ fresh, children }: { fresh: boolean; children: ReactNode }) {
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
-/** The rail column grows to the widest place shown (a pill may overhang it), so rows line up. */
 function useColumn(rows: readonly RailView[]) {
   const [marks, setMarks] = useState<Readonly<Record<string, number>>>({});
   const onMark = useCallback(

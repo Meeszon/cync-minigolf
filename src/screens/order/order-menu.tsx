@@ -23,15 +23,12 @@ import { useMenuScroll } from './use-menu-scroll';
 import { useTicketMotion } from './use-ticket-motion';
 
 interface OrderMenuProps {
-  /** Your order is over it. */
   away: boolean;
-  /** Print colour of the player who earned the coupon. */
   couponPrint: string | null;
   onOpen: (sheet: StatusTile['opens']) => void;
   onReview: () => void;
 }
 
-/** The title, the coupon, the tabs and the cards scroll as one under the header; the tabs stick under it. */
 export function OrderMenu({ away, couponPrint, onOpen, onReview }: OrderMenuProps) {
   const theme = useTheme();
   const headerBottom = useHeaderBottom();

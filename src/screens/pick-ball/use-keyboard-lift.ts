@@ -15,8 +15,6 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { KEYBOARD_DOWN, liftOnTheWay } from './keyboard-travel';
 
-// Lifts Your name just enough that the field (or its error) sits on the keyboard; the ball rises
-// with it, but no higher than just under the header.
 export function useKeyboardLift({
   nameTop,
   ballRoom,
@@ -34,7 +32,6 @@ export function useKeyboardLift({
   const travel = useSharedValue(KEYBOARD_DOWN);
   const blockHeight = useSharedValue(0);
   const gap = theme.layout.keyboardGap;
-  // The room TextField keeps for its error line under the field.
   const errorRoom = theme.spacing.xs + (theme.text.status.lineHeight ?? 0);
   const error = useSharedValue(errorShown ? 1 : 0);
   useEffect(() => {

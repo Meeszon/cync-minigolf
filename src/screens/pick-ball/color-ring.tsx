@@ -10,12 +10,9 @@ import type { BallPose } from '@/components/ball';
 import { clamp01, cubicBezierAt, lerp, smoothstep } from '@/components/motion/easing';
 import { useTheme } from '@/theme/theme-provider';
 
-/** In seconds after "This is my ball". */
 export const RING = {
   tint: 0.16,
-  /** Closes from the selection ring onto the ball's outline. */
   close: [0.04, 0.4],
-  /** Lets go: fades while breathing out. */
   out: 0.4,
   fade: 0.3,
   end: 0.7,
@@ -27,12 +24,10 @@ const FADE_EASE = [0.45, 0, 0.55, 1] as const;
 
 interface ColorRingProps {
   pose: SharedValue<BallPose>;
-  /** Seconds since the tap; below 0 there is no ring. */
   t: SharedValue<number>;
   color: string;
 }
 
-/** The selection ring turns the logo color and hugs the rising ball. Not under Reduce Motion. */
 export function ColorRing({ pose, t, color }: ColorRingProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();

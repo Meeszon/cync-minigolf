@@ -11,12 +11,10 @@ const UNUSED = ticketView(null);
 
 interface CouponProps {
   width: number;
-  /** The ball's logo colour, for the stub. */
   print: string;
   sheenStyle: AnimatedStyle<ViewStyle>;
 }
 
-/** Order's Free drink card at the moment's size. The paper is drawn once; only the sheen moves. */
 export const Coupon = memo(function Coupon({ width, print, sheenStyle }: CouponProps) {
   const { coupon, sheen } = holeInOneLayout;
   return (

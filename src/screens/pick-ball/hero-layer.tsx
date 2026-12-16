@@ -17,16 +17,12 @@ type AnimatedStyle = ComponentProps<typeof Animated.View>['style'];
 interface HeroLayerProps {
   art: BallArt | null;
   hero: ReturnType<typeof useHeroBall>;
-  /** The seat the hero ball stands for. */
   seat: Seat | undefined;
-  /** Where the ball rests on Your name, the spot that takes a finger. */
   nameSpot: BallSpot;
   naming: boolean;
-  /** The keyboard's lift. */
   liftStyle: AnimatedStyle;
 }
 
-/** The one moving 3D ball, its colour ring, and the spot that spins it on Your name. */
 export function HeroLayer({ art, hero, seat, nameSpot, naming, liftStyle }: HeroLayerProps) {
   const copy = useCopy();
   const theme = useTheme();

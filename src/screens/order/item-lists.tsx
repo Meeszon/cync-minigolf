@@ -22,7 +22,6 @@ interface ItemListsProps {
   lift: SharedValue<Lift>;
 }
 
-/** The other categories mount once the page has come in, so their pictures are ready on a tap. */
 export function ItemLists({ menu, active, lift }: ItemListsProps) {
   const all = useAfterOpening(AFTER_OPENING_MS);
   const index = menu.findIndex((category) => category.id === active);

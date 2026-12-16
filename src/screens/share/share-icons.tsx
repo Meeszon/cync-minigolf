@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Svg, { Path } from 'react-native-svg';
 
-// OPEN: Share icons. Kept here until they join the shared `Icon` set.
+// OPEN: Share icons.
 const glyphs = {
   download: { stroke: 2, body: <Path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14" /> },
   swap: {

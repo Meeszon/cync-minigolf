@@ -16,11 +16,9 @@ export interface HapticFrame {
 
 interface RoundBeat {
   haptic: RoundHaptic;
-  /** Ms from the change to the landing it marks. */
   delay: number;
 }
 
-/** Which haptic a change on the hole view earns, timed to land with its motion; null for none. */
 export function roundBeat(
   before: HapticFrame,
   now: HapticFrame,
@@ -34,7 +32,6 @@ export function roundBeat(
     return { haptic: yours ? 'yourTurn' : 'landing', delay };
   }
   if (now.phase !== 'live' || before.phase !== 'live') return null;
-  // The turn starts on the tee: a ball rolling into the live spot, never one only named.
   const rollsIn = now.live !== null && now.onTee && (!before.onTee || now.live !== before.live);
   const rolled = reduced ? 0 : motion.dial.travel;
   if (yours && rollsIn) return { haptic: 'yourTurn', delay: rolled };
@@ -45,7 +42,6 @@ export function roundBeat(
   return null;
 }
 
-/** Plays `roundBeat`'s haptics; `quiet` (Scores, Fix a score, a page over the round) plays none. */
 export function useRoundHaptics(
   frame: HapticFrame,
   you: BallId | null,
@@ -66,7 +62,6 @@ export function useRoundHaptics(
       pending.current = null;
     }
     if (!beat || quiet) return;
-    // A newer beat replaces one still on its way, so fast play never stacks buzzes.
     if (pending.current) clearTimeout(pending.current);
     const play = roundHaptics[beat.haptic];
     if (beat.delay === 0) {

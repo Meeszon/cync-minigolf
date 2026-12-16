@@ -8,7 +8,6 @@ import type { ResultsPlayer } from '@/domain';
 import { RESULTS } from '../results-layout';
 import { BOARD } from './leaderboard-layout';
 
-/** The players on one total: their balls on a stem, their place above. */
 export function LeaderboardFlag({
   x,
   top,

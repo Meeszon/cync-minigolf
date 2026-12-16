@@ -41,28 +41,19 @@ export interface RoundScreenProps {
   round: Round;
   onGroup: () => void;
   onOrder?: () => void;
-  /** Course stats, from the nav before the round starts. */
   onStats?: () => void;
-  /** Order your drink, on the coupon. */
   onOrderDrink?: () => void;
-  /** The venue's stroke cap: a fixed score goes no higher. */
   strokeCap: number;
   onFix?: (fix: ScoreFix) => Promise<{ ok: boolean }>;
-  /** Results waits while the hole picker is open. */
   onFixingChange?: (open: boolean) => void;
-  /** Results waits while a hole in one's moment plays. */
   onMomentChange?: (busy: boolean) => void;
-  /** A page is over this screen: the round goes on underneath, but hole in one moments skip. */
   covered?: boolean;
-  /** This phone's ball: it landing in the live spot gives the your-turn haptic. */
   you?: BallId | null;
-  /** The live connection is lost: the round stays as last seen. */
   reconnecting?: boolean;
 }
 
 const sendNothing = () => Promise.resolve({ ok: true });
 
-/** Round not started and In round as one screen, so the first ball rolls straight onto the tee. */
 export function RoundScreen({
   game,
   round,
@@ -105,7 +96,6 @@ export function RoundScreen({
   const [vsPar, setVsPar] = useState(false);
   const toggleVsPar = useCallback(() => setVsPar((on) => !on), []);
 
-  // The hole picker lives on the hole view: a row on Scores glides back to the hole with it open.
   const onFixFailed = useCallback(
     () => showToast(reconnecting ? copy.connection.fixNotSent : copy.round.fix.failed),
     [copy, reconnecting, showToast],
@@ -130,7 +120,6 @@ export function RoundScreen({
   );
   useEffect(() => onFixingChange?.(editing), [editing, onFixingChange]);
 
-  // CONTEXT: a hole in one's moment plays on the hole view only.
   const hio = useHoleInOne({
     game,
     round,
@@ -141,7 +130,6 @@ export function RoundScreen({
   useEffect(() => onMomentChange?.(hio.busy), [hio.busy, onMomentChange]);
   const { makingRoom, couponTakeover, navAway, momentsPassed } = useMomentStage(hio.step);
   const momentLayer = useRef<HoleInOneHandle>(null);
-  // Over the coupon, the pen and the title are Keep playing: the picker never opens behind it.
   const onOpenFix = useCallback(() => {
     if (couponTakeover) momentLayer.current?.keepPlaying();
     else startFix();
@@ -151,7 +139,6 @@ export function RoundScreen({
     else onOpenFix();
   }, [closeFix, editing, onOpenFix]);
 
-  // Order saves the draft, as ✓ does, and the picker stays closed when Order goes.
   const order = useCallback(() => {
     closeFix();
     onOrder?.();

@@ -16,22 +16,13 @@ import { menuLayout } from './order-menu-layout';
 const SEAM = 1;
 
 interface MenuMaskProps {
-  /** On the screen. */
   edges: Edges;
   scrollY: SharedValue<number>;
-  /** In the content, as the tabs stand. */
   tabsTop: SharedValue<number>;
-  /** How much of the fade under the tabs shows, 0 to 1. */
   strength: SharedValue<number>;
   children: ReactNode;
 }
 
-/**
- * Inside the scroll, around everything but the tabs: the screen's edge fades, with the content
- * hidden from just above the tabs to their bottom, then easing back in under them. The cut round
- * the tabs is placed in the content as the tabs are, so it scrolls natively with them until they
- * stick. Masks only: the ground shows through, never a colour band.
- */
 export function MenuMask({ edges, scrollY, tabsTop, strength, children }: MenuMaskProps) {
   const { height } = useWindowDimensions();
   const { aboveTabs, fade } = menuLayout.sticky;
@@ -71,11 +62,9 @@ interface WindowProps {
   edge: SharedValue<number>;
   keep: 'above' | 'below';
   scrollY: SharedValue<number>;
-  /** A screen high, kept where the screen is in the content. */
   children: ReactNode;
 }
 
-/** Shows its child only above or below `edge`, moved by transforms alone. */
 function Window({ edge, keep, scrollY, children }: WindowProps) {
   const frame = useAnimatedStyle(() => ({ transform: [{ translateY: edge.get() }] }));
   const onScreen = useAnimatedStyle(() => ({
@@ -102,7 +91,6 @@ const styles = StyleSheet.create({
   solid: {
     backgroundColor: 'black',
   },
-  // As high as the content, its bottom edge at the content's top until moved down to `edge`.
   aboveFrame: {
     position: 'absolute',
     left: 0,

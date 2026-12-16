@@ -71,7 +71,6 @@ describe('teeMove', () => {
       shown: null,
       ring: { from: 0, to: 1, delay: 0, duration: start.ring },
     });
-    // The round's first ball sets off a little late, the flash with it.
     expect(teeMove('notStarted', 'firstTee', false, motion, 1)).toEqual({
       shown: null,
       ring: { from: 0, to: 1, delay: start.roll, duration: start.ring },
@@ -128,7 +127,6 @@ describe('teeMove', () => {
   });
 
   it('lands the tee on the same beat as the name', () => {
-    // The ball that played clears the tee ring about 250 ms into its roll.
     expect(turnLabel.delay).toBeLessThanOrEqual(260);
     expect(turnLabel.delay).toBeGreaterThanOrEqual(200);
   });

@@ -1,5 +1,3 @@
-// What Course stats shows, picked and worded from the finished rounds.
-
 import type { Segment } from '@/components/segmented-tabs';
 import { t, type Copy } from '@/copy';
 import { colorsOf, initialOf, type CourseId } from '@/domain';
@@ -15,11 +13,9 @@ export const periodSegments = (copy: Copy): Segment<Period>[] =>
 
 export interface StatsHistory {
   rounds: FinishedRound[];
-  /** This phone's last finished round at this venue. */
   yourGroup?: string;
 }
 
-/** The venue's history with this phone's own rounds at this venue. */
 export function statsHistory(
   venueRounds: readonly FinishedRound[],
   venueId: string,
@@ -31,7 +27,6 @@ export function statsHistory(
 }
 
 // OPEN: Stats opening period
-/** Today, or the first longer period with a round in it, so the page never opens empty. */
 export function openingPeriod(history: StatsHistory, now: number, course?: CourseId): Period {
   return (
     PERIOD_ORDER.find(
@@ -42,7 +37,6 @@ export function openingPeriod(history: StatsHistory, now: number, course?: Cours
 
 export interface StatCell {
   key: 'rounds' | 'average' | 'holesInOne';
-  /** Null: nothing to show yet. */
   value: number | null;
   format: (value: number) => string;
   label: string;
@@ -50,7 +44,6 @@ export interface StatCell {
   accessibilityLabel: string;
 }
 
-/** A place, never shortened: your group's in a pill of their colour. */
 export interface PlaceMark {
   kind: 'number' | 'pill';
   text: string;
@@ -60,15 +53,12 @@ export interface RailRowView {
   kind: 'player';
   key: string;
   mark: PlaceMark;
-  /** The ball's light colour. */
   fill: string;
   initial: string;
   name: string;
-  /** After the name, never cut off: this phone's ball. */
   you: string | null;
   score: string;
   crown: boolean;
-  /** Just shown by opening a stretch: it grows in. */
   fresh: boolean;
   lineAbove: boolean;
   lineBelow: boolean;
@@ -78,7 +68,6 @@ export interface RailRowView {
 export interface RailMoreView {
   kind: 'more';
   key: string;
-  /** Opening it shows the next players from here. */
   from: number;
   text: string;
   tail: boolean;
@@ -91,7 +80,6 @@ export type RailView = RailRowView | RailMoreView;
 export interface StatsView {
   cells: StatCell[];
   rail: RailView[];
-  /** When nobody finished a round in the period. */
   empty: string | null;
 }
 
@@ -154,7 +142,6 @@ function railItemView(item: RailItem): RailView {
       accessibilityHint: copy.said.showMore(Math.min(item.count, MORE_STEP)),
     };
   }
-  // A place is never shortened: "1,284", not "1.3k".
   const place = formatNumber(item.place);
   const mark: PlaceMark = { kind: item.group ? 'pill' : 'number', text: place };
   const you = item.you ? copy.you : null;
