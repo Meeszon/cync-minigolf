@@ -10,10 +10,11 @@ linkLicensedFonts();
 
 const config = getDefaultConfig(__dirname);
 
-// Agent worktrees each hold a full copy of the app and node_modules; watching them times Metro out.
+// Agent worktrees inside this checkout each hold a full app and node_modules; watching them times Metro out.
+const worktrees = path.join(__dirname, '.claude', 'worktrees', path.sep);
 config.resolver.blockList = [].concat(
   config.resolver.blockList ?? [],
-  /[/\\]\.claude[/\\]worktrees[/\\].*/,
+  new RegExp(`^${worktrees.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}`),
 );
 
 const resolveRequest = config.resolver.resolveRequest;
