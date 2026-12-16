@@ -71,7 +71,7 @@ export const Row = memo(function Row({
       // While editing the stepper is the control VoiceOver reaches; the row only groups it.
       accessible={!editing}
       accessibilityLabel={copy.round.row.label(name, valueLabel, note)}
-      accessibilityState={{ selected: current }}
+      aria-selected={current}
       style={[
         styles.row,
         {

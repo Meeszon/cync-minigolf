@@ -109,7 +109,7 @@ export const ScoreStepper = memo(function ScoreStepper({
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: !editable }}
+      aria-disabled={!editable}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={onAction}
       style={styles.row}

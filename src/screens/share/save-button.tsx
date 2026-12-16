@@ -52,7 +52,7 @@ export function SaveButton({
       press="round"
       accessibilityRole="button"
       accessibilityLabel={saved ? copy.share.saved : copy.share.save}
-      accessibilityState={{ disabled }}
+      aria-disabled={disabled}
       disabled={disabled}
       onPress={onPress}
       hitSlop={4}

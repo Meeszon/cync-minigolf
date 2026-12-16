@@ -154,7 +154,7 @@ export function CoursePicker({
               onPress={() => onPick(course.id)}
               accessibilityRole="radio"
               aria-checked={selected}
-              accessibilityState={{ selected }}
+              aria-selected={selected}
               accessibilityLabel={course.said}
               style={[styles.row, { height: L.row, borderRadius: L.rowRadius }]}
             >

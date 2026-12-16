@@ -87,7 +87,7 @@ export function SegmentedTabs<T extends string>({
           testID={testID ? `${testID}-${segment.id}` : undefined}
           accessibilityRole="tab"
           accessibilityLabel={segment.label}
-          accessibilityState={{ selected: segment.id === active }}
+          aria-selected={segment.id === active}
           onPress={() => onPick(segment.id)}
           style={[styles.tab, { width: column }]}
         >

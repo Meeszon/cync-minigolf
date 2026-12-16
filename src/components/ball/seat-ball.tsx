@@ -84,7 +84,8 @@ export function SeatBall({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ selected: picked, disabled: taken }}
+      aria-selected={picked}
+      aria-disabled={taken}
       onPress={onPress}
       testID={testID}
       style={[styles.seat, { width, gap: labelGap, opacity: taken ? theme.fade.taken : 1 }]}

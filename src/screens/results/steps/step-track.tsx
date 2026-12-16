@@ -53,7 +53,7 @@ function Segment({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={current ? copy.results.replayStep(label) : label}
-      accessibilityState={{ selected: current }}
+      aria-selected={current}
     >
       <View style={[bar, { backgroundColor: T.off }]}>
         <Animated.View

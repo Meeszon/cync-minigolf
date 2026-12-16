@@ -64,7 +64,7 @@ export function PrimaryButton({
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityHint={accessibilityHint}
-        accessibilityState={{ disabled: dimmed }}
+        aria-disabled={dimmed}
         onPress={onPress}
         testID={testID}
         style={[

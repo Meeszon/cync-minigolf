@@ -300,7 +300,7 @@ const GridRow = memo(
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={row.accessibilityLabel}
         accessibilityHint={onPress ? hint : undefined}
-        accessibilityState={{ selected: row.current }}
+        aria-selected={row.current}
         style={[
           styles.line,
           {

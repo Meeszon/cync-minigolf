@@ -52,7 +52,7 @@ export function HeaderToggle({
       press="round"
       accessibilityRole="togglebutton"
       accessibilityLabel={label}
-      accessibilityState={{ checked: on }}
+      aria-checked={on}
       onPress={onPress}
       hitSlop={4}
     >

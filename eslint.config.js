@@ -38,6 +38,11 @@ const noWorkletDefaults = {
   message:
     'No default parameters in a worklet: on the UI thread they run before its closure is unpacked, and reading the closure there crashes the app.',
 };
+const ariaState = {
+  selector: 'JSXAttribute[name.name="accessibilityState"]',
+  message:
+    'Use aria-selected, aria-checked, aria-disabled: the web drops accessibilityState, native reads both.',
+};
 const wordsFromTheCatalogue = [
   {
     selector: 'JSXText[value=/[A-Za-z]/]',
@@ -123,7 +128,7 @@ module.exports = defineConfig([
   prettierConfig,
   {
     rules: {
-      'no-restricted-syntax': ['error', hooksOutsideArrays, noWorkletDefaults],
+      'no-restricted-syntax': ['error', hooksOutsideArrays, noWorkletDefaults, ariaState],
     },
   },
   {
@@ -134,6 +139,7 @@ module.exports = defineConfig([
         'error',
         hooksOutsideArrays,
         noWorkletDefaults,
+        ariaState,
         ...wordsFromTheCatalogue,
       ],
     },

@@ -61,7 +61,7 @@ export function CentreTab({ centre, current, onPress }: CentreTabProps) {
       press="none"
       accessibilityRole="tab"
       accessibilityLabel={centre.kind === 'join' ? copy.nav.join : centre.label}
-      accessibilityState={{ selected: current }}
+      aria-selected={current}
       disabled={!onPress}
       testID="nav-centre"
       onPress={onPress}

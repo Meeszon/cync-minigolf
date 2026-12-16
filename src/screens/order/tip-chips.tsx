@@ -51,7 +51,7 @@ function TipChip({ option, picked, onPress }: TipChipProps) {
       press="round"
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ checked: picked }}
+      aria-checked={picked}
       accessibilityLabel={copy.order.closing.chip(option.label, option.amount)}
       testID={`tip-${option.percent}`}
       style={[styles.chip, { backgroundColor: theme.colors.listBox }]}

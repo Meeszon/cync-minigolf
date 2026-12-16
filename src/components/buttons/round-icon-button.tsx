@@ -39,7 +39,7 @@ export function RoundIconButton({
       press="round"
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled }}
+      aria-disabled={disabled}
       aria-expanded={expanded}
       ref={ref}
       disabled={disabled}

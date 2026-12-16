@@ -174,7 +174,7 @@ function SideTab({ label, lit, testID, onPress, badge, children }: SideTabProps)
       press="none"
       accessibilityRole="tab"
       accessibilityLabel={label}
-      accessibilityState={{ selected: lit }}
+      aria-selected={lit}
       disabled={lit || !onPress}
       testID={testID}
       onPress={onPress}

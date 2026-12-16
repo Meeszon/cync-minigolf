@@ -139,7 +139,8 @@ export function DevAction({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ disabled, selected }}
+      aria-disabled={disabled}
+      aria-selected={selected}
       disabled={disabled}
       onPress={onPress}
       hitSlop={compact ? 2 : 0}
@@ -203,7 +204,8 @@ export function DevSegmented<T extends string | number>({
             key={String(option.value)}
             accessibilityRole="radio"
             accessibilityLabel={`${accessibilityLabel}: ${option.label}`}
-            accessibilityState={{ checked: selected, disabled }}
+            aria-checked={selected}
+            aria-disabled={disabled}
             disabled={disabled}
             onPress={() => onChange(option.value)}
             hitSlop={{ top: 4, bottom: 4 }}

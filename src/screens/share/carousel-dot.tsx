@@ -28,7 +28,7 @@ export function CarouselDot({
       onPress={onPress}
       accessibilityRole="tab"
       accessibilityLabel={copy.share.dot(i + 1, count)}
-      accessibilityState={{ selected }}
+      aria-selected={selected}
       style={[styles.dotHit, { width: D.hit, height: D.hit }]}
     >
       <Animated.View

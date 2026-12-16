@@ -46,7 +46,7 @@ export function ChoiceRow({
       disabled={!onPress}
       onPress={onPress}
       accessibilityRole={choice ? 'radio' : onPress ? 'button' : 'text'}
-      accessibilityState={choice ? { checked: selected } : undefined}
+      aria-checked={choice ? selected : undefined}
       accessibilityLabel={line ? `${title}, ${line}` : title}
       testID={testID}
       style={[styles.row, { height }]}
