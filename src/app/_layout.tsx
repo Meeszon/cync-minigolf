@@ -14,6 +14,7 @@ import { glideStackOptions } from '@/components/motion';
 import { ErrorView } from '@/components/screen/error-view';
 import { LoadingView } from '@/components/screen/loading-view';
 import { removePageSplash } from '@/components/screen/page-splash';
+import { SafeArea } from '@/components/screen/safe-area';
 import { DevTools } from '@/dev/dev-tools';
 import { reportError } from '@/monitoring/report-error';
 import { roundStore, useRound } from '@/round/app-round';
@@ -99,30 +100,34 @@ export default function RootLayout() {
   const ground = cssGradient(venue.brand.gradients.ground);
 
   return (
-    <GestureHandlerRootView style={styles.root}>
-      <KeyboardProvider>
-        <ThemeProvider venue={venue}>
-          <StatusBar style="light" />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundImage: ground } }}>
-            <Stack.Screen name="index" options={glide} />
-            <Stack.Screen name="pick-course" options={glide} />
-            <Stack.Screen name="pick-ball" options={glide} />
-            <Stack.Screen name="round" options={glide} />
-            <Stack.Screen name="group" options={glide} />
-            <Stack.Screen
-              name="order"
-              options={{ presentation: 'transparentModal', animation: 'none' }}
-            />
-            <Stack.Screen name="results" options={glide} />
-            <Stack.Screen name="share" options={glide} />
-            <Stack.Screen name="return-balls" options={glide} />
-            <Stack.Screen name="stats" options={glide} />
-          </Stack>
-          <OrderLayer />
-          <DevTools />
-        </ThemeProvider>
-      </KeyboardProvider>
-    </GestureHandlerRootView>
+    <SafeArea>
+      <GestureHandlerRootView style={styles.root}>
+        <KeyboardProvider>
+          <ThemeProvider venue={venue}>
+            <StatusBar style="light" />
+            <Stack
+              screenOptions={{ headerShown: false, contentStyle: { backgroundImage: ground } }}
+            >
+              <Stack.Screen name="index" options={glide} />
+              <Stack.Screen name="pick-course" options={glide} />
+              <Stack.Screen name="pick-ball" options={glide} />
+              <Stack.Screen name="round" options={glide} />
+              <Stack.Screen name="group" options={glide} />
+              <Stack.Screen
+                name="order"
+                options={{ presentation: 'transparentModal', animation: 'none' }}
+              />
+              <Stack.Screen name="results" options={glide} />
+              <Stack.Screen name="share" options={glide} />
+              <Stack.Screen name="return-balls" options={glide} />
+              <Stack.Screen name="stats" options={glide} />
+            </Stack>
+            <OrderLayer />
+            <DevTools />
+          </ThemeProvider>
+        </KeyboardProvider>
+      </GestureHandlerRootView>
+    </SafeArea>
   );
 }
 
