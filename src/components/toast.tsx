@@ -1,18 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, {
-  FadeOut,
-  ReduceMotion,
-  useReducedMotion,
-  withTiming,
-  type EntryAnimationsValues,
-} from 'react-native-reanimated';
+import Animated, { FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/theme-provider';
 import { motion } from '@/theme/motion';
 
 import { announce } from './announce';
-import { bezier, evenWhenReduced } from './motion';
+import { layoutMove } from './motion';
 import { ThemedText } from './themed-text';
 
 /** A new note replaces the one showing and restarts its time. VoiceOver reads each note out. */
@@ -48,20 +42,12 @@ export function useToast() {
 
 /** `down`: it comes down from above, as a note under the header. */
 function toastIn(reduceMotion: boolean, down: boolean) {
-  const easing = bezier(motion.easing.out);
   const from = reduceMotion ? 0 : down ? -motion.toast.from : motion.toast.from;
-  return (_values: EntryAnimationsValues) => {
-    'worklet';
-    return {
-      initialValues: { opacity: 0, transform: [{ translateY: from }] },
-      animations: {
-        opacity: withTiming(1, { ...evenWhenReduced, duration: motion.toast.in, easing }),
-        transform: [
-          { translateY: withTiming(0, { ...evenWhenReduced, duration: motion.toast.in, easing }) },
-        ],
-      },
-    };
-  };
+  return layoutMove(
+    { opacity: 0, y: from },
+    { opacity: 1, y: 0 },
+    { duration: motion.toast.in, curve: motion.easing.out },
+  );
 }
 
 interface ToastProps {

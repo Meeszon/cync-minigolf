@@ -2,6 +2,7 @@ export { bezier, evenWhenReduced } from './easing';
 export { enterFrom } from './enter-from';
 export { haptics, railTick } from './haptics';
 export { glideInY, glideOutY, type GlideDirection } from './glide';
+export { layoutMove } from './layout-move';
 export {
   GlideProvider,
   GlideView,

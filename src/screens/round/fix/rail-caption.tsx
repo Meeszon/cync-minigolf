@@ -4,49 +4,17 @@ import Animated, {
   LayoutAnimationConfig,
   useAnimatedReaction,
   useReducedMotion,
-  withTiming,
-  type EntryExitAnimationFunction,
   type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useCopy } from '@/copy';
-import { bezier, evenWhenReduced } from '@/components/motion';
+import { layoutMove } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { motion } from '@/theme/motion';
 import { useTheme } from '@/theme/theme-provider';
 
 import type { FixCaption, FixCard } from './fix-view';
-
-function captionIn(duration: number, from: number): EntryExitAnimationFunction {
-  const easing = bezier(motion.easing.out);
-  return () => {
-    'worklet';
-    const curve = { ...evenWhenReduced, duration, easing };
-    return {
-      initialValues: { opacity: 0, transform: [{ translateY: from }] },
-      animations: {
-        opacity: withTiming(1, curve),
-        transform: [{ translateY: withTiming(0, curve) }],
-      },
-    };
-  };
-}
-
-function captionOut(duration: number, to: number): EntryExitAnimationFunction {
-  const easing = bezier(motion.cssEaseOut);
-  return () => {
-    'worklet';
-    const curve = { ...evenWhenReduced, duration, easing };
-    return {
-      initialValues: { opacity: 1, transform: [{ translateY: 0 }] },
-      animations: {
-        opacity: withTiming(0, curve),
-        transform: [{ translateY: withTiming(to, curve) }],
-      },
-    };
-  };
-}
 
 /** The centred card's caption, live with the white; the old one fades out as the new one comes. */
 export function RailCaption({
@@ -81,7 +49,18 @@ export function RailCaption({
   const { caption: inMs, captionOut: outMs, captionDrift } = theme.motion.holePicker;
   const drift = reduceMotion ? 0 : captionDrift;
   const [entering, exiting] = useMemo(
-    () => [captionIn(inMs, drift), captionOut(outMs, -drift)],
+    () => [
+      layoutMove(
+        { opacity: 0, y: drift },
+        { opacity: 1, y: 0 },
+        { duration: inMs, curve: motion.easing.out },
+      ),
+      layoutMove(
+        { opacity: 1, y: 0 },
+        { opacity: 0, y: -drift },
+        { duration: outMs, curve: motion.cssEaseOut },
+      ),
+    ],
     [inMs, outMs, drift],
   );
 

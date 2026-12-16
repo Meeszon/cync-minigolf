@@ -7,42 +7,29 @@ import Animated, {
   useSharedValue,
   withDelay,
   withTiming,
-  type EntryAnimationsValues,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useCopy } from '@/copy';
-import { bezier, evenWhenReduced } from '@/components/motion';
+import { bezier, evenWhenReduced, layoutMove } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 import { motion } from '@/theme/motion';
 
 function labelIn(delay: number, duration: number, from: number) {
-  const easing = bezier(motion.cssEaseOut);
-  return (_values: EntryAnimationsValues) => {
-    'worklet';
-    return {
-      initialValues: { opacity: 0, transform: [{ translateY: from }] },
-      animations: {
-        opacity: withDelay(delay, withTiming(1, { duration, easing })),
-        transform: [{ translateY: withDelay(delay, withTiming(0, { duration, easing })) }],
-      },
-    };
-  };
+  return layoutMove(
+    { opacity: 0, y: from },
+    { opacity: 1, y: 0 },
+    { duration, delay, curve: motion.cssEaseOut, jumpWhenReduced: true },
+  );
 }
 
 function labelOut(delay: number, duration: number, lift: number) {
-  const easing = bezier(motion.cssEaseOut);
-  return () => {
-    'worklet';
-    return {
-      initialValues: { opacity: 1, transform: [{ translateY: 0 }] },
-      animations: {
-        opacity: withDelay(delay, withTiming(0, { duration, easing })),
-        transform: [{ translateY: withDelay(delay, withTiming(-lift, { duration, easing })) }],
-      },
-    };
-  };
+  return layoutMove(
+    { opacity: 1, y: 0 },
+    { opacity: 0, y: -lift },
+    { duration, delay, curve: motion.cssEaseOut, jumpWhenReduced: true },
+  );
 }
 
 /**
