@@ -10,12 +10,10 @@ import type { PhoneRound } from './types';
 export const PHONE_ROUNDS_KEY = 'stats.phoneRounds';
 
 export interface StatsState {
-  /** This phone's finished rounds of the last month, every venue. */
   phoneRounds: PhoneRound[];
 }
 
 export type StatsStore = StoreApi<StatsState> & {
-  /** Saved for the next launch. */
   keep(round: PhoneRound, now: number): Promise<void>;
 };
 
@@ -38,7 +36,6 @@ export function createStatsStore(storage: KeyValueStorage): StatsStore {
   return Object.assign(store, { keep });
 }
 
-/** Keeps every round this phone sees end, and its later fixes; the round store lets go of it at Join. */
 export function followRounds(
   rounds: RoundStore,
   stats: StatsStore,

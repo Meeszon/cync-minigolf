@@ -1,5 +1,3 @@
-// Outside the strip, so its place survives the round screen being remounted.
-
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
@@ -11,7 +9,6 @@ const KEY = 'dev.strip';
 
 interface StripState {
   collapsed: boolean;
-  /** Null: not moved yet. */
   dock: Dock | null;
   ballCount: number;
   holes: HoleCount;

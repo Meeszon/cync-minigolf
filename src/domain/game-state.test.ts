@@ -1,7 +1,6 @@
 import { gameState } from './game-state';
 import type { BallId, GameRules, GameState, Round, RoundEvent } from './types';
 
-// A short course keeps the logs readable: three holes, par 2, 3 and 4.
 const round: Round = {
   joinCode: '1234',
   course: {
@@ -40,18 +39,14 @@ const released = (ball: BallId): Unsequenced => ({ type: 'playerReleased', ball 
 const ended = (): Unsequenced => ({ type: 'roundEnded' });
 const redeemed = (): Unsequenced => ({ type: 'couponRedeemed' });
 
-/** `strokes` strokes, then the ball goes in. */
 const holeOut = (hole: number, ball: BallId, strokes: number): Unsequenced[] => [
   ...Array.from({ length: strokes }, () => stroke(hole, ball)),
   holed(hole, ball),
 ];
-/** Every ball of the round arrives at the tee. */
 const allAtTee = (hole: number): Unsequenced[] => round.balls.map((b) => tee(hole, b.id));
 
-/** Events, or nested lists of them. */
 type Steps = Unsequenced | Steps[];
 
-/** Numbers the events in the order given. */
 function sequence(steps: Steps[]): RoundEvent[] {
   const flatten = (step: Steps): Unsequenced[] =>
     Array.isArray(step) ? step.flatMap(flatten) : [step];
@@ -67,7 +62,6 @@ const holeOf = (state: GameState, ball: BallId, hole: number) =>
   scoreOf(state, ball).holes.find((h) => h.hole === hole)!;
 const playerOf = (state: GameState, ball: BallId) => state.players.find((p) => p.ball === ball)!;
 
-/** A whole first hole: A in 2, B in 3, C in 4. */
 const firstHole = [allAtTee(1), holeOut(1, 'A', 2), holeOut(1, 'B', 3), holeOut(1, 'C', 4)];
 
 describe('gameState', () => {
@@ -224,7 +218,6 @@ describe('gameState', () => {
     });
 
     it('wraps round the group order and skips balls already holed', () => {
-      // B plays first and is holed: C is next, then A.
       const state = play([allAtTee(1), holeOut(1, 'B', 2)]);
       expect(state.activeBall).toBe('C');
       expect(state.upNext).toEqual(['A']);
@@ -241,7 +234,6 @@ describe('gameState', () => {
 
     it('moves on from a ball that strokes out of turn once it is holed', () => {
       const state = play([allAtTee(1), stroke(1, 'A'), holeOut(1, 'C', 1)]);
-      // A had stroked last before C took over; C is holed, so the suggestion goes on from C.
       expect(state.activeBall).toBe('A');
       expect(state.upNext).toEqual(['B']);
     });
@@ -254,7 +246,6 @@ describe('gameState', () => {
     });
 
     it('keeps the order the balls first played hole 1 in, on every later hole', () => {
-      // Hole 1 is played C, A, B: hole 2 and on start with C, then A, then B.
       const hole1 = [allAtTee(1), holeOut(1, 'C', 2), holeOut(1, 'A', 3), holeOut(1, 'B', 2)];
       const state = play([hole1]);
       expect(state.currentHole).toBe(2);
@@ -268,7 +259,6 @@ describe('gameState', () => {
     });
 
     it('puts a ball that never played hole 1 after the others, in group order', () => {
-      // B skips hole 1 and joins at the hole 2 tee.
       const state = play([
         tee(1, 'A'),
         tee(1, 'C'),
@@ -287,7 +277,6 @@ describe('gameState', () => {
     it('gives the turn order of the hole being played: group order on hole 1, then the hole 1 order', () => {
       expect(play([]).turnOrder).toEqual(['A', 'B', 'C']);
       const hole1 = [allAtTee(1), holeOut(1, 'C', 2), holeOut(1, 'A', 3)];
-      // The sensor decided C went first, but hole 1 keeps group order.
       expect(play([hole1]).turnOrder).toEqual(['A', 'B', 'C']);
       const done = play([hole1, holeOut(1, 'B', 2)]);
       expect(done.currentHole).toBe(2);
@@ -300,7 +289,6 @@ describe('gameState', () => {
       const ended = play([hole1, hole2, { type: 'roundEnded' }]);
       expect(ended.status).toBe('ended');
       expect(ended.turnOrder).toEqual(['C', 'A', 'B']);
-      // Ended during hole 1: hole 1's group order.
       const early = play([allAtTee(1), holeOut(1, 'C', 2), { type: 'roundEnded' }]);
       expect(early.turnOrder).toEqual(['A', 'B', 'C']);
     });
@@ -321,7 +309,6 @@ describe('gameState', () => {
 
   describe('turn: a turn starts on the tee', () => {
     // OPEN: Tee sensor on every turn
-    /** The ball is put on the tee, plays `strokes` and goes in. */
     const turn = (hole: number, ball: BallId, strokes: number): Unsequenced[] => [
       tee(hole, ball),
       ...holeOut(hole, ball, strokes),
@@ -413,7 +400,6 @@ describe('gameState', () => {
     });
 
     it('counts a ball put on the next tee before its hole is done as early there', () => {
-      // A goes on to the hole 2 tee while B and C still play hole 1.
       const ahead = [turn(1, 'A', 2), tee(2, 'A'), tee(1, 'C')];
       expect(turnOf(play(ahead))).toEqual({ hole: 1, up: 'C', onTee: true, upNext: ['B'] });
       const next = play([ahead, holeOut(1, 'C', 2), turn(1, 'B', 2)]);
@@ -584,7 +570,6 @@ describe('gameState', () => {
     });
 
     it('takes a fix to 0 while the ball is still playing the hole', () => {
-      // A stroke the sensor counted by mistake, before the ball was really played.
       const state = play([allAtTee(1), stroke(1, 'A'), fix(1, 'A', 0)]);
       expect(holeOf(state, 'A', 1)).toMatchObject({ strokes: 0, fixed: true, finish: null });
       expect(state.activeBall).toBe('A');
@@ -661,7 +646,6 @@ describe('gameState', () => {
       ]);
       expect(holeOf(state, 'A', 1).holeInOne).toBe(false);
       expect(state.holesInOne).toEqual([{ ball: 'B', hole: 1 }]);
-      // The coupon is A's still: B's later one does not earn a second.
       expect(state.coupon).toEqual({ ball: 'A', hole: 1, redeemed: false });
     });
   });
@@ -692,7 +676,6 @@ describe('gameState', () => {
 
   describe('the race (running totals, Results’ Against par)', () => {
     it('gives the total and vs par after every hole, one entry per course hole', () => {
-      // A: 2 (par 2), 2 (par 3), 6 (par 4). B: 3, 3, 3.
       const state = play([
         firstHole,
         allAtTee(2),
@@ -717,7 +700,6 @@ describe('gameState', () => {
     });
 
     it('stays level over a hole that does not count (skipped, or not played yet)', () => {
-      // A skips hole 2 with no strokes; nobody has played hole 3.
       const state = play([firstHole, allAtTee(2), allAtTee(3), stroke(3, 'A')]);
       expect(scoreOf(state, 'A').running).toEqual([
         { total: 2, vsPar: 0 },
@@ -743,7 +725,6 @@ describe('gameState', () => {
     });
 
     it('ranks mid-round on the holes each ball is done with', () => {
-      // B: -1 on hole 1, level on hole 2. A: level on hole 1, still putting on hole 2. C: +1.
       const state = play([
         allAtTee(1),
         holeOut(1, 'B', 1),
@@ -774,7 +755,6 @@ describe('gameState', () => {
 
   describe('settled ranking (Scores’ places)', () => {
     it('ranks only on the holes every ball is done with', () => {
-      // Hole 1 done by all: A level, B +1, C +2. On hole 2 C holes in one (−2), A and B still to play.
       const state = play([firstHole, allAtTee(2), holeOut(2, 'C', 0)]);
       expect(state.ranking.map((r) => [r.ball, r.rank])).toEqual([
         ['A', 1],

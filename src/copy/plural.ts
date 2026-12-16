@@ -1,12 +1,10 @@
 import { formatNumber } from '@/format/numbers';
 
-/** CLDR's plural categories; a language uses the ones it needs, `other` always. */
 type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
 
-/** A word's forms per category; `#` stands for the number. */
 export type Forms = Partial<Record<PluralCategory, string>> & { other: string };
 
-/** A language's CLDR rules, by hand: Hermes has no Intl.PluralRules. */
+// By hand: Hermes has no Intl.PluralRules.
 export interface PluralRules {
   cardinal: (n: number) => PluralCategory;
   ordinal: (n: number) => PluralCategory;
@@ -15,7 +13,6 @@ export interface PluralRules {
 const pick = (forms: Forms, category: PluralCategory, n: number): string =>
   (forms[category] ?? forms.other).replace('#', formatNumber(n));
 
-/** `plural(3, { one: '# stroke', other: '# strokes' })` → "3 strokes"; `ordinal` likewise. */
 export function pluralsOf(rules: PluralRules) {
   return {
     plural: (n: number, forms: Forms) => pick(forms, rules.cardinal(n), n),

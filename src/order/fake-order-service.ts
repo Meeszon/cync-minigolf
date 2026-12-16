@@ -1,5 +1,3 @@
-// The venue's bar until the backend exists.
-
 import { createStore } from 'zustand/vanilla';
 
 import { isOffline, unanswered, type FakeNetwork } from '@/backend/fake-network';
@@ -58,10 +56,8 @@ const DELIVER_MS = 9000;
 
 interface FakeOrderOptions {
   redeemCoupon: RedeemCoupon;
-  /** Always online without one. */
   network?: FakeNetwork;
   scheduler?: Scheduler;
-  /** Epoch ms. */
   now?: () => number;
 }
 
@@ -73,7 +69,6 @@ export function createFakeOrderService({
 }: FakeOrderOptions) {
   const card = createStore(() => ({ declineNext: false }));
   const listeners = new Set<(orderId: string) => void>();
-  /** Being prepared: how to cancel each one's delivery. */
   const preparing = new Map<string, () => void>();
   let placed = 0;
   let added = 0;
@@ -91,7 +86,6 @@ export function createFakeOrderService({
       );
   };
 
-  /** Takes as long as a payment. Offline before or during it, nothing is charged. */
   const charge = async (total: Cents): Promise<'paid' | 'declined' | 'unreachable'> => {
     if (isOffline(network)) return unanswered(scheduler).catch(() => 'unreachable' as const);
     await new Promise<void>((resolve) => {
@@ -107,7 +101,6 @@ export function createFakeOrderService({
     menu: async () => (isOffline(network) ? unanswered(scheduler) : FAKE_MENU),
     async addCard(entry) {
       if (isOffline(network)) return { ok: false, reason: 'unreachable' };
-      // Only the brand, last four and expiry come back, as from a real provider.
       const card = cardFrom(entry, `card-${now().toString(36)}-${++added}`);
       return card ? { ok: true, card } : { ok: false, reason: 'declined' };
     },
@@ -149,5 +142,4 @@ export function createFakeOrderService({
   };
 }
 
-/** For the dev tools. */
 export type FakeOrderControls = ReturnType<typeof createFakeOrderService>['controls'];

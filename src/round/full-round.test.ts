@@ -1,5 +1,3 @@
-// What the product screens do, with no dev tool: join the desk's code, pick, name, go on, wait.
-
 import { createRoundStore } from './round-store';
 import { createSimulator, type DeskRound } from './simulator';
 import { memoryStorage } from './storage';

@@ -11,9 +11,7 @@ describe('the dev strip dock', () => {
 
   it('docks to the nearer edge after a drag', () => {
     const start = { side: 'right' as const, y: 100 };
-    // Its centre ends up left of the middle.
     expect(dockAfterDrag(start, { dx: -200, dy: 0 }, size, area).side).toBe('left');
-    // Not far enough.
     expect(dockAfterDrag(start, { dx: -60, dy: 0 }, size, area).side).toBe('right');
   });
 

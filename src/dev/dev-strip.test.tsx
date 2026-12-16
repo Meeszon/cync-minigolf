@@ -28,7 +28,6 @@ jest.mock('expo-router', () => ({
 
 jest.mock('@/components/screen/screen-header', () => ({ useHeaderBottom: () => 100 }));
 
-// The app's simulator and round store, on a manual clock and in memory.
 jest.mock('@/round/app-round', () => {
   const { createRoundStore } = jest.requireActual('@/round/round-store');
   const { createSimulator } = jest.requireActual('@/round/simulator');
@@ -69,7 +68,6 @@ describe('DevStrip', () => {
 
   it('drives autoplay from the round screen, and the round moves on', async () => {
     await joinedRound();
-    // Played ahead by hand first: autoplay must carry on from there.
     await act(async () => {
       app.simulatorControls.playToNextHole();
     });
@@ -81,7 +79,6 @@ describe('DevStrip', () => {
     expect(app.simulatorControls.getStatus().speed).toBe(20);
     expect(screen.getByText(/▶20×/)).toBeTruthy();
 
-    // Two minutes of the round (6 s at 20×): the hole now being played moves on.
     const live = app.roundStore.getState().game.activeBall;
     const strokesOnHole2 = () =>
       app.roundStore.getState().game.scores.find((sc: { ball: string }) => sc.ball === live)

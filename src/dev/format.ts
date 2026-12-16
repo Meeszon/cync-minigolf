@@ -5,7 +5,6 @@ export function formatVsPar(vsPar: number): string {
   return vsPar > 0 ? `+${vsPar}` : `${vsPar}`;
 }
 
-/** Marks: `*` hole in one, `c` capped, `>` left, `!` fixed, `~` playing, `.` not reached. */
 export function formatHole(hole: HoleScore): string {
   if (hole.strokes === 0) return hole.finish ? '0>' : '.';
   const mark = hole.holeInOne

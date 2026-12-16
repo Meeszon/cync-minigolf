@@ -1,5 +1,3 @@
-// Shared by the panel and the strip, so both behave the same.
-
 import { router } from 'expo-router';
 
 import { gameState, type CourseId } from '@/domain';
@@ -12,7 +10,7 @@ import { simulatorControls } from './fake-controls';
 import { namesToFill, seatToTake, type StripScreen } from './strip-plan';
 import { courseTee, liveStrokes } from './turn-controls';
 
-/** Wait after rejoining before the holing is sent, so the remounted round screen sees it. */
+// So the remounted round screen sees the holing.
 const REPLAY_DELAY_MS = 900;
 
 const store = () => roundStore.getState();
@@ -33,7 +31,6 @@ export async function joinNewRound(setup: NewRound) {
   await store().join(round.joinCode);
 }
 
-/** Starts a round without joining it, to join by its code; returns that code. */
 export async function startRoundOnly(setup: NewRound): Promise<string> {
   await store().leave();
   return simulatorControls.startRound(setup).joinCode;
@@ -52,14 +49,12 @@ export function fixLastHole(
   void store().fixScore(previous.hole, ball, Math.min(cap, previous.strokes + 1));
 }
 
-/** On restores the venue's own setting; off overrides it. */
 export function setCouponFeature(on: boolean) {
   useVenueStore.getState().setFeatureOverride('coupon', on ? undefined : false);
 }
 
 let replaying: ReturnType<typeof setTimeout> | null = null;
 
-/** Rewinds to just before the last hole in one and replays it; later turns are dropped. */
 export async function replayLastHoleInOne(): Promise<boolean> {
   if (replaying) return false;
   const holing = simulatorControls.rewindLastHoleInOne();
@@ -77,21 +72,18 @@ export async function replayLastHoleInOne(): Promise<boolean> {
   return true;
 }
 
-/** A ball put down on `course`'s tee: the round moves to that course, as it would on site. */
 export function courseTeeEvents(course: CourseId): SensorEvent[] {
   const { round, events, rules } = store();
   return round ? courseTee(gameState(round, events, rules, course), round, course) : [];
 }
 
-/** The round screen plays no moment until the first tee landing is over. */
+// The round screen plays no moment until the first tee landing is over.
 const LANDING_MS = 2200;
 const BACK_MS = 500;
 const PICK_MS = 700;
 
 let couponBusy = false;
 
-/** Forces a coupon hole in one on the live ball: takes back any earlier coupon, starts the
- * round if needed and fixes the live hole to 0 strokes first. */
 export async function couponHoleInOne(): Promise<boolean> {
   if (couponBusy || replaying) return false;
   couponBusy = true;
@@ -122,14 +114,13 @@ export async function couponHoleInOne(): Promise<boolean> {
   }
 }
 
-/** Closes the panel first: a moment made under it would play out unseen. */
+// Closes the panel first: a moment made under it would play out unseen.
 export async function senseFromPanel(events: readonly SensorEvent[]) {
   router.back();
   await wait(BACK_MS);
   sense(events);
 }
 
-/** The first ball on tee 1 before the round, or the up ball the app waits for. */
 function turnTee(): SensorEvent[] {
   const { round, game } = store();
   if (!round || !game) return [];
@@ -141,7 +132,6 @@ function turnTee(): SensorEvent[] {
   return [{ type: 'ballAtTee', hole, ball }];
 }
 
-/** Claims and names this phone's ball, then goes on to the round. */
 export async function skipToRound(): Promise<boolean> {
   const { game, claimedBall } = store();
   if (!game) return false;
@@ -158,7 +148,6 @@ export async function skipToRound(): Promise<boolean> {
   return true;
 }
 
-/** Names the unnamed balls this phone may name (its own and the open seats). */
 export function fillNames() {
   const { game, claimedBall } = store();
   if (!game) return;

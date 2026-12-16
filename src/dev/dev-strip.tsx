@@ -1,4 +1,4 @@
-// A plain view over the navigator, not a route: no screen loses focus, so moments play at once.
+// A plain view, not a route: no screen loses focus, so moments play at once.
 
 import { usePathname } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -29,10 +29,9 @@ import { useSimulator } from './use-simulator';
 const WIDTH = 232;
 const TAB = { width: 44, height: 32 };
 const DRAG_SLOP = 6;
-/** Keeps the screens' primary buttons clear. */
 const BOTTOM_CLEAR = 128;
 
-// Only once the keyboard has settled: a commit as it starts moving can stall the app's own motion.
+// keyboardDid*, not Will*: a commit as the keyboard starts moving can stall the app's motion.
 function useKeyboardHeight(): number {
   const [height, setHeight] = useState(0);
   useEffect(() => {
@@ -58,7 +57,6 @@ export function DevStrip() {
   const setDock = useStripStore((s) => s.setDock);
   const setCollapsed = useStripStore((s) => s.setCollapsed);
   const [measured, setMeasured] = useState(0);
-  // Folded while the keyboard is up, so it never covers the field being typed in.
   const collapsed = savedCollapsed || keyboard > 0;
 
   const area = useMemo<DockArea>(
@@ -82,7 +80,6 @@ export function DevStrip() {
     const docked = clampDock({ side, y }, size, area);
     const x = dockX(docked, size, area);
     const handlers = PanResponder.create({
-      // Taps go to the buttons; a move takes over (from a button too).
       onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) + Math.abs(g.dy) > DRAG_SLOP,
       onPanResponderMove: (_, g) => pan.setValue({ x: g.dx, y: g.dy }),
       onPanResponderRelease: (_, g) => {

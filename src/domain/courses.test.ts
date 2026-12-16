@@ -40,7 +40,6 @@ const tee = (course: On, hole: number, ball: BallId): Unsequenced => ({
   ball,
   course,
 });
-/** On the tee, `strokes` strokes, in. */
 const play = (course: On, hole: number, ball: BallId, strokes: number): Unsequenced[] => [
   tee(course, hole, ball),
   ...Array.from({ length: strokes }, () => ({ type: 'stroke', hole, ball, course }) as const),

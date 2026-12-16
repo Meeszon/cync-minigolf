@@ -29,9 +29,7 @@ export function useStats<T>(selector: (state: StatsState) => T): T {
 }
 
 export interface VenueHistory {
-  /** The venue's finished rounds up to `now`; null until they arrive. */
   rounds: FinishedRound[] | null;
-  /** The last try got no answer. */
   failed: boolean;
   retry: () => void;
 }

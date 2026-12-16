@@ -33,22 +33,15 @@ export const en = {
     title: 'Something went wrong',
     line: 'Sorry about that. Give it another go.',
     retry: 'Try again',
-    /** The round service did not answer: joining, picking a ball, naming. */
     unreachable: "Couldn't reach the round. Check your connection and try again.",
   },
 
-  /** The connection drops: the app keeps what it last had and says so quietly. */
   connection: {
-    /** Under the round's header while the live connection is lost. */
     reconnecting: 'Reconnecting…',
-    /** Read out once as the note comes and once as it goes. */
     reconnectingSaid: 'Reconnecting',
     backOnline: 'Back online',
-    /** A fixed score sent while reconnecting. */
     fixNotSent: 'No connection. The fixed score was not saved.',
-    /** Order's menu could not be fetched. */
     menuFailed: "Couldn't load the menu. Check your connection.",
-    /** The venue's history could not be fetched. */
     statsFailed: "Couldn't load the stats. Check your connection.",
   },
 
@@ -130,12 +123,10 @@ export const en = {
     },
   },
 
-  /** The group list, on Pick your ball and on Your group in the round. */
   group: {
     list: 'Players in this round',
     you: 'You',
     joinedTag: (named: boolean) => (named ? 'Joined' : 'Joining'),
-    /** VoiceOver: a name field, your own or an open seat's. */
     fieldLabel: seatLabel,
     join: {
       title: 'Who’s playing?',
@@ -163,7 +154,6 @@ export const en = {
     accepted: 'Code accepted. Joining the round.',
   },
 
-  /** Pick your ball, then Your name, on one screen. */
   pickBall: {
     title: { pick: 'Your ball', name: 'Your name', group: 'Your group' },
     heading: 'Pick your ball',
@@ -174,13 +164,10 @@ export const en = {
     noPick: 'Tap the ball with the same logo color as yours.',
     noName: 'Type your name to go on.',
     alreadyHasBall: 'This phone already has a ball.',
-    /** Tapping a ball another phone has; `holder` when they typed a name. */
     taken: (colorName: string, holder: string | null) =>
       `${holder ?? 'Someone else'} has the ${colorName.toLowerCase()} ball. Ask them to swap if it is yours.`,
-    /** Another phone got the ball first; `colorName` when the ball is known. */
     justTaken: (colorName: string | null) =>
       `Someone just took ${colorName ? `the ${colorName.toLowerCase()} ball` : 'that ball'}. Check the logo color on yours.`,
-    /** VoiceOver: a seat ball. */
     seat: (
       colorName: string,
       state: 'taken' | 'mine' | 'picked' | 'free',
@@ -191,7 +178,6 @@ export const en = {
       if (state === 'mine') return `${ball}, yours`;
       return state === 'picked' ? `${ball}, picked` : ball;
     },
-    /** VoiceOver: the ball on Your name. */
     yourBall: (colorName: string, venue: string) =>
       `Your ball, with a ${colorName.toLowerCase()} ${venue} logo`,
     name: {
@@ -223,21 +209,17 @@ export const en = {
     play: (name: string) => `Play ${name}`,
   },
 
-  /** The camera window that scans a receipt's QR. */
   camera: {
     picture: 'Camera picture, looking for a QR code',
     enable: 'Enable camera',
     enableAfterNo: 'Opens Settings, where the camera can be allowed',
   },
 
-  /** The scorecard's VoiceOver words, in the round and on Results. */
   scores: {
     place: nth,
-    /** Over the totals row. */
     total: 'Tot',
     oneLess: (name: string) => `One stroke less for ${name}`,
     oneMore: (name: string) => `One stroke more for ${name}`,
-    /** Vs par as the round shows it: "−2", "E", "+1". */
     vsPar: (diff: number) => formatSigned(diff, 'E'),
     column: ({
       name,
@@ -278,13 +260,11 @@ export const en = {
   },
 
   order: {
-    /** A total or a price with nothing to pay. */
     free: 'Free',
     done: 'Done',
     back: 'Back',
     preparing: 'Being prepared',
     table: (table: number) => `Table ${table}`,
-    /** A line's count: "2×". */
     times: (count: number) => plural(count, { other: '#×' }),
 
     header: {
@@ -317,7 +297,6 @@ export const en = {
       soFar: (amount: string) => `${amount} so far. Pay at the end.`,
       tab: (amount: string) => `Your tab, ${amount} so far`,
       placed: 'Order’s in.',
-      /** Follows "Being prepared". */
       bringOut: ', we’ll bring it out.',
       forTable: (table: number) => ` for table ${table}.`,
       receipt: (count: number, amount: string) =>
@@ -362,7 +341,6 @@ export const en = {
 
     card: {
       brand: { visa: 'Visa', mastercard: 'Mastercard' },
-      /** The Visa mark, set in type. */
       visaMark: 'VISA',
       label: (brand: string, last4: string) => `${brand} •••• ${last4}`,
       short: (brand: string, last4: string) => `${brand} ${last4}`,
@@ -446,7 +424,6 @@ export const en = {
         couponUsed: { title: 'Coupon already used.', line: 'Someone in your group got it first.' },
         unreachable: { title: 'No connection.', line: 'Nothing was held. Try again.' },
       },
-      /** The tab's hold stays when a payment fails, so these are about the payment. */
       payment: {
         declined: { title: 'Card declined.', line: 'Nothing was paid. Try another card.' },
         unreachable: { title: 'No connection.', line: 'Nothing was paid. Try again.' },
@@ -454,7 +431,6 @@ export const en = {
       cardsHint: 'Opens your cards',
     },
 
-    /** The round's coupon. */
     coupon: {
       prize: 'Free drink',
       any: 'Any drink, on the house',
@@ -467,7 +443,6 @@ export const en = {
 
   round: {
     hole: (hole: number) => `Hole ${hole}`,
-    /** The centre of the nav. */
     holeOf: (hole: number, holes: number, started: boolean) =>
       `${started ? 'Hole' : 'Round not started, hole'} ${hole} of ${holes}`,
     holeTitle: (hole: number, open: boolean) =>
@@ -519,7 +494,6 @@ export const en = {
       failed: 'A fixed score did not save. Try again.',
       rail: (hole: number) => `Hole to fix: ${hole}`,
       now: 'Now',
-      /** The first word is bold. */
       swipeBack: { lead: 'Swipe', rest: 'back to fix an earlier hole.' },
       useSteppers: 'Fix a score with − and +.',
       cell: ({
@@ -572,7 +546,6 @@ export const en = {
     },
 
     race: {
-      /** The chart's axis: "−3", "Par", "+4". */
       axis: (vsPar: number) => formatSigned(vsPar, 'Par'),
       player: (name: string, place: number, total: number, vsPar: number) =>
         `${name} ${nth(place)} with ${strokes(total)}, ${vsPar === 0 ? 'on par' : `${Math.abs(vsPar)} ${vsPar < 0 ? 'under' : 'over'} par`}`,
@@ -581,7 +554,6 @@ export const en = {
     },
 
     leaderboard: {
-      /** A place in the field: "1st" to "3rd", then "#4". */
       place: (place: number) => (place <= 3 ? nth(place) : `#${formatNumber(place)}`),
       flag: (place: string, you: boolean) => `${you ? 'You · ' : ''}${place}`,
       intro: (days: number) => `Everyone here in the last ${days} days.`,
@@ -618,7 +590,6 @@ export const en = {
     cards: ['Totals', 'Every hole', 'With photo'],
     cardSaid: (card: string, index: number, count: number) => `${card}, ${index} of ${count}`,
     dot: (index: number, count: number) => `Card ${index} of ${count}`,
-    /** The venue's name on the card, by venue id. */
     brand: { cync: 'CYNC MINIGOLF', par: 'MINIGOLF', tapins: 'TAP INS', sandvalley: 'SAND VALLEY' },
     date: (d: Date) =>
       `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]}, ${
@@ -632,7 +603,6 @@ export const en = {
       `${date} · ${plural(holes, { one: '# hole', other: '# holes' })}`,
     everyHole: 'Every hole',
     grid: { hole: 'Hole', out: 'Out', total: 'Tot' },
-    /** Sent along with the card. */
     text: (headline: string, app: string, holes: number, rows: string[]) =>
       `\u{1F3C6} ${headline} (${app}, ${plural(holes, { one: '# hole', other: '# holes' })})\n${rows.join('\n')}`,
     textRow: (place: number, name: string, total: number) => `${place}. ${name} ${total}`,
@@ -647,33 +617,27 @@ export const en = {
       `${plural(count, { one: '# ball', other: '# balls' })} to hand in: ${colors.join(', ')}`,
   },
 
-  /** Course stats. */
   stats: {
     title: 'Course stats',
     periods: { today: 'Today', week: 'Week', month: 'Month' },
     periodSwitch: 'Period',
-    /** The course menu, for VoiceOver. */
     coursePicker: 'Courses',
     courseLine: (holes: number, par: number) =>
       `${plural(holes, { one: '# hole', other: '# holes' })} · par ${formatNumber(par)}`,
     courseSaid: (name: string, holes: number, par: number) =>
       `${name}, ${plural(holes, { one: '# hole', other: '# holes' })}, par ${formatNumber(par)}`,
-    /** The title that opens the course picker. */
     changeCourse: (course: string) => `Course: ${course}. Change course`,
-    /** The header's left button, which opens it too. */
     changeCourseShort: 'Change course',
     empty: {
       today: 'No rounds finished yet today.',
       week: 'No rounds finished this week.',
       month: 'No rounds finished this month.',
     },
-    /** Under each number; the word follows the count. */
     labels: {
       rounds: (n: number) => plural(n, { one: 'round', other: 'rounds' }),
       average: 'avg vs par',
       holesInOne: (n: number) => plural(n, { one: 'ace', other: 'aces' }),
     },
-    /** Shown for the average when nobody played. */
     noAverage: '–',
     said: {
       rounds: (n: number) => plural(n, { one: '# round', other: '# rounds' }),
@@ -689,7 +653,6 @@ export const en = {
           ...(row.group ? ['your group'] : []),
         ].join(', '),
       more: (n: number) => plural(n, { one: '# more player', other: '# more players' }),
-      /** What opening a stretch does. */
       showMore: (n: number) => `Shows the next ${formatNumber(n)}`,
     },
     you: '(you)',
@@ -697,7 +660,6 @@ export const en = {
   },
 };
 
-/** Stats' vs par, in tenths for an average: "2.5 strokes under par". */
 function statsVsPar(vsPar: number): string {
   if (vsPar === 0) return 'even par';
   const count = Math.abs(vsPar);
@@ -709,5 +671,4 @@ function capitalised(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Every language's catalogue has this shape: a missing key or a wrong argument fails typecheck. */
 export type Copy = typeof en;

@@ -7,7 +7,6 @@ const digitsOf = (text: string) => text.replace(/\D/g, '');
 export const brandOf = (number: string): CardBrand =>
   /^[25]/.test(digitsOf(number)) ? 'mastercard' : 'visa';
 
-/** In fours: "4242 4242 4242 4242". */
 export const formatCardNumber = (text: string): string =>
   (
     digitsOf(text)
@@ -15,7 +14,6 @@ export const formatCardNumber = (text: string): string =>
       .match(/.{1,4}/g) ?? []
   ).join(' ');
 
-/** MM/YY as it is typed; a filled-in MM/YYYY or M/YY fits too. */
 export function formatExpiry(text: string): string {
   let digits = digitsOf(text);
   if (/^[2-9]/.test(digits) || /^\s*1\s*\//.test(text)) digits = `0${digits}`;
@@ -32,7 +30,7 @@ export const isCompleteCard = (entry: CardEntry): boolean =>
   /^\d{3}$/.test(entry.cvc.trim()) &&
   /^\d{5}$/.test(entry.zip.trim());
 
-/** Keeps the brand, last four and expiry; the rest of the entry goes no further. */
+// Only these leave the entry: the full number and CVC go no further.
 export function cardFrom(entry: CardEntry, id: string): PaymentCard | null {
   if (!isCompleteCard(entry)) return null;
   return {

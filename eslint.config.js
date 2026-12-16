@@ -1,4 +1,3 @@
-// https://docs.expo.dev/guides/using-eslint/
 const fs = require('fs');
 const path = require('path');
 const { defineConfig } = require('eslint/config');
@@ -27,7 +26,6 @@ const hooksOutsideArrays = {
   message:
     'The React Compiler can skip hooks called inside an array literal on re-render. Call each hook on its own line, or use one hook for the list (useSharedValues).',
 };
-// Worklet callbacks: the 'worklet' directive, the Reanimated hooks and the gesture callbacks.
 const worklet = [
   ':function[body.body.0.directive="worklet"]',
   'CallExpression[callee.name=/^use(AnimatedStyle|AnimatedProps|DerivedValue|FrameCallback|AnimatedReaction)$/] > :function',
@@ -157,8 +155,6 @@ module.exports = defineConfig([
     },
   },
   {
-    // The dev tools stay out of the product: only they and their routes import them. Haptics
-    // have one home.
     files: ['src/**/*.{ts,tsx}'],
     ignores: [
       'src/dev/**',
@@ -204,7 +200,6 @@ module.exports = defineConfig([
     },
   },
   {
-    // The root layout mounts the dev tools through their one entry point.
     files: ['src/app/_layout.tsx'],
     rules: {
       'no-restricted-imports': [
@@ -222,7 +217,7 @@ module.exports = defineConfig([
     },
   },
   {
-    // Last, so it wins for src/domain: it repeats the product rules and adds the packages.
+    // Last, so it wins for src/domain.
     files: ['src/domain/**'],
     rules: {
       'no-restricted-imports': [
@@ -232,14 +227,12 @@ module.exports = defineConfig([
     },
   },
   {
-    // The layers, by resolved path, so `@/…` and `../…` imports are both caught.
     files: ['src/**/*.{ts,tsx}'],
     rules: {
       'import/no-restricted-paths': ['error', { basePath: __dirname, zones: layers }],
     },
   },
   {
-    // Node scripts (CommonJS)
     files: ['scripts/**/*.js', 'eslint.config.js', 'lint-staged.config.js'],
     languageOptions: { globals: { __dirname: 'readonly' } },
   },

@@ -2,10 +2,8 @@ import type { PlacedOrder, Tab } from './types';
 
 const MINUTE = 60_000;
 const DELIVERED_AFTER = 90 * MINUTE;
-/** Staff close a tab left open at the end of the day. */
 export const DAY_OVER = 12 * 60 * MINUTE;
 
-/** The same tab when nothing was brought out. */
 export function deliver(tab: Tab, isBrought: (order: PlacedOrder) => boolean): Tab {
   if (!tab.orders.some((order) => !order.delivered && isBrought(order))) return tab;
   return {
@@ -16,7 +14,6 @@ export function deliver(tab: Tab, isBrought: (order: PlacedOrder) => boolean): T
   };
 }
 
-/** Nobody waits longer than 90 min, or into the next hole. */
 export const deliverPast = (tab: Tab, now: number, hole: number | null): Tab =>
   deliver(
     tab,

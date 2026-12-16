@@ -1,5 +1,3 @@
-// What is kept of Order across relaunches, checked when it is read back.
-
 import { isExpiry } from './card';
 import { isOnMenu } from './menu';
 import { DAY_OVER, deliverPast, isLeftOpen } from './tab';
@@ -29,14 +27,12 @@ const isCents = (value: unknown): value is Cents => Number.isInteger(value) && N
 const isHole = (value: unknown): value is number => Number.isInteger(value) && Number(value) >= 0;
 const isTime = (value: unknown): value is number => Number.isFinite(value);
 
-/** null when any entry is not right. */
 function listOf<T>(value: unknown, read: (entry: unknown) => T | null): T[] | null {
   if (!Array.isArray(value)) return null;
   const entries = value.map(read);
   return entries.every((entry) => entry !== null) ? (entries as T[]) : null;
 }
 
-/** Without the menu (it did not arrive) any id passes. */
 const isItem = (menu: Menu | null, id: unknown): id is MenuItemId =>
   menu ? isOnMenu(menu, id) : typeof id === 'string';
 
@@ -103,7 +99,6 @@ export function writeOrder(state: SavedOrder, now: number): string {
   return JSON.stringify({ cart, cards, cardId, tab, table, tableMark, savedAt: now });
 }
 
-/** Only the parts that are right; a table or cards from another day are let go, like the tab. */
 export function readOrder(
   json: string | null,
   now: number,

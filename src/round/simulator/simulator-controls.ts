@@ -9,7 +9,6 @@ import type { AutoplaySpeed } from './types';
 export class SimulatorControls {
   constructor(private readonly simulator: Simulator) {}
 
-  /** Replaces any other simulated round. Autoplay waits, paused. */
   startRound(options: { seed?: number; ballCount?: number; holes?: HoleCount } = {}): Round {
     const seed = options.seed ?? randomSeed();
     return this.simulator.start(seed, options.ballCount ?? 4, { holes: options.holes });
@@ -23,30 +22,25 @@ export class SimulatorControls {
     this.simulator.pause();
   }
 
-  /** Returns false when there is no next step. */
   step(): boolean {
     return this.simulator.step();
   }
 
-  /** `ball` if open, else the first unnamed open seat, else any; null if none. */
   simulatePhoneJoin(name?: string, ball?: BallId): BallId | null {
     return this.simulator.simulatePhoneJoin(name, ball);
   }
 
-  /** The next claim of an open ball is turned down (`ballTaken`), as when two phones race. */
   stealNextClaim(armed = true) {
     this.simulator.stealArmed = armed;
     this.simulator.changed();
   }
 
-  /** Autoplay carries on with its own script; pause it first to play by hand. */
   sense(event: SensorEvent) {
     const sim = this.simulator.sim;
     if (!sim || sim.endedBy) return;
     this.simulator.emit(sim, event);
   }
 
-  /** Another phone redeems (its Order checkout, M2). False when there is no coupon to use. */
   redeemCouponElsewhere(): boolean {
     const sim = this.simulator.sim;
     if (!sim || this.simulator.couponOf(sim) !== 'waiting') return false;
@@ -54,14 +48,12 @@ export class SimulatorControls {
     return true;
   }
 
-  /** Turns play by hand (two strokes each), to set up a hole in one that ends the round. */
   playToLastTurn(): boolean {
     return this.playTurnsWhile(
       (game, last) => !(game.currentHole === last && game.upNext.length === 0),
     );
   }
 
-  /** Plays out the current hole by hand; on the last hole it stops before the round's last turn. */
   playToNextHole(): boolean {
     let hole: number | null = null;
     return this.playTurnsWhile((game, last) => {
@@ -71,7 +63,6 @@ export class SimulatorControls {
     });
   }
 
-  /** The balls are not returned. */
   playToEnd(): boolean {
     const simulator = this.simulator;
     const sim = simulator.sim;
@@ -84,13 +75,11 @@ export class SimulatorControls {
       if (sim.script[sim.stepsDone].kind === 'ballsReturned') break;
       simulator.runStep(sim);
     }
-    // The script ran out first (turns played by hand left it behind): finish by hand.
     if (simulator.game(sim).status !== 'ended') this.playTurnsWhile(() => true);
     simulator.changed();
     return true;
   }
 
-  /** Drops everything from the last hole in one on; returns that holing, to send with `sense`. */
   rewindLastHoleInOne(): SensorEvent | null {
     const sim = this.simulator.sim;
     if (!sim) return null;
@@ -104,7 +93,6 @@ export class SimulatorControls {
     return { type: 'ballHoled', hole: last.hole, ball: last.ball };
   }
 
-  /** Every hole in one so far becomes a two and a used coupon is forgotten. */
   takeBackCoupon(): boolean {
     const sim = this.simulator.sim;
     if (!sim || this.simulator.couponOf(sim) === 'none') return false;
@@ -113,7 +101,6 @@ export class SimulatorControls {
     for (const event of sim.events) {
       if (event.type === 'couponRedeemed') continue;
       if (event.type === 'ballHoled' && aces.delete(`${event.ball}:${event.hole}`)) {
-        // A one-stroke holing is that stroke going in: add two strokes to make it a two.
         events.push({ type: 'stroke', hole: event.hole, ball: event.ball });
         events.push({ type: 'stroke', hole: event.hole, ball: event.ball });
       }
@@ -130,18 +117,16 @@ export class SimulatorControls {
     this.simulator.endRound(how);
   }
 
-  /** Its join code no longer joins. */
   reset() {
     this.simulator.reset();
   }
 
-  /** For useSyncExternalStore: the same object until something changes. */
+  // useSyncExternalStore: the same object until something changes.
   getStatus = (): SimulatorStatus | null => this.simulator.getStatus();
 
   subscribeStatus = (listener: () => void): (() => void) =>
     this.simulator.subscribeStatus(listener);
 
-  /** Tee (unless on it), stroke, stroke, holed per turn while `more` holds. */
   private playTurnsWhile(more: (game: GameState, last: number | undefined) => boolean): boolean {
     const simulator = this.simulator;
     const sim = simulator.sim;

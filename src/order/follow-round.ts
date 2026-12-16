@@ -9,7 +9,6 @@ interface RoundSource {
   subscribe(listener: (state: RoundState, last: RoundState) => void): () => void;
 }
 
-/** From going on to the round until it ends. */
 function orderRoundOf(
   state: Pick<RoundState, 'joinStatus' | 'enteredRound' | 'round' | 'game'>,
   couponOn: boolean,
@@ -23,7 +22,6 @@ function orderRoundOf(
   };
 }
 
-/** Keeps the order's round and table in step with the round; returns a refresh. */
 export function followRound(
   order: OrderStore,
   round: RoundSource,

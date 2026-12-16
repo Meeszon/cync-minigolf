@@ -1,5 +1,3 @@
-// A round that lives on the device, behind the RoundService interface the backend will implement.
-
 import type { FakeNetwork } from '@/backend/fake-network';
 import type { BallId } from '@/domain';
 
@@ -17,10 +15,8 @@ import type { Simulation, Simulator } from './simulator';
 import { simulatedField } from './score-field';
 
 export interface SimulatedLink {
-  /** Always online without one. */
   network?: FakeNetwork;
   scheduler?: Scheduler;
-  /** For the backoff's spread. */
   random?: () => number;
 }
 
@@ -56,9 +52,7 @@ export class SimulatorRoundService implements RoundService {
   private session(sim: Simulation, phone: PhoneId): RoundSession {
     const simulator = this.simulator;
     const { network, scheduler = systemScheduler, random } = this.link;
-    /** Each listener of this session and what the simulation calls in its place. */
     const mine = new Map<RoundListener, RoundListener>();
-    /** False from the network dropping until a retry gets through. */
     let up = true;
     let tries = 0;
     let retry: (() => void) | null = null;
@@ -94,7 +88,6 @@ export class SimulatorRoundService implements RoundService {
       }
     });
 
-    /** Only while it is still the simulator's round and the network reaches it. */
     const send = (apply: () => SendResult): Promise<SendResult> =>
       Promise.resolve(simulator.sim === sim && up ? apply() : { ok: false, reason: 'unreachable' });
     const hasBall = (ball: BallId) => sim.round.balls.some((b) => b.id === ball);
@@ -122,7 +115,6 @@ export class SimulatorRoundService implements RoundService {
           const by = sim.claims.get(ball);
           if (by === phone) return { ok: true };
           if (by !== undefined) return { ok: false, reason: 'ballTaken' };
-          // One ball per phone.
           if ([...sim.claims.values()].includes(phone)) {
             return { ok: false, reason: 'alreadyClaimed' };
           }
@@ -165,7 +157,6 @@ export class SimulatorRoundService implements RoundService {
         }),
       redeemCoupon: () =>
         send(() => {
-          // Once per round, whichever phone asks first (the backend checks the same).
           const coupon = simulator.couponOf(sim);
           if (coupon === 'none') return { ok: false, reason: 'noCoupon' };
           if (coupon === 'redeemed') return { ok: false, reason: 'alreadyRedeemed' };

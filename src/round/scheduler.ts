@@ -1,8 +1,5 @@
-/** Time for the simulator, injected so tests run a whole round without waiting. */
 export interface Scheduler {
-  /** Milliseconds. */
   now(): number;
-  /** Returns a function that cancels it. */
   schedule(callback: () => void, ms: number): () => void;
 }
 

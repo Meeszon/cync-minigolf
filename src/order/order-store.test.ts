@@ -14,7 +14,6 @@ type PlaceResult = Awaited<ReturnType<OrderService['place']>>;
 
 const bar = createFakeOrderService({ redeemCoupon: async () => ({ ok: true }) }).service;
 
-/** Storage that answers only once released, so the menu is in before what was saved. */
 function heldStorage(storage = memoryStorage()) {
   let release: () => void = () => undefined;
   const released = new Promise<void>((resolve) => {

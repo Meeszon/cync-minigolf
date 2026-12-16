@@ -7,7 +7,6 @@ const rules = { strokeCap: 9 };
 
 const played = new Map<string, ReturnType<typeof play>>();
 
-/** Plays the script's sensor events (and the final roundEnded) through `gameState`, once per round. */
 function playOut(seed: number, ballCount: number, { withEnd = true } = {}) {
   const key = `${seed}:${ballCount}:${withEnd}`;
   if (!played.has(key)) played.set(key, play(seed, ballCount, withEnd));
@@ -110,7 +109,6 @@ describe('autoplayScript', () => {
       const delays = steps.map((s) => s.delay);
       expect(Math.min(...delays)).toBeGreaterThanOrEqual(500);
       expect(Math.max(...delays)).toBeLessThanOrEqual(120_000);
-      // A group of four plays 18 holes in roughly half an hour to an hour and a half at 1×.
       const total = steps.reduce((sum, s) => sum + s.delay, 0);
       expect(total).toBeGreaterThan(20 * 60_000);
       expect(total).toBeLessThan(90 * 60_000);
@@ -197,13 +195,11 @@ describe('a whole autoplayed round through gameState', () => {
       events.forEach((event, i) => {
         if (event.type !== 'ballAtTee') return;
         const before = gameState(round, events.slice(0, i), rules);
-        // A cup the sensor missed can hold the group back a hole; that is not a turn.
         if (before.status !== 'playing' || before.currentHole !== event.hole) return;
         tees++;
         if (!before.activeOnTee) waited++;
         if (!before.activeOnTee && before.activeBall !== event.ball) other++;
         if (before.activeOnTee && before.activeBall !== event.ball) early++;
-        // A ball put down early never takes the turn from the ball in play.
         const after = gameState(round, events.slice(0, i + 1), rules);
         if (before.activeOnTee) expect(after.activeBall).toBe(before.activeBall);
         else expect(after).toMatchObject({ activeBall: event.ball, activeOnTee: true });

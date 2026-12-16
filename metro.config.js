@@ -1,11 +1,8 @@
-// Learn more https://docs.expo.dev/guides/customizing-metro/
 const fs = require('fs');
 const path = require('path');
 const { getDefaultConfig } = require('expo/metro-config');
 const { linkLicensedFonts, fallbackFile, generatedFile } = require('./scripts/licensed-fonts');
 
-// Link the paid fonts when they are on this machine; a fresh clone falls back to free fonts.
-// See assets/fonts/README.md.
 linkLicensedFonts();
 
 const config = getDefaultConfig(__dirname);

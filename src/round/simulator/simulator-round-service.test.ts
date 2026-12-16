@@ -78,7 +78,6 @@ describe('SimulatorRoundService', () => {
       await expect(me.releaseBall(a)).resolves.toEqual({ ok: true });
       expect(events.map((e) => e.type)).toEqual(['playerJoined', 'playerReleased']);
 
-      // Free again: another phone can take it, and this phone can take another.
       await expect(other.claimBall(a)).resolves.toEqual({ ok: true });
       await expect(me.claimBall(b)).resolves.toEqual({ ok: true });
       await expect(service.join(round.joinCode, 'me')).resolves.toMatchObject({ claimedBall: b });
@@ -125,7 +124,6 @@ describe('SimulatorRoundService', () => {
       const { events } = collect(session);
 
       await expect(session.fixScore(3, ball, 4)).resolves.toEqual({ ok: true });
-      // 0 goes out: whether it holds (only while the ball plays the hole) is the game's rule.
       await expect(session.fixScore(3, ball, 0)).resolves.toEqual({ ok: true });
       for (const [hole, strokes] of [
         [3, -1],
@@ -145,7 +143,6 @@ describe('SimulatorRoundService', () => {
   });
 
   describe('the coupon', () => {
-    /** The first ball holes in one on hole 1. */
     function aceFirstHole(
       controls: SimulatorControls,
       round: { balls: readonly { id: string }[] },

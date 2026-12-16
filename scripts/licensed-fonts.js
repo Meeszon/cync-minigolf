@@ -1,18 +1,4 @@
-/**
- * Links the licensed fonts in assets/fonts/licensed/ into the bundle, if they are there.
- *
- * The licensed fonts are paid and gitignored, so a fresh clone does not have them. A static
- * `require()` of a missing file fails at bundle time, so the requires live in a generated,
- * gitignored module that only names files that exist:
- *
- * - any of the files present: writes src/theme/fonts/licensed-fonts.generated.ts.
- * - none present: deletes that file, so nothing points at a missing font.
- *
- * metro.config.js runs this on every start and export, and resolves imports of the committed
- * fallback (licensed-fonts.ts, which links nothing) to the generated file when it exists. Faces
- * that are not linked fall back to free fonts at runtime (src/theme/fonts/font-faces.ts).
- * See assets/fonts/README.md.
- */
+// A static require of a missing (gitignored) font fails the bundle, so requires go in a generated file.
 const fs = require('fs');
 const path = require('path');
 
@@ -22,10 +8,6 @@ const fontsModuleDir = path.join(root, 'src', 'theme', 'fonts');
 const fallbackFile = path.join(fontsModuleDir, 'licensed-fonts.ts');
 const generatedFile = path.join(fontsModuleDir, 'licensed-fonts.generated.ts');
 
-/**
- * The licensed files the app uses, relative to assets/fonts/licensed/. The file name is the face
- * name, and must match `licensedFontFaces` in src/theme/fonts/font-faces.ts (a test checks this).
- */
 const licensedFontFiles = [
   'area/AreaNormal-Black.otf',
   'area/AreaNormal-Bold.otf',

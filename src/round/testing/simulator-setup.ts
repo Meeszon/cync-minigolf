@@ -5,7 +5,6 @@ import { createSimulator, type HoleCount } from '../simulator';
 import { memoryStorage } from '../storage';
 import { createManualScheduler } from './manual-scheduler';
 
-/** A simulator with a round started, on a manual clock and in memory. */
 export function setupSimulator(
   options: { seed?: number; ballCount?: number; holes?: HoleCount } = {},
 ) {
@@ -26,7 +25,6 @@ export async function joinAs(service: RoundService, code: string, phone: PhoneId
   return result;
 }
 
-/** Subscribes and collects every event the session hands out. */
 export function collect(session: RoundSession) {
   const events: RoundEvent[] = [];
   const unsubscribe = session.subscribe({ onEvents: (batch) => events.push(...batch) });

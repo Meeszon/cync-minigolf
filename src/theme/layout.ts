@@ -22,34 +22,21 @@ export const layout = {
   buttonHeight: 56,
   iconButtonSize: 44,
   fieldHeight: 64,
-  /** Below the safe area (54 on the artboards, whose status bar is 47). */
   headerOffset: 7,
-  /** The bottom nav: one geometry on every screen, in a round too. */
   nav: {
-    /** The row, and every tab's touch square. */
     height: 72,
-    /** How far the row stands above the safe area's bottom (or `minInsets.bottom`, with no home bar). */
     lift: 8,
     icon: 24,
-    /** Lucide's own weight, for the centre's + too. */
     iconStroke: 2,
-    /** The centre's ring, outer edge; both rings draw their stroke inside their size. */
     ring: 58,
-    /** Both rings', rounded to whole device pixels (`ringStroke`). */
     ringStroke: 1.5,
-    /** In a round, round the centre's ring: 6 out from it, 1 inside the touch square. */
     progress: { ring: 70, played: 0.75, track: 0.14 },
     dot: 4,
-    /** Under the icon's box; Lucide's ink ends 3 inside it, so the dot reads 5 under the icon. */
     dotGap: 2,
     badge: 8,
-    /** The coupon dot's centre, up and right of the icon's. */
     badgeOffset: 14,
-    /** An unlit icon, and the centre's glyph while a side page is open. */
     dim: 0.6,
-    /** Both rings, which keep their ratio: more ink than a glyph, so they step further back. */
     ringDim: 0.4,
-    /** A side icon held; the centre shrinks by `motion.press.round`. */
     iconPressed: { scale: 0.96, opacity: 0.7 },
   },
   codeBoxWidth: 64,
@@ -57,7 +44,6 @@ export const layout = {
   codeBoxGap: 14,
   keyHeight: 64,
   keyGap: 8,
-  /** Above the safe area (50 on the artboards, 34 of it home bar). */
   buttonBottom: 16,
   seatRingGap: 8,
   seatRingWidth: 2.5,
@@ -76,13 +62,10 @@ export const layout = {
   toastMaxWidth: 300,
 } as const;
 
-/** Points on the 390 x 844 artboard. */
 export const roundLayout = {
   blockTop: 16,
   blockBottom: 8,
-  /** 844 - 54 - 44 - 16 - 114. */
   artboardBlock: 616,
-  /** From the block's top, with 6 players. */
   dialTop: -50,
   dialRadius: 380,
   dialCentre: 530,
@@ -119,7 +102,6 @@ export const roundLayout = {
   chevron: 18,
 } as const;
 
-/** Artboard points. */
 export const fixLayout = {
   disabled: 0.3,
   stepperButton: 52,
@@ -127,12 +109,10 @@ export const fixLayout = {
   stepperIcon: 18,
   stepperValue: 34,
   stepperPull: 8,
-  /** A list row while fixing, as far as the rail's cards and caption keep their room. */
   rowHeight: 52,
-  /** Drawn: no font has a dash on centre. */
+  // Drawn: no font has a dash on centre.
   dashWidth: 9,
   dashHeight: 2.5,
-  /** The line under an edited score; `below` from the count's middle to its own, clear of − and +. */
   editMark: { width: 10, height: 2, opacity: 0.5, below: 17 },
   dot: 5,
   markOpacity: 0.85,
@@ -145,18 +125,15 @@ export const fixLayout = {
     card: 64,
     cardHeight: 92,
     radius: 18,
-    /** The number's line (line-height 1), the gap, the tag's line: on cards with no tag, 0 tall. */
     numberHeight: 30,
     gap: 8,
     tagHeight: 12,
     tagOpacity: 0.75,
     ring: 1,
     dotInset: 8,
-    /** Each card scales to 1 − shrink and fades to 1 − fade over this distance from the centre. */
     fadeOver: 230,
     shrink: 0.3,
     fade: 0.55,
-    /** How far past half way the centre goes before the next card takes the colour. */
     nearSlack: 4,
     triangleWidth: 12,
     triangleHeight: 7,

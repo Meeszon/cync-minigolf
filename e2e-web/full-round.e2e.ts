@@ -1,7 +1,6 @@
 import { expect, test } from './app-test';
 import { expectOnTop, tap } from './tap';
 
-// The desk round at 20× plays 18 holes in about 2½ minutes.
 const ROUND_MS = 5 * 60_000;
 
 test('a whole round: Join → Which course → Pick your ball → Your group → the round → Results → Share → Join', async ({
@@ -38,7 +37,6 @@ test('a whole round: Join → Which course → Pick your ball → Your group →
   });
 
   await test.step('The round plays itself to Results', async () => {
-    // The round's first hole in one waits on its coupon for a tap.
     const keepPlaying = button('Keep playing');
     const results = screen('results-screen');
     for (;;) {
@@ -65,7 +63,6 @@ test('a whole round: Join → Which course → Pick your ball → Your group →
 
   await test.step('Home → Return balls (while the balls are out) → Join', async () => {
     await tap(button('Home'));
-    // Return balls shows while the balls are still out; at 20× the desk usually has them by now.
     await expectOnTop(screen('join-screen'));
   });
 });

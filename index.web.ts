@@ -8,5 +8,5 @@ import { makePointerEventsNoneDeep } from '@/components/web-pointer-events';
 
 makePointerEventsNoneDeep();
 
-// Skia draws through CanvasKit on web, so it loads before the first screen renders.
+// CanvasKit has to load before the first screen renders.
 void LoadSkiaWeb({ locateFile: (file: string) => `/${file}` }).then(() => renderRootComponent(App));

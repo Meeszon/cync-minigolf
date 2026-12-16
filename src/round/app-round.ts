@@ -28,7 +28,6 @@ export const roundStore = createRoundStore({
 
 useVenueStore.subscribe(() => roundStore.getState().setRules(venueRules()));
 
-// The pick shows a course until a ball lands on a tee; then the tee's course becomes the pick.
 courseStore.subscribe(({ courseId }) => roundStore.getState().setPickedCourse(courseId));
 roundStore.subscribe(({ round }, { round: was }) => {
   const id = round?.course.id;

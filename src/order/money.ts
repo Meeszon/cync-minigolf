@@ -7,7 +7,6 @@ export const lineTotal = (menu: Menu, line: OrderLine): Cents =>
 export const countOf = (lines: readonly OrderLine[]): number =>
   lines.reduce((sum, line) => sum + line.count, 0);
 
-/** What the coupon pays for: the priciest item it covers, the first of equals. */
 export function freeItemOf(
   menu: Menu,
   lines: readonly OrderLine[],
@@ -33,7 +32,6 @@ export function orderMoney(
   return { subtotal, discount, tax, total: subtotal - discount + tax };
 }
 
-/** Everything on the tab so far, before the tip. */
 export function tabMoney(tab: Tab): OrderMoney {
   const sum = (key: keyof OrderMoney) => tab.orders.reduce((n, order) => n + order.money[key], 0);
   return {

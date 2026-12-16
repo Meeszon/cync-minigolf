@@ -1,6 +1,5 @@
 import type { BallId, Player } from '@/domain';
 
-/** `pick` is Pick your ball through Your group; `round` is Round not started through Fix a score. */
 export type StripScreen =
   'join' | 'pick' | 'round' | 'group' | 'results' | 'returnBalls' | 'dev' | 'other';
 
@@ -23,7 +22,6 @@ export function stripScreen(pathname: string): StripScreen {
   }
 }
 
-/** The claimed ball, else the first open seat. */
 export function seatToTake(players: readonly Player[], claimed: BallId | null): BallId | null {
   if (claimed) return claimed;
   return players.find((p) => !p.claimed)?.ball ?? null;

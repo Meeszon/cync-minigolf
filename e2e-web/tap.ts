@@ -1,12 +1,8 @@
 import { expect, type Locator } from '@playwright/test';
 
-/** How long a layer may sit over the target (a glide finishing) before it counts as blocking. */
 const SETTLE_MS = 8_000;
 
-/**
- * Taps with a finger at the target's centre, after checking the target is what a finger there
- * would hit: an invisible layer on top swallows the tap without any error.
- */
+// An invisible layer on top swallows a tap without any error, so check what a finger would hit.
 export async function tap(target: Locator) {
   await expect(target).toBeVisible();
   await target.scrollIntoViewIfNeeded();
@@ -21,7 +17,6 @@ export async function tap(target: Locator) {
   await target.page().touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 }
 
-/** The page is up and on top: a finger in the middle of the viewport lands on it. */
 export async function expectOnTop(screen: Locator) {
   await expect(screen).toBeInViewport();
   const page = screen.page();
@@ -38,7 +33,6 @@ export async function expectOnTop(screen: Locator) {
     .toBe('hit');
 }
 
-/** Runs in the page: what a finger at the point would hit, `hit` when it is the element. */
 function hitTest(element: Element, at: string) {
   const box = element.getBoundingClientRect();
   const x = at === 'centre' ? box.left + box.width / 2 : window.innerWidth / 2;
@@ -51,7 +45,6 @@ function hitTest(element: Element, at: string) {
       const value = node.getAttribute(name);
       if (value) parts.push(`${name}="${value}"`);
     }
-    // Opacity as seen: a layer can be fully transparent through an ancestor.
     let opacity = 1;
     for (let n: Element | null = node; n; n = n.parentElement) {
       opacity *= Number(getComputedStyle(n).opacity);
@@ -59,7 +52,6 @@ function hitTest(element: Element, at: string) {
     parts.push(`seen opacity ${Number(opacity.toFixed(2))}`);
     return parts.join(' ');
   };
-  // The layers at the point, top first, down to the target or the page under it.
   const stack: string[] = [];
   for (const node of document.elementsFromPoint(x, y)) {
     if (node === element || stack.length === 4) break;

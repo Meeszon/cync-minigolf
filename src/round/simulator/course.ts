@@ -13,7 +13,6 @@ const courseOf = (holes: HoleCount): Course => ({
 
 const COURSES: Record<HoleCount, Course> = { 9: courseOf(9), 18: courseOf(18) };
 
-/** Stands in until the real course comes from the backend. */
 export function courseFor(holes: HoleCount): Course {
   return COURSES[holes];
 }

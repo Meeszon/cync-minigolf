@@ -19,7 +19,6 @@ describe('SimulatorControls', () => {
       const game = gameState(round, events, rules);
       expect(game.status).toBe('ended');
       expect(game.scores.every((s) => s.holes.every((h) => h.counted))).toBe(true);
-      // Ended by the last ball finishing, not by returning the balls.
       expect(events.some((e) => e.type === 'roundEnded')).toBe(false);
       expect(controls.playToEnd()).toBe(false);
     });
@@ -90,7 +89,7 @@ describe('SimulatorControls', () => {
       controls.play(1);
       scheduler.advance(4 * 60_000);
       controls.play(20);
-      scheduler.advance(3_000); // 1 minute at 1×
+      scheduler.advance(3_000);
 
       reference.controls.play(1);
       reference.scheduler.advance(5 * 60_000);
@@ -119,7 +118,6 @@ describe('SimulatorControls', () => {
     it('steps one event at a time while paused', async () => {
       const { service, controls, round } = setupSimulator();
       const { events } = collect((await joinAs(service, round.joinCode)).session);
-      // The first steps are other phones joining (two events each) until the first tee.
       while (events.every((e) => e.type !== 'ballAtTee')) controls.step();
       const before = events.length;
       controls.step();
@@ -135,7 +133,6 @@ describe('SimulatorControls', () => {
 
       expect(events.at(-1)?.type).toBe('roundEnded');
       expect(controls.getStatus()).toMatchObject({ finished: true, endedBy: 'ballsReturned' });
-      // A 5-ball round takes under five minutes at 20×.
       expect(scheduler.now()).toBeLessThan(5 * 60_000);
 
       const state = gameState(round, events, rules);
@@ -190,7 +187,6 @@ describe('SimulatorControls', () => {
       await session.claimBall(round.balls[0].id);
       await session.nameBall(round.balls[1].id, 'Tyler');
       expect(controls.simulatePhoneJoin()).toBe(round.balls[2].id);
-      // Only a named seat is left: it takes that one.
       expect(controls.simulatePhoneJoin()).toBe(round.balls[1].id);
     });
 
@@ -236,9 +232,7 @@ describe('SimulatorControls', () => {
       expect(game.currentHole).toBe(last);
       expect(game.upNext).toEqual([]);
       expect(game.activeBall).not.toBeNull();
-      // No hole in one on the way: the coupon is still to win.
       expect(game.holesInOne).toEqual([]);
-      // Holing the live ball ends the round.
       controls.sense({ type: 'ballHoled', hole: last, ball: game.activeBall! });
       expect(gameState(round, events, rules).status).toBe('ended');
       expect(controls.playToLastTurn()).toBe(false);
@@ -287,7 +281,6 @@ describe('SimulatorControls', () => {
       expect(status.coupon).toBe('none');
       expect(status.eventCount).toBe(before - 2);
 
-      // The old session goes quiet; joining again gives a fresh round with the claim kept.
       await expect(session.redeemCoupon()).resolves.toEqual({ ok: false, reason: 'unreachable' });
       const again = await joinAs(service, round.joinCode);
       expect(again.session.round).not.toBe(round);
@@ -295,7 +288,6 @@ describe('SimulatorControls', () => {
       const { events } = collect(again.session);
       expect(gameState(again.session.round, events, rules).holesInOne).toEqual([]);
 
-      // Sent again, it is a hole in one once more, and earns the coupon again.
       controls.sense(replay!);
       const game = gameState(again.session.round, events, rules);
       expect(game.holesInOne).toEqual([{ ball: first, hole: 1 }]);
@@ -313,7 +305,6 @@ describe('SimulatorControls', () => {
       const last = round.course.holes.at(-1)!.number;
 
       controls.play(20);
-      // The script's steps for every earlier hole are skipped: the next one counts.
       const status = controls.getStatus()!;
       expect(status.playing).toBe(true);
       scheduler.advance(10 * 60_000);
@@ -336,7 +327,6 @@ describe('SimulatorControls', () => {
       expect(game.status).toBe('playing');
       expect(game.currentHole).toBe(2);
       expect(game.activeBall).not.toBeNull();
-      // Every ball was put on the tee at its turn; the next hole waits for its first ball.
       for (const ball of round.balls) {
         const tee = { type: 'ballAtTee', hole: 1, ball: ball.id };
         expect(events.filter((e) => e.type === 'ballAtTee' && e.ball === ball.id)).toEqual([

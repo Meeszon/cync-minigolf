@@ -8,7 +8,6 @@ import { courseTeeEvents } from './dev-actions';
 import { DevSegmented } from './dev-ui';
 import { useSimulator } from './use-simulator';
 
-/** PAR: a ball on one course's tee or the other's. Nothing where the venue has one course. */
 export function CourseTee({
   compact = false,
   onTee,

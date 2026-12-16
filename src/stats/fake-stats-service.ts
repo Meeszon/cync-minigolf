@@ -1,4 +1,4 @@
-// The venue's history until the backend exists. OPEN: Stats data
+// OPEN: Stats data
 
 import { isOffline, unanswered, type FakeNetwork } from '@/backend/fake-network';
 import { ballColors } from '@/domain';
@@ -25,10 +25,8 @@ const HISTORY = {
     [5, 2],
     [6, 1],
   ],
-  /** Local hours rounds end between. */
   open: [11, 22.5],
   vsPar: { mean: 5.5, spread: 4, best: -9, worst: 28 },
-  /** Each later course of a venue with several plays this much harder on average. */
   harderPerCourse: 3,
   holesInOne: [
     [0, 85],
@@ -41,7 +39,6 @@ const HOUR_MS = 60 * 60 * 1000;
 
 interface FakeStatsSetup {
   courses: (venueId: string) => readonly CourseId[];
-  /** Always online without one. */
   network?: FakeNetwork;
 }
 
@@ -54,7 +51,6 @@ export function createFakeStatsService({ courses, network }: FakeStatsSetup): St
   };
 }
 
-/** The same for the same day. */
 function venueHistory(venueId: string, courses: readonly CourseId[], now: number): FinishedRound[] {
   const rounds: FinishedRound[] = [];
   for (let back = HISTORY_DAYS - 1; back >= 0; back--) {
@@ -67,7 +63,6 @@ function venueHistory(venueId: string, courses: readonly CourseId[], now: number
   return rounds;
 }
 
-/** The venue's crowd shared out over its courses, the first busiest; later ones play harder. */
 function dayOfRounds(
   venueId: string,
   day: number,
@@ -76,7 +71,7 @@ function dayOfRounds(
   const date = new Date(day);
   const venue = course ? `${venueId}/${course.id}` : venueId;
   const key = `${venue}:${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
-  const random = createRandom(hash(key));
+  const random = createRandom(fnv1a(key));
   const weekend = date.getDay() === 0 || date.getDay() === 6;
   const [few, many] = weekend ? HISTORY.roundsWeekend : HISTORY.roundsWeekday;
   const n = course?.of.length ?? 1;
@@ -109,14 +104,12 @@ function group(random: Random, harder: number): FinishedPlayer[] {
 function vsParOf(random: Random, harder: number): number {
   const { spread, best, worst } = HISTORY.vsPar;
   const mean = HISTORY.vsPar.mean + harder;
-  // Box-Muller: a bell curve from two uniform draws.
-  const normal =
+  const boxMuller =
     Math.sqrt(-2 * Math.log(1 - random.next())) * Math.cos(2 * Math.PI * random.next());
-  return Math.min(worst, Math.max(best, Math.round(mean + spread * normal)));
+  return Math.min(worst, Math.max(best, Math.round(mean + spread * boxMuller)));
 }
 
-/** FNV-1a. */
-function hash(text: string): number {
+function fnv1a(text: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);

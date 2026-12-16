@@ -1,13 +1,8 @@
-/** A seeded random source (mulberry32), so a simulated round plays the same for the same seed. */
 export interface Random {
-  /** In [0, 1). */
   next(): number;
-  /** In [min, max). */
   between(min: number, max: number): number;
-  /** Whole, in [min, max]. */
   int(min: number, max: number): number;
   chance(probability: number): boolean;
-  /** `[value, weight]` pairs. */
   weighted<T>(options: readonly (readonly [T, number])[]): T;
   shuffle<T>(items: readonly T[]): T[];
 }
@@ -47,7 +42,6 @@ export function createRandom(seed: number): Random {
   return random;
 }
 
-/** A fresh seed for a round nobody asked to repeat. */
 export function randomSeed(): number {
   return Math.floor(Math.random() * 2 ** 31);
 }

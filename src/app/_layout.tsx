@@ -31,7 +31,6 @@ void SplashScreen.preventAutoHideAsync();
 // A table's code can open the app on Order: Join is then under it.
 export const unstable_settings = { anchor: 'index' };
 
-// In place of the whole layout, so it brings its own theme (the venue's, before any course).
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   const copy = useCopy();
   const venueId = useVenueStore((state) => state.venueId);
@@ -55,7 +54,6 @@ export default function RootLayout() {
   const courseReady = useCourse((state) => state.ready);
   const round = useRound((state) => state.round);
   const courseId = groundCourse(round, picked);
-  // The course's colours, so every screen plays on its ground.
   const venue = useMemo(
     () => (loaded && courseReady ? withCourse(loaded, courseId) : null),
     [courseId, courseReady, loaded],
@@ -66,7 +64,7 @@ export default function RootLayout() {
     if (venue) void SplashScreen.hideAsync();
   }, [venue]);
 
-  // Built early: building them on first use held up the Glide into Pick your ball.
+  // Built early: building them on first use held up the first Glide.
   useEffect(() => {
     if (!venue) return;
     const timer = setTimeout(() => void preloadBallArt(venue), 400);
@@ -82,10 +80,8 @@ export default function RootLayout() {
     void roundStore.getState().resume();
   }, []);
 
-  // The loading view below looks like the web page's splash, so it hands over unseen.
   useEffect(removePageSplash, []);
 
-  // On iOS the native splash still covers this until the venue is ready.
   if (!venue) {
     return (
       <ThemeProvider venue={venues[venueId]}>
@@ -96,7 +92,7 @@ export default function RootLayout() {
 
   const glide = glideStackOptions(reduceMotion);
 
-  // The screens' own ground behind them, so a screen swap never flashes a darker colour.
+  // So a screen swap never flashes a darker colour.
   const ground = cssGradient(venue.brand.gradients.ground);
 
   return (

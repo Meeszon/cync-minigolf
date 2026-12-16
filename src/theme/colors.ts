@@ -1,5 +1,3 @@
-// Shared by every venue; each venue's own colours are in src/venue/venues/.
-
 export const sharedColors = {
   text: '#FFFFFF',
   textSecondary: 'rgba(255,255,255,0.85)',

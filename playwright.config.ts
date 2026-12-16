@@ -1,9 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = Number(process.env.E2E_WEB_PORT ?? 8093);
-// Another server (e.g. `npm run web`) can stand in for the build: E2E_WEB_URL=http://localhost:8081
 const url = process.env.E2E_WEB_URL ?? `http://localhost:${port}`;
-// CI uses Playwright's own Chromium; locally the installed Chrome (no `playwright install`).
 const channel = process.env.E2E_WEB_CHANNEL ?? (process.env.CI ? undefined : 'chrome');
 const phone = { ...devices['Pixel 7'], channel, isMobile: true, hasTouch: true };
 
@@ -30,7 +28,6 @@ export default defineConfig({
   webServer: process.env.E2E_WEB_URL
     ? undefined
     : {
-        // The shipped static build, with the desk round playing at 20× and the same every time.
         command: `npx expo export --platform web --output-dir dist-e2e && npx expo serve dist-e2e --port ${port}`,
         url,
         env: {

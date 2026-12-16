@@ -23,7 +23,6 @@ function setup(options: { storage?: KeyValueStorage & { data: Map<string, string
   return { scheduler, service, simulator, round, storage, store };
 }
 
-/** A service with one round whose events the test pushes by hand. */
 function fakeService(round: Round) {
   const listeners = new Set<RoundListener>();
   const service: RoundService = {
@@ -236,7 +235,6 @@ describe('the round store', () => {
       await first.store.getState().claimBall(first.round.balls[3].id);
       await first.store.getState().nameBall(first.round.balls[3].id, 'Mees');
 
-      // The app relaunches: a new store on the same storage and the same (device-held) round.
       const store = createRoundStore({
         service: first.service,
         storage: first.storage,

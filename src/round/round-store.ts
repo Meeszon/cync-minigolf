@@ -1,5 +1,3 @@
-// The join code is saved, so a relaunch resumes.
-
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import {
@@ -28,42 +26,32 @@ import type { KeyValueStorage } from './storage';
 
 export const JOIN_CODE_KEY = 'round.joinCode';
 export const PHONE_ID_KEY = 'round.phoneId';
-/** The join code of the round this phone went on to. */
 export const ENTERED_KEY = 'round.entered';
 
 export type JoinStatus = 'idle' | 'resuming' | 'joining' | 'joined' | 'wrongCode' | 'unreachable';
 
 export interface RoundState {
   joinStatus: JoinStatus;
-  /** reconnecting: the round stays as last seen and sends are turned down until it is back. */
   connection: 'offline' | ConnectionStatus;
   joinCode: string | null;
-  /** On the course in play: the phone's pick until a ball lands on a tee (`courseInPlay`). */
   round: Round | null;
-  /** Ordered by `seq`, each `seq` once. */
   events: RoundEvent[];
   game: GameState | null;
   claimedBall: BallId | null;
-  /** Saved, so a relaunch goes back to the round screen rather than to Your group. */
   enteredRound: boolean;
-  /** On the round's course. */
   scoreField: ScoreField | null;
   rules: GameRules;
   pickedCourse: CourseId | null;
 
   join(code: string): Promise<JoinStatus>;
-  /** Unreachable: tries again in the background, with backoff, until it gets in or is told otherwise. */
   resume(): Promise<JoinStatus>;
-  /** Also forgets the join code. */
   leave(): Promise<void>;
   claimBall(ball: BallId): Promise<SendResult>;
   releaseBall(ball: BallId): Promise<SendResult>;
   nameBall(ball: BallId, name: string): Promise<SendResult>;
   fixScore(hole: number, ball: BallId, strokes: number): Promise<SendResult>;
   redeemCoupon(): Promise<SendResult>;
-  /** Unless it is there already. */
   loadScoreField(): Promise<void>;
-  /** True: on to the round screen; false: back to Your group. */
   setEnteredRound(entered: boolean): Promise<void>;
   setRules(rules: GameRules): void;
   setPickedCourse(id: CourseId | null): void;
@@ -71,12 +59,10 @@ export interface RoundState {
 
 interface RoundStoreOptions {
   service: RoundService;
-  /** AsyncStorage in the app. */
   storage: KeyValueStorage;
   rules: GameRules;
   pickedCourse?: CourseId | null;
   newPhoneId?: () => PhoneId;
-  /** Times the retries of a resume that could not reach the round. */
   scheduler?: Scheduler;
   random?: () => number;
 }
@@ -98,13 +84,11 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
   const newPhoneId = options.newPhoneId ?? randomPhoneId;
   const scheduler = options.scheduler ?? systemScheduler;
   let session: RoundSession | null = null;
-  /** The round as joined; `round` is it on the course in play. */
   let joined: Round | null = null;
   let unsubscribe: (() => void) | null = null;
-  /** Bumped by every join and leave, so a join that finishes late is dropped. */
+  // Bumped by every join and leave, so a join that finishes late is dropped.
   let attempt = 0;
   let cancelRetry: (() => void) | null = null;
-  /** Asked for while the round was out of reach: fetched again once it is back. */
   let fieldWanted = false;
 
   const phoneId = async () => {
@@ -127,7 +111,6 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
   };
 
   return createStore<RoundState>()((set, get) => {
-    /** The same `round` while its course stays, a new one (and no score field) when it moves. */
     const derive = (
       events: RoundEvent[],
       { rules, pickedCourse } = get(),
@@ -149,7 +132,6 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
       set({ events: merged, ...derive(merged) });
     };
 
-    /** `retry` stays on Join, as it is, until it gets in. */
     const connect = async (
       code: string,
       status: 'joining' | 'resuming' | 'retry',
@@ -165,7 +147,6 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
       }
       if (!result.ok) {
         if (result.reason === 'wrongCode') {
-          // A retried round that is gone starts over at Join, as a resume does.
           set({ joinStatus: status === 'retry' ? 'idle' : 'wrongCode' });
         } else {
           set({ joinStatus: 'unreachable' });
@@ -205,8 +186,7 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
       return 'joined';
     };
 
-    // Turned down at once while reconnecting rather than queued: the screen shows only what the
-    // round has confirmed, and a late send could overwrite what another phone did meanwhile.
+    // Refused, not queued, while reconnecting: a late send could overwrite another phone's change.
     const send = (action: (session: RoundSession) => Promise<SendResult>): Promise<SendResult> =>
       session && get().connection !== 'reconnecting'
         ? action(session)
@@ -231,7 +211,6 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
           return 'idle';
         }
         const status = await connect(code, 'resuming');
-        // The saved round is gone: start over at Join.
         if (status === 'wrongCode') set({ joinStatus: 'idle' });
         return get().joinStatus;
       },
@@ -290,7 +269,6 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
   });
 }
 
-/** The first copy of a `seq` wins. Returns the same array when nothing is new. */
 function mergeEvents(events: readonly RoundEvent[], incoming: readonly RoundEvent[]): RoundEvent[] {
   const seen = new Set(events.map((e) => e.seq));
   const fresh = incoming.filter((e) => {

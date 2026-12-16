@@ -41,7 +41,6 @@ describe('turnControls', () => {
     expect(turn.canTee).toBe(true);
     expect(turn.events.tee).toEqual([{ type: 'ballAtTee', hole: 1, ball: b }]);
     expect(turn.events.teeOther).toEqual([{ type: 'ballAtTee', hole: 1, ball: c }]);
-    // A stroke without a tee still plays the waiting ball.
     expect(turn.canSense).toBe(true);
   });
 
@@ -61,7 +60,6 @@ describe('turnControls', () => {
       { type: 'ballHoled', hole: 1, ball: a },
       { type: 'ballHoled', hole: 1, ball: b },
     ]);
-    // Both count as holes in one, in that order.
     const after = game([{ type: 'ballAtTee', hole: 1, ball: a }, ...turn.events.twoHolesInOne]);
     expect(after.holesInOne).toEqual([
       { ball: a, hole: 1 },
@@ -93,7 +91,6 @@ describe('turnControls', () => {
     const turn = turnControls(g, round, on);
     expect(turn.ball).toBe(c);
     expect(turn.canHoleInOne).toBe(true);
-    // Up next is the first ball on hole 2, which has not played hole 1 again.
     expect(turn.nextUp).toBeNull();
   });
 

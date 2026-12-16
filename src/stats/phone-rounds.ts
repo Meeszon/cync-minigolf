@@ -3,7 +3,6 @@ import type { BallId, GameState, Round } from '@/domain';
 import { isOlderThanHistory } from './period';
 import type { PhoneRound } from './types';
 
-/** A join code seen again within this long is the same round (a score fixed after the end). */
 const SAME_ROUND_MS = 12 * 60 * 60 * 1000;
 
 interface Finished {
@@ -14,7 +13,6 @@ interface Finished {
   endedAt: number;
 }
 
-/** The round as Stats keeps it; null until every ball has finished the last hole. */
 export function phoneRoundOf({
   round,
   game,
@@ -39,7 +37,6 @@ export function phoneRoundOf({
   };
 }
 
-/** Adds the round, or updates it in place when it is already kept; drops rounds past the month. */
 export function keepRound(
   kept: readonly PhoneRound[],
   round: PhoneRound,
@@ -57,7 +54,6 @@ export function keepRound(
   return next.filter((r) => !isOlderThanHistory(r.endedAt, now));
 }
 
-/** The latest kept round: your group. */
 export function lastRound(rounds: readonly PhoneRound[]): PhoneRound | undefined {
   return rounds.reduce<PhoneRound | undefined>(
     (latest, r) => (!latest || r.endedAt > latest.endedAt ? r : latest),

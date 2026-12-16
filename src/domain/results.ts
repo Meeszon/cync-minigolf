@@ -30,7 +30,6 @@ export function resultsPlayers(game: GameState, round: Round, you: BallId | null
   });
 }
 
-/** Who won: one player, or a tie for first. */
 type ResultsOutcome = { kind: 'winner'; name: string } | { kind: 'tie' };
 
 export function outcomeOf(players: readonly ResultsPlayer[]): ResultsOutcome {

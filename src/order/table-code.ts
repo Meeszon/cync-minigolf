@@ -3,10 +3,7 @@ const MAX_TABLE = 999;
 export const isTable = (value: unknown): value is number =>
   Number.isInteger(value) && (value as number) >= 1 && (value as number) <= MAX_TABLE;
 
-/**
- * A bare number, or text or a link with "table" before it; a 4-digit join code is no table.
- * OPEN: Table code contents.
- */
+// OPEN: Table code contents.
 export function tableFrom(data: string): number | null {
   const match =
     /^\s*(\d{1,3})\s*$/.exec(data) ??

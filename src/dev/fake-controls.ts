@@ -1,4 +1,3 @@
-// The stores make the services, and the fake backend registers its controls as it does.
 import '@/order/app-order';
 
 import { devControls } from '@/backend/dev-controls';

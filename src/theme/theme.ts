@@ -34,7 +34,6 @@ function textStyle(venue: Venue, spec: TextVariantSpec, licensed: LicensedFontAs
   const tracking = spec.caps ? typeface.capsTracking : typeface.tracking;
   const own = typeface.fixedTracking ? undefined : spec.letterSpacing;
   const fonts = { fontFamily: family, ...webFontStyle(typeface, spec.weight, family) };
-  // Display text sits in boxes: its capitals go mid-line in every face, as Unbounded's do.
   const nudge = spec.role === 'display' ? capCentreNudge({ ...fonts, fontSize: spec.size }) : 0;
   return {
     ...fonts,
@@ -46,7 +45,6 @@ function textStyle(venue: Venue, spec: TextVariantSpec, licensed: LicensedFontAs
   };
 }
 
-/** Builds the theme for a venue. Licensed fonts that are not linked fall back to their stand-ins. */
 export function createTheme(venue: Venue, licensed: LicensedFontAssets): Theme {
   const text = Object.fromEntries(
     Object.entries(textVariants).map(([variant, spec]) => [
@@ -73,7 +71,6 @@ export function createTheme(venue: Venue, licensed: LicensedFontAssets): Theme {
   };
 }
 
-/** Every font file a venue uses, keyed by family name, ready for expo-font. */
 export function venueFontAssets(
   venue: Venue,
   licensed: LicensedFontAssets,

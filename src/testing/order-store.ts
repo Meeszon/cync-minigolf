@@ -7,7 +7,6 @@ type Answer<T> = (result: T) => void;
 type Placed = Awaited<ReturnType<OrderService['place']>>;
 type Closed = Awaited<ReturnType<OrderService['closeTab']>>;
 
-/** An order store whose bar answers only when the test says so. */
 export function testOrderStore() {
   let answerPlace: Answer<Placed> = () => undefined;
   let answerClose: Answer<Closed> = () => undefined;

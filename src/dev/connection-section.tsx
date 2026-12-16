@@ -5,7 +5,6 @@ import { useRound } from '@/round/app-round';
 import { DevAction, DevRow, DevSection } from './dev-ui';
 import { networkControls } from './fake-controls';
 
-/** Drops the fake backend's network, as when the phone loses the venue's wifi. */
 export function ConnectionSection() {
   const online = useStore(networkControls, (s) => s.online);
   const round = useRound((s) => s.connection);

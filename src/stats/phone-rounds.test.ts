@@ -23,7 +23,6 @@ type Unsequenced = RoundEvent extends infer E
     : never
   : never;
 
-/** Blue: an ace then 3 (−1); Red: 4 then 3 (+2), only Red named. */
 function events(finished: boolean): RoundEvent[] {
   const list: Unsequenced[] = [
     { type: 'playerNamed', ball: 'red', name: 'Sam' },

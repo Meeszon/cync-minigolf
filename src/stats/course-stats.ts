@@ -4,37 +4,27 @@ import { inPeriod } from './period';
 import type { FinishedRound, Period } from './types';
 
 const BEST_SHOWN = 5;
-/** Players a stretch shows when it is opened. */
 export const MORE_STEP = 10;
 
 export interface RailPlayer {
   kind: 'player';
   key: string;
-  /** Tied players share a place (1, 1, 3). */
   place: number;
-  /** Shares its place with another player. */
   tied: boolean;
-  /** Every player placed 1st. */
   crown: boolean;
   name: string;
-  /** This phone's ball, in your group. */
   you: boolean;
-  /** The ball's colour name. */
   color: string;
   vsPar: number;
-  /** In your group's round. */
   group: boolean;
-  /** Shown by the stretch opened last. */
   fresh: boolean;
   lineAbove: boolean;
   lineBelow: boolean;
 }
 
-/** Players between ranked rows, or after the last (`tail`). */
 export interface RailMore {
   kind: 'more';
   key: string;
-  /** The first player it stands for, in rank order: opening it shows `MORE_STEP` from here. */
   from: number;
   count: number;
   tail: boolean;
@@ -44,7 +34,6 @@ export type RailItem = RailPlayer | RailMore;
 
 export interface CourseStats {
   rounds: number;
-  /** Over every player's round in the period, to one decimal; null when nobody played. */
   averageVsPar: number | null;
   holesInOne: number;
   rail: RailItem[];
@@ -52,11 +41,8 @@ export interface CourseStats {
 
 interface CourseStatsOptions {
   now: number;
-  /** Your group's finished round, shown at its places when it is in the period. */
   yourGroup?: string;
-  /** Only this course's rounds, where the venue has several. */
   course?: CourseId;
-  /** The `from` of each stretch opened, in any order. */
   opened?: readonly number[];
 }
 
@@ -72,7 +58,6 @@ interface Entry {
   place: number;
 }
 
-/** The finished rounds of `period` (on `course`): the three numbers and the rank rail. */
 export function courseStats(
   history: readonly FinishedRound[],
   period: Period,
@@ -94,7 +79,6 @@ export function courseStats(
   };
 }
 
-/** Same score: your group above the others, then by player order. */
 function ranked(rounds: readonly FinishedRound[], yourGroup: string | undefined): Entry[] {
   const entries = rounds.flatMap((round) =>
     round.players.map((p, seat) => {
@@ -125,10 +109,6 @@ function ranked(rounds: readonly FinishedRound[], yourGroup: string | undefined)
   return entries;
 }
 
-/**
- * The best five others, your group at its places, the players of each opened stretch, and
- * dashed stretches for everyone between.
- */
 function railOf(entries: readonly Entry[], opened: readonly number[]): RailItem[] {
   const shown = new Set<number>();
   let best = 0;

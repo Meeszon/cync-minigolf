@@ -27,12 +27,11 @@ const known = new WeakMap<
   { menu: Menu; coupon: boolean; taxPercent: number; money: CartMoney }
 >();
 
-/** The same object until the cart, the menu, the coupon or the tax changes, so it works as a selector. */
+// The same object until an input changes, so it works as a selector.
 export function cartMoney(
   state: Pick<OrderState, 'menu' | 'cart' | 'round' | 'taxPercent'>,
 ): CartMoney {
   const { cart } = state;
-  // The cart holds only what is on the menu, so it is empty until the menu is in.
   const menu = state.menu ?? NO_MENU;
   const coupon = state.round?.coupon ?? false;
   const taxPercent = state.taxPercent();

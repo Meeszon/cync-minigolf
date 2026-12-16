@@ -32,7 +32,6 @@ const PLAY_OPTIONS: DevOption<Play>[] = [
   ...AUTOPLAY_SPEEDS.map((speed) => ({ value: speed, label: `${speed}×` })),
 ];
 
-/** The strip's buttons for the screen that shows. */
 export function ScreenActions({ screen }: { screen: StripScreen }) {
   switch (screen) {
     case 'join':
@@ -56,7 +55,7 @@ function Pair({ children }: { children: ReactNode }) {
   return <View style={styles.pair}>{children}</View>;
 }
 
-/** Read on press, so a pick made just before counts. */
+// Read on press, so a pick made just before counts.
 function newRound() {
   const { ballCount, holes } = useStripStore.getState();
   return { ballCount, holes };

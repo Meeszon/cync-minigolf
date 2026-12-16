@@ -1,33 +1,23 @@
-// Shared by the panel and the strip, so both enable the same buttons and send the same events.
-
 import type { BallId, CourseId, GameState, Round } from '@/domain';
 import type { SensorEvent } from '@/round/simulator';
 
 interface TurnControls {
-  /** Null outside a live turn or with no simulated round. */
   ball: BallId | null;
   hole: number | null;
   strokes: number;
-  /** The up ball waits for its tee (or the round has not started). */
   canTee: boolean;
   canTeeOther: boolean;
   canSense: boolean;
   canHoleInOne: boolean;
-  /** The ball after the live one, if it has not played this hole yet. */
   nextUp: BallId | null;
-  /** The live ball's last earlier hole with strokes. */
   previous: { hole: number; strokes: number } | null;
   canToLastTurn: boolean;
-  /** Empty when the control cannot send. */
   events: {
-    /** The up ball on the current hole's tee (the first ball on tee 1 before the round). */
     tee: SensorEvent[];
-    /** The ball after the up one: a swap while waiting, an early tee while a ball plays. */
     teeOther: SensorEvent[];
     stroke: SensorEvent[];
     holed: SensorEvent[];
     twoHolesInOne: SensorEvent[];
-    /** Strokes up to the cap (at least one). */
     toCap: SensorEvent[];
   };
 }
@@ -133,10 +123,6 @@ export function liveStrokes(game: GameState): number {
   return score?.holes.find((h) => h.hole === hole)?.strokes ?? 0;
 }
 
-/**
- * A ball put down on `course`'s tee, `card` being that course's own game: its up ball, or the first
- * ball on tee 1 of a card not started. Empty once the card has ended.
- */
 export function courseTee(card: GameState, round: Round, course: CourseId): SensorEvent[] {
   const first = round.courses?.find((c) => c.id === course)?.holes[0]?.number;
   if (card.status === 'notStarted') {

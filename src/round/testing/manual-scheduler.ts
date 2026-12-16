@@ -6,10 +6,8 @@ interface Timer {
   callback: () => void;
 }
 
-/** A scheduler whose time only moves when a test calls `advance`. */
 export function createManualScheduler(): Scheduler & {
   advance(ms: number): void;
-  /** Runs timers until none is left (or `limit` have run). Returns how many ran. */
   runAll(limit?: number): number;
   pending(): number;
 } {

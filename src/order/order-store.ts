@@ -22,16 +22,13 @@ export const ORDER_KEY = 'order';
 
 export interface OrderStoreOptions {
   service: OrderService;
-  /** AsyncStorage in the app. */
   storage: KeyValueStorage;
   taxPercent: () => number;
-  /** Where the round stands as a table is set. */
   standing?: () => RoundStanding;
   now?: () => number;
 }
 
 export type OrderStore = StoreApi<OrderState> & {
-  /** Resolves once what was saved is back. */
   ready: Promise<void>;
 };
 
@@ -59,9 +56,7 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
   const standing = options.standing ?? (() => NO_STANDING);
   const now = options.now ?? Date.now;
   let restored = false;
-  /** Changed before what was saved came back: the change wins. */
   const touched = new Set<string>();
-  /** Where the round is now; the state's own stands still while an order is placed. */
   let latestRound: OrderRound | null = null;
 
   const store = createStore<OrderState>()((set, get) => {
@@ -70,7 +65,6 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
       set({ ...patch, refused: null });
     };
     const isBusy = () => get().placing || get().closing;
-    /** An open tab moves along, so a declined card is no dead end. */
     const putOn = (card: PaymentCard, cards = get().cards) => {
       const { tab } = get();
       change({ cards, cardId: card.id, ...(tab && { tab: { ...tab, card } }) });
@@ -210,7 +204,6 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
       });
   }
 
-  // Shown as soon as it is in; what was saved is checked against it.
   const menuIn = fetchMenu();
 
   const restore = async () => {

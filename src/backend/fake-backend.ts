@@ -1,6 +1,3 @@
-// Until the backend exists, the simulator is the round service, a fake runs the bar and the
-// venue's history is generated (docs/DECISIONS.md, Data source).
-
 import { createFakeOrderService } from '@/order/fake-order-service';
 import { createSimulator, deskRoundFrom } from '@/round/simulator';
 import { createFakeStatsService } from '@/stats/fake-stats-service';
@@ -10,7 +7,6 @@ import { followBrowserOnline } from './browser-online';
 import { devControls } from './dev-controls';
 import { createFakeNetwork } from './fake-network';
 
-// One network for every fake, so dropping it is like the phone losing the venue's wifi.
 const network = createFakeNetwork();
 followBrowserOnline((online) => network.setState({ online }));
 devControls.network = network;

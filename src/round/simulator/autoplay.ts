@@ -1,5 +1,3 @@
-// Worked out in advance from a seed, so a round can be rebuilt after a relaunch.
-
 import {
   ballColors,
   type BallAtTeeEvent,
@@ -15,20 +13,16 @@ import { createRandom, type Random } from './random';
 export type SensorEvent =
   Omit<BallAtTeeEvent, 'seq'> | Omit<StrokeEvent, 'seq'> | Omit<BallHoledEvent, 'seq'>;
 
-/** `delay` ms (at 1×) after the step before it. */
 export type AutoplayStep =
   | { kind: 'event'; delay: number; event: SensorEvent }
   | { kind: 'phoneJoins'; delay: number; name: string }
   | { kind: 'ballsReturned'; delay: number };
 
-/** For tests and the debug readout. */
 interface PlannedPlay {
   hole: number;
   ball: BallId;
-  /** Including any the sensor missed. */
   strokes: number;
   outcome: 'holed' | 'capped';
-  /** Sensor events that never arrive. */
   missed: ('tee' | 'stroke' | 'holed')[];
 }
 
@@ -39,19 +33,14 @@ interface AutoplayScript {
 
 export const PLAYER_NAMES = ['Alex', 'Sam', 'Robin', 'Jesse', 'Tyler', 'Megan', 'Jordan', 'Casey'];
 
-/** Per ball per hole unless said otherwise. */
 const HOLE_IN_ONE_BY_PAR: Record<number, number> = { 2: 0.03, 3: 0.015, 4: 0.005 };
 const CAPPED = 0.015;
 const MISSED_TEE = 0.02;
 const MISSED_HOLED = 0.02;
-/** Per stroke. */
 const MISSED_STROKE = 0.01;
-/** Per turn but the round's first: the ball put down is not the one the app names. */
 const OTHER_BALL = 0.15;
-/** Per turn with a ball still to come: that ball goes on the tee while this one still putts. */
 const EARLY_TEE = 0.1;
 
-/** For a hole that is not a hole in one. */
 const OVER_PAR: readonly (readonly [number, number])[] = [
   [-1, 15],
   [0, 38],
@@ -61,14 +50,11 @@ const OVER_PAR: readonly (readonly [number, number])[] = [
   [4, 2],
 ];
 
-/** [min, max] ms at 1×. */
 const GAP = {
   phoneJoins: [3_000, 10_000],
   firstTee: [5_000, 10_000],
   nextTee: [15_000, 35_000],
-  /** From the ball before being done to the next ball on the tee, while the app waits for it. */
   turnTee: [2_000, 5_000],
-  /** After one of the putting ball's strokes. */
   earlyTee: [1_000, 3_000],
   firstStroke: [3_000, 8_000],
   stroke: [5_000, 12_000],
@@ -77,7 +63,6 @@ const GAP = {
 } as const satisfies Record<string, readonly [number, number]>;
 const MAX_GAP = 120_000;
 
-/** 2–6 balls in a seeded order and a 4-digit join code. */
 export function simulatedRound(seed: number, ballCount: number, holes: HoleCount = 18): Round {
   const random = createRandom(seed ^ 0x5eed);
   const count = Math.min(6, Math.max(2, Math.round(ballCount)));
@@ -102,7 +87,6 @@ export function autoplayScript(options: {
   const order = round.balls.map((b) => b.id);
   const lastHole = round.course.holes.length - 1;
 
-  /** Missed events still take their time, so the next step waits for it too. */
   let missedTime = 0;
   const push = (step: AutoplayStep) => {
     steps.push({ ...step, delay: Math.min(MAX_GAP, step.delay + missedTime) });
@@ -113,18 +97,15 @@ export function autoplayScript(options: {
     else push({ kind: 'event', delay: gap(range), event: sensorEvent });
   };
 
-  // At least one seat stays open for this phone.
   const joining = random.int(0, Math.max(0, order.length - 2));
   for (const name of random.shuffle(PLAYER_NAMES).slice(0, joining)) {
     push({ kind: 'phoneJoins', delay: gap(GAP.phoneJoins), name });
   }
 
-  /** Later holes go round in the order the balls first played hole 1, as in the game. */
   const firstHoleOrder: BallId[] = [];
 
   round.course.holes.forEach((hole, i) => {
     const number = hole.number;
-    // The last hole always finishes on the sensors, so the round ends by itself.
     const planned = new Map(
       order.map((ball) => [
         ball,
@@ -136,7 +117,6 @@ export function autoplayScript(options: {
     let lastDone: BallId | null = null;
     let teedEarly: BallId | null = null;
 
-    /** The ball the game names next (after the last it saw finish), or now and then another. */
     const chooseNext = (canSwap: boolean): BallId | undefined => {
       const start = lastDone === null ? 0 : turnOrder.indexOf(lastDone) + 1;
       const rotated = [...turnOrder.slice(start), ...turnOrder.slice(0, start)];
@@ -147,12 +127,10 @@ export function autoplayScript(options: {
       return named;
     };
 
-    // The round's first ball is the one the app names.
     for (let ball = chooseNext(i > 0); ball !== undefined;) {
       const play = planned.get(ball)!;
       const first = waiting.length === turnOrder.length;
       waiting.splice(waiting.indexOf(ball), 1);
-      // The round always starts on the first tee.
       if (i === 0 && first) play.missed = play.missed.filter((m) => m !== 'tee');
       // OPEN: Tee sensor on every turn
       if (ball !== teedEarly) {
@@ -160,11 +138,9 @@ export function autoplayScript(options: {
         sensor(range, { type: 'ballAtTee', hole: number, ball }, play.missed.includes('tee'));
       }
       if (i === 0) firstHoleOrder.push(ball);
-      // A cup the sensor missed leaves the ball unfinished to the game.
       if (play.outcome === 'capped' || !play.missed.includes('holed')) lastDone = ball;
 
       const next = chooseNext(true);
-      // Strokes before the one that finishes the hole: the next ball may be put down after one.
       const putts = play.outcome === 'holed' ? play.strokes : play.strokes - 1;
       const early =
         next !== undefined &&
@@ -216,7 +192,6 @@ function planPlay(
 
   if (!canMiss) return play;
   if (random.chance(MISSED_TEE)) play.missed.push('tee');
-  // A missed cup and missed strokes never come together, so every hole keeps a stroke.
   if (play.outcome === 'holed' && random.chance(MISSED_HOLED)) {
     play.missed.push('holed');
   } else if (play.outcome === 'holed') {

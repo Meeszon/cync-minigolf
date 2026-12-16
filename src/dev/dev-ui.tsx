@@ -1,5 +1,3 @@
-// Deliberately nothing like the product's look, so a dev control is never mistaken for the app.
-
 import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, Text, View, type TextStyle } from 'react-native';
 
@@ -62,7 +60,6 @@ export function DevSection({
   children,
 }: {
   title: string;
-  /** Short state on the header's right (e.g. "step 12/80"). */
   detail?: string;
   children: ReactNode;
 }) {
@@ -129,7 +126,6 @@ export function DevAction({
   selected?: boolean;
   tone?: Tone;
   compact?: boolean;
-  /** Fills its share of a row. */
   grow?: boolean;
   accessibilityLabel?: string;
 }) {
@@ -184,7 +180,6 @@ export function DevSegmented<T extends string | number>({
   accessibilityLabel,
 }: {
   options: readonly DevOption<T>[];
-  /** Null: none selected. */
   value: T | null;
   onChange: (value: T) => void;
   disabled?: boolean;

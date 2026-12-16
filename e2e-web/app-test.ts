@@ -2,7 +2,6 @@ import { test as base, expect, type ConsoleMessage, type Page } from '@playwrigh
 
 export { expect };
 
-// Each entry: a console message that is not the app's fault, with why. Keep it short.
 const ALLOWED: { text: RegExp; why: string }[] = [];
 
 interface Problem {
@@ -11,10 +10,6 @@ interface Problem {
   where: string;
 }
 
-/**
- * The app opened on a phone, failing the test on any console error or warning and on any
- * uncaught page error, listed with where they came from.
- */
 export const test = base.extend<{ app: Page }>({
   app: async ({ page }, run, testInfo) => {
     const problems: Problem[] = [];

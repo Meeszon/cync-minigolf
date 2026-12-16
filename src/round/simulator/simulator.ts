@@ -1,5 +1,3 @@
-// Shared core behind SimulatorRoundService (what the app joins) and SimulatorControls (dev tools).
-
 import {
   courseInPlay,
   gameState,
@@ -26,7 +24,6 @@ import type { HoleCount } from './course';
 import { randomSeed } from './random';
 import type { AutoplaySpeed, DeskRound } from './types';
 
-/** Both reach the app as `roundEnded`. */
 export type RoundEnding = 'ballsReturned' | 'desk';
 
 export interface SimulatorStatus {
@@ -39,7 +36,6 @@ export interface SimulatorStatus {
   stepsDone: number;
   stepsTotal: number;
   eventCount: number;
-  /** The round ended or autoplay ran out of steps. */
   finished: boolean;
   endedBy: RoundEnding | null;
   stealArmed: boolean;
@@ -48,14 +44,10 @@ export interface SimulatorStatus {
 
 export interface SimulatorOptions {
   scheduler?: Scheduler;
-  /** Keeps the simulated round across relaunches, as the backend would. */
   storage?: KeyValueStorage;
   strokeCap?: number;
-  /** Its code always joins a round, which plays itself once a phone claims a ball. */
   deskRound?: DeskRound;
-  /** The venue's courses (PAR), read as a round is made. */
   courses?: () => readonly Course[];
-  /** The phone's pick: the course the group plays until a ball is put on another's tee. */
   pickedCourse?: () => CourseId | null;
 }
 
@@ -78,11 +70,11 @@ export type UnsequencedEvent = DistributiveOmit<RoundEvent, 'seq'>;
 
 interface SavedSimulation {
   version: 1;
-  /** Missing in rounds saved before desk rounds: the seed's own code. */
+  // Absent in rounds saved before desk rounds.
   joinCode?: string;
   seed: number;
   ballCount: number;
-  /** Missing in rounds saved before 9-hole rounds: 18. */
+  // Absent in rounds saved before 9-hole rounds.
   holes?: HoleCount;
   events: RoundEvent[];
   stepsDone: number;
@@ -96,7 +88,6 @@ const STORAGE_KEY = 'simulator.round';
 const SIMULATED_PHONE = 'simulated-phone-';
 
 export class Simulator {
-  /** Resolves once a round saved before a relaunch is back. */
   readonly ready: Promise<void>;
   stealArmed = false;
 
@@ -106,10 +97,8 @@ export class Simulator {
   private readonly deskRound: DeskRound | null;
   private readonly courses: () => readonly Course[];
   private readonly pickedCourse: () => CourseId | null;
-  /** A round was started or reset before the saved one came back: the saved one is stale. */
   private touched = false;
   private timer: { cancel: () => void; dueAt: number } | null = null;
-  /** Time left at 1× of the step that was waiting when autoplay paused. */
   private pausedRemaining: number | null = null;
   private saving: Promise<void> = Promise.resolve();
   private status: SimulatorStatus | null = null;
@@ -130,7 +119,6 @@ export class Simulator {
     return this.current;
   }
 
-  /** Autoplay waits, paused. `joinCode` defaults to one made from the seed. */
   start(
     seed: number,
     ballCount: number,
@@ -143,7 +131,6 @@ export class Simulator {
     return sim.round;
   }
 
-  /** Same seed and code, autoplay where it was but paused; the old sessions go quiet. */
   replaceRound(sim: Simulation, events: RoundEvent[]) {
     this.stopAutoplay();
     const held = new Set<BallId>();
@@ -162,13 +149,11 @@ export class Simulator {
     this.changed();
   }
 
-  /** Its join code no longer joins. */
   reset() {
     this.clear();
     this.changed();
   }
 
-  /** The desk code joins its open round, or a fresh one when there is none or it has ended. */
   openDeskRound(code: string) {
     const desk = this.deskRound;
     if (!desk || code !== desk.joinCode) return;
@@ -177,7 +162,6 @@ export class Simulator {
     this.start(desk.seed ?? randomSeed(), desk.ballCount, { joinCode: desk.joinCode });
   }
 
-  /** The group starts playing once a phone has its ball, so nobody has to press play. */
   phoneClaimed(sim: Simulation) {
     const desk = this.deskRound;
     if (!desk || sim !== this.sim || sim.round.joinCode !== desk.joinCode) return;
@@ -187,7 +171,6 @@ export class Simulator {
 
   emit(sim: Simulation, event: UnsequencedEvent) {
     const sensed = 'hole' in event && event.type !== 'scoreFixed' && !event.course;
-    // Every sensor knows its course: one sent without plays the course the group is on.
     const course = sensed ? courseInPlay(this.played(sim), sim.events).id : undefined;
     const sequenced = {
       ...event,
@@ -230,7 +213,6 @@ export class Simulator {
     return gameState(this.played(sim), sim.events, { strokeCap: this.strokeCap });
   }
 
-  /** The round as the phone starts it: on its pick. */
   played(sim: Simulation): Round {
     return startingOn(sim.round, this.pickedCourse());
   }
@@ -264,7 +246,6 @@ export class Simulator {
     this.changed();
   }
 
-  /** Returns false when there is no next step. */
   step(): boolean {
     const sim = this.sim;
     if (!sim) return false;
@@ -291,7 +272,6 @@ export class Simulator {
     this.changed();
   }
 
-  /** Played by hand, the round gets ahead of the script: skip to the first step that counts. */
   skipPlayed(sim: Simulation) {
     let game: GameState | null = null;
     while (sim.stepsDone < sim.script.length) {
@@ -324,7 +304,6 @@ export class Simulator {
     this.timer = { cancel, dueAt: this.scheduler.now() + ms };
   }
 
-  /** Returns the time left at 1×, or null if none was running. */
   private stopTimer(): number | null {
     const timer = this.timer;
     if (!timer) return null;
@@ -334,7 +313,7 @@ export class Simulator {
     return Math.max(0, timer.dueAt - this.scheduler.now()) * speed;
   }
 
-  /** For useSyncExternalStore: the same object until something changes. */
+  // useSyncExternalStore: the same object until something changes.
   getStatus = (): SimulatorStatus | null => this.status;
 
   subscribeStatus = (listener: () => void): (() => void) => {
@@ -342,7 +321,6 @@ export class Simulator {
     return () => this.statusListeners.delete(listener);
   };
 
-  /** Refreshes the status and saves. */
   changed() {
     const sim = this.sim;
     this.status = sim
@@ -446,7 +424,6 @@ export class Simulator {
   }
 }
 
-/** The game would ignore it: the ball is done with that hole, or the round is over. */
 function alreadyPlayed(game: GameState, event: SensorEvent): boolean {
   if (game.status === 'ended') return true;
   const hole = game.scores

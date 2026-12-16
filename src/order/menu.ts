@@ -1,9 +1,7 @@
 import type { Menu, MenuCategoryId, MenuItem, MenuItemId, OrderState } from './types';
 
-/** Before the venue's menu is in. */
 export const NO_MENU: Menu = [];
 
-/** A selector: the menu, empty only before it is in, while Order shows its ground. */
 export const menuOf = (state: Pick<OrderState, 'menu'>): Menu => state.menu ?? NO_MENU;
 
 const indexes = new WeakMap<Menu, Map<MenuItemId, MenuItem>>();
@@ -26,6 +24,5 @@ export function itemOf(menu: Menu, id: MenuItemId): MenuItem {
 export const isOnMenu = (menu: Menu, id: unknown): id is MenuItemId =>
   typeof id === 'string' && indexOf(menu).has(id);
 
-/** The first category the coupon can pay from, where Order your drink opens. */
 export const couponCategory = (menu: Menu): MenuCategoryId | undefined =>
   menu.find((category) => category.items.some((item) => item.freeWithCoupon))?.id;

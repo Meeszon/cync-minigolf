@@ -17,8 +17,7 @@ jest.mock(
 
 jest.mock('expo-router', () => jest.requireActual('./expo-router'));
 
-// Reanimated sets requestAnimationFrame to a 0 ms timer, which fake timers run every 1 ms: frames
-// 16 ms apart instead, as on a phone.
+// Reanimated's rAF is a 0 ms timer that fake timers run every 1 ms; a phone's frames are 16 ms apart.
 const frame = (callback: (time: number) => void) =>
   setTimeout(() => callback(performance.now()), 16);
 Object.defineProperty(globalThis, 'requestAnimationFrame', {

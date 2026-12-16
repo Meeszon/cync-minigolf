@@ -9,7 +9,6 @@ const pages = [
 ];
 
 test('every bottom nav tap lands, ten times round', async ({ app }) => {
-  // Each page draws its own nav, and pages already opened stay in the page behind.
   const tabOn = (screen: string, tab: string) =>
     app.getByTestId(screen).getByRole('tablist', { name: 'Main' }).getByRole('tab', { name: tab });
   let from = 'join-screen';
