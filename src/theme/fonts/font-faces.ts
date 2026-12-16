@@ -1,4 +1,5 @@
 import { Besley_400Regular } from '@expo-google-fonts/besley/400Regular';
+import { Besley_700Bold } from '@expo-google-fonts/besley/700Bold';
 import { Fraunces_500Medium } from '@expo-google-fonts/fraunces/500Medium';
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
@@ -42,6 +43,7 @@ export const googleFontFaces = {
   LibreFranklin_600SemiBold,
   LibreFranklin_700Bold,
   Besley_400Regular,
+  Besley_700Bold,
 } as const;
 
 type GoogleFontFace = keyof typeof googleFontFaces;
@@ -56,9 +58,15 @@ export const licensedFontFaces = {
   'AreaNormal-Black': 'HankenGrotesk_900Black',
   'AreaNormal-Extrablack': 'HankenGrotesk_900Black',
   'ClarendonWide-Regular': 'Besley_400Regular',
+  'ClarendonWide-Bold': 'Besley_700Bold',
 } as const satisfies Record<string, GoogleFontFace>;
 
 type LicensedFontFace = keyof typeof licensedFontFaces;
+
+/** A family's own lighter file beats the stand-in, so one family never mixes in another. */
+const lighterLicensedFace: Partial<Record<LicensedFontFace, LicensedFontFace>> = {
+  'ClarendonWide-Bold': 'ClarendonWide-Regular',
+};
 
 export type FontFace = GoogleFontFace | LicensedFontFace;
 
@@ -79,6 +87,11 @@ export function resolveFontFace(face: FontFace, licensed: LicensedFontAssets): R
   const asset = licensed[face];
   if (asset !== undefined) {
     return { family: face, asset };
+  }
+  const lighter = lighterLicensedFace[face];
+  const lighterAsset = lighter === undefined ? undefined : licensed[lighter];
+  if (lighter !== undefined && lighterAsset !== undefined) {
+    return { family: lighter, asset: lighterAsset };
   }
   const fallback = licensedFontFaces[face];
   return { family: fallback, asset: googleFontFaces[fallback] };

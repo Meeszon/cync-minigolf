@@ -33,7 +33,7 @@ function textStyle(venue: Venue, spec: TextVariantSpec, licensed: LicensedFontAs
   const { family } = resolveFontFace(typeface.faces[spec.weight], licensed);
   const tracking = spec.caps ? typeface.capsTracking : typeface.tracking;
   const own = typeface.fixedTracking ? undefined : spec.letterSpacing;
-  const fonts = { fontFamily: family, ...webFontStyle(typeface, family) };
+  const fonts = { fontFamily: family, ...webFontStyle(typeface, spec.weight, family) };
   // Display text sits in boxes: its capitals go mid-line in every face, as Unbounded's do.
   const nudge = spec.role === 'display' ? capCentreNudge({ ...fonts, fontSize: spec.size }) : 0;
   return {

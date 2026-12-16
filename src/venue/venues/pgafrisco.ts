@@ -1,26 +1,27 @@
 import { pgaFriscoBalePaths, pgaFriscoLogoPaths } from '../marks/pgafrisco-paths';
 import type { Typeface, Venue } from '../types';
 
-// pgafrisco.com sets every heading in Clarendon Wide Regular with no tracking, and its Libre
-// Franklin at 0.03 em, caps at 0.12 em, buttons no lighter than Medium.
+// Libre Franklin sits a step off the site's weights, lighter in text and heavier in buttons, so the
+// Clarendon Wide Bold headings and numbers stand clear of it as other venues' do.
+const clarendonRegular = { family: 'clarendon-wide', weight: 400 } as const;
+const clarendonBold = { family: 'clarendon-wide', weight: 700 } as const;
+
 const clarendonWide: Typeface = {
   faces: {
     400: 'ClarendonWide-Regular',
     500: 'ClarendonWide-Regular',
-    600: 'ClarendonWide-Regular',
-    700: 'ClarendonWide-Regular',
+    600: 'ClarendonWide-Bold',
+    700: 'ClarendonWide-Bold',
   },
   tracking: 0,
   capsTracking: 0.12,
   fixedTracking: true,
-  webFace: { family: 'clarendon-wide', weight: 400 },
-};
-
-const libreFranklin: Typeface['faces'] = {
-  400: 'LibreFranklin_400Regular',
-  500: 'LibreFranklin_500Medium',
-  600: 'LibreFranklin_600SemiBold',
-  700: 'LibreFranklin_700Bold',
+  webFaces: {
+    400: clarendonRegular,
+    500: clarendonRegular,
+    600: clarendonBold,
+    700: clarendonBold,
+  },
 };
 
 // The ground is the site's navies a step lighter; sheets, card, cup and buttons derive from it as for
@@ -47,12 +48,27 @@ export const pgafrisco: Venue = {
     type: {
       display: clarendonWide,
       label: {
-        faces: { ...libreFranklin, 400: 'LibreFranklin_500Medium' },
+        faces: {
+          400: 'LibreFranklin_600SemiBold',
+          500: 'LibreFranklin_600SemiBold',
+          600: 'LibreFranklin_600SemiBold',
+          700: 'LibreFranklin_700Bold',
+        },
         tracking: 0.03,
         capsTracking: 0.12,
         fixedTracking: true,
       },
-      body: { faces: libreFranklin, tracking: 0.03, capsTracking: 0.12, fixedTracking: true },
+      body: {
+        faces: {
+          400: 'LibreFranklin_400Regular',
+          500: 'LibreFranklin_400Regular',
+          600: 'LibreFranklin_500Medium',
+          700: 'LibreFranklin_600SemiBold',
+        },
+        tracking: 0.03,
+        capsTracking: 0.12,
+        fixedTracking: true,
+      },
     },
     // OPEN: Clarendon Wide licence
     webFontKit: 'https://use.typekit.net/brn0qko.css',

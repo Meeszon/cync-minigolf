@@ -23,6 +23,15 @@ describe('resolveFontFace', () => {
     });
     expect(resolveFontFace('AreaNormal-Extrabold', {}).family).toBe('HankenGrotesk_800ExtraBold');
   });
+
+  it("keeps a family's lighter licensed file before mixing in the stand-in", () => {
+    const regular = { 'ClarendonWide-Regular': 7 };
+    expect(resolveFontFace('ClarendonWide-Bold', regular)).toEqual({
+      family: 'ClarendonWide-Regular',
+      asset: 7,
+    });
+    expect(resolveFontFace('ClarendonWide-Bold', {}).family).toBe('Besley_700Bold');
+  });
 });
 
 describe('licensed font files', () => {

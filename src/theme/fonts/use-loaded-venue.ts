@@ -14,7 +14,7 @@ const WEB_FONT_WAIT_MS = 2500;
 function withoutWebFonts(venue: Venue): Venue {
   if (venue.brand.webFontKit === undefined) return venue;
   const type = Object.fromEntries(
-    Object.entries(venue.brand.type).map(([role, { webFace: _web, ...typeface }]) => [
+    Object.entries(venue.brand.type).map(([role, { webFaces: _web, ...typeface }]) => [
       role,
       typeface,
     ]),

@@ -31,6 +31,7 @@ const licensedFontFiles = [
   'area/AreaNormal-Bold.otf',
   'area/AreaNormal-Extrablack.otf',
   'area/AreaNormal-Extrabold.otf',
+  'clarendon-wide/ClarendonWide-Bold.otf',
   'clarendon-wide/ClarendonWide-Regular.otf',
   'new-kansas/NewKansas-Bold.otf',
   'new-kansas/NewKansas-Medium.otf',

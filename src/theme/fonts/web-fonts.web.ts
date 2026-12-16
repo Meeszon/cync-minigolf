@@ -1,8 +1,8 @@
 import type { TextStyle } from 'react-native';
 
-import type { Typeface, Venue, WebFontFace } from '@/venue/types';
+import type { FontWeight, Typeface, Venue, WebFontFace } from '@/venue/types';
 
-import { setWebLineBox } from './font-metrics';
+import { setWebMetrics } from './font-metrics';
 
 const stylesheets = new Map<string, Promise<void>>();
 
@@ -28,29 +28,31 @@ function fontQuery({ family, weight }: WebFontFace): string {
 
 const MEASURE_SIZE = 1000;
 
-function measureLineBox(face: WebFontFace): void {
+function measureFace(face: WebFontFace): void {
   const context = document.createElement('canvas').getContext('2d');
   if (!context) return;
   context.font = `${face.weight} ${MEASURE_SIZE}px "${face.family}"`;
-  const { fontBoundingBoxAscent, fontBoundingBoxDescent } = context.measureText('H');
-  setWebLineBox(
-    face.family,
-    fontBoundingBoxAscent / MEASURE_SIZE,
-    fontBoundingBoxDescent / MEASURE_SIZE,
-  );
+  const { fontBoundingBoxAscent, fontBoundingBoxDescent, actualBoundingBoxAscent } =
+    context.measureText('H');
+  setWebMetrics(face, {
+    ascender: fontBoundingBoxAscent / MEASURE_SIZE,
+    descender: fontBoundingBoxDescent / MEASURE_SIZE,
+    capHeight: actualBoundingBoxAscent / MEASURE_SIZE,
+  });
 }
 
 /** Links the venue's web font kit and resolves whether all its faces arrived. */
 export function loadWebFonts(venue: Venue): Promise<boolean> {
   const kit = venue.brand.webFontKit;
-  const faces = Object.values(venue.brand.type).flatMap((type) => type.webFace ?? []);
+  const all = Object.values(venue.brand.type).flatMap((type) => Object.values(type.webFaces ?? {}));
+  const faces = [...new Map(all.map((face) => [fontQuery(face), face])).values()];
   if (kit === undefined || faces.length === 0) return Promise.resolve(false);
   return linkStylesheet(kit)
     .then(() => Promise.all(faces.map((face) => document.fonts.load(fontQuery(face)))))
     .then(
       (loaded) => {
         const ready = loaded.every((found) => found.some((face) => face.status === 'loaded'));
-        if (ready) faces.forEach(measureLineBox);
+        if (ready) faces.forEach(measureFace);
         return ready;
       },
       () => false,
@@ -58,8 +60,12 @@ export function loadWebFonts(venue: Venue): Promise<boolean> {
 }
 
 /** The kit's face first, the bundled stand-in after it should the kit go missing. */
-export function webFontStyle(typeface: Typeface, fallback: string): TextStyle | undefined {
-  const { webFace } = typeface;
+export function webFontStyle(
+  typeface: Typeface,
+  weight: FontWeight,
+  fallback: string,
+): TextStyle | undefined {
+  const webFace = typeface.webFaces?.[weight];
   if (!webFace) return undefined;
   return { fontFamily: `${webFace.family}, ${fallback}`, fontWeight: `${webFace.weight}` };
 }
