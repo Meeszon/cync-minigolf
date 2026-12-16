@@ -292,7 +292,7 @@ export const en = {
       toHole: 'Brought straight to whichever hole you’re on.',
       scanTable: 'Scan the code on your table to order.',
       closed: 'Tab closed.',
-      paid: (amount: string) => `Thanks! Paid ${amount}.`,
+      paid: (amount: string) => `Thank you! Paid ${amount}.`,
       open: 'Tab’s open.',
       soFar: (amount: string) => `${amount} so far. Pay at the end.`,
       tab: (amount: string) => `Your tab, ${amount} so far`,

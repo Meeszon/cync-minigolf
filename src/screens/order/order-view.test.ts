@@ -73,7 +73,11 @@ describe('statusView', () => {
 
   it('thanks for a closed tab until the next order', () => {
     const view = statusView(menu, { ...inRound, tab: null, paid: 3186 });
-    expect(view).toMatchObject({ title: 'Tab closed.', line: 'Thanks! Paid $31.86.', tile: null });
+    expect(view).toMatchObject({
+      title: 'Tab closed.',
+      line: 'Thank you! Paid $31.86.',
+      tile: null,
+    });
   });
 });
 
