@@ -23,8 +23,8 @@ const libreFranklin: Typeface['faces'] = {
   700: 'LibreFranklin_700Bold',
 };
 
-// The ground is the site's navies (logo, buttons, dark sections) a step lighter; sheets, card and cup
-// derive from it as for the other venues, and buttons take the site's gold outline.
+// The ground is the site's navies a step lighter; sheets, card, cup and buttons derive from it as for
+// the other venues (the site's gold, tinted over navy, turned the round buttons grey).
 export const pgafrisco: Venue = {
   id: 'pgafrisco',
   name: 'PGA Frisco',
@@ -35,8 +35,8 @@ export const pgafrisco: Venue = {
     colors: {
       ink: '#051F51',
       card: '#04173D',
-      buttonFill: 'rgba(213,185,140,0.14)',
-      buttonEdge: 'rgba(213,185,140,0.38)',
+      buttonFill: 'rgba(110,165,255,0.14)',
+      buttonEdge: 'rgba(110,165,255,0.38)',
       cupEdge: '#0D2355',
       cupLip: 'rgba(255,255,255,0.12)',
     },

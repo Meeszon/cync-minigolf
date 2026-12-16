@@ -39,6 +39,8 @@ Screens never hard-code a colour, font or rule; they read them from the current 
 
 **PGA Frisco refined (2026-12-16):** the owner found the site's navies a little too strong, so the ground is a step lighter: `#062A6D` → `#051F51` → `#061535` (sheet `#072F7A`/`#062868`, card `#04173D`, cup edge `#0D2355`, ink `#051F51`); white text keeps ≥ 12:1. Alternatives for the owner: greyer `#142A57` → `#112040` → `#0D1529` (sheet `#162F61`/`#132853`, card `#0D1830`, cup `#192444`), or a lighter top with a gentler fall `#0F3376` → `#0D2454` → `#0A1733` (sheet `#113984`/`#0E3070`, card `#0A1B3F`, cup `#152858`). On web, Clarendon Wide Regular comes from the owner's Adobe Fonts kit (`brn0qko`), linked only for this venue through the brand's `webFontKit`; its files are never downloaded or bundled, and Besley shows while it loads or if it is refused. Display text in every venue puts a capital's ink mid-line, as Unbounded's sits: Clarendon Wide (hhea 745 / −255, cap 693) sits 0.1 em high and Besley 0.04 em low without it; on web the kit's line box is measured once loaded, as Windows browsers set it on its win metrics (963 / 313).
 
+**PGA Frisco buttons and weights (2026-12-16):** the round buttons' fill and edge are a light blue of the ground's own hue, `rgba(110,165,255)` at 0.14 and 0.38, as the other venues tint theirs; the site's gold at those alphas mixed with the navy into a grey ring and a muddy fill.
+
 **Shipping:** each venue will eventually be its own App Store app, with its own name, icon and store page, built from the same code with one EAS build profile per venue. The venue stays data that the app reads, so one shared app would also work without a rewrite.
 
 ## Audience and devices
