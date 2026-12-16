@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useNavBottom } from '@/components/nav/bottom-nav';
+import { useBottomNavSpace, useNavBottom } from '@/components/nav/bottom-nav';
 import { scoreGridMetrics, scoresLayout } from '@/components/scores/score-grid-layout';
 import type { ScoresView } from '@/components/scores/scores-view';
 import { useHeaderBottom } from '@/components/screen/screen-header';
+import { useScreenInsets } from '@/components/screen/use-screen-size';
 import { holeInOneLayout } from './hole-in-one/hole-in-one-layout';
 import type { MomentLayout } from './hole-in-one/moment-plan';
 import { useTheme } from '@/theme/theme-provider';
@@ -23,11 +23,11 @@ export function useRoundGeometry({
   orderTab: boolean;
 }) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
+  const insets = useScreenInsets();
   const { width, height } = useWindowDimensions();
   const headerBottom = useHeaderBottom();
   const navBottom = useNavBottom();
-  const navTop = height - navBottom - theme.layout.nav.height;
+  const navTop = height - useBottomNavSpace();
 
   const geometry = useMemo(
     () =>
@@ -53,18 +53,9 @@ export function useRoundGeometry({
       radius: geometry.ballSize / 2,
       couponY: insets.top + holeInOneLayout.couponCentre,
       orderX: orderTab ? inset + third / 2 : width / 2,
-      orderY: height - navBottom - theme.layout.nav.height / 2,
+      orderY: (height - navBottom + navTop) / 2,
     };
-  }, [
-    orderTab,
-    geometry,
-    height,
-    navBottom,
-    insets.top,
-    theme.layout.screenInset,
-    theme.layout.nav.height,
-    width,
-  ]);
+  }, [orderTab, geometry, height, navBottom, navTop, insets.top, theme.layout.screenInset, width]);
 
   const scoresTop = headerBottom + scoresLayout.top;
   const gridMetrics = useMemo(

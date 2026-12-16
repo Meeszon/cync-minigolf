@@ -28,7 +28,7 @@ export const layout = {
   nav: {
     /** The row, and every tab's touch square. */
     height: 72,
-    /** How far the row stands above the safe area's bottom (or spacing.md, with no home bar). */
+    /** How far the row stands above the safe area's bottom (or `minInsets.bottom`, with no home bar). */
     lift: 8,
     icon: 24,
     /** Lucide's own weight, for the centre's + too. */

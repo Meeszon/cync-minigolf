@@ -17,6 +17,7 @@ import { Icon } from '../icon';
 import { bezier } from '../motion/easing';
 import { FadeSwapView } from '../motion/use-fade-swap';
 import type { NavCentre } from './bottom-nav';
+import { useNavLayout } from './nav-layout';
 import { useNavFade, useNavPress } from './nav-motion';
 import { HoleNumber, ringStroke } from './nav-number';
 
@@ -37,7 +38,7 @@ export function CentreTab({ centre, current, onPress }: CentreTabProps) {
   const copy = useCopy();
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
-  const { nav } = theme.layout;
+  const nav = useNavLayout();
   const lit = useNavFade(current ? 1 : 0);
   const { pressed, onPressIn, onPressOut } = useNavPress();
   const last = useLastHole(centre);
@@ -121,7 +122,7 @@ function useLastHole(centre: NavCentre) {
 /** The centre's own ring, full white; its layer sets how strong. */
 function Ring() {
   const theme = useTheme();
-  const { ring, ringStroke: stroke } = theme.layout.nav;
+  const { ring, ringStroke: stroke } = useNavLayout();
   const edge = ringStroke(stroke);
   return (
     <Svg width={ring} height={ring}>
@@ -145,7 +146,7 @@ function Ring() {
 function ProgressRing({ played: to, shown }: { played: number; shown: boolean }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
-  const { progress, ringStroke: stroke } = theme.layout.nav;
+  const { progress, ringStroke: stroke } = useNavLayout();
   const edge = ringStroke(stroke);
   const c = progress.ring / 2;
   const radius = (progress.ring - edge) / 2;
@@ -202,7 +203,7 @@ function ProgressRing({ played: to, shown }: { played: number; shown: boolean })
 /** Lucide's plus at the side icons' size and weight. */
 function Plus() {
   const theme = useTheme();
-  const { icon, iconStroke } = theme.layout.nav;
+  const { icon, iconStroke } = useNavLayout();
   return (
     <Svg width={icon} height={icon} viewBox="0 0 24 24">
       <Path

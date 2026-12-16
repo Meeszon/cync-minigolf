@@ -7,7 +7,6 @@ import Animated, {
   withTiming,
   type AnimatedStyle,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCopy } from '@/copy';
 import { useTheme } from '@/theme/theme-provider';
@@ -16,7 +15,9 @@ import { PressableScale } from '../buttons/pressable-scale';
 import { Icon, type IconName } from '../icon';
 import { bezier, evenWhenReduced } from '../motion/easing';
 import { useFadeSwap } from '../motion/use-fade-swap';
+import { useScreenInsets } from '../screen/use-screen-size';
 import { CentreTab } from './nav-centre';
+import { useNavLayout } from './nav-layout';
 import { useNavFade, useNavPress } from './nav-motion';
 
 export type NavCentre =
@@ -49,14 +50,13 @@ interface BottomNavProps {
 
 /** How far the nav's top stands above the screen's bottom edge: the room content keeps clear. */
 export function useBottomNavSpace(): number {
-  return useNavBottom() + useTheme().layout.nav.height;
+  return useNavBottom() + useNavLayout().height;
 }
 
 /** How far the nav's bottom stands above the screen's: on the home bar's area, lifted. */
 export function useNavBottom(): number {
-  const { layout, spacing } = useTheme();
-  const { bottom } = useSafeAreaInsets();
-  return Math.max(bottom, spacing.md) + layout.nav.lift;
+  const { layout } = useTheme();
+  return useScreenInsets().bottom + layout.nav.lift;
 }
 
 /**
@@ -76,6 +76,7 @@ export function BottomNav({
 }: BottomNavProps) {
   const copy = useCopy();
   const theme = useTheme();
+  const nav = useNavLayout();
   const { features } = theme.venue;
   const bottom = useNavBottom();
   const inRound = centre.kind === 'round';
@@ -94,7 +95,7 @@ export function BottomNav({
           left: theme.layout.screenInset,
           right: theme.layout.screenInset,
           bottom,
-          height: theme.layout.nav.height,
+          height: nav.height,
         },
         style,
       ]}
@@ -108,7 +109,7 @@ export function BottomNav({
             onPress={onOrder}
             badge={<OrderBadge shown={orderBadge} />}
           >
-            <Icon name="order" size={theme.layout.nav.icon} color={theme.colors.text} />
+            <Icon name="order" size={nav.icon} color={theme.colors.text} />
           </SideTab>
         ) : null}
       </View>
@@ -150,7 +151,7 @@ interface SideTabProps {
 function SideTab({ label, lit, testID, onPress, badge, children }: SideTabProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
-  const { nav } = theme.layout;
+  const nav = useNavLayout();
   const from = theme.motion.navDot.from;
   const light = useNavFade(lit ? 1 : 0);
   const { pressed, onPressIn, onPressOut } = useNavPress();
@@ -207,10 +208,11 @@ function SideTab({ label, lit, testID, onPress, badge, children }: SideTabProps)
 /** Stats and Scores share one tab; only the icon cross-fades. */
 function SwapIcon({ name, shown, late }: { name: IconName; shown: boolean; late?: boolean }) {
   const theme = useTheme();
+  const { icon } = useNavLayout();
   const fade = useFadeSwap(shown, { late });
   return (
     <Animated.View pointerEvents="none" style={[styles.layer, fade]}>
-      <Icon name={name} size={theme.layout.nav.icon} color={theme.colors.text} />
+      <Icon name={name} size={icon} color={theme.colors.text} />
     </Animated.View>
   );
 }
@@ -235,7 +237,7 @@ function OrderBadge({ shown }: { shown: boolean }) {
       ? { opacity: Math.min(1, Math.max(0, progress.get())) }
       : { transform: [{ scale: Math.max(0, progress.get()) }] },
   );
-  const { height, badge, badgeOffset } = theme.layout.nav;
+  const { height, badge, badgeOffset } = useNavLayout();
   return (
     <Animated.View
       pointerEvents="none"

@@ -14,6 +14,7 @@ import { centredNumberStyle } from '@/theme/fonts/font-metrics';
 import { useTheme } from '@/theme/theme-provider';
 
 import { bezier, evenWhenReduced } from '../motion/easing';
+import { useNavLayout } from './nav-layout';
 
 /** Size the nudges were derived at; other sizes scale them. */
 const OPTICAL_SIZE = 22;
@@ -80,7 +81,7 @@ export const HoleNumber = memo(function HoleNumber({
 }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
-  const { ring, ringStroke: stroke } = theme.layout.nav;
+  const { ring, ringStroke: stroke, number } = useNavLayout();
   const edge = ringStroke(stroke);
   const inner = ring - edge * 2;
   const at = Math.max(1, Math.min(holes, hole));
@@ -104,17 +105,21 @@ export const HoleNumber = memo(function HoleNumber({
     opacity: fade.get(),
     transform: [{ translateY: y.get() }],
   }));
+  const textStyle = useMemo(
+    () => ({ ...theme.text.navNumber, fontSize: number }),
+    [number, theme.text.navNumber],
+  );
   const numberStyle = useMemo(() => {
-    const { transform: _centring, ...style } = centredNumberStyle(theme.text.navNumber);
+    const { transform: _centring, ...style } = centredNumberStyle(textStyle);
     return style;
-  }, [theme.text.navNumber]);
+  }, [textStyle]);
   const numbers = useMemo(
     () =>
       Array.from({ length: holes }, (_, i) => ({
         n: i + 1,
-        nudge: numberNudge(i + 1, theme.text.navNumber),
+        nudge: numberNudge(i + 1, textStyle),
       })),
-    [holes, theme.text.navNumber],
+    [holes, textStyle],
   );
 
   return (
