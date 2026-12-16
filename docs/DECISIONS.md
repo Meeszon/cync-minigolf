@@ -110,8 +110,8 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 
 **Checks on commit, everything in CI (owner: lean, fast commits; 2026-12-15):**
 
-- **On commit** (simple-git-hooks + lint-staged, `lint-staged.config.js`): prettier and eslint on the staged files, `tsc --noEmit` on the whole project (incremental, cache in `node_modules/.cache`), and `jest --bail --findRelatedTests` on staged `src/` files. Whole-screen tests (`*-screen*.test.tsx`) run on commit only when something in their screen's folder is staged; a shared component's commit runs its own tests and leaves the screens to CI. No source staged, no tests.
-- **In CI** (`.github/workflows/ci.yml`, every push and pull request, Node from `.nvmrc`): `npm ci`, typecheck, lint, knip, the full jest suite and `expo export --platform web` as the build check. Knip and the long tests stay out of the hook.
+- **On commit** (simple-git-hooks + lint-staged, `lint-staged.config.js`): prettier and eslint on the staged files only. Typecheck and tests left the hook (owner, 2026-12-16): every commit re-checking the whole project, on top of the checks already run while working, made local work slow; CI covers them.
+- **In CI** (`.github/workflows/ci.yml`, every push and pull request, Node from `.nvmrc`): `npm ci`, typecheck, lint, knip, the full jest suite and `expo export --platform web` as the build check. 
 - **Locally,** `npm run check` runs typecheck, lint, knip and every test.
 - **Why simple-git-hooks:** one small package with no dependencies, writing a plain `sh` hook that Git runs the same way on macOS and on Windows (Git Bash); `npm install` sets it up (`prepare`). Husky would add a `.husky/` folder for the same job. `SKIP_SIMPLE_GIT_HOOKS=1` skips it once.
 - **Cost:** before screens were skipped, a commit touching shared code pulled in every screen that renders it (Round, Share, Your group) and took 1.5–3 minutes.

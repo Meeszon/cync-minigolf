@@ -14,7 +14,7 @@ The front end of a venue minigolf companion app: guests join a round from a rece
 
 `npm run typecheck` · `npm run lint` · `npm test` · `npm start` (Expo Go) · `npm run web` · `npm run check` (typecheck, lint, knip and every test)
 
-A commit runs prettier, eslint and tsc, and the tests related to the staged files (whole-screen tests only when their screen is staged); CI runs everything plus a web export.
+A commit runs prettier and eslint on the staged files only; CI (GitHub) runs typecheck, knip, every test and a web export. Locally, run what your change touches (`npx jest --findRelatedTests <files>`), not the whole suite.
 
 ## Where things go
 
