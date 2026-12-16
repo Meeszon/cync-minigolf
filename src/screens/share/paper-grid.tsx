@@ -29,7 +29,7 @@ export function PaperGrid({ view, table }: { view: ShareView; table: ShareTable 
             {formatNumber(h)}
           </Text>
         ))}
-        <Text style={[text.cell, size, styles.dim, styles.cell, { width: G.total, flex: 0 }]}>
+        <Text style={[text.cell, size, styles.dim, styles.total, { width: G.total }]}>
           {table.last ? copy.share.grid.total : copy.share.grid.out}
         </Text>
       </View>
@@ -57,15 +57,7 @@ export function PaperGrid({ view, table }: { view: ShareView; table: ShareTable 
                 )}
               </View>
             ))}
-            <Text
-              style={[
-                text.cellTotal,
-                size,
-                styles.cell,
-                styles.tabular,
-                { width: G.total, flex: 0 },
-              ]}
-            >
+            <Text style={[text.cellTotal, size, styles.total, styles.tabular, { width: G.total }]}>
               {formatNumber(rowSum(r, table))}
             </Text>
           </View>
@@ -93,6 +85,9 @@ const styles = StyleSheet.create({
   },
   cell: {
     flex: 1,
+    textAlign: 'center',
+  },
+  total: {
     textAlign: 'center',
   },
   cellBox: {

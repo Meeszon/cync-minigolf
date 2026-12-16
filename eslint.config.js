@@ -43,6 +43,11 @@ const ariaState = {
   message:
     'Use aria-selected, aria-checked, aria-disabled: the web drops accessibilityState, native reads both.',
 };
+const noFlexZero = {
+  selector: 'Property[key.name="flex"][value.value=0]',
+  message:
+    'No flex: 0. The web reads it as a zero flex basis, which drops the width; leave flex out.',
+};
 const wordsFromTheCatalogue = [
   {
     selector: 'JSXText[value=/[A-Za-z]/]',
@@ -128,7 +133,13 @@ module.exports = defineConfig([
   prettierConfig,
   {
     rules: {
-      'no-restricted-syntax': ['error', hooksOutsideArrays, noWorkletDefaults, ariaState],
+      'no-restricted-syntax': [
+        'error',
+        hooksOutsideArrays,
+        noWorkletDefaults,
+        ariaState,
+        noFlexZero,
+      ],
     },
   },
   {
@@ -140,6 +151,7 @@ module.exports = defineConfig([
         hooksOutsideArrays,
         noWorkletDefaults,
         ariaState,
+        noFlexZero,
         ...wordsFromTheCatalogue,
       ],
     },

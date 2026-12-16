@@ -113,7 +113,7 @@ export function BottomNav({
           </SideTab>
         ) : null}
       </View>
-      <View style={[styles.cell, styles.centreCell]}>
+      <View style={styles.centreCell}>
         <CentreTab
           centre={centre}
           current={!active}
@@ -271,7 +271,8 @@ const styles = StyleSheet.create({
   // A width, never a flex basis: Yoga keeps one it already holds (DECISIONS, 15 Dec).
   centreCell: {
     width: `${100 / 3}%`,
-    flex: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tab: {
     alignItems: 'center',
