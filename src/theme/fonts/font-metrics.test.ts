@@ -15,7 +15,7 @@ describe('fontMetrics', () => {
     );
   });
 
-  it('matches the font files, with no line gap', () => {
+  it('matches the font files', () => {
     // The licensed files are not in the repo; checked where they are linked.
     const files = [
       ...Object.keys(googleFontFaces).map((face) => [face, googleFontFile(face)] as const),
@@ -25,7 +25,7 @@ describe('fontMetrics', () => {
     const expected = Object.fromEntries(
       files.map(([face]) => [
         face,
-        { ...fontMetrics[face as keyof typeof fontMetrics], lineGap: 0 },
+        { lineGap: 0, ...fontMetrics[face as keyof typeof fontMetrics] },
       ]),
     );
     expect(read).toEqual(expected);
@@ -55,6 +55,15 @@ describe('centredGlyphStyle', () => {
     expect(centredGlyphStyle({ fontFamily: 'Fraunces_700Bold', fontSize: 12 }).transform).toEqual([
       { translateY: -0.14 },
     ]);
+  });
+
+  it('takes the first family of a web font list', () => {
+    const kit = centredGlyphStyle({
+      fontFamily: 'clarendon-wide, Besley_400Regular',
+      fontSize: 20,
+    });
+    const file = centredGlyphStyle({ fontFamily: 'ClarendonWide-Regular', fontSize: 20 });
+    expect(kit.transform).toEqual(file.transform);
   });
 
   it('leaves an unknown font in its own line box', () => {

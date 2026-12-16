@@ -19,6 +19,14 @@ export interface Typeface {
   fixedTracking?: boolean;
   /** For putt counts and initials on a ball, when not the 700 face (Unbounded prints at 800). */
   ballFace?: BallFontFace;
+  /** Web only: a face of the brand's `webFontKit`, for every weight; `faces` stand in without it. */
+  webFace?: WebFontFace;
+}
+
+/** A family and weight served by a hosted font stylesheet. */
+export interface WebFontFace {
+  family: string;
+  weight: FontWeight;
 }
 
 /** Top to bottom; `positions` run 0–1, one per colour. */
@@ -78,6 +86,8 @@ interface VenueBrand {
   colors: VenueColors;
   gradients: VenueGradients;
   type: Readonly<Record<TextRole, Typeface>>;
+  /** A hosted font stylesheet (an Adobe Fonts kit) the web app links; its files are never bundled. */
+  webFontKit?: string;
   logo: VenueLogo;
   ball: VenueBall;
 }

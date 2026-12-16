@@ -7,6 +7,8 @@ interface FontMetrics {
   /** hhea: the line box iOS lays a line out in. */
   ascender: number;
   descender: number;
+  /** hhea; 0 unless given. Part of the line box when no lineHeight is set. */
+  lineGap?: number;
   /** OS/2 sCapHeight. */
   capHeight: number;
 }
@@ -28,8 +30,15 @@ const libreFranklin: FontMetrics = {
   capHeight: 742,
 };
 const besley: FontMetrics = { unitsPerEm: 2000, ascender: 2500, descender: -850, capHeight: 1500 };
-// OPEN: Clarendon Wide licence. Besley's until the file is in; the test then checks it against it.
-const clarendonWide: FontMetrics = besley;
+// OPEN: Clarendon Wide licence. The kit serves the same font; Windows browsers alone set it on its
+// taller win metrics (963 / 313).
+const clarendonWide: FontMetrics = {
+  unitsPerEm: 1000,
+  ascender: 745,
+  descender: -255,
+  lineGap: 30,
+  capHeight: 693,
+};
 const newKansas = (capHeight: number): FontMetrics => ({
   unitsPerEm: 1000,
   ascender: 964,
@@ -37,7 +46,7 @@ const newKansas = (capHeight: number): FontMetrics => ({
   capHeight,
 });
 
-/** From the font files' head, hhea and OS/2 tables. Every line gap is 0. */
+/** From the font files' head, hhea and OS/2 tables. */
 export const fontMetrics: Readonly<Record<FontFace, FontMetrics>> = {
   Unbounded_400Regular: unbounded,
   Unbounded_500Medium: unbounded,
@@ -68,14 +77,43 @@ export const fontMetrics: Readonly<Record<FontFace, FontMetrics>> = {
   'ClarendonWide-Regular': clarendonWide,
 };
 
+/** Web font kits' families (`Typeface.webFace`), by the face they are. */
+const webFontMetrics: Record<string, FontMetrics> = {
+  'clarendon-wide': clarendonWide,
+};
+
+/**
+ * The line box a browser actually gives a kit's family, in em: Windows sets some fonts on their
+ * win metrics rather than hhea, which moves their capitals.
+ */
+export function setWebLineBox(family: string, ascender: number, descender: number): void {
+  const known = webFontMetrics[family];
+  if (!known) return;
+  const { unitsPerEm } = known;
+  webFontMetrics[family] = {
+    ...known,
+    ascender: Math.round(ascender * unitsPerEm),
+    descender: -Math.round(descender * unitsPerEm),
+  };
+}
+
+/** Of the first family in a CSS list: the one drawn whenever a web font kit is in use. */
 function metricsOf(family: string | undefined): FontMetrics | undefined {
-  return family === undefined ? undefined : (fontMetrics as Record<string, FontMetrics>)[family];
+  const first = family?.split(',')[0]?.trim();
+  if (first === undefined) return undefined;
+  return (fontMetrics as Record<string, FontMetrics>)[first] ?? webFontMetrics[first];
 }
 
 /** Em, down positive, from the line box's middle to a capital's ink centre. */
 export function capCentreOffset(metrics: FontMetrics): number {
   const { unitsPerEm, ascender, descender, capHeight } = metrics;
   return (-descender - ascender + capHeight) / 2 / unitsPerEm;
+}
+
+/** Points down that put a capital's ink on its line box's middle; 0 for an unknown font. */
+export function capCentreNudge({ fontFamily, fontSize = 14 }: TextStyle): number {
+  const metrics = metricsOf(fontFamily);
+  return metrics ? Math.round(capCentreOffset(metrics) * fontSize * 100) / 100 : 0;
 }
 
 /**
@@ -85,8 +123,8 @@ export function capCentreOffset(metrics: FontMetrics): number {
 export function lineBoxHeight({ fontFamily, fontSize = 14 }: TextStyle): number | undefined {
   const metrics = metricsOf(fontFamily);
   if (!metrics) return undefined;
-  const { unitsPerEm, ascender, descender } = metrics;
-  return Math.round(((ascender - descender) / unitsPerEm) * fontSize * 100) / 100;
+  const { unitsPerEm, ascender, descender, lineGap = 0 } = metrics;
+  return Math.round(((ascender - descender + lineGap) / unitsPerEm) * fontSize * 100) / 100;
 }
 
 /**
@@ -95,8 +133,7 @@ export function lineBoxHeight({ fontFamily, fontSize = 14 }: TextStyle): number 
  */
 export function centredGlyphStyle(base: TextStyle): TextStyle {
   const { fontFamily, fontSize = 14, fontWeight, textTransform } = base;
-  const metrics = metricsOf(fontFamily);
-  const offset = metrics ? Math.round(capCentreOffset(metrics) * fontSize * 100) / 100 : 0;
+  const offset = capCentreNudge({ fontFamily, fontSize });
   return {
     fontFamily,
     fontSize,
@@ -115,8 +152,7 @@ export function centredGlyphStyle(base: TextStyle): TextStyle {
  */
 export function centredNumberStyle(base: TextStyle): TextStyle {
   const { fontFamily, fontSize = 14, fontWeight, letterSpacing = 0 } = base;
-  const metrics = metricsOf(fontFamily);
-  const offset = metrics ? Math.round(capCentreOffset(metrics) * fontSize * 100) / 100 : 0;
+  const offset = capCentreNudge({ fontFamily, fontSize });
   const trailing = Math.round((letterSpacing / 2) * 100) / 100;
   const transform = [
     ...(trailing !== 0 ? [{ translateX: trailing }] : []),

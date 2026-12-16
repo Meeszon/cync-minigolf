@@ -4,6 +4,7 @@ import type { Venue, VenueColors } from '@/venue/types';
 
 import { resolveFontFace } from './fonts/font-faces';
 import type { LicensedFontAssets } from './fonts/licensed-fonts';
+import { webFontStyle } from './fonts/web-fonts';
 import { buttonShadow, fade, roundFade, sharedColors, toastShadow } from './colors';
 import { fixLayout, layout, radii, roundLayout, spacing } from './layout';
 import { motion } from './motion';
@@ -31,8 +32,9 @@ function textStyle(venue: Venue, spec: TextVariantSpec, licensed: LicensedFontAs
   const { family } = resolveFontFace(typeface.faces[spec.weight], licensed);
   const tracking = spec.caps ? typeface.capsTracking : typeface.tracking;
   const own = typeface.fixedTracking ? undefined : spec.letterSpacing;
+  const fonts = { fontFamily: family, ...webFontStyle(typeface, family) };
   return {
-    fontFamily: family,
+    ...fonts,
     fontSize: spec.size,
     lineHeight: spec.lineHeight,
     letterSpacing: own ?? Math.round(spec.size * tracking * 100) / 100,

@@ -13,6 +13,7 @@ const clarendonWide: Typeface = {
   tracking: 0,
   capsTracking: 0.12,
   fixedTracking: true,
+  webFace: { family: 'clarendon-wide', weight: 400 },
 };
 
 const libreFranklin: Typeface['faces'] = {
@@ -53,6 +54,8 @@ export const pgafrisco: Venue = {
       },
       body: { faces: libreFranklin, tracking: 0.03, capsTracking: 0.12, fixedTracking: true },
     },
+    // OPEN: Clarendon Wide licence
+    webFontKit: 'https://use.typekit.net/brn0qko.css',
     // OPEN: PGA Frisco logo
     logo: { source: require('../../../assets/brand/pgafrisco/logo.svg'), width: 193, height: 257 },
     ball: {
