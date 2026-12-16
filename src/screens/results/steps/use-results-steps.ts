@@ -40,6 +40,8 @@ export function useResultsSteps({
   const raced = useRef(false);
 
   const busy = useRef(false);
+  const at = useRef<Step>(0);
+  const queued = useRef<Step | null>(null);
   const left = useRef(false);
   // Moved on to Share or Home: this screen stays mounted under it.
   const quiet = useRef(false);
@@ -49,6 +51,7 @@ export function useResultsSteps({
     return () => {
       left.current = true;
       busy.current = false;
+      queued.current = null;
       clearTimeout(landing.current ?? undefined);
     };
   }, []);
@@ -82,10 +85,14 @@ export function useResultsSteps({
   };
 
   const go = async (next: Step) => {
-    if (busy.current || next === step) return;
+    if (busy.current) {
+      queued.current = next;
+      return;
+    }
+    const from = at.current;
+    if (next === from) return;
     busy.current = true;
     quiet.current = false;
-    const from = step;
     const forward = next > from;
     const racing = next === 1 && forward && !raced.current;
     if (next === 1) raceRef.current?.prepare(racing);
@@ -99,6 +106,7 @@ export function useResultsSteps({
 
     const ms = forward ? RESULTS.carry.forward : RESULTS.carry.back;
     const landAt = reduceMotion ? 0 : ms;
+    at.current = next;
     setStep(next);
     crossFade(from, next, forward ? 1 : -1);
     if (spots) carryBalls(from, next, spots, ms);
@@ -114,11 +122,14 @@ export function useResultsSteps({
     landing.current = setTimeout(() => {
       busy.current = false;
       if (!quiet.current) haptics.tick();
+      const then = queued.current;
+      queued.current = null;
+      if (then !== null && !quiet.current) void go(then);
     }, landAt);
   };
 
   const turn = (by: 1 | -1) => {
-    const next = step + by;
+    const next = (queued.current ?? at.current) + by;
     if (next >= 0 && next <= 2) void go(next as Step);
   };
 

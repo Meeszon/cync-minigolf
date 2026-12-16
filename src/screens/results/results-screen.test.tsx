@@ -102,6 +102,15 @@ describe('Results', () => {
     });
   });
 
+  it('takes a Next tapped while the step before is still landing', async () => {
+    await setup();
+    await act(async () => fireEvent.press(screen.getByLabelText('Next: against par')));
+    await act(async () => fireEvent.press(screen.getByLabelText('Next: the leaderboard')));
+    await settle();
+    await settle();
+    expect(screen.getByLabelText('Home')).toBeTruthy();
+  });
+
   it('ticks as a step lands, but not once the screen is gone', async () => {
     const tick = jest.spyOn(haptics, 'tick');
     await setup();
