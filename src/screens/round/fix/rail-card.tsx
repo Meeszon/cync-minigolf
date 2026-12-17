@@ -149,7 +149,7 @@ function railNumberStyle(base: TextStyle): TextStyle {
     fontFamily,
     fontSize,
     fontWeight,
-    transform,
+    ...(transform && { transform }),
     height: lineBoxHeight(base),
     letterSpacing: 0,
     textAlign: 'center',
