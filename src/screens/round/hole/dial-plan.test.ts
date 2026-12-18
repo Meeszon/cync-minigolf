@@ -128,10 +128,10 @@ describe('planDial', () => {
     ]);
   });
 
-  it('the cap in the same update as the pass: the ball tumbles to 9, then shows its initial', () => {
+  it('a stroke in the same update as the pass: the ball tumbles to its count, then shows its initial', () => {
     const start = input('live', 1, 'a', 'b', three({ a: { 1: 8 } }));
-    const capped = input('live', 1, 'b', 'c', three({ a: { 1: 9 } }));
-    const { commands } = run(start, capped);
+    const passed = input('live', 1, 'b', 'c', three({ a: { 1: 9 } }));
+    const { commands } = run(start, passed);
     expect(of(commands, 'spin')).toEqual([{ kind: 'spin', seat: 0 }]);
     expect(of(commands, 'glyphs')).toContainEqual({ kind: 'glyphs', seat: 0, queue: ['9', 'A'] });
     expect((of(commands, 'roll') as { seat: number }[]).map((r) => r.seat)).toContain(0);

@@ -92,7 +92,6 @@ describe('fixLimits', () => {
     sensed: strokes,
     finish,
     counted: finish !== null && strokes > 0,
-    capped: false,
     holeInOne: false,
     fixed: false,
   });

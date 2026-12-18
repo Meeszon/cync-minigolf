@@ -109,7 +109,7 @@ export class Simulator {
   constructor(options: SimulatorOptions = {}) {
     this.scheduler = options.scheduler ?? systemScheduler;
     this.storage = options.storage ?? null;
-    this.strokeCap = options.strokeCap ?? 9;
+    this.strokeCap = options.strokeCap ?? 15;
     this.deskRound = options.deskRound ?? null;
     this.courses = options.courses ?? (() => []);
     this.pickedCourse = options.pickedCourse ?? (() => null);

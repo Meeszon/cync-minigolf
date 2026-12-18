@@ -36,7 +36,6 @@ export interface ScoresCopy {
     state: ScoreCell['state'];
     strokes: number | null;
     vsPar: number | null;
-    capped: boolean;
   }) => string;
   skipped: string;
   row: (hole: number, current: boolean, cells: string[]) => string;
@@ -116,7 +115,6 @@ export function scoresView(
                 : formatNumber(strokes),
         heat: done ? heatOf(strokes, par, vsPar) : null,
         fixed: score?.fixed ?? false,
-        capped: done && (score?.capped ?? false),
       };
     });
     const said = cells.map((cell, i) =>
@@ -125,7 +123,6 @@ export function scoresView(
         state: cell.state,
         strokes: cell.strokes,
         vsPar: vsPar && cell.state === 'done' && cell.strokes !== null ? cell.strokes - par : null,
-        capped: cell.capped,
       }),
     );
     return {
@@ -138,8 +135,7 @@ export function scoresView(
       signature: [
         hole === current ? 'c' : current !== null && hole > current ? 'l' : 'p',
         ...cells.map(
-          (c) =>
-            `${c.key}:${c.state}:${c.label ?? ''}:${c.heat ?? ''}:${c.fixed ? 'f' : ''}:${c.capped ? 'm' : ''}`,
+          (c) => `${c.key}:${c.state}:${c.label ?? ''}:${c.heat ?? ''}:${c.fixed ? 'f' : ''}`,
         ),
       ].join('|'),
     };

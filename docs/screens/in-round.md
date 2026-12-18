@@ -27,7 +27,6 @@ Every number on the screen comes from `gameState` (`src/domain`). The screen cou
 | Row order | `game.turnOrder` (new: hole 1 in group order, later holes in the order the balls first played hole 1, see DECISIONS › Turn order) |
 | A row's strokes, the live ball's count | `game.scores[ball].holes[currentHole].strokes` |
 | A row is done with the hole (dimmed, vs par shown) | that hole's `finish !== null` |
-| A row's "max" mark | that hole's `capped` (strokes at the venue's cap) |
 | A row's vs par | that hole's `strokes − par` (the walkthrough's `vpRow`; owner, 18 Dec) |
 | Names and initials | `game.players` |
 | Holes in one | `game.holesInOne` (a new entry plays the moment, see below) |
@@ -57,9 +56,7 @@ bottom up:
   initial in the venue ink, display 700 12), the name (Lexend 16/22, 700 for the live ball, 500
   for the others, one line), the vs par (36 wide, Lexend 500 16/20 85%, right-aligned, pulled 12
   into the strokes column's padding), the strokes (44 wide, centred, display 700 16/20). A row
-  done with the hole is at 60%. A score at the cap (9) carries "MAX" under the number (Lexend 600
-  8/10 caps, 0.6 tracking, secondary text colour, 1 under the number's line), in the room below
-  it; the number does not move. VoiceOver adds "cap reached" after the score.
+  done with the hole is at 60%. Nothing marks a score at the cap.
 - **The dial**: a dashed circle (radius 380, 1.5 px, white 20%) whose centre is far below the
   screen; the live ball sits on it at twelve o'clock. Its origin is `−50 + round((6 − n) × 48 /
   3)` from the block's top; the circle's centre is 530 below the origin, the live spot 150 below
@@ -196,8 +193,8 @@ motion, at the next-up spot.
 The sensor decides (CONTEXT): if a ball other than next up strokes, it becomes the live ball and
 rolls in the same way from wherever it is.
 
-When the ball's last stroke comes in the same update as the pass (the cap, or at 5× and 20× a
-stroke and the cup at once), the ball tumbles as it rolls off: first its final count shows round
+When the ball's last stroke comes in the same update as the pass (at 5× and 20× a stroke and the
+cup at once, or a stroke and another ball's), the ball tumbles as it rolls off: first its final count shows round
 the back, then its initial.
 
 The label: the old name fades out and lifts 4 px (160 ms CSS ease-out; only the fade under Reduce Motion), gone before the new one starts; the new one fades in from 4 px below, 360 ms ease-out after
@@ -252,7 +249,7 @@ is no wait: the turn passes in one go, as in 6.
 **Stroke fallback:** a stroke from an awaited ball (the tee missed it), or from another ball,
 rolls that ball in as above; it tumbles as it rolls in, showing its count.
 
-**The up ball changes while waiting** (a fix puts it at the cap): the spot stays empty; the new
+**The up ball changes while waiting** (the cup or a later tee reports it done): the spot stays empty; the new
 up ball rolls round to next up out of sight and the name swaps.
 
 Under Reduce Motion the balls jump, the tee and its gap fade in at once (200 ms) and fade out as
@@ -313,10 +310,10 @@ if the tee goes without a ball landing (the up ball gone, the round over), it fa
 
 ### 7. The cap reached
 
-At 9 strokes (`strokeCap`) the ball counts as finished (`finish: 'capped'`) and the turn passes as
-for a holed ball. The 9th stroke and the pass come in one update, so the ball tumbles to 9 as it
-rolls off (state 6), and the row shows 9 with "MAX" under it (Layout › Players list; owner,
-18 Dec). No motion or haptic of its own.
+At the venue's cap (`strokeCap`, 15) counting stops: later strokes leave the count at the cap.
+Nothing else happens: the ball stays live and the turn stays with it until it is holed, another
+ball strokes, or it turns up at a later tee (DECISIONS › The stroke cap counts, nothing is forced).
+Nothing on screen shows the cap.
 
 ### 8. Moving to the next hole
 
@@ -429,7 +426,7 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
   screen) on Join › → Round, or on Pick your ball › Skip to the round.
 - The round starting: Sensors › Ball on tee 1 (or Autoplay 1×; the first tee comes after the
   simulated phones join).
-- A stroke, holed, a hole in one, the cap: Sensors · turn › Stroke, Holed, Strokes to the cap, and
+- A stroke, holed, a hole in one, a count at the cap: Sensors · turn › Stroke, Holed, Strokes to the cap, and
   Hole in one · coupon › Hole in one (holed before any stroke), for the live ball. Pause autoplay
   first. Or, to watch it happen, the dev strip on the round: Tee 1 / Stroke, Holed, Hole in one,
   Coupon HIO (the coupon moment, whatever the round has had), Next hole, Last turn, Replay, End,

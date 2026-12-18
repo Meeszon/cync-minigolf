@@ -23,7 +23,6 @@ interface PlannedPlay {
   hole: number;
   ball: BallId;
   strokes: number;
-  outcome: 'holed' | 'capped';
   missed: ('tee' | 'stroke' | 'holed')[];
 }
 
@@ -35,7 +34,7 @@ interface AutoplayScript {
 export const PLAYER_NAMES = ['Alex', 'Sam', 'Robin', 'Jesse', 'Tyler', 'Megan', 'Jordan', 'Casey'];
 
 const HOLE_IN_ONE_BY_PAR: Record<number, number> = { 2: 0.03, 3: 0.015, 4: 0.005 };
-const CAPPED = 0.015;
+const PAST_CAP = 0.015;
 const MISSED_TEE = 0.02;
 const MISSED_HOLED = 0.02;
 const MISSED_STROKE = 0.01;
@@ -146,16 +145,14 @@ export function autoplayScript(options: {
         sensor(range, { type: 'ballAtTee', hole: number, ball }, play.missed.includes('tee'));
       }
       if (i === 0) firstHoleOrder.push(ball);
-      if (play.outcome === 'capped' || !play.missed.includes('holed')) lastDone = ball;
+      if (!play.missed.includes('holed')) lastDone = ball;
 
       const next = chooseNext(true);
-      const putts = play.outcome === 'holed' ? play.strokes : play.strokes - 1;
       const early =
         next !== undefined &&
-        putts > 0 &&
         !planned.get(next)!.missed.includes('tee') &&
         random.chance(EARLY_TEE);
-      const earlyAfter = early ? random.int(0, putts - 1) : -1;
+      const earlyAfter = early ? random.int(0, play.strokes - 1) : -1;
       teedEarly = early ? next : null;
 
       const missedStrokes = play.missed.filter((m) => m === 'stroke').length;
@@ -169,10 +166,8 @@ export function autoplayScript(options: {
           sensor(GAP.earlyTee, { type: 'ballAtTee', hole: number, ball: next! });
         }
       }
-      if (play.outcome === 'holed') {
-        const missed = play.missed.includes('holed');
-        sensor(GAP.holed, { type: 'ballHoled', hole: number, ball }, missed);
-      }
+      const missedHoled = play.missed.includes('holed');
+      sensor(GAP.holed, { type: 'ballHoled', hole: number, ball }, missedHoled);
       plays.push(play);
       ball = next;
     }
@@ -190,19 +185,18 @@ function planPlay(
   strokeCap: number,
   canMiss: boolean,
 ): PlannedPlay {
-  const play: PlannedPlay = { hole, ball, strokes: 1, outcome: 'holed', missed: [] };
-  if (random.chance(CAPPED)) {
-    play.outcome = 'capped';
-    play.strokes = strokeCap;
+  const play: PlannedPlay = { hole, ball, strokes: 1, missed: [] };
+  if (random.chance(PAST_CAP)) {
+    play.strokes = strokeCap + random.int(0, 2);
   } else if (!random.chance(HOLE_IN_ONE_BY_PAR[par] ?? 0.01)) {
     play.strokes = Math.min(strokeCap, Math.max(2, par + random.weighted(OVER_PAR)));
   }
 
   if (!canMiss) return play;
   if (random.chance(MISSED_TEE)) play.missed.push('tee');
-  if (play.outcome === 'holed' && random.chance(MISSED_HOLED)) {
+  if (random.chance(MISSED_HOLED)) {
     play.missed.push('holed');
-  } else if (play.outcome === 'holed') {
+  } else {
     for (let s = 0; s < play.strokes; s++) {
       if (random.chance(MISSED_STROKE)) play.missed.push('stroke');
     }

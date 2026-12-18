@@ -25,7 +25,6 @@ export interface RankRow {
   done: boolean;
   bold: boolean;
   marked?: boolean;
-  capped?: boolean;
   editor?: ReactNode;
 }
 

@@ -56,7 +56,6 @@ export function roundView(game: GameState, round: Round): RoundView {
     const isLive = ball === live;
     const done = started && !isLive && (score?.finish ?? null) !== null;
     const shows = started && (isLive || strokes > 0);
-    const capped = shows && (score?.capped ?? false);
     const value = shows ? formatNumber(strokes) : '–';
     const valueLabel = !started
       ? words.notStarted
@@ -65,7 +64,7 @@ export function roundView(game: GameState, round: Round): RoundView {
         : isLive
           ? words.putting(strokes)
           : shows
-            ? words.played(strokes, aced(ball), capped)
+            ? words.played(strokes, aced(ball))
             : words.toPlay;
     return {
       key: ball,
@@ -78,7 +77,6 @@ export function roundView(game: GameState, round: Round): RoundView {
       done,
       bold: isLive,
       marked: shows && (score?.fixed ?? false),
-      capped,
     };
   });
 

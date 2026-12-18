@@ -115,14 +115,14 @@ describe('autoplayScript', () => {
     }
   });
 
-  it('sometimes plays a hole in one, a capped hole and a sensor miss', () => {
+  it('sometimes plays a hole in one, a hole past the cap and a sensor miss', () => {
     const plays = seeds.flatMap((seed) => playOut(seed, 4).plays);
     const share = (test: (p: (typeof plays)[number]) => boolean) =>
       plays.filter(test).length / plays.length;
-    expect(share((p) => p.strokes === 1 && p.outcome === 'holed')).toBeGreaterThan(0.005);
-    expect(share((p) => p.strokes === 1 && p.outcome === 'holed')).toBeLessThan(0.15);
-    expect(share((p) => p.outcome === 'capped')).toBeGreaterThan(0.002);
-    expect(share((p) => p.outcome === 'capped')).toBeLessThan(0.05);
+    expect(share((p) => p.strokes === 1)).toBeGreaterThan(0.005);
+    expect(share((p) => p.strokes === 1)).toBeLessThan(0.15);
+    expect(share((p) => p.strokes >= rules.strokeCap)).toBeGreaterThan(0.002);
+    expect(share((p) => p.strokes >= rules.strokeCap)).toBeLessThan(0.05);
     expect(share((p) => p.missed.length > 0)).toBeGreaterThan(0.01);
     expect(share((p) => p.missed.length > 0)).toBeLessThan(0.15);
     for (const kind of ['stroke', 'holed', 'tee'] as const) {
@@ -146,7 +146,7 @@ describe('a whole autoplayed round through gameState', () => {
         expect(score.holesPlayed).toBe(18);
         const strokes = score.holes.map((h) => h.strokes);
         expect(Math.min(...strokes)).toBeGreaterThanOrEqual(1);
-        expect(Math.max(...strokes)).toBeLessThanOrEqual(9);
+        expect(Math.max(...strokes)).toBeLessThanOrEqual(rules.strokeCap);
         expect(score.holes.every((h) => h.finish !== null)).toBe(true);
         expect(score.total).toBeGreaterThanOrEqual(18);
         expect(score.vsPar).toBeGreaterThan(-25);
@@ -169,7 +169,9 @@ describe('a whole autoplayed round through gameState', () => {
         .find((s) => s.ball === play.ball)!
         .holes.find((h) => h.hole === play.hole)!;
       const missedStrokes = play.missed.filter((m) => m === 'stroke').length;
-      expect(hole.strokes).toBe(Math.max(1, play.strokes - missedStrokes));
+      expect(hole.strokes).toBe(
+        Math.min(rules.strokeCap, Math.max(1, play.strokes - missedStrokes)),
+      );
     }
   });
 

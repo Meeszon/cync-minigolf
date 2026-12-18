@@ -127,10 +127,7 @@ describe('the round store', () => {
       expect(store.getState().game?.scores[0].holes[0]).toMatchObject({ strokes: 5, finish: null });
 
       store.getState().setRules({ strokeCap: 3 });
-      expect(store.getState().game?.scores[0].holes[0]).toMatchObject({
-        strokes: 3,
-        finish: 'capped',
-      });
+      expect(store.getState().game?.scores[0].holes[0].strokes).toBe(3);
     });
 
     it('stops following the round after leaving', async () => {

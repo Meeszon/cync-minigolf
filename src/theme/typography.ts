@@ -37,7 +37,6 @@ export const textVariants = {
   listNote: { role: 'body', weight: 500, size: 16, lineHeight: 20 },
   railNumber: { role: 'figures', weight: 700, size: 30, lineHeight: 30, letterSpacing: 0 },
   railTag: { role: 'body', weight: 600, size: 9, lineHeight: 12, caps: true, letterSpacing: 0.9 },
-  capMark: { role: 'body', weight: 600, size: 8, lineHeight: 10, caps: true, letterSpacing: 0.6 },
   introBold: { role: 'body', weight: 600, size: 15, lineHeight: 22 },
   sheetHeading: { role: 'display', weight: 700, size: 24, lineHeight: 30, letterSpacing: 0 },
   sheetTitle: {

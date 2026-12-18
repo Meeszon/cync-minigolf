@@ -33,7 +33,6 @@ export const scoresLayout = {
   tileEdge: 1.5,
   fixedDot: 4,
   fixedDotInset: 3,
-  capMarkGap: 3,
   totalsGap: 12,
   totalsHeight: 56,
   totalsInnerGap: 4,

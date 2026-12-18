@@ -97,7 +97,6 @@ export const roundLayout = {
   headingHeight: 20,
   headingGap: 12,
   valueWidth: 44,
-  capMarkGap: 1,
   valuePadRight: 16,
   noteWidth: 36,
   chevron: 18,

@@ -81,7 +81,7 @@ export function RoundReadout() {
             </View>
           );
         })}
-        {line('* hole in one  c capped  > left  ! fixed  ~ playing')}
+        {line('* hole in one  > left  ! fixed  ~ playing')}
       </View>
 
       <View>

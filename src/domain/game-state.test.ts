@@ -412,28 +412,28 @@ describe('gameState', () => {
       expect(turnOf(state)).toEqual({ hole: 1, up: 'B', onTee: false, upNext: ['C'] });
     });
 
-    it('waits for the next ball once the ball in play reaches the cap', () => {
+    it('keeps the turn with a ball at the cap until it is holed, goes on, or another ball strokes', () => {
       const cap3: GameRules = { strokeCap: 3 };
-      const three = [stroke(1, 'A'), stroke(1, 'A'), stroke(1, 'A')];
-      const capped = play([tee(1, 'A'), three], { rules: cap3 });
-      expect(turnOf(capped)).toEqual({ hole: 1, up: 'B', onTee: false, upNext: ['C'] });
-      const early = play([tee(1, 'A'), three.slice(1), tee(1, 'B'), three[0]], { rules: cap3 });
-      expect(turnOf(early)).toEqual({ hole: 1, up: 'B', onTee: true, upNext: ['C'] });
+      const atCap = [tee(1, 'A'), stroke(1, 'A'), stroke(1, 'A'), stroke(1, 'A'), stroke(1, 'A')];
+      const playsOn = play(atCap, { rules: cap3 });
+      expect(turnOf(playsOn)).toEqual({ hole: 1, up: 'A', onTee: true, upNext: ['B', 'C'] });
+      expect(turnOf(play([atCap, tee(1, 'B')], { rules: cap3 }))).toMatchObject({ up: 'A' });
+      const holedOut = play([atCap, holed(1, 'A')], { rules: cap3 });
+      expect(turnOf(holedOut)).toEqual({ hole: 1, up: 'B', onTee: false, upNext: ['C'] });
+      const takenOver = play([atCap, stroke(1, 'B')], { rules: cap3 });
+      expect(turnOf(takenOver)).toMatchObject({ up: 'B', onTee: true });
+      const goneOn = play([atCap, tee(2, 'A')], { rules: cap3 });
+      expect(holeOf(goneOn, 'A', 1)).toMatchObject({ strokes: 3, finish: 'left', counted: true });
+      expect(turnOf(goneOn)).toEqual({ hole: 1, up: 'B', onTee: false, upNext: ['C'] });
     });
 
-    it('waits for the next ball once a fix to the cap finishes the hole', () => {
-      const cap3: GameRules = { strokeCap: 3 };
-      const fixed = [tee(1, 'A'), stroke(1, 'A'), fix(1, 'A', 3)];
-      expect(turnOf(play(fixed, { rules: cap3 }))).toMatchObject({ up: 'B', onTee: false });
-      expect(turnOf(play([fixed, tee(1, 'B')], { rules: cap3 }))).toMatchObject({
-        up: 'B',
-        onTee: true,
-      });
-    });
-
-    it('keeps the ball in play through a fix on its own hole', () => {
+    it('keeps the ball in play through a fix on its own hole, also a fix to the cap', () => {
       const state = play([tee(1, 'A'), stroke(1, 'A'), stroke(1, 'A'), fix(1, 'A', 1)]);
       expect(turnOf(state)).toMatchObject({ up: 'A', onTee: true });
+      const toCap = play([tee(1, 'A'), stroke(1, 'A'), fix(1, 'A', 3)], {
+        rules: { strokeCap: 3 },
+      });
+      expect(turnOf(toCap)).toMatchObject({ up: 'A', onTee: true });
     });
 
     it('does not give the turn to a holed ball put back on the tee', () => {
@@ -450,24 +450,17 @@ describe('gameState', () => {
   describe('stroke cap', () => {
     const cap3: GameRules = { strokeCap: 3 };
 
-    it('finishes a ball on the hole when it reaches the cap, and the turn moves on', () => {
-      const state = play([allAtTee(1), stroke(1, 'A'), stroke(1, 'A'), stroke(1, 'A')], {
-        rules: cap3,
-      });
-      expect(holeOf(state, 'A', 1)).toMatchObject({ strokes: 3, finish: 'capped', counted: true });
-      expect(state.activeBall).toBe('B');
-    });
-
-    it('ignores strokes past the cap', () => {
+    it('stops counting at the cap, and the ball plays on', () => {
       const state = play([allAtTee(1), Array.from({ length: 5 }, () => stroke(1, 'A'))], {
         rules: cap3,
       });
-      expect(holeOf(state, 'A', 1).strokes).toBe(3);
+      expect(holeOf(state, 'A', 1)).toMatchObject({ strokes: 3, finish: null, fixed: false });
+      expect(state.activeBall).toBe('A');
     });
 
-    it('counts a ball holed on the capping stroke as holed', () => {
-      const state = play([allAtTee(1), holeOut(1, 'A', 3)], { rules: cap3 });
-      expect(holeOf(state, 'A', 1)).toMatchObject({ strokes: 3, finish: 'holed' });
+    it('scores a ball holed past the cap at the cap', () => {
+      const state = play([allAtTee(1), holeOut(1, 'A', 5)], { rules: cap3 });
+      expect(holeOf(state, 'A', 1)).toMatchObject({ strokes: 3, finish: 'holed', counted: true });
     });
   });
 
@@ -549,13 +542,14 @@ describe('gameState', () => {
       expect(holeOf(state, 'B', 1).strokes).toBe(4);
     });
 
-    it('holds a fix to the cap, and a fix to the cap finishes the hole', () => {
+    it('holds a fix to the cap, also on the hole being played', () => {
       const cap3: GameRules = { strokeCap: 3 };
       const state = play([firstHole, fix(1, 'B', 7)], { rules: cap3 });
       expect(holeOf(state, 'B', 1).strokes).toBe(3);
-      const playing = play([allAtTee(1), stroke(1, 'A'), fix(1, 'A', 3)], { rules: cap3 });
-      expect(holeOf(playing, 'A', 1).finish).toBe('capped');
-      expect(playing.activeBall).toBe('B');
+      const playing = play([allAtTee(1), stroke(1, 'A'), fix(1, 'A', 5), stroke(1, 'A')], {
+        rules: cap3,
+      });
+      expect(holeOf(playing, 'A', 1)).toMatchObject({ strokes: 3, finish: null });
     });
 
     it('ignores a fix that is not a whole number of at least 1 on a finished hole', () => {
@@ -817,10 +811,12 @@ describe('gameState', () => {
       ]);
     });
 
-    it('counts a ball capped on the last hole as finished', () => {
+    it('waits for a ball at the cap on the last hole until it is holed or the round service ends it', () => {
       const cap4: GameRules = { strokeCap: 4 };
-      const four = Array.from({ length: 4 }, () => stroke(3, 'C'));
-      expect(play([fullRound, four], { rules: cap4 }).status).toBe('ended');
+      const five = Array.from({ length: 5 }, () => stroke(3, 'C'));
+      expect(play([fullRound, five], { rules: cap4 }).status).toBe('playing');
+      expect(play([fullRound, five, holed(3, 'C')], { rules: cap4 }).status).toBe('ended');
+      expect(play([fullRound, five, ended()], { rules: cap4 }).status).toBe('ended');
     });
 
     it('ends when the round service ends it, even with a ball still on the course', () => {

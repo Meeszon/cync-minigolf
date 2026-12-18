@@ -9,13 +9,11 @@ export function formatHole(hole: HoleScore): string {
   if (hole.strokes === 0) return hole.finish ? '0>' : '.';
   const mark = hole.holeInOne
     ? '*'
-    : hole.finish === 'capped'
-      ? 'c'
-      : hole.finish === 'left'
-        ? '>'
-        : hole.finish === null
-          ? '~'
-          : '';
+    : hole.finish === 'left'
+      ? '>'
+      : hole.finish === null
+        ? '~'
+        : '';
   return `${hole.strokes}${mark}${hole.fixed ? '!' : ''}`;
 }
 

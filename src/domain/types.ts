@@ -100,7 +100,7 @@ export interface Player {
   claimed: boolean;
 }
 
-export type HoleFinish = 'holed' | 'capped' | 'left';
+export type HoleFinish = 'holed' | 'left';
 
 export interface HoleScore {
   hole: number;
@@ -109,7 +109,6 @@ export interface HoleScore {
   sensed: number;
   finish: HoleFinish | null;
   counted: boolean;
-  capped: boolean;
   holeInOne: boolean;
   fixed: boolean;
 }

@@ -19,7 +19,7 @@ import { cardEvents, courseInPlay } from './courses';
 interface HoleTrack {
   strokes: number;
   sensed: number;
-  finish: 'holed' | 'capped' | null;
+  finish: 'holed' | null;
   holedFirstStroke: boolean;
   holedSeq: number;
   fixed: boolean;
@@ -148,13 +148,6 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
     track.furthest = Math.max(track.furthest, i);
   };
 
-  const capIfReached = (ball: BallId, hole: HoleTrack, i: number) => {
-    if (hole.finish === null && hole.strokes >= rules.strokeCap) {
-      hole.finish = 'capped';
-      fold.lastDone[i] = ball;
-    }
-  };
-
   for (const event of normalize(events)) {
     if (event.type === 'roundEnded') {
       fold.endedByService = true;
@@ -196,7 +189,6 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
       if (!valid || i > track.furthest) continue;
       hole.strokes = Math.min(event.strokes, rules.strokeCap);
       hole.fixed = true;
-      capIfReached(event.ball, hole, i);
       continue;
     }
 
@@ -214,11 +206,10 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
 
     if (event.type === 'stroke') {
       if (hole.finish !== null) continue;
-      hole.strokes += 1;
-      hole.sensed += 1;
+      if (hole.strokes < rules.strokeCap) hole.strokes += 1;
+      if (hole.sensed < rules.strokeCap) hole.sensed += 1;
       fold.lastStroke = { ball: event.ball, hole: i };
       fold.inPlay[i] = event.ball;
-      capIfReached(event.ball, hole, i);
     } else if (event.type === 'ballHoled') {
       if (hole.finish === 'holed') continue;
       if (hole.finish === null) {
@@ -250,7 +241,6 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
         sensed: t.sensed,
         finish,
         counted: finish !== null && t.strokes > 0,
-        capped: finish !== null && t.strokes >= rules.strokeCap,
         holeInOne,
         fixed: t.fixed && t.strokes !== t.sensed,
       };

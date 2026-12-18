@@ -78,6 +78,7 @@ interface VenueBrand {
 }
 
 interface VenueRules {
+  // OPEN: Stroke cap per venue
   strokeCap: number;
   salesTaxPercent: number;
 }
