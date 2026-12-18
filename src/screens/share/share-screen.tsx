@@ -24,10 +24,12 @@ const GRID_CARD: CardIndex = 1;
 
 export interface ShareScreenProps {
   view: ShareView;
+  photo: string | null;
+  onPhoto: (uri: string) => void;
   onClose: () => void;
 }
 
-export function ShareScreen({ view, onClose }: ShareScreenProps) {
+export function ShareScreen({ view, photo, onPhoto, onClose }: ShareScreenProps) {
   const copy = useCopy();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -37,8 +39,6 @@ export function ShareScreen({ view, onClose }: ShareScreenProps) {
 
   const [shown, setShown] = useState<CardIndex>(0);
   const [index, setIndex] = useState<CardIndex>(0);
-  // OPEN: The photo is not kept.
-  const [photo, setPhoto] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const totalsPaper = useRef<HostInstance>(null);
   const holesPaper = useRef<HostInstance>(null);
@@ -84,7 +84,7 @@ export function ShareScreen({ view, onClose }: ShareScreenProps) {
       const result = await pickPhoto();
       if (result.kind === 'noCamera') toast.show(copy.share.noCameraAccess);
       if (result.kind !== 'photo') return;
-      later(() => setPhoto(result.uri), reduceMotion ? 0 : SHARE.photoShowAfter);
+      later(() => onPhoto(result.uri), reduceMotion ? 0 : SHARE.photoShowAfter);
     });
 
   const send = () =>

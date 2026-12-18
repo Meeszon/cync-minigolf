@@ -50,7 +50,9 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 
 async function setup() {
   const v = view();
-  await render(<ShareScreen view={v} onClose={jest.fn()} />, { wrapper });
+  await render(<ShareScreen view={v} photo={null} onPhoto={jest.fn()} onClose={jest.fn()} />, {
+    wrapper,
+  });
   const [frame] = screen.container.queryAll((node) => typeof node.props.onLayout === 'function');
   await act(async () => {
     fireEvent(frame, 'layout', {

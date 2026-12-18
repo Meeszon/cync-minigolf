@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { useGlideScreen } from '@/components/motion';
 import { outOfRound, type RouteState } from '@/navigation/route-state';
+import { keepSharePhoto, useSharePhoto } from '@/navigation/share-photo';
 import { useRound } from '@/round/app-round';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -16,6 +17,7 @@ export function useShareRoute(): RouteState<ShareScreenProps> {
   const round = useRound((s) => s.round);
   const game = useRound((s) => s.game);
   const you = useRound((s) => s.claimedBall);
+  const photo = useSharePhoto();
   const [now] = useState(() => new Date());
   const view = useMemo(
     () => (round && game ? shareView(game, round, you, venue, now) : null),
@@ -25,5 +27,5 @@ export function useShareRoute(): RouteState<ShareScreenProps> {
 
   if (outOfRound(status)) return { kind: 'back' };
   if (!view) return { kind: 'loading' };
-  return { kind: 'ready', glide, props: { view, onClose } };
+  return { kind: 'ready', glide, props: { view, photo, onPhoto: keepSharePhoto, onClose } };
 }
