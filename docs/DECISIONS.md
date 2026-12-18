@@ -82,7 +82,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **A page, not a sheet.** The walkthrough opens it as a page over the round that glides in like a push and back out on close, with the round underneath. Built as its own route (`/group`) pushed over `/round` with the app's Glide, so the round screen stays mounted and keeps up with the game, and the motion is the one every screen change already uses (the stack's 260 ms cross-fade carries the header icons and the nav; the walkthrough's in-circle icon swap is not rebuilt).
 - **Your own name is a field mid-round** (CONTEXT › Names: a phone edits its own player's name and the open seats'). A friend who joined on their own phone stays locked.
 - **An emptied field keeps its old name** during the round (the walkthrough's rule), unlike the onboarding Your group, where an emptied open seat gets its colour back (OPEN: Emptied names). Same names stay allowed, so there is no "Taken".
-- **The round goes on underneath.** A hole in one while the page is up skips its moment (as on Scores), and Results waits until the page is closed (as with Fix a score open; OPEN: Your group open at the round's end).
+- **The round goes on underneath.** A hole in one while the page is up skips its moment (as on Scores), and Results waits until the page is closed (as with Fix a score open).
 - **Round not started's instruction sheet** no longer comes back each time the screen regains focus once it has been put away (coming back from Your group or the dev panel); the (i) brings it back. Before it has been seen it still comes up 420 ms after the screen is back.
 - **One row component for every seat** (`SeatRow` in `GroupList`): a seat claimed live keeps its `PlayerRow`, so the arrival (name and tag up from 4 px, the ball to full) plays. Before, the open seat and the joined row were different components, so the row was remade and the arrival never showed (onboarding Your group too).
 
@@ -176,7 +176,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 - **Three steps, one screen.** Podium, against par and the leaderboard are cards on one stage, all mounted; only the current one shows and takes touches. Next, the step track and a sideways swipe change step; the balls fly between steps (the walkthrough's flyers) and the steps' own dots show in the frame they land, so no frame is empty.
 - **The race comes from the game state.** `game.scores[ball].running` (new) holds the total and vs par after each course hole over the counted holes; a hole that does not count keeps the one before. The screen counts nothing.
 - **The leaderboard's field comes from the round service.** `RoundSession.scoreField()` gives players per total on the course over the last 30 days; the simulator makes one up per course and seed (about 1,100 to 1,450 players). A place in the field is 1 + the players with fewer strokes (`fieldPlace`); the group is not in the field, and tied totals share a place.
-- **Ties share the podium.** Tied players share the place number, the block height and the crown; the headline is "It’s a tie!" for any tie, so it stays on one line. Not designed (OPEN: Ties on the podium).
+- **Ties share the podium.** Tied players share the place number, the block height and the crown; the headline is "It’s a tie!" for any tie, so it stays on one line. Not designed; confirmed as built (owner, 18 Dec).
 - **"You" is the claimed ball.** The leaderboard labels the flag with this phone's ball "You · 12th".
 - **Home, not Save my round.** The last button is the board's post-save "Home": the app has no saving (No Profile, no Save my round). Home and × lead on to Return balls (4.12).
 - **The podium fits short screens** by taking points off the blocks (the same shares, never under 55%) rather than scrolling.
@@ -206,7 +206,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
   - **A build instead of Expo Go:** `maestro test -e APP_ID=<bundle id> -e EXPO_URL= .maestro` (no link: the app has its JS inside). A development build (`expo-dev-client`) also needs `EXPO_URL` set to its dev-client link to load from Metro.
   - **CI** needs an installable simulator build made with `EXPO_PUBLIC_SIM_SPEED=20` and a macOS runner. Not set up; the options are in OPEN: Maestro in CI.
 
-**Spin the ball (Your name, step 4.13.5, 2026-12-07):** the walkthrough's touch and spin (its `spinCtl`), rebuilt. Here until Your name has its own page (OPEN: Spec pages for the onboarding screens).
+**Spin the ball (Your name, step 4.13.5, 2026-12-07):** the walkthrough's touch and spin (its `spinCtl`), rebuilt. The onboarding screens have no spec pages; the code and this entry are the spec (owner, 18 Dec).
 
 - **When.** Only while the ball floats on Your name (the sway): not during the rise, Back, the glide to Your group or back. A finger on the ball itself (its 136 pt spot, lifted with the keyboard) spins it; the name field and the rest of the screen are untouched. The ball stays one image for VoiceOver (no new focus stop).
 - **Drag.** The spot under the finger rolls with it in any direction: a move of d points turns the ball d / radius radians, about the axis across the move. The ball trails the finger a little, as if it has weight (it closes the gap at 16 per second, e^(−16 t)). A finger landing on a coasting or settling ball catches it.
@@ -219,13 +219,13 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 **Results: back and the close warning (step 4.13.4, 2026-12-07):**
 
 - **Back on the later steps.** On against par and the leaderboard the header's × becomes a chevron back ("Back") to the step before, the owner's ask (the walkthrough keeps × on every step). It is the same step change as a swipe back or a tap on the bar, so the flyers and the cross-fade are the same. The icons cross-fade with the header's own swap (`HeaderSwap`, now shared in `components/screen/header-swap.tsx`).
-- **× asks first.** The walkthrough's × opens "Close without saving?" while the round is not saved. The app has no saving, so ours is the same idea without it: the help sheets' style (caps label, lines, no separate title), "Close results" to go on as × did, "Stay" to close the sheet. The line about the balls shows only while they are out (with them in, closing leaves for Join a round). The words are ours (OPEN: Help copy).
+- **× asks first.** The walkthrough's × opens "Close without saving?" while the round is not saved. The app has no saving, so ours is the same idea without it: the help sheets' style (caps label, lines, no separate title), "Close results" to go on as × did, "Stay" to close the sheet. The line about the balls shows only while they are out (with them in, closing leaves for Join a round). The words are ours.
 - **Home does not ask.** The leaderboard's Home is the plain way on; only × (from the podium, before the other steps are seen) asks. In the walkthrough Home is Save my round, which opens a save sheet; the app has none.
-- **"You won’t be able to open these results again"** holds in the app: Return balls has no way back, and leaving for Join lets go of the round. The one exception is a relaunch on Return balls, which comes back on Results (OPEN: Return balls after a relaunch).
+- **"You won’t be able to open these results again"** holds in the app: Return balls has no way back, and leaving for Join lets go of the round. The one exception is a relaunch on Return balls, which comes back on Results (owner, 18 Dec).
 
 **Help sheets and the top-right gap (step 4.13.1 and 4.13.2, 2026-12-07):**
 
-- **One help sheet.** Every header ? opens a `HelpSheet`: the shared `Sheet` with a caps label on top (the instruction sheet's `SheetTitle`), then a few `SheetLine`s that explain themselves, and Got it. No separate title under the label (owner, 7 Dec). The words for every screen are the catalogue's `help` section, `src/copy/en.ts` (OPEN: Help copy). Your group during the round uses it too, with its walkthrough words and the label added, so every ? looks the same.
+- **One help sheet.** Every header ? opens a `HelpSheet`: the shared `Sheet` with a caps label on top (the instruction sheet's `SheetTitle`), then a few `SheetLine`s that explain themselves, and Got it. No separate title under the label (owner, 7 Dec). The words for every screen are the catalogue's `help` section, `src/copy/en.ts`. Your group during the round uses it too, with its walkthrough words and the label added, so every ? looks the same.
 - **Pick your ball, Your name and Your group** show the walkthrough's bare ? (the `question` icon), not Join's circled one; the sheet explains the page that shows (`pageHelp`).
 - **Not started has Help top right.** The walkthrough hides Fix a score until the round is live, which left the corner empty from Your group (which has a ?) to the round's first putt. Help now holds the place and cross-fades to the pen when the round goes live, using the header's own swap; it stays through the first ball's landing.
 - **Sheets cover the header.** The header sits over the content (z 3); the sheet's scrim now goes over it too, as on the boards, so the header's buttons can't be tapped under an open sheet.
@@ -348,7 +348,7 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **The data is generated** until a backend has the venue's history (OPEN: Stats data): a venue's finished rounds per day for 30 days, seeded by venue and date, so a relaunch shows the same numbers. This phone's own finished rounds are added: kept on the phone when a round ends (`src/stats/stats-store.ts`, fed from `round/app-round.ts`), because the round store forgets the round once the phone leaves it for Join. Your group is the phone's last finished round at the venue.
 - **Ranking.** One entry per player's round, by vs par; ties share a place, shown once (a dot on the line after; since 2026-12-15 the number on every tied row, see Course stats per course); on the same score your group comes first, then the earlier round, then player order. The best five others are shown, then your group at its places, with dashed stretches for the rest. The crown goes on the first place-1 row only (the walkthrough's rule; since 2026-12-15 on every 1st place).
 - **Formats.** avg vs par to one decimal with a real minus and no signed zero ("0.0"); a round's vs par "−2", "0", "+4" (the board's, not the round's "E"); counts "1,284", from 10 000 "12.3k".
-- **Shared parts.** The period switch is `SegmentedTabs` in `components/` (Order's category tabs, made generic; Order still has its own copy until it moves over). The crown moved from Results to `components/crown/`. The header follows Order's arrangement (Help right; OPEN: Stats header buttons).
+- **Shared parts.** The period switch is `SegmentedTabs` in `components/` (Order's category tabs, made generic; Order still has its own copy until it moves over). The crown moved from Results to `components/crown/`. The header follows Order's arrangement (Help right).
 - **Motion and haptics.** Counts up from 0 on open (900 ms from 80 ms, ease-out quart), 450 ms between periods; the thumb slides 300 ms; the rail settles on a period change (0.3 → 1, 6 px, 260 ms). Reduce Motion: values just change. One `tick` when the thumb lands on a new period; nothing on open, nav or scroll.
 
 **The nav's centre: the cup (owner, 14 Dec, after a prototype round):** "Dish refined". The centre of every nav is a soft golf cup seen from above, sunk into the ground, with its glyph in it: the hole number in a round, a + on Join, the flag on Return balls. Built as `NavCup` (`components/nav/nav-cup.tsx`); tokens `layout.navCup`, `motion.navPress`.
@@ -372,7 +372,7 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 
 - **The tee decides, never locked.** Sensor events carry their course (`course` on `ballAtTee`, `stroke`, `ballHoled`; the round carries the venue's `courses`). The course in play is the course of the last tee a ball landed on (`courseInPlay`); a tee after `roundEnded` no longer moves it. Its holes and pars score the round, and the app's ground and colours follow it (`groundCourse`: the round's course while in one, the pick outside).
 - **The pick is a preview.** Pick your course sets the ground, the tiles and the round's course until a ball lands on a tee (`startingOn`). When a tee moves the round to the other course, the saved pick follows, so Pick your course opens on it next time (`app-round.ts`).
-- **Each course keeps its own card** (OPEN: Switching course mid-round). A fix goes on the card in play. A coupon earned on either course stays given. The round screen stays mounted (keyed by its balls); the score field is fetched for the course in play.
+- **Each course keeps its own card** (confirmed by the owner, 18 Dec). A fix goes on the card in play. A coupon earned on either course stays given. The round screen stays mounted (keyed by its balls); the score field is fetched for the course in play.
 - **The switch:** every ground cross-fades to the new course's over 700 ms (CSS ease, `motion.ground`; also under Reduce Motion, as a fade); the other theme colours change at once. Mid-round (the round had started) the round screen's toast says "Playing Slate now". No haptic of its own: the tee landing already has one.
 - **Simulator:** it gets the venue's courses (`roundCourses`; Slate's pars are sample: 3 3 2 4 3 3 4 2 3 / 3 4 3 2 4 3 3 4 3, par 56) and tags a sensor event sent without a course with the course the group is on (the phone's pick until a tee). Dev strip on the round and the panel's Sensors · turn: "Fern tee / Slate tee" puts the up ball of that course's card on its tee (the first ball on tee 1 of a card not started).
 - **Fern has 9 holes, Slate 18 (owner, 2026-12-18).** Fern's pars are sample: 2 3 2 3 4 2 3 3 2, par 24. The simulator plays the course the group tees off on (the pick until the first tee), to that course's last hole; the dev strip's 9 / 18 still cuts both courses to at most that many holes.
@@ -505,3 +505,35 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 **A Skia canvas lets go on the web when its screen is out of sight (2026-12-18):** the web stack keeps the screens under the top one mounted, and Chrome keeps at most 16 WebGL contexts, dropping the oldest (a ball goes blank). Pick your ball's 10 canvases stayed alive through the round, so Results went past 16. Every Skia canvas now comes from `@/components/skia-canvas` (lint enforces it): on the web it draws only while its screen is focused and is a plain view of the same size otherwise; its owner stays mounted, so motion state is kept. On iOS it is Skia's own `Canvas`.
 
 **The stroke cap and skipped holes on Scores (owner, 2026-12-18):** at the venue's cap (9) a ball is done with the hole and the turn moves on. A score at the cap carries a quiet "MAX" (small caps, secondary text colour; on Scores after the number, on the In round row under it; no motion, no haptic), and VoiceOver adds "cap reached". `HoleScore.capped` is set from the strokes (finished and at the cap), not from how the hole ended, so a capped hole fixed down loses its mark. On Scores a hole a player left with no strokes shows "–" (VoiceOver: "skipped") so it can be spotted and fixed; a hole not reached yet stays empty.
+
+**Open questions settled by the owner (2026-12-18):** the owner, who is also the designer, confirmed these as built unless a line says otherwise.
+
+- **In round vs par:** a finished row shows that hole's vs par (strokes minus par), not the round's so far.
+- **Hole in one on In round and Scores:** no visible flag. On Scores the solid white tile is the mark; VoiceOver says "Hole in one".
+- **Scores on hole 1:** until hole 1 is settled everyone is 1st with a filled pill.
+- **Ripple colour on Hole in one:** the two ripples keep the player's ball colour.
+- **The same score fixed on two phones:** last fix wins.
+- **Slow or failed fixes:** the hole picker closes at once; a turned-down fix shows a toast and is not retried.
+- **Your group open at the round's end:** Results waits until the page is closed and comes 900 ms after (spec: group-in-round).
+- **Home on Results:** the last button is "Home".
+- **Leaderboard field:** the group is not in the field; "1st" means fewer strokes than everyone in it.
+- **Leaderboard tooltips:** dropped.
+- **"You" on the leaderboard:** only on this phone's claimed ball; with no ball claimed there is no "You".
+- **Ties on the podium and the share cards:** as built (specs: results, share).
+- **The shared image:** the paper only, no background.
+- **A skipped hole on the share grid:** "–", as on Scores.
+- **Return balls after a relaunch:** the app comes back on Results; Home brings Return balls back (spec: return-balls).
+- **Join's camera after typing:** stays off until the window is tapped.
+- **Not started header:** the ? sits in Fix a score's place until the round is live (spec: in-round).
+- **Waiting for the ball:** the look as built (spec: in-round).
+- **The aced ball's next turn:** it fades back in on the tee as the moment ends, without the roll.
+- **Switching course mid-round:** each course keeps its own card. A switch before any score just changes course. A switch mid-round (Fern 5 over to Slate) starts Slate's card where its balls land (usually hole 1); Fern's scores are kept, not counted, and come back if the group returns to Fern (a stray ball on the other tee costs nothing). Results, Share and Stats show the card the round ended on. A hole in one celebrated on one course is not celebrated again for the same ball and hole number on the other. A round that ended by itself (every ball done) still moves if a ball lands on the other course's tee before `roundEnded`.
+- **Slate's island shadow:** obsolete; new island images replaced it.
+- **Stats header buttons:** as built (spec: stats).
+- **Hole stats and the strip outside a round:** gone for good.
+- **Stats ground per course:** the ground keeps its own course's colours, whatever course Stats shows.
+- **Stats opening period:** Today, else Week, else Month.
+- **Empty period:** zeros and "No rounds finished yet today." in the rail.
+- **PAR's ground before a pick:** Fern's ground, with the derived sheet tones and cup colours (spec: pick-course).
+- **Help copy:** as written in the catalogue for now; the owner tunes it on the phone.
+- **Spec pages for the onboarding screens:** none; the code is the spec for Join, Pick your ball, Your name and Your group.

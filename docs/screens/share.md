@@ -112,4 +112,4 @@ labels.
   phone's own (the chat is whichever app the player picks).
 - The walkthrough's card is laid down on the page as a layer over Results; here it is its own page
   with the same glide.
-- Ties are not designed (OPEN: Ties on the share cards).
+- Ties are not designed; as built (owner, 18 Dec).

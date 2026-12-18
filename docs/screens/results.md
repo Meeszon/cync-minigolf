@@ -136,6 +136,6 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
   does not ask (see DECISIONS).
 - The walkthrough's Results header keeps the × on every step; the chevron back on the later
   steps is the owner's (7 Dec).
-- The leaderboard's tooltips (a tap on a bar) are not built.
+- The leaderboard's tooltips (a tap on a bar) are dropped (owner, 18 Dec).
 - Ties are not designed: tied players share the place number, the block height and the crown
-  (OPEN: Ties on the podium).
+  (owner, 18 Dec).

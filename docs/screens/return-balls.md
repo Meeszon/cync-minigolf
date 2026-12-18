@@ -26,7 +26,7 @@ The screen counts nothing. `src/screens/return-balls/return-balls-view.ts` words
   left where the designs had Profile (DECISIONS: No Profile, no Save my round), Help (the small ?)
   on the right. Help opens the `HelpSheet`: RETURN BALLS, then
   "Bring every ball back to the front desk. They check them in." / "Once they have, your
-  round is closed and this phone is ready for the next one." (OPEN: Help copy).
+  round is closed and this phone is ready for the next one."
 - **Content**: between the header's bottom and 16 over the nav, centred as one column, 28 between
   the balls and the title block.
 - **Balls**: `FlatBall`s (the seat print, as on Pick your ball) in one row, 64 wide up to four, 54
@@ -52,7 +52,7 @@ The screen counts nothing. `src/screens/return-balls/return-balls-view.ts` words
   goes straight to Join a round.
 - Out of the round (left from the dev panel): back to Join a round.
 - A relaunch while here comes back on Results (the round is still joined); Home brings this screen
-  back (OPEN: Return balls after a relaunch).
+  back (owner, 18 Dec).
 
 ## Differences
 

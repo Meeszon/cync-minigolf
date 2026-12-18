@@ -59,4 +59,4 @@ One value, `pos` = scroll x / slot, drives it all on the UI thread, 1:1 with the
 - The board's islands are 250 wide (contain in 250 × 292, so about 224 of island) with drift 80; on the phone that left little island and, unsized, the image ran off the right edge (13 mini, 15 Dec). The app fits the island to the width instead, peek 20.
 - The board settles with a critically damped spring; the app uses the native snap (same feel, keeps the flick).
 - The islands' gentle bob in the canvas CSS is not applied on the board, so not built.
-- Sheet tones and the cup's colours per course are derived, not designed (OPEN: PAR's ground before a pick).
+- Sheet tones and the cup's colours per course are derived, not designed; confirmed (owner, 18 Dec).

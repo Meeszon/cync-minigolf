@@ -27,7 +27,6 @@ interface StatsHeaderProps {
   onHelp: () => void;
 }
 
-// OPEN: Stats header buttons
 export function StatsHeader({ scrollY, course, titleRef, buttonRef, onHelp }: StatsHeaderProps) {
   const copy = useCopy();
   const theme = useTheme();

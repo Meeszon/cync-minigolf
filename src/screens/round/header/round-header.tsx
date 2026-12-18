@@ -34,7 +34,6 @@ export function RoundHeader({
   const copy = useCopy();
   const editing = fix.open;
   const shownHole = editing ? fix.view.hole : hole;
-  // OPEN: Not started header.
   return (
     <ScreenHeader
       left={

@@ -77,6 +77,5 @@ export const par: Venue = {
   // OPEN: Sales tax
   rules: { strokeCap: 9, salesTaxPercent: 8 },
   features: { order: true, coupon: true, stats: true },
-  // OPEN: Switching course mid-round
   courses: [fern, slate],
 };

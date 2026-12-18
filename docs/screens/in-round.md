@@ -28,7 +28,7 @@ Every number on the screen comes from `gameState` (`src/domain`). The screen cou
 | A row's strokes, the live ball's count | `game.scores[ball].holes[currentHole].strokes` |
 | A row is done with the hole (dimmed, vs par shown) | that hole's `finish !== null` |
 | A row's "max" mark | that hole's `capped` (strokes at the venue's cap) |
-| A row's vs par | that hole's `strokes − par` (the walkthrough's `vpRow`; OPEN: In round vs par) |
+| A row's vs par | that hole's `strokes − par` (the walkthrough's `vpRow`; owner, 18 Dec) |
 | Names and initials | `game.players` |
 | Holes in one | `game.holesInOne` (a new entry plays the moment, see below) |
 | Ball colours | `round.balls[].colorName` → `ballColors` |
@@ -211,7 +211,7 @@ two halves, with the wait (6a) between them, unless the next ball was already pu
 ### 6a. Waiting for the ball on the tee (`activeOnTee: false`)
 
 When the ball in play is done, the next ball is up but not in play until it is put on the tee.
-Not designed (OPEN: Waiting for the ball); built from Round not started's parts, so every turn
+Not designed; the look built here is confirmed (owner, 18 Dec). Built from Round not started's parts, so every turn
 starts like the round did.
 
 - **The ball that played rolls off** to the left (0 → −54°, 760 ms, as in 6) and the ball after
@@ -448,7 +448,7 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
   button; the walkthrough (and the In round board) show the Your group button and the pen,
   hidden until the round is live. Built as the walkthrough, but with the ? (the instruction
   video) in the pen's place until then (the owner: no empty top right between Your group and
-  the round). OPEN: Not started header.
+  the round). Confirmed (owner, 18 Dec).
 - **Not started's label** (owner, 14 Dec, newer than the boards): the boards' sentence under the
   tee and the (i) in it are gone; the label is a tee wait's, "Who's first?".
 - **Not started zoom**: the All screens Not started boards draw the tee and the dial 1.1× larger

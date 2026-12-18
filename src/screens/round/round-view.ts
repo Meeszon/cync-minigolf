@@ -74,7 +74,6 @@ export function roundView(game: GameState, round: Round): RoundView {
       color: colorOf(ball).fill,
       value,
       valueLabel,
-      // OPEN: In round vs par.
       note: done && score && strokes > 0 ? t().scores.vsPar(strokes - score.par) : null,
       done,
       bold: isLive,

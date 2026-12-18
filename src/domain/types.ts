@@ -153,7 +153,6 @@ export interface GameState {
   players: Player[];
   currentHole: number | null;
   activeBall: BallId | null;
-  // OPEN: Waiting for the ball (false shows who's up with an empty spot)
   activeOnTee: boolean;
   upNext: BallId[];
   turnOrder: BallId[];

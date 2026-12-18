@@ -56,7 +56,6 @@ export const en = {
     roundOver: (played: number, holes: number) => `Your round, ${played} of ${holes} holes played`,
   },
 
-  // OPEN: Help copy, written by us, for the designer and venue to confirm.
   help: {
     join: {
       label: 'Join a round',
@@ -570,7 +569,6 @@ export const en = {
         `Total strokes of ${plural(size, { one: '# player', other: '# players' })} here in the last ${days} days. ${players.join('; ')}.`,
     },
 
-    // OPEN: Help copy (the close warning), written by us, for the designer and venue to confirm.
     close: {
       title: 'Close results?',
       gone: 'You won’t be able to open these results again.',

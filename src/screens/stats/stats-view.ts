@@ -26,7 +26,6 @@ export function statsHistory(
   return { rounds: [...venueRounds, ...mine], yourGroup: lastRound(mine)?.id };
 }
 
-// OPEN: Stats opening period
 export function openingPeriod(history: StatsHistory, now: number, course?: CourseId): Period {
   return (
     PERIOD_ORDER.find(
