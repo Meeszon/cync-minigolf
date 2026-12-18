@@ -13,7 +13,7 @@ import { cssGradient } from '@/components/ground';
 import { glideStackOptions } from '@/components/motion';
 import { ErrorView } from '@/components/screen/error-view';
 import { LoadingView } from '@/components/screen/loading-view';
-import { removePageSplash } from '@/components/screen/page-splash';
+import { paintPage, removePageSplash } from '@/components/screen/page-splash';
 import { SafeArea } from '@/components/screen/safe-area';
 import { DevTools } from '@/dev/dev-tools';
 import { reportError } from '@/monitoring/report-error';
@@ -34,9 +34,11 @@ export const unstable_settings = { anchor: 'index' };
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   const copy = useCopy();
   const venueId = useVenueStore((state) => state.venueId);
+  const picked = useCourse((state) => state.courseId);
+  const round = useRound((state) => state.round);
   useEffect(() => reportError(error), [error]);
   return (
-    <ThemeProvider venue={venues[venueId]}>
+    <ThemeProvider venue={withCourse(venues[venueId], groundCourse(round, picked))}>
       <ErrorView
         title={copy.error.title}
         line={copy.error.line}
@@ -58,6 +60,8 @@ export default function RootLayout() {
     () => (loaded && courseReady ? withCourse(loaded, courseId) : null),
     [courseId, courseReady, loaded],
   );
+  const waiting = useMemo(() => withCourse(venues[venueId], courseId), [courseId, venueId]);
+  const shownGround = (venue ?? waiting).brand.gradients.ground;
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -80,11 +84,20 @@ export default function RootLayout() {
     void roundStore.getState().resume();
   }, []);
 
-  useEffect(removePageSplash, []);
+  useEffect(() => {
+    if (courseReady) paintPage(shownGround);
+  }, [courseReady, shownGround]);
+
+  useEffect(() => {
+    if (courseReady) removePageSplash();
+  }, [courseReady]);
+
+  // The saved course decides the ground: until it is read, the splash stays up.
+  if (!courseReady) return null;
 
   if (!venue) {
     return (
-      <ThemeProvider venue={venues[venueId]}>
+      <ThemeProvider venue={waiting}>
         <LoadingView mark />
       </ThemeProvider>
     );

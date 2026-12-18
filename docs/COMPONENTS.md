@@ -13,7 +13,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 
 - `Screen`: `screen/screen.tsx`, `ground.tsx`. The venue's gradient ground behind every screen.
 - `useScreenSize`, `useScreenInsets`: `screen/use-screen-size.ts` over `theme/screen-size.ts`. The screen against the mini (insets with their floor, `roomY`, `scale`) with `grow` and `spread` (DECISIONS › Screen sizes); `SafeArea` (`screen/safe-area(.web).tsx`) measures the web's insets.
-- `LoadingView`: `screen/loading-view.tsx`. The ground while something loads (a route resuming); `mark` adds the venue's mark, as the web page's static splash (`public/index.html`) shows it, which `removePageSplash` (`screen/page-splash.web.ts`) takes away once the app draws.
+- `LoadingView`: `screen/loading-view.tsx`. The ground while something loads (a route resuming); `mark` adds the venue's mark, as the web page's static splash (`public/index.html`) shows it, which `removePageSplash` (`screen/page-splash.web.ts`) takes away once the app draws; `paintPage` gives the page (overscroll, theme colour, the next load's splash) the ground on show.
 - `ErrorView`: `screen/error-view.tsx`. A calm stop on the ground with a Try again; the root layout's `ErrorBoundary` shows it (words in the catalogue's `error`) and reports through `src/monitoring/report-error.ts`.
 - `ScreenHeader`: `screen/screen-header.tsx`. Header row: round button each side, title between; title swaps, title-as-switch with a chevron that turns over (`open`), and a page beside's title gliding in sideways (`sideTitle` + `onSide`, Scores).
 - `HeaderSwap`: `screen/header-swap.tsx`. Two header buttons in one place, cross-fading. Join, Round, Results.

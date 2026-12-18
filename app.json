@@ -40,7 +40,8 @@
           "isAccessMediaLocationEnabled": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      ["expo-splash-screen", { "backgroundColor": "#186E49" }]
     ],
     "experiments": {
       "typedRoutes": true,
