@@ -59,6 +59,22 @@ describe('JoinScreen', () => {
     expect(onJoined).toHaveBeenCalledTimes(1);
   });
 
+  it('types in the code a receipt link brought, without the camera, and joins', async () => {
+    const join = jest.fn(async () => 'joined' as const);
+    const onJoined = jest.fn();
+    const onLinkTaken = jest.fn();
+    await render(
+      <JoinScreen join={join} onJoined={onJoined} linkCode="4821" onLinkTaken={onLinkTaken} />,
+      { wrapper: providersFor() },
+    );
+    expect(onLinkTaken).toHaveBeenCalledTimes(1);
+    expect(join).toHaveBeenCalledWith('4821');
+
+    await wait(JOIN_TIMING.scanLock + 3 * JOIN_TIMING.scanDigit + JOIN_TIMING.scanVerdict);
+    await wait(JOIN_TIMING.next);
+    expect(onJoined).toHaveBeenCalledTimes(1);
+  });
+
   it('says so on a wrong code, empties the boxes and takes a new code', async () => {
     const join = jest.fn(
       async (code: string) => (code === '4821' ? 'joined' : 'wrongCode') as JoinStatus,

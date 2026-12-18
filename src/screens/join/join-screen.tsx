@@ -33,6 +33,8 @@ export interface JoinScreenProps {
   onStats?: () => void;
   orderBadge?: boolean;
   cameraLive?: boolean;
+  linkCode?: string | null;
+  onLinkTaken?: () => void;
 }
 
 export function JoinScreen({
@@ -42,6 +44,8 @@ export function JoinScreen({
   onStats,
   orderBadge,
   cameraLive = true,
+  linkCode = null,
+  onLinkTaken,
 }: JoinScreenProps) {
   const copy = useCopy();
   const theme = useTheme();
@@ -52,11 +56,17 @@ export function JoinScreen({
   const { state } = flow;
   const camera = useCamera(flow.cameraOn, flow.cameraOff);
   const help = useHelpSheet();
-  const { cameraOff } = flow;
+  const { cameraOff, linked } = flow;
 
   useEffect(() => {
     if (!cameraLive) cameraOff();
   }, [cameraLive, cameraOff]);
+
+  useEffect(() => {
+    if (!linkCode) return;
+    onLinkTaken?.();
+    linked(linkCode);
+  }, [linkCode, linked, onLinkTaken]);
 
   const headerBottom = useHeaderBottom();
   const navSpace = useBottomNavSpace();

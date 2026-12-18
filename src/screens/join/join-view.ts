@@ -21,6 +21,7 @@ export type JoinAction =
   | { type: 'digit'; digit: string }
   | { type: 'delete' }
   | { type: 'scanned' }
+  | { type: 'linked' }
   | { type: 'scanTyped'; value: string }
   | { type: 'verdict'; result: 'joined' | JoinError }
   | { type: 'retry' }
@@ -68,6 +69,10 @@ export function joinReducer(state: JoinState, action: JoinAction): JoinState {
     case 'scanned':
       if (state.mode !== 'scan' || !state.cameraOn || state.busy || state.accepted) return state;
       return { ...state, locked: true, busy: true, value: '', error: null };
+
+    case 'linked':
+      if (state.mode !== 'scan' || state.busy || state.accepted) return state;
+      return { ...state, cameraOn: false, locked: true, busy: true, value: '', error: null };
 
     case 'scanTyped':
       return state.locked ? { ...state, value: action.value } : state;

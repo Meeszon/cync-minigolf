@@ -72,14 +72,8 @@ export function useJoin({ join, onJoined, reduceMotion }: UseJoinOptions) {
     [check, send],
   );
 
-  const scanned = useCallback(
-    (data: string) => {
-      const last = rejected.current;
-      if (last && last.data === data && Date.now() - last.at < JOIN_TIMING.scanRetry) return;
-      const { before, after } = send({ type: 'scanned' });
-      if (after === before) return;
-
-      const code = joinCodeFromQr(data) ?? '';
+  const typeIn = useCallback(
+    (code: string, onWrong?: () => void) => {
       const typed = code.length;
       for (let i = 1; i <= typed; i++) {
         later(JOIN_TIMING.scanLock + (i - 1) * JOIN_TIMING.scanDigit, () =>
@@ -90,11 +84,30 @@ export function useJoin({ join, onJoined, reduceMotion }: UseJoinOptions) {
         JOIN_TIMING.scanLock +
         Math.max(0, typed - 1) * JOIN_TIMING.scanDigit +
         JOIN_TIMING.scanVerdict;
-      void check(code, verdictAt, () => {
+      void check(code, verdictAt, onWrong);
+    },
+    [check, later, send],
+  );
+
+  const scanned = useCallback(
+    (data: string) => {
+      const last = rejected.current;
+      if (last && last.data === data && Date.now() - last.at < JOIN_TIMING.scanRetry) return;
+      const { before, after } = send({ type: 'scanned' });
+      if (after === before) return;
+      typeIn(joinCodeFromQr(data) ?? '', () => {
         rejected.current = { data, at: Date.now() };
       });
     },
-    [check, later, send],
+    [send, typeIn],
+  );
+
+  const linked = useCallback(
+    (code: string) => {
+      const { before, after } = send({ type: 'linked' });
+      if (after !== before) typeIn(code);
+    },
+    [send, typeIn],
   );
 
   const retry = useCallback(() => {
@@ -112,5 +125,6 @@ export function useJoin({ join, onJoined, reduceMotion }: UseJoinOptions) {
     deleteDigit: useCallback(() => send({ type: 'delete' }), [send]),
     digit,
     scanned,
+    linked,
   };
 }

@@ -115,6 +115,13 @@ describe('joinReducer', () => {
     expect(joinReducer(locked, { type: 'scanTyped', value: '48' }).value).toBe('48');
   });
 
+  it('takes a link without the camera, but not while typing', () => {
+    expect(run({ type: 'linked' })).toMatchObject({ locked: true, busy: true, cameraOn: false });
+    expect(run({ type: 'cameraOn' }, { type: 'linked' }).cameraOn).toBe(false);
+    const typing = run({ type: 'openCode' });
+    expect(joinReducer(typing, { type: 'linked' })).toBe(typing);
+  });
+
   it('unlocks after a wrong scan', () => {
     const state = run(
       { type: 'cameraOn' },

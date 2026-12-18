@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useGlideScreen } from '@/components/motion';
 import { firstPickRoute } from '@/navigation/course-flow';
+import { joinLink, takeJoinLink, useJoinLink } from '@/navigation/join-link';
 import type { Ready } from '@/navigation/route-state';
 import { useOpenStats } from '@/navigation/use-open-stats';
 import { useOrderCover } from '@/navigation/use-order-cover';
@@ -20,6 +21,9 @@ export function useJoinRoute(): JoinRoute {
   const glide = useGlideScreen();
   const navigation = useNavigation();
   const status = useRound((s) => s.joinStatus);
+  const joinedCode = useRound((s) => s.joinCode);
+  const link = useJoinLink();
+  const linkIsThisRound = status === 'joined' && link === joinedCode;
   const joiningHere = useRef(false);
   const [fresh, setFresh] = useState(0);
   const [cameraLive, setCameraLive] = useState(true);
@@ -37,10 +41,16 @@ export function useJoinRoute(): JoinRoute {
   const onStats = useOpenStats(glide);
   const order = useOrderCover(glide, onStats);
 
+  useEffect(() => {
+    if (linkIsThisRound) takeJoinLink();
+  }, [linkIsThisRound]);
+
   // The pick screens go under the round, so its group button has them to go back to.
   useEffect(() => {
     if (status === 'idle') joiningHere.current = false;
-    if (status === 'joined' && !joiningHere.current && navigation.isFocused()) {
+    const pending = joinLink.getState().code;
+    const linkedElsewhere = pending !== null && pending !== roundStore.getState().joinCode;
+    if (status === 'joined' && !joiningHere.current && !linkedElsewhere && navigation.isFocused()) {
       const entered = roundStore.getState().enteredRound;
       router.push(pickFirst);
       if (entered && pickFirst !== '/pick-ball') router.push('/pick-ball');
@@ -93,6 +103,8 @@ export function useJoinRoute(): JoinRoute {
       onStats,
       orderBadge: couponWaits,
       cameraLive: cameraLive && !order.covered,
+      linkCode: linkIsThisRound ? null : link,
+      onLinkTaken: takeJoinLink,
     },
   };
 }

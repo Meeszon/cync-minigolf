@@ -113,6 +113,10 @@ export default function RootLayout() {
                 name="order"
                 options={{ presentation: 'transparentModal', animation: 'none' }}
               />
+              <Stack.Screen
+                name="j/[code]"
+                options={{ presentation: 'transparentModal', animation: 'none' }}
+              />
               <Stack.Screen name="results" options={glide} />
               <Stack.Screen name="share" options={glide} />
               <Stack.Screen name="return-balls" options={glide} />
