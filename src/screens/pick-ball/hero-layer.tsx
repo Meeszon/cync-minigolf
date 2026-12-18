@@ -1,4 +1,3 @@
-import { Canvas } from '@shopify/react-native-skia';
 import type { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -6,6 +5,7 @@ import Animated from 'react-native-reanimated';
 
 import { useCopy } from '@/copy';
 import { Ball, type BallArt, type BallSpot } from '@/components/ball';
+import { Canvas } from '@/components/skia-canvas';
 import { useTheme } from '@/theme/theme-provider';
 
 import { ColorRing } from './color-ring';

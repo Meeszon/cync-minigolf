@@ -1,7 +1,8 @@
-import { Canvas, Group, LinearGradient, Path, Rect, Skia, vec } from '@shopify/react-native-skia';
+import { Group, LinearGradient, Path, Rect, Skia, vec } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
+import { Canvas } from '../skia-canvas';
 import { CROWN_BOX, CROWN_GOLD, CROWN_PATH, crownHeight } from './crown-shape';
 
 const SHINE = { from: -14, travel: 64, width: 12 };

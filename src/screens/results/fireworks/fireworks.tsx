@@ -1,5 +1,4 @@
 import {
-  Canvas,
   ClipOp,
   PaintStyle,
   Picture,
@@ -10,6 +9,8 @@ import {
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import { useDerivedValue, useFrameCallback, useSharedValue } from 'react-native-reanimated';
+
+import { Canvas } from '@/components/skia-canvas';
 
 import { FIREWORKS, sparkAt, sparkLook, streakAt, type FireworksPlan } from './fireworks-plan';
 

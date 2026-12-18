@@ -46,6 +46,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 
 ## Balls and the dial
 
+- `Canvas`: `skia-canvas(.web).tsx`. Every Skia canvas comes from here (lint enforces it); on the web it lets go of its WebGL context while its screen is not the focused one, as Chrome keeps only 16 alive.
 - `Ball`: `ball/ball.tsx` (shader, prints, poses and motions alongside in `ball/`). The 3D Skia ball.
 - `preloadBallArt` + `BallWarmup`: `ball/ball-art.ts`, `ball/ball-warmup.tsx`. Make the ball art and warm the GPU while Join is up, so Pick your ball never waits.
 - Glyph prints: `ball/glyphs.ts` (the initial is `initialOf` in `src/domain`). A putt count or initial printed on a ball in the venue's display font ("0" is the logo).

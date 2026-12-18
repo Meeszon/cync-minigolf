@@ -1,4 +1,3 @@
-import { Canvas } from '@shopify/react-native-skia';
 import { useIsFocused } from 'expo-router';
 import {
   forwardRef,
@@ -23,6 +22,7 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { glyphPrint, restingPose, type BallArt, type BallPose } from '../ball';
 import { ballRotation } from '../ball/sphere';
+import { Canvas } from '../skia-canvas';
 import { dialPoint, rollPerDegree, yawAt, type DialSpot } from './dial-layout';
 import {
   newTrack,

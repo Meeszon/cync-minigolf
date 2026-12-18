@@ -1,8 +1,8 @@
-import { Canvas } from '@shopify/react-native-skia';
 import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
+import { Canvas } from '../skia-canvas';
 import { Ball } from './ball';
 import { useBallArt } from './ball-art';
 import { restingPose } from './pose';

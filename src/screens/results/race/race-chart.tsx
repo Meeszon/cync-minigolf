@@ -1,6 +1,5 @@
 import {
   BlendMode,
-  Canvas,
   ClipOp,
   PaintStyle,
   Picture,
@@ -15,6 +14,7 @@ import { useAnimatedReaction, useDerivedValue, type SharedValue } from 'react-na
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { BallDot } from '@/components/ball/ball-dot';
+import { Canvas } from '@/components/skia-canvas';
 import { ThemedText } from '@/components/themed-text';
 
 import { RESULTS } from '../results-layout';

@@ -1,10 +1,11 @@
-import { BlurMask, Canvas, Circle, Group, Oval, Rect } from '@shopify/react-native-skia';
+import { BlurMask, Circle, Group, Oval, Rect } from '@shopify/react-native-skia';
 import { memo, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import { Ball, glyphPrint, type BallArt, type BallPose } from '@/components/ball';
 import { DIAL_PRINT_SCALE } from '@/components/dial/ball-dial';
+import { Canvas } from '@/components/skia-canvas';
 import { useTheme } from '@/theme/theme-provider';
 
 import { holeInOneColors } from './hole-in-one-layout';

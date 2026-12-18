@@ -46,6 +46,12 @@ const noFlexZero = {
   message:
     'No flex: 0. The web reads it as a zero flex basis, which drops the width; leave flex out.',
 };
+const oneCanvasHome = {
+  selector:
+    "ImportDeclaration[source.value='@shopify/react-native-skia'] > ImportSpecifier[imported.name='Canvas']",
+  message:
+    'Canvas comes from @/components/skia-canvas, which lets the web drop the WebGL contexts of screens out of sight.',
+};
 const wordsFromTheCatalogue = [
   {
     selector: 'JSXText[value=/[A-Za-z]/]',
@@ -137,6 +143,7 @@ module.exports = defineConfig([
         noWorkletDefaults,
         ariaState,
         noFlexZero,
+        oneCanvasHome,
       ],
     },
   },
@@ -150,6 +157,7 @@ module.exports = defineConfig([
         noWorkletDefaults,
         ariaState,
         noFlexZero,
+        oneCanvasHome,
         ...wordsFromTheCatalogue,
       ],
     },
