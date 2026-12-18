@@ -9,15 +9,20 @@ const ALLOWED: { text: RegExp; why: string }[] = [
   },
 ];
 
+const RECEIPT_LINK = /^\/j\/[^/]+\/?$/;
+
+const isPagePath = (url: URL) => url.pathname !== '/' && !/\.\w+$/.test(url.pathname);
+
 interface Problem {
   kind: string;
   text: string;
   where: string;
 }
 
-export const test = base.extend<{ app: Page; start: string }>({
+export const test = base.extend<{ app: Page; start: string; opensApp: boolean }>({
   start: ['/', { option: true }],
-  app: async ({ page, start }, run, testInfo) => {
+  opensApp: [true, { option: true }],
+  app: async ({ page, start, opensApp }, run, testInfo) => {
     const problems: Problem[] = [];
     const onConsole = (message: ConsoleMessage) => {
       const kind = message.type();
@@ -32,16 +37,17 @@ export const test = base.extend<{ app: Page; start: string }>({
       problems.push({ kind: 'pageerror', text: error.stack ?? error.message, where: '' }),
     );
 
-    // `expo serve` has no single-page fallback, which a real host gives every path.
-    if (start !== '/') {
-      await page.route(start, async (route) =>
-        route.fulfill({
-          response: await route.fetch({ url: new URL('/', route.request().url()).href }),
-        }),
-      );
-    }
+    // `expo serve` has no rewrites, which a real host gives these paths.
+    await page.route(isPagePath, async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const url = new URL(route.request().url());
+      const served = RECEIPT_LINK.test(url.pathname) ? '/join-link.html' : '/';
+      await route.fulfill({ response: await route.fetch({ url: new URL(served, url).href }) });
+    });
     await page.goto(start);
-    await expect(page.getByTestId('join-screen')).toBeVisible({ timeout: 30_000 });
+    if (opensApp) {
+      await expect(page.getByTestId('join-screen')).toBeVisible({ timeout: 30_000 });
+    }
     await run(page);
 
     if (problems.length > 0) {

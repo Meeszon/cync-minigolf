@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { parseArgs } from 'node:util';
@@ -82,7 +83,15 @@ function escapeHtml(value) {
 }
 
 const isCode = (code) => /^\d{4}$/.test(code);
-const webUrl = (code, metroPort) => `http://${host}:${metroPort}/j/${code}`;
+const linkUrl = (code) => `http://${host}:${port}/j/${code}`;
+const metroOrigin = (metroPort) => `http://${host}:${metroPort ?? DEFAULT_METRO_PORT}`;
+const expoGoUrl = (metroPort) => `exp://${host}:${metroPort ?? DEFAULT_METRO_PORT}/--/j/{code}`;
+const PUBLIC = new URL('../public/', import.meta.url);
+const PUBLIC_FILES = {
+  '/favicon.svg': 'image/svg+xml',
+  '/fonts/unbounded-400-latin.woff2': 'font/woff2',
+  '/fonts/lexend-400-latin.woff2': 'font/woff2',
+};
 const NO_METRO = "Metro isn't running — start it with npm start";
 
 function page(title, style, body) {
@@ -130,10 +139,7 @@ const receiptStyle = `
 `;
 
 async function receiptPage(code, metroPort) {
-  const qr = await QRCode.toString(webUrl(code, metroPort ?? DEFAULT_METRO_PORT), {
-    type: 'svg',
-    margin: 1,
-  });
+  const qr = await QRCode.toString(linkUrl(code), { type: 'svg', margin: 1 });
   const now = new Date();
   const date = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -172,6 +178,20 @@ async function receiptPage(code, metroPort) {
   return page(`Receipt · round ${code}`, receiptStyle, body);
 }
 
+// The receipt link page as a host serves it, sending on to Metro: Expo Go stands in for the App Clip.
+async function linkPage(metroPort) {
+  const html = await readFile(new URL('join-link.html', PUBLIC), 'utf8');
+  return html
+    .replace(
+      'name="app-clip-url" content=""',
+      `name="app-clip-url" content="${escapeHtml(expoGoUrl(metroPort))}"`,
+    )
+    .replace(
+      'name="web-app" content=""',
+      `name="web-app" content="${escapeHtml(metroOrigin(metroPort))}"`,
+    );
+}
+
 function send(response, status, html, headers = {}) {
   response.writeHead(status, {
     'Content-Type': 'text/html; charset=utf-8',
@@ -189,6 +209,15 @@ const server = createServer(async (request, response) => {
       const asked = url.searchParams.get('code') ?? '';
       if (!isCode(asked)) return send(response, 302, '', { Location: `/?code=${freshCode()}` });
       return send(response, 200, await receiptPage(asked, await findMetro()));
+    }
+    if (/^\/j\/[^/]+\/?$/.test(url.pathname)) {
+      return send(response, 200, await linkPage(await findMetro()));
+    }
+    const type = PUBLIC_FILES[url.pathname];
+    if (type) {
+      const file = await readFile(new URL(`.${url.pathname}`, PUBLIC));
+      response.writeHead(200, { 'Content-Type': type });
+      return response.end(file);
     }
     return send(response, 404, 'Not found');
   } catch (error) {

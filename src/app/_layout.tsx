@@ -61,7 +61,7 @@ export default function RootLayout() {
     [courseId, courseReady, loaded],
   );
   const waiting = useMemo(() => withCourse(venues[venueId], courseId), [courseId, venueId]);
-  const shownGround = (venue ?? waiting).brand.gradients.ground;
+  const shownBrand = (venue ?? waiting).brand;
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -85,8 +85,8 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (courseReady) paintPage(shownGround);
-  }, [courseReady, shownGround]);
+    if (courseReady) paintPage(shownBrand.gradients.ground, shownBrand.colors);
+  }, [courseReady, shownBrand]);
 
   useEffect(() => {
     if (courseReady) removePageSplash();

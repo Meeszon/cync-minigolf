@@ -57,13 +57,6 @@ export const en = {
   },
 
   help: {
-    joinLink: {
-      label: 'Your round',
-      lines: [
-        'The App Clip is a small part of the app that opens straight from this link on an iPhone, with nothing to install.',
-        'If you’d rather stay here, go on in the browser. It’s the same round either way.',
-      ],
-    },
     join: {
       label: 'Join a round',
       lines: [
@@ -158,12 +151,6 @@ export const en = {
     scanInstead: 'Scan the QR instead',
     wrongCode: "That code doesn't match a round. Check your receipt.",
     accepted: 'Code accepted. Joining the round.',
-  },
-
-  joinLink: {
-    line: 'Open your round in the App Clip, or go on right here.',
-    openRound: 'Open round',
-    browser: 'Continue in browser',
   },
 
   pickBall: {

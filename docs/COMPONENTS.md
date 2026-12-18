@@ -34,8 +34,8 @@ Paths below are under `src/components/` unless they start with `screens/`.
 ## Buttons and inputs
 
 - `PressableScale`: `buttons/pressable-scale.tsx`. The shared press feedback under every button.
-- `PrimaryButton`: `buttons/primary-button.tsx`. White pill; dimmed state still takes a tap so the screen can say what is missing. `labelContent` draws a label driven from outside (Pick your course's scroll-driven cross-fade) while `label` stays what VoiceOver reads. `href` makes it a link (an `<a>` on the web), the receipt link page's Open round.
-- `TextButton`: `buttons/text-button.tsx`. Label-only quiet button. HIO, Results, the receipt link page.
+- `PrimaryButton`: `buttons/primary-button.tsx`. White pill; dimmed state still takes a tap so the screen can say what is missing. `labelContent` draws a label driven from outside (Pick your course's scroll-driven cross-fade) while `label` stays what VoiceOver reads.
+- `TextButton`: `buttons/text-button.tsx`. Label-only quiet button. HIO, Results.
 - `RoundIconButton`: `buttons/round-icon-button.tsx`. 44 px round icon button; `variant="white"` for Fix's Done; `tint` lays an (animated) fill and edge over the look, e.g. mixing between two grounds.
 - `Pill`: `pill.tsx`. Small rounded label, filled or clear. Scores.
 - `SegmentedTabs`: `segmented-tabs.tsx`. A row of tabs with the sliding white thumb and an ink copy of the labels clipped to it (Order's category tabs, made generic). Stats.
