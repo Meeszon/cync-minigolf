@@ -67,8 +67,8 @@ the bottom. On the 13 mini (35 shorter) the gap between the line and the buttons
 - Nothing dims. The dial line and the label under the ball fade (below).
 
 **The coupon** (top positions under the safe area; artboard values in brackets)
-- The dim: `rgb(7,22,12)` at 80% over the whole screen. The ball, the cup and the ripples are
-  drawn over it.
+- The dim: the venue's dim (`momentDim`) at 80% over the whole screen. The ball, the cup and the
+  ripples are drawn over it.
 - The ticket: Order's Free drink card (`TicketFace`, order.md › Coupon ticket) grown for the
   moment: as wide as Order's (the screen less 24 a side, 342), 104 high, radius 24, white, with
   Order's `0 8 16 rgba(0,0,0,0.18)` shadow. It is centred on the ball's x, 283 (330) from the top.
@@ -78,9 +78,13 @@ the bottom. On the 13 mini (35 shorter) the gap between the line and the buttons
   apart). Owner, 14 Dec: the dots go where you'd rip, fewer and bigger. The shadow has the notches
   and holes too (SVG layers that fall off as the blur does, `TicketPaper`), so through them you
   see the shaded ground, not a flat shadow. A 40 white cup centred on the stub. 18 right of the
-  stub, two lines centred: "Free drink" (display 700 26/30, `#16201A`), 4 under it "Any drink, on
-  the house" (Lexend 13/18, `#5C6B61`). A 28 dashed circle (`#9AA59E`), 16 from the right,
+  stub, two lines centred: "Free drink" (display 700 26/30, `ticketInk`), 4 under it "Any drink, on
+  the house" (Lexend 13/18, `ticketMuted`). A 28 dashed circle (`ticketDash`), 16 from the right,
   centred; the words stop 12 short of it. Owner, 15 Dec: the Hero pick from the prototypes.
+- The colours per venue (owner, 18 Dec; `theme/moment-colors.ts`, following the course's ground
+  where the venue has courses): the dim is the ground's darkest tone, the ticket's ink the venue's
+  `ink`, its muted line and dashed circle that ink taken 31% and 58% toward white. CYNC keeps the
+  walkthrough's (`#07160C`, i.e. `rgb(7,22,12)`; `#16201A`, `#5C6B61`, `#9AA59E`) in its config.
 - "Hole in one!": white, no shadow, its box 123 (170) from the top, the letters 12 into it.
 - The line: "Order it now, or later from the Order tab." Lexend 15/21, 85% white,
   centred, 405 (452) from the top, 40 in from each side.
@@ -130,14 +134,24 @@ open) and comes 900 ms after it is over. A hole in one that finishes a hole (not
 that hole on screen until the moment passes the turn; then the next hole comes in as usual. At
 the round's end the ball is not given back on the tee.
 
-### 6. One arriving while Scores, Fix a score or Your group is open: skipped
+### 6. One arriving while Scores, Fix a score or Your group is open: played on coming back
 
 A moment plays only on the hole view, and only while the round is live and the app is in front.
 A hole in one that comes in on Scores (CONTEXT: there the solid white tile shows it), with Fix a
-score open, under Your group during the round, before the first ball has landed, or with the app
-in the background is **skipped**. It is marked as seen and never played later. A skipped first
-one still gives the coupon (the domain has it), so the Order tab's dot shows. VoiceOver still
-hears it in the row: "hole in one, 1 stroke this hole".
+score open, under a page over the round (Your group, Order), before the first ball has landed, or
+with the app in the background is **missed** (owner, 18 Dec). It plays once the guest is back on
+the hole view, if it is still the round's latest hole in one and its hole is still being played:
+the current hole, or the hole it finished while no ball is on the next tee and nobody has played
+it yet (`missedPlays`). Only the latest missed one is kept, so at most one plays, once; the others
+are seen. A moment queued but not started when a page covers the round counts as missed too.
+While a missed one may still play, the turn is held on it (`holdTurn`), so on coming back the
+dial does not roll back to it (with Fix a score open the dial shows it held). Its kind is decided
+as it plays (a coupon redeemed meanwhile plays a later one). The dot shows meanwhile if it was
+the first. VoiceOver hears it in the row as usual: "hole in one, 1 stroke this hole".
+
+Not after a reconnect: holes in one in the "Back online" catch-up (`useCatchingUp`), or in the
+rest of the round at once (`finishedAtOnce`), are seen and never played, and the catch-up drops a
+missed one.
 
 ### 7. Redeeming the coupon
 
@@ -257,9 +271,10 @@ autoplay.
   strokes each), then Hole in one · coupon › Hole in one. Results comes after the moment.
 - **On the last ball of a hole:** Autoplay until the last ball of a hole is live with no strokes,
   Pause, then Hole in one · coupon › Hole in one.
-- **Skipped:** open Scores (tap "Hole N" or the ring), Fix a score (the pen) or Your group (top
+- **Missed:** open Scores (tap "Hole N" or the ring), Fix a score (the pen) or Your group (top
   left), then open the full panel from the dev strip, use Hole in one · coupon › Hole in one, and go back (and
-  close Your group). No moment plays, and the dot shows if it was the first.
+  close Your group). The moment plays as the hole view shows. Autoplay on to the next hole's first
+  tee before going back: nothing plays, and the dot shows if it was the first.
 - **The dev panel itself does not skip.** A hole in one made from the panel holds the turn at
   once, and its moment starts as you go back to the round (the dial lends its ball only on
   screen).
@@ -277,17 +292,17 @@ autoplay.
 - **The turn is held in the view, not the game.** The walkthrough passes the turn itself only
   after the moment. Here the game passes it at once (the sensors go on), and the screen shows the
   turn held (`holdTurn`), so nothing that happens meanwhile is lost.
-- **Skipped, not queued, when the hole view is not showing.** The walkthrough holds a moment
-  while editing. CONTEXT says the moment plays only on the hole view, so here one that cannot play
-  now never plays.
+- **Missed, played on coming back.** The walkthrough holds a moment while editing. Here one that
+  cannot play now plays on coming back to the hole view, only if it is still the latest and its
+  hole is still being played (owner, 18 Dec).
 - **Reduce Motion** follows the app's rule (fades only). The walkthrough's `calm` keeps the
   letters' timings without their movement but still drops the ball.
 - **No text in the player's colour (after the phone check, 6 Dec).** The walkthrough's Tint pick
   sets a later one's "Hole in one!" in the player's colour on a 2 px shadow. On the phone it read
   badly, so every title is white over the coupon's dim and the venue's text colour otherwise, with
   no shadow. Only the ripples keep the player's colour.
-- **The colours of the dim and the ticket** are the walkthrough's in every venue. OPEN: Hole in
-  one colours per venue.
+- **The colours of the dim and the ticket** are the walkthrough's for CYNC only; other venues
+  derive theirs from their ground and ink (owner, 18 Dec).
 - **The ticket is Order's Card, at Hero size (owner, 15 Dec).** The walkthrough's ticket is
   290 × 150 with three lines ("ON THE HOUSE" caps, "Free drink", "Use it today") and a drawn
   glass. Here it is the same two-line card as Order's, grown (104 high, the screen's width less

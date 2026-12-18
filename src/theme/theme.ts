@@ -8,12 +8,13 @@ import type { LicensedFontAssets } from './fonts/licensed-fonts';
 import { webFontStyle } from './fonts/web-fonts';
 import { buttonShadow, fade, roundFade, sharedColors, toastShadow } from './colors';
 import { fixLayout, layout, radii, roundLayout, spacing } from './layout';
+import { momentColors, type MomentColors } from './moment-colors';
 import { motion } from './motion';
 import { textVariants, type TextVariant, type TextVariantSpec } from './typography';
 
 export interface Theme {
   venue: Venue;
-  colors: typeof sharedColors & VenueColors;
+  colors: typeof sharedColors & VenueColors & MomentColors;
   gradients: Venue['brand']['gradients'];
   text: Readonly<Record<TextVariant, TextStyle>>;
   spacing: typeof spacing;
@@ -56,7 +57,11 @@ export function createTheme(venue: Venue, licensed: LicensedFontAssets): Theme {
 
   return {
     venue,
-    colors: { ...sharedColors, ...venue.brand.colors },
+    colors: {
+      ...sharedColors,
+      ...venue.brand.colors,
+      ...momentColors(venue.brand.colors, venue.brand.gradients.ground),
+    },
     gradients: venue.brand.gradients,
     text,
     spacing,

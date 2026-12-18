@@ -108,6 +108,23 @@ export function firstUnseen(seen: Set<string>, holesInOne: readonly HoleInOne[])
   return holesInOne.find((hio) => !seen.has(keyOf(hio))) ?? null;
 }
 
+export function lastUnseen(seen: Set<string>, holesInOne: readonly HoleInOne[]): HoleInOne | null {
+  return holesInOne.filter((hio) => !seen.has(keyOf(hio))).at(-1) ?? null;
+}
+
+export function missedPlays(game: GameState, missed: HoleInOne): boolean {
+  const latest = game.holesInOne.at(-1);
+  if (!latest || keyOf(latest) !== keyOf(missed) || game.status !== 'playing') return false;
+  return game.currentHole === missed.hole || !holeStarted(game);
+}
+
+function holeStarted(game: GameState): boolean {
+  if (game.activeOnTee) return true;
+  return game.scores.some((s) =>
+    s.holes.some((h) => h.hole === game.currentHole && (h.strokes > 0 || h.finish !== null)),
+  );
+}
+
 export function finishedAtOnce(before: GameState, after: GameState): boolean {
   return after.status === 'ended' && turnsDone(after) - turnsDone(before) > 1;
 }
@@ -128,30 +145,49 @@ interface Moments {
   current: (QueuedMoment & { stage: MomentStage }) | null;
   queue: QueuedMoment[];
   nextId: number;
+  missed: HoleInOne | null;
 }
 
+type Found = readonly { hio: HoleInOne; kind: MomentKind }[];
+
 type MomentsAction =
-  | { type: 'found'; found: readonly { hio: HoleInOne; kind: MomentKind }[] }
+  | { type: 'found'; found: Found }
   | { type: 'started' | 'passed' | 'ended'; id: number }
-  | { type: 'covered' };
+  | { type: 'covered' }
+  | { type: 'missed'; hio: HoleInOne }
+  | { type: 'back'; kind: MomentKind | null }
+  | { type: 'caughtUp' };
 
 export function emptyMoments(): Moments {
-  return { current: null, queue: [], nextId: 1 };
+  return { current: null, queue: [], nextId: 1, missed: null };
+}
+
+function queued(state: Moments, found: Found): Moments {
+  if (found.length === 0) return state;
+  let nextId = state.nextId;
+  const queue = [...state.queue, ...found.map((m) => ({ ...m, id: nextId++ }))];
+  if (state.current) return { ...state, queue, nextId };
+  const [first, ...rest] = queue;
+  return { ...state, current: { ...first, stage: 'waiting' }, queue: rest, nextId };
 }
 
 export function moments(state: Moments, action: MomentsAction): Moments {
-  if (action.type === 'found') {
-    if (action.found.length === 0) return state;
-    let nextId = state.nextId;
-    const queue = [...state.queue, ...action.found.map((m) => ({ ...m, id: nextId++ }))];
-    if (state.current) return { ...state, queue, nextId };
-    const [first, ...rest] = queue;
-    return { current: { ...first, stage: 'waiting' }, queue: rest, nextId };
+  if (action.type === 'found') return queued(state, action.found);
+  if (action.type === 'missed') return { ...state, missed: action.hio };
+  if (action.type === 'caughtUp') return state.missed ? { ...state, missed: null } : state;
+  if (action.type === 'back') {
+    const { missed } = state;
+    if (!missed) return state;
+    const found = action.kind ? [{ hio: missed, kind: action.kind }] : [];
+    return queued({ ...state, missed: null }, found);
   }
   const { current } = state;
   if (action.type === 'covered') {
-    if (current?.stage === 'waiting') return { ...state, current: null, queue: [] };
-    return state.queue.length > 0 ? { ...state, queue: [] } : state;
+    const dropped = current?.stage === 'waiting' ? [current, ...state.queue] : state.queue;
+    const last = dropped.at(-1);
+    if (!last) return state;
+    const kept = current?.stage === 'waiting' ? null : current;
+    return { ...state, current: kept, queue: [], missed: last.hio };
   }
   if (!current || current.id !== action.id) return state;
   if (action.type === 'started') return { ...state, current: { ...current, stage: 'playing' } };

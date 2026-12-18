@@ -8,7 +8,6 @@ import { DIAL_PRINT_SCALE } from '@/components/dial/ball-dial';
 import { Canvas } from '@/components/skia-canvas';
 import { useTheme } from '@/theme/theme-provider';
 
-import { holeInOneColors } from './hole-in-one-layout';
 import type { MomentContent } from './hole-in-one-view';
 import {
   ballAt,
@@ -80,7 +79,7 @@ export const MomentCanvas = memo(function MomentCanvas({
         y={0}
         width={width}
         height={height}
-        color={holeInOneColors.dim}
+        color={theme.colors.momentDim}
         opacity={dimOpacity}
       />
       {art ? (

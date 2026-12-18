@@ -51,8 +51,6 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 ## Hole in one
 
 - **Coupon without Order** (venue, designer): a venue with the coupon but no Order has nowhere to use it. Built: the moment still plays and the ticket drops towards the nav's centre, with no dot. Does such a venue exist (Features per venue)? If so, how is the coupon used?
-- **Hole in one colours per venue** (designer): the dim (`rgb(7,22,12)` at 80%) and the ticket's ink are the walkthrough's CYNC colours, used for every venue. Should PAR and Tap Ins have their own?
-- **A hole in one skipped** (designer): one that comes in on Scores, with Fix a score or Your group open, or with the app in the background never plays, even after you return (CONTEXT). A skipped first one still gives the coupon. Should it play when you come back instead?
 
 ## Order
 

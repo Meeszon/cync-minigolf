@@ -11,6 +11,8 @@ import {
   firstUnseen,
   heldHoleInOne,
   holdTurn,
+  lastUnseen,
+  missedPlays,
   momentContent,
   momentKind,
   moments,
@@ -55,12 +57,14 @@ export function useHoleInOne({
   features,
   skipped,
   covered,
+  catchingUp,
 }: {
   game: GameState;
   round: Round;
   features: VenueFeatures;
   skipped: boolean;
   covered: boolean;
+  catchingUp: boolean;
 }): HoleInOneState {
   const active = useAppActive();
   const [seen] = useState(() => {
@@ -83,15 +87,30 @@ export function useHoleInOne({
     if (covered) dispatch({ type: 'covered' });
   }, [covered]);
 
-  const cannot = skipped || covered || !active || atOnce;
+  const missing = skipped || covered || !active;
+  const silent = catchingUp || atOnce;
+  const { missed } = state;
   useEffect(() => {
     const fresh = unseenHolesInOne(seen, game.holesInOne);
-    if (fresh.length === 0 || cannot) return;
+    if (silent) {
+      dispatch({ type: 'caughtUp' });
+      return;
+    }
+    if (missing) {
+      const last = fresh.at(-1);
+      if (last) dispatch({ type: 'missed', hio: last });
+      return;
+    }
+    if (missed) {
+      const kind = missedPlays(game, missed) ? momentKind(game, missed, features) : null;
+      dispatch({ type: 'back', kind });
+    }
+    if (fresh.length === 0) return;
     dispatch({
       type: 'found',
       found: fresh.map((hio) => ({ hio, kind: momentKind(game, hio, features) })),
     });
-  }, [cannot, features, game, seen]);
+  }, [features, game, missed, missing, seen, silent]);
 
   const onStep = useCallback((id: number, next: MomentStep | 'started' | 'ended') => {
     if (next === 'started') {
@@ -109,8 +128,10 @@ export function useHoleInOne({
   }, []);
 
   // Held in the render it arrives in, before the effect queues it, or the dial rolls the balls on and back.
-  const arriving = cannot ? null : firstUnseen(seen, game.holesInOne);
-  const held = heldHoleInOne(state) ?? arriving;
+  const arriving = missing || silent ? null : firstUnseen(seen, game.holesInOne);
+  const waiting = silent ? null : ((missing ? lastUnseen(seen, game.holesInOne) : null) ?? missed);
+  const held =
+    heldHoleInOne(state) ?? arriving ?? (waiting && missedPlays(game, waiting) ? waiting : null);
   const shownGame = useMemo(() => (held ? holdTurn(game, round, held) : game), [game, held, round]);
 
   const { current } = state;

@@ -29,9 +29,7 @@ export const holeInOneLayout = {
   sheen: { width: 60, from: -80, bleed: 20, skew: 20 },
 } as const;
 
-// OPEN: Hole in one colours per venue.
 export const holeInOneColors = {
-  dim: 'rgb(7,22,12)',
   onDim: '#FFFFFF',
   onDimSoft: 'rgba(255,255,255,0.85)',
   sheen: 'rgba(110,176,245,0.35)',

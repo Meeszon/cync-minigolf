@@ -17,10 +17,6 @@ export const ticketParts = {
   check: 14,
 } as const;
 
-// OPEN: Hole in one colours per venue.
 export const ticketColors = {
   paper: '#FFFFFF',
-  ink: '#16201A',
-  muted: '#5C6B61',
-  dash: '#9AA59E',
 } as const;

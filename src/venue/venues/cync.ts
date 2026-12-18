@@ -15,6 +15,10 @@ export const cync: Venue = {
       buttonEdge: 'rgba(70,210,110,0.38)',
       cupEdge: '#296B38',
       cupLip: 'rgba(150,220,160,0.35)',
+      momentDim: '#07160C',
+      ticketInk: '#16201A',
+      ticketMuted: '#5C6B61',
+      ticketDash: '#9AA59E',
     },
     gradients: {
       ground: { colors: ['#23803F', '#1A6B34', '#0E4321'], positions: [0, 0.45, 1] },

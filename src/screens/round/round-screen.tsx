@@ -124,8 +124,9 @@ export function RoundScreen({
     game,
     round,
     features,
-    skipped: showScores || editing || phase !== 'live' || catchingUp,
+    skipped: showScores || editing || phase !== 'live',
     covered,
+    catchingUp,
   });
   useEffect(() => onMomentChange?.(hio.busy), [hio.busy, onMomentChange]);
   const { makingRoom, couponTakeover, navAway, momentsPassed } = useMomentStage(hio.step);

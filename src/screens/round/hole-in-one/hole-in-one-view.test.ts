@@ -12,6 +12,7 @@ import {
   momentKind,
   moments,
   momentsBusy,
+  missedPlays,
   unseenHolesInOne,
 } from './hole-in-one-view';
 
@@ -177,6 +178,25 @@ describe('firstUnseen', () => {
   });
 });
 
+describe('missedPlays', () => {
+  it('plays a missed one while it is the latest and its hole is still being played', () => {
+    const game = play([allAtTee(1), holeOut(1, 'A', 1), stroke(1, 'B')]);
+    expect(missedPlays(game, { ball: 'A', hole: 1 })).toBe(true);
+  });
+
+  it('does not once a later hole in one has come in', () => {
+    const game = play([allAtTee(1), holeOut(1, 'A', 1), holeOut(1, 'B', 1)]);
+    expect(missedPlays(game, { ball: 'A', hole: 1 })).toBe(false);
+    expect(missedPlays(game, { ball: 'B', hole: 1 })).toBe(true);
+  });
+
+  it('plays after the hole it finished, until a ball is on the next tee', () => {
+    const done = [allAtTee(1), holeOut(1, 'B', 2), holeOut(1, 'C', 2), holeOut(1, 'A', 1)];
+    expect(missedPlays(play(done), { ball: 'A', hole: 1 })).toBe(true);
+    expect(missedPlays(play([...done, tee(2, 'A')]), { ball: 'A', hole: 1 })).toBe(false);
+  });
+});
+
 describe('finishedAtOnce', () => {
   const hole1 = [allAtTee(1), holeOut(1, 'A', 3), holeOut(1, 'B', 3), holeOut(1, 'C', 3)];
   const toLastTurn = [...hole1, allAtTee(2), holeOut(2, 'A', 3), holeOut(2, 'B', 3)];
@@ -244,13 +264,30 @@ describe('moments (the queue)', () => {
     expect(moments(state, { type: 'passed', id: 99 })).toBe(state);
   });
 
-  it('drops what has not started once a page covers the round; one playing goes on', () => {
+  it('keeps the latest of what has not started as missed once a page covers the round; one playing goes on', () => {
     let state = moments(emptyMoments(), { type: 'found', found: [a, b] });
-    expect(moments(state, { type: 'covered' })).toMatchObject({ current: null, queue: [] });
+    expect(moments(state, { type: 'covered' })).toMatchObject({
+      current: null,
+      queue: [],
+      missed: b.hio,
+    });
     state = moments(state, { type: 'started', id: state.current!.id });
     const covered = moments(state, { type: 'covered' });
     expect(covered.current).toEqual(state.current);
     expect(covered.queue).toEqual([]);
     expect(moments(covered, { type: 'covered' })).toBe(covered);
+  });
+
+  it('keeps only the latest missed one, and plays it as you come back if it still may', () => {
+    let state = moments(emptyMoments(), { type: 'missed', hio: a.hio });
+    state = moments(state, { type: 'missed', hio: b.hio });
+    expect(momentsBusy(state)).toBe(false);
+    const back = moments(state, { type: 'back', kind: 'later' });
+    expect(back).toMatchObject({ current: { hio: b.hio, kind: 'later' }, missed: null });
+    expect(moments(state, { type: 'back', kind: null })).toMatchObject({
+      current: null,
+      missed: null,
+    });
+    expect(moments(state, { type: 'caughtUp' }).missed).toBeNull();
   });
 });

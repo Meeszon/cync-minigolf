@@ -135,18 +135,30 @@ describe('RoundScreen', () => {
     expect(screen.getByText(`Hole ${game.currentHole}`)).toBeOnTheScreen();
   });
 
-  it.each([
-    [false, 1],
-    [true, 0],
-  ])(
-    'a hole in one with Your group over the screen (%s) skips the moment',
-    async (covered, moments) => {
-      const { simulator, store, first } = await live({ strokes: 0, covered });
-      await sense(simulator, { type: 'ballHoled', hole: 1, ball: first });
-      expect(store.getState().game!.holesInOne).toHaveLength(1);
-      expect(screen.queryAllByText(`Moment: coupon for ${first}`)).toHaveLength(moments);
-    },
-  );
+  it('a hole in one with Your group over the screen plays once the round shows again', async () => {
+    const { simulator, store, first, view } = await live({ strokes: 0, covered: true });
+    await sense(simulator, { type: 'ballHoled', hole: 1, ball: first });
+    expect(store.getState().game!.holesInOne).toHaveLength(1);
+    expect(screen.queryByText(`Moment: coupon for ${first}`)).toBeNull();
+    await view.rerender(<Connected store={store} />);
+    expect(screen.getByText(`Moment: coupon for ${first}`)).toBeOnTheScreen();
+  });
+
+  it('a hole in one missed under Your group does not play once the next hole has begun', async () => {
+    const { simulator, store, first, view } = await live({ strokes: 0, covered: true });
+    const others = store
+      .getState()
+      .round!.balls.slice(1)
+      .map((b) => b.id);
+    await sense(
+      simulator,
+      { type: 'ballHoled', hole: 1, ball: first },
+      ...others.flatMap((ball) => turn(1, ball, 2)),
+      { type: 'ballAtTee', hole: 2, ball: first },
+    );
+    await view.rerender(<Connected store={store} />);
+    expect(screen.queryByText(/^Moment:/)).toBeNull();
+  });
 });
 
 describe('RoundScreen over a round', () => {
