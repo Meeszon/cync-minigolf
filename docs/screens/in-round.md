@@ -394,7 +394,8 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
   the round is in.
 - The Your group button (top left): Your group during the round, a page pushed over this screen
   with the Glide (docs/screens/group-in-round.md); × or Back to the round glides back. The round
-  goes on underneath; a hole in one meanwhile skips its moment, and Results waits for it to close.
+  goes on underneath; a hole in one meanwhile is missed and plays on the way back if it is still the
+  latest and its hole is still being played, and Results waits for it to close.
 - The Scores tab (right in the nav) glides Scores in from the right once the round is on; the
   centre glides the hole back (docs/screens/scores.md). Before the round starts that tab is Stats,
   opening Course stats over the round (docs/screens/stats.md).

@@ -122,8 +122,8 @@ A soft haptic plays as the row lands (as on Your group; DECISIONS, Haptics).
 ### 7. The turn passing, a hole in one, the round ending, while it is open
 
 - **The turn passing**: nothing on the page changes (it shows no turn).
-- **A hole in one**: the moment is skipped, as on Scores (CONTEXT: it plays only on the hole
-  view). The round screen marks it seen, so it does not play on the way back either.
+- **A hole in one**: the moment is missed, as on Scores (CONTEXT › Hole in one): it plays on the
+  way back to the hole if it is still the round's latest and its hole is still being played.
 - **The round ending**: the page stays. Results waits until the page is closed, then comes 900 ms
   after the round screen is back (as with Fix a score open), so a name being typed is not lost.
 
@@ -179,7 +179,8 @@ sheet curve; scrim in 400, out 340 ms ease-out).
 - Renaming yourself / an open seat, Return to the next empty seat, the keyboard: tap the fields.
 - An emptied name: clear a field with a name and tap elsewhere; the colour name comes back.
 - The turn passing and a hole in one while open: Autoplay 5× with the page open, or Dev › Hole in
-  one · coupon › Hole in one, then Back to the page; close: no Hole in one moment plays.
+  one · coupon › Hole in one, then Back to the page; close: the Hole in one moment plays as the
+  hole comes back (none if the next hole has begun meanwhile).
 - The round ending while open: Autoplay 20× near the end, open the page (or Dev › End: desk, then
   Back to the page); Results comes 900 ms after × or Back to the round.
 - The help sheet: ?.
@@ -222,4 +223,4 @@ differs from the walkthrough, and why:
 | `Sheet` | new: `SheetTitle size="large"` (display 700 24/30, at most 320), `SheetLine` (16/22, 85%, at most 300, 10 under) | Results' close warning |
 | `Icon` | new: `dismiss` (× at 2.2), `question` (a bare ?) | |
 | Text variants | new: `sheetHeading` (display 700 24/30) | |
-| `RoundScreen` | new: `covered` (a page over it: a hole in one's moment is skipped) | |
+| `RoundScreen` | new: `covered` (a page over it: a hole in one's moment is missed and plays on return if still due) | |

@@ -29,7 +29,7 @@ The screen counts nothing. Every value comes from `gameState` (`src/domain`); th
 | The ball, its colours | its seat in `round.balls`; `colorsOf(colorName)`: `print` (the logo colour: the ball and the ticket's stub), `fill` (lighter: the ripples). No text takes the player's colour. |
 | The name, "<name> aced hole N" | `game.players` (the colour name if none), the hole in one's hole |
 | The print on the ball | "1" (a hole in one is one stroke) |
-| The Order tab's dot | `couponWaiting`: `game.coupon` is there and not redeemed, and the venue has the coupon and Order. Not while the ticket is still on its way to the tab. |
+| The Order tab's dot | `couponBadge`: the order store keeps a coupon (`coupon`, as on Join and Stats: this round's unused one, or one kept from an earlier round), and the venue has Order. Not while a coupon moment is playing or queued, until its ticket lands in the tab. |
 | The turn while it plays | `holdTurn`. The screen shows the game with the turn held on the ball that holed, on that hole: its 1 on the ball, its row the live one, the hole number and the list as they were. It lets go when the moment passes the turn. Everything else goes on underneath (other balls' strokes, names, fixes). |
 
 **The coupon in the domain.** `game.coupon` (`{ ball, hole, redeemed }`) is given by the round's

@@ -168,7 +168,8 @@ closing sends it over the other.
 
 The game keeps going underneath (the dial keeps up while hidden). The centred hole stays put; when
 the round reaches the next hole the rail can reach one card further and "Now" moves. A ball that
-finishes the hole meanwhile goes from 0–cap to 1–cap. A hole in one while open skips its moment.
+finishes the hole meanwhile goes from 0–cap to 1–cap. A hole in one while open is missed: it plays once the picker closes if it is still the latest
+and its hole is still being played.
 
 ### 7. The round ending while open
 

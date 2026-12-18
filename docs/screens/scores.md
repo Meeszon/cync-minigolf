@@ -175,8 +175,9 @@ haptic. VoiceOver adds "cap reached" after the score.
 ### 8. A hole in one
 
 The tile is solid white (with vs par on, its tile is heated by its vs par: on a par 2 it is −1).
-On Scores the moment is skipped (CONTEXT › Hole in one): the Hole in one moment does not play; it
-plays only for one that happens while the hole is showing.
+On Scores the moment is missed (CONTEXT › Hole in one): it does not play here, but plays once the
+hole is back if it is still the round's latest hole in one and its hole is still being played
+(the next hole not begun). Only the latest plays, once.
 
 ### 9. The round ending
 

@@ -24,7 +24,7 @@ The words the code, the contract and the designs share. When code names somethin
 
 **Hole in one**: a ball sinking on its first stroke on a hole. It plays a moment on the hole view; one that comes in while the guest is elsewhere (Scores, a sheet, the app in the background) plays on their return if it is still the latest and its hole is still being played. On Scores an aced hole is a solid white tile; there is no flag.
 
-**Coupon**: the first hole in one of a round earns one coupon for a free drink. It belongs to the round, not to a phone: any phone in the round can redeem it, once.
+**Coupon**: the first hole in one of a round earns one coupon for a free drink. It belongs to the round, not to a phone: any phone in the round can redeem it, once. An unused one stays on the phone after the round, until it is used or the visit ends.
 
 **Tab**: what this phone's orders go on. The first order opens it on a card (held, not charged), later orders are added, and it is paid once, with one tip, when it is closed. Staff close a tab left open at the end of the day.
 
