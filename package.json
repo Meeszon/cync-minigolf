@@ -9,7 +9,7 @@
     "web": "expo start --web",
     "fonts": "node ./scripts/licensed-fonts.js",
     "ball:dimples": "node ./scripts/ball-dimples.mjs",
-    "receipt": "node ./scripts/receipt.mjs",
+    "receipt": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ./scripts/receipt.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "knip": "knip",

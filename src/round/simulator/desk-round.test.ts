@@ -60,6 +60,19 @@ describe('the desk round', () => {
     expect(controls.getStatus()).toMatchObject({ endedBy: null, stepsDone: 0, playing: false });
   });
 
+  it('opens a fresh round for every receipt code, and the one already open for its own code', async () => {
+    const { service, controls } = setup();
+    const first = (await joinAs(service, '4824', 'a')).session;
+    await first.claimBall(first.round.balls[0].id);
+    expect(controls.getStatus()).toMatchObject({ joinCode: '4824', playing: true });
+
+    const next = await joinAs(service, '3115', 'a');
+    expect(next.session.round.joinCode).toBe('3115');
+    expect(next.claimedBall).toBeNull();
+    await next.session.claimBall(next.session.round.balls[0].id);
+    expect(controls.getStatus()).toMatchObject({ joinCode: '3115', playing: true });
+  });
+
   it('leaves a round started from the dev tools paused', async () => {
     const { service, controls } = setup();
     const round = controls.startRound({ seed: 3 });

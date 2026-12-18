@@ -4,20 +4,53 @@ import { parseArgs } from 'node:util';
 
 import QRCode from 'qrcode';
 
+import { deskCodeFrom } from '../src/round/simulator/desk-code.ts';
+
 const { values: args } = parseArgs({
   options: {
     port: { type: 'string', default: '8090' },
-    'metro-port': { type: 'string', default: '8081' },
+    'metro-port': { type: 'string' },
     host: { type: 'string' },
   },
 });
 
 const port = Number(args.port);
-const metroPort = Number(args['metro-port']);
+const pinnedMetroPort = args['metro-port'] ? Number(args['metro-port']) : null;
 const host = args.host ?? lanHost();
-const deskCode = /^\d{4}$/.test(process.env.EXPO_PUBLIC_SIM_JOIN_CODE ?? '')
-  ? process.env.EXPO_PUBLIC_SIM_JOIN_CODE
-  : '1234';
+const METRO_PORTS = Array.from({ length: 10 }, (_, i) => 8081 + i).filter((p) => p !== port);
+const METRO_CACHE_MS = 3_000;
+let metro = { port: null, checkedAt: -Infinity };
+let lastFreshCode = null;
+
+async function metroAnswers(candidate) {
+  try {
+    const response = await fetch(`http://127.0.0.1:${candidate}/status`, {
+      signal: AbortSignal.timeout(500),
+    });
+    return (await response.text()).includes('packager-status:running');
+  } catch {
+    return false;
+  }
+}
+
+async function findMetro() {
+  if (pinnedMetroPort) return pinnedMetroPort;
+  if (Date.now() - metro.checkedAt < METRO_CACHE_MS) return metro.port;
+  const answers = await Promise.all(METRO_PORTS.map(metroAnswers));
+  metro = { port: METRO_PORTS[answers.indexOf(true)] ?? null, checkedAt: Date.now() };
+  return metro.port;
+}
+
+function freshCode() {
+  let code;
+  do {
+    code = deskCodeFrom(String(Math.floor(Math.random() * 1000)).padStart(3, '0'));
+  } while (code === lastFreshCode);
+  lastFreshCode = code;
+  return code;
+}
+
+const failingCode = (code) => code.slice(0, 3) + ((Number(code[3]) + 1) % 10);
 
 function lanHost() {
   const virtual = /vethernet|wsl|virtualbox|vmware|hyper-v|docker|vbox|loopback/i;
@@ -49,8 +82,9 @@ function escapeHtml(value) {
 
 const isCode = (code) => /^\d{4}$/.test(code);
 const landingUrl = (code) => `http://${host}:${port}/j/${code}`;
-const expoGoUrl = (code) => `exp://${host}:${metroPort}/--/j/${code}`;
-const webUrl = (code) => `http://${host}:${metroPort}/j/${code}`;
+const expoGoUrl = (code, metroPort) => `exp://${host}:${metroPort}/--/j/${code}`;
+const webUrl = (code, metroPort) => `http://${host}:${metroPort}/j/${code}`;
+const NO_METRO = "Metro isn't running — start it with npm start";
 
 function page(title, style, body) {
   return `<!DOCTYPE html>
@@ -87,13 +121,16 @@ const receiptStyle = `
   .dev { width: 300px; color: #c9ced3; font: 12px/1.5 system-ui, sans-serif; border: 1px dashed #59606a;
     border-radius: 8px; padding: 12px 14px; }
   .dev strong { color: #ffd166; letter-spacing: .08em; }
+  .dev .warn { margin: 0 0 10px; padding: 8px 10px; border-radius: 6px; background: #5c1f1f; color: #ffd7d7; font-weight: 600; }
+  .dev .new { display: block; margin: 10px 0; padding: 10px; border-radius: 6px; background: #ffd166;
+    color: #1d1d1d; text-align: center; font-weight: 700; text-decoration: none; }
   .dev form { display: flex; gap: 8px; margin: 8px 0; }
   .dev input { width: 90px; font: 15px ui-monospace, monospace; padding: 6px 8px; border-radius: 6px;
     border: 1px solid #59606a; background: #1f2326; color: #fff; }
   .dev button { padding: 6px 12px; border-radius: 6px; border: 0; background: #ffd166; font-weight: 600; cursor: pointer; }
 `;
 
-async function receiptPage(code) {
+async function receiptPage(code, metroPort) {
   const qr = await QRCode.toString(landingUrl(code), { type: 'svg', margin: 1 });
   const now = new Date();
   const date = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -121,12 +158,14 @@ async function receiptPage(code) {
   <div class="muted">Thank you and have fun!</div>
 </main></div>
 <aside class="dev">
+  ${metroPort ? '' : `<p class="warn">${escapeHtml(NO_METRO)}</p>`}
   <strong>DEV ONLY</strong> &middot; not part of the receipt
+  <a class="new" href="/">New receipt (new round)</a>
   <form method="get" action="/">
     <input name="code" value="${escapeHtml(code)}" inputmode="numeric" pattern="\\d{4}" maxlength="4" required aria-label="Round code">
     <button type="submit">Print with this code</button>
   </form>
-  The fake round only accepts the desk code (${escapeHtml(deskCode)}); any other code tests the wrong-code shake.
+  Each receipt is a new round; scanning the same receipt again joins the same round. A code whose last digit fails the check tests the wrong-code shake, e.g. ${escapeHtml(failingCode(code))}.
 </aside>`;
   return page(`Receipt · round ${code}`, receiptStyle, body);
 }
@@ -150,7 +189,7 @@ const landingStyle = `
   .plain { margin: auto 24px; text-align: center; font-size: 17px; color: #c9ced3; }
 `;
 
-function landingPage(code) {
+function landingPage(code, metroPort) {
   if (!isCode(code)) {
     return page(
       'Minigolf',
@@ -159,7 +198,7 @@ function landingPage(code) {
     );
   }
   const body = `
-<p class="note">Stands in for Apple's App Clip card: Open launches Expo Go, which plays the App Clip.</p>
+<p class="note">Stands in for Apple's App Clip card: Open launches Expo Go, which plays the App Clip.${metroPort ? '' : `<br><strong>${escapeHtml(NO_METRO)}</strong>`}</p>
 <section class="card">
   <div class="app">
     <div class="icon" aria-hidden="true"></div>
@@ -168,16 +207,17 @@ function landingPage(code) {
       <div class="sub">Join your round &middot; code ${escapeHtml(code)}</div>
     </div>
   </div>
-  <a class="open" href="${escapeHtml(expoGoUrl(code))}">Open</a>
-  <a class="web" href="${escapeHtml(webUrl(code))}">Continue on the web</a>
+  <a class="open" href="${escapeHtml(expoGoUrl(code, metroPort ?? 8081))}">Open</a>
+  <a class="web" href="${escapeHtml(webUrl(code, metroPort ?? 8081))}">Continue on the web</a>
 </section>`;
   return page(`Minigolf · join ${code}`, landingStyle, body);
 }
 
-function send(response, status, html) {
+function send(response, status, html, headers = {}) {
   response.writeHead(status, {
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'no-store',
+    ...headers,
   });
   response.end(html);
 }
@@ -188,10 +228,11 @@ const server = createServer(async (request, response) => {
     if (request.method !== 'GET') return send(response, 404, 'Not found');
     if (url.pathname === '/') {
       const asked = url.searchParams.get('code') ?? '';
-      return send(response, 200, await receiptPage(isCode(asked) ? asked : deskCode));
+      if (!isCode(asked)) return send(response, 302, '', { Location: `/?code=${freshCode()}` });
+      return send(response, 200, await receiptPage(asked, await findMetro()));
     }
     const join = /^\/j\/([^/]*)\/?$/.exec(url.pathname);
-    if (join) return send(response, 200, landingPage(join[1]));
+    if (join) return send(response, 200, landingPage(join[1], await findMetro()));
     return send(response, 404, 'Not found');
   } catch (error) {
     console.error(error);
@@ -199,9 +240,10 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(port, () => {
+server.listen(port, async () => {
+  const metroPort = await findMetro();
   console.log(`Receipt:  http://localhost:${port}/   (LAN: http://${host}:${port}/)`);
-  console.log(`Expo Go:  ${expoGoUrl(deskCode)}`);
+  console.log(metroPort ? `Metro:    port ${metroPort}` : `Metro:    ${NO_METRO}`);
   console.log(
     'Open the receipt on the laptop and scan its QR with the iPhone Camera; phone and laptop on the same wifi, `npm start` running.',
   );

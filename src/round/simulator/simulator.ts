@@ -21,6 +21,7 @@ import {
   type SensorEvent,
 } from './autoplay';
 import type { HoleCount } from './course';
+import { isDeskCode } from './desk-code';
 import { randomSeed } from './random';
 import type { AutoplaySpeed, DeskRound } from './types';
 
@@ -156,15 +157,15 @@ export class Simulator {
 
   openDeskRound(code: string) {
     const desk = this.deskRound;
-    if (!desk || code !== desk.joinCode) return;
+    if (!desk || !isDeskCode(code, desk.joinCode)) return;
     const sim = this.sim;
     if (sim && sim.round.joinCode === code && !sim.endedBy) return;
-    this.start(desk.seed ?? randomSeed(), desk.ballCount, { joinCode: desk.joinCode });
+    this.start(desk.seed ?? randomSeed(), desk.ballCount, { joinCode: code });
   }
 
   phoneClaimed(sim: Simulation) {
     const desk = this.deskRound;
-    if (!desk || sim !== this.sim || sim.round.joinCode !== desk.joinCode) return;
+    if (!desk || sim !== this.sim || !isDeskCode(sim.round.joinCode, desk.joinCode)) return;
     if (sim.playing || sim.stepsDone > 0 || sim.endedBy) return;
     this.play(desk.speed);
   }

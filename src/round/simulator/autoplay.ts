@@ -8,6 +8,7 @@ import {
 } from '@/domain';
 
 import { courseFor, type HoleCount } from './course';
+import { deskCodeFrom } from './desk-code';
 import { createRandom, type Random } from './random';
 
 export type SensorEvent =
@@ -63,10 +64,17 @@ const GAP = {
 } as const satisfies Record<string, readonly [number, number]>;
 const MAX_GAP = 120_000;
 
+// A round started from the dev tools must not pass the desk check, or a claim would autoplay it.
+function notADeskCode(code: string): string {
+  const desk = deskCodeFrom(code.slice(0, 3));
+  return code === desk ? desk.slice(0, 3) + ((Number(desk[3]) + 1) % 10) : code;
+}
+
 export function simulatedRound(seed: number, ballCount: number, holes: HoleCount = 18): Round {
   const random = createRandom(seed ^ 0x5eed);
   const count = Math.min(6, Math.max(2, Math.round(ballCount)));
-  const joinCode = String(random.int(0, 9999)).padStart(4, '0');
+  const drawn = String(random.int(0, 9999)).padStart(4, '0');
+  const joinCode = notADeskCode(drawn);
   const balls = random
     .shuffle(ballColors)
     .slice(0, count)

@@ -9,4 +9,6 @@ Auto scoring minigolf - User Interface / Front-end
 
 - Windows may ask to allow Node through the firewall: allow it on private networks.
 - The web app's own scanner needs https, so it does not work over the LAN; the Camera app is the real flow anyway.
-- Each phone runs its own fake round. The fake round accepts only the desk code (`EXPO_PUBLIC_SIM_JOIN_CODE`, default 1234); print another code on the receipt to test a wrong code.
+- Every receipt is a new round: the bare receipt URL (or New receipt) prints a fresh code, and scanning the same receipt again joins the same round.
+- The fake backend opens a round for the desk code (`EXPO_PUBLIC_SIM_JOIN_CODE`, default 1234) and for any code whose last digit is the sum of the first three mod 10; type a code that fails the check to test the wrong-code shake. Each phone still runs its own fake round.
+- Metro's port (8081–8090) is found automatically; `npm run receipt -- --metro-port <port>` overrides it. If Metro isn't running, the receipt says so.
