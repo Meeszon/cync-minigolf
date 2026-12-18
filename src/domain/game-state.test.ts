@@ -819,11 +819,15 @@ describe('gameState', () => {
       expect(play([fullRound, five, ended()], { rules: cap4 }).status).toBe('ended');
     });
 
-    it('ends when the round service ends it, even with a ball still on the course', () => {
-      const state = play([fullRound, stroke(3, 'C'), ended()]);
+    it('ends when the round service ends it, counting a hole still out as left if it has strokes', () => {
+      const state = play([fullRound, stroke(3, 'C'), stroke(3, 'C'), ended()]);
       expect(state.status).toBe('ended');
       expect(state.activeBall).toBeNull();
-      expect(holeOf(state, 'C', 3)).toMatchObject({ strokes: 1, counted: false });
+      expect(holeOf(state, 'C', 3)).toMatchObject({ strokes: 2, finish: 'left', counted: true });
+      expect(state.ranking.find((r) => r.ball === 'C')?.total).toBe(9);
+
+      const none = play([fullRound, tee(3, 'C'), ended()]);
+      expect(holeOf(none, 'C', 3)).toMatchObject({ strokes: 0, finish: null, counted: false });
     });
 
     it('has the balls out until the round service ends the round', () => {

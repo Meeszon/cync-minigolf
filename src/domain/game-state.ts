@@ -109,8 +109,11 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
   const holeIndex = new Map(holes.map((h, i) => [h.number, i]));
   const lastIndex = holes.length - 1;
 
+  const walkedAway = (track: BallTrack, i: number) =>
+    i < track.furthest ||
+    (fold.endedByService && i === track.furthest && track.holes[i].strokes > 0);
   const finishOf = (track: BallTrack, i: number): HoleFinish | null =>
-    track.holes[i].finish ?? (i < track.furthest ? 'left' : null);
+    track.holes[i].finish ?? (walkedAway(track, i) ? 'left' : null);
   const isDone = (ball: BallId, i: number) => finishOf(fold.balls.get(ball)!, i) !== null;
   const isEnded = () =>
     fold.endedByService ||
