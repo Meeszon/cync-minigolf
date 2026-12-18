@@ -36,14 +36,14 @@ state `use-fix-score.ts`; the rail `hole-rail.tsx` (cards `rail-card.tsx`, capti
 
 **Limits** (`fixLimits`):
 
-- a hole the ball is done with (holed, capped, left): 1 to the cap. A skipped hole (left with no
+- a hole the ball is done with (holed, left): 1 to the cap. A skipped hole (left with no
   strokes) shows a dash; + makes it 1.
 - the hole the ball is playing (its turn, or strokes counted out of turn): 0 to the cap, so a
   stroke counted by mistake can go. The domain takes a fix to 0 only here (DECISIONS › Fix a
   score).
 - a hole it has not played yet: a dash, − and + both faded.
-- the cap: 9 (DECISIONS › The stroke cap). A fix to the cap on the hole being played finishes it, as in
-  the game.
+- the cap: 15 (DECISIONS › The stroke cap counts, nothing is forced). A fix to the cap on the hole
+  being played does not finish it: the ball plays on, and its later strokes are not counted.
 
 ## Layout
 
@@ -213,7 +213,7 @@ The ground, the header row, the list's bottom and the nav never move or fade.
 - A skipped hole (a dash that can be filled in): covered by `fix-view.test.ts`.
 - From Scores: open Scores, then the pen.
 - The live ball down to 0: open on the hole being played, − on the live ball's row.
-- The cap: + until 9 (+ fades).
+- The cap: + until 15 (+ fades).
 - A fix arriving while open: open, swipe to the previous hole, Dev › Sensors › Fix last hole +1.
 - The round moving on while open: Autoplay 5× with the picker open ("Now" moves on).
 - The round ending while open: Autoplay 20× near the last hole, open the picker before the last

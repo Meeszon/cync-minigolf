@@ -15,8 +15,9 @@ interface Problem {
   where: string;
 }
 
-export const test = base.extend<{ app: Page }>({
-  app: async ({ page }, run, testInfo) => {
+export const test = base.extend<{ app: Page; start: string }>({
+  start: ['/', { option: true }],
+  app: async ({ page, start }, run, testInfo) => {
     const problems: Problem[] = [];
     const onConsole = (message: ConsoleMessage) => {
       const kind = message.type();
@@ -31,7 +32,15 @@ export const test = base.extend<{ app: Page }>({
       problems.push({ kind: 'pageerror', text: error.stack ?? error.message, where: '' }),
     );
 
-    await page.goto('/');
+    // `expo serve` has no single-page fallback, which a real host gives every path.
+    if (start !== '/') {
+      await page.route(start, async (route) =>
+        route.fulfill({
+          response: await route.fetch({ url: new URL('/', route.request().url()).href }),
+        }),
+      );
+    }
+    await page.goto(start);
     await expect(page.getByTestId('join-screen')).toBeVisible({ timeout: 30_000 });
     await run(page);
 
