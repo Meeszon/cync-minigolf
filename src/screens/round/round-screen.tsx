@@ -48,6 +48,7 @@ export interface RoundScreenProps {
   onFixingChange?: (open: boolean) => void;
   onMomentChange?: (busy: boolean) => void;
   covered?: boolean;
+  couponWaits?: boolean;
   you?: BallId | null;
   reconnecting?: boolean;
 }
@@ -66,6 +67,7 @@ export function RoundScreen({
   onFixingChange,
   onMomentChange,
   covered = false,
+  couponWaits = false,
   you = null,
   reconnecting = false,
 }: RoundScreenProps) {
@@ -124,6 +126,7 @@ export function RoundScreen({
     game,
     round,
     features,
+    couponWaits,
     skipped: showScores || editing || phase !== 'live',
     covered,
     catchingUp,

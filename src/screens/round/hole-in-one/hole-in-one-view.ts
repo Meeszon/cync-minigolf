@@ -21,13 +21,6 @@ export function momentKind(
   return features.coupon && earned && !coupon.redeemed ? 'coupon' : 'later';
 }
 
-export function couponWaiting(
-  game: GameState,
-  features: Pick<VenueFeatures, 'coupon' | 'order'>,
-): boolean {
-  return features.coupon && features.order && game.coupon !== null && !game.coupon.redeemed;
-}
-
 export function holdTurn(game: GameState, round: Round, hio: HoleInOne): GameState {
   const firstHole = round.course.holes[0]?.number;
   const turnOrder =
@@ -201,6 +194,14 @@ export function heldHoleInOne(state: Moments): HoleInOne | null {
   if (!current) return null;
   if (current.stage !== 'passed') return current.hio;
   return state.queue[0]?.hio ?? null;
+}
+
+export function couponBadge(couponWaits: boolean, state: Moments, dropped: number | null): boolean {
+  const { current, queue } = state;
+  const inFlight =
+    (current?.kind === 'coupon' && dropped !== current.id) ||
+    queue.some((m) => m.kind === 'coupon');
+  return couponWaits && !inFlight;
 }
 
 export function momentsBusy(state: Moments): boolean {

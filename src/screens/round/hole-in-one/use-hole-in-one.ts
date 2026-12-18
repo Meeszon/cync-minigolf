@@ -5,7 +5,7 @@ import type { GameState, Round } from '@/domain';
 import type { VenueFeatures } from '@/venue/types';
 
 import {
-  couponWaiting,
+  couponBadge,
   emptyMoments,
   finishedAtOnce,
   firstUnseen,
@@ -55,6 +55,7 @@ export function useHoleInOne({
   game,
   round,
   features,
+  couponWaits,
   skipped,
   covered,
   catchingUp,
@@ -62,6 +63,7 @@ export function useHoleInOne({
   game: GameState;
   round: Round;
   features: VenueFeatures;
+  couponWaits: boolean;
   skipped: boolean;
   covered: boolean;
   catchingUp: boolean;
@@ -150,16 +152,13 @@ export function useHoleInOne({
   );
 
   const currentStep = step && current && step.id === current.id ? step.step : null;
-  const couponInFlight =
-    (current?.kind === 'coupon' && dropped !== current.id) ||
-    state.queue.some((m) => m.kind === 'coupon');
 
   return {
     shownGame,
     moment,
     step: currentStep,
     busy: momentsBusy(state),
-    badge: couponWaiting(game, features) && !couponInFlight,
+    badge: couponBadge(couponWaits, state, dropped),
     onStep,
   };
 }

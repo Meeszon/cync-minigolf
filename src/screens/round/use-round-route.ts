@@ -5,7 +5,7 @@ import { couponLanding } from '@/navigation/coupon-landing';
 import { roundKey } from '@/navigation/round-key';
 import { outOfRound, type RouteState } from '@/navigation/route-state';
 import { useOrderCover } from '@/navigation/use-order-cover';
-import { orderStore } from '@/order/app-order';
+import { orderStore, useOrder } from '@/order/app-order';
 import { couponCategory, menuOf } from '@/order/menu';
 import { roundStore, useRound } from '@/round/app-round';
 import { useTheme } from '@/theme/theme-provider';
@@ -28,6 +28,7 @@ export function useRoundRoute(): RouteState<RoundScreenProps> {
   const strokeCap = useRound((s) => s.rules.strokeCap);
   const you = useRound((s) => s.claimedBall);
   const reconnecting = useRound((s) => s.connection === 'reconnecting');
+  const couponWaits = useOrder((s) => s.coupon !== null);
   const { onFixingChange, onMomentChange } = useRoundExit({
     ended: game?.status === 'ended',
     focused: cover.focused && !order.covered,
@@ -66,6 +67,7 @@ export function useRoundRoute(): RouteState<RoundScreenProps> {
       onFixingChange,
       onMomentChange,
       covered,
+      couponWaits,
       you,
       reconnecting,
     },

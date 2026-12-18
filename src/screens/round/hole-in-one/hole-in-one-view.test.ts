@@ -2,7 +2,7 @@ import { gameState, type BallId, type GameState, type Round, type RoundEvent } f
 import { roundView } from '../round-view';
 
 import {
-  couponWaiting,
+  couponBadge,
   emptyMoments,
   finishedAtOnce,
   firstUnseen,
@@ -63,18 +63,6 @@ describe('momentKind', () => {
   it('plays no coupon once another phone has used it', () => {
     const game = play([allAtTee(1), holeOut(1, 'A', 1), { type: 'couponRedeemed' }]);
     expect(momentKind(game, { ball: 'A', hole: 1 }, features)).toBe('later');
-  });
-});
-
-describe('couponWaiting', () => {
-  it('waits in the Order tab from the first hole in one until a phone uses it', () => {
-    expect(couponWaiting(play([allAtTee(1)]), features)).toBe(false);
-    const aced = play([allAtTee(1), holeOut(1, 'A', 1)]);
-    expect(couponWaiting(aced, features)).toBe(true);
-    expect(couponWaiting(aced, { ...features, coupon: false })).toBe(false);
-    expect(couponWaiting(aced, { ...features, order: false })).toBe(false);
-    const used = play([allAtTee(1), holeOut(1, 'A', 1), { type: 'couponRedeemed' }]);
-    expect(couponWaiting(used, features)).toBe(false);
   });
 });
 
@@ -257,6 +245,21 @@ describe('moments (the queue)', () => {
     state = moments(state, { type: 'ended', id: first });
     expect(state.current).toMatchObject({ hio: b.hio, stage: 'waiting' });
     expect(heldHoleInOne(state)).toEqual(b.hio);
+  });
+
+  it('shows a waiting coupon on the Order tab, hidden while a coupon moment is on its way to it', () => {
+    expect(couponBadge(true, emptyMoments(), null)).toBe(true);
+    expect(couponBadge(false, emptyMoments(), null)).toBe(false);
+    let state = moments(emptyMoments(), { type: 'found', found: [a, b] });
+    const id = state.current!.id;
+    expect(couponBadge(true, state, null)).toBe(false);
+    state = moments(state, { type: 'started', id });
+    expect(couponBadge(true, state, null)).toBe(false);
+    expect(couponBadge(true, state, id)).toBe(true);
+    const later = moments(emptyMoments(), { type: 'found', found: [b] });
+    expect(couponBadge(true, later, null)).toBe(true);
+    const queued = moments(later, { type: 'found', found: [a] });
+    expect(couponBadge(true, queued, null)).toBe(false);
   });
 
   it('ignores a step for a moment that is not the current one', () => {
