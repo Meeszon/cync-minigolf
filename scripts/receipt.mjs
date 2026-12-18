@@ -89,8 +89,8 @@ const expoGoUrl = (metroPort) => `exp://${host}:${metroPort ?? DEFAULT_METRO_POR
 const PUBLIC = new URL('../public/', import.meta.url);
 const PUBLIC_FILES = {
   '/favicon.svg': 'image/svg+xml',
-  '/fonts/unbounded-400-latin.woff2': 'font/woff2',
-  '/fonts/lexend-400-latin.woff2': 'font/woff2',
+  '/fonts/unbounded-700-latin.woff2': 'font/woff2',
+  '/fonts/lexend-600-latin.woff2': 'font/woff2',
 };
 const NO_METRO = "Metro isn't running — start it with npm start";
 

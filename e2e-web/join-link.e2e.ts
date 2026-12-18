@@ -20,9 +20,8 @@ test.describe('a receipt link on an iPhone', () => {
   test.use({ start: '/j/1234', userAgent: IPHONE, opensApp: false });
 
   test('shows the light page, whose browser path types the code into Join', async ({ app }) => {
-    await expect(app.getByRole('heading', { name: 'Join a round' })).toBeVisible();
-    await expect(app.getByRole('img', { name: 'Round code 1 2 3 4' })).toBeVisible();
-    await expect(app.getByRole('link', { name: 'Open round' })).toHaveAttribute(
+    await expect(app.getByRole('heading', { name: 'Round 1234' })).toBeVisible();
+    await expect(app.getByRole('link', { name: 'Start playing' })).toHaveAttribute(
       'href',
       /\/j\/1234$/,
     );

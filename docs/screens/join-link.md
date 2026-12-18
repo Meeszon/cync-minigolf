@@ -2,12 +2,13 @@
 
 What a guest sees after scanning the receipt's QR on an iPhone or iPad: a standalone static page,
 `public/join-link.html`, that the host serves for `/j/<code>` (OPEN: Web host for receipt links).
-It loads none of the app. DECISIONS › The receipt link page without the app has the why.
+It loads none of the app. DECISIONS › The receipt link page without the app has the why; the look
+is the owner's design (DECISIONS › The receipt link page: the owner's design).
 
-**Two places:** the page copies Join's look by hand from the app's theme (`theme/layout.ts`,
-`theme/colors.ts`, `theme/typography.ts`, `theme/motion.ts`), `CodeBoxes`, `ScreenHeader`,
-`VenueBadge`, `PrimaryButton` and `TextButton`, and its words from the copy catalogue. When Join's
-look, PAR's mark or those words change, change the page too, and compare the two at 375×812.
+**Two places:** the page copies the venue's ground, ink and mark by hand from the app
+(`venue/venues/`, `theme/colors.ts`, PAR's mark), its arrow from Lucide's `arrow-up-right` at the
+app's icon stroke. Its three strings live only in the page (English). When the venue's look or
+mark changes, change the page too, and compare it at 375×812.
 
 ## The two paths
 
@@ -18,24 +19,30 @@ look, PAR's mark or those words change, change the page too, and compare the two
 
 ## Layout
 
-Join's look on the ground the app last showed (`page.ground` in localStorage, with the course's ink
-and button colours; PAR Fern before the first visit), as `public/index.html` paints it. The header
-is Join's: PAR's mark in the venue badge and "Join a round"; no ? (Join's help sheet is app
-machinery). Under it one group, centred between the header and the screen's bottom inset and lifted
-by 8% of that room:
+The ground the app last showed (`page.ground` in localStorage, with the course's ink; PAR Fern
+before the first visit), as `public/index.html` paints it. No header. Measurements at 390 wide:
 
-1. The four code boxes (64 × 76, 14 apart, radius 20), the code typing itself in.
-2. The line, 24 below, 16 in from the screen inset: "Open your round in the App Clip, or go on
-   right here."
-3. Open round, 32 below the line: Join's white pill (56 high) as a link to the App Clip.
-4. Continue in browser, 44 high, 8 below, in the `TextButton` look: a link to `/join/<code>`.
+1. **App icon**, centred: a 148 tile (radius 34) on the ground's own gradient (its top 55%,
+   brightened 13%, a 10% shade to the right), a 1 px top highlight (white 22%) and a soft shadow
+   (0 5 16, black 24%); PAR's mark in white, 94 wide, in its centre. Around it a 180 ring (radius
+   44, 1 px, white 9%), 16 out from the tile.
+2. **"Round 2478"** (the link's code), 22 below the ring: Unbounded 700, 32/40, tracking −0.035 em.
+3. Empty ground.
+4. **Start playing**: a white pill, 24 in from each side, 60 high, shadow 0 8 22 black 24%; the
+   label Unbounded 700 16 in the course's ink, then the arrow (20, stroke 2) 11 after it. A link to
+   the App Clip.
+5. **Continue in browser**, 14 below, 44 high: Lexend 600 13.5, white 60%. A link to
+   `/join/<code>`.
 
-Insets are the app's: at least 17 at the top and 16 at the bottom, or the safe area. Type: Unbounded
-400 (header, digits, buttons) and Lexend 400 (the line), PAR's, from Latin subsets in
-`public/fonts/` (`fontTools.subset` of the `@expo-google-fonts` files, `--flavor=woff2`). A
-per-venue build swaps the mark, fonts and default colours.
+The buttons sit 52 above the screen's bottom (or the safe area + 18, if larger). The icon and the
+title are one group, centred between the top inset (at least 17, or the safe area) and Start
+playing, lifted by 12.2% of that room. Bigger screens keep the sizes; the room grows.
 
-## Open round's link
+Type: Unbounded 700 and Lexend 600, PAR's, from Latin subsets in `public/fonts/`
+(`python -m fontTools.subset` of the `@expo-google-fonts` files with the Google Fonts Latin range,
+`--flavor=woff2`; needs `brotli`). A per-venue build swaps the mark, fonts and default colours.
+
+## Start playing's link
 
 The page's `app-clip-url` meta with `{code}` replaced (OPEN: App Clip link from the landing page);
 empty, the page's own link. `npm run receipt` fills it with Expo Go on Metro
@@ -44,7 +51,5 @@ browser opens it there.
 
 ## Motion
 
-CSS only. The digits type in one by one from 280 ms, 110 ms apart, the ring on the box being typed
-(150 ms fades). At 840 ms the line and the button rise in together and the text button 60 ms
-later: opacity and 8 px up, 450 ms, `motion.arrival`'s ease-out. A press scales a button to 0.97.
-Reduce Motion: the code is there at once and the rest fades in (200 ms), no travel, no press scale.
+CSS only: the icon, title and buttons fade in together, 260 ms, ease-out (`motion.out`'s curve).
+Nothing else moves; no press scale. Reduce Motion: no fade.

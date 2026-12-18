@@ -11,12 +11,12 @@ export function removePageSplash(): void {
 export function paintPage(ground: Gradient, colors: VenueColors): void {
   const image = cssGradient(ground);
   const top = ground.colors[0];
-  const { ink, buttonFill, buttonEdge } = colors;
+  const { ink } = colors;
   document.documentElement.style.setProperty('--ground', image);
   document.documentElement.style.setProperty('--ground-top', top);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', top);
   try {
-    localStorage.setItem(GROUND_KEY, JSON.stringify({ image, top, ink, buttonFill, buttonEdge }));
+    localStorage.setItem(GROUND_KEY, JSON.stringify({ image, top, ink }));
   } catch {
     // Private mode can refuse storage; the next load then paints the default ground.
   }
