@@ -116,9 +116,32 @@ describe('scoresView', () => {
     expect(v.rows[0].cells[0].fixed).toBe(false);
   });
 
-  it('leaves a skipped hole empty', () => {
+  it('a skipped hole shows a dash and is said as skipped; a hole not reached stays empty', () => {
     const v = view(['tee', 1, 'blue'], ...holeOut(1, 'blue', 2), ['tee', 2, 'red']);
-    expect(v.rows[0].cells[1].state).toBe('empty');
+    expect(v.rows[0].cells[1]).toMatchObject({ state: 'skipped', strokes: null, label: '–' });
+    expect(v.rows[2].cells[1]).toMatchObject({ state: 'empty', label: null });
+    expect(v.rows[0].accessibilityLabel).toMatch(/^Hole 1, being played: Blue 2, Red skipped,/);
+  });
+
+  it('a score at the cap is marked and said as capped, with vs par too', () => {
+    const capped = [['tee', 1, 'blue'], ...holeOut(1, 'blue', 9)] as Step[];
+    const v = view(...capped);
+    expect(v.rows[0].cells[0]).toMatchObject({ state: 'done', label: '9', capped: true });
+    expect(v.rows[0].cells[1].capped).toBe(false);
+    expect(v.rows[0].accessibilityLabel).toBe(
+      'Hole 1, being played: Blue 9, cap reached, Red 0 so far, Pink not played',
+    );
+    const vsPar = scoresView(
+      gameState(round, events(capped), { strokeCap: 9 }),
+      round,
+      t().scores,
+      {
+        vsPar: true,
+      },
+    );
+    expect(vsPar.rows[0].accessibilityLabel).toMatch(
+      /^Hole 1, being played: Blue 7 over par, cap reached,/,
+    );
   });
 
   it('after the round: no current hole, no band, nobody faded or live', () => {
@@ -190,6 +213,7 @@ describe('cellOf', () => {
     sensed: strokes,
     finish,
     counted: finish !== null && strokes > 0,
+    capped: false,
     holeInOne: false,
     fixed: false,
   });
@@ -197,7 +221,7 @@ describe('cellOf', () => {
   it('reads each case', () => {
     expect(cellOf(undefined, false)).toBe('empty');
     expect(cellOf(score(3, 'holed'), false)).toBe('done');
-    expect(cellOf(score(0, 'left'), false)).toBe('empty');
+    expect(cellOf(score(0, 'left'), false)).toBe('skipped');
     expect(cellOf(score(2, 'left'), false)).toBe('done');
     expect(cellOf(score(0, null), true)).toBe('playing');
     expect(cellOf(score(2, null), false)).toBe('playing');

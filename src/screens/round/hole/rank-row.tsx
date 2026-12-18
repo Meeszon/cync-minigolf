@@ -34,6 +34,7 @@ export const Row = memo(function Row({
   done,
   bold,
   marked = false,
+  capped = false,
   editor,
   height,
   current,
@@ -121,9 +122,22 @@ export const Row = memo(function Row({
             ) : null}
           </View>
           <View style={[styles.value, { width: round.valueWidth }]}>
+            {capped ? <View style={styles.side} /> : null}
             <ThemedText variant="listValue" style={styles.tabular}>
               {value}
             </ThemedText>
+            {capped ? (
+              <View style={[styles.side, { paddingTop: round.capMarkGap }]}>
+                <ThemedText
+                  variant="capMark"
+                  color={theme.colors.textSecondary}
+                  numberOfLines={1}
+                  allowFontScaling={false}
+                >
+                  {copy.scores.capMark}
+                </ThemedText>
+              </View>
+            ) : null}
           </View>
         </FadeSwapView>
         {swaps ? (
@@ -170,6 +184,11 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  side: {
+    flex: 1,
+    alignSelf: 'stretch',
+    alignItems: 'center',
   },
   editor: {
     position: 'absolute',

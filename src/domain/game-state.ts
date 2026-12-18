@@ -149,7 +149,6 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
   };
 
   const capIfReached = (ball: BallId, hole: HoleTrack, i: number) => {
-    // OPEN: Cap reached
     if (hole.finish === null && hole.strokes >= rules.strokeCap) {
       hole.finish = 'capped';
       fold.lastDone[i] = ball;
@@ -195,7 +194,6 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
       const playing = i === track.furthest && finishOf(track, i) === null;
       const valid = Number.isInteger(event.strokes) && event.strokes >= (playing ? 0 : 1);
       if (!valid || i > track.furthest) continue;
-      // OPEN: Cap reached (a fix is held to the cap)
       hole.strokes = Math.min(event.strokes, rules.strokeCap);
       hole.fixed = true;
       capIfReached(event.ball, hole, i);
@@ -215,7 +213,6 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
     }
 
     if (event.type === 'stroke') {
-      // OPEN: Cap reached (strokes past the cap are not counted)
       if (hole.finish !== null) continue;
       hole.strokes += 1;
       hole.sensed += 1;
@@ -253,6 +250,7 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
         sensed: t.sensed,
         finish,
         counted: finish !== null && t.strokes > 0,
+        capped: finish !== null && t.strokes >= rules.strokeCap,
         holeInOne,
         fixed: t.fixed && t.strokes !== t.sensed,
       };

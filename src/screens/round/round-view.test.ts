@@ -42,6 +42,14 @@ describe('roundView', () => {
     expect(view.rows[1].valueLabel).toBe('putting now, 1 stroke');
   });
 
+  it('marks a score at the cap and says the cap was reached', () => {
+    const nine = Array.from({ length: 9 }, (): Step => ['stroke', 1, 'blue']);
+    const view = play(['tee', 1, 'blue'], ...nine);
+    expect(view.rows[0]).toMatchObject({ value: '9', capped: true, done: true });
+    expect(view.rows[0].valueLabel).toBe('9 strokes this hole, cap reached');
+    expect(view.rows[1].capped).toBe(false);
+  });
+
   it('marks a fixed score on this hole with the dot, and only a count that shows', () => {
     const view = play(['tee', 1, 'blue'], ['stroke', 1, 'blue'], ['fix', 1, 'blue', 2]);
     expect(view.rows[0]).toMatchObject({ value: '2', marked: true });

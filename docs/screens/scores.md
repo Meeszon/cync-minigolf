@@ -24,8 +24,9 @@ view (`src/components/scores/scores-view.ts`, words from the catalogue's `scores
 | The current hole (band, filled number), holes still to come (faded number) | `game.currentHole` (none once ended) |
 | A tile's strokes | `game.scores[ball].holes[hole].strokes` |
 | A tile's vs par (vs par on) | those strokes − `round.course.holes[hole].par` |
-| A tile's state (empty, playing, done) | that hole's `finish` and `strokes` (`cellOf`, below) |
+| A tile's state (empty, skipped, playing, done) | that hole's `finish` and `strokes` (`cellOf`, below) |
 | The fixed-score dot | that hole's `fixed` |
+| The "max" mark | that hole's `capped` (strokes at the venue's cap, 9) |
 | Totals: vs par so far | `game.scores[ball].vsPar` (the counted holes, the current one once that ball is done with it) |
 | Totals faded | the ball's current hole has `finish === null` (still to play it, or playing it) |
 | Place ("1st", "2nd"…), the leader's filled pill | `game.settledRanking` (new: ranked over only the holes every ball is done with; ties share a place) |
@@ -34,7 +35,10 @@ A tile (`cellOf`):
 - **done**: the ball finished the hole with strokes (holed, capped, or left after strokes). Its heat.
 - **playing**: the ball is on the hole and not done: the live ball (even at 0), or a ball the
   sensor counted strokes for out of turn. A dashed tile with the count so far.
-- **empty**: not reached yet, or left with no strokes (a skipped hole; DECISIONS › Skipped hole).
+- **skipped**: left with no strokes (the hole is behind that ball; DECISIONS › Skipped hole). An
+  empty tile's fill with "–" in it, so players see something is missing and can fix it, as Share's
+  Every hole grid. VoiceOver: "<name> skipped".
+- **empty**: not reached yet.
 
 ## Layout
 
@@ -160,6 +164,13 @@ hole 1 in differs from the group order (`turnOrder`).
 ### 7. A fixed score
 
 A 4 px dot in the tile's top right corner (3 in), in the tile's text colour.
+
+### 7a. A score at the cap
+
+A done tile at the cap (9) keeps its number on the tile's centre and carries "MAX" after it (Lexend
+600 8/10 caps, 0.6 tracking, secondary text colour, 3 after the number, centred on its line), in
+the room the tile already has. With vs par on it follows the vs par ("+7 MAX"). No motion, no
+haptic. VoiceOver adds "cap reached" after the score.
 
 ### 8. A hole in one
 

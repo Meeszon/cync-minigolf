@@ -36,7 +36,9 @@ export interface ScoresCopy {
     state: ScoreCell['state'];
     strokes: number | null;
     vsPar: number | null;
+    capped: boolean;
   }) => string;
+  skipped: string;
   row: (hole: number, current: boolean, cells: string[]) => string;
   grid: (holes: number, current: number | null) => string;
   vsPar: (diff: number) => string;
@@ -44,7 +46,7 @@ export interface ScoresCopy {
 
 export function cellOf(score: HoleScore | undefined, live: boolean): ScoreCell['state'] {
   if (!score) return 'empty';
-  if (score.finish !== null) return score.strokes > 0 ? 'done' : 'empty';
+  if (score.finish !== null) return score.strokes > 0 ? 'done' : 'skipped';
   return live || score.strokes > 0 ? 'playing' : 'empty';
 }
 
@@ -98,20 +100,23 @@ export function scoresView(
       const score = scoreOf(ball)?.holes.find((h) => h.hole === hole);
       const isLive = ball === live && hole === current;
       const state = cellOf(score, isLive);
-      const strokes = state === 'empty' ? null : (score?.strokes ?? 0);
+      const strokes = state === 'empty' || state === 'skipped' ? null : (score?.strokes ?? 0);
       const done = state === 'done' && strokes !== null;
       return {
         key: ball,
         state,
         strokes,
         label:
-          strokes === null
-            ? null
-            : done && vsPar
-              ? copy.vsPar(strokes - par)
-              : formatNumber(strokes),
+          state === 'skipped'
+            ? copy.skipped
+            : strokes === null
+              ? null
+              : done && vsPar
+                ? copy.vsPar(strokes - par)
+                : formatNumber(strokes),
         heat: done ? heatOf(strokes, par, vsPar) : null,
         fixed: score?.fixed ?? false,
+        capped: done && (score?.capped ?? false),
       };
     });
     const said = cells.map((cell, i) =>
@@ -120,6 +125,7 @@ export function scoresView(
         state: cell.state,
         strokes: cell.strokes,
         vsPar: vsPar && cell.state === 'done' && cell.strokes !== null ? cell.strokes - par : null,
+        capped: cell.capped,
       }),
     );
     return {
@@ -132,7 +138,8 @@ export function scoresView(
       signature: [
         hole === current ? 'c' : current !== null && hole > current ? 'l' : 'p',
         ...cells.map(
-          (c) => `${c.key}:${c.state}:${c.label ?? ''}:${c.heat ?? ''}:${c.fixed ? 'f' : ''}`,
+          (c) =>
+            `${c.key}:${c.state}:${c.label ?? ''}:${c.heat ?? ''}:${c.fixed ? 'f' : ''}:${c.capped ? 'm' : ''}`,
         ),
       ].join('|'),
     };

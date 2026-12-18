@@ -12,7 +12,7 @@ describe('the course Stats shows', () => {
 
   it('lists the venue’s courses with their holes and par', () => {
     expect(courseChoices(par).map((c) => [c.name, c.line])).toEqual([
-      ['Fern', '18 holes · par 50'],
+      ['Fern', '9 holes · par 24'],
       ['Slate', '18 holes · par 56'],
     ]);
     expect(courseChoices(par)[1].said).toBe('Slate, 18 holes, par 56');

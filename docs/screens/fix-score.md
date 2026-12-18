@@ -42,7 +42,7 @@ state `use-fix-score.ts`; the rail `hole-rail.tsx` (cards `rail-card.tsx`, capti
   stroke counted by mistake can go. The domain takes a fix to 0 only here (DECISIONS › Fix a
   score).
 - a hole it has not played yet: a dash, − and + both faded.
-- the cap: 9 (OPEN: Cap reached). A fix to the cap on the hole being played finishes it, as in
+- the cap: 9 (DECISIONS › The stroke cap). A fix to the cap on the hole being played finishes it, as in
   the game.
 
 ## Layout

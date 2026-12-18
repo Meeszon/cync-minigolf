@@ -1,19 +1,22 @@
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { useCopy } from '@/copy';
 import { useTheme } from '@/theme/theme-provider';
 
 import { CentredGlyph } from '../centred-glyph';
+import { ThemedText } from '../themed-text';
 import { heatTile, scoresColors } from './heat';
 import { scoresLayout, type ScoreGridMetrics } from './score-grid-layout';
 
 export interface ScoreCell {
   key: string;
-  state: 'empty' | 'playing' | 'done';
+  state: 'empty' | 'skipped' | 'playing' | 'done';
   strokes: number | null;
   label: string | null;
   heat: number | null;
   fixed: boolean;
+  capped: boolean;
 }
 
 export function ScoreTile({
@@ -26,6 +29,7 @@ export function ScoreTile({
   metrics: ScoreGridMetrics;
 }) {
   const theme = useTheme();
+  const copy = useCopy();
   const playing = cell.state === 'playing';
   const heat =
     cell.heat === null
@@ -52,14 +56,28 @@ export function ScoreTile({
           borderStyle: 'dashed',
           borderColor: theme.colors.text,
         },
+        cell.capped && styles.capped,
       ]}
     >
+      {cell.capped ? <View style={styles.side} /> : null}
       {cell.label !== null ? (
         <CentredGlyph variant={metrics.largeTiles ? 'tileValueLarge' : 'tileValue'} color={color}>
           {cell.label}
         </CentredGlyph>
       ) : null}
-      {cell.fixed && cell.state !== 'empty' ? (
+      {cell.capped ? (
+        <View style={[styles.side, { paddingLeft: scoresLayout.capMarkGap }]}>
+          <ThemedText
+            variant="capMark"
+            color={theme.colors.textSecondary}
+            numberOfLines={1}
+            allowFontScaling={false}
+          >
+            {copy.scores.capMark}
+          </ThemedText>
+        </View>
+      ) : null}
+      {cell.fixed && (cell.state === 'done' || playing) ? (
         <View
           pointerEvents="none"
           style={[
@@ -84,6 +102,13 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  capped: {
+    flexDirection: 'row',
+  },
+  side: {
+    flex: 1,
+    minWidth: 0,
   },
   fixedDot: {
     position: 'absolute',

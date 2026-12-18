@@ -27,6 +27,7 @@ Every number on the screen comes from `gameState` (`src/domain`). The screen cou
 | Row order | `game.turnOrder` (new: hole 1 in group order, later holes in the order the balls first played hole 1, see DECISIONS › Turn order) |
 | A row's strokes, the live ball's count | `game.scores[ball].holes[currentHole].strokes` |
 | A row is done with the hole (dimmed, vs par shown) | that hole's `finish !== null` |
+| A row's "max" mark | that hole's `capped` (strokes at the venue's cap) |
 | A row's vs par | that hole's `strokes − par` (the walkthrough's `vpRow`; OPEN: In round vs par) |
 | Names and initials | `game.players` |
 | Holes in one | `game.holesInOne` (a new entry plays the moment, see below) |
@@ -56,7 +57,9 @@ bottom up:
   initial in the venue ink, display 700 12), the name (Lexend 16/22, 700 for the live ball, 500
   for the others, one line), the vs par (36 wide, Lexend 500 16/20 85%, right-aligned, pulled 12
   into the strokes column's padding), the strokes (44 wide, centred, display 700 16/20). A row
-  done with the hole is at 60%.
+  done with the hole is at 60%. A score at the cap (9) carries "MAX" under the number (Lexend 600
+  8/10 caps, 0.6 tracking, secondary text colour, 1 under the number's line), in the room below
+  it; the number does not move. VoiceOver adds "cap reached" after the score.
 - **The dial**: a dashed circle (radius 380, 1.5 px, white 20%) whose centre is far below the
   screen; the live ball sits on it at twelve o'clock. Its origin is `−50 + round((6 − n) × 48 /
   3)` from the block's top; the circle's centre is 530 below the origin, the live spot 150 below
@@ -312,8 +315,8 @@ if the tee goes without a ball landing (the up ball gone, the round over), it fa
 
 At 9 strokes (`strokeCap`) the ball counts as finished (`finish: 'capped'`) and the turn passes as
 for a holed ball. The 9th stroke and the pass come in one update, so the ball tumbles to 9 as it
-rolls off (state 6), and the row shows 9. OPEN: Cap reached (already listed): not designed; for
-now it looks like any finished hole.
+rolls off (state 6), and the row shows 9 with "MAX" under it (Layout › Players list; owner,
+18 Dec). No motion or haptic of its own.
 
 ### 8. Moving to the next hole
 

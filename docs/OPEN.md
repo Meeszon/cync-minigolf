@@ -6,7 +6,6 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 
 ## Rules and the event contract
 
-- **Cap reached** (designer; the cap is the venue's): a ball at the cap (9) counts as finished on the hole and the turn moves on; strokes past 9 are not counted and a fix is held to 9. The rule is assumed (CONTEXT) and nothing on screen shows the cap.
 - **Tee sensor on every turn** (backend): the turn rule needs `ballAtTee` for every ball at every turn, not only the first on a hole. Built: a ball is in play from its `ballAtTee` on the current hole, or from its first stroke when the tee missed it (DECISIONS: A turn starts on the tee), with the stroke fallback.
 - **Event order and duplicates** (backend): every event has a `seq`, its place in the round's log; the app orders by it and ignores a repeated `seq`. Confirm the backend can give that.
 - **Desk ends the round with balls out** (backend): `roundEnded` means "the balls are in" or "the desk closed the round by hand", and both send Return balls on to Join. If the desk can close a round with balls still out, the contract must tell the two apart.
@@ -58,7 +57,6 @@ Who decides: **designer** (the design canvas), **venue** (the venue's owners), *
 
 - **Scores on hole 1** (designer): places count only holes everyone has finished, so until hole 1 is settled everyone is "1st" with a filled pill (as drawn). Or should no place show until then?
 - **Hole in one on Scores** (designer): shown only as the solid white tile, as the walkthrough; CONTEXT speaks of a flag. Is there meant to be one?
-- **Skipped hole on Scores** (designer): a hole left with no strokes is an empty tile, like a hole not reached. Should it look different (a dash) so players know to fix it?
 - **9-hole courses on Scores** (phone check): the taller 9-hole rows are built but have not been seen on the phone yet. The simulator now has a made-up 9-hole course: pick 9 next to the balls on the dev strip's Join (or in the dev panel's Round section), then New round or → Round.
 
 ## Fix a score

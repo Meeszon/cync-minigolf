@@ -61,7 +61,6 @@ export function clampHole(hole: number, range: { first: number; last: number }) 
   return Math.max(range.first, Math.min(range.last, hole));
 }
 
-// OPEN: Cap reached.
 export function fixLimits(score: HoleScore | undefined, live: boolean, cap: number): FixLimits {
   if (!score) return { editable: false, min: 0, max: cap };
   if (score.finish !== null) return { editable: true, min: 1, max: cap };

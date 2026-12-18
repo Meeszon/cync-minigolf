@@ -109,6 +109,7 @@ export interface HoleScore {
   sensed: number;
   finish: HoleFinish | null;
   counted: boolean;
+  capped: boolean;
   holeInOne: boolean;
   fixed: boolean;
 }

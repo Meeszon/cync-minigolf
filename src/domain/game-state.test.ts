@@ -413,7 +413,6 @@ describe('gameState', () => {
     });
 
     it('waits for the next ball once the ball in play reaches the cap', () => {
-      // OPEN: Cap reached
       const cap3: GameRules = { strokeCap: 3 };
       const three = [stroke(1, 'A'), stroke(1, 'A'), stroke(1, 'A')];
       const capped = play([tee(1, 'A'), three], { rules: cap3 });
@@ -452,7 +451,6 @@ describe('gameState', () => {
     const cap3: GameRules = { strokeCap: 3 };
 
     it('finishes a ball on the hole when it reaches the cap, and the turn moves on', () => {
-      // OPEN: Cap reached
       const state = play([allAtTee(1), stroke(1, 'A'), stroke(1, 'A'), stroke(1, 'A')], {
         rules: cap3,
       });
@@ -461,7 +459,6 @@ describe('gameState', () => {
     });
 
     it('ignores strokes past the cap', () => {
-      // OPEN: Cap reached
       const state = play([allAtTee(1), Array.from({ length: 5 }, () => stroke(1, 'A'))], {
         rules: cap3,
       });
@@ -553,7 +550,6 @@ describe('gameState', () => {
     });
 
     it('holds a fix to the cap, and a fix to the cap finishes the hole', () => {
-      // OPEN: Cap reached
       const cap3: GameRules = { strokeCap: 3 };
       const state = play([firstHole, fix(1, 'B', 7)], { rules: cap3 });
       expect(holeOf(state, 'B', 1).strokes).toBe(3);

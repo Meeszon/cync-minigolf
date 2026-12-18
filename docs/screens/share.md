@@ -92,7 +92,8 @@ ink. Padding 22 / 18 / 16.
   same PNG. Refused: a toast "Allow Photos in Settings to save the card".
 - **Add a photo**: the iOS action sheet "Add a photo to your scorecard" (Take photo / Choose from
   library / Cancel), then `expo-image-picker`. A refused camera: a toast. A tap on the empty slot
-  does the same.
+  does the same. The photo stays for the round (`navigation/share-photo.ts`, memory only): Share
+  opened again shows it; leaving the round drops it (owner, 18 Dec).
 - Anything that fails: a toast "That didn’t work. Try again."
 
 ## Accessibility

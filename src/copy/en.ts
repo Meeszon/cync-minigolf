@@ -242,17 +242,22 @@ export const en = {
       state,
       strokes: count,
       vsPar,
+      capped,
     }: {
       name: string;
-      state: 'empty' | 'playing' | 'done';
+      state: 'empty' | 'skipped' | 'playing' | 'done';
       strokes: number | null;
       vsPar: number | null;
+      capped: boolean;
     }) => {
       if (state === 'empty') return `${name} not played`;
+      if (state === 'skipped') return `${name} skipped`;
       if (state === 'playing') return `${name} ${count} so far`;
-      if (vsPar !== null) return `${name} ${vsParSaid(vsPar)}`;
-      return `${name} ${count}`;
+      const said = vsPar !== null ? vsParSaid(vsPar) : String(count);
+      return `${name} ${said}${capped ? ', cap reached' : ''}`;
     },
+    skipped: '–',
+    capMark: 'max',
     row: (hole: number, current: boolean, cells: string[]) =>
       `Hole ${hole}${current ? ', being played' : ''}: ${cells.join(', ')}`,
     grid: (holes: number, current: number | null) =>
@@ -475,8 +480,8 @@ export const en = {
       notStarted: 'not started',
       toTee: 'up next, to put the ball on the tee',
       putting: (count: number) => `putting now, ${strokes(count)}`,
-      played: (count: number, holeInOne: boolean) =>
-        `${holeInOne ? 'hole in one, ' : ''}${strokes(count)} this hole`,
+      played: (count: number, holeInOne: boolean, capped: boolean) =>
+        `${holeInOne ? 'hole in one, ' : ''}${strokes(count)} this hole${capped ? ', cap reached' : ''}`,
       toPlay: 'still to play this hole',
     },
 
