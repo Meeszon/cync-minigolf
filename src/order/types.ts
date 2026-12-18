@@ -77,6 +77,7 @@ export interface OrderRequest {
   table: number | null;
   hole: number | null;
   card: PaymentCard;
+  coupon: OrderCoupon | null;
 }
 
 export type CardRejection = 'declined' | 'unreachable';
@@ -99,11 +100,14 @@ export interface OrderService {
   ): () => void;
 }
 
-export type RedeemCoupon = () => Promise<SendResult>;
+export type RedeemCoupon = (joinCode: string) => Promise<SendResult>;
 
 export interface OrderRound {
   hole: number;
-  coupon: boolean;
+}
+
+export interface OrderCoupon {
+  joinCode: string;
 }
 
 export interface RoundStanding {
@@ -127,6 +131,7 @@ export interface OrderState {
   table: number | null;
   tableMark: TableMark | null;
   round: OrderRound | null;
+  coupon: OrderCoupon | null;
   placing: boolean;
   closing: boolean;
   refused: OrderRejection | null;
@@ -141,6 +146,7 @@ export interface OrderState {
   place(): Promise<boolean>;
   closeTab(tipPercent: number): Promise<ClosedTab | null>;
   setRound(round: OrderRound | null): void;
+  setCoupon(coupon: OrderCoupon | null): void;
   setTableMark(mark: TableMark): void;
   taxPercent(): number;
   clear(): void;

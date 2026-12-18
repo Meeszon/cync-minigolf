@@ -11,7 +11,8 @@ const card: PaymentCard = { id: 'c', brand: 'visa', last4: '4242', expires: '08/
 const request = (freeItem: MenuItemId | null = null): OrderRequest => {
   const lines = [{ item: 'cola' as const, count: 1 }];
   const money = orderMoney(FAKE_MENU, lines, freeItem, 8);
-  return { lines, money, freeItem, table: null, hole: 1, card };
+  const coupon = freeItem ? { joinCode: '1234' } : null;
+  return { lines, money, freeItem, table: null, hole: 1, card, coupon };
 };
 
 function setup(redeemed: SendResult = { ok: true }) {
@@ -39,7 +40,7 @@ describe('the fake bar', () => {
     const second = service.place(request('cola'));
     scheduler.advance(600);
     await expect(second).resolves.toMatchObject({ ok: true });
-    expect(redeemCoupon).toHaveBeenCalledTimes(1);
+    expect(redeemCoupon.mock.calls).toEqual([['1234']]);
   });
 
   it('leaves the coupon alone for an order without a free drink', async () => {

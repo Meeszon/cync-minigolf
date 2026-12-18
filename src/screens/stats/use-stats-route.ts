@@ -24,7 +24,7 @@ export function useStatsRoute(): RouteState<StatsScreenProps> {
   const round = useRound((s) => s.round);
   const game = useRound((s) => s.game);
   const enteredRound = useRound((s) => s.enteredRound);
-  const couponWaits = useOrder((s) => s.round?.coupon ?? false);
+  const couponWaits = useOrder((s) => s.coupon !== null);
   const order = useOrderCover(glide);
   const { course, courses, onPick } = useStatsCourse();
   const [now] = useState(Date.now);

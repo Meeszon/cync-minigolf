@@ -35,6 +35,8 @@ export interface RoundListener {
 
 export interface RoundService {
   join(code: string, phone: PhoneId): Promise<JoinResult>;
+  // OPEN: Coupon after the round
+  redeemCoupon(joinCode: string): Promise<SendResult>;
 }
 
 export interface RoundSession {
@@ -44,7 +46,6 @@ export interface RoundSession {
   releaseBall(ball: BallId): Promise<SendResult>;
   nameBall(ball: BallId, name: string): Promise<SendResult>;
   fixScore(hole: number, ball: BallId, strokes: number): Promise<SendResult>;
-  redeemCoupon(): Promise<SendResult>;
   scoreField(course?: CourseId): Promise<ScoreField | null>;
   close(): void;
 }

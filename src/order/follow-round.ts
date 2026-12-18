@@ -2,7 +2,7 @@ import type { RoundState } from '@/round';
 
 import type { OrderStore } from './order-store';
 import { NO_STANDING, holdTable } from './table-hold';
-import type { OrderRound } from './types';
+import type { OrderCoupon, OrderRound } from './types';
 
 interface RoundSource {
   getState(): RoundState;
@@ -11,15 +11,23 @@ interface RoundSource {
 
 function orderRoundOf(
   state: Pick<RoundState, 'joinStatus' | 'enteredRound' | 'round' | 'game'>,
-  couponOn: boolean,
 ): OrderRound | null {
   const { joinStatus, enteredRound, round, game } = state;
   if (joinStatus !== 'joined' || !enteredRound || !round || !game) return null;
   if (game.status === 'ended') return null;
-  return {
-    hole: game.currentHole ?? round.course.holes[0].number,
-    coupon: couponOn && game.coupon !== null && !game.coupon.redeemed,
-  };
+  return { hole: game.currentHole ?? round.course.holes[0].number };
+}
+
+function couponOf(
+  state: Pick<RoundState, 'joinStatus' | 'joinCode' | 'game'>,
+  kept: OrderCoupon | null,
+  couponOn: boolean,
+): OrderCoupon | null {
+  if (!couponOn) return null;
+  const { joinStatus, joinCode, game } = state;
+  if (joinStatus !== 'joined' || !joinCode || !game) return kept;
+  if (game.coupon && !game.coupon.redeemed) return { joinCode };
+  return kept?.joinCode === joinCode ? null : kept;
 }
 
 export function followRound(
@@ -35,7 +43,10 @@ export function followRound(
     else if (next !== tableMark) setTableMark(next);
   };
   const refresh = () => {
-    order.getState().setRound(orderRoundOf(round.getState(), couponOn()));
+    const state = round.getState();
+    const { setRound, setCoupon, coupon } = order.getState();
+    setRound(orderRoundOf(state));
+    setCoupon(couponOf(state, coupon, couponOn()));
     followTable();
   };
 

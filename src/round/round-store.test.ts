@@ -30,6 +30,7 @@ function fakeService(round: Round) {
       code === round.joinCode
         ? { ok: true, session: fakeSession(), claimedBall: null }
         : { ok: false, reason: 'wrongCode' },
+    redeemCoupon: async () => ({ ok: true }),
   };
   const fakeSession = (): RoundSession => ({
     round,
@@ -41,7 +42,6 @@ function fakeService(round: Round) {
     releaseBall: async () => ({ ok: true }),
     nameBall: async () => ({ ok: true }),
     fixScore: async () => ({ ok: true }),
-    redeemCoupon: async () => ({ ok: true }),
     scoreField: async () => null,
     close: () => listeners.clear(),
   });

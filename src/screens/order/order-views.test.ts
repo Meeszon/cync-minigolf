@@ -165,11 +165,7 @@ describe('yourOrderView', () => {
   const cart = first.lines;
 
   it('marks the free drink and opens a tab', () => {
-    const view = yourOrderView(
-      menu,
-      { cart, tab: null, table: null, round: { hole: 3, coupon: true } },
-      money,
-    );
+    const view = yourOrderView(menu, { cart, tab: null, table: null, round: { hole: 3 } }, money);
     expect(view.lines[1]).toMatchObject({ name: 'Lemonade', price: 'Free', was: '$4.00' });
     expect(view.sums.map((s) => s.label)).toEqual(['Subtotal', 'Coupon', 'Sales tax']);
     expect(view.button).toBe('Open tab · $7.56');
@@ -191,7 +187,7 @@ describe('yourOrderView', () => {
 });
 
 describe('a free drink in Your order', () => {
-  const placed = { tab: null, table: null, round: { hole: 3, coupon: true } };
+  const placed = { tab: null, table: null, round: { hole: 3 } };
   const money = (count: number) => ({
     subtotal: 400 * count,
     discount: 400,
@@ -221,7 +217,13 @@ describe('a free drink in Your order', () => {
 
 describe('the coupon on the pill and Your order', () => {
   const shown = (cart: OrderLine[], coupon: boolean) => {
-    const placed = { cart, tab, table: null, round: { hole: 3, coupon } };
+    const placed = {
+      cart,
+      tab,
+      table: null,
+      round: { hole: 3 },
+      coupon: coupon ? { joinCode: '1234' } : null,
+    };
     const money = cartMoney({ ...placed, menu, taxPercent: () => 8 });
     const order = yourOrderView(menu, placed, money);
     return { pill: pillView(money, true).amount, button: order.button, total: order.total };

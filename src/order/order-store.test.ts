@@ -7,6 +7,7 @@ import { ORDER_KEY, createOrderStore } from './order-store';
 import type { OrderRejection, OrderRequest, OrderService } from './types';
 
 const MINUTE = 60_000;
+const COUPON = { joinCode: '1234' };
 const visa = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
 const entry = { number: '5555 4444 3333 1111', expires: '09/29', cvc: '987', zip: '10001' };
 
@@ -77,7 +78,7 @@ async function inRound(storage = memoryStorage()) {
   const all = setup(storage);
   await all.store.ready;
   await all.state().addCard(visa);
-  all.state().setRound({ hole: 3, coupon: false });
+  all.state().setRound({ hole: 3 });
   return all;
 }
 
@@ -212,27 +213,48 @@ describe('placing an order', () => {
     expect(state()).toMatchObject({ refused: 'unreachable', placing: false });
   });
 
-  it('holds the price still while the coupon is redeemed', async () => {
-    const { state, accept } = await inRound();
-    state().setRound({ hole: 3, coupon: true });
+  it('holds the price still while the coupon is redeemed, then uses it up', async () => {
+    const { state, accept, requests } = await inRound();
+    state().setCoupon(COUPON);
     state().add('cola');
     const placed = state().place();
-    state().setRound({ hole: 3, coupon: false });
-    expect(state().round?.coupon).toBe(true);
+    state().setCoupon(null);
+    expect(state().coupon).toEqual(COUPON);
     accept();
     await placed;
-    expect(state().round?.coupon).toBe(false);
+    expect(requests[0].coupon).toEqual(COUPON);
+    expect(state().coupon).toBeNull();
     expect(state().tab?.orders[0]).toMatchObject({ freeItem: 'cola', money: { total: 0 } });
   });
 
   it('goes on without a coupon that was used', async () => {
     const { state, refuse } = await inRound();
-    state().setRound({ hole: 3, coupon: true });
+    state().setCoupon(COUPON);
     state().add('cola');
     const placed = state().place();
     refuse('couponUsed');
     await placed;
-    expect(state()).toMatchObject({ refused: 'couponUsed', round: { hole: 3, coupon: false } });
+    expect(state()).toMatchObject({ refused: 'couponUsed', round: { hole: 3 }, coupon: null });
+  });
+
+  it('keeps a coupon for the visit, and lets it go when the tab is paid', async () => {
+    const storage = memoryStorage();
+    const { state, accept } = await inRound(storage);
+    state().setCoupon(COUPON);
+    state().setRound(null);
+    state().setTable(12);
+    state().add('fries');
+    const placed = state().place();
+    accept();
+    await expect(placed).resolves.toBe(true);
+    expect(state().coupon).toEqual(COUPON);
+    await settle();
+
+    const next = setup(storage);
+    await next.store.ready;
+    expect(next.state().coupon).toEqual(COUPON);
+    await state().closeTab(0);
+    expect(state().coupon).toBeNull();
   });
 });
 
@@ -241,12 +263,12 @@ describe('delivery', () => {
     const { state, order, bring, clock } = await inRound();
     const delivered = () => state().tab?.orders.map((o) => o.delivered);
     await order();
-    state().setRound({ hole: 3, coupon: true });
+    state().setRound({ hole: 3 });
     expect(delivered()).toEqual([false]);
     bring('o1');
     expect(delivered()).toEqual([true]);
     await order();
-    state().setRound({ hole: 4, coupon: true });
+    state().setRound({ hole: 4 });
     expect(delivered()).toEqual([true, true]);
     await order();
     clock.now += 91 * MINUTE;
@@ -291,7 +313,7 @@ describe('cards', () => {
     const { store, state, requests } = setup();
     await store.ready;
     expect(state()).toMatchObject({ cards: [], cardId: '' });
-    state().setRound({ hole: 3, coupon: false });
+    state().setRound({ hole: 3 });
     state().add('cola');
     await expect(state().place()).resolves.toBe(false);
     expect(requests).toHaveLength(0);
@@ -392,7 +414,7 @@ describe('after a relaunch', () => {
     const held = heldStorage(storage);
     const second = setup(held.storage);
     await settle();
-    second.state().setRound({ hole: 3, coupon: false });
+    second.state().setRound({ hole: 3 });
     second.state().add('cola');
     const placed = second.state().place();
     held.release();

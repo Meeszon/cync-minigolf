@@ -24,7 +24,7 @@ async function openTab() {
       cvc: '123',
       zip: '10001',
     });
-    state.setRound({ hole: 3, coupon: false });
+    state.setRound({ hole: 3 });
     state.add('cola');
     state.add('lemonade');
     const placed = state.place();

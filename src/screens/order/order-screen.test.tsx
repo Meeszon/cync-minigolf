@@ -33,7 +33,7 @@ const VISA = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip:
 async function open() {
   await bar.store.ready;
   await bar.store.getState().addCard(VISA);
-  bar.store.getState().setRound({ hole: 3, coupon: false });
+  bar.store.getState().setRound({ hole: 3 });
   await render(<OrderScreen centre={{ kind: 'join' }} onBack={jest.fn()} couponPrint={null} />, {
     wrapper: providersFor(),
   });

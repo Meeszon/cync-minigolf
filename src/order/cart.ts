@@ -29,11 +29,11 @@ const known = new WeakMap<
 
 // The same object until an input changes, so it works as a selector.
 export function cartMoney(
-  state: Pick<OrderState, 'menu' | 'cart' | 'round' | 'taxPercent'>,
+  state: Pick<OrderState, 'menu' | 'cart' | 'coupon' | 'taxPercent'>,
 ): CartMoney {
   const { cart } = state;
   const menu = state.menu ?? NO_MENU;
-  const coupon = state.round?.coupon ?? false;
+  const coupon = state.coupon !== null;
   const taxPercent = state.taxPercent();
   const last = known.get(cart);
   if (last && last.menu === menu && last.coupon === coupon && last.taxPercent === taxPercent) {

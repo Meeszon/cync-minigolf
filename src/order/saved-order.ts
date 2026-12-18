@@ -17,7 +17,7 @@ import type {
 
 export type SavedOrder = Pick<
   OrderState,
-  'cart' | 'cards' | 'cardId' | 'tab' | 'table' | 'tableMark'
+  'cart' | 'cards' | 'cardId' | 'tab' | 'table' | 'tableMark' | 'coupon'
 >;
 
 type Raw = Record<string, unknown>;
@@ -95,8 +95,8 @@ function markFrom(value: unknown): TableMark | null {
 }
 
 export function writeOrder(state: SavedOrder, now: number): string {
-  const { cart, cards, cardId, tab, table, tableMark } = state;
-  return JSON.stringify({ cart, cards, cardId, tab, table, tableMark, savedAt: now });
+  const { cart, cards, cardId, tab, table, tableMark, coupon } = state;
+  return JSON.stringify({ cart, cards, cardId, tab, table, tableMark, coupon, savedAt: now });
 }
 
 export function readOrder(
@@ -119,6 +119,9 @@ export function readOrder(
   if (cards?.length && sameVisit) {
     saved.cards = cards;
     saved.cardId = (cards.find((card) => card.id === raw.cardId) ?? cards[0]).id;
+  }
+  if (sameVisit && isRaw(raw.coupon) && typeof raw.coupon.joinCode === 'string') {
+    saved.coupon = { joinCode: raw.coupon.joinCode };
   }
   const tableMark = markFrom(raw.tableMark);
   if (isTable(raw.table) && tableMark && now - tableMark.at <= DAY_OVER) {

@@ -45,6 +45,18 @@ export class SimulatorRoundService implements RoundService {
     return { ok: true, session: this.session(sim, phone), claimedBall: claimed?.[0] ?? null };
   }
 
+  async redeemCoupon(joinCode: string): Promise<SendResult> {
+    await this.simulator.ready;
+    if (!this.online) return { ok: false, reason: 'unreachable' };
+    const sim = this.simulator.sim;
+    if (!sim || sim.round.joinCode !== joinCode) return { ok: false, reason: 'noCoupon' };
+    const coupon = this.simulator.couponOf(sim);
+    if (coupon === 'none') return { ok: false, reason: 'noCoupon' };
+    if (coupon === 'redeemed') return { ok: false, reason: 'alreadyRedeemed' };
+    this.simulator.emit(sim, { type: 'couponRedeemed' });
+    return { ok: true };
+  }
+
   flush(): Promise<void> {
     return this.simulator.flush();
   }
@@ -153,14 +165,6 @@ export class SimulatorRoundService implements RoundService {
             return { ok: false, reason: 'invalid' };
           }
           simulator.emit(sim, { type: 'scoreFixed', hole, ball, strokes });
-          return { ok: true };
-        }),
-      redeemCoupon: () =>
-        send(() => {
-          const coupon = simulator.couponOf(sim);
-          if (coupon === 'none') return { ok: false, reason: 'noCoupon' };
-          if (coupon === 'redeemed') return { ok: false, reason: 'alreadyRedeemed' };
-          simulator.emit(sim, { type: 'couponRedeemed' });
           return { ok: true };
         }),
       scoreField: (id) => {

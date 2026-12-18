@@ -281,7 +281,10 @@ describe('SimulatorControls', () => {
       expect(status.coupon).toBe('none');
       expect(status.eventCount).toBe(before - 2);
 
-      await expect(session.redeemCoupon()).resolves.toEqual({ ok: false, reason: 'unreachable' });
+      await expect(session.fixScore(1, first, 2)).resolves.toEqual({
+        ok: false,
+        reason: 'unreachable',
+      });
       const again = await joinAs(service, round.joinCode);
       expect(again.session.round).not.toBe(round);
       expect(again.claimedBall).toBe(round.balls[1].id);

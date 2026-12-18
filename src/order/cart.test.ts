@@ -19,7 +19,7 @@ describe('the cart', () => {
 
   it('gives the same money object until something changes', () => {
     const cart = [{ item: 'cola' as const, count: 2 }];
-    const state = { menu, cart, round: { hole: 1, coupon: false }, taxPercent: () => 8 };
+    const state = { menu, cart, coupon: null, taxPercent: () => 8 };
     const money = cartMoney(state);
     expect(money).toEqual({
       subtotal: 700,
@@ -29,15 +29,16 @@ describe('the cart', () => {
       freeItem: null,
       count: 2,
     });
-    expect(cartMoney({ ...state, round: { hole: 2, coupon: false } })).toBe(money);
-    expect(cartMoney({ ...state, round: { hole: 2, coupon: true } }).freeItem).toBe('cola');
+    expect(cartMoney({ ...state, cart })).toBe(money);
+    expect(cartMoney({ ...state, coupon: { joinCode: '1234' } }).freeItem).toBe('cola');
     expect(cartMoney({ ...state, taxPercent: () => 0 }).tax).toBe(0);
   });
 });
 
 describe('the cart total with the coupon', () => {
   const totalOf = (cart: OrderLine[], coupon: boolean) =>
-    cartMoney({ menu, cart, round: { hole: 1, coupon }, taxPercent: () => 8 }).total;
+    cartMoney({ menu, cart, coupon: coupon ? { joinCode: '1234' } : null, taxPercent: () => 8 })
+      .total;
 
   it('covers one of the drink and charges the rest', () => {
     expect(totalOf([{ item: 'cola', count: 1 }], true)).toBe(0);
@@ -49,9 +50,7 @@ describe('the cart total with the coupon', () => {
     expect(totalOf(withFries, true)).toBe(totalOf([{ item: 'fries', count: 1 }], false));
   });
 
-  it('charges every drink outside a round, and once the coupon is used', () => {
-    const cart = [{ item: 'cola' as const, count: 1 }];
-    expect(cartMoney({ menu, cart, round: null, taxPercent: () => 8 }).total).toBe(378);
-    expect(totalOf(cart, false)).toBe(378);
+  it('charges every drink without a coupon', () => {
+    expect(totalOf([{ item: 'cola', count: 1 }], false)).toBe(378);
   });
 });

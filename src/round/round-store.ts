@@ -50,7 +50,7 @@ export interface RoundState {
   releaseBall(ball: BallId): Promise<SendResult>;
   nameBall(ball: BallId, name: string): Promise<SendResult>;
   fixScore(hole: number, ball: BallId, strokes: number): Promise<SendResult>;
-  redeemCoupon(): Promise<SendResult>;
+  redeemCoupon(joinCode: string): Promise<SendResult>;
   loadScoreField(): Promise<void>;
   setEnteredRound(entered: boolean): Promise<void>;
   setRules(rules: GameRules): void;
@@ -245,7 +245,7 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
         }),
       nameBall: (ball, name) => send((s) => s.nameBall(ball, name)),
       fixScore: (hole, ball, strokes) => send((s) => s.fixScore(hole, ball, strokes)),
-      redeemCoupon: () => send((s) => s.redeemCoupon()),
+      redeemCoupon: (joinCode) => service.redeemCoupon(joinCode),
 
       async loadScoreField() {
         const { round, scoreField } = get();

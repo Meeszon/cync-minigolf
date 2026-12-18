@@ -44,7 +44,7 @@ The title rises after 60 ms, the line after 150, the tile pops after 240.
 
 ### Coupon ticket
 
-Under the title while the round's coupon is unused, 20 under it; not a button. 342 × 76, radius 20, notches at x 64, a 64 stub in the player's print colour with a 32 cup. Two lines in the menu cards' voice: "Free drink" (16/21 semibold) over "Any drink, on the house" (13/18 muted), which becomes "On your Lemonade" once a drink uses it; a 24 dashed circle at the right fills with the print colour and a check. Lands from −14 at .97 scale (460 ms after 120), the first time Order shows that coupon; after "Order your drink" it is already in place. It covers one drink, the priciest in the order. The hole-in-one moment shows the same card grown (`TicketFace` at 104 high; hole-in-one.md).
+Under the title while a coupon is unused, 20 under it; not a button. An unused coupon outlives its round: after the round is left it stays (with the Order tab's dot on Join and Stats) until it is used or the visit ends (the tab paid, or 12 hours, as cards; owner, 18 Dec). Without the round the stub takes the ink colour. 342 × 76, radius 20, notches at x 64, a 64 stub in the player's print colour with a 32 cup. Two lines in the menu cards' voice: "Free drink" (16/21 semibold) over "Any drink, on the house" (13/18 muted), which becomes "On your Lemonade" once a drink uses it; a 24 dashed circle at the right fills with the print colour and a check. Lands from −14 at .97 scale (460 ms after 120), the first time Order shows that coupon; after "Order your drink" it is already in place. It covers one drink, the priciest in the order. The hole-in-one moment shows the same card grown (`TicketFace` at 104 high; hole-in-one.md).
 
 ### Your order
 
@@ -92,4 +92,4 @@ A layer over the screen (opacity 240 ms, rise 24 in 360 ms): × and "Your table"
 - An order is being prepared until it is delivered: 9 s in the fake service, or one more hole played, or 90 min.
 - A table holds until your ball is on the next tee; then orders follow your ball again. A table's code scanned with the phone's own camera opens Order with the table set.
 - Money is in cents. Sales tax is per venue (8%), on the subtotal minus the coupon.
-- The coupon is the round's: any phone, once. It is redeemed with the order that uses it, never by an order that is declined.
+- The coupon is the round's: any phone, once. It is redeemed with the order that uses it, never by an order that is declined. Redeemed by the round's code (`RoundService.redeemCoupon`), so it still works after the round is left; outside a round the order needs a table.

@@ -54,7 +54,7 @@ export function OrderMenu({ away, covered, couponPrint, onOpen, onReview }: Orde
   // A status that enters under a sheet can stay unpainted on iOS until the next touch.
   const shownStatus = useKept(status, !covered);
   const money = useOrder(cartMoney);
-  const coupon = round?.coupon ?? false;
+  const coupon = useOrder((s) => s.coupon !== null);
   const ticket = useTicketMotion(coupon, away);
   const {
     ref,

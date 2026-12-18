@@ -46,7 +46,6 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 
 ## Your group during the round
 
-- **Emptied names** (designer): before the round an open seat whose name is cleared gets its colour back; during the round a field left empty keeps its old name (the walkthrough's `Scr_grp`). Should the two match?
 
 ## Hole in one
 
@@ -61,7 +60,7 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 - **Table icon** (designer): the design has none; ours is a plain drawn table.
 - **Payments** (backend): a fake checkout. Real card holding, declines and receipts by email need a payment provider and an EAS dev build. Only a card's brand, last four and expiry are kept on the phone; what is typed goes only to `OrderService.addCard`, the provider's seam.
 - **Delivery** (backend): an order counts as delivered after 9 s in the fake bar, one more hole played, or 90 min. The real bar should say so.
-- **Order dot on Join** (designer): the coupon dot shows only while a round is going, so on Join almost never. Fine?
+- **Coupon after the round** (backend): a coupon left unused stays on the phone for the visit and is redeemed by the round's join code (`RoundService.redeemCoupon`). Join codes come back, so the real backend needs a lasting round or coupon id to redeem against.
 
 ## Results
 
@@ -71,7 +70,6 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 
 - **Share card date** (backend): the cards show the day Share is opened ("Tue, Dec 8"); the round carries no date. Should the round service give the round's date?
 - **Text with the share image** (phone check): Totals and With photo send the image and the share text, Every hole the image alone (the walkthrough's chat). Some apps keep only one of the two from the iOS share sheet; check WhatsApp and Messages.
-- **The photo is not kept** (designer): leaving Share forgets the photo on the third card. Keep it for the round?
 - **Camera permission text** (owner): the camera now also takes the scorecard photo, so iOS's camera prompt reads "Scan the QR code on your receipt to join your round, or take a photo for your scorecard." (`app.json`, needs a dev build to show). Confirm the words.
 - **Share icons** (owner): the download and swap icons live in `screens/share/share-icons.tsx` until they are added to the shared `Icon` set; Save to Photos is its own button for the same reason.
 

@@ -15,7 +15,9 @@ const venue = () => venues[useVenueStore.getState().venueId];
 const couponOn = () => useVenueStore.getState().featureOverrides.coupon ?? venue().features.coupon;
 
 export const orderStore = createOrderStore({
-  service: backend.orderService({ redeemCoupon: () => roundStore.getState().redeemCoupon() }),
+  service: backend.orderService({
+    redeemCoupon: (joinCode) => roundStore.getState().redeemCoupon(joinCode),
+  }),
   storage: AsyncStorage,
   taxPercent: () => venue().rules.salesTaxPercent,
   standing: () => standingOf(roundStore.getState()),

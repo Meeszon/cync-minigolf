@@ -151,21 +151,27 @@ describe('SimulatorRoundService', () => {
       controls.sense({ type: 'ballHoled', hole: 1, ball: round.balls[0].id });
     }
 
-    it('is turned down before a hole in one has earned it', async () => {
-      const { service, round } = setupSimulator();
-      const { session } = await joinAs(service, round.joinCode);
-      await expect(session.redeemCoupon()).resolves.toEqual({ ok: false, reason: 'noCoupon' });
+    it('is turned down before a hole in one has earned it, and for another round', async () => {
+      const { service, controls, round } = setupSimulator();
+      await expect(service.redeemCoupon(round.joinCode)).resolves.toEqual({
+        ok: false,
+        reason: 'noCoupon',
+      });
+      aceFirstHole(controls, round);
+      await expect(service.redeemCoupon('0000')).resolves.toEqual({
+        ok: false,
+        reason: 'noCoupon',
+      });
     });
 
-    it('is redeemed once per round, from any phone', async () => {
+    it('is redeemed once per round, by the round’s code', async () => {
       const { service, controls, round } = setupSimulator();
       const { session } = await joinAs(service, round.joinCode);
-      const other = (await joinAs(service, round.joinCode, 'friend')).session;
       const { events } = collect(session);
       aceFirstHole(controls, round);
 
-      await expect(other.redeemCoupon()).resolves.toEqual({ ok: true });
-      await expect(session.redeemCoupon()).resolves.toEqual({
+      await expect(service.redeemCoupon(round.joinCode)).resolves.toEqual({ ok: true });
+      await expect(service.redeemCoupon(round.joinCode)).resolves.toEqual({
         ok: false,
         reason: 'alreadyRedeemed',
       });

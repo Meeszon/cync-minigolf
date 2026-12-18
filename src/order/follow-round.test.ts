@@ -8,6 +8,8 @@ import { followRound } from './follow-round';
 import { createOrderStore } from './order-store';
 import { standingOf } from './table-hold';
 
+const visa = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
+
 function setup() {
   const { service, controls, round, scheduler } = setupSimulator({ ballCount: 2 });
   const roundStorage = memoryStorage();
@@ -17,7 +19,7 @@ function setup() {
   const launch = () => {
     const rounds = createRoundStore({ service, storage: roundStorage, rules: { strokeCap: 9 } });
     const bar = createFakeOrderService({
-      redeemCoupon: () => rounds.getState().redeemCoupon(),
+      redeemCoupon: (joinCode) => rounds.getState().redeemCoupon(joinCode),
       scheduler,
     });
     const orders = createOrderStore({
@@ -34,7 +36,7 @@ function setup() {
     tee(ball, hole);
     controls.sense({ type: 'ballHoled', ball, hole });
   };
-  return { launch, round, controls, features, mine, other, tee, ace };
+  return { launch, round, controls, scheduler, features, mine, other, tee, ace };
 }
 
 async function playing() {
@@ -50,10 +52,10 @@ async function playing() {
 describe('following the round', () => {
   it('has a round from going on to it until it ends', async () => {
     const { rounds, orders, controls, mine, other, ace } = await playing();
-    expect(orders.getState().round).toEqual({ hole: 1, coupon: false });
+    expect(orders.getState().round).toEqual({ hole: 1 });
     ace(mine, 1);
     ace(other, 1);
-    expect(orders.getState().round).toEqual({ hole: 2, coupon: true });
+    expect(orders.getState().round).toEqual({ hole: 2 });
     await rounds.getState().setEnteredRound(false);
     expect(orders.getState().round).toBeNull();
     await rounds.getState().setEnteredRound(true);
@@ -62,16 +64,34 @@ describe('following the round', () => {
   });
 
   it('has a coupon only while unused and with the feature on', async () => {
-    const { rounds, orders, features, refresh, mine, ace } = await playing();
+    const { rounds, orders, features, refresh, mine, ace, round } = await playing();
     ace(mine, 1);
     features.coupon = false;
     refresh();
-    expect(orders.getState().round?.coupon).toBe(false);
+    expect(orders.getState().coupon).toBeNull();
     features.coupon = true;
     refresh();
-    expect(orders.getState().round?.coupon).toBe(true);
-    await rounds.getState().redeemCoupon();
-    expect(orders.getState().round?.coupon).toBe(false);
+    expect(orders.getState().coupon).toEqual({ joinCode: round.joinCode });
+    await rounds.getState().redeemCoupon(round.joinCode);
+    expect(orders.getState().coupon).toBeNull();
+  });
+
+  it('keeps an unused coupon after the round, to use from Join', async () => {
+    const { rounds, orders, controls, scheduler, mine, ace, round } = await playing();
+    ace(mine, 1);
+    controls.endRound('desk');
+    await rounds.getState().leave();
+    expect(orders.getState().coupon).toEqual({ joinCode: round.joinCode });
+
+    await orders.getState().addCard(visa);
+    orders.getState().setTable(12);
+    orders.getState().add('cola');
+    const placed = orders.getState().place();
+    scheduler.runAll();
+    await expect(placed).resolves.toBe(true);
+    expect(orders.getState().tab?.orders[0]).toMatchObject({ freeItem: 'cola' });
+    expect(orders.getState().coupon).toBeNull();
+    expect(controls.getStatus()?.coupon).toBe('redeemed');
   });
 
   it('lets go of the table on the next tee', async () => {

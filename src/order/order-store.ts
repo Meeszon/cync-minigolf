@@ -11,6 +11,7 @@ import { deliver, deliverPast } from './tab';
 import { NO_STANDING } from './table-hold';
 import type {
   Menu,
+  OrderCoupon,
   OrderRound,
   OrderService,
   OrderState,
@@ -46,6 +47,7 @@ const newPhone = (menu: Menu | null) =>
     paid: null,
     table: null,
     tableMark: null,
+    coupon: null,
     placing: false,
     closing: false,
     refused: null,
@@ -58,6 +60,7 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
   let restored = false;
   const touched = new Set<string>();
   let latestRound: OrderRound | null = null;
+  let latestCoupon: OrderCoupon | null = null;
 
   const store = createStore<OrderState>()((set, get) => {
     const change = (patch: Partial<OrderState>) => {
@@ -116,14 +119,21 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
         const { round: last, tab, placing } = get();
         const brought = tab && deliverPast(tab, now(), round?.hole ?? null);
         if (brought !== tab) set({ tab: brought });
-        const same = last?.hole === round?.hole && last?.coupon === round?.coupon;
-        if (!placing && !same) set({ round });
+        if (!placing && last?.hole !== round?.hole) set({ round });
+      },
+
+      setCoupon(coupon) {
+        latestCoupon = coupon;
+        const { coupon: last, placing } = get();
+        if (placing || last?.joinCode === coupon?.joinCode) return;
+        if (!restored) touched.add('coupon');
+        set({ coupon });
       },
 
       async place() {
         if (!restored) await ready;
         const state = get();
-        const { cart, table, round } = state;
+        const { cart, table, round, coupon } = state;
         if (state.placing || state.closing || cart.length === 0) return false;
         if (table === null && !round) return false;
         const { freeItem, subtotal, discount, tax, total } = cartMoney(state);
@@ -139,14 +149,11 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
         if (!card) return false;
 
         set({ placing: true, refused: null });
-        const result = await service.place({ ...sent, card }).catch(unreachable);
+        const used = freeItem ? coupon : null;
+        const result = await service.place({ ...sent, card, coupon: used }).catch(unreachable);
+        if (used && (result.ok || result.reason === 'couponUsed')) latestCoupon = null;
         if (!result.ok) {
-          const couponGone = result.reason === 'couponUsed' && latestRound;
-          set({
-            placing: false,
-            refused: result.reason,
-            round: couponGone ? { ...couponGone, coupon: false } : latestRound,
-          });
+          set({ placing: false, refused: result.reason, round: latestRound, coupon: latestCoupon });
           return false;
         }
         const order = { ...sent, id: result.id, at: result.at, delivered: false };
@@ -156,6 +163,7 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
           paid: null,
           tab: { card, orders: [...(get().tab?.orders ?? []), order] },
           round: latestRound,
+          coupon: latestCoupon,
         });
         return true;
       },
@@ -174,7 +182,10 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
           return null;
         }
         const tab = get().tab ?? open;
-        set({ closing: false, tab: null, paid: total, cards: [], cardId: '' });
+        const { coupon } = get();
+        const inPlay = coupon?.joinCode === standing().joinCode ? coupon : null;
+        latestCoupon = inPlay;
+        set({ closing: false, tab: null, paid: total, cards: [], cardId: '', coupon: inPlay });
         return { tab, tipPercent, tip, total };
       },
 
@@ -222,7 +233,7 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
     if (touched.has('cardId')) store.getState().pickCard(store.getState().cardId);
     if (touched.size > 0) save(store.getState());
     store.subscribe((state, last) => {
-      const keys = ['cart', 'cards', 'cardId', 'tab', 'table', 'tableMark'] as const;
+      const keys = ['cart', 'cards', 'cardId', 'tab', 'table', 'tableMark', 'coupon'] as const;
       if (keys.some((key) => state[key] !== last[key])) save(state);
     });
     service.onDelivered(

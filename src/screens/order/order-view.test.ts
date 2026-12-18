@@ -19,7 +19,7 @@ const order = (over: Partial<PlacedOrder> = {}): PlacedOrder => ({
   ...over,
 });
 const tab = (...orders: PlacedOrder[]): Tab => ({ card, orders });
-const inRound = { table: null, round: { hole: 3, coupon: false } };
+const inRound = { table: null, round: { hole: 3 } };
 
 describe('where it is brought', () => {
   it('says the hole in a round, the table once set, the scan without either', () => {
