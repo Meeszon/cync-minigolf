@@ -3,7 +3,7 @@ export const PICK_COURSE = {
   textWidth: 300,
   carouselTop: 130,
   carouselHeight: 332,
-  island: { top: 20, height: 292, peek: 20, gap: 12 },
+  island: { top: 20, height: 292, scale: 0.9, peek: 20, gap: 12 },
   shadow: { y: 6, radius: 3, opacity: 0.22 },
   dotsTop: 478,
   dot: { height: 8, width: 8, wide: 22, gap: 8, off: 0.4 },
@@ -64,11 +64,10 @@ export function islandGeometry(
   areaHeight: number,
   count: number,
 ): IslandGeometry {
-  const { top, peek, gap } = PICK_COURSE.island;
-  const k = Math.min(
-    (screenWidth - 2 * (peek + gap)) / ISLAND_ART.width,
-    areaHeight / ISLAND_ART.height,
-  );
+  const { top, scale, peek, gap } = PICK_COURSE.island;
+  const k =
+    scale *
+    Math.min((screenWidth - 2 * (peek + gap)) / ISLAND_ART.width, areaHeight / ISLAND_ART.height);
   const width = ISLAND_ART.width * k;
   const height = ISLAND_ART.height * k;
   const slot = (screenWidth + width) / 2 - peek;

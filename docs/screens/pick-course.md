@@ -30,11 +30,11 @@ Islands (owner, 18 Dec): `assets/courses/fern.webp`, `slate.webp`, 824 × 900, t
 
 - Header 44 high at 54, 24 at the sides: Back, "Which course?" (owner, 15 Dec; the board says "Pick your course") (header 18/22), Help ? (opens the help sheet in the centred course's colours).
 - Name and line from 130 (`TitleBlock`: title 32/36, −0.5; 12 gap; body 16/22 at 85%), 300 wide, centred.
-- Carousel from 228, 332 high. The centred island is as big as fits whole (`islandGeometry`): 292 high (from 20 in the carousel), unless that would make it wider than the screen less 32 a side (20 peek + 12 gap). The side island shows its near 20 at the screen's edge. Slot (snap interval) = (screen + island) / 2 − 20. On 390 and 430: island 267 × 292; slot 309 on 390. A drop shadow 0 6 blur 6 at 22% black (iOS layer shadow, which follows the image's alpha).
+- Carousel from 228, 332 high. The centred island is 90% of as big as fits whole (`islandGeometry`; owner, 18 Dec: a little smaller), centred in its room: the room is 292 high (from 20 in the carousel), unless that would make the island wider than the screen less 32 a side (20 peek + 12 gap). The side island shows its near 20 at the screen's edge. Slot (snap interval) = (screen + island) / 2 − 20. On 390 and 430: island 240 × 263; slot 295 on 390. A drop shadow 0 6 blur 6 at 22% black (iOS layer shadow, which follows the image's alpha).
 - Dots at 576: 8 high, 8 apart, 8 wide (22 for the centred course), 40% → 100% white.
 - Tiles at 616, 72 high, 24 in from the sides, 3 columns 10 apart, radius 20, 16% black: the label (`factLabel` 13/16, 70%) over the value (`factValue` 600 20/24, centred with `centredNumberStyle`), 4 apart, the pair centred. Skill is 3 pips, 11 across, 1.5 white ring, filled up to the skill.
 - Button: the white pill 16 above the safe area, "Play Fern" in Fern's ink / "Play Slate" in Slate's.
-- **13 mini (375 × 812):** the gap from the tiles to the button closes from 50 to 24, then the carousel and islands give up the rest (9 points: 323 and 283, so the island is 259 × 283).
+- **13 mini (375 × 812):** the gap from the tiles to the button closes from 50 to 24, then the carousel and islands give up the rest (9 points: 323 and 283, so the island is 233 × 255).
 
 ## Motion
 

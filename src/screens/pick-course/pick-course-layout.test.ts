@@ -17,8 +17,8 @@ describe('Pick your course islands', () => {
     expect(mini.height).toBeLessThanOrEqual(283);
     expect(mini.left).toBeGreaterThan(0);
     const g = islandGeometry(430, 292, 2);
-    expect(g.height).toBeCloseTo(292);
-    expect(g.top).toBeCloseTo(PICK_COURSE.island.top);
+    expect(g.height).toBeLessThan(292);
+    expect(g.top + g.height / 2).toBeCloseTo(PICK_COURSE.island.top + 292 / 2);
     expect(g.width).toBeLessThan(430 - 2 * (peek + gap));
     expect(g.left).toBeCloseTo((430 - g.width) / 2);
   });
