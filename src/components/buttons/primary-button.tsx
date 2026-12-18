@@ -19,7 +19,8 @@ import { PressableScale } from './pressable-scale';
 
 interface PrimaryButtonProps {
   label: string;
-  onPress: () => void;
+  onPress?: () => void;
+  href?: string;
   dimmed?: boolean;
   accessibilityHint?: string;
   height?: number;
@@ -31,6 +32,7 @@ interface PrimaryButtonProps {
 export function PrimaryButton({
   label,
   onPress,
+  href,
   dimmed = false,
   accessibilityHint,
   height,
@@ -58,11 +60,12 @@ export function PrimaryButton({
     <Animated.View style={[style, fadeStyle]}>
       <PressableScale
         press="pill"
-        accessibilityRole="button"
+        accessibilityRole={href ? 'link' : 'button'}
         accessibilityLabel={label}
         accessibilityHint={accessibilityHint}
         aria-disabled={dimmed}
         onPress={onPress}
+        {...webLink(href)}
         testID={testID}
         style={[
           styles.button,
@@ -95,6 +98,11 @@ export function PrimaryButton({
       </PressableScale>
     </Animated.View>
   );
+}
+
+// On the web the button is an <a href>, so the browser hands the link to the system itself.
+function webLink(href: string | undefined) {
+  return href ? ({ href } as object) : null;
 }
 
 const styles = StyleSheet.create({

@@ -19,6 +19,7 @@ const pinnedMetroPort = args['metro-port'] ? Number(args['metro-port']) : null;
 const host = args.host ?? lanHost();
 const METRO_PORTS = Array.from({ length: 10 }, (_, i) => 8081 + i).filter((p) => p !== port);
 const METRO_CACHE_MS = 3_000;
+const DEFAULT_METRO_PORT = 8081;
 let metro = { port: null, checkedAt: -Infinity };
 let lastFreshCode = null;
 
@@ -81,8 +82,6 @@ function escapeHtml(value) {
 }
 
 const isCode = (code) => /^\d{4}$/.test(code);
-const landingUrl = (code) => `http://${host}:${port}/j/${code}`;
-const expoGoUrl = (code, metroPort) => `exp://${host}:${metroPort}/--/j/${code}`;
 const webUrl = (code, metroPort) => `http://${host}:${metroPort}/j/${code}`;
 const NO_METRO = "Metro isn't running — start it with npm start";
 
@@ -131,7 +130,10 @@ const receiptStyle = `
 `;
 
 async function receiptPage(code, metroPort) {
-  const qr = await QRCode.toString(landingUrl(code), { type: 'svg', margin: 1 });
+  const qr = await QRCode.toString(webUrl(code, metroPort ?? DEFAULT_METRO_PORT), {
+    type: 'svg',
+    margin: 1,
+  });
   const now = new Date();
   const date = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -170,49 +172,6 @@ async function receiptPage(code, metroPort) {
   return page(`Receipt · round ${code}`, receiptStyle, body);
 }
 
-const landingStyle = `
-  * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
-    justify-content: flex-end; background: #0b0c0e; color: #f4f4f5;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
-  .note { margin: auto 24px 0; padding-top: 48px; text-align: center; font-size: 12px; color: #7d828a; }
-  .card { margin: 24px 10px calc(10px + env(safe-area-inset-bottom)); padding: 22px 20px 18px;
-    border-radius: 28px; background: #1c1d21; }
-  .app { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
-  .icon { width: 58px; height: 58px; border-radius: 14px; flex: none;
-    background: radial-gradient(circle at 35% 35%, #fff 0 9px, transparent 10px), linear-gradient(160deg, #3fa45b, #1c6b35); }
-  .name { font-size: 20px; font-weight: 600; }
-  .sub { font-size: 15px; color: #a1a5ac; margin-top: 2px; }
-  .open { display: block; text-align: center; padding: 15px; border-radius: 14px; background: #0a84ff;
-    color: #fff; font-size: 17px; font-weight: 600; text-decoration: none; }
-  .web { display: block; text-align: center; margin-top: 14px; font-size: 14px; color: #8ab4ff; }
-  .plain { margin: auto 24px; text-align: center; font-size: 17px; color: #c9ced3; }
-`;
-
-function landingPage(code, metroPort) {
-  if (!isCode(code)) {
-    return page(
-      'Minigolf',
-      landingStyle,
-      `<p class="plain">This link has no round code. Scan the QR on your receipt again.</p>`,
-    );
-  }
-  const body = `
-<p class="note">Stands in for Apple's App Clip card: Open launches Expo Go, which plays the App Clip.${metroPort ? '' : `<br><strong>${escapeHtml(NO_METRO)}</strong>`}</p>
-<section class="card">
-  <div class="app">
-    <div class="icon" aria-hidden="true"></div>
-    <div>
-      <div class="name">Minigolf</div>
-      <div class="sub">Join your round &middot; code ${escapeHtml(code)}</div>
-    </div>
-  </div>
-  <a class="open" href="${escapeHtml(expoGoUrl(code, metroPort ?? 8081))}">Open</a>
-  <a class="web" href="${escapeHtml(webUrl(code, metroPort ?? 8081))}">Continue on the web</a>
-</section>`;
-  return page(`Minigolf · join ${code}`, landingStyle, body);
-}
-
 function send(response, status, html, headers = {}) {
   response.writeHead(status, {
     'Content-Type': 'text/html; charset=utf-8',
@@ -231,8 +190,6 @@ const server = createServer(async (request, response) => {
       if (!isCode(asked)) return send(response, 302, '', { Location: `/?code=${freshCode()}` });
       return send(response, 200, await receiptPage(asked, await findMetro()));
     }
-    const join = /^\/j\/([^/]*)\/?$/.exec(url.pathname);
-    if (join) return send(response, 200, landingPage(join[1], await findMetro()));
     return send(response, 404, 'Not found');
   } catch (error) {
     console.error(error);
