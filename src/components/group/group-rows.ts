@@ -38,11 +38,10 @@ export function fieldValue(row: GroupRow): string {
 
 export interface NamingRules {
   you: boolean;
-  keepOnEmpty: boolean;
 }
 
-export const ONBOARDING_NAMING: NamingRules = { you: false, keepOnEmpty: false };
-export const ROUND_NAMING: NamingRules = { you: true, keepOnEmpty: true };
+export const ONBOARDING_NAMING: NamingRules = { you: false };
+export const ROUND_NAMING: NamingRules = { you: true };
 
 export function isNameField(row: GroupRow, rules: NamingRules = ONBOARDING_NAMING): boolean {
   return row.kind === 'open' || (rules.you && row.kind === 'you');
@@ -60,7 +59,6 @@ export function commitName(
   if (!row || !isNameField(row, rules)) return { type: 'keep' };
   const name = cleanName(typed);
   if (name === fieldValue(row)) return { type: 'keep' };
-  if (name === '' && rules.keepOnEmpty) return { type: 'keep' };
   return { type: 'send', name };
 }
 

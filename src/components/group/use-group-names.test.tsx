@@ -94,16 +94,14 @@ describe('useGroupNames', () => {
     expect(result.current.returnKey('pink')).toBe('done');
   });
 
-  it('during the round: renames your own player, and puts an emptied name back', async () => {
+  it('during the round: renames your own player, and an emptied name sends the colour back', async () => {
     const { result, props, rerender } = await setup();
     await rerender({ ...props, rules: ROUND_NAMING });
     await act(() => result.current.type('blue', 'Samantha'));
     await act(async () => result.current.blur('blue'));
     expect(props.nameBall).toHaveBeenCalledWith('blue', 'Samantha');
     await act(() => result.current.type('blue', ''));
-    expect(result.current.valueOf(props.rows[0])).toBe('');
     await act(async () => result.current.blur('blue'));
-    expect(props.nameBall).toHaveBeenCalledTimes(1);
-    expect(result.current.valueOf(props.rows[0])).toBe('Sam');
+    expect(props.nameBall).toHaveBeenLastCalledWith('blue', '');
   });
 });

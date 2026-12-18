@@ -68,14 +68,14 @@ describe('Your group during the round', () => {
     expect(nameOf(store, you.id)).toBe('Samantha');
   });
 
-  it('keeps a name that is emptied and left', async () => {
+  it('gives an emptied name its ball’s colour back', async () => {
     const { store, round } = await setup();
     const you = round.balls[0];
     const input = field(you, true)!;
     await act(async () => fireEvent.changeText(input, ''));
     await act(async () => fireEvent(input, 'blur'));
-    expect(nameOf(store, you.id)).toBe('Sam');
-    expect(field(you, true)!.props.value).toBe('Sam');
+    expect(nameOf(store, you.id)).toBe(you.colorName);
+    expect(field(you, true)!.props.value).toBe('');
   });
 
   it('turns an open seat into a locked row when a phone joins live', async () => {

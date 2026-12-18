@@ -116,9 +116,9 @@ describe('naming during the round (Your group during the round)', () => {
     expect(commitName('Bob', 'red', rows, ROUND_NAMING)).toEqual({ type: 'keep' });
   });
 
-  it('keeps the old name when a field is left empty (the walkthrough’s rule mid-round)', () => {
-    expect(commitName('  ', 'pink', rows, ROUND_NAMING)).toEqual({ type: 'keep' });
-    expect(commitName('', 'blue', rows, ROUND_NAMING)).toEqual({ type: 'keep' });
+  it('gives a player their colour back when the field is left empty, as before the round', () => {
+    expect(commitName('  ', 'pink', rows, ROUND_NAMING)).toEqual({ type: 'send', name: '' });
+    expect(commitName('', 'blue', rows, ROUND_NAMING)).toEqual({ type: 'send', name: '' });
   });
 
   it('names an open seat as before', () => {

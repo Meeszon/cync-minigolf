@@ -37,9 +37,8 @@ list, Scores and the dial's initials show it from the game.
 
 - your own row and every open seat are fields; a friend's row is theirs (CONTEXT › Names);
 - leaving a field sends its trimmed name if it changed;
-- a field left empty keeps its old name (nothing is sent; the field shows the name again), so a
-  slip mid-round never renames a player to a colour on everyone's scoreboard. Before the round an
-  emptied open seat gets its colour back (OPEN: Emptied names);
+- a field left empty sends an empty name, so the player goes back to their ball's colour name,
+  the same as an emptied open seat before the round (owner, 18 Dec);
 - two players may have the same name (DECISIONS › Same names): no "Taken";
 - Return jumps to the next field below that is still empty, else puts the keyboard away.
 
@@ -178,7 +177,7 @@ sheet curve; scrim in 400, out 340 ms ease-out).
   3–10 s apart before the first tee. (The dev strip's Phone joins on the page also works,
   and the arrival plays in view.)
 - Renaming yourself / an open seat, Return to the next empty seat, the keyboard: tap the fields.
-- An emptied name kept: clear a field with a name and tap elsewhere.
+- An emptied name: clear a field with a name and tap elsewhere; the colour name comes back.
 - The turn passing and a hole in one while open: Autoplay 5× with the page open, or Dev › Hole in
   one · coupon › Hole in one, then Back to the page; close: no Hole in one moment plays.
 - The round ending while open: Autoplay 20× near the end, open the page (or Dev › End: desk, then
@@ -193,6 +192,8 @@ differs from the walkthrough, and why:
 
 - **No "Taken"**: the walkthrough rings a name another player has (orange) and puts it back on
   leaving. DECISIONS › Same names allows them, as on the onboarding Your group.
+- **An emptied name**: the walkthrough keeps the old name when a field is left empty; here the
+  player goes back to their ball's colour name, as before the round (owner, 18 Dec).
 - **"Joining"**: a friend whose phone has the ball but no name yet says "Joining", as on the
   onboarding Your group (the walkthrough only has "Joined").
 - **Header icons and the nav**: the walkthrough's overlay glide swaps the icons inside the same
@@ -207,15 +208,15 @@ differs from the walkthrough, and why:
   instruction sheet has none). It has the caps label YOUR GROUP on top, as every help sheet in
   the app does.
 - **The round ending while open**: the walkthrough's move to Results closes the page; here
-  Results waits for the page to close (as for Fix a score), so a name being typed is not lost.
-  OPEN: Your group open at the round's end.
+  Results waits for the page to close (as for Fix a score), so a name being typed is not lost
+  (owner, 18 Dec).
 
 ## Shared components
 
 | Component | API | Notes |
 |---|---|---|
 | `GroupList` (`components/group/group-list.tsx`) | new: `round` (your row a field with "You", named fields light, the round's line, no entrance of its own) | rows are one `SeatRow` (always a `PlayerRow`), so a seat claimed live keeps its row and plays the arrival (also on the onboarding Your group) |
-| `useGroupNames` | new: `rules` (`ROUND_NAMING`: your own row too, an emptied field keeps its name) | |
+| `useGroupNames` | new: `rules` (`ROUND_NAMING`: your own row too) | |
 | `group-rows.ts` (the field labels and Group in round's words now in the catalogue's `group` section) | new: `NamingRules`, `ONBOARDING_NAMING`, `ROUND_NAMING`, `isNameField`, `seatFieldLabel`, `GROUP_ROUND_COPY`; `commitName` and `nextEmptySeat` take the rules | pure, tested |
 | `PlayerRow` | new: a field's `tag` (after the pen); a `filled` field hides its light fill while typed in | |
 | `Sheet` | new: `SheetTitle size="large"` (display 700 24/30, at most 320), `SheetLine` (16/22, 85%, at most 300, 10 under) | Results' close warning |
