@@ -47,11 +47,7 @@ export function pickCourseFrame(headerBottom: number, buttonTop: number): PickCo
   };
 }
 
-const ISLAND_ART = {
-  width: 500,
-  height: 364,
-  island: { x: 2, y: 3, width: 448, height: 321 },
-};
+const ISLAND_ART = { width: 824, height: 900 };
 
 export interface IslandGeometry {
   slot: number;
@@ -60,7 +56,6 @@ export interface IslandGeometry {
   height: number;
   left: number;
   top: number;
-  art: { left: number; top: number; width: number; height: number };
   drift: number;
 }
 
@@ -70,27 +65,20 @@ export function islandGeometry(
   count: number,
 ): IslandGeometry {
   const { top, peek, gap } = PICK_COURSE.island;
-  const { island } = ISLAND_ART;
   const k = Math.min(
-    (screenWidth - 2 * (peek + gap)) / island.width,
+    (screenWidth - 2 * (peek + gap)) / ISLAND_ART.width,
     areaHeight / ISLAND_ART.height,
   );
-  const width = island.width * k;
-  const artHeight = ISLAND_ART.height * k;
+  const width = ISLAND_ART.width * k;
+  const height = ISLAND_ART.height * k;
   const slot = (screenWidth + width) / 2 - peek;
   return {
     slot,
     contentWidth: screenWidth + (count - 1) * slot,
     width,
-    height: island.height * k,
+    height,
     left: (screenWidth - width) / 2,
-    top: top + (areaHeight - artHeight) / 2 + island.y * k,
-    art: {
-      left: -island.x * k,
-      top: -island.y * k,
-      width: ISLAND_ART.width * k,
-      height: artHeight,
-    },
+    top: top + (areaHeight - height) / 2,
     drift: (PICK_COURSE.motion.islandShrink * width) / 2,
   };
 }

@@ -14,11 +14,11 @@ function edges(width: number, areaHeight: number, i: number, pos: number) {
 describe('Pick your course islands', () => {
   it('keeps the whole image box in the carousel, on a narrow phone and a tall one', () => {
     const mini = islandGeometry(375, 283, 2);
-    expect(mini.art.height).toBeLessThanOrEqual(283);
-    expect(mini.left + mini.art.left).toBeGreaterThan(0);
+    expect(mini.height).toBeLessThanOrEqual(283);
+    expect(mini.left).toBeGreaterThan(0);
     const g = islandGeometry(430, 292, 2);
-    expect(g.art.height).toBeCloseTo(292);
-    expect(g.top + g.art.top).toBeCloseTo(PICK_COURSE.island.top);
+    expect(g.height).toBeCloseTo(292);
+    expect(g.top).toBeCloseTo(PICK_COURSE.island.top);
     expect(g.width).toBeLessThan(430 - 2 * (peek + gap));
     expect(g.left).toBeCloseTo((430 - g.width) / 2);
   });

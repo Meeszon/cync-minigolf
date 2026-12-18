@@ -72,7 +72,7 @@ export class SimulatorControls {
     for (;;) {
       simulator.skipPlayed(sim);
       if (simulator.isFinished(sim) || simulator.game(sim).status === 'ended') break;
-      if (sim.script[sim.stepsDone].kind === 'ballsReturned') break;
+      if (simulator.scriptOf(sim)[sim.stepsDone].kind === 'ballsReturned') break;
       simulator.runStep(sim);
     }
     if (simulator.game(sim).status !== 'ended') this.playTurnsWhile(() => true);
@@ -131,7 +131,7 @@ export class SimulatorControls {
     const simulator = this.simulator;
     const sim = simulator.sim;
     if (!sim || sim.endedBy) return false;
-    const holes = sim.round.course.holes;
+    const holes = simulator.courseOf(sim).holes;
     const last = holes[holes.length - 1]?.number;
     let played = false;
     let game = simulator.game(sim);

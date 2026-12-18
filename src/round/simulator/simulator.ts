@@ -56,7 +56,7 @@ export interface Simulation {
   ballCount: number;
   holes: HoleCount;
   round: Round;
-  script: AutoplayStep[];
+  script: { course: Course; steps: AutoplayStep[] } | null;
   events: RoundEvent[];
   stepsDone: number;
   claims: Map<BallId, PhoneId>;
@@ -171,7 +171,7 @@ export class Simulator {
 
   emit(sim: Simulation, event: UnsequencedEvent) {
     const sensed = 'hole' in event && event.type !== 'scoreFixed' && !event.course;
-    const course = sensed ? courseInPlay(this.played(sim), sim.events).id : undefined;
+    const course = sensed ? this.courseOf(sim).id : undefined;
     const sequenced = {
       ...event,
       ...(course && { course }),
@@ -217,13 +217,38 @@ export class Simulator {
     return startingOn(sim.round, this.pickedCourse());
   }
 
+  courseOf(sim: Simulation): Course {
+    return courseInPlay(this.played(sim), sim.events);
+  }
+
+  scriptOf(sim: Simulation): AutoplayStep[] {
+    const course = this.teedOff(sim);
+    if (sim.script?.course !== course) {
+      const round = { ...sim.round, course };
+      sim.script = {
+        course,
+        steps: autoplayScript({ seed: sim.seed, round, strokeCap: this.strokeCap }).steps,
+      };
+    }
+    return sim.script.steps;
+  }
+
+  private teedOff(sim: Simulation): Course {
+    const round = this.played(sim);
+    for (const e of sim.events) {
+      if (e.type === 'ballAtTee')
+        return round.courses?.find((c) => c.id === e.course) ?? round.course;
+    }
+    return round.course;
+  }
+
   couponOf(sim: Simulation): SimulatorStatus['coupon'] {
     const coupon = this.game(sim).coupon;
     return coupon === null ? 'none' : coupon.redeemed ? 'redeemed' : 'waiting';
   }
 
   isFinished(sim: Simulation) {
-    return sim.endedBy !== null || sim.stepsDone >= sim.script.length;
+    return sim.endedBy !== null || sim.stepsDone >= this.scriptOf(sim).length;
   }
 
   play(speed: AutoplaySpeed) {
@@ -263,7 +288,7 @@ export class Simulator {
   }
 
   runStep(sim: Simulation) {
-    const step = sim.script[sim.stepsDone];
+    const step = this.scriptOf(sim)[sim.stepsDone];
     sim.stepsDone += 1;
     if (step.kind === 'event') this.emit(sim, step.event);
     else if (step.kind === 'phoneJoins') this.simulatePhoneJoin(step.name);
@@ -274,8 +299,9 @@ export class Simulator {
 
   skipPlayed(sim: Simulation) {
     let game: GameState | null = null;
-    while (sim.stepsDone < sim.script.length) {
-      const step = sim.script[sim.stepsDone];
+    const script = this.scriptOf(sim);
+    while (sim.stepsDone < script.length) {
+      const step = script[sim.stepsDone];
       if (step.kind !== 'event') return;
       game ??= this.game(sim);
       if (!alreadyPlayed(game, step.event)) return;
@@ -292,7 +318,7 @@ export class Simulator {
       sim.playing = false;
       return;
     }
-    const base = this.pausedRemaining ?? sim.script[sim.stepsDone].delay;
+    const base = this.pausedRemaining ?? this.scriptOf(sim)[sim.stepsDone].delay;
     this.pausedRemaining = null;
     const ms = base / sim.speed;
     const cancel = this.scheduler.schedule(() => {
@@ -332,7 +358,7 @@ export class Simulator {
           speed: sim.speed,
           playing: sim.playing,
           stepsDone: sim.stepsDone,
-          stepsTotal: sim.script.length,
+          stepsTotal: this.scriptOf(sim).length,
           eventCount: sim.events.length,
           finished: this.isFinished(sim),
           endedBy: sim.endedBy,
@@ -361,7 +387,7 @@ export class Simulator {
       ballCount: round.balls.length,
       holes,
       round,
-      script: autoplayScript({ seed, round, strokeCap: this.strokeCap }).steps,
+      script: null,
       events: [],
       stepsDone: 0,
       claims: new Map(),
@@ -413,7 +439,7 @@ export class Simulator {
     if (!saved || saved.version !== 1 || this.touched) return;
     const sim = this.build(saved.seed, saved.ballCount, saved.holes === 9 ? 9 : 18, saved.joinCode);
     sim.events = saved.events;
-    sim.stepsDone = Math.min(saved.stepsDone, sim.script.length);
+    sim.stepsDone = Math.min(saved.stepsDone, this.scriptOf(sim).length);
     sim.claims = new Map(saved.claims);
     sim.speed = saved.speed;
     sim.playing = saved.playing;

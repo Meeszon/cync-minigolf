@@ -148,7 +148,7 @@ export class SimulatorRoundService implements RoundService {
         }),
       fixScore: (hole, ball, strokes) =>
         send(() => {
-          const holeExists = sim.round.course.holes.some((h) => h.number === hole);
+          const holeExists = simulator.courseOf(sim).holes.some((h) => h.number === hole);
           if (!hasBall(ball) || !holeExists || !Number.isInteger(strokes) || strokes < 0) {
             return { ok: false, reason: 'invalid' };
           }

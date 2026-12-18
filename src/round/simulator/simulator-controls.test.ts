@@ -379,13 +379,14 @@ describe('SimulatorControls', () => {
   describe('on PAR', () => {
     function setupPar(holes: 9 | 18 = 18) {
       let picked: string | null = 'slate';
+      const scheduler = createManualScheduler();
       const { service, controls } = createSimulator({
-        scheduler: createManualScheduler(),
+        scheduler,
         courses: () => roundCourses(venues.par),
         pickedCourse: () => picked,
       });
       const round = controls.startRound({ seed: 3, ballCount: 2, holes });
-      return { service, controls, round, pick: (id: string) => (picked = id) };
+      return { service, controls, scheduler, round, pick: (id: string) => (picked = id) };
     }
 
     it('makes the round with the venue’s courses, cut to the holes asked for', () => {
@@ -395,6 +396,20 @@ describe('SimulatorControls', () => {
         ['slate', 9],
       ]);
       expect(round.course).toBe(round.courses?.[0]);
+    });
+
+    it.each([
+      ['fern', 9],
+      ['slate', 18],
+    ])('autoplays every hole of the picked course, %s', async (id, holes) => {
+      const { service, controls, scheduler, round, pick } = setupPar();
+      pick(id);
+      const { events } = collect((await joinAs(service, round.joinCode)).session);
+      controls.play(20);
+      for (let i = 0; i < 2000 && controls.getStatus()?.playing; i++) scheduler.advance(60_000);
+      const holed = new Set(events.flatMap((e) => (e.type === 'ballHoled' ? [e.hole] : [])));
+      expect(holed.size).toBe(holes);
+      expect(events.every((e) => !('course' in e) || e.course === id)).toBe(true);
     });
 
     it('puts a sensor event without a course on the course the group is on', async () => {

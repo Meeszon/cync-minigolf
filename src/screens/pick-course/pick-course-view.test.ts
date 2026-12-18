@@ -41,7 +41,7 @@ describe('Pick your course motion', () => {
   });
 
   it('reads each course out', () => {
-    expect(courseSaid(fern)).toBe('Fern, skill 2 of 3, 18 holes · Par 50');
+    expect(courseSaid(fern)).toBe('Fern, skill 2 of 3, 9 holes · Par 24');
     expect(courseSaid(slate)).toBe('Slate, skill 3 of 3, 18 holes · Par 56');
   });
 });

@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import type { VenueCourse } from '@/venue/types';
@@ -21,7 +21,6 @@ export function CourseIsland({
   geometry: IslandGeometry;
   onPress: () => void;
 }) {
-  const { shadow } = L;
   const { drift } = geometry;
   const look = useAnimatedStyle(() => {
     const { opacity, translateX, scale } = islandLook(i, pos.get(), still, drift);
@@ -36,34 +35,41 @@ export function CourseIsland({
           top: geometry.top,
           width: geometry.width,
           height: geometry.height,
-          shadowOffset: { width: 0, height: shadow.y },
-          shadowRadius: shadow.radius,
-          shadowOpacity: shadow.opacity,
         },
+        islandShadow,
         look,
       ]}
     >
       <Pressable onPress={onPress} accessible={false} style={styles.fill}>
-        {/* Sized outright: an unsized Image takes the asset's own 500 pt width. */}
+        {/* Sized outright: an unsized Image takes the asset's own pixel size. */}
         <Image
           source={course.island}
           resizeMode="contain"
-          style={[styles.absolute, geometry.art]}
+          style={{ width: geometry.width, height: geometry.height }}
         />
       </Pressable>
     </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
-  absolute: {
-    position: 'absolute',
+const { shadow } = L;
+
+// Web turns shadow props into a box-shadow around the box, not the island's outline.
+const islandShadow = Platform.select({
+  web: { filter: `drop-shadow(0 ${shadow.y}px ${shadow.radius}px rgba(0,0,0,${shadow.opacity}))` },
+  default: {
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: shadow.y },
+    shadowRadius: shadow.radius,
+    shadowOpacity: shadow.opacity,
   },
+});
+
+const styles = StyleSheet.create({
   fill: {
     flex: 1,
   },
   island: {
     position: 'absolute',
-    shadowColor: '#000000',
   },
 });

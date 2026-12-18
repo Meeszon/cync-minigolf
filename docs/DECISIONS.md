@@ -375,6 +375,7 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Each course keeps its own card** (OPEN: Switching course mid-round). A fix goes on the card in play. A coupon earned on either course stays given. The round screen stays mounted (keyed by its balls); the score field is fetched for the course in play.
 - **The switch:** every ground cross-fades to the new course's over 700 ms (CSS ease, `motion.ground`; also under Reduce Motion, as a fade); the other theme colours change at once. Mid-round (the round had started) the round screen's toast says "Playing Slate now". No haptic of its own: the tee landing already has one.
 - **Simulator:** it gets the venue's courses (`roundCourses`; Slate's pars are sample: 3 3 2 4 3 3 4 2 3 / 3 4 3 2 4 3 3 4 3, par 56) and tags a sensor event sent without a course with the course the group is on (the phone's pick until a tee). Dev strip on the round and the panel's Sensors · turn: "Fern tee / Slate tee" puts the up ball of that course's card on its tee (the first ball on tee 1 of a card not started).
+- **Fern has 9 holes, Slate 18 (owner, 2026-12-18).** Fern's pars are sample: 2 3 2 3 4 2 3 3 2, par 24. The simulator plays the course the group tees off on (the pick until the first tee), to that course's last hole; the dev strip's 9 / 18 still cuts both courses to at most that many holes.
 
 **Round not started looks like a tee wait (owner, 14 Dec):** the screen before the first ball reads as the wait between turns (docs/screens/in-round.md › 1 and 3).
 

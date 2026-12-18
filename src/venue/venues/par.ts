@@ -7,8 +7,8 @@ const fern: VenueCourse = {
   name: 'Fern',
   line: 'Our friendly course. Gentle slopes, good for a first round.',
   skill: 2,
-  pars: [2, 3, 2, 3, 4, 2, 3, 3, 2, 3, 2, 4, 3, 2, 3, 4, 2, 3],
-  island: require('../../../assets/courses/fern.png'),
+  pars: [2, 3, 2, 3, 4, 2, 3, 3, 2],
+  island: require('../../../assets/courses/fern.webp'),
   colors: {
     ink: '#166645',
     card: '#0F4E33',
@@ -29,7 +29,7 @@ const slate: VenueCourse = {
   line: 'Our tricky course. Tight corners and long putts.',
   skill: 3,
   pars: [3, 3, 2, 4, 3, 3, 4, 2, 3, 3, 4, 3, 2, 4, 3, 3, 4, 3],
-  island: require('../../../assets/courses/slate.png'),
+  island: require('../../../assets/courses/slate.webp'),
   colors: {
     ink: '#1E4558',
     card: '#163848',
