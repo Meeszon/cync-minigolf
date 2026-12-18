@@ -499,3 +499,5 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
   - header and nav room: `useHeaderBottom()` and `useBottomNavSpace()` already follow the rule;
   - extra room: `const { roomY, scale } = useScreenSize()`, then `spread(roomY, { … })` for the screen's gaps;
   - a hero that may grow: `grow(size, scale)` with the screen's own cap in its `*-layout.ts`.
+
+**A receipt to test the guest flow without an Apple Developer account (2026-12-18):** the owner wants the real path on an iPhone: receipt QR, Camera, App Clip card, the round. `npm run receipt` (`scripts/receipt.mjs`, dev only) serves a till receipt whose QR opens, on the phone, a landing page served from the laptop that stands in for the App Clip card; its Open goes to Expo Go (`exp://<lan-ip>:8081/--/j/<code>`), which stands in for the App Clip, and "Continue on the web" goes to the web app's `/j/<code>`. The QR points at the landing page, not straight at Expo Go, as a real receipt carries an https link and the card step is part of the flow.
