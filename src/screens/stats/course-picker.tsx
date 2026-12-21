@@ -17,6 +17,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { PressableScale } from '@/components/buttons/pressable-scale';
 import { cssGradient } from '@/theme/css-gradient';
+import { focusInPlace } from '@/components/focus-in-place';
 import { Icon } from '@/components/icon';
 import { bezier, evenWhenReduced } from '@/components/motion';
 import { useHeaderBottom } from '@/components/screen/screen-header';
@@ -182,7 +183,7 @@ export function CoursePicker({
 
 function moveFocus(target: HostInstance | null) {
   if (!target) return;
-  if (Platform.OS === 'web') target.focus();
+  if (Platform.OS === 'web') focusInPlace(target);
   else AccessibilityInfo.sendAccessibilityEvent(target, 'focus');
 }
 

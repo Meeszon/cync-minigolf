@@ -3,6 +3,7 @@ import { StyleSheet, View, type TextInput } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { useCopy } from '@/copy';
+import { focusInPlace } from '@/components/focus-in-place';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { haptics, useShake } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
@@ -45,7 +46,7 @@ export function CardForm({ open, onAdd, onBack }: CardFormProps) {
 
   // Not autoFocus: the form is rebuilt while the sheet is closed.
   useEffect(() => {
-    if (open && !useCardFill.getState().prefilled) number.current?.focus();
+    if (open && !useCardFill.getState().prefilled) focusInPlace(number.current);
   }, [open]);
 
   useEffect(() => {
@@ -66,7 +67,7 @@ export function CardForm({ open, onAdd, onBack }: CardFormProps) {
   const type = (key: keyof CardEntry, value: string, field: Field, next?: Field) => {
     setEntry((now) => ({ ...now, [key]: value }));
     const justFull = value.length === FULL[key] && entry[key].length < FULL[key];
-    if (justFull && field.current?.isFocused()) next?.current?.focus();
+    if (justFull && field.current?.isFocused()) focusInPlace(next?.current ?? null);
   };
 
   const add = async () => {

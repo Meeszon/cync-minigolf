@@ -49,6 +49,13 @@
         height: 100%;
         flex: 1;
         overflow: hidden;
+        /* Clip, not a scroll box: a focus or scroll-into-view can then never scroll it. */
+        overflow: clip;
+      }
+      /* The app's fields draw their own focus look. */
+      input:focus,
+      textarea:focus {
+        outline: none;
       }
       #splash {
         position: fixed;
