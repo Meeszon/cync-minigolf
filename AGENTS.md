@@ -14,7 +14,7 @@ The front end of a venue minigolf companion app: guests join a round from a rece
 
 `npm run typecheck` · `npm run lint` · `npm test` · `npm start` (Expo Go) · `npm run demo` (Metro in demo mode, with `npm run receipt` for the receipt and `/console`) · `npm run web` · `npm run check` (typecheck, lint, knip and every test) · `npm run e2e:web` (Playwright: the web build on a phone-sized Chrome; CI only, not in `check`)
 
-A commit runs prettier and eslint on the staged files only; CI (GitHub) runs typecheck, knip, every test and a web export. Locally, run what your change touches (`npx jest --findRelatedTests <files>`), not the whole suite.
+A commit runs prettier and eslint on the staged files only; CI (GitHub) runs typecheck, knip, every test and a web export. Locally, run what your change touches (`npx jest --maxWorkers=2 --findRelatedTests <files>`), never the whole suite: it runs on a laptop beside Metro and other agents, and a full run takes most of its memory. Don't start Metro, a browser or `npm ci` unless the task needs them.
 
 ## Where things go
 

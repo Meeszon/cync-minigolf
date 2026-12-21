@@ -29,7 +29,7 @@ jobs:
           path: /tmp/jest-cache
           key: jest-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       # A cold transform cache makes whole-screen tests load slowly; the cache and a wider timeout keep CI honest, not flaky.
-      - run: npm test -- --cacheDirectory=/tmp/jest-cache --testTimeout=30000
+      - run: npm test -- --cacheDirectory=/tmp/jest-cache --testTimeout=30000 --maxWorkers=100%
       - name: Web build
         run: npx expo export --platform web
 
