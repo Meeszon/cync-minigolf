@@ -3,13 +3,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { GlideScreen } from '@/components/motion';
 import type { SendResult } from '@/round';
-import { roundStore } from '@/round/app-round';
+import { roundStore, useRound } from '@/round/app-round';
 import { useVenue } from '@/theme/theme-provider';
 
-import { nextRoundRoute } from './course-flow';
+import { inNextRoundSetup, nextRoundRoute, seatedIn } from './course-flow';
 
 export function useNextRound<T>(glide: GlideScreen, shown: T) {
   const route = nextRoundRoute(useVenue());
+  const inHand = useRound((s) =>
+    inNextRoundSetup(seatedIn(s.game?.players, s.claimedBall), s.enteredRound),
+  );
   const [held, setHeld] = useState<{ shown: T } | null>(null);
   const latest = useRef(shown);
   const moving = useRef(false);
@@ -21,20 +24,22 @@ export function useNextRound<T>(glide: GlideScreen, shown: T) {
   const playNext = useCallback(async (): Promise<SendResult> => {
     if (moving.current) return { ok: true };
     moving.current = true;
-    setHeld({ shown: latest.current });
-    const result = await roundStore.getState().playNextRound();
-    if (!result.ok) {
-      moving.current = false;
-      setHeld(null);
-      return result;
+    if (!inHand) {
+      setHeld({ shown: latest.current });
+      const result = await roundStore.getState().playNextRound();
+      if (!result.ok) {
+        moving.current = false;
+        setHeld(null);
+        return result;
+      }
     }
     if (route === '/round') await roundStore.getState().setEnteredRound(true);
     glide.go(1, () => {
       router.dismissTo('/');
       router.push(route);
     });
-    return result;
-  }, [glide, route]);
+    return { ok: true };
+  }, [glide, inHand, route]);
 
   return { shown: held ? held.shown : shown, playNext };
 }

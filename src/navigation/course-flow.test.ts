@@ -3,6 +3,7 @@ import { venues } from '@/venue/venues';
 import {
   afterCourseRoute,
   firstPickRoute,
+  inNextRoundSetup,
   nextRoundRoute,
   pickBallBack,
   resumedRoutes,
@@ -53,6 +54,12 @@ describe('the next round on a day pass', () => {
     expect(nextRoundRoute(venues.cync)).toBe('/round');
     expect(afterCourseRoute(true)).toBe('/round');
     expect(afterCourseRoute(false)).toBe('/pick-ball');
+  });
+
+  it('a seated phone that has not gone on to the round is in the next round setup', () => {
+    expect(inNextRoundSetup(true, false)).toBe(true);
+    expect(inNextRoundSetup(true, true)).toBe(false);
+    expect(inNextRoundSetup(false, false)).toBe(false);
   });
 
   it('a relaunch before Play lands on Pick your course alone', () => {

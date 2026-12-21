@@ -29,6 +29,10 @@ export function seatedIn(players: readonly Player[] | undefined, claimedBall: Ba
   return players?.some((p) => p.ball === claimedBall && p.named) ?? false;
 }
 
+export function inNextRoundSetup(seated: boolean, enteredRound: boolean): boolean {
+  return seated && !enteredRound;
+}
+
 export function afterCourseRoute(seated: boolean): '/pick-ball' | '/round' {
   return seated ? '/round' : '/pick-ball';
 }

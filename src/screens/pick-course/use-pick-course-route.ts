@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useCallback } from 'react';
 
 import { useGlideScreen } from '@/components/motion';
-import { afterCourseRoute, seatedIn } from '@/navigation/course-flow';
+import { afterCourseRoute, inNextRoundSetup, seatedIn } from '@/navigation/course-flow';
 import { outOfRound, type RouteState } from '@/navigation/route-state';
 import { useLeaveOnExit } from '@/navigation/use-leave-on-exit';
 import { roundStore, useRound } from '@/round/app-round';
@@ -19,16 +19,24 @@ export function usePickCourseRoute(): RouteState<PickCourseScreenProps> {
   const courses = useVenue().courses;
   const startId = useCourse((s) => s.courseId);
 
+  const seated = useRound((s) => seatedIn(s.game?.players, s.claimedBall));
+  const entered = useRound((s) => s.enteredRound);
+  const backToReturnBalls = inNextRoundSetup(seated, entered);
   const leaveOnExit = useLeaveOnExit();
   const onClose = useCallback(
     () =>
       glide.go(-1, () => {
+        if (backToReturnBalls) {
+          router.dismissTo('/');
+          router.push('/return-balls');
+          return;
+        }
         leaveOnExit();
         router.dismissTo('/');
       }),
-    [glide, leaveOnExit],
+    [backToReturnBalls, glide, leaveOnExit],
   );
-  const next = afterCourseRoute(useRound((s) => seatedIn(s.game?.players, s.claimedBall)));
+  const next = afterCourseRoute(seated);
   const onPlay = useCallback(
     (id: CourseId) =>
       glide.go(1, () => {
