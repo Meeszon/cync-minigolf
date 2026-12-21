@@ -67,16 +67,18 @@ export function scoresView(
 
   const scoreOf = (ball: BallId) => game.scores.find((s) => s.ball === ball);
   const nameOf = (ball: BallId) => game.players.find((p) => p.ball === ball)?.name ?? '';
-  const rankOf = (ball: BallId) => game.settledRanking.find((r) => r.ball === ball)?.rank ?? 1;
+  const standings = playing ? game.settledRanking : game.ranking;
+  const standingOf = (ball: BallId) => standings.find((r) => r.ball === ball);
 
   const columns: ScoreColumn[] = order.map((ball) => {
     const name = nameOf(ball);
     const score = scoreOf(ball);
-    const vsPar = score?.vsPar ?? 0;
-    const total = score?.total ?? 0;
+    const standing = standingOf(ball);
+    const vsPar = standing?.vsPar ?? 0;
+    const total = standing?.total ?? 0;
     const onCurrent = current === null ? undefined : score?.holes.find((h) => h.hole === current);
     const pending = onCurrent !== undefined && onCurrent.finish === null;
-    const rank = rankOf(ball);
+    const rank = standing?.rank ?? 1;
     const place = copy.place(rank);
     const status: ScoresPlayerStatus | null =
       current === null ? null : ball === live ? 'putting' : pending ? 'toPlay' : 'played';

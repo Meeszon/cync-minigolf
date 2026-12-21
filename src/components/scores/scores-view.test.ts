@@ -89,12 +89,21 @@ describe('scoresView', () => {
     expect(v.current).toBe(2);
   });
 
-  it('totals: vs par so far from the game state, faded for whoever still has to play', () => {
-    const v = view(...firstHole, ...holeOut(2, 'blue', 2), ['stroke', 2, 'red']);
-    expect(v.columns.map((c) => [c.vsPar, c.pending])).toEqual([
-      ['−1', false],
-      ['+1', true],
-      ['−1', true],
+  it('totals count the holes everyone is done with, as the places do; faded for whoever still has to play', () => {
+    const v = view(...firstHole, ...holeOut(2, 'blue', 1), ['stroke', 2, 'red']);
+    expect(v.columns.map((c) => [c.vsPar, c.place, c.pending])).toEqual([
+      ['E', '2nd', false],
+      ['+1', '3rd', true],
+      ['−1', '1st', true],
+    ]);
+  });
+
+  it('after the round: totals and places are the final ones', () => {
+    const v = view(...firstHole, ...holeOut(2, 'blue', 1), ['ended']);
+    expect(v.columns.map((c) => [c.name, c.vsPar, c.place])).toEqual([
+      ['Blue', '−2', '1st'],
+      ['Red', '+1', '3rd'],
+      ['Pink', '−1', '2nd'],
     ]);
   });
 

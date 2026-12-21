@@ -26,9 +26,9 @@ view (`src/components/scores/scores-view.ts`, words from the catalogue's `scores
 | A tile's vs par (vs par on) | those strokes − `round.course.holes[hole].par` |
 | A tile's state (empty, skipped, playing, done) | that hole's `finish` and `strokes` (`cellOf`, below) |
 | The fixed-score dot | that hole's `fixed` |
-| Totals: vs par so far | `game.scores[ball].vsPar` (the counted holes, the current one once that ball is done with it) |
+| Totals: vs par so far | the ball's `game.settledRanking` entry (the holes every ball is done with, as its place); once the round has ended, `game.ranking` |
 | Totals faded | the ball's current hole has `finish === null` (still to play it, or playing it) |
-| Place ("1st", "2nd"…), the leader's filled pill | `game.settledRanking` (new: ranked over only the holes every ball is done with; ties share a place) |
+| Place ("1st", "2nd"…), the leader's filled pill | `game.settledRanking` (new: ranked over only the holes every ball is done with; ties share a place); once the round has ended, `game.ranking` |
 
 A tile (`cellOf`):
 - **done**: the ball finished the hole with strokes (holed, or left after strokes). Its heat.
