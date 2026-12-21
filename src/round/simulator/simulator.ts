@@ -326,9 +326,8 @@ export class Simulator {
     const step = this.scriptOf(sim)[sim.stepsDone];
     sim.stepsDone += 1;
     if (step.kind === 'event') this.emit(sim, step.event);
-    else if (step.kind === 'phoneJoins') {
-      if (!this.demo) this.simulatePhoneJoin(step.name);
-    } else this.endRound('ballsReturned');
+    else if (step.kind === 'phoneJoins') this.simulatePhoneJoin(step.name);
+    else this.endRound('ballsReturned');
     if (this.isFinished(sim)) sim.playing = false;
     this.changed();
   }
@@ -338,9 +337,9 @@ export class Simulator {
     const script = this.scriptOf(sim);
     while (sim.stepsDone < script.length) {
       const step = script[sim.stepsDone];
-      if (step.kind !== 'event') return;
-      game ??= this.game(sim);
-      if (!alreadyPlayed(game, step.event)) return;
+      if (step.kind === 'ballsReturned') return;
+      if (step.kind === 'phoneJoins' && !this.demo) return;
+      if (step.kind === 'event' && !alreadyPlayed((game ??= this.game(sim)), step.event)) return;
       sim.stepsDone += 1;
       this.pausedRemaining = null;
     }

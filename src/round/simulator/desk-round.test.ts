@@ -105,4 +105,17 @@ describe('the simulator in demo mode', () => {
     expect(await joinsBy(false)).not.toEqual([]);
     expect(await joinsBy(true)).toEqual([]);
   });
+
+  it('lets autoplay go straight to the first tee, without the wait for phones it adds none of', async () => {
+    const firstTeeBy = async (demo: boolean) => {
+      const scheduler = createManualScheduler();
+      const { service, controls } = createSimulator({ scheduler, deskRound: desk, demo });
+      const { events } = collect((await joinAs(service, '1234')).session);
+      controls.play(1);
+      scheduler.advance(10_000);
+      return events.some((e) => e.type === 'ballAtTee');
+    };
+    expect(await firstTeeBy(false)).toBe(false);
+    expect(await firstTeeBy(true)).toBe(true);
+  });
 });

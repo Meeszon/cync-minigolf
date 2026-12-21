@@ -2,7 +2,7 @@ import { roundStore } from '@/round/app-round';
 import { backoffDelay } from '@/round/backoff';
 
 import { simulatorControls } from '../fake-controls';
-import { phoneState, pressKey } from './console-actions';
+import { DEMO_SPEED, phoneState, pressKey } from './console-actions';
 import {
   CONSOLE_KEYS,
   STAND_KEYS,
@@ -87,7 +87,7 @@ export function linkToConsole(address: string, pathname: () => string): () => vo
   };
 
   const drop = () => {
-    simulatorControls.play(1);
+    simulatorControls.play(DEMO_SPEED);
     // A socket on a dropped network can stay open for minutes without a close.
     const stale = socket;
     socket = null;

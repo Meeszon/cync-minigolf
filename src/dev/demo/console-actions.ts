@@ -17,6 +17,8 @@ import {
 } from './console-keys';
 import { takeSeat } from './take-seat';
 
+export const DEMO_SPEED = 4;
+
 // So the round screen is up before the round ends under it.
 const ON_ROUND_MS = 400;
 const BACK_MS = 500;
@@ -72,7 +74,7 @@ async function roundKey(key: ConsoleKey, pathname: () => string) {
       break;
     case 'autoplay':
       if (phoneState().autoplay) simulatorControls.pause();
-      else simulatorControls.play(1);
+      else simulatorControls.play(DEMO_SPEED);
       break;
     case 'finish':
       await finishRound(keys.finish === 'enterFirst', pathname);
