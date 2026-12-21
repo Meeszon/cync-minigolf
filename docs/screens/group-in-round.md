@@ -67,6 +67,11 @@ the primary button:
 the list's band is 35 shorter. Six rows need 424 of it; the 13 mini leaves about 459, so nothing
 scrolls (on the artboard 494).
 
+**Bigger phones** keep the sizes and share the height beyond the 13 mini's (`roomY`): a quarter
+goes over the title, a quarter between the line and the list, half stays over the button
+(`GROUP_LAYOUT.room`, `useGroupRoom`). Your group before the round (Pick your ball) does the same,
+and its Pick your ball title and seats move down with the title's quarter.
+
 **The help sheet** (`HelpSheet`): the shared floating card (10 from the edges, radius 36, padding
 28 20 20, the venue's sheet gradient). YOUR GROUP (the caps label every help sheet has, display
 700 14/18), then "Adding or removing a player? Ask at the front desk. They add players to your

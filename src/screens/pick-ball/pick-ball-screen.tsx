@@ -11,6 +11,7 @@ import { useGroupGeometry, yourSeatSpot } from '@/components/group/group-geometr
 import { GroupList } from '@/components/group/group-list';
 import type { GroupRow } from '@/components/group/group-rows';
 import { useGroupNames } from '@/components/group/use-group-names';
+import { useGroupRoom } from '@/components/group/use-group-room';
 import { GlideView, useGlideSwap } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
@@ -69,16 +70,17 @@ export function PickBallScreen({
   const toast = useToast();
 
   const headerBottom = useHeaderBottom();
+  const room = useGroupRoom();
   const buttonBottom = insets.bottom + theme.layout.buttonBottom;
   const buttonTop = height - buttonBottom - theme.layout.buttonHeight;
   const spots = useMemo(
     () =>
       seatLayout(seats.length, {
         width,
-        top: headerBottom + PICK_LAYOUT.bandTop,
+        top: headerBottom + PICK_LAYOUT.bandTop + room.title,
         bottom: buttonTop - PICK_LAYOUT.bandGap,
       }),
-    [buttonTop, headerBottom, seats.length, width],
+    [buttonTop, headerBottom, room.title, seats.length, width],
   );
   const geometry = useGroupGeometry();
   const heroLift = useSharedValue(0);
@@ -156,7 +158,7 @@ export function PickBallScreen({
           style={[
             styles.absolute,
             {
-              top: headerBottom + PICK_LAYOUT.titleTop,
+              top: headerBottom + PICK_LAYOUT.titleTop + room.title,
               left: theme.layout.screenInset,
               right: theme.layout.screenInset,
             },

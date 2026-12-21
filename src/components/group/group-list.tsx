@@ -18,6 +18,7 @@ import { GROUP_IN, GROUP_LAYOUT } from './group-layout';
 import type { GroupListCopy, GroupRow } from './group-rows';
 import { SeatRow } from './seat-row';
 import type { useGroupNames } from './use-group-names';
+import { useGroupRoom } from './use-group-room';
 import { useListLift } from './use-list-lift';
 
 interface GroupListProps {
@@ -52,6 +53,8 @@ export function GroupList({
   const theme = useTheme();
   const { layout } = theme;
   const lift = useListLift(geometry, names.focusedRow, visible);
+  const room = useGroupRoom();
+  const titleTop = GROUP_LAYOUT.titleTop + room.title;
 
   const heading = useGlideSwap(visible, dir, { inDelay: GROUP_IN.heading });
   const card = useGlideSwap(visible, dir, { k: 0.5, inDelay: GROUP_IN.yourCard });
@@ -65,7 +68,7 @@ export function GroupList({
   const block = useAnimatedStyle(() => ({ transform: [{ translateY: -lift.get() }] }));
   const gate = useGate(visible);
   const headingFade = useAnimatedStyle(() => ({
-    opacity: Math.max(0, Math.min(1, 1 - (lift.get() - GROUP_LAYOUT.titleTop) / 24)),
+    opacity: Math.max(0, Math.min(1, 1 - (lift.get() - titleTop) / 24)),
   }));
   const onScroll = useAnimatedScrollHandler((event) => {
     geometry.scrollY.set(event.contentOffset.y);
@@ -87,7 +90,7 @@ export function GroupList({
           pointerEvents="box-none"
           style={[
             styles.block,
-            { paddingTop: GROUP_LAYOUT.titleTop, paddingHorizontal: layout.screenInset },
+            { paddingTop: titleTop, paddingHorizontal: layout.screenInset },
             block,
           ]}
         >
@@ -103,7 +106,7 @@ export function GroupList({
             scrollEventThrottle={16}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
-            style={[styles.list, { marginTop: layout.listTop }]}
+            style={[styles.list, { marginTop: layout.listTop + room.list }]}
             contentContainerStyle={{ gap: layout.rowGap }}
             accessibilityLabel={copy.list}
           >

@@ -1,5 +1,6 @@
 export const GROUP_LAYOUT = {
   titleTop: 32,
+  room: { title: 1, list: 1, end: 2 },
 } as const;
 
 export const GROUP_IN = {
