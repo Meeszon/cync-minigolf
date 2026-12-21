@@ -14,6 +14,10 @@ export const TEST_CARD: CardEntry = {
 export function DemoCard() {
   const formOpen = useCardFill((s) => s.formOpen);
   useEffect(() => {
+    useCardFill.setState({ prefilled: true });
+    return () => useCardFill.setState({ prefilled: false });
+  }, []);
+  useEffect(() => {
     if (formOpen) fillCard(TEST_CARD);
   }, [formOpen]);
   return null;

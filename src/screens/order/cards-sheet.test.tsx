@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react-native';
 import { TextInput } from 'react-native';
 
+import { useCardFill } from '@/order/card-fill';
 import { providersFor } from '@/testing/providers';
 import { testOrderStore } from '@/testing/order-store';
 
@@ -35,5 +36,14 @@ describe('CardsSheet', () => {
     await rerender(sheet(true));
     expect(focus).toHaveBeenCalledTimes(1);
     jest.useRealTimers();
+  });
+
+  it('leaves the keyboard down when the card comes prefilled', async () => {
+    await mockBar.store.ready;
+    useCardFill.setState({ prefilled: true });
+    focus.mockClear();
+    await render(<CardsSheet open onClose={jest.fn()} />, { wrapper: providersFor() });
+    expect(asksForKeyboard()).toBe(false);
+    useCardFill.setState({ prefilled: false });
   });
 });

@@ -45,7 +45,7 @@ export function CardForm({ open, onAdd, onBack }: CardFormProps) {
 
   // Not autoFocus: the form is rebuilt while the sheet is closed.
   useEffect(() => {
-    if (open) number.current?.focus();
+    if (open && !useCardFill.getState().prefilled) number.current?.focus();
   }, [open]);
 
   useEffect(() => {
