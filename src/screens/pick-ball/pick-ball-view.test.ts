@@ -147,10 +147,14 @@ describe('pickReducer', () => {
     expect(run([{ type: 'unseated' }], s)).toMatchObject({ phase: 'name', name: 'Sam' });
   });
 
-  it('starts on Your group when this phone’s ball already has a name', () => {
+  it('starts on Your name for this phone’s ball, or on Your group once it has a name', () => {
     const mine = { ball: 'red', name: 'Sam', named: true, claimed: true };
     expect(startingState(mine)).toMatchObject({ phase: 'group', selected: 'red', name: 'Sam' });
-    expect(startingState({ ...mine, named: false }).phase).toBe('pick');
+    expect(startingState({ ...mine, name: 'Red', named: false })).toMatchObject({
+      phase: 'name',
+      selected: 'red',
+      name: '',
+    });
     expect(startingState(undefined).phase).toBe('pick');
   });
 

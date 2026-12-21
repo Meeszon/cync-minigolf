@@ -4,7 +4,7 @@ PAR only: the player picks one of the venue's two courses, swiped as floating is
 
 ## Getting there
 
-- After Join when the venue has courses (`course-flow.ts`, `firstPickRoute`); a resumed or dev-joined round pushes it under Pick your ball. Other venues go straight to Pick your ball.
+- After Join when the venue has courses (`course-flow.ts`, `firstPickRoute`); a resumed or dev-joined round pushes it under Pick your ball once this round has a pick or this phone holds a ball, and lands on it otherwise. Other venues go straight to Pick your ball.
 - Close (the X, top left; owner, 21 Dec: was a Back chevron) leaves the round to Join, once the screen has gone (as Pick your ball's Back did). Pick your ball's Back now glides back here.
 - Play Fern / Play Slate keeps the pick (`courseStore.pick`) and glides on to Pick your ball. From then the whole app plays on that course's ground, and the round shows that course's holes and par, until a ball lands on a tee.
 - A ball landing on the other course's tee (at the start or mid-round) moves the round, the ground (a 700 ms cross-fade) and the saved pick to that course; mid-round the round screen says "Playing Slate now". A pick made after a tee has decided changes nothing until the next tee.

@@ -367,7 +367,9 @@ prototype wraps round to hole 1, which a real round does not.) Results: `docs/sc
 The store saves the join code and whether this phone had gone on to the round. On relaunch it
 joins again and the app goes Join → Your group → the round without the Glide (the screens are
 just there), and the round screen shows the state as it is (as for a late joiner). A phone that
-had not pressed Join the round lands on Your group.
+had not pressed Join the round lands on the setup step it was on, with the earlier steps under it
+(`resumedRoutes`, `course-flow.ts`): Pick your course until this round has a pick (PAR), then Pick
+your ball until it holds a ball, Your name until that ball has a name, then Your group.
 
 ### 14. Reduce Motion
 

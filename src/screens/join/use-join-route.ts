@@ -2,7 +2,7 @@ import { router, useFocusEffect, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useGlideScreen } from '@/components/motion';
-import { firstPickRoute } from '@/navigation/course-flow';
+import { firstPickRoute, resumedRoutes } from '@/navigation/course-flow';
 import { joinLink, takeJoinLink, useJoinLink } from '@/navigation/join-link';
 import { useVisit } from '@/navigation/new-visit';
 import type { Ready } from '@/navigation/route-state';
@@ -11,6 +11,7 @@ import { useOrderCover } from '@/navigation/use-order-cover';
 import { useOrder } from '@/order/app-order';
 import { roundStore, useRound } from '@/round/app-round';
 import { useTheme } from '@/theme/theme-provider';
+import { courseStore } from '@/venue/app-course';
 
 import type { JoinScreenProps } from './join-screen';
 
@@ -37,7 +38,8 @@ export function useJoinRoute(): JoinRoute {
     if (result !== 'joined') joiningHere.current = false;
     return result;
   }, []);
-  const pickFirst = firstPickRoute(useTheme().venue);
+  const venue = useTheme().venue;
+  const pickFirst = firstPickRoute(venue);
   const onJoined = useCallback(() => glide.go(1, () => router.push(pickFirst)), [glide, pickFirst]);
   const couponWaits = useOrder((s) => s.coupon !== null);
   const onStats = useOpenStats(glide);
@@ -53,10 +55,14 @@ export function useJoinRoute(): JoinRoute {
     const pending = joinLink.getState().code;
     const linkedElsewhere = pending !== null && pending !== roundStore.getState().joinCode;
     if (status === 'joined' && !joiningHere.current && !linkedElsewhere && navigation.isFocused()) {
-      const entered = roundStore.getState().enteredRound;
-      router.push(pickFirst);
-      if (entered && pickFirst !== '/pick-ball') router.push('/pick-ball');
-      if (entered) router.push('/round');
+      const { round, claimedBall, enteredRound } = roundStore.getState();
+      const course = courseStore.getState();
+      const done = {
+        coursePicked: course.courseId !== null && course.roundId === round?.id,
+        ballClaimed: claimedBall !== null,
+        enteredRound,
+      };
+      for (const route of resumedRoutes(venue, done)) router.push(route);
     }
     // The venue's flow as it stands when the round arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps

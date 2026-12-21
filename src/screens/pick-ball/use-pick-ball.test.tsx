@@ -37,7 +37,13 @@ async function setup(options: {
     claimBall: jest.fn(async () => options.claim ?? ({ ok: true } as const)),
     releaseBall: jest.fn(async () => ({ ok: true }) as const),
     nameBall: jest.fn(async () => options.name ?? ({ ok: true } as const)),
-    hero: { rise: jest.fn(), back: jest.fn(), toSeat: jest.fn(), fromSeat: jest.fn() },
+    hero: {
+      rise: jest.fn(),
+      back: jest.fn(),
+      toSeat: jest.fn(),
+      fromSeat: jest.fn(),
+      settle: jest.fn(),
+    },
     toast: { show: jest.fn(), hide: jest.fn() },
     initial: options.initial ?? initialPickState,
     flushNames: jest.fn(async () => options.flush ?? true),
@@ -195,6 +201,15 @@ describe('usePickBall', () => {
     expect(props.onJoin).not.toHaveBeenCalled();
     await wait(PICK_TIMING.seated);
     expect(props.onJoin).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens on Your name with the claimed ball, and Back still lets it go', async () => {
+    const ps = players({ blue: { claimed: true } });
+    const initial = { ...initialPickState, phase: 'name' as const, selected: 'blue' };
+    const { result, props } = await setup({ players: ps, claimedBall: 'blue', initial });
+    expect(props.hero.settle).toHaveBeenCalledWith('blue');
+    await act(() => result.current.back());
+    expect(props.releaseBall).toHaveBeenCalledWith('blue');
   });
 
   it('goes back up to Your name from Your group, keeping the ball', async () => {

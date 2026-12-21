@@ -14,7 +14,7 @@ import {
   type BallSpot,
   type Wobble,
 } from '@/components/ball';
-import { RISE_BACK, SEAT } from '@/components/ball/motions';
+import { NAME_PITCH, RISE_BACK, SEAT } from '@/components/ball/motions';
 import type { GroupSeat } from '@/components/group/group-geometry';
 import type { BallId } from '@/domain';
 
@@ -136,5 +136,16 @@ export function useHeroBall(spots: {
     [motion, ring, spots, sway],
   );
 
-  return { pose, ball, ring, spinGesture, rise, back, toSeat, fromSeat };
+  const settle = useCallback(
+    (id: BallId) => {
+      const { x, y, size } = spots.name;
+      setBall(id);
+      spin.reset();
+      motion.place(restingPose(x, y, size, { pitch: NAME_PITCH }));
+      sway();
+    },
+    [motion, spin, spots.name, sway],
+  );
+
+  return { pose, ball, ring, spinGesture, rise, back, toSeat, fromSeat, settle };
 }

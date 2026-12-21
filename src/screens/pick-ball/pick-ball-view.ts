@@ -114,7 +114,8 @@ export const initialPickState: PickState = {
 };
 
 export function startingState(mine: Player | undefined): PickState {
-  if (!mine?.claimed || !mine.named) return initialPickState;
+  if (!mine) return initialPickState;
+  if (!mine.named) return { ...initialPickState, phase: 'name', selected: mine.ball };
   return { ...initialPickState, phase: 'group', selected: mine.ball, name: mine.name };
 }
 

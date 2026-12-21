@@ -31,6 +31,7 @@ interface HeroControls {
   back: (ball: BallId) => void;
   toSeat: (ball: BallId) => void;
   fromSeat: (ball: BallId) => void;
+  settle: (ball: BallId) => void;
 }
 
 interface UsePickBallOptions {
@@ -70,6 +71,11 @@ export function usePickBall({
   useEffect(() => {
     round.current = { seats, players };
   }, [players, seats]);
+  useEffect(() => {
+    if (initial.phase === 'name' && initial.selected) hero.settle(initial.selected);
+    // Once, for the state the screen opened on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const send = useCallback((action: PickAction) => {
     const before = current.current;
