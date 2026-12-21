@@ -85,7 +85,8 @@ Heading "The leaderboard", the intro line 8 under it. The chart: the field's tot
 white, radius 3 at the top), fewest strokes on the right, ±2.7 deviations wide with the tails in
 the end bars; a base line 34% white. Each total in the group is a flagstick (2 wide, 70% white)
 standing on its bar, its balls stacked on top (30 apart) and its place over them (Lexend 600 13).
-Flags step up so that no labels or balls touch. Strokes every 5 under the axis, then the caption
+Flags step up so that no labels or balls touch, with at least 8 between a flag's label and the
+balls of the flag stepped over it (owner, 21 Dec: at 430 wide "#225" sat right under "You · #136"). Strokes every 5 under the axis, then the caption
 "Total strokes · 1,284 players". Chart height 200 to 380 from what the stage leaves.
 
 ### Full scorecard

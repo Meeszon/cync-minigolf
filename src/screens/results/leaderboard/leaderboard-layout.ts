@@ -10,6 +10,7 @@ export const BOARD = {
   labelTop: 33,
   labelPad: 5,
   minHalf: 14,
+  flagGap: 8,
 } as const;
 
 interface BoardBar {
@@ -53,9 +54,12 @@ export function leaderboardLayout(
     const span = (b: number) => [b - 16, b + (flag.players.length - 1) * BOARD.stack + 37];
     const hits = (b: number) =>
       placed.some(
-        (p) => Math.abs(p.x - x) < p.half + half && span(b)[0] < p.top && p.bot < span(b)[1],
+        (p) =>
+          Math.abs(p.x - x) < p.half + half &&
+          span(b)[0] < p.top + BOARD.flagGap &&
+          p.bot < span(b)[1] + BOARD.flagGap,
       );
-    const spots = [0, ...placed.map((p) => p.top + 16)].sort((a, b) => a - b);
+    const spots = [0, ...placed.map((p) => p.top + 16 + BOARD.flagGap)].sort((a, b) => a - b);
     const b = spots.find((s) => !hits(s)) ?? spots[spots.length - 1];
     const [bot, top] = span(b);
     placed.push({ x, half, b, bot, top, index });
