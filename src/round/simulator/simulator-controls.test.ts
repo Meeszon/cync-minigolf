@@ -296,6 +296,45 @@ describe('SimulatorControls', () => {
     });
   });
 
+  describe('undoing the last sensor event (demo console)', () => {
+    it('takes back only the last sensor event, keeping the rest in order', async () => {
+      const { service, controls, round } = setupSimulator();
+      const { session } = await joinAs(service, round.joinCode);
+      const [a, b] = round.balls.map((ball) => ball.id);
+      controls.sense({ type: 'ballAtTee', hole: 1, ball: a });
+      controls.sense({ type: 'stroke', hole: 1, ball: a });
+      controls.sense({ type: 'stroke', hole: 1, ball: a });
+      await session.nameBall(b, 'Sam');
+
+      expect(controls.undoLastSensed()).toBe(true);
+      const { events } = collect((await joinAs(service, round.joinCode)).session);
+      expect(events.map((e) => e.type)).toEqual(['ballAtTee', 'stroke', 'playerNamed']);
+      expect(events.map((e) => e.seq)).toEqual([1, 2, 3]);
+
+      expect(controls.undoLastSensed()).toBe(true);
+      expect(controls.undoLastSensed()).toBe(true);
+      expect(controls.undoLastSensed()).toBe(false);
+      expect(controls.getStatus()!.eventCount).toBe(1);
+    });
+
+    it('takes a hole in one and its coupon with it', async () => {
+      const { service, controls, round } = setupSimulator();
+      await joinAs(service, round.joinCode);
+      const a = round.balls[0].id;
+      controls.sense({ type: 'ballAtTee', hole: 1, ball: a });
+      controls.sense({ type: 'stroke', hole: 1, ball: a });
+      controls.sense({ type: 'ballHoled', hole: 1, ball: a });
+      expect(controls.getStatus()!.coupons.waiting).toBe(1);
+
+      controls.undoLastSensed();
+      const { session } = await joinAs(service, round.joinCode);
+      const game = gameState(session.round, collect(session).events, rules);
+      expect(game.holesInOne).toEqual([]);
+      expect(game.coupons).toEqual([]);
+      expect(game.activeBall).toBe(a);
+    });
+  });
+
   describe('autoplay after playing by hand (dev panel and strip)', () => {
     it('carries on from where the round is, not from the holes already played', async () => {
       const { service, controls, round, scheduler } = setupSimulator();

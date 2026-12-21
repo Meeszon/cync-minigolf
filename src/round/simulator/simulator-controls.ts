@@ -1,10 +1,12 @@
-import type { BallId, GameState, Round } from '@/domain';
+import type { BallId, GameState, Round, RoundEvent } from '@/domain';
 
 import type { SensorEvent } from './autoplay';
 import type { HoleCount } from './course';
 import { randomSeed } from './random';
 import type { RoundEnding, Simulator, SimulatorStatus } from './simulator';
 import type { AutoplaySpeed } from './types';
+
+const SENSED = new Set<RoundEvent['type']>(['ballAtTee', 'stroke', 'ballHoled']);
 
 export class SimulatorControls {
   constructor(private readonly simulator: Simulator) {}
@@ -91,6 +93,16 @@ export class SimulatorControls {
     if (at < 0) return null;
     this.simulator.replaceRound(sim, sim.events.slice(0, at));
     return { type: 'ballHoled', hole: last.hole, ball: last.ball };
+  }
+
+  undoLastSensed(): boolean {
+    const sim = this.simulator.sim;
+    if (!sim || sim.endedBy) return false;
+    const at = sim.events.findLastIndex((e) => SENSED.has(e.type));
+    if (at < 0) return false;
+    const kept = sim.events.filter((_, i) => i !== at).map((e, i) => ({ ...e, seq: i + 1 }));
+    this.simulator.replaceRound(sim, kept);
+    return true;
   }
 
   endRound(how: RoundEnding) {

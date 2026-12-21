@@ -2,6 +2,8 @@ import { roundStore } from '@/round/app-round';
 import { backoffDelay } from '@/round/backoff';
 
 import { simulatorControls } from '../fake-controls';
+import { phoneState, pressKey } from './console-actions';
+import { CONSOLE_KEYS, consoleKeys, type ConsoleKey } from './console-keys';
 import { createDropDetector } from './drop-detector';
 import { demoReadout } from './readout';
 
@@ -9,22 +11,29 @@ const BEAT_MS = 1000;
 const CHECK_MS = 250;
 
 function readoutMessage(): string {
-  const playing = simulatorControls.getStatus()?.playing ?? false;
+  const phone = phoneState();
   return JSON.stringify({
     type: 'readout',
-    readout: demoReadout(roundStore.getState().game, playing),
+    readout: demoReadout(roundStore.getState().game, phone.autoplay),
+    keys: consoleKeys(phone).enabled,
   });
 }
 
-function isBeat(data: unknown): boolean {
+type Heard = { type: 'beat' } | { type: 'key'; key: ConsoleKey } | null;
+
+function heard(data: unknown): Heard {
+  if (typeof data !== 'string') return null;
   try {
-    return typeof data === 'string' && (JSON.parse(data) as { type?: unknown }).type === 'beat';
+    const message = JSON.parse(data) as { type?: unknown; key?: unknown };
+    if (message.type === 'beat') return { type: 'beat' };
+    const key = CONSOLE_KEYS.find((k) => k === message.key);
+    return message.type === 'key' && key ? { type: 'key', key } : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
-export function linkToConsole(address: string): () => void {
+export function linkToConsole(address: string, pathname: () => string): () => void {
   const detector = createDropDetector();
   let socket: WebSocket | null = null;
   let attempt = 0;
@@ -54,7 +63,10 @@ export function linkToConsole(address: string): () => void {
       send(true);
     };
     ws.onmessage = (event) => {
-      if (isBeat(event.data)) detector.heard(Date.now());
+      const message = heard(event.data);
+      if (!message) return;
+      detector.heard(Date.now());
+      if (message.type === 'key') void pressKey(message.key, pathname);
     };
     ws.onclose = () => {
       if (socket !== ws) return;

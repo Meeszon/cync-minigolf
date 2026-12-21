@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLinkingURL } from 'expo-linking';
-import { useEffect, useState } from 'react';
+import { usePathname } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 
 import { consoleAddress, consoleFromUrl } from './console-address';
 import { linkToConsole } from './console-link';
@@ -31,6 +32,11 @@ function useConsoleAddress(): string | null {
 
 export function DemoLink() {
   const address = useConsoleAddress();
-  useEffect(() => (address ? linkToConsole(address) : undefined), [address]);
+  const pathname = usePathname();
+  const where = useRef(pathname);
+  useEffect(() => {
+    where.current = pathname;
+  }, [pathname]);
+  useEffect(() => (address ? linkToConsole(address, () => where.current) : undefined), [address]);
   return null;
 }
