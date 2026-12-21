@@ -1,9 +1,16 @@
-import { useMemo, useRef } from 'react';
+/* eslint-disable no-restricted-syntax */
+import { useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type HostInstance } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCopy } from '@/copy';
+import {
+  AnotherRoundSheet,
+  NextRoundPreview,
+  NextRoundSwitcher,
+  useNextRoundPrototype,
+} from '@/components/prototype-next-round/next-round-prototype';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { TextButton } from '@/components/buttons/text-button';
 import { GlideView } from '@/components/motion';
@@ -92,6 +99,16 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
     onHome();
   };
   const { asking, askToClose, stay, closeResults } = useCloseWarning(goHome);
+  const proto = useNextRoundPrototype();
+  const [choosing, setChoosing] = useState(false);
+  const lastLabel = proto.variant === 'A' ? 'Play another round' : copy.results.next[step];
+  const onLast = () => {
+    if (proto.variant === 'A') {
+      settle();
+      proto.playAnother('Results');
+    } else if (proto.variant === 'C') setChoosing(true);
+    else goHome();
+  };
 
   return (
     <Screen testID="results-screen">
@@ -152,11 +169,22 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
         </View>
         <View ref={buttonRef} style={{ marginTop: RESULTS.buttonTop }}>
           <PrimaryButton
-            label={copy.results.next[step]}
-            onPress={() => (step === 2 ? goHome() : turn(1))}
+            label={step === 2 ? lastLabel : copy.results.next[step]}
+            onPress={() => (step === 2 ? onLast() : turn(1))}
             testID="results-next"
           />
         </View>
+        {proto.variant === 'A' && step === 2 ? (
+          <TextButton
+            label="Done for today"
+            height={RESULTS.textButtonHeight}
+            onPress={() => {
+              proto.doneForToday('Results');
+              goHome();
+            }}
+            style={{ marginTop: RESULTS.textButtonTop }}
+          />
+        ) : null}
         <TextButton
           label={copy.results.fullScorecard}
           height={RESULTS.textButtonHeight}
@@ -179,6 +207,22 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
         onStay={stay}
         onClose={closeResults}
       />
+      <AnotherRoundSheet
+        open={choosing}
+        onStay={() => setChoosing(false)}
+        onPlay={() => {
+          setChoosing(false);
+          settle();
+          proto.playAnother('sheet');
+        }}
+        onDone={() => {
+          setChoosing(false);
+          proto.doneForToday('sheet');
+          goHome();
+        }}
+      />
+      <NextRoundPreview game={game} round={round} />
+      <NextRoundSwitcher />
     </Screen>
   );
 }
