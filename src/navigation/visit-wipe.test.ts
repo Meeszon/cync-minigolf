@@ -7,6 +7,7 @@ import { followCourse } from '@/round/follow-course';
 import { ENTERED_KEY, JOIN_CODE_KEY } from '@/round/round-store';
 import { memoryStorage } from '@/round/storage';
 import { setupSimulator } from '@/round/testing/simulator-setup';
+import { PHONE_ROUNDS_KEY, createStatsStore } from '@/stats/stats-store';
 import { settle } from '@/testing/settle';
 import { COURSE_KEY, createCourseStore } from '@/venue/course-store';
 
@@ -19,6 +20,7 @@ function setup() {
   const storage = memoryStorage();
   const launch = () => {
     const courses = createCourseStore(storage);
+    const stats = createStatsStore(storage);
     const rounds = createRoundStore({ service, storage, rules: { strokeCap: 9 } });
     const orders = createOrderStore({
       service: createFakeOrderService({
@@ -31,21 +33,26 @@ function setup() {
     });
     followRound(orders, rounds, () => true);
     followCourse(rounds, courses);
-    return { courses, rounds, orders };
+    return { courses, rounds, orders, stats };
   };
   return { launch, controls, round, scheduler, storage };
 }
 
 describe('a new visit', () => {
-  it('forgets the round, the order, the coupon and the course pick, also after a relaunch', async () => {
+  it('forgets the round, the order, the coupon, the course pick and the finished rounds, also after a relaunch', async () => {
     const { launch, controls, round, scheduler, storage } = setup();
-    const { courses, rounds, orders } = launch();
+    const { courses, rounds, orders, stats } = launch();
     await orders.ready;
     await rounds.getState().join(round.joinCode);
     const ball = round.balls[0].id;
     await rounds.getState().claimBall(ball);
     await rounds.getState().setEnteredRound(true);
     courses.getState().pick('slate');
+    const now = Date.now();
+    await stats.keep(
+      { id: 'earlier', venueId: 'cync', joinCode: '1111', endedAt: now, players: [] },
+      now,
+    );
     controls.sense({ type: 'ballAtTee', hole: 1, ball });
     controls.sense({ type: 'ballHoled', hole: 1, ball });
     await orders.getState().addCard(visa);
@@ -57,16 +64,18 @@ describe('a new visit', () => {
     orders.getState().add('cola');
     expect(orders.getState()).toMatchObject({ table: 12, coupon: { joinCode: round.joinCode } });
 
-    await wipeVisit({ rounds, orders, courses });
+    await wipeVisit({ rounds, orders, courses, stats });
     await settle();
 
     const empty = { cart: [], cards: [], tab: null, table: null, coupon: null };
     expect(rounds.getState()).toMatchObject({ joinStatus: 'idle', joinCode: null, game: null });
     expect(orders.getState()).toMatchObject(empty);
     expect(courses.getState()).toMatchObject({ courseId: null, roundId: null });
+    expect(stats.getState().phoneRounds).toEqual([]);
     expect(storage.data.has(JOIN_CODE_KEY)).toBe(false);
     expect(storage.data.has(ENTERED_KEY)).toBe(false);
     expect(storage.data.has(COURSE_KEY)).toBe(false);
+    expect(storage.data.has(PHONE_ROUNDS_KEY)).toBe(false);
     expect(JSON.parse(storage.data.get(ORDER_KEY)!)).toMatchObject(empty);
 
     const next = launch();
@@ -75,5 +84,6 @@ describe('a new visit', () => {
     expect(next.rounds.getState().joinStatus).toBe('idle');
     expect(next.orders.getState()).toMatchObject(empty);
     expect(next.courses.getState().courseId).toBeNull();
+    expect(next.stats.getState().phoneRounds).toEqual([]);
   });
 });

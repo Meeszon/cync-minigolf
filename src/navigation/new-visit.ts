@@ -5,6 +5,7 @@ import { createStore } from 'zustand/vanilla';
 
 import { orderStore } from '@/order/app-order';
 import { roundStore } from '@/round/app-round';
+import { statsStore } from '@/stats/app-stats';
 import { courseStore } from '@/venue/app-course';
 
 import { takeJoinLink } from './join-link';
@@ -20,6 +21,11 @@ export async function startNewVisit() {
   Keyboard.dismiss();
   takeJoinLink();
   router.dismissTo('/');
-  await wipeVisit({ rounds: roundStore, orders: orderStore, courses: courseStore });
+  await wipeVisit({
+    rounds: roundStore,
+    orders: orderStore,
+    courses: courseStore,
+    stats: statsStore,
+  });
   visit.setState(({ count }) => ({ count: count + 1 }));
 }

@@ -12,7 +12,7 @@ import { venues } from '@/venue/venues';
 import { createStatsStore, followRounds, type StatsState } from './stats-store';
 import type { FinishedRound } from './types';
 
-const statsStore = createStatsStore(AsyncStorage);
+export const statsStore = createStatsStore(AsyncStorage);
 const statsService = backend.statsService({
   courses: (venueId) => {
     const venue = venues[venueId as VenueId];

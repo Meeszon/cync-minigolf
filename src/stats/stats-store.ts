@@ -15,6 +15,7 @@ export interface StatsState {
 
 export type StatsStore = StoreApi<StatsState> & {
   keep(round: PhoneRound, now: number): Promise<void>;
+  forget(): Promise<void>;
 };
 
 export function createStatsStore(storage: KeyValueStorage): StatsStore {
@@ -33,7 +34,12 @@ export function createStatsStore(storage: KeyValueStorage): StatsStore {
     store.setState({ phoneRounds });
     await storage.setItem(PHONE_ROUNDS_KEY, JSON.stringify(phoneRounds)).catch(() => undefined);
   };
-  return Object.assign(store, { keep });
+  const forget = async () => {
+    await loaded;
+    store.setState({ phoneRounds: [] });
+    await storage.removeItem(PHONE_ROUNDS_KEY).catch(() => undefined);
+  };
+  return Object.assign(store, { keep, forget });
 }
 
 export function followRounds(
