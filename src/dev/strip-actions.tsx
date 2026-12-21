@@ -9,6 +9,7 @@ import { AUTOPLAY_SPEEDS } from '@/round/simulator/types';
 import { useVenueStore } from '@/venue/venue-store';
 
 import { CourseTee } from './course-tee';
+import { TEST_CARD } from './demo/demo-card';
 import {
   backToJoin,
   couponHoleInOne,
@@ -326,9 +327,7 @@ export function CardActions() {
       tone="accent"
       label="Fill card"
       accessibilityLabel="Fill in a test card"
-      onPress={() =>
-        fillCard({ number: '4242 4242 4242 4242', expires: '12/30', cvc: '123', zip: '10001' })
-      }
+      onPress={() => fillCard(TEST_CARD)}
     />
   );
 }
