@@ -63,7 +63,8 @@ export async function receiptPage({ code, link, metroPort, look }) {
   const body = `
 <div class="sheet"><main class="paper">
   <div class="mark">${look.mark}</div>
-  <h1>${escapeHtml(look.name)}</h1>
+  <h1>MINIGOLF</h1>
+  <div class="muted">Course &amp; Bar</div>
   ${look.dayPass ? '<div class="muted">Day pass</div>' : ''}
   <hr>
   <div class="line muted"><span>${escapeHtml(date)}</span><span>${escapeHtml(time)}</span></div>

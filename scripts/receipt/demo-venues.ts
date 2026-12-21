@@ -58,9 +58,8 @@ export function linkLook(venue: VenueId) {
 }
 
 export function receiptLook(venue: VenueId) {
-  const { name, mark } = venueLooks[venue];
+  const { mark } = venueLooks[venue];
   return {
-    name,
     dayPass: DAY_PASS.includes(venue),
     mark: markSvg(mark, RECEIPT_MARK, 'currentColor'),
   };
