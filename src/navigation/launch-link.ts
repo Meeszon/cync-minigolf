@@ -4,7 +4,7 @@ const FOLLOWED_KEY = 'launchLink.followed';
 
 const isRoot = (path: string) => path === '' || path === '/';
 
-export function launchLinkPath(launchUrl: string | null): string | null {
+function launchLinkPath(launchUrl: string | null): string | null {
   const path = launchUrl?.match(/^exps?:\/\/[^/]+\/--\/(.+)$/)?.[1];
   return path ? `/${path}` : null;
 }
