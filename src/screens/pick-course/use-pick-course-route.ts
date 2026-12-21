@@ -19,7 +19,7 @@ export function usePickCourseRoute(): RouteState<PickCourseScreenProps> {
   const startId = useCourse((s) => s.courseId);
 
   const leaveOnExit = useLeaveOnExit();
-  const onBack = useCallback(
+  const onClose = useCallback(
     () =>
       glide.go(-1, () => {
         leaveOnExit();
@@ -38,5 +38,5 @@ export function usePickCourseRoute(): RouteState<PickCourseScreenProps> {
 
   if (outOfRound(status)) return { kind: 'back' };
   if (!round || !courses?.length) return { kind: 'loading' };
-  return { kind: 'ready', glide, props: { courses, startId, onBack, onPlay } };
+  return { kind: 'ready', glide, props: { courses, startId, onClose, onPlay } };
 }

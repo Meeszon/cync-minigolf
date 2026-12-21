@@ -27,11 +27,11 @@ import { useCourseCarousel } from './use-course-carousel';
 export interface PickCourseScreenProps {
   courses: readonly VenueCourse[];
   startId: CourseId | null;
-  onBack: () => void;
+  onClose: () => void;
   onPlay: (id: CourseId) => void;
 }
 
-export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCourseScreenProps) {
+export function PickCourseScreen({ courses, startId, onClose, onPlay }: PickCourseScreenProps) {
   const copy = useCopy();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -60,7 +60,7 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
     reduceMotion,
   });
 
-  const backTint = useButtonTint(pos, courses);
+  const closeTint = useButtonTint(pos, courses);
   const helpTint = useButtonTint(pos, courses);
   const shown = courses[index];
   const helpVenue = useMemo(() => withCourse(theme.venue, shown.id), [shown.id, theme.venue]);
@@ -78,7 +78,12 @@ export function PickCourseScreen({ courses, startId, onBack, onPlay }: PickCours
 
       <ScreenHeader
         left={
-          <RoundIconButton icon="back" label={copy.common.back} onPress={onBack} tint={backTint} />
+          <RoundIconButton
+            icon="dismiss"
+            label={copy.common.close}
+            onPress={onClose}
+            tint={closeTint}
+          />
         }
         title={copy.pickCourse.title}
         right={

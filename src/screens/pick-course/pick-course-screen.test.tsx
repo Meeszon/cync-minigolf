@@ -9,12 +9,12 @@ const courses = venues.par.courses ?? [];
 
 async function show(startId: string | null) {
   const onPlay = jest.fn();
-  const onBack = jest.fn();
+  const onClose = jest.fn();
   await render(
-    <PickCourseScreen courses={courses} startId={startId} onBack={onBack} onPlay={onPlay} />,
+    <PickCourseScreen courses={courses} startId={startId} onClose={onClose} onPlay={onPlay} />,
     { wrapper: providersFor(venues.par) },
   );
-  return { onPlay, onBack };
+  return { onPlay, onClose };
 }
 
 describe('PickCourseScreen', () => {
@@ -33,9 +33,9 @@ describe('PickCourseScreen', () => {
     expect(onPlay).toHaveBeenCalledWith('slate');
   });
 
-  it('goes back', async () => {
-    const { onBack } = await show(null);
-    fireEvent.press(screen.getByLabelText('Back'));
-    expect(onBack).toHaveBeenCalled();
+  it('closes', async () => {
+    const { onClose } = await show(null);
+    fireEvent.press(screen.getByLabelText('Close'));
+    expect(onClose).toHaveBeenCalled();
   });
 });

@@ -8,6 +8,7 @@ import { roundCourses } from '@/venue/course';
 import { useVenueStore } from '@/venue/venue-store';
 import { venues } from '@/venue/venues';
 
+import { followCourse } from './follow-course';
 import { createRoundStore, type RoundState } from './round-store';
 
 const venue = () => venues[useVenueStore.getState().venueId];
@@ -28,14 +29,7 @@ export const roundStore = createRoundStore({
 
 useVenueStore.subscribe(() => roundStore.getState().setRules(venueRules()));
 
-courseStore.subscribe(({ courseId }) => roundStore.getState().setPickedCourse(courseId));
-roundStore.subscribe(({ round }, { round: was }) => {
-  const id = round?.course.id;
-  if (id && was?.course.id && id !== was.course.id && id !== pickedCourse()) {
-    courseStore.getState().pick(id);
-  }
-});
-
+followCourse(roundStore, courseStore);
 followFinishedRounds(roundStore);
 
 export function useRound<T>(selector: (state: RoundState) => T): T {

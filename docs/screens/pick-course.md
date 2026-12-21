@@ -5,10 +5,10 @@ PAR only: the player picks one of the venue's two courses, swiped as floating is
 ## Getting there
 
 - After Join when the venue has courses (`course-flow.ts`, `firstPickRoute`); a resumed or dev-joined round pushes it under Pick your ball. Other venues go straight to Pick your ball.
-- Back (top left) leaves the round to Join, once the screen has gone (as Pick your ball's Back did). Pick your ball's Back now glides back here.
+- Close (the X, top left; owner, 21 Dec: was a Back chevron) leaves the round to Join, once the screen has gone (as Pick your ball's Back did). Pick your ball's Back now glides back here.
 - Play Fern / Play Slate keeps the pick (`courseStore.pick`) and glides on to Pick your ball. From then the whole app plays on that course's ground, and the round shows that course's holes and par, until a ball lands on a tee.
 - A ball landing on the other course's tee (at the start or mid-round) moves the round, the ground (a 700 ms cross-fade) and the saved pick to that course; mid-round the round screen says "Playing Slate now". A pick made after a tee has decided changes nothing until the next tee.
-- Opens on the saved pick: the last course picked on this phone or played to by a tee, Fern before any.
+- Opens on the round's pick: the course last picked in this round or played to by a tee, kept across a relaunch; a new round (another join code, or the day pass's next round) opens on Fern (owner, 21 Dec).
 
 ## The courses
 
@@ -28,7 +28,7 @@ Islands (owner, 18 Dec): `assets/courses/fern.webp`, `slate.webp`, 824 × 900, t
 
 ## Layout
 
-- Header 44 high at 54, 24 at the sides: Back, "Which course?" (owner, 15 Dec; the board says "Pick your course") (header 18/22), Help ? (opens the help sheet in the centred course's colours).
+- Header 44 high at 54, 24 at the sides: Close (X), "Which course?" (owner, 15 Dec; the board says "Pick your course") (header 18/22), Help ? (opens the help sheet in the centred course's colours).
 - Name and line from 130 (`TitleBlock`: title 32/36, −0.5; 12 gap; body 16/22 at 85%), 300 wide, centred.
 - Carousel from 228, 332 high. The centred island is 90% of as big as fits whole (`islandGeometry`; owner, 18 Dec: a little smaller), centred in its room: the room is 292 high (from 20 in the carousel), unless that would make the island wider than the screen less 32 a side (20 peek + 12 gap). The side island shows its near 20 at the screen's edge. Slot (snap interval) = (screen + island) / 2 − 20. On 390 and 430: island 240 × 263; slot 295 on 390. A drop shadow 0 6 blur 6 at 22% black (iOS layer shadow, which follows the image's alpha).
 - Dots at 576: 8 high, 8 apart, 8 wide (22 for the centred course), 40% → 100% white.
@@ -51,7 +51,7 @@ One value, `pos` = scroll x / slot, drives it all on the UI thread, 1:1 with the
 
 ## Haptics and VoiceOver
 
-- A `tick` as a new course comes to rest in the centre. Nothing on Play, Back or the scroll itself.
+- A `tick` as a new course comes to rest in the centre. Nothing on Play, Close or the scroll itself.
 - The carousel is one adjustable element: "Fern, skill 2 of 3, 18 holes · Par 50"; swipe up or down to change course. The cross-fading copies are hidden from VoiceOver; the button reads "Play Fern".
 
 ## Differences from the board
