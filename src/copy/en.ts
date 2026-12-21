@@ -532,7 +532,7 @@ export const en = {
 
     holeInOne: {
       title: 'Hole in one!',
-      sub: 'Order it now, or later from the Order tab.',
+      sub: 'Order it now, or later in Order.',
       order: 'Order your drink',
       keepPlaying: 'Keep playing',
       aceLine: (name: string, hole: number) => `${name} aced hole ${hole}`,
