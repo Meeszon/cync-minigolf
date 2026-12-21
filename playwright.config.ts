@@ -33,7 +33,7 @@ export default defineConfig({
         env: {
           EXPO_PUBLIC_SIM_SPEED: '20',
           EXPO_PUBLIC_SIM_SEED: '7',
-          EXPO_PUBLIC_SIM_JOIN_CODE: '1234',
+          EXPO_PUBLIC_SIM_JOIN_CODE: '2125',
         },
         timeout: 300_000,
         reuseExistingServer: false,
