@@ -10,6 +10,7 @@ import { ScoreGrid } from '@/components/scores/score-grid';
 import { scoreGridMetrics, scoresLayout } from '@/components/scores/score-grid-layout';
 import { scoresView } from '@/components/scores/scores-view';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
+import { useScreenSize } from '@/components/screen/use-screen-size';
 import type { GameState, Round } from '@/domain';
 
 import { RESULTS } from '../results-layout';
@@ -28,6 +29,7 @@ export function ScorecardCover({
   const copy = useCopy();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const { roomY } = useScreenSize();
   const headerBottom = useHeaderBottom();
   const scores = useMemo(() => scoresView(game, round, copy.scores), [game, round, copy]);
   const top = headerBottom + scoresLayout.top;
@@ -38,9 +40,10 @@ export function ScorecardCover({
         height: height - insets.bottom - scoresLayout.bottom - top,
         holes: scores.holes,
         players: scores.columns.length,
+        extra: roomY,
         layout: scoresLayout,
       }),
-    [height, insets.bottom, scores.columns.length, scores.holes, top, width],
+    [height, insets.bottom, roomY, scores.columns.length, scores.holes, top, width],
   );
   const style = useAnimatedStyle(() => ({
     opacity: Math.min(1, (progress.get() * RESULTS.cover.riseIn) / RESULTS.cover.fadeIn),

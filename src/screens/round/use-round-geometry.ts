@@ -5,7 +5,7 @@ import { useBottomNavSpace, useNavBottom } from '@/components/nav/bottom-nav';
 import { scoreGridMetrics, scoresLayout } from '@/components/scores/score-grid-layout';
 import type { ScoresView } from '@/components/scores/scores-view';
 import { useHeaderBottom } from '@/components/screen/screen-header';
-import { useScreenInsets } from '@/components/screen/use-screen-size';
+import { useScreenInsets, useScreenSize } from '@/components/screen/use-screen-size';
 import { holeInOneLayout } from './hole-in-one/hole-in-one-layout';
 import type { MomentLayout } from './hole-in-one/moment-plan';
 import { useTheme } from '@/theme/theme-provider';
@@ -23,6 +23,7 @@ export function useRoundGeometry({
 }) {
   const theme = useTheme();
   const insets = useScreenInsets();
+  const { roomY } = useScreenSize();
   const { width, height } = useWindowDimensions();
   const headerBottom = useHeaderBottom();
   const navBottom = useNavBottom();
@@ -63,9 +64,10 @@ export function useRoundGeometry({
         height: Math.min(height, navTop) - scoresLayout.bottom - scoresTop,
         holes: scores.holes,
         players: scores.columns.length,
+        extra: roomY,
         layout: scoresLayout,
       }),
-    [height, navTop, scores.columns.length, scores.holes, scoresTop, width],
+    [height, navTop, roomY, scores.columns.length, scores.holes, scoresTop, width],
   );
 
   return {

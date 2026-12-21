@@ -70,8 +70,9 @@ nav (730). Left to right:
     caps, 1.8 tracking, 85%), which scrolls with them: vs par (Unbounded 700 16/20) 4 over the place `Pill` (18
     tall, padding 0 8; Lexend 600 12/16 caps, 1.8 tracking; the leader's filled white with ink,
     others clear at 85%). Faded to 45% while that player still has the current hole to play.
-- Up to 3 players the columns share the width (6 apart, 8 end padding). From 4 each column keeps
-  84 (4 apart) and the players scroll sideways (4 players: 356 of content in 318 on the artboard;
+- Up to 4 players the columns share the width (6 apart, 8 end padding): 4 fit on every phone
+  without scrolling sideways (owner, 21 Dec; 69 each on the 13 mini). From 5 each column keeps
+  84 (4 apart) and the players scroll sideways (5 players: 444 of content in 318 on the artboard;
   6 on the 13 mini: 532 in 303).
 
 The tile numbers are drawn with `CentredGlyph` (the font's own line box, the digit's ink on the
@@ -93,6 +94,11 @@ needs 614). The rows close up by 2 (21 tall; tiles stay 18), which takes back 36
 just above the nav as on the artboard. A row never gets nearer its tile than 2; only on a phone
 much shorter than the 13 mini would the card scroll up and down as well. A 9-hole card fits with
 room to spare and keeps its rows.
+
+**Bigger phones** keep the tiles' sizes; the rows take the height beyond the 13 mini's
+(`roomY`), at most 4 more each (18 holes up to 27, 9 holes up to 36), as long as the card still
+fits; the tiles stand further apart. The 13 mini is unchanged. The full scorecard (Results)
+follows the same rule.
 
 The bottom nav is the Ring nav: Order, the ring, **Scores** (Lucide `list-ordered`, 24,
 stroke 2). On Scores the Scores tab is lit (full white, a 4 dot under it, selected) and the ring

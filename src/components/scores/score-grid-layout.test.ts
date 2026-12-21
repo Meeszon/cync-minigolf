@@ -27,7 +27,14 @@ describe('scoreGridMetrics', () => {
     expect(m.scrollsVertically).toBe(false);
   });
 
-  it('shares the width between up to 3 players, and nothing scrolls', () => {
+  it('gives the rows some of a bigger phone’s extra room, at most 4 each', () => {
+    expect(scoreGridMetrics({ ...mini, holes: 18, players: 4 }).rowHeight).toBe(21);
+    const tall = { ...mini, height: mini.height + 171, extra: 171 };
+    expect(scoreGridMetrics({ ...tall, holes: 18, players: 4 }).rowHeight).toBe(27);
+    expect(scoreGridMetrics({ ...tall, holes: 9, players: 4 }).rowHeight).toBe(36);
+  });
+
+  it('shares the width between up to 4 players, and nothing scrolls', () => {
     const m = scoreGridMetrics({ ...artboard, holes: 18, players: 3 });
     expect(m.columnWidth).toBeCloseTo((318 - 8 - 12) / 3);
     expect(m.columnGap).toBe(6);
@@ -35,14 +42,17 @@ describe('scoreGridMetrics', () => {
     expect(m.snapOffsets).toEqual([]);
     const two = scoreGridMetrics({ ...mini, holes: 18, players: 2 });
     expect(two.columnWidth).toBeCloseTo((303 - 8 - 6) / 2);
+    const four = scoreGridMetrics({ ...mini, holes: 18, players: 4 });
+    expect(four.columnWidth).toBeCloseTo((303 - 8 - 18) / 4);
+    expect(four.scrolls).toBe(false);
   });
 
-  it('keeps 84 per column from 4 players and scrolls sideways, resting on a column', () => {
-    const four = scoreGridMetrics({ ...artboard, holes: 18, players: 4 });
-    expect(four).toMatchObject({ columnWidth: 84, columnGap: 4, scrolls: true });
-    expect(four.contentWidth).toBe(356);
-    expect(four.maxScroll).toBe(38);
-    expect(four.snapOffsets).toEqual([0, 38]);
+  it('keeps 84 per column from 5 players and scrolls sideways, resting on a column', () => {
+    const five = scoreGridMetrics({ ...artboard, holes: 18, players: 5 });
+    expect(five).toMatchObject({ columnWidth: 84, columnGap: 4, scrolls: true });
+    expect(five.contentWidth).toBe(444);
+    expect(five.maxScroll).toBe(126);
+    expect(five.snapOffsets).toEqual([0, 88, 126]);
 
     const six = scoreGridMetrics({ ...mini, holes: 18, players: 6 });
     expect(six.maxScroll).toBe(229);

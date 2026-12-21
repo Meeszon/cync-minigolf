@@ -30,6 +30,7 @@ export const scoresLayout = {
   },
   splitGap: 8,
   minRowOverTile: 2,
+  rowGrowMax: 4,
   tileEdge: 1.5,
   fixedDot: 4,
   fixedDotInset: 3,
@@ -38,7 +39,7 @@ export const scoresLayout = {
   totalsInnerGap: 4,
   placeHeight: 18,
   placePadX: 8,
-  scrollFrom: 4,
+  scrollFrom: 5,
   columnWidth: 84,
   columnGapShared: 6,
   columnGapScrolling: 4,
@@ -73,9 +74,10 @@ export function scoreGridMetrics(options: {
   height: number;
   holes: number;
   players: number;
+  extra?: number;
   layout: typeof scoresLayout;
 }): ScoreGridMetrics {
-  const { width, height, holes, players, layout } = options;
+  const { width, height, holes, players, extra = 0, layout } = options;
   const preset = holes <= 9 ? layout.rows9 : layout.rows18;
   const splitBefore = holes > 9 ? 10 : null;
   const fixed = layout.headHeight + layout.totalsGap + layout.totalsHeight;
@@ -92,6 +94,8 @@ export function scoreGridMetrics(options: {
       preset.tileHeight + layout.minRowOverTile,
       rowHeight - Math.ceil(missing / holes),
     );
+  } else if (holes > 0) {
+    rowHeight += Math.min(layout.rowGrowMax, Math.floor(Math.min(extra, -missing) / holes));
   }
   const boxHeight = box(rowHeight);
   const total = fixed + boxHeight;
