@@ -14,6 +14,7 @@ const parRound = (id: string, joinCode: string): Round => ({
   id,
   joinCode,
   venue: 'par',
+  dayPass: false,
   course: fern,
   courses: [fern, slate],
   balls: [{ id: 'red', colorName: 'Red' }],
@@ -39,6 +40,7 @@ function setup() {
           nameBall: async () => ({ ok: true }),
           fixScore: async () => ({ ok: true }),
           scoreField: async () => null,
+          nextRound: async () => ({ ok: false, reason: 'invalid' }),
           close: () => listeners.clear(),
         },
       };

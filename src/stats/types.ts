@@ -19,7 +19,6 @@ export interface FinishedRound {
 
 export interface PhoneRound extends FinishedRound {
   venueId: string;
-  joinCode: string;
 }
 
 export interface StatsService {

@@ -30,7 +30,7 @@ describe('the cart', () => {
       count: 2,
     });
     expect(cartMoney({ ...state, cart })).toBe(money);
-    expect(cartMoney({ ...state, coupons: [{ id: 'c1', joinCode: '1234' }] }).freeItems).toEqual([
+    expect(cartMoney({ ...state, coupons: [{ id: 'c1', roundId: 'round-1' }] }).freeItems).toEqual([
       'cola',
     ]);
     expect(cartMoney({ ...state, taxPercent: () => 0 }).tax).toBe(0);
@@ -42,7 +42,7 @@ describe('the cart total with the coupon', () => {
     cartMoney({
       menu,
       cart,
-      coupons: Array.from({ length: coupons }, (_, i) => ({ id: `c${i}`, joinCode: '1234' })),
+      coupons: Array.from({ length: coupons }, (_, i) => ({ id: `c${i}`, roundId: 'round-1' })),
       taxPercent: () => 8,
     }).total;
 

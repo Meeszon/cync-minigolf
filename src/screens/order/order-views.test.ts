@@ -244,7 +244,7 @@ describe('the coupon on the pill and Your order', () => {
       tab,
       table: null,
       round: { hole: 3 },
-      coupons: coupon ? [{ id: 'c1', joinCode: '1234' }] : [],
+      coupons: coupon ? [{ id: 'c1', roundId: 'round-1' }] : [],
     };
     const money = cartMoney({ ...placed, menu, taxPercent: () => 8 });
     const order = yourOrderView(menu, placed, money);

@@ -69,13 +69,10 @@ describe('a new visit', () => {
     await rounds.getState().join(round.joinCode);
     courses.getState().pick('slate');
     const now = Date.now();
-    await stats.keep(
-      { id: 'earlier', venueId: 'cync', joinCode: '1111', endedAt: now, players: [] },
-      now,
-    );
+    await stats.keep({ id: 'earlier', venueId: 'cync', endedAt: now, players: [] }, now);
     await holdTabAndCoupon(visit, simulator);
     orders.getState().add('cola');
-    expect(orders.getState()).toMatchObject({ table: 12, coupons: [{ joinCode: round.joinCode }] });
+    expect(orders.getState()).toMatchObject({ table: 12, coupons: [{ roundId: round.id }] });
 
     await wipeVisit(visit);
     await settle();

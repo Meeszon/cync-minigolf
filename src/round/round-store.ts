@@ -3,6 +3,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import {
   courseInPlay,
   gameState,
+  nextRoundOf,
   startingOn,
   type BallId,
   type CouponId,
@@ -17,6 +18,7 @@ import {
 import { backoffDelay } from './backoff';
 import type {
   ConnectionStatus,
+  NextRoundResult,
   PhoneId,
   RoundService,
   RoundSession,
@@ -40,6 +42,7 @@ export interface RoundState {
   game: GameState | null;
   claimedBall: BallId | null;
   enteredRound: boolean;
+  nextRound: string | null;
   scoreField: ScoreField | null;
   rules: GameRules;
   pickedCourse: CourseId | null;
@@ -47,6 +50,7 @@ export interface RoundState {
   join(code: string): Promise<JoinStatus>;
   resume(): Promise<JoinStatus>;
   leave(): Promise<void>;
+  playNextRound(): Promise<SendResult>;
   claimBall(ball: BallId): Promise<SendResult>;
   releaseBall(ball: BallId): Promise<SendResult>;
   nameBall(ball: BallId, name: string): Promise<SendResult>;
@@ -77,6 +81,7 @@ const noRound = {
   game: null,
   claimedBall: null,
   enteredRound: false,
+  nextRound: null,
   scoreField: null,
 } satisfies Partial<RoundState>;
 
@@ -115,15 +120,18 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
     const derive = (
       events: RoundEvent[],
       { rules, pickedCourse } = get(),
-    ): Pick<RoundState, 'round' | 'game'> & Partial<Pick<RoundState, 'scoreField'>> => {
-      if (!joined) return { round: null, game: null };
+    ): Pick<RoundState, 'round' | 'game' | 'nextRound'> &
+      Partial<Pick<RoundState, 'scoreField'>> => {
+      if (!joined) return { round: null, game: null, nextRound: null };
       const start = startingOn(joined, pickedCourse);
       const course = courseInPlay(start, events);
       const { round: was } = get();
-      const same = was !== null && was.balls === joined.balls && was.course === course;
+      const same =
+        was !== null && was.id === joined.id && was.balls === joined.balls && was.course === course;
       const round = same ? was : course === start.course ? start : { ...start, course };
       const game = gameState(start, events, rules);
-      return same ? { round, game } : { round, game, scoreField: null };
+      const nextRound = nextRoundOf(events);
+      return same ? { round, game, nextRound } : { round, game, nextRound, scoreField: null };
     };
 
     const receive = (incoming: readonly RoundEvent[]) => {
@@ -162,21 +170,29 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
         return get().joinStatus;
       }
 
-      const entered = (await storage.getItem(ENTERED_KEY)) === result.session.round.joinCode;
+      const entered = (await storage.getItem(ENTERED_KEY)) === result.session.round.id;
       if (mine !== attempt) {
         result.session.close();
         return get().joinStatus;
       }
-      session = result.session;
-      joined = session.round;
+      await follow(result, { enteredRound: entered });
+      return 'joined';
+    };
+
+    const follow = async (
+      { session: next, claimedBall }: Extract<NextRoundResult, { ok: true }>,
+      fresh: Partial<Pick<RoundState, 'enteredRound' | 'events'>>,
+    ) => {
+      session = next;
+      joined = next.round;
       set({
-        enteredRound: entered,
+        ...fresh,
         joinStatus: 'joined',
         joinCode: joined.joinCode,
-        claimedBall: result.claimedBall,
+        claimedBall,
         ...derive([]),
       });
-      unsubscribe = session.subscribe({
+      unsubscribe = next.subscribe({
         onEvents: receive,
         onConnection: (connection) => {
           set({ connection });
@@ -184,7 +200,6 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
         },
       });
       await storage.setItem(JOIN_CODE_KEY, joined.joinCode);
-      return 'joined';
     };
 
     // Refused, not queued, while reconnecting: a late send could overwrite another phone's change.
@@ -224,11 +239,30 @@ export function createRoundStore(options: RoundStoreOptions): RoundStore {
         await storage.removeItem(ENTERED_KEY);
       },
 
+      async playNextRound() {
+        const from = session;
+        if (!from || get().connection === 'reconnecting') {
+          return { ok: false, reason: 'unreachable' };
+        }
+        const mine = attempt;
+        const result = await from.nextRound();
+        if (!result.ok) return result;
+        if (mine !== attempt || session !== from) {
+          const there = joined?.id === result.session.round.id;
+          result.session.close();
+          return there ? { ok: true } : { ok: false, reason: 'unreachable' };
+        }
+        disconnect();
+        await follow(result, { enteredRound: false, events: [] });
+        await storage.removeItem(ENTERED_KEY);
+        return { ok: true };
+      },
+
       async setEnteredRound(entered) {
-        const code = get().joinCode;
-        if (!code) return;
+        const id = get().round?.id;
+        if (!id) return;
         set({ enteredRound: entered });
-        if (entered) await storage.setItem(ENTERED_KEY, code);
+        if (entered) await storage.setItem(ENTERED_KEY, id);
         else await storage.removeItem(ENTERED_KEY);
       },
 

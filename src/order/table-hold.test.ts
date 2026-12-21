@@ -11,10 +11,10 @@ const joined: RoundEvent = { type: 'playerJoined', ball: 'red', seq: 0 };
 
 const mark = (events: RoundEvent[]): TableMark => ({
   at: 5,
-  ...standingOf({ joinCode: '1111', events }),
+  ...standingOf({ round: { id: 'round-1' }, events }),
 });
-const at = (events: RoundEvent[], claimedBall: string | null = 'red', joinCode = '1111') => ({
-  joinCode,
+const at = (events: RoundEvent[], claimedBall: string | null = 'red', roundId = 'round-1') => ({
+  round: { id: roundId },
   events,
   claimedBall,
 });
@@ -62,14 +62,14 @@ describe('holding a table', () => {
   it('set before the round is back, starts from where the replay ends', () => {
     const set: TableMark = { at: 5, ...NO_STANDING };
     const next = holdTable(set, at(played));
-    expect(next).toEqual({ at: 5, joinCode: '1111', holes: { red: 4, blue: 4 } });
+    expect(next).toEqual({ at: 5, roundId: 'round-1', holes: { red: 4, blue: 4 } });
     expect(holdTable(next!, at(played))).toBe(next);
     expect(holdTable(next!, at([...played, tee('red', 5)]))).toBeNull();
   });
 
-  it('lets go on the first tee of a new round', () => {
-    const next = holdTable(mark(played), at([joined], 'red', '2222'));
-    expect(next).toMatchObject({ joinCode: '2222', holes: {} });
-    expect(holdTable(next!, at([joined, tee('red', 1)], 'red', '2222'))).toBeNull();
+  it('lets go on the first tee of a new round, also on the same receipt', () => {
+    const next = holdTable(mark(played), at([joined], 'red', 'round-2'));
+    expect(next).toMatchObject({ roundId: 'round-2', holes: {} });
+    expect(holdTable(next!, at([joined, tee('red', 1)], 'red', 'round-2'))).toBeNull();
   });
 });

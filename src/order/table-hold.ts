@@ -1,11 +1,11 @@
-import type { BallId, RoundEvent } from '@/domain';
+import type { BallId, Round, RoundEvent } from '@/domain';
 
 import type { RoundStanding, TableMark } from './types';
 
-export const NO_STANDING: RoundStanding = { joinCode: null, holes: {} };
+export const NO_STANDING: RoundStanding = { roundId: null, holes: {} };
 
 interface RoundSoFar {
-  joinCode: string | null;
+  round: Pick<Round, 'id'> | null;
   events: readonly RoundEvent[];
 }
 
@@ -26,18 +26,18 @@ function furthest(
 const holeOf = (holes: Readonly<Record<BallId, number>>, ball: BallId | null): number =>
   ball === null ? Math.max(0, ...Object.values(holes)) : (holes[ball] ?? 0);
 
-export const standingOf = ({ joinCode, events }: RoundSoFar): RoundStanding =>
-  joinCode === null || events.length === 0
+export const standingOf = ({ round, events }: RoundSoFar): RoundStanding =>
+  round === null || events.length === 0
     ? NO_STANDING
-    : { joinCode, holes: furthest(events, SENSED) };
+    : { roundId: round.id, holes: furthest(events, SENSED) };
 
 export function holdTable(
   mark: TableMark,
   round: RoundSoFar & { claimedBall: BallId | null },
 ): TableMark | null {
-  const { joinCode, events, claimedBall } = round;
-  if (joinCode === null || events.length === 0) return mark;
-  if (mark.joinCode !== joinCode) return { ...mark, ...standingOf(round) };
+  const { events, claimedBall } = round;
+  if (round.round === null || events.length === 0) return mark;
+  if (mark.roundId !== round.round.id) return { ...mark, ...standingOf(round) };
   const onTee = holeOf(furthest(events, ['ballAtTee']), claimedBall);
   return onTee > holeOf(mark.holes, claimedBall) ? null : mark;
 }

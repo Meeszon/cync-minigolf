@@ -108,11 +108,11 @@ export interface OrderRound {
 
 export interface OrderCoupon {
   id: CouponId;
-  joinCode: string;
+  roundId: string;
 }
 
 export interface RoundStanding {
-  joinCode: string | null;
+  roundId: string | null;
   holes: Readonly<Record<BallId, number>>;
 }
 

@@ -91,18 +91,18 @@ function tabFrom(value: unknown, now: number, menu: Menu | null): Tab | null {
 
 function couponFrom(value: unknown): OrderCoupon | null {
   if (!isRaw(value)) return null;
-  const { id, joinCode } = value;
-  return typeof id === 'string' && typeof joinCode === 'string' ? { id, joinCode } : null;
+  const { id, roundId } = value;
+  return typeof id === 'string' && typeof roundId === 'string' ? { id, roundId } : null;
 }
 
 function markFrom(value: unknown): TableMark | null {
   if (!isRaw(value) || !isTime(value.at) || !isRaw(value.holes)) return null;
-  const { at, joinCode } = value;
-  if (joinCode !== null && typeof joinCode !== 'string') return null;
+  const roundId = typeof value.roundId === 'string' ? value.roundId : null;
+  const { at } = value;
   const holes = Object.entries(value.holes).filter((entry): entry is [string, number] =>
     isHole(entry[1]),
   );
-  return { at, joinCode, holes: Object.fromEntries(holes) };
+  return { at, roundId, holes: Object.fromEntries(holes) };
 }
 
 export function writeOrder(state: SavedOrder, now: number): string {

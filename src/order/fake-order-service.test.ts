@@ -11,7 +11,7 @@ const card: PaymentCard = { id: 'c', brand: 'visa', last4: '4242', expires: '08/
 const request = (...freeItems: MenuItemId[]): OrderRequest => {
   const lines = [{ item: 'cola' as const, count: Math.max(1, freeItems.length) }];
   const money = orderMoney(FAKE_MENU, lines, freeItems, 8);
-  const coupons = freeItems.map((_, i) => ({ id: `c${i + 1}`, joinCode: '1234' }));
+  const coupons = freeItems.map((_, i) => ({ id: `c${i + 1}`, roundId: 'round-1' }));
   return { lines, money, freeItems, table: null, hole: 1, card, coupons };
 };
 

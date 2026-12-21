@@ -320,7 +320,18 @@ export function DevPanel() {
         </DevSection>
 
         <DevSection title="End" detail={sim?.endedBy ? `ended: ${sim.endedBy}` : undefined}>
-          <DevActions first>
+          <DevRow
+            first
+            label="Next round (another phone)"
+            detail={sim?.dayPass ? 'Day pass: same balls, names and seats' : 'Not a day pass'}
+          >
+            <DevAction
+              label="Next round"
+              disabled={!sim?.dayPass || ended}
+              onPress={() => simulatorControls.startNextRoundElsewhere()}
+            />
+          </DevRow>
+          <DevActions>
             <DevAction
               label="End: balls returned"
               disabled={!sim || ended}

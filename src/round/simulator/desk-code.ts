@@ -12,6 +12,8 @@ const checkDigit = (firstThree: string) =>
 
 export const deskCodeFrom = (firstThree: string) => firstThree + checkDigit(firstThree);
 
+export const hasDayPass = (venue: VenueId) => venue === 'par';
+
 export const venueOfCode = (code: string): VenueId | null => VENUE_DIGITS[code[0]] ?? null;
 
 export const isDeskCode = (code: string, desk: string) =>

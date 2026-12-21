@@ -20,7 +20,6 @@ const venue: FinishedRound = {
 const mine: PhoneRound = {
   id: 'mine',
   venueId: 'cync',
-  joinCode: '4821',
   endedAt: NOW - HOUR,
   players: [
     { name: 'Mees', color: 'Blue', vsPar: 6, holesInOne: 0, you: true },

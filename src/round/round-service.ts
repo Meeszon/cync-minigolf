@@ -2,16 +2,15 @@ import type { BallId, CouponId, CourseId, Round, RoundEvent, ScoreField } from '
 
 export type PhoneId = string;
 
-export type JoinResult =
-  | {
-      ok: true;
-      session: RoundSession;
-      claimedBall: BallId | null;
-    }
-  | {
-      ok: false;
-      reason: 'wrongCode' | 'unreachable';
-    };
+interface Joined {
+  ok: true;
+  session: RoundSession;
+  claimedBall: BallId | null;
+}
+
+export type JoinResult = Joined | { ok: false; reason: 'wrongCode' | 'unreachable' };
+
+export type NextRoundResult = Joined | { ok: false; reason: 'invalid' | 'unreachable' };
 
 export type SendRejection =
   | 'ballTaken'
@@ -47,5 +46,7 @@ export interface RoundSession {
   nameBall(ball: BallId, name: string): Promise<SendResult>;
   fixScore(hole: number, ball: BallId, strokes: number): Promise<SendResult>;
   scoreField(course?: CourseId): Promise<ScoreField | null>;
+  // OPEN: Next round before the round is over
+  nextRound(): Promise<NextRoundResult>;
   close(): void;
 }

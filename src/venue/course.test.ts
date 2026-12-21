@@ -40,6 +40,7 @@ describe('courses', () => {
       id: 'round-1',
       joinCode: '1',
       venue: 'par' as const,
+      dayPass: true,
       course: slate,
       courses: [fern, slate],
       balls: [],

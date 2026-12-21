@@ -7,6 +7,7 @@ const round: Round = {
   id: 'round-1',
   joinCode: '4821',
   venue: 'cync',
+  dayPass: false,
   course: {
     holes: [
       { number: 1, par: 2 },
@@ -43,9 +44,9 @@ function events(finished: boolean): RoundEvent[] {
 const at = new Date(2026, 11, 14, 20, 0).getTime();
 const HOUR = 60 * 60 * 1000;
 
-function kept(finished = true, endedAt = at, claimedBall: string | null = 'blue') {
+function kept(finished = true, endedAt = at, claimedBall: string | null = 'blue', id = round.id) {
   const game = gameState(round, events(finished), { strokeCap: 9 });
-  return phoneRoundOf({ round, game, claimedBall, venueId: 'cync', endedAt });
+  return phoneRoundOf({ round: { ...round, id }, game, claimedBall, venueId: 'cync', endedAt });
 }
 
 describe('phoneRoundOf', () => {
@@ -55,9 +56,8 @@ describe('phoneRoundOf', () => {
 
   it('keeps names, colours, vs par, holes in one and which ball is yours', () => {
     expect(kept()).toEqual({
-      id: 'cync:4821@' + at,
+      id: 'cync:round-1',
       venueId: 'cync',
-      joinCode: '4821',
       endedAt: at,
       players: [
         { name: 'Blue', color: 'Blue', vsPar: -1, holesInOne: 1, you: true },
@@ -90,14 +90,14 @@ describe('keepRound', () => {
     expect(rounds[0]).toEqual({ ...fixed, id: first.id, endedAt: at });
   });
 
-  it('adds the same join code as a new round a day later', () => {
+  it('keeps a day pass’s rounds apart, on the same join code', () => {
     const first = kept()!;
-    const next = kept(true, at + 24 * HOUR)!;
+    const next = kept(true, at + HOUR, 'blue', 'round-2')!;
     expect(keepRound([first], next, next.endedAt)).toHaveLength(2);
   });
 
   it('forgets rounds older than the month', () => {
-    const old = { ...kept()!, joinCode: '1111', endedAt: at - 40 * 24 * HOUR };
+    const old = { ...kept()!, id: 'cync:old', endedAt: at - 40 * 24 * HOUR };
     expect(keepRound([old], kept()!, at)).toEqual([kept()]);
   });
 });

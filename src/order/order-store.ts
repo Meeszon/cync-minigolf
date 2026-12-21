@@ -192,8 +192,8 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
           return null;
         }
         const tab = get().tab ?? open;
-        const { joinCode } = standing();
-        const inPlay = get().coupons.filter((coupon) => coupon.joinCode === joinCode);
+        const { roundId } = standing();
+        const inPlay = get().coupons.filter((coupon) => coupon.roundId === roundId);
         latestCoupons = inPlay;
         set({ closing: false, tab: null, paid: total, cards: [], cardId: '', coupons: inPlay });
         return { tab, tipPercent, tip, total };

@@ -2,6 +2,7 @@ import {
   courseInPlay,
   gameState,
   startingOn,
+  type Ball,
   type BallId,
   type Course,
   type CouponId,
@@ -24,6 +25,7 @@ import {
 } from './autoplay';
 import type { HoleCount } from './course';
 import { isDeskCode, venueOfCode } from './desk-code';
+import { carriedSeats } from './next-round';
 import { randomSeed } from './random';
 import type { AutoplaySpeed, DeskRound } from './types';
 
@@ -43,6 +45,7 @@ export interface SimulatorStatus {
   endedBy: RoundEnding | null;
   stealArmed: boolean;
   coupons: { waiting: number; redeemed: number };
+  dayPass: boolean;
 }
 
 export interface SimulatorOptions {
@@ -64,6 +67,8 @@ export interface Simulation {
   events: RoundEvent[];
   stepsDone: number;
   claims: Map<BallId, PhoneId>;
+  seated: boolean;
+  next: Simulation | null;
   speed: AutoplaySpeed;
   playing: boolean;
   endedBy: RoundEnding | null;
@@ -85,6 +90,9 @@ interface SavedSimulation {
   ballCount: number;
   // Absent in rounds saved before 9-hole rounds.
   holes?: HoleCount;
+  // Absent in rounds saved before day passes.
+  balls?: Ball[];
+  seated?: boolean;
   events: RoundEvent[];
   stepsDone: number;
   claims: [BallId, PhoneId][];
@@ -136,15 +144,34 @@ export class Simulator {
     ballCount: number,
     { holes = 18, ...named }: { joinCode?: string; venue?: VenueId; holes?: HoleCount } = {},
   ): Round {
+    const sim = this.build(seed, ballCount, holes, named);
+    this.open(sim);
+    return sim.round;
+  }
+
+  nextRound(sim: Simulation): Simulation | null {
+    if (sim.next) return sim.next;
+    if (sim !== this.sim || !sim.round.dayPass || sim.endedBy) return null;
+    const { joinCode, venue, balls } = sim.round;
+    const next = this.build(randomSeed(), sim.ballCount, sim.holes, { joinCode, venue, balls });
+    next.claims = new Map(sim.claims);
+    next.seated = true;
+    next.events = carriedSeats(this.game(sim).players, sim.claims);
+    sim.next = next;
+    this.emit(sim, { type: 'nextRoundStarted', round: next.round.id });
+    this.open(next);
+    if (!this.demo && this.deskRound) this.play(this.deskRound.speed);
+    return next;
+  }
+
+  private open(sim: Simulation) {
     const earlier = this.sim;
     if (earlier) {
       for (const c of this.game(earlier).coupons) this.earlierCoupons.set(c.id, c.redeemed);
     }
     this.clear();
-    const sim = this.build(seed, ballCount, holes, named);
     this.current = sim;
     this.changed();
-    return sim.round;
   }
 
   replaceRound(sim: Simulation, events: RoundEvent[]) {
@@ -154,9 +181,15 @@ export class Simulator {
       if (e.type === 'playerJoined') held.add(e.ball);
       else if (e.type === 'playerReleased') held.delete(e.ball);
     }
-    const { joinCode, venue, id } = sim.round;
-    const next = this.build(sim.seed, sim.ballCount, sim.holes, { joinCode, venue, id });
+    const { joinCode, venue, id, balls } = sim.round;
+    const next = this.build(sim.seed, sim.ballCount, sim.holes, {
+      joinCode,
+      venue,
+      id,
+      balls: [...balls],
+    });
     next.events = events;
+    next.seated = sim.seated;
     next.stepsDone = sim.stepsDone;
     next.claims = new Map([...sim.claims].filter(([ball]) => held.has(ball)));
     next.speed = sim.speed;
@@ -343,7 +376,7 @@ export class Simulator {
     while (sim.stepsDone < script.length) {
       const step = script[sim.stepsDone];
       if (step.kind === 'ballsReturned') return;
-      if (step.kind === 'phoneJoins' && !this.demo) return;
+      if (step.kind === 'phoneJoins' && !this.demo && !sim.seated) return;
       if (step.kind === 'event' && !alreadyPlayed((game ??= this.game(sim)), step.event)) return;
       sim.stepsDone += 1;
       this.pausedRemaining = null;
@@ -404,6 +437,7 @@ export class Simulator {
           endedBy: sim.endedBy,
           stealArmed: this.stealArmed,
           coupons: this.couponsOf(sim),
+          dayPass: sim.round.dayPass,
         }
       : null;
     for (const listener of [...this.statusListeners]) listener();
@@ -418,7 +452,7 @@ export class Simulator {
     seed: number,
     ballCount: number,
     holes: HoleCount,
-    { joinCode, venue, id = `round-${randomSeed().toString(36)}` }: Partial<Round> = {},
+    { joinCode, venue, balls, id = `round-${randomSeed().toString(36)}` }: Partial<Round> = {},
   ): Simulation {
     const seeded = simulatedRound(seed, ballCount, holes, venue);
     const courses = this.courses(seeded.venue).map((c) => ({
@@ -429,6 +463,7 @@ export class Simulator {
       ...seeded,
       id,
       ...(joinCode && { joinCode }),
+      ...(balls && { balls }),
       ...(courses.length > 1 && { course: courses[0], courses }),
     };
     return {
@@ -440,6 +475,8 @@ export class Simulator {
       events: [],
       stepsDone: 0,
       claims: new Map(),
+      seated: false,
+      next: null,
       speed: 1,
       playing: false,
       endedBy: null,
@@ -466,6 +503,8 @@ export class Simulator {
       seed: sim.seed,
       ballCount: sim.ballCount,
       holes: sim.holes,
+      balls: [...sim.round.balls],
+      seated: sim.seated,
       events: sim.events,
       stepsDone: sim.stepsDone,
       claims: [...sim.claims],
@@ -494,7 +533,9 @@ export class Simulator {
       joinCode: saved.joinCode,
       venue: saved.venue,
       id: saved.roundId,
+      balls: saved.balls,
     });
+    sim.seated = saved.seated ?? false;
     this.earlierCoupons = new Map(saved.earlierCoupons);
     sim.events = saved.events;
     sim.stepsDone = Math.min(saved.stepsDone, this.scriptOf(sim).length);

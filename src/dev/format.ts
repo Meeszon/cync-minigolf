@@ -47,5 +47,7 @@ export function formatEvent(event: RoundEvent, game: GameState | null): string {
       return `#${event.seq} round ended`;
     case 'couponRedeemed':
       return `#${event.seq} ${event.coupons.length} coupon(s) redeemed`;
+    case 'nextRoundStarted':
+      return `#${event.seq} next round ${event.round} started`;
   }
 }

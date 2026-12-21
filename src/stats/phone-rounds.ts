@@ -3,8 +3,6 @@ import type { BallId, GameState, Round } from '@/domain';
 import { isOlderThanHistory } from './period';
 import type { PhoneRound } from './types';
 
-const SAME_ROUND_MS = 12 * 60 * 60 * 1000;
-
 interface Finished {
   round: Round;
   game: GameState;
@@ -22,9 +20,8 @@ export function phoneRoundOf({
 }: Finished): PhoneRound | null {
   if (game.status !== 'ended') return null;
   return {
-    id: `${venueId}:${round.joinCode}@${endedAt}`,
+    id: `${venueId}:${round.id}`,
     venueId,
-    joinCode: round.joinCode,
     endedAt,
     ...(round.course.id !== undefined && { courseId: round.course.id }),
     players: round.balls.map((ball) => ({
@@ -42,14 +39,9 @@ export function keepRound(
   round: PhoneRound,
   now: number,
 ): PhoneRound[] {
-  const same = kept.find(
-    (r) =>
-      r.venueId === round.venueId &&
-      r.joinCode === round.joinCode &&
-      round.endedAt - r.endedAt < SAME_ROUND_MS,
-  );
+  const same = kept.find((r) => r.id === round.id);
   const next = same
-    ? kept.map((r) => (r === same ? { ...round, id: same.id, endedAt: same.endedAt } : r))
+    ? kept.map((r) => (r === same ? { ...round, endedAt: same.endedAt } : r))
     : [...kept, round];
   return next.filter((r) => !isOlderThanHistory(r.endedAt, now));
 }

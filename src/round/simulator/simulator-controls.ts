@@ -108,6 +108,11 @@ export class SimulatorControls {
     return true;
   }
 
+  startNextRoundElsewhere(): boolean {
+    const sim = this.simulator.sim;
+    return sim !== null && this.simulator.nextRound(sim) !== null;
+  }
+
   endRound(how: RoundEnding) {
     this.simulator.endRound(how);
   }

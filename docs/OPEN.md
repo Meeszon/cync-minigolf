@@ -10,6 +10,7 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 - **The real round service** (backend): a multi-phone relay that implements the `RoundService` contract, then the real sensors. Built: the simulator, behind `src/backend/`.
 - **Event order and duplicates** (backend): every event has a `seq`, its place in the round's log; the app orders by it and ignores a repeated `seq`. Confirm the backend can give that.
 - **Desk ends the round with balls out** (backend): `roundEnded` means "the balls are in" or "the desk closed the round by hand", and both send Return balls on to Join. If the desk can close a round with balls still out, the contract must tell the two apart.
+- **Next round before the round is over** (owner, backend): issue #22 lets any phone ask for a day pass's next round while the balls are out, and says nothing about the round still being played. Built: the fake opens it at any point of a day-pass round; the screens (#23) offer it only on Return balls.
 - **Coupon prize** (venue, then backend): the walkthrough draws a free drink (65%) or snack (35%) per phone. Built: always the free drink (GLOSSARY). A prize must be the same on every phone, so more than one means the round's data says which.
 
 ## Venues, brand and licences

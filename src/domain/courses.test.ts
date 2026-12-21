@@ -20,6 +20,7 @@ const round: Round = {
   id: 'round-1',
   joinCode: '1234',
   venue: 'cync',
+  dayPass: false,
   course: fern,
   courses: [fern, slate],
   balls: [

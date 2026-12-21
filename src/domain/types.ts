@@ -23,6 +23,7 @@ export interface Round {
   id: string;
   joinCode: string;
   venue: VenueId;
+  dayPass: boolean;
   course: Course;
   courses?: readonly Course[];
   balls: readonly Ball[];
@@ -87,6 +88,11 @@ interface CouponRedeemedEvent extends EventBase {
   coupons: readonly CouponId[];
 }
 
+interface NextRoundStartedEvent extends EventBase {
+  type: 'nextRoundStarted';
+  round: string;
+}
+
 export type RoundEvent =
   | BallAtTeeEvent
   | StrokeEvent
@@ -96,7 +102,8 @@ export type RoundEvent =
   | PlayerReleasedEvent
   | PlayerNamedEvent
   | RoundEndedEvent
-  | CouponRedeemedEvent;
+  | CouponRedeemedEvent
+  | NextRoundStartedEvent;
 
 export interface Player {
   ball: BallId;

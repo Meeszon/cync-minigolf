@@ -41,8 +41,7 @@ export class SimulatorRoundService implements RoundService {
     this.simulator.openDeskRound(typed);
     const sim = this.simulator.sim;
     if (!sim || typed !== sim.round.joinCode) return { ok: false, reason: 'wrongCode' };
-    const claimed = [...sim.claims].find(([, by]) => by === phone);
-    return { ok: true, session: this.session(sim, phone), claimedBall: claimed?.[0] ?? null };
+    return this.joined(sim, phone);
   }
 
   async redeemCoupon(coupons: readonly CouponId[]): Promise<SendResult> {
@@ -53,6 +52,15 @@ export class SimulatorRoundService implements RoundService {
 
   flush(): Promise<void> {
     return this.simulator.flush();
+  }
+
+  private joined(sim: Simulation, phone: PhoneId) {
+    const claimed = [...sim.claims].find(([, by]) => by === phone);
+    return {
+      ok: true,
+      session: this.session(sim, phone),
+      claimedBall: claimed?.[0] ?? null,
+    } as const;
   }
 
   private session(sim: Simulation, phone: PhoneId): RoundSession {
@@ -166,6 +174,11 @@ export class SimulatorRoundService implements RoundService {
         return Promise.resolve(
           simulator.sim === sim && up ? simulatedField(course, sim.seed) : null,
         );
+      },
+      nextRound: () => {
+        if (!up) return Promise.resolve({ ok: false, reason: 'unreachable' });
+        const next = simulator.nextRound(sim);
+        return Promise.resolve(next ? this.joined(next, phone) : { ok: false, reason: 'invalid' });
       },
       close: () => {
         for (const relay of mine.values()) sim.listeners.delete(relay);

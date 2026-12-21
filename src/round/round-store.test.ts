@@ -1,4 +1,5 @@
 import type { Round, RoundEvent } from '@/domain';
+import type { VenueId } from '@/venue/types';
 
 import type { RoundListener, RoundService, RoundSession } from './round-service';
 import { ENTERED_KEY, JOIN_CODE_KEY, PHONE_ID_KEY, createRoundStore } from './round-store';
@@ -8,10 +9,12 @@ import { createManualScheduler } from './testing/manual-scheduler';
 
 const rules = { strokeCap: 9 };
 
-function setup(options: { storage?: KeyValueStorage & { data: Map<string, string> } } = {}) {
+function setup(
+  options: { storage?: KeyValueStorage & { data: Map<string, string> }; venue?: VenueId } = {},
+) {
   const scheduler = createManualScheduler();
   const { service, controls: simulator } = createSimulator({ scheduler });
-  const round = simulator.startRound({ seed: 5, ballCount: 4 });
+  const round = simulator.startRound({ seed: 5, ballCount: 4, venue: options.venue });
   const storage = options.storage ?? memoryStorage();
   let phones = 0;
   const store = createRoundStore({
@@ -43,6 +46,7 @@ function fakeService(round: Round) {
     nameBall: async () => ({ ok: true }),
     fixScore: async () => ({ ok: true }),
     scoreField: async () => null,
+    nextRound: async () => ({ ok: false, reason: 'invalid' }),
     close: () => listeners.clear(),
   });
   const push = (...events: RoundEvent[]) => listeners.forEach((l) => l.onEvents(events));
@@ -53,6 +57,7 @@ const fakeRound: Round = {
   id: 'round-1',
   joinCode: '4321',
   venue: 'cync',
+  dayPass: false,
   course: {
     holes: [
       { number: 1, par: 2 },
@@ -255,7 +260,7 @@ describe('the round store', () => {
       await first.store.getState().join(first.round.joinCode);
       expect(first.store.getState().enteredRound).toBe(false);
       await first.store.getState().setEnteredRound(true);
-      expect(first.storage.data.get(ENTERED_KEY)).toBe(first.round.joinCode);
+      expect(first.storage.data.get(ENTERED_KEY)).toBe(first.round.id);
 
       const relaunch = () =>
         createRoundStore({ service: first.service, storage: first.storage, rules });
@@ -287,6 +292,44 @@ describe('the round store', () => {
       await expect(store.getState().resume()).resolves.toBe('idle');
       expect(store.getState().joinStatus).toBe('idle');
       expect(storage.data.get(JOIN_CODE_KEY)).toBeUndefined();
+    });
+  });
+
+  describe('the next round on a day pass', () => {
+    it('hears it start, then moves on with this phone’s ball claimed and named, not entered', async () => {
+      const { store, simulator, round, storage } = setup({ venue: 'par' });
+      const ball = round.balls[1].id;
+      await store.getState().join(round.joinCode);
+      await store.getState().claimBall(ball);
+      await store.getState().nameBall(ball, 'Mees');
+      await store.getState().setEnteredRound(true);
+
+      simulator.startNextRoundElsewhere();
+      const next = store.getState().nextRound;
+      expect(next).not.toBeNull();
+      expect(store.getState().round?.id).toBe(round.id);
+
+      await expect(store.getState().playNextRound()).resolves.toEqual({ ok: true });
+      expect(store.getState()).toMatchObject({
+        joinStatus: 'joined',
+        joinCode: round.joinCode,
+        claimedBall: ball,
+        enteredRound: false,
+        nextRound: null,
+      });
+      expect(store.getState().round?.id).toBe(next);
+      expect(store.getState().game?.players[1]).toMatchObject({ name: 'Mees', claimed: true });
+      expect(storage.data.get(ENTERED_KEY)).toBeUndefined();
+    });
+
+    it('stays in the round when it isn’t a day pass', async () => {
+      const { store, round } = setup();
+      await store.getState().join(round.joinCode);
+      await expect(store.getState().playNextRound()).resolves.toEqual({
+        ok: false,
+        reason: 'invalid',
+      });
+      expect(store.getState().round?.id).toBe(round.id);
     });
   });
 

@@ -19,15 +19,17 @@ function orderRoundOf(
 }
 
 function couponsOf(
-  state: Pick<RoundState, 'joinStatus' | 'joinCode' | 'game'>,
+  state: Pick<RoundState, 'joinStatus' | 'round' | 'game'>,
   kept: readonly OrderCoupon[],
   couponOn: boolean,
 ): readonly OrderCoupon[] {
   if (!couponOn) return [];
-  const { joinStatus, joinCode, game } = state;
-  if (joinStatus !== 'joined' || !joinCode || !game) return kept;
+  const { joinStatus, round, game } = state;
+  if (joinStatus !== 'joined' || !round || !game) return kept;
   const earlier = kept.filter((coupon) => !game.coupons.some((c) => c.id === coupon.id));
-  const waiting = game.coupons.filter((c) => !c.redeemed).map((c) => ({ id: c.id, joinCode }));
+  const waiting = game.coupons
+    .filter((c) => !c.redeemed)
+    .map((c) => ({ id: c.id, roundId: round.id }));
   return [...earlier, ...waiting];
 }
 

@@ -1,5 +1,6 @@
-import { gameState, type RoundEvent } from '@/domain';
+import { gameState, nextRoundOf, type RoundEvent } from '@/domain';
 
+import type { RoundSession } from '../round-service';
 import { createManualScheduler } from '../testing/manual-scheduler';
 import { collect, joinAs, setupSimulator } from '../testing/simulator-setup';
 import { createSimulator } from './create-simulator';
@@ -231,6 +232,61 @@ describe('SimulatorRoundService', () => {
       session.close();
       await session.nameBall(round.balls[0].id, 'Mees');
       expect(second.events).toHaveLength(1);
+    });
+  });
+
+  describe('the next round on a day pass', () => {
+    const playersOf = (session: RoundSession) =>
+      gameState(session.round, collect(session).events, rules).players;
+
+    it('opens one next round for every phone that asks, with the same balls, seats and names', async () => {
+      const { service, controls, round } = setupSimulator({ venue: 'par', seed: 4 });
+      const [red, blue] = round.balls.map((ball) => ball.id);
+      const a = (await joinAs(service, round.joinCode, 'a')).session;
+      const b = (await joinAs(service, round.joinCode, 'b')).session;
+      await a.claimBall(red);
+      await a.nameBall(red, 'Mees');
+      await b.claimBall(blue);
+      controls.playToEnd();
+      const before = playersOf(a);
+      const { events: heard } = collect(b);
+
+      const first = await a.nextRound();
+      const second = await b.nextRound();
+      if (!first.ok || !second.ok) throw new Error('no next round');
+      const next = first.session.round;
+      expect(round.dayPass).toBe(true);
+      expect(second.session.round.id).toBe(next.id);
+      expect(next.id).not.toBe(round.id);
+      expect(next).toMatchObject({ joinCode: round.joinCode, balls: round.balls, dayPass: true });
+      expect([first.claimedBall, second.claimedBall]).toEqual([red, blue]);
+      expect(playersOf(first.session)).toEqual(before);
+      expect(heard.at(-1)).toMatchObject({ type: 'nextRoundStarted', round: next.id });
+      expect((await joinAs(service, round.joinCode, 'a')).session.round.id).toBe(next.id);
+    });
+
+    it('turns it down on a round that isn’t a day pass, or once the balls are back', async () => {
+      const cync = setupSimulator();
+      const notDayPass = (await joinAs(cync.service, cync.round.joinCode)).session;
+      await expect(notDayPass.nextRound()).resolves.toEqual({ ok: false, reason: 'invalid' });
+
+      const par = setupSimulator({ venue: 'par' });
+      const returned = (await joinAs(par.service, par.round.joinCode)).session;
+      par.controls.endRound('ballsReturned');
+      await expect(returned.nextRound()).resolves.toEqual({ ok: false, reason: 'invalid' });
+    });
+
+    it('opens from the dev panel as another phone, and keeps its balls after a relaunch', async () => {
+      const { service, controls, storage, round } = setupSimulator({ venue: 'par', seed: 4 });
+      const { events: heard } = collect((await joinAs(service, round.joinCode)).session);
+      expect(controls.startNextRoundElsewhere()).toBe(true);
+      const next = nextRoundOf(heard);
+      await service.flush();
+
+      const relaunched = createSimulator({ scheduler: createManualScheduler(), storage });
+      const { session } = await joinAs(relaunched.service, round.joinCode);
+      expect(next).not.toBeNull();
+      expect(session.round).toMatchObject({ id: next, balls: round.balls });
     });
   });
 

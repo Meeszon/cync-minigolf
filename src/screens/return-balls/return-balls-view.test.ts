@@ -9,6 +9,7 @@ function roundOf(balls: number, holes = 3): Round {
     id: 'round-1',
     joinCode: '1234',
     venue: 'cync',
+    dayPass: false,
     course: { holes: Array.from({ length: holes }, (_, i) => ({ number: i + 1, par: 3 })) },
     balls: colours.slice(0, balls).map((c) => ({ id: c.toLowerCase(), colorName: c })),
   };

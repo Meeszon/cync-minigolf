@@ -9,9 +9,8 @@ import type { PhoneRound } from './types';
 const NOW = new Date(2026, 11, 14, 20, 0).getTime();
 
 const saved: PhoneRound = {
-  id: 'cync:1111@1',
+  id: 'cync:round-1',
   venueId: 'cync',
-  joinCode: '1111',
   endedAt: NOW - 60 * 60 * 1000,
   players: [{ name: 'Mees', color: 'Blue', vsPar: 3, holesInOne: 0, you: true }],
 };
@@ -20,8 +19,8 @@ describe('createStatsStore', () => {
   it('loads the rounds kept on the phone', async () => {
     const storage = memoryStorage({ [PHONE_ROUNDS_KEY]: JSON.stringify([saved]) });
     const stats = createStatsStore(storage);
-    await stats.keep({ ...saved, id: 'x', joinCode: '2222', endedAt: NOW }, NOW);
-    expect(stats.getState().phoneRounds.map((r) => r.joinCode)).toEqual(['1111', '2222']);
+    await stats.keep({ ...saved, id: 'cync:round-2', endedAt: NOW }, NOW);
+    expect(stats.getState().phoneRounds.map((r) => r.id)).toEqual(['cync:round-1', 'cync:round-2']);
     expect(JSON.parse(storage.data.get(PHONE_ROUNDS_KEY)!)).toHaveLength(2);
   });
 });
@@ -39,8 +38,8 @@ describe('followRounds', () => {
       () => NOW,
     );
 
-    const { joinCode: code } = controls.startRound({ seed: 3, ballCount: 2, holes: 9 });
-    await rounds.getState().join(code);
+    const round = controls.startRound({ seed: 3, ballCount: 2, holes: 9 });
+    await rounds.getState().join(round.joinCode);
     expect(stats.getState().phoneRounds).toEqual([]);
 
     controls.playToEnd();
@@ -51,7 +50,7 @@ describe('followRounds', () => {
     await Promise.resolve();
 
     const [kept] = stats.getState().phoneRounds;
-    expect(kept.joinCode).toBe(code);
+    expect(kept.id).toBe(`cync:${round.id}`);
     expect(kept.players).toHaveLength(2);
     expect(stats.getState().phoneRounds).toHaveLength(1);
   });

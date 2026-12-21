@@ -9,7 +9,7 @@ import {
 import type { VenueId } from '@/venue/types';
 
 import { courseFor, type HoleCount } from './course';
-import { deskCodeFrom } from './desk-code';
+import { deskCodeFrom, hasDayPass } from './desk-code';
 import { createRandom, type Random } from './random';
 
 export type SensorEvent =
@@ -84,7 +84,14 @@ export function simulatedRound(
     .shuffle(ballColors)
     .slice(0, count)
     .map((color) => ({ id: color.name.toLowerCase(), colorName: color.name }));
-  return { id: `round-${seed}`, joinCode, venue, course: courseFor(holes), balls };
+  return {
+    id: `round-${seed}`,
+    joinCode,
+    venue,
+    dayPass: hasDayPass(venue),
+    course: courseFor(holes),
+    balls,
+  };
 }
 
 export function autoplayScript(options: {

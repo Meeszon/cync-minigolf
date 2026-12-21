@@ -6,7 +6,7 @@ import { keepSharePhoto, useSharePhoto } from './share-photo';
 
 jest.mock('@/round/app-round', () => {
   const { createStore } = jest.requireActual<typeof import('zustand/vanilla')>('zustand/vanilla');
-  return { roundStore: createStore(() => ({ joinCode: '1234', connection: 'connected' })) };
+  return { roundStore: createStore(() => ({ round: { id: 'round-1' }, connection: 'connected' })) };
 });
 
 describe('the Share photo', () => {
@@ -15,7 +15,7 @@ describe('the Share photo', () => {
     await act(async () => keepSharePhoto('file:///team.jpg'));
     await act(async () => roundStore.setState({ connection: 'reconnecting' }));
     expect(result.current).toBe('file:///team.jpg');
-    await act(async () => roundStore.setState({ joinCode: null }));
+    await act(async () => roundStore.setState({ round: null }));
     expect(result.current).toBeNull();
   });
 });

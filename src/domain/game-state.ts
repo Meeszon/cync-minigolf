@@ -164,6 +164,7 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
       }
       continue;
     }
+    if (event.type === 'nextRoundStarted') continue;
 
     const player = fold.players.get(event.ball);
     const track = fold.balls.get(event.ball);
