@@ -15,12 +15,83 @@ export interface RoundGeometry {
   scale: number;
   ballSize: number;
   labelTop: number;
+  rowHeight: number;
   listBottom: number;
   listTop: number;
   fixRowHeight: number;
   fixListTop: number;
   railTop: number;
   captionTop: number;
+}
+
+interface DialPlace {
+  origin: number;
+  scale: number;
+  labelCut: number;
+  rowHeight: number;
+  listBottom: number;
+}
+
+function placeDial(options: {
+  headerBottom: number;
+  blockTop: number;
+  blockBottom: number;
+  n: number;
+  layout: typeof roundLayout;
+}): DialPlace {
+  const { headerBottom, blockTop, blockBottom, n, layout } = options;
+  const { short } = layout;
+  const missing = Math.max(0, layout.artboardBlock - (blockBottom - blockTop));
+  const share = Math.round(((6 - n) * layout.freeRoomPerPlayer) / 3);
+  const scale = layout.ballScale[n] ?? 1;
+  const listHeight = (row: number) =>
+    layout.boxPad * 2 +
+    n * row +
+    (n - 1) * layout.rowGap +
+    layout.headingGap +
+    layout.headingHeight;
+  const labelSpan = (s: number, cut: number) =>
+    layout.labelTop +
+    layout.labelNameGap +
+    layout.labelHeight -
+    layout.spot -
+    layout.ball / 2 +
+    s * layout.ball -
+    cut;
+
+  const origin = blockTop + layout.dialTop + share - Math.round((missing * 2) / 3);
+  const listBottom = blockBottom - share;
+  const ballTop = origin + layout.spot - (layout.ball * scale) / 2;
+  const cueBottom = ballTop + labelSpan(scale, 0);
+  const top = headerBottom + short.headerGap;
+  if (ballTop >= top && listBottom - listHeight(layout.rowHeight) - cueBottom >= short.listGap) {
+    return { origin, scale, labelCut: 0, rowHeight: layout.rowHeight, listBottom };
+  }
+
+  const over =
+    labelSpan(scale, 0) +
+    short.listGap +
+    listHeight(layout.rowHeight) +
+    share -
+    (blockBottom - top);
+  const bottom = Math.max(0, Math.min(share, share - over));
+  const afterBottom = over - (share - bottom);
+  const labelCut = Math.max(0, Math.min(short.labelCut, afterBottom));
+  const afterCut = afterBottom - labelCut;
+  const fitScale = Math.max(short.minBallScale, scale - Math.max(0, afterCut) / layout.ball);
+  const afterScale = afterCut - (scale - fitScale) * layout.ball;
+  const rowHeight = Math.max(
+    short.minRowHeight,
+    layout.rowHeight - Math.ceil(Math.max(0, afterScale) / n),
+  );
+  const spare = Math.max(0, -afterBottom);
+  return {
+    origin: Math.round(top + spare / 2 - layout.spot + (layout.ball * fitScale) / 2),
+    scale: fitScale,
+    labelCut,
+    rowHeight,
+    listBottom: blockBottom - bottom,
+  };
 }
 
 export function roundGeometry(options: {
@@ -36,18 +107,20 @@ export function roundGeometry(options: {
   const n = Math.max(2, Math.min(6, players));
   const blockTop = headerBottom + layout.blockTop;
   const blockBottom = Math.min(height, navTop) - layout.blockBottom;
-  const missing = Math.max(0, layout.artboardBlock - (blockBottom - blockTop));
-  const share = Math.round(((6 - n) * layout.freeRoomPerPlayer) / 3);
-  const origin = blockTop + layout.dialTop + share - Math.round((missing * 2) / 3);
-  const scale = layout.ballScale[n] ?? 1;
+  const { origin, scale, labelCut, rowHeight, listBottom } = placeDial({
+    headerBottom,
+    blockTop,
+    blockBottom,
+    n,
+    layout,
+  });
   const spotY = origin + layout.spot;
-  const listBottom = blockBottom - share;
   const topOf = (row: number) =>
     listBottom -
     (layout.boxPad * 2 + n * row + (n - 1) * layout.rowGap) -
     layout.headingGap -
     layout.headingHeight;
-  const listTop = topOf(layout.rowHeight);
+  const listTop = topOf(rowHeight);
   const { rail } = fix;
   const railNeeds = rail.pad + rail.slotHeight + rail.captionHeight;
   const spare = listTop - fix.introGap - blockTop - railNeeds;
@@ -69,7 +142,11 @@ export function roundGeometry(options: {
     scale,
     ballSize: layout.ball * scale,
     labelTop:
-      origin + Math.round(layout.labelTop - (1 - scale) * (layout.ball / 2)) + layout.labelNameGap,
+      origin +
+      Math.round(layout.labelTop - (1 - scale) * (layout.ball / 2)) +
+      layout.labelNameGap -
+      labelCut,
+    rowHeight,
     listBottom,
     listTop,
     fixRowHeight,

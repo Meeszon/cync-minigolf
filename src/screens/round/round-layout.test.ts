@@ -37,4 +37,15 @@ describe('roundGeometry', () => {
     const listTop = six.listBottom - (20 + 12 + 8 + 6 * 44 + 5 * 4 + 8);
     expect(six.labelTop + 36 + 8 + 22).toBeLessThan(listTop);
   });
+
+  it.each([2, 3, 4, 5, 6])(
+    'keeps the ball off the header and the label off the list on a 375 × 667 phone (%i players)',
+    (players) => {
+      const g = roundGeometry({ ...se, players });
+      const cueBottom = g.labelTop + 36 + 8 + 22;
+      expect(g.spotY - g.ballSize / 2).toBeGreaterThanOrEqual(se.headerBottom + 8);
+      expect(g.listTop).toBeGreaterThanOrEqual(cueBottom + 8);
+      expect(g.rowHeight).toBeGreaterThanOrEqual(36);
+    },
+  );
 });

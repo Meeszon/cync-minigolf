@@ -36,6 +36,7 @@ interface RankListProps {
   accessibilityLabel: string;
   editing?: boolean;
   editInstant?: boolean;
+  rowHeight: number;
   editRowHeight?: number;
 }
 
@@ -54,6 +55,7 @@ export const RankList = memo(function RankList({
   accessibilityLabel,
   editing = false,
   editInstant = false,
+  rowHeight: restRowHeight,
   editRowHeight,
 }: RankListProps) {
   const theme = useTheme();
@@ -62,7 +64,7 @@ export const RankList = memo(function RankList({
   const { rowGap } = round;
   const count = rows.length;
 
-  const rowHeight = editing ? (editRowHeight ?? round.rowHeight) : round.rowHeight;
+  const rowHeight = editing ? (editRowHeight ?? restRowHeight) : restRowHeight;
   const rowH = useSharedValue(rowHeight);
   useEffect(() => {
     if (editInstant || reduceMotion) rowH.set(rowHeight);

@@ -82,6 +82,7 @@ export function HoleView({
           bottom={listBottom}
           editing={editing}
           editInstant={fix.instant}
+          rowHeight={geometry.rowHeight}
           editRowHeight={geometry.fixRowHeight}
           cells={fix.view.cells}
           onStep={fix.bump}

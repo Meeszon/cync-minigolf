@@ -85,6 +85,8 @@ export const roundLayout = {
   labelTop: 240,
   labelNameGap: 12,
   labelCueGap: 8,
+  labelHeight: 66,
+  short: { headerGap: 8, listGap: 8, labelCut: 12, minBallScale: 0.75, minRowHeight: 36 },
   rowHeight: 44,
   rowGap: 4,
   rowRadius: 12,

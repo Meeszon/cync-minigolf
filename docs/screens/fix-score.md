@@ -110,6 +110,10 @@ players, the tightest, the rows grow to 51 and the band is 183: the rail's paddi
 53, 43 and 35/34 (6) from both the cards and the heading; it may overlap the rail's bottom padding,
 which still takes the swipes.
 
+**Bigger phones**: the rail and caption already centre in the band, so its extra room is shared
+above and below them; the rows stay 52. On SE (375 × 667) the list may stand lower than on the
+13 mini (the round's short-phone rule, docs/screens/in-round.md).
+
 **Reading list**: a score a phone fixed on the hole being played shows a 5 px dot at 85%, 6 to the
 left of its vs par, on the row's middle (unchanged). Scores' tiles show their dot.
 

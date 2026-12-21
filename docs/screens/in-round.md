@@ -72,6 +72,13 @@ the dial moves up by two thirds of what is missing, so the gaps above the ball a
 label and the list shrink about evenly (a layout choice for the smaller phone; on the artboard's
 size everything is where the walkthrough puts it).
 
+**SE (375 × 667)**: the ball keeps at least 8 under the header and the line under the name at
+least 8 over "Players"; nothing overlaps. Where that does not fit, the phone gives up, in turn:
+the list's bottom margin, up to 12 between the ball and its name, the ball (down to 0.75 of its
+size), then the rows (down to 36; the dot stays 28). With 4 players only the margin gives (24 of
+32); with 5 the ball is 0.92; with 6 the ball is 0.75 and the rows 39. Fix a score's rows stay at
+least 44. `roundLayout.short`; every phone that fits (the 13 mini and up) is as before.
+
 Bottom nav: the Ring nav, the same on every screen (DECISIONS › The Ring nav): 72 tall, three
 equal columns, 8 above the safe area's bottom (at least 16 from the edge). Order and Scores (Lucide
 `list-ordered`; Stats until the round starts, opening Course stats) are bare 24 line icons at 60%,
