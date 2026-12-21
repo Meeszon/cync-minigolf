@@ -2,22 +2,18 @@ import type { KeyValueStorage } from '@/round/storage';
 
 const FOLLOWED_KEY = 'launchLink.followed';
 
-const isRoot = (path: string) => path === '' || path === '/';
-
-function launchLinkPath(launchUrl: string | null): string | null {
-  const path = launchUrl?.match(/^exps?:\/\/[^/]+\/--\/(.+)$/)?.[1];
-  return path ? `/${path}` : null;
+function launchJoinCode(launchUrl: string): string | null {
+  return launchUrl.match(/^exps?:\/\/[^/]+\/--\/j\/(\d{4})(?:[?#]|$)/)?.[1] ?? null;
 }
 
-export async function followLaunchLink(
-  path: string,
+export async function takeLaunchLink(
   launchUrl: string | null,
   storage: KeyValueStorage,
-): Promise<string> {
-  const launchPath = launchLinkPath(launchUrl);
-  if (!isRoot(path) || !launchUrl || !launchPath) return path;
+): Promise<string | null> {
+  const code = launchUrl ? launchJoinCode(launchUrl) : null;
+  if (!code) return null;
   // A JS reload reports the same launch URL again; following it twice would reopen an old round.
-  if ((await storage.getItem(FOLLOWED_KEY)) === launchUrl) return path;
-  await storage.setItem(FOLLOWED_KEY, launchUrl);
-  return launchPath;
+  if ((await storage.getItem(FOLLOWED_KEY)) === launchUrl) return null;
+  await storage.setItem(FOLLOWED_KEY, launchUrl!);
+  return code;
 }
