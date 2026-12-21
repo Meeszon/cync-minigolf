@@ -44,7 +44,7 @@ describe('the look for the pages', () => {
   });
 
   it('says Day pass on PAR’s receipt only', () => {
-    expect(receiptLook('par')).toMatchObject({ dayPass: true });
-    expect(receiptLook('tapins')).toMatchObject({ dayPass: false });
+    expect(receiptLook('par')).toMatchObject({ name: null, dayPass: true });
+    expect(receiptLook('tapins')).toMatchObject({ name: 'Tap Ins', dayPass: false });
   });
 });

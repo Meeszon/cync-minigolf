@@ -57,9 +57,12 @@ export function linkLook(venue: VenueId) {
   };
 }
 
+const WORDMARKS: readonly VenueId[] = ['par'];
+
 export function receiptLook(venue: VenueId) {
-  const { mark } = venueLooks[venue];
+  const { name, mark } = venueLooks[venue];
   return {
+    name: WORDMARKS.includes(venue) ? null : name,
     dayPass: DAY_PASS.includes(venue),
     mark: markSvg(mark, RECEIPT_MARK, 'currentColor'),
   };
