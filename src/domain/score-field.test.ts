@@ -1,4 +1,4 @@
-import { fieldPlace, fieldSize } from './score-field';
+import { fieldPlace, fieldSize, fieldWith } from './score-field';
 import type { ScoreField } from './types';
 
 const field: ScoreField = {
@@ -29,5 +29,12 @@ describe('the score field (Results’ leaderboard)', () => {
   it('does not depend on the order the totals come in', () => {
     const shuffled: ScoreField = { days: 30, totals: [...field.totals].reverse() };
     expect(fieldPlace(shuffled, 45)).toBe(8);
+  });
+
+  it('with the group in it, no place is past the count', () => {
+    const withGroup = fieldWith(field, [60, 39]);
+    expect(fieldSize(withGroup)).toBe(22);
+    expect(fieldPlace(withGroup, 60)).toBe(22);
+    expect(fieldPlace(withGroup, 39)).toBe(1);
   });
 });

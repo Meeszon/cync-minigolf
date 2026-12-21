@@ -31,15 +31,15 @@ describe('the leaderboard', () => {
     ],
   };
 
-  it('places each total in the field, and marks yours', () => {
+  it('places each total in the field with the group in it, and marks yours', () => {
     const players = [player(1, 'A', { total: 19 }), player(2, 'B', { total: 23, you: true })];
     const board = leaderboardOf(field, players);
-    expect(board.size).toBe(100);
+    expect(board.size).toBe(102);
     expect(board.flags.map((f) => [f.total, f.place, f.label])).toEqual([
-      [23, 52, 'You · #52'],
+      [23, 53, 'You · #53'],
       [19, 2, '2nd'],
     ]);
-    expect(board.axisLabel).toBe('Total strokes · 100 players');
+    expect(board.axisLabel).toBe('Total strokes · 102 players');
     expect(board.intro).toBe('Everyone here in the last 30 days.');
   });
 
@@ -53,7 +53,7 @@ describe('the leaderboard', () => {
   it('bins the field from lo to hi, folding the tails into the ends', () => {
     const board = leaderboardOf(field, [player(1, 'A', { total: 22 })]);
     expect(board.bins).toHaveLength(board.hi - board.lo + 1);
-    expect(board.bins.reduce((a, b) => a + b, 0)).toBe(100);
+    expect(board.bins.reduce((a, b) => a + b, 0)).toBe(101);
     expect(board.ticks.every((t) => t % 5 === 0 && t >= board.lo && t <= board.hi)).toBe(true);
   });
 
@@ -64,5 +64,14 @@ describe('the leaderboard', () => {
     ]);
     expect(board.lo).toBeLessThanOrEqual(4);
     expect(board.hi).toBeGreaterThanOrEqual(61);
+  });
+
+  it('never places a total past the player count', () => {
+    const board = leaderboardOf(field, [
+      player(1, 'A', { total: 40 }),
+      player(2, 'B', { total: 41 }),
+    ]);
+    expect(board.flags.map((f) => f.place)).toEqual([102, 101]);
+    expect(board.size).toBe(102);
   });
 });

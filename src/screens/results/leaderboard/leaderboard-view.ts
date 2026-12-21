@@ -1,5 +1,5 @@
 import { t } from '@/copy';
-import { fieldPlace, fieldSize, type ResultsPlayer, type ScoreField } from '@/domain';
+import { fieldPlace, fieldSize, fieldWith, type ResultsPlayer, type ScoreField } from '@/domain';
 
 interface LeaderboardFlag {
   total: number;
@@ -32,10 +32,14 @@ export function labelWidth(text: string): number {
 }
 
 export function leaderboardOf(
-  field: ScoreField,
+  history: ScoreField,
   players: readonly ResultsPlayer[],
 ): LeaderboardView {
   const words = t().results.leaderboard;
+  const field = fieldWith(
+    history,
+    players.map((p) => p.total),
+  );
   const size = fieldSize(field);
   const mean = size > 0 ? field.totals.reduce((s, t) => s + t.strokes * t.players, 0) / size : 0;
   const sd =

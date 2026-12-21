@@ -25,7 +25,7 @@ number comes from `gameState` and `fieldPlace` (`src/domain`).
 | The race: each line after every hole | `game.scores[ball].running[]` (new: `{ total, vsPar }` per course hole over the counted holes; a hole that does not count keeps the one before) |
 | The race's leader (the small crown) | lowest vs par at that point; ties go to the final place order |
 | The leaderboard's bars | `scoreField.totals` (new: the round service's `scoreField()`; the simulator makes one up per course and seed) |
-| A flag's place in the field ("You · 12th", "#1,284") | `fieldPlace(field, total)` = 1 + players in the field with fewer strokes (the group is not in the field) |
+| A flag's place in the field ("You · 12th", "#1,284"), the axis's player count | `fieldPlace` and `fieldSize` over `fieldWith(field, the group's totals)`: the service's field leaves the group out, so the leaderboard adds it (place = 1 + players with fewer strokes, never past the count) |
 | "You" | the ball this phone claimed (`claimedBall`) |
 | The full scorecard | `scoresView(game, round, SCORES_COPY)` (`components/scores/scores-view.ts`, Scores' grid) |
 
