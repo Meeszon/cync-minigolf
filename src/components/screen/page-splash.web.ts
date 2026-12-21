@@ -1,6 +1,6 @@
 import type { Gradient, VenueColors } from '@/venue/types';
 
-import { cssGradient } from '../ground';
+import { cssGradient } from '@/theme/css-gradient';
 
 const GROUND_KEY = 'page.ground';
 

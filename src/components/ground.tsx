@@ -2,16 +2,11 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LayoutAnimationConfig, ReduceMotion } from 'react-native-reanimated';
 
-import type { Gradient } from '@/venue/types';
+import { cssGradient } from '@/theme/css-gradient';
 import { motion } from '@/theme/motion';
 import { useTheme } from '@/theme/theme-provider';
 
 import { bezier } from './motion';
-
-export function cssGradient({ colors, positions }: Gradient): string {
-  const stops = colors.map((color, i) => `${color} ${Math.round(positions[i] * 1000) / 10}%`);
-  return `linear-gradient(180deg, ${stops.join(', ')})`;
-}
 
 // A native gradient, not Skia: a canvas misses the screen's first frame.
 export function Ground() {

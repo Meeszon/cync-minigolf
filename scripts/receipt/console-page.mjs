@@ -1,4 +1,4 @@
-import { page } from './html.mjs';
+import { escapeHtml, page } from './html.mjs';
 import { LINK_PATH } from './relay.mjs';
 
 const BALL_KEYS = [
@@ -31,7 +31,10 @@ const consoleStyle = `
   dd { margin: 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .on { color: #ffd166; }
   .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
-  .round, .stand { margin-top: 14px; }
+  .round, .stand, .venues { margin-top: 14px; }
+  .venues { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .venues button { justify-content: center; text-align: center; }
+  .venues button[aria-pressed="true"] { background: #ffd166; color: #1d1d1d; }
   button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px;
     padding: 8px 12px; border: 0; border-radius: 8px; background: #3a4147; color: #fff;
     font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
@@ -52,6 +55,8 @@ const script = `
   var field = function (id) { return document.getElementById(id); };
   var shown = function (value) { return value === null || value === undefined ? '–' : String(value); };
   var buttons = Array.prototype.slice.call(document.querySelectorAll('button[data-key]'));
+  var venueButtons = Array.prototype.slice.call(document.querySelectorAll('button[data-venue]'));
+  var venue = venueButtons[0].dataset.venue;
   var connected = function () { return Date.now() - lastPhoneAt < SILENCE_MS; };
 
   function show(readout) {
@@ -75,7 +80,9 @@ const script = `
   function press(key) {
     var button = field('key-' + key);
     if (!button || button.disabled || !socket || socket.readyState !== WebSocket.OPEN) return;
-    socket.send(JSON.stringify({ type: 'key', key: key }));
+    var message = { type: 'key', key: key };
+    if (key === 'nextVisitor') message.venue = venue;
+    socket.send(JSON.stringify(message));
     button.classList.add('pressed');
     setTimeout(function () { button.classList.remove('pressed'); }, 120);
   }
@@ -98,6 +105,14 @@ const script = `
   buttons.forEach(function (button) {
     button.addEventListener('click', function () { press(button.dataset.key); });
   });
+  venueButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      venue = button.dataset.venue;
+      venueButtons.forEach(function (other) {
+        other.setAttribute('aria-pressed', String(other === button));
+      });
+    });
+  });
   document.addEventListener('keydown', function (event) {
     var key = SHORTCUTS[event.key];
     if (!key || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -119,7 +134,10 @@ const button = ({ key, label, glyph, withoutPhone }) =>
     withoutPhone ? ' data-without-phone="1"' : ''
   } disabled><span>${label}</span>${glyph ? `<kbd>${glyph}</kbd>` : ''}</button>`;
 
-export function consolePage() {
+const venueButton = ({ id, name }, index) =>
+  `<button type="button" data-venue="${id}" aria-pressed="${index === 0}">${escapeHtml(name)}</button>`;
+
+export function consolePage(venues) {
   const body = `
 <p class="lost" id="lost">Phone not connected</p>
 <dl>
@@ -130,6 +148,7 @@ export function consolePage() {
 </dl>
 <div class="keys">${BALL_KEYS.map(button).join('')}</div>
 <div class="keys round">${ROUND_KEYS.map(button).join('')}</div>
+<div class="venues" role="group" aria-label="Venue">${venues.map(venueButton).join('')}</div>
 <div class="keys stand">${STAND_KEYS.map(button).join('')}</div>
 <script>${script}</script>`;
   return page('Console', consoleStyle, body);

@@ -4,13 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Join a round</title>
-    <!-- Spec: docs/screens/join-link.md. Venue colours and the mark are copied from the app by hand. -->
+    <!-- Spec: docs/screens/join-link.md. PAR's colours and mark, copied from the app by hand. -->
     <!-- OPEN: App Clip link from the landing page. {code} is the round code. -->
     <meta name="app-clip-url" content="" />
     <!-- The web app's origin; empty is this page's own. -->
     <meta name="web-app" content="" />
     <!-- Added to both links; the local receipt server puts the laptop console's address here. -->
     <meta name="link-query" content="" />
+    <!-- The venue's ground as JSON (image, top, ink); empty is the ground the app last showed. -->
+    <meta name="venue-look" content="" />
     <meta name="theme-color" content="#1F8559" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -39,7 +41,7 @@
           clip: clip ? clip.split('{code}').join(code) + query : location.href,
         };
         try {
-          var ground = JSON.parse(localStorage.getItem('page.ground'));
+          var ground = JSON.parse(meta('venue-look') || localStorage.getItem('page.ground'));
           if (ground) {
             var root = document.documentElement.style;
             root.setProperty('--ground', ground.image);

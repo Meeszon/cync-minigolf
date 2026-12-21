@@ -1,17 +1,17 @@
-import { sandValleyMonogramPaths } from '../marks/sandvalley-paths';
+import { venueLooks } from '../looks';
 import type { Venue } from '../types';
 
-const monogramBox = { x: 118.95, y: 0, width: 40.48, height: 30.49 };
+const look = venueLooks.sandvalley;
 
 export const sandvalley: Venue = {
   id: 'sandvalley',
-  name: 'Sand Valley',
+  name: look.name,
   currency: 'USD',
   brand: {
     // OPEN: Venue app names
     appName: 'Sand Valley',
     colors: {
-      ink: '#254B49',
+      ink: look.ink,
       card: '#1C3836',
       buttonFill: 'rgba(125,212,206,0.14)',
       buttonEdge: 'rgba(125,212,206,0.38)',
@@ -19,7 +19,7 @@ export const sandvalley: Venue = {
       cupLip: 'rgba(255,255,255,0.12)',
     },
     gradients: {
-      ground: { colors: ['#2D5B57', '#254B49', '#152B29'], positions: [0, 0.45, 1] },
+      ground: look.ground,
       sheet: { colors: ['#326562', '#2A5653'], positions: [0, 1] },
     },
     type: {
@@ -71,8 +71,8 @@ export const sandvalley: Venue = {
     // OPEN: Sand Valley logo
     logo: { source: require('../../../assets/brand/sandvalley/logo.svg'), width: 279, height: 80 },
     ball: {
-      mark: { paths: sandValleyMonogramPaths, box: monogramBox, size: 0.5209, stroke: 0.53 },
-      seatMark: { paths: sandValleyMonogramPaths, box: monogramBox, size: 0.552, stroke: 0 },
+      mark: { ...look.mark, size: 0.5209, stroke: 0.53 },
+      seatMark: { ...look.mark, size: 0.552, stroke: 0 },
     },
   },
   // OPEN: Sales tax

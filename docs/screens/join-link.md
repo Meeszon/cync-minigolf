@@ -5,10 +5,13 @@ What a guest sees after scanning the receipt's QR on an iPhone or iPad: a standa
 It loads none of the app. DECISIONS › The receipt link page without the app has the why; the look
 is the owner's design (DECISIONS › The receipt link page: the owner's design).
 
-**Two places:** the page copies the venue's ground, ink and mark by hand from the app
-(`venue/venues/`, `theme/colors.ts`, PAR's mark), its arrow from Lucide's `arrow-up-right` at the
-app's icon stroke. Its three strings live only in the page (English). When the venue's look or
-mark changes, change the page too, and compare it at 375×812.
+**Two places:** the static page carries PAR's ground, ink and mark, copied by hand from the app
+(`venue/looks.ts`), its arrow from Lucide's `arrow-up-right` at the app's icon stroke. Its three
+strings live only in the page (English). When PAR's look or mark changes, change the page too, and
+compare it at 375×812. The page `npm run receipt` serves is not copied by hand: it fills in the
+code's venue (its first digit) from `src/venue/looks.ts`, the plain data module the venues import:
+the `venue-look` meta (the ground, its top colour and the ink, as JSON), `theme-color`, and the
+tile's mark. A code with no venue gets the static page.
 
 ## The two paths
 
@@ -19,12 +22,14 @@ mark changes, change the page too, and compare it at 375×812.
 
 ## Layout
 
-The ground the app last showed (`page.ground` in localStorage, with the course's ink; PAR Fern
-before the first visit), as `public/index.html` paints it. No header. Measurements at 390 wide:
+The `venue-look` meta's ground when it is filled; otherwise the ground the app last showed
+(`page.ground` in localStorage, with the course's ink; PAR Fern before the first visit), as
+`public/index.html` paints it. No header. Measurements at 390 wide:
 
 1. **App icon**, centred: a 148 tile (radius 34) on the ground's own gradient (its top 55%,
    brightened 13%, a 10% shade to the right), a 1 px top highlight (white 22%) and a soft shadow
-   (0 5 16, black 24%); PAR's mark in white, 94 wide, in its centre. Around it a 180 ring (radius
+   (0 5 16, black 24%); the venue's mark in white in its centre, 68.16 high when it is wide
+   (wider than 1.2 × its height; PAR's is 94 × 68.16), else 85.2 (the venue badge's 16 to 20). Around it a 180 ring (radius
    44, 1 px, white 9%), 16 out from the tile.
 2. **"Round 2478"** (the link's code), 22 below the ring: Unbounded 700, 32/40, tracking −0.035 em.
 3. Empty ground.

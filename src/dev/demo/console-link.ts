@@ -1,5 +1,7 @@
 import { roundStore } from '@/round/app-round';
 import { backoffDelay } from '@/round/backoff';
+import type { VenueId } from '@/venue/types';
+import { venueIds } from '@/venue/venues';
 
 import { simulatorControls } from '../fake-controls';
 import { DEMO_SPEED, phoneState, pressKey } from './console-actions';
@@ -27,18 +29,26 @@ function readoutMessage(): string {
 }
 
 type Heard =
-  { type: 'beat' } | { type: 'key'; key: ConsoleKey | StandKey; code: string | null } | null;
+  | { type: 'beat' }
+  | { type: 'key'; key: ConsoleKey | StandKey; code: string | null; venue: VenueId | null }
+  | null;
 
 const KEYS = [...CONSOLE_KEYS, ...STAND_KEYS];
 
 function heard(data: unknown): Heard {
   if (typeof data !== 'string') return null;
   try {
-    const message = JSON.parse(data) as { type?: unknown; key?: unknown; code?: unknown };
+    const message = JSON.parse(data) as {
+      type?: unknown;
+      key?: unknown;
+      code?: unknown;
+      venue?: unknown;
+    };
     if (message.type === 'beat') return { type: 'beat' };
     const key = KEYS.find((k) => k === message.key);
     const code = typeof message.code === 'string' ? message.code : null;
-    return message.type === 'key' && key ? { type: 'key', key, code } : null;
+    const venue = venueIds.find((id) => id === message.venue) ?? null;
+    return message.type === 'key' && key ? { type: 'key', key, code, venue } : null;
   } catch {
     return null;
   }
@@ -77,7 +87,7 @@ export function linkToConsole(address: string, pathname: () => string): () => vo
       const message = heard(event.data);
       if (!message) return;
       detector.heard(Date.now());
-      if (message.type === 'key') void pressKey(message.key, pathname, message.code);
+      if (message.type === 'key') void pressKey(message.key, pathname, message);
     };
     ws.onclose = () => {
       if (socket !== ws) return;

@@ -1,15 +1,18 @@
-import { cyncLogoPaths, cyncSparkle } from '../marks/cync-paths';
+import { venueLooks } from '../looks';
+import { cyncLogoPaths } from '../marks/cync-paths';
 import type { Venue } from '../types';
 import { lexendBody, unboundedDisplay, unboundedLabel } from '../typefaces';
 
+const look = venueLooks.cync;
+
 export const cync: Venue = {
   id: 'cync',
-  name: 'CYNC',
+  name: look.name,
   currency: 'USD',
   brand: {
     appName: 'CYNC Minigolf',
     colors: {
-      ink: '#17602F',
+      ink: look.ink,
       card: '#125027',
       buttonFill: 'rgba(70,210,110,0.14)',
       buttonEdge: 'rgba(70,210,110,0.38)',
@@ -19,7 +22,7 @@ export const cync: Venue = {
       ticketDash: '#9AA59E',
     },
     gradients: {
-      ground: { colors: ['#23803F', '#1A6B34', '#0E4321'], positions: [0, 0.45, 1] },
+      ground: look.ground,
       sheet: { colors: ['#279045', '#1F7C3A'], positions: [0, 1] },
     },
     type: {
@@ -36,12 +39,7 @@ export const cync: Venue = {
         size: 0.5209,
         stroke: 12,
       },
-      seatMark: {
-        paths: [cyncSparkle],
-        box: { x: 286, y: -6, width: 342, height: 342 },
-        size: 0.46,
-        stroke: 0,
-      },
+      seatMark: { ...look.mark, size: 0.46, stroke: 0 },
     },
   },
   // OPEN: Sales tax

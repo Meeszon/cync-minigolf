@@ -4,10 +4,10 @@ export const LINK_PATH = '/link';
 
 const ROLES = ['phone', 'console', 'receipt'];
 
-function keyOf(message) {
+function pressedKey(message) {
   try {
     const parsed = JSON.parse(message);
-    return parsed?.type === 'key' ? parsed.key : null;
+    return parsed?.type === 'key' ? parsed : null;
   } catch {
     return null;
   }
@@ -21,13 +21,16 @@ export function attachRelay(server, receipts) {
   };
 
   const fromConsole = (message) => {
-    const key = keyOf(message);
-    if (key === 'nextVisitor') {
-      sendTo('receipt', JSON.stringify({ type: 'receipt', code: receipts.print() }));
+    const pressed = pressedKey(message);
+    if (pressed?.key === 'nextVisitor') {
+      const { code, venue } = receipts.print(pressed.venue);
+      sendTo('receipt', JSON.stringify({ type: 'receipt', code }));
+      sendTo('phone', JSON.stringify({ type: 'key', key: 'nextVisitor', venue }));
+      return;
     }
-    if (key === 'skipToRound') {
+    if (pressed?.key === 'skipToRound') {
       const code = receipts.onScreen();
-      if (code) sendTo('phone', JSON.stringify({ type: 'key', key, code }));
+      if (code) sendTo('phone', JSON.stringify({ type: 'key', key: 'skipToRound', code }));
       return;
     }
     sendTo('phone', message);

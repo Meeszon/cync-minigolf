@@ -3,7 +3,7 @@ import { Image, StyleSheet, Text, View, type HostInstance } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useCopy } from '@/copy';
-import { cssGradient } from '@/components/ground';
+import { cssGradient } from '@/theme/css-gradient';
 import { Icon } from '@/components/icon';
 import { useTheme } from '@/theme/theme-provider';
 

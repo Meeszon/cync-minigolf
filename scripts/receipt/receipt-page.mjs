@@ -32,7 +32,8 @@ const receiptStyle = `
       conic-gradient(from -45deg at bottom, #0000, #000 1deg 90deg, #0000 91deg) bottom / 12px 51% repeat-x;
     -webkit-mask: var(--torn); mask: var(--torn); }
   .sheet { filter: drop-shadow(0 18px 24px rgba(0,0,0,.35)); }
-  h1 { font-size: 22px; letter-spacing: .3em; margin: 8px 0 2px; }
+  .mark svg { display: block; margin: 4px auto 10px; }
+  h1 { font-size: 22px; letter-spacing: .3em; text-transform: uppercase; margin: 0 0 2px; }
   .muted { color: #666; }
   hr { border: 0; border-top: 1px dashed #999; margin: 14px 0; }
   .line { display: flex; justify-content: space-between; text-align: left; gap: 12px; }
@@ -52,7 +53,7 @@ const receiptStyle = `
   .dev button { padding: 6px 12px; border-radius: 6px; border: 0; background: #ffd166; font-weight: 600; cursor: pointer; }
 `;
 
-export async function receiptPage({ code, link, metroPort }) {
+export async function receiptPage({ code, link, metroPort, look }) {
   const qr = await QRCode.toString(link, { type: 'svg', margin: 1 });
   const now = new Date();
   const date = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -61,8 +62,9 @@ export async function receiptPage({ code, link, metroPort }) {
     `<div class="line"><span>${label}</span><span>${amount}</span></div>`;
   const body = `
 <div class="sheet"><main class="paper">
-  <h1>MINIGOLF</h1>
-  <div class="muted">Course &amp; Bar</div>
+  <div class="mark">${look.mark}</div>
+  <h1>${escapeHtml(look.name)}</h1>
+  ${look.dayPass ? '<div class="muted">Day pass</div>' : ''}
   <hr>
   <div class="line muted"><span>${escapeHtml(date)}</span><span>${escapeHtml(time)}</span></div>
   <div class="line muted"><span>Till 2</span><span>Receipt #0042</span></div>

@@ -1,4 +1,4 @@
-import { tapinsMarkPaths } from '../marks/tapins-paths';
+import { venueLooks } from '../looks';
 import type { Typeface, Venue } from '../types';
 
 const newKansas: Typeface = {
@@ -13,14 +13,16 @@ const newKansas: Typeface = {
   fixedTracking: true,
 };
 
+const look = venueLooks.tapins;
+
 export const tapins: Venue = {
   id: 'tapins',
-  name: 'Tap Ins',
+  name: look.name,
   currency: 'USD',
   brand: {
     appName: 'Tap Ins at the Greenhouse',
     colors: {
-      ink: '#004A3C',
+      ink: look.ink,
       card: '#003D32',
       buttonFill: 'rgba(25,255,200,0.14)',
       buttonEdge: 'rgba(25,255,200,0.38)',
@@ -28,7 +30,7 @@ export const tapins: Venue = {
       cupLip: 'rgba(255,255,255,0.12)',
     },
     gradients: {
-      ground: { colors: ['#00664F', '#005342', '#00332A'], positions: [0, 0.45, 1] },
+      ground: look.ground,
       sheet: { colors: ['#007357', '#00614A'], positions: [0, 1] },
     },
     type: {
@@ -59,18 +61,8 @@ export const tapins: Venue = {
     // OPEN: Tap Ins logo.
     logo: { source: require('../../../assets/brand/tapins/logo.svg'), width: 472, height: 472 },
     ball: {
-      mark: {
-        paths: tapinsMarkPaths,
-        box: { x: 15.5, y: 22, width: 472, height: 472 },
-        size: 0.3996,
-        stroke: 2.07,
-      },
-      seatMark: {
-        paths: tapinsMarkPaths,
-        box: { x: 15.5, y: 22, width: 472, height: 472 },
-        size: 0.414,
-        stroke: 0,
-      },
+      mark: { ...look.mark, size: 0.3996, stroke: 2.07 },
+      seatMark: { ...look.mark, size: 0.414, stroke: 0 },
     },
   },
   // OPEN: Sales tax

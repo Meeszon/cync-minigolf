@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { consoleAddress, consoleFromUrl } from './console-address';
 import { linkToConsole } from './console-link';
+import { keepLastVenue } from './demo-venue';
 import { metroHost } from './metro-host';
 
 const KEY = 'demo.console';
@@ -38,5 +39,6 @@ export function DemoLink() {
     where.current = pathname;
   }, [pathname]);
   useEffect(() => (address ? linkToConsole(address, () => where.current) : undefined), [address]);
+  useEffect(() => keepLastVenue(), []);
   return null;
 }

@@ -5,6 +5,8 @@ import { startNewVisit } from '@/navigation/new-visit';
 import { closeOrder } from '@/navigation/order-page';
 import { setToResultsNow } from '@/navigation/round-page';
 import { roundStore } from '@/round/app-round';
+import type { VenueId } from '@/venue/types';
+import { useVenueStore } from '@/venue/venue-store';
 
 import { sense } from '../dev-actions';
 import { simulatorControls } from '../fake-controls';
@@ -44,12 +46,17 @@ export function phoneState(): PhoneState {
 
 let busy = false;
 
+interface KeyContext {
+  code: string | null;
+  venue: VenueId | null;
+}
+
 export async function pressKey(
   key: ConsoleKey | StandKey,
   pathname: () => string,
-  code: string | null = null,
+  { code, venue }: KeyContext,
 ) {
-  if (key === 'nextVisitor') return nextVisitor();
+  if (key === 'nextVisitor') return nextVisitor(venue);
   if (busy) return;
   busy = true;
   try {
@@ -109,8 +116,9 @@ async function enterRound(): Promise<boolean> {
   return true;
 }
 
-async function nextVisitor() {
+async function nextVisitor(venue: VenueId | null) {
   await startNewVisit();
+  if (venue) useVenueStore.getState().setVenueId(venue);
   simulatorControls.reset();
 }
 

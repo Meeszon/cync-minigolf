@@ -16,7 +16,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { PressableScale } from '@/components/buttons/pressable-scale';
-import { cssGradient } from '@/components/ground';
+import { cssGradient } from '@/theme/css-gradient';
 import { Icon } from '@/components/icon';
 import { bezier, evenWhenReduced } from '@/components/motion';
 import { useHeaderBottom } from '@/components/screen/screen-header';

@@ -9,7 +9,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { useCopy } from '@/copy';
 import { loadGlyphFont, preloadBallArt } from '@/components/ball';
-import { cssGradient } from '@/components/ground';
+import { cssGradient } from '@/theme/css-gradient';
 import { glideStackOptions } from '@/components/motion';
 import { ErrorView } from '@/components/screen/error-view';
 import { LoadingView } from '@/components/screen/loading-view';

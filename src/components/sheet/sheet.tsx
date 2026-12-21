@@ -17,7 +17,7 @@ import Animated, {
 import { useCopy } from '@/copy';
 import { useTheme } from '@/theme/theme-provider';
 
-import { cssGradient } from '../ground';
+import { cssGradient } from '@/theme/css-gradient';
 import { bezier, evenWhenReduced } from '../motion/easing';
 import { ThemedText } from '../themed-text';
 import { sheetLayout } from './sheet-layout';
