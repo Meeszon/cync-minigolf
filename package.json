@@ -5,11 +5,12 @@
   "main": "index",
   "scripts": {
     "start": "expo start",
+    "demo": "node ./scripts/demo.mjs",
     "ios": "expo start --ios",
     "web": "expo start --web",
     "fonts": "node ./scripts/licensed-fonts.js",
     "ball:dimples": "node ./scripts/ball-dimples.mjs",
-    "receipt": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ./scripts/receipt.mjs",
+    "receipt": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ./scripts/receipt/main.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "knip": "knip",
@@ -76,7 +77,8 @@
     "prettier": "^3.10.2",
     "qrcode": "^1.5.4",
     "simple-git-hooks": "^2.14.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "ws": "^8.23.4"
   },
   "jest": {
     "preset": "jest-expo",

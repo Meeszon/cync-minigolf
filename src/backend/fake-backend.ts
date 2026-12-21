@@ -22,6 +22,7 @@ export const fakeBackend: Backend = {
         speed: process.env.EXPO_PUBLIC_SIM_SPEED,
         seed: process.env.EXPO_PUBLIC_SIM_SEED,
       }),
+      demo: process.env.EXPO_PUBLIC_DEMO === '1',
     });
     devControls.simulator = simulator.controls;
     return simulator.service;

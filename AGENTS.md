@@ -12,7 +12,7 @@ The front end of a venue minigolf companion app: guests join a round from a rece
 
 ## Commands
 
-`npm run typecheck` · `npm run lint` · `npm test` · `npm start` (Expo Go) · `npm run web` · `npm run check` (typecheck, lint, knip and every test) · `npm run e2e:web` (Playwright: the web build on a phone-sized Chrome; CI only, not in `check`)
+`npm run typecheck` · `npm run lint` · `npm test` · `npm start` (Expo Go) · `npm run demo` (Metro in demo mode, with `npm run receipt` for the receipt and `/console`) · `npm run web` · `npm run check` (typecheck, lint, knip and every test) · `npm run e2e:web` (Playwright: the web build on a phone-sized Chrome; CI only, not in `check`)
 
 A commit runs prettier and eslint on the staged files only; CI (GitHub) runs typecheck, knip, every test and a web export. Locally, run what your change touches (`npx jest --findRelatedTests <files>`), not the whole suite.
 
@@ -28,7 +28,7 @@ A commit runs prettier and eslint on the staged files only; CI (GitHub) runs typ
 - `src/theme/`: shared tokens (colours, type, spacing, motion). A measurement only one screen uses lives in that screen's `*-layout.ts`.
 - `src/venue/`: per-venue brand, rules and features.
 - `src/copy/`: the copy catalogue (`en.ts`, typed; a new language is a file typed `Copy`), read through `t()` in views and `useCopy()` in components. `src/format/`: money, numbers, vs par and times in the app's locale (`format/locale.ts`) and the venue's currency.
-- `src/dev/`: dev panel and simulator controls, `__DEV__` only. Product code never imports it (lint enforces this).
+- `src/dev/`: dev panel, simulator controls and demo mode (`demo/`, the laptop console's link); the strip and panel `__DEV__` only, demo mode by its own flag (`EXPO_PUBLIC_DEMO`, `npm run demo`). Product code never imports it (lint enforces this).
 
 ## Rules
 

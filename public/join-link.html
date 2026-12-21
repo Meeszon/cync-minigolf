@@ -9,6 +9,8 @@
     <meta name="app-clip-url" content="" />
     <!-- The web app's origin; empty is this page's own. -->
     <meta name="web-app" content="" />
+    <!-- Added to both links; the local receipt server puts the laptop console's address here. -->
+    <meta name="link-query" content="" />
     <meta name="theme-color" content="#1F8559" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -24,7 +26,8 @@
           return run.length === 4;
         });
         var code = codes[codes.length - 1];
-        var web = meta('web-app') + (code ? '/join/' + code : '/');
+        var query = meta('link-query');
+        var web = meta('web-app') + (code ? '/join/' + code : '/') + query;
         if (!appleTouch || !code) {
           location.replace(web);
           return;
@@ -33,7 +36,7 @@
         window.joinLink = {
           code: code,
           web: web,
-          clip: clip ? clip.split('{code}').join(code) : location.href,
+          clip: clip ? clip.split('{code}').join(code) + query : location.href,
         };
         try {
           var ground = JSON.parse(localStorage.getItem('page.ground'));

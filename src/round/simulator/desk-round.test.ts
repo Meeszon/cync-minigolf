@@ -1,5 +1,5 @@
 import { createManualScheduler } from '../testing/manual-scheduler';
-import { joinAs } from '../testing/simulator-setup';
+import { collect, joinAs } from '../testing/simulator-setup';
 import { createSimulator } from './create-simulator';
 import { DESK_ROUND_DEFAULTS, deskRoundFrom } from './desk-round';
 import type { DeskRound } from './types';
@@ -79,5 +79,30 @@ describe('the desk round', () => {
     const { session } = await joinAs(service, round.joinCode);
     await session.claimBall(round.balls[0].id);
     expect(controls.getStatus()?.playing).toBe(false);
+  });
+});
+
+describe('the simulator in demo mode', () => {
+  const desk: DeskRound = { joinCode: '1234', ballCount: 4, speed: 1, seed: 2 };
+  const setup = (demo: boolean) =>
+    createSimulator({ scheduler: createManualScheduler(), deskRound: desk, demo });
+
+  it('starts no autoplay when a phone claims a ball', async () => {
+    const { service, controls } = setup(true);
+    const { session } = await joinAs(service, '1234');
+    await session.claimBall(session.round.balls[0].id);
+    expect(controls.getStatus()?.playing).toBe(false);
+  });
+
+  it('lets autoplay add no phones, so the other balls keep their colours', async () => {
+    const joinsBy = async (demo: boolean) => {
+      const { service, controls } = setup(demo);
+      const { session } = await joinAs(service, '1234');
+      const { events } = collect(session);
+      controls.playToEnd();
+      return events.filter((e) => e.type === 'playerJoined' || e.type === 'playerNamed');
+    };
+    expect(await joinsBy(false)).not.toEqual([]);
+    expect(await joinsBy(true)).toEqual([]);
   });
 });

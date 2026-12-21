@@ -47,7 +47,8 @@ Type: Unbounded 700 and Lexend 600, PAR's, from Latin subsets in `public/fonts/`
 The page's `app-clip-url` meta with `{code}` replaced (OPEN: App Clip link from the landing page);
 empty, the page's own link. `npm run receipt` fills it with Expo Go on Metro
 (`exp://<host>:<port>/--/j/{code}`) and the `web-app` meta with the web app on Metro, so Continue in
-browser opens it there.
+browser opens it there. The `link-query` meta is added to both links; the receipt server puts the
+laptop console's address there (`?console=<host>:<port>`), empty on a real host.
 
 ## Motion
 

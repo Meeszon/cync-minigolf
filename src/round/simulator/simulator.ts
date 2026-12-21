@@ -51,6 +51,7 @@ export interface SimulatorOptions {
   deskRound?: DeskRound;
   courses?: () => readonly Course[];
   pickedCourse?: () => CourseId | null;
+  demo?: boolean;
 }
 
 export interface Simulation {
@@ -102,6 +103,7 @@ export class Simulator {
   private readonly deskRound: DeskRound | null;
   private readonly courses: () => readonly Course[];
   private readonly pickedCourse: () => CourseId | null;
+  private readonly demo: boolean;
   private touched = false;
   private timer: { cancel: () => void; dueAt: number } | null = null;
   private pausedRemaining: number | null = null;
@@ -118,6 +120,7 @@ export class Simulator {
     this.deskRound = options.deskRound ?? null;
     this.courses = options.courses ?? (() => []);
     this.pickedCourse = options.pickedCourse ?? (() => null);
+    this.demo = options.demo ?? false;
     this.ready = this.restore();
   }
 
@@ -175,7 +178,8 @@ export class Simulator {
 
   phoneClaimed(sim: Simulation) {
     const desk = this.deskRound;
-    if (!desk || sim !== this.sim || !isDeskCode(sim.round.joinCode, desk.joinCode)) return;
+    if (this.demo || !desk || sim !== this.sim || !isDeskCode(sim.round.joinCode, desk.joinCode))
+      return;
     if (sim.playing || sim.stepsDone > 0 || sim.endedBy) return;
     this.play(desk.speed);
   }
@@ -322,8 +326,9 @@ export class Simulator {
     const step = this.scriptOf(sim)[sim.stepsDone];
     sim.stepsDone += 1;
     if (step.kind === 'event') this.emit(sim, step.event);
-    else if (step.kind === 'phoneJoins') this.simulatePhoneJoin(step.name);
-    else this.endRound('ballsReturned');
+    else if (step.kind === 'phoneJoins') {
+      if (!this.demo) this.simulatePhoneJoin(step.name);
+    } else this.endRound('ballsReturned');
     if (this.isFinished(sim)) sim.playing = false;
     this.changed();
   }
