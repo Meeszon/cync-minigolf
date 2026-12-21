@@ -85,7 +85,7 @@ const playFor = (seconds: number) =>
 describe('HoleInOneLayer, the coupon (the round first hole in one)', () => {
   it('mounts the ticket, the title and the buttons without a MaskedView', async () => {
     await renderLayer(coupon);
-    expect(screen.getByLabelText(ticketView(null).label)).toBeTruthy();
+    expect(screen.getByLabelText(ticketView(1, []).label)).toBeTruthy();
     expect(screen.getByText(t().round.holeInOne.sub)).toBeTruthy();
     expect(screen.getByLabelText(t().round.holeInOne.title)).toBeTruthy();
     expect(screen.getByLabelText(t().round.holeInOne.order)).toBeTruthy();

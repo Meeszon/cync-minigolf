@@ -8,6 +8,15 @@ const nth = (n: number) => ordinal(n, { one: '#st', two: '#nd', few: '#rd', othe
 
 const strokes = (n: number) => plural(n, { one: '# stroke', other: '# strokes' });
 
+const listed = (items: readonly string[]) =>
+  items.length < 2
+    ? items.join('')
+    : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+
+const freeDrinks = (n: number) => plural(n, { one: 'Free drink', other: '# free drinks' });
+const moreFree = (n: number) =>
+  plural(n, { one: '# more free drink', other: '# more free drinks' });
+
 const vsParSaid = (diff: number) =>
   diff === 0 ? 'even par' : `${Math.abs(diff)} ${diff < 0 ? 'under' : 'over'} par`;
 
@@ -321,7 +330,7 @@ export const en = {
 
     sums: {
       subtotal: 'Subtotal',
-      coupon: 'Coupon',
+      coupon: (count: number) => plural(count, { one: 'Coupon', other: 'Coupons' }),
       tax: 'Sales tax',
       total: 'Total',
       paid: 'Paid',
@@ -433,12 +442,20 @@ export const en = {
     },
 
     coupon: {
-      prize: 'Free drink',
-      any: 'Any drink, on the house',
-      anyLabel: (prize: string) => `${prize}, any drink, on the house`,
-      usedOn: (item: string) => `On your ${item}`,
-      usedLabel: (prize: string, item: string) => `${prize}, on the house, used on your ${item}`,
-      line: (prize: string) => `Coupon · ${prize}`,
+      prize: freeDrinks,
+      any: (count: number) =>
+        plural(count, { one: 'Any drink, on the house', other: 'Any drinks, on the house' }),
+      anyLabel: (count: number) =>
+        plural(count, {
+          one: 'Free drink, any drink, on the house',
+          other: '# free drinks, any drinks, on the house',
+        }),
+      usedOn: (items: readonly string[], more: number) =>
+        `On your ${listed(items)}${more > 0 ? ` · ${moreFree(more)}` : ''}`,
+      usedLabel: (count: number, items: readonly string[], more: number) =>
+        `${freeDrinks(count)}, on the house, used on your ${listed(items)}${more > 0 ? `, ${moreFree(more)}` : ''}`,
+      line: (count: number) =>
+        plural(count, { one: 'Coupon · Free drink', other: 'Coupons · # free drinks' }),
     },
   },
 

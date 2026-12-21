@@ -1,7 +1,17 @@
 import { t } from '@/copy';
 
-export function ticketView(usedOn: string | null) {
-  const { prize, any, anyLabel, usedOn: on, usedLabel } = t().order.coupon;
-  if (usedOn === null) return { title: prize, line: any, label: anyLabel(prize) };
-  return { title: prize, line: on(usedOn), label: usedLabel(prize, usedOn) };
+export function ticketView(coupons: number, freeNames: readonly string[]) {
+  const { prize, any, anyLabel, usedOn, usedLabel } = t().order.coupon;
+  const title = prize(coupons);
+  if (freeNames.length === 0) {
+    return { title, line: any(coupons), label: anyLabel(coupons), used: false };
+  }
+  const names = [...new Set(freeNames)];
+  const more = coupons - freeNames.length;
+  return {
+    title,
+    line: usedOn(names, more),
+    label: usedLabel(coupons, names, more),
+    used: more === 0,
+  };
 }

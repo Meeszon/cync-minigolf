@@ -7,7 +7,7 @@ import { ticketView } from '@/order/coupon-view';
 
 import { holeInOneColors, holeInOneLayout } from './hole-in-one-layout';
 
-const UNUSED = ticketView(null);
+const UNUSED = ticketView(1, []);
 
 interface CouponProps {
   width: number;

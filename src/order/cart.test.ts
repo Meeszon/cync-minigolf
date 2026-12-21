@@ -19,42 +19,45 @@ describe('the cart', () => {
 
   it('gives the same money object until something changes', () => {
     const cart = [{ item: 'cola' as const, count: 2 }];
-    const state = { menu, cart, coupon: null, taxPercent: () => 8 };
+    const state = { menu, cart, coupons: [], taxPercent: () => 8 };
     const money = cartMoney(state);
     expect(money).toEqual({
       subtotal: 700,
       discount: 0,
       tax: 56,
       total: 756,
-      freeItem: null,
+      freeItems: [],
       count: 2,
     });
     expect(cartMoney({ ...state, cart })).toBe(money);
-    expect(cartMoney({ ...state, coupon: { id: 'c1', joinCode: '1234' } }).freeItem).toBe('cola');
+    expect(cartMoney({ ...state, coupons: [{ id: 'c1', joinCode: '1234' }] }).freeItems).toEqual([
+      'cola',
+    ]);
     expect(cartMoney({ ...state, taxPercent: () => 0 }).tax).toBe(0);
   });
 });
 
 describe('the cart total with the coupon', () => {
-  const totalOf = (cart: OrderLine[], coupon: boolean) =>
+  const totalOf = (cart: OrderLine[], coupons: number) =>
     cartMoney({
       menu,
       cart,
-      coupon: coupon ? { id: 'c1', joinCode: '1234' } : null,
+      coupons: Array.from({ length: coupons }, (_, i) => ({ id: `c${i}`, joinCode: '1234' })),
       taxPercent: () => 8,
     }).total;
 
   it('covers one of the drink and charges the rest', () => {
-    expect(totalOf([{ item: 'cola', count: 1 }], true)).toBe(0);
-    expect(totalOf([{ item: 'cola', count: 2 }], true)).toBe(378);
+    expect(totalOf([{ item: 'cola', count: 1 }], 1)).toBe(0);
+    expect(totalOf([{ item: 'cola', count: 2 }], 1)).toBe(378);
+    expect(totalOf([{ item: 'cola', count: 2 }], 2)).toBe(0);
     const withFries = [
       { item: 'cola' as const, count: 1 },
       { item: 'fries' as const, count: 1 },
     ];
-    expect(totalOf(withFries, true)).toBe(totalOf([{ item: 'fries', count: 1 }], false));
+    expect(totalOf(withFries, 2)).toBe(totalOf([{ item: 'fries', count: 1 }], 0));
   });
 
   it('charges every drink without a coupon', () => {
-    expect(totalOf([{ item: 'cola', count: 1 }], false)).toBe(378);
+    expect(totalOf([{ item: 'cola', count: 1 }], 0)).toBe(378);
   });
 });

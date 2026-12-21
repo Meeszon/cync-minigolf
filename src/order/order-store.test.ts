@@ -8,6 +8,7 @@ import type { OrderRejection, OrderRequest, OrderService } from './types';
 
 const MINUTE = 60_000;
 const COUPON = { id: 'c1', joinCode: '1234' };
+const LATER = { id: 'c2', joinCode: '5678' };
 const visa = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
 const entry = { number: '5555 4444 3333 1111', expires: '09/29', cvc: '987', zip: '10001' };
 
@@ -213,48 +214,66 @@ describe('placing an order', () => {
     expect(state()).toMatchObject({ refused: 'unreachable', placing: false });
   });
 
-  it('holds the price still while the coupon is redeemed, then uses it up', async () => {
+  it('holds the price still while the coupons are redeemed, then uses up only those', async () => {
     const { state, accept, requests } = await inRound();
-    state().setCoupon(COUPON);
-    state().add('cola');
+    state().setCoupons([COUPON, LATER]);
+    state().add('lemonade');
     const placed = state().place();
-    state().setCoupon(null);
-    expect(state().coupon).toEqual(COUPON);
+    state().setCoupons([LATER]);
+    expect(state().coupons).toEqual([COUPON, LATER]);
     accept();
     await placed;
-    expect(requests[0].coupon).toEqual(COUPON);
-    expect(state().coupon).toBeNull();
-    expect(state().tab?.orders[0]).toMatchObject({ freeItem: 'cola', money: { total: 0 } });
+    expect(requests[0].coupons).toEqual([COUPON]);
+    expect(state().coupons).toEqual([LATER]);
+    expect(state().tab?.orders[0]).toMatchObject({ freeItems: ['lemonade'], money: { total: 0 } });
   });
 
-  it('goes on without a coupon that was used', async () => {
+  it('goes on without the coupons it tried, when one was used', async () => {
     const { state, refuse } = await inRound();
-    state().setCoupon(COUPON);
+    state().setCoupons([COUPON, LATER]);
     state().add('cola');
     const placed = state().place();
     refuse('couponUsed');
     await placed;
-    expect(state()).toMatchObject({ refused: 'couponUsed', round: { hole: 3 }, coupon: null });
+    expect(state()).toMatchObject({ refused: 'couponUsed', round: { hole: 3 }, coupons: [LATER] });
   });
 
-  it('keeps a coupon for the visit, and lets it go when the tab is paid', async () => {
+  it('keeps every coupon on a declined order', async () => {
+    const { state, refuse } = await inRound();
+    state().setCoupons([COUPON, LATER]);
+    state().add('cola');
+    const placed = state().place();
+    refuse('declined');
+    await placed;
+    expect(state().coupons).toEqual([COUPON, LATER]);
+  });
+
+  it('keeps the coupons for the visit, and lets them go when the tab is paid', async () => {
     const storage = memoryStorage();
     const { state, accept } = await inRound(storage);
-    state().setCoupon(COUPON);
+    state().setCoupons([COUPON, LATER]);
     state().setRound(null);
     state().setTable(12);
     state().add('fries');
     const placed = state().place();
     accept();
     await expect(placed).resolves.toBe(true);
-    expect(state().coupon).toEqual(COUPON);
+    expect(state().coupons).toEqual([COUPON, LATER]);
     await settle();
 
     const next = setup(storage);
     await next.store.ready;
-    expect(next.state().coupon).toEqual(COUPON);
+    expect(next.state().coupons).toEqual([COUPON, LATER]);
     await state().closeTab(0);
-    expect(state().coupon).toBeNull();
+    expect(state().coupons).toEqual([]);
+  });
+
+  it('reads a saved order from before as no coupons', async () => {
+    const storage = memoryStorage();
+    await storage.setItem(ORDER_KEY, JSON.stringify({ coupon: COUPON, savedAt: 1_000_000 }));
+    const { store, state } = setup(storage);
+    await store.ready;
+    expect(state().coupons).toEqual([]);
   });
 });
 

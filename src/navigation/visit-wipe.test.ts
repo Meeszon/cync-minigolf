@@ -62,12 +62,12 @@ describe('a new visit', () => {
     scheduler.runAll();
     await placed;
     orders.getState().add('cola');
-    expect(orders.getState()).toMatchObject({ table: 12, coupon: { joinCode: round.joinCode } });
+    expect(orders.getState()).toMatchObject({ table: 12, coupons: [{ joinCode: round.joinCode }] });
 
     await wipeVisit({ rounds, orders, courses, stats });
     await settle();
 
-    const empty = { cart: [], cards: [], tab: null, table: null, coupon: null };
+    const empty = { cart: [], cards: [], tab: null, table: null, coupons: [] };
     expect(rounds.getState()).toMatchObject({ joinStatus: 'idle', joinCode: null, game: null });
     expect(orders.getState()).toMatchObject(empty);
     expect(courses.getState()).toMatchObject({ courseId: null, roundId: null });

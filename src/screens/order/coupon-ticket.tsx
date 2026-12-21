@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -15,17 +16,24 @@ interface CouponTicketProps {
   shown: boolean;
   motion: TicketMotion;
   print: string;
-  freeItem: MenuItemId | null;
+  coupons: number;
+  freeItems: readonly MenuItemId[];
 }
 
-export function CouponTicket({ shown, motion, print, freeItem }: CouponTicketProps) {
+export function CouponTicket({ shown, motion, print, coupons, freeItems }: CouponTicketProps) {
   const width = useTicketWidth();
   const menu = useOrder(menuOf);
-  const held = useKept(shown ? (freeItem ?? 'unused') : null, shown);
-  if (held === null) return null;
+  const fresh = useMemo(
+    () =>
+      ticketView(
+        coupons,
+        freeItems.map((item) => itemOf(menu, item).name),
+      ),
+    [coupons, freeItems, menu],
+  );
+  const view = useKept(shown ? fresh : null, shown);
+  if (view === null) return null;
 
-  const used = held === 'unused' ? null : held;
-  const view = ticketView(used && itemOf(menu, used).name);
   return (
     <Animated.View
       pointerEvents="none"
@@ -46,7 +54,7 @@ export function CouponTicket({ shown, motion, print, freeItem }: CouponTicketPro
           print={print}
           name={view.title}
           line={view.line}
-          used={used !== null}
+          used={view.used}
         />
       </Animated.View>
     </Animated.View>

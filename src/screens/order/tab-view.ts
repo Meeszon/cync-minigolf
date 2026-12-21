@@ -64,7 +64,8 @@ export function closedView(menu: Menu, { tab, tip, tipPercent, total }: ClosedTa
   const { sums } = copy;
   const money = tabMoney(tab);
   const inRound = tab.orders.some((order) => order.hole !== null);
-  const coupon = { label: sums.coupon, amount: formatMoneyOff(money.discount) };
+  const freeItems = tab.orders.reduce((n, order) => n + order.freeItems.length, 0);
+  const coupon = { label: sums.coupon(freeItems), amount: formatMoneyOff(money.discount) };
   return {
     orders: copy.closed.orders(tab.orders.length, inRound),
     lines: lineViews(menu, allLines(tab)),

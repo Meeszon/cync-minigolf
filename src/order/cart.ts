@@ -1,9 +1,9 @@
 import { NO_MENU } from './menu';
-import { countOf, freeItemOf, orderMoney } from './money';
+import { countOf, freeItemsOf, orderMoney } from './money';
 import type { Menu, MenuItemId, OrderLine, OrderMoney, OrderState } from './types';
 
 export interface CartMoney extends OrderMoney {
-  freeItem: MenuItemId | null;
+  freeItems: readonly MenuItemId[];
   count: number;
 }
 
@@ -24,23 +24,27 @@ export function removeFrom(cart: readonly OrderLine[], item: MenuItemId): readon
 
 const known = new WeakMap<
   readonly OrderLine[],
-  { menu: Menu; coupon: boolean; taxPercent: number; money: CartMoney }
+  { menu: Menu; coupons: number; taxPercent: number; money: CartMoney }
 >();
 
 // The same object until an input changes, so it works as a selector.
 export function cartMoney(
-  state: Pick<OrderState, 'menu' | 'cart' | 'coupon' | 'taxPercent'>,
+  state: Pick<OrderState, 'menu' | 'cart' | 'coupons' | 'taxPercent'>,
 ): CartMoney {
   const { cart } = state;
   const menu = state.menu ?? NO_MENU;
-  const coupon = state.coupon !== null;
+  const coupons = state.coupons.length;
   const taxPercent = state.taxPercent();
   const last = known.get(cart);
-  if (last && last.menu === menu && last.coupon === coupon && last.taxPercent === taxPercent) {
+  if (last && last.menu === menu && last.coupons === coupons && last.taxPercent === taxPercent) {
     return last.money;
   }
-  const freeItem = freeItemOf(menu, cart, coupon);
-  const money = { ...orderMoney(menu, cart, freeItem, taxPercent), freeItem, count: countOf(cart) };
-  known.set(cart, { menu, coupon, taxPercent, money });
+  const freeItems = freeItemsOf(menu, cart, coupons);
+  const money = {
+    ...orderMoney(menu, cart, freeItems, taxPercent),
+    freeItems,
+    count: countOf(cart),
+  };
+  known.set(cart, { menu, coupons, taxPercent, money });
   return money;
 }

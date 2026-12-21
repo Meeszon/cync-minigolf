@@ -21,23 +21,26 @@ export interface YourOrderLineView {
 export function yourOrderView(
   menu: Menu,
   { cart, tab, table, round }: Placed,
-  money: OrderMoney & { freeItem: MenuItemId | null },
+  money: OrderMoney & { freeItems: readonly MenuItemId[] },
 ) {
   const copy = t().order;
-  const coupon = { label: copy.sums.coupon, amount: formatMoneyOff(money.discount) };
+  const coupon = {
+    label: copy.sums.coupon(money.freeItems.length),
+    amount: formatMoneyOff(money.discount),
+  };
   const nowhere = table === null && round === null;
   return {
     lines: cart.map(({ item, count }): YourOrderLineView => {
       const { name, price, picture } = itemOf(menu, item);
-      const free = money.freeItem === item;
+      const free = money.freeItems.filter((other) => other === item).length;
       const full = price * count;
       return {
         item,
         name,
         picture,
         count,
-        price: free ? totalText(full - price) : formatMoney(full),
-        was: free ? formatMoney(full) : null,
+        price: free > 0 ? totalText(full - free * price) : formatMoney(full),
+        was: free > 0 ? formatMoney(full) : null,
       };
     }),
     sums: [

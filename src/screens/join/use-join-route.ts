@@ -41,7 +41,7 @@ export function useJoinRoute(): JoinRoute {
   const venue = useTheme().venue;
   const pickFirst = firstPickRoute(venue);
   const onJoined = useCallback(() => glide.go(1, () => router.push(pickFirst)), [glide, pickFirst]);
-  const couponWaits = useOrder((s) => s.coupon !== null);
+  const couponWaits = useOrder((s) => s.coupons.length > 0);
   const onStats = useOpenStats(glide);
   const order = useOrderCover(glide, onStats);
 

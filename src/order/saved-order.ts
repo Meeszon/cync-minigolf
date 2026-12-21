@@ -6,6 +6,7 @@ import type {
   Cents,
   Menu,
   MenuItemId,
+  OrderCoupon,
   OrderLine,
   OrderMoney,
   OrderState,
@@ -17,7 +18,7 @@ import type {
 
 export type SavedOrder = Pick<
   OrderState,
-  'cart' | 'cards' | 'cardId' | 'tab' | 'table' | 'tableMark' | 'coupon'
+  'cart' | 'cards' | 'cardId' | 'tab' | 'table' | 'tableMark' | 'coupons'
 >;
 
 type Raw = Record<string, unknown>;
@@ -68,11 +69,15 @@ function placedFrom(value: unknown, menu: Menu | null): PlacedOrder | null {
   const { id, at, freeItem, table, hole, delivered } = value;
   const lines = linesFrom(value.lines, menu);
   const money = moneyFrom(value.money);
-  if (typeof id !== 'string' || !isTime(at) || !lines?.length || !money) return null;
-  if (freeItem !== null && !isItem(menu, freeItem)) return null;
+  const before = isItem(menu, freeItem) ? [freeItem] : [];
+  const freeItems =
+    value.freeItems === undefined
+      ? before
+      : listOf(value.freeItems, (item) => (isItem(menu, item) ? item : null));
+  if (typeof id !== 'string' || !isTime(at) || !lines?.length || !money || !freeItems) return null;
   if (table !== null && !isTable(table)) return null;
   if (hole !== null && !isHole(hole)) return null;
-  return { id, at, lines, money, freeItem, table, hole, delivered: delivered === true };
+  return { id, at, lines, money, freeItems, table, hole, delivered: delivered === true };
 }
 
 function tabFrom(value: unknown, now: number, menu: Menu | null): Tab | null {
@@ -82,6 +87,12 @@ function tabFrom(value: unknown, now: number, menu: Menu | null): Tab | null {
   if (!card || !orders?.length) return null;
   const tab = { card, orders };
   return isLeftOpen(tab, now) ? null : deliverPast(tab, now, null);
+}
+
+function couponFrom(value: unknown): OrderCoupon | null {
+  if (!isRaw(value)) return null;
+  const { id, joinCode } = value;
+  return typeof id === 'string' && typeof joinCode === 'string' ? { id, joinCode } : null;
 }
 
 function markFrom(value: unknown): TableMark | null {
@@ -95,8 +106,8 @@ function markFrom(value: unknown): TableMark | null {
 }
 
 export function writeOrder(state: SavedOrder, now: number): string {
-  const { cart, cards, cardId, tab, table, tableMark, coupon } = state;
-  return JSON.stringify({ cart, cards, cardId, tab, table, tableMark, coupon, savedAt: now });
+  const { cart, cards, cardId, tab, table, tableMark, coupons } = state;
+  return JSON.stringify({ cart, cards, cardId, tab, table, tableMark, coupons, savedAt: now });
 }
 
 export function readOrder(
@@ -120,15 +131,8 @@ export function readOrder(
     saved.cards = cards;
     saved.cardId = (cards.find((card) => card.id === raw.cardId) ?? cards[0]).id;
   }
-  const coupon = raw.coupon;
-  if (
-    sameVisit &&
-    isRaw(coupon) &&
-    typeof coupon.id === 'string' &&
-    typeof coupon.joinCode === 'string'
-  ) {
-    saved.coupon = { id: coupon.id, joinCode: coupon.joinCode };
-  }
+  const coupons = listOf(raw.coupons, couponFrom);
+  if (coupons && sameVisit) saved.coupons = coupons;
   const tableMark = markFrom(raw.tableMark);
   if (isTable(raw.table) && tableMark && now - tableMark.at <= DAY_OVER) {
     saved.table = raw.table;

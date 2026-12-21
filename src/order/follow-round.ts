@@ -18,17 +18,17 @@ function orderRoundOf(
   return { hole: game.currentHole ?? round.course.holes[0].number };
 }
 
-function couponOf(
+function couponsOf(
   state: Pick<RoundState, 'joinStatus' | 'joinCode' | 'game'>,
-  kept: OrderCoupon | null,
+  kept: readonly OrderCoupon[],
   couponOn: boolean,
-): OrderCoupon | null {
-  if (!couponOn) return null;
+): readonly OrderCoupon[] {
+  if (!couponOn) return [];
   const { joinStatus, joinCode, game } = state;
   if (joinStatus !== 'joined' || !joinCode || !game) return kept;
-  if (kept && !game.coupons.some((c) => c.id === kept.id)) return kept;
-  const waiting = game.coupons.find((c) => !c.redeemed);
-  return waiting ? { id: waiting.id, joinCode } : null;
+  const earlier = kept.filter((coupon) => !game.coupons.some((c) => c.id === coupon.id));
+  const waiting = game.coupons.filter((c) => !c.redeemed).map((c) => ({ id: c.id, joinCode }));
+  return [...earlier, ...waiting];
 }
 
 export function followRound(
@@ -45,9 +45,9 @@ export function followRound(
   };
   const refresh = () => {
     const state = round.getState();
-    const { setRound, setCoupon, coupon } = order.getState();
+    const { setRound, setCoupons, coupons } = order.getState();
     setRound(orderRoundOf(state));
-    setCoupon(couponOf(state, coupon, couponOn()));
+    setCoupons(couponsOf(state, coupons, couponOn()));
     followTable();
   };
 

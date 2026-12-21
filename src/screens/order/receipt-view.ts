@@ -32,11 +32,10 @@ export const lineViews = (menu: Menu, lines: readonly OrderLine[]): LineView[] =
 
 export function orderLineViews(menu: Menu, order: PlacedOrder): LineView[] {
   const { discount } = order.money;
-  const { coupon: words } = t().order;
   const coupon = {
     key: 'coupon',
     count: '',
-    name: words.line(words.prize),
+    name: t().order.coupon.line(order.freeItems.length),
     price: formatMoneyOff(discount),
   };
   return [...lineViews(menu, order.lines), ...(discount > 0 ? [coupon] : [])];

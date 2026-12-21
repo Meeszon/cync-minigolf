@@ -8,11 +8,11 @@ import type { MenuItemId, OrderRequest, PaymentCard } from './types';
 
 const card: PaymentCard = { id: 'c', brand: 'visa', last4: '4242', expires: '08/28' };
 
-const request = (freeItem: MenuItemId | null = null): OrderRequest => {
-  const lines = [{ item: 'cola' as const, count: 1 }];
-  const money = orderMoney(FAKE_MENU, lines, freeItem, 8);
-  const coupon = freeItem ? { id: 'c1', joinCode: '1234' } : null;
-  return { lines, money, freeItem, table: null, hole: 1, card, coupon };
+const request = (...freeItems: MenuItemId[]): OrderRequest => {
+  const lines = [{ item: 'cola' as const, count: Math.max(1, freeItems.length) }];
+  const money = orderMoney(FAKE_MENU, lines, freeItems, 8);
+  const coupons = freeItems.map((_, i) => ({ id: `c${i + 1}`, joinCode: '1234' }));
+  return { lines, money, freeItems, table: null, hole: 1, card, coupons };
 };
 
 function setup(redeemed: SendResult = { ok: true }) {
@@ -37,10 +37,10 @@ describe('the fake bar', () => {
     await expect(first).resolves.toEqual({ ok: false, reason: 'declined' });
     expect(redeemCoupon).not.toHaveBeenCalled();
     expect(controls.card.getState().declineNext).toBe(false);
-    const second = service.place(request('cola'));
+    const second = service.place(request('cola', 'cola'));
     scheduler.advance(600);
     await expect(second).resolves.toMatchObject({ ok: true });
-    expect(redeemCoupon.mock.calls).toEqual([[['c1']]]);
+    expect(redeemCoupon.mock.calls).toEqual([[['c1', 'c2']]]);
   });
 
   it('leaves the coupon alone for an order without a free drink', async () => {

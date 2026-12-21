@@ -104,11 +104,11 @@ export function createFakeOrderService({
       const card = cardFrom(entry, `card-${now().toString(36)}-${++added}`);
       return card ? { ok: true, card } : { ok: false, reason: 'declined' };
     },
-    async place({ money, coupon }) {
+    async place({ money, coupons }) {
       const charged = await charge(money.total);
       if (charged !== 'paid') return { ok: false, reason: charged };
-      if (coupon) {
-        const redeemed = await redeemCoupon([coupon.id]);
+      if (coupons.length > 0) {
+        const redeemed = await redeemCoupon(coupons.map((coupon) => coupon.id));
         if (!redeemed.ok) {
           const used = redeemed.reason === 'noCoupon' || redeemed.reason === 'alreadyRedeemed';
           return { ok: false, reason: used ? 'couponUsed' : 'unreachable' };

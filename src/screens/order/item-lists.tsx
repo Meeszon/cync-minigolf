@@ -64,7 +64,7 @@ function ItemList({ category, place, lift }: ItemListProps) {
 
 const MenuCard = memo(function MenuCard({ item }: { item: MenuItem }) {
   const count = useOrder((state) => countIn(state.cart, item.id));
-  const free = useOrder((state) => cartMoney(state).freeItem === item.id);
+  const free = useOrder((state) => cartMoney(state).freeItems.includes(item.id));
   const copy = useCopy().order;
   const price = formatMoney(item.price);
 

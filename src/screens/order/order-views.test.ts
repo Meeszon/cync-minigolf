@@ -20,7 +20,7 @@ const first: PlacedOrder = {
     { item: 'lemonade', count: 1 },
   ],
   money: { subtotal: 1100, discount: 400, tax: 56, total: 756 },
-  freeItem: 'lemonade',
+  freeItems: ['lemonade'],
   table: 12,
   hole: 3,
   delivered: true,
@@ -33,7 +33,7 @@ const second: PlacedOrder = {
     { item: 'cola', count: 1 },
   ],
   money: { subtotal: 1650, discount: 0, tax: 132, total: 1782 },
-  freeItem: null,
+  freeItems: [],
   table: null,
   hole: 5,
   delivered: false,
@@ -54,6 +54,18 @@ describe('receiptView', () => {
       { label: 'Sales tax', amount: '$0.56' },
     ]);
     expect(view.total).toBe('$7.56');
+  });
+
+  it('counts the free drinks on the coupon line', () => {
+    const two = {
+      ...first,
+      money: { ...first.money, discount: 750 },
+      freeItems: ['lemonade', 'cola'],
+    };
+    expect(receiptView(menu, two).lines.at(-1)).toMatchObject({
+      name: 'Coupons · 2 free drinks',
+      price: '−$7.50',
+    });
   });
 
   it('has no table or coupon line without them', () => {
@@ -160,7 +172,7 @@ describe('yourOrderView', () => {
     discount: 400,
     tax: 56,
     total: 756,
-    freeItem: 'lemonade' as const,
+    freeItems: ['lemonade'],
   };
   const cart = first.lines;
 
@@ -193,7 +205,7 @@ describe('a free drink in Your order', () => {
     discount: 400,
     tax: 0,
     total: 400 * (count - 1),
-    freeItem: 'lemonade' as const,
+    freeItems: ['lemonade'],
   });
 
   it('is free, with its price struck', () => {
@@ -203,6 +215,16 @@ describe('a free drink in Your order', () => {
       money(1),
     ).lines;
     expect([line.price, line.was]).toEqual(['Free', '$4.00']);
+  });
+
+  it('takes off as many as the coupons cover, and counts them in the sums', () => {
+    const view = yourOrderView(
+      menu,
+      { ...placed, cart: [{ item: 'lemonade', count: 3 }] },
+      { ...money(3), discount: 800, freeItems: ['lemonade', 'lemonade'] },
+    );
+    expect([view.lines[0].price, view.lines[0].was]).toEqual(['$4.00', '$12.00']);
+    expect(view.sums[1]).toEqual({ label: 'Coupons', amount: '−$8.00' });
   });
 
   it('counts the others in the line', () => {
@@ -222,7 +244,7 @@ describe('the coupon on the pill and Your order', () => {
       tab,
       table: null,
       round: { hole: 3 },
-      coupon: coupon ? { id: 'c1', joinCode: '1234' } : null,
+      coupons: coupon ? [{ id: 'c1', joinCode: '1234' }] : [],
     };
     const money = cartMoney({ ...placed, menu, taxPercent: () => 8 });
     const order = yourOrderView(menu, placed, money);

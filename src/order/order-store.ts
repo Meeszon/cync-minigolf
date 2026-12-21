@@ -37,6 +37,9 @@ const unreachable = () => ({ ok: false, reason: 'unreachable' }) as const;
 
 const firstCategory = (menu: Menu | null) => menu?.[0]?.id ?? '';
 
+const sameCoupons = (a: readonly OrderCoupon[], b: readonly OrderCoupon[]) =>
+  a.length === b.length && a.every((coupon, i) => coupon.id === b[i].id);
+
 const newPhone = (menu: Menu | null) =>
   ({
     cart: [],
@@ -47,7 +50,7 @@ const newPhone = (menu: Menu | null) =>
     paid: null,
     table: null,
     tableMark: null,
-    coupon: null,
+    coupons: [],
     placing: false,
     closing: false,
     refused: null,
@@ -60,7 +63,7 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
   let restored = false;
   const touched = new Set<string>();
   let latestRound: OrderRound | null = null;
-  let latestCoupon: OrderCoupon | null = null;
+  let latestCoupons: readonly OrderCoupon[] = [];
 
   const store = createStore<OrderState>()((set, get) => {
     const change = (patch: Partial<OrderState>) => {
@@ -122,25 +125,25 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
         if (!placing && last?.hole !== round?.hole) set({ round });
       },
 
-      setCoupon(coupon) {
-        latestCoupon = coupon;
-        const { coupon: last, placing } = get();
-        if (placing || last?.id === coupon?.id) return;
-        if (!restored) touched.add('coupon');
-        set({ coupon });
+      setCoupons(coupons) {
+        latestCoupons = coupons;
+        const { coupons: last, placing } = get();
+        if (placing || sameCoupons(last, coupons)) return;
+        if (!restored) touched.add('coupons');
+        set({ coupons });
       },
 
       async place() {
         if (!restored) await ready;
         const state = get();
-        const { cart, table, round, coupon } = state;
+        const { cart, table, round, coupons } = state;
         if (state.placing || state.closing || cart.length === 0) return false;
         if (table === null && !round) return false;
-        const { freeItem, subtotal, discount, tax, total } = cartMoney(state);
+        const { freeItems, subtotal, discount, tax, total } = cartMoney(state);
         const sent = {
           lines: cart,
           money: { subtotal, discount, tax, total },
-          freeItem,
+          freeItems,
           table,
           hole: round?.hole ?? null,
         };
@@ -149,11 +152,18 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
         if (!card) return false;
 
         set({ placing: true, refused: null });
-        const used = freeItem ? coupon : null;
-        const result = await service.place({ ...sent, card, coupon: used }).catch(unreachable);
-        if (used && (result.ok || result.reason === 'couponUsed')) latestCoupon = null;
+        const used = coupons.slice(0, freeItems.length);
+        const result = await service.place({ ...sent, card, coupons: used }).catch(unreachable);
+        if (result.ok || result.reason === 'couponUsed') {
+          latestCoupons = latestCoupons.filter((coupon) => !used.some((u) => u.id === coupon.id));
+        }
         if (!result.ok) {
-          set({ placing: false, refused: result.reason, round: latestRound, coupon: latestCoupon });
+          set({
+            placing: false,
+            refused: result.reason,
+            round: latestRound,
+            coupons: latestCoupons,
+          });
           return false;
         }
         const order = { ...sent, id: result.id, at: result.at, delivered: false };
@@ -163,7 +173,7 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
           paid: null,
           tab: { card, orders: [...(get().tab?.orders ?? []), order] },
           round: latestRound,
-          coupon: latestCoupon,
+          coupons: latestCoupons,
         });
         return true;
       },
@@ -182,16 +192,16 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
           return null;
         }
         const tab = get().tab ?? open;
-        const { coupon } = get();
-        const inPlay = coupon?.joinCode === standing().joinCode ? coupon : null;
-        latestCoupon = inPlay;
-        set({ closing: false, tab: null, paid: total, cards: [], cardId: '', coupon: inPlay });
+        const { joinCode } = standing();
+        const inPlay = get().coupons.filter((coupon) => coupon.joinCode === joinCode);
+        latestCoupons = inPlay;
+        set({ closing: false, tab: null, paid: total, cards: [], cardId: '', coupons: inPlay });
         return { tab, tipPercent, tip, total };
       },
 
       clear() {
         if (isBusy()) return;
-        latestCoupon = null;
+        latestCoupons = [];
         change(newPhone(get().menu));
       },
     };
@@ -235,7 +245,7 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
     if (touched.has('cardId')) store.getState().pickCard(store.getState().cardId);
     if (touched.size > 0) save(store.getState());
     store.subscribe((state, last) => {
-      const keys = ['cart', 'cards', 'cardId', 'tab', 'table', 'tableMark', 'coupon'] as const;
+      const keys = ['cart', 'cards', 'cardId', 'tab', 'table', 'tableMark', 'coupons'] as const;
       if (keys.some((key) => state[key] !== last[key])) save(state);
     });
     service.onDelivered(

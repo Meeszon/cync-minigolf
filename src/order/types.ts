@@ -57,7 +57,7 @@ export interface PlacedOrder {
   at: number;
   lines: readonly OrderLine[];
   money: OrderMoney;
-  freeItem: MenuItemId | null;
+  freeItems: readonly MenuItemId[];
   table: number | null;
   hole: number | null;
   delivered: boolean;
@@ -73,11 +73,11 @@ export type OrderRejection = 'declined' | 'couponUsed' | 'unreachable';
 export interface OrderRequest {
   lines: readonly OrderLine[];
   money: OrderMoney;
-  freeItem: MenuItemId | null;
+  freeItems: readonly MenuItemId[];
   table: number | null;
   hole: number | null;
   card: PaymentCard;
-  coupon: OrderCoupon | null;
+  coupons: readonly OrderCoupon[];
 }
 
 export type CardRejection = 'declined' | 'unreachable';
@@ -132,7 +132,7 @@ export interface OrderState {
   table: number | null;
   tableMark: TableMark | null;
   round: OrderRound | null;
-  coupon: OrderCoupon | null;
+  coupons: readonly OrderCoupon[];
   placing: boolean;
   closing: boolean;
   refused: OrderRejection | null;
@@ -147,7 +147,7 @@ export interface OrderState {
   place(): Promise<boolean>;
   closeTab(tipPercent: number): Promise<ClosedTab | null>;
   setRound(round: OrderRound | null): void;
-  setCoupon(coupon: OrderCoupon | null): void;
+  setCoupons(coupons: readonly OrderCoupon[]): void;
   setTableMark(mark: TableMark): void;
   taxPercent(): number;
   clear(): void;

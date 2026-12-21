@@ -12,7 +12,7 @@ const order = (over: Partial<PlacedOrder> = {}): PlacedOrder => ({
     { item: 'fries', count: 1 },
   ],
   money: { subtotal: 1250, discount: 0, tax: 100, total: 1350 },
-  freeItem: null,
+  freeItems: [],
   table: null,
   hole: 3,
   delivered: false,

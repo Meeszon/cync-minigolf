@@ -3,7 +3,8 @@ import { orderStore } from '@/order/app-order';
 let landed = false;
 
 orderStore.subscribe((state, last) => {
-  if (state.coupon?.id !== last.coupon?.id) landed = false;
+  const added = state.coupons.some((coupon) => !last.coupons.some((c) => c.id === coupon.id));
+  if (added) landed = false;
 });
 
 export const couponLanding = {
