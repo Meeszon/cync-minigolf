@@ -34,8 +34,6 @@ export interface VenueColors {
   cupEdge: string;
   cupLip: string;
   momentDim?: string;
-  ticketInk?: string;
-  ticketMuted?: string;
   ticketDash?: string;
 }
 

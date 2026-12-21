@@ -19,4 +19,6 @@ export const ticketParts = {
 
 export const ticketColors = {
   paper: '#FFFFFF',
+  ink: '#1F2124',
+  muted: '#64686D',
 } as const;

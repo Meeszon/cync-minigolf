@@ -2,21 +2,15 @@ import type { Gradient, VenueColors } from '@/venue/types';
 
 export interface MomentColors {
   momentDim: string;
-  ticketInk: string;
-  ticketMuted: string;
   ticketDash: string;
 }
 
-const MUTED_LIGHTEN = 0.31;
 const DASH_LIGHTEN = 0.58;
 
 export function momentColors(colors: VenueColors, ground: Gradient): MomentColors {
-  const ink = colors.ticketInk ?? colors.ink;
   return {
     momentDim: colors.momentDim ?? darkestOf(ground),
-    ticketInk: ink,
-    ticketMuted: colors.ticketMuted ?? towardWhite(ink, MUTED_LIGHTEN),
-    ticketDash: colors.ticketDash ?? towardWhite(ink, DASH_LIGHTEN),
+    ticketDash: colors.ticketDash ?? towardWhite(colors.ink, DASH_LIGHTEN),
   };
 }
 

@@ -16,8 +16,6 @@ export const cync: Venue = {
       cupEdge: '#296B38',
       cupLip: 'rgba(150,220,160,0.35)',
       momentDim: '#07160C',
-      ticketInk: '#16201A',
-      ticketMuted: '#5C6B61',
       ticketDash: '#9AA59E',
     },
     gradients: {

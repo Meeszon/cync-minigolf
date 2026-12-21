@@ -36,14 +36,13 @@ export const TicketFace = memo(function TicketFace({
   used,
   children,
 }: TicketFaceProps) {
-  const { colors } = useTheme();
   const at = useMemo(() => placesOf(size), [size]);
   return (
     <>
       <Paper size={size} width={width} print={print} />
       {children}
       <View style={at.words}>
-        <ThemedText variant={size.name} color={colors.ticketInk} numberOfLines={1}>
+        <ThemedText variant={size.name} color={ticketColors.ink} numberOfLines={1}>
           {name}
         </ThemedText>
         <TicketLine line={line} gap={size.lineGap} />
@@ -100,7 +99,7 @@ const Paper = memo(function Paper({
 });
 
 function TicketLine({ line, gap }: { line: string; gap: number }) {
-  const { motion, colors } = useTheme();
+  const { motion } = useTheme();
   const reduceMotion = useReducedMotion();
   const { line: duration, lineFrom } = motion.orderMenu.ticket;
   return (
@@ -110,7 +109,7 @@ function TicketLine({ line, gap }: { line: string; gap: number }) {
         entering={enterFrom({ y: lineFrom, duration }, reduceMotion)}
         style={{ marginTop: gap }}
       >
-        <ThemedText variant="couponLine" color={colors.ticketMuted} numberOfLines={1}>
+        <ThemedText variant="couponLine" color={ticketColors.muted} numberOfLines={1}>
           {line}
         </ThemedText>
       </Animated.View>

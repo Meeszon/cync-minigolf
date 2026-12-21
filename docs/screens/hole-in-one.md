@@ -80,13 +80,15 @@ the bottom. On the 13 mini (35 shorter) the gap between the line and the buttons
   apart). Owner, 14 Dec: the dots go where you'd rip, fewer and bigger. The shadow has the notches
   and holes too (SVG layers that fall off as the blur does, `TicketPaper`), so through them you
   see the shaded ground, not a flat shadow. A 40 white cup centred on the stub. 18 right of the
-  stub, two lines centred: "Free drink" (display 700 26/30, `ticketInk`), 4 under it "Any drink, on
-  the house" (Lexend 13/18, `ticketMuted`). A 28 dashed circle (`ticketDash`), 16 from the right,
-  centred; the words stop 12 short of it. Owner, 15 Dec: the Hero pick from the prototypes.
+  stub, two lines centred: "Free drink" (display 700 26/30, `ticketColors.ink`), 4 under it "Any
+  drink, on the house" (Lexend 13/18, `ticketColors.muted`). A 28 dashed circle (`ticketDash`), 16
+  from the right, centred; the words stop 12 short of it. Owner, 15 Dec: the Hero pick from the prototypes.
 - The colours per venue (owner, 18 Dec; `theme/moment-colors.ts`, following the course's ground
-  where the venue has courses): the dim is the ground's darkest tone, the ticket's ink the venue's
-  `ink`, its muted line and dashed circle that ink taken 31% and 58% toward white. CYNC keeps the
-  walkthrough's (`#07160C`, i.e. `rgb(7,22,12)`; `#16201A`, `#5C6B61`, `#9AA59E`) in its config.
+  where the venue has courses): the dim is the ground's darkest tone, the dashed circle the venue's
+  `ink` taken 58% toward white. CYNC keeps the walkthrough's (`#07160C`, i.e. `rgb(7,22,12)`;
+  `#9AA59E`) in its config.
+- The ticket's words are one soft near-black on every venue and course (owner, 21 Dec;
+  `ticketColors` in `components/ticket/ticket-layout.ts`): the name `#1F2124`, the line `#64686D`.
 - "Hole in one!": white, no shadow, its box 123 (170) from the top, the letters 12 into it.
 - The line: "Order it now, or later from the Order tab." Lexend 15/21, 85% white,
   centred, 405 (452) from the top, 40 in from each side.
