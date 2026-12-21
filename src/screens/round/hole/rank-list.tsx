@@ -130,12 +130,7 @@ export const RankList = memo(function RankList({
         <View
           style={[styles.column, { width: round.valueWidth, paddingRight: round.valuePadRight }]}
         >
-          <ThemedText
-            variant="status"
-            color={theme.colors.textSecondary}
-            numberOfLines={1}
-            style={styles.columnText}
-          >
+          <ThemedText variant="status" color={theme.colors.textSecondary} style={styles.columnText}>
             {column}
           </ThemedText>
         </View>
