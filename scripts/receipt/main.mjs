@@ -27,10 +27,12 @@ const DEFAULT_METRO_PORT = 8081;
 let lastFreshCode = null;
 let onScreen = null;
 
+const randomDigit = (low, high) => String(low + Math.floor(Math.random() * (high - low + 1)));
+
 function freshCode() {
   let code;
   do {
-    code = deskCodeFrom(String(Math.floor(Math.random() * 1000)).padStart(3, '0'));
+    code = deskCodeFrom(randomDigit(1, 4) + randomDigit(0, 9) + randomDigit(0, 9));
   } while (code === lastFreshCode);
   lastFreshCode = code;
   return code;

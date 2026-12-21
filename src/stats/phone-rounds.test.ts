@@ -6,6 +6,7 @@ import type { PhoneRound } from './types';
 const round: Round = {
   id: 'round-1',
   joinCode: '4821',
+  venue: 'cync',
   course: {
     holes: [
       { number: 1, par: 2 },

@@ -73,6 +73,25 @@ describe('the desk round', () => {
     expect(controls.getStatus()).toMatchObject({ joinCode: '3115', playing: true });
   });
 
+  it("is at the venue its code's first digit names, with that venue's courses", async () => {
+    const holes = [{ number: 1, par: 2 }];
+    const parCourses = [
+      { id: 'fern', holes },
+      { id: 'slate', holes },
+    ];
+    const { service } = createSimulator({
+      scheduler: createManualScheduler(),
+      deskRound: desk,
+      courses: (venue) => (venue === 'par' ? parCourses : []),
+    });
+    const par = (await joinAs(service, '2002')).session.round;
+    expect(par).toMatchObject({ venue: 'par', courses: parCourses });
+    const cync = (await joinAs(service, '1234')).session.round;
+    expect(cync.venue).toBe('cync');
+    expect(cync.courses).toBeUndefined();
+    await expect(service.join('5005', 'me')).resolves.toEqual({ ok: false, reason: 'wrongCode' });
+  });
+
   it('leaves a round started from the dev tools paused', async () => {
     const { service, controls } = setup();
     const round = controls.startRound({ seed: 3 });

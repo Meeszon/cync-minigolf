@@ -15,6 +15,7 @@ function roundOf(balls: number, pars: number[]): Round {
   return {
     id: 'round-1',
     joinCode: '1234',
+    venue: 'cync',
     course: { holes: pars.map((par, i) => ({ number: i + 1, par })) },
     balls: colours.slice(0, balls).map((c) => ({ id: c.toLowerCase(), colorName: c })),
   };

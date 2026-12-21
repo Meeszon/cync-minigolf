@@ -6,6 +6,7 @@ import {
   type Round,
   type StrokeEvent,
 } from '@/domain';
+import type { VenueId } from '@/venue/types';
 
 import { courseFor, type HoleCount } from './course';
 import { deskCodeFrom } from './desk-code';
@@ -69,7 +70,12 @@ function notADeskCode(code: string): string {
   return code === desk ? desk.slice(0, 3) + ((Number(desk[3]) + 1) % 10) : code;
 }
 
-export function simulatedRound(seed: number, ballCount: number, holes: HoleCount = 18): Round {
+export function simulatedRound(
+  seed: number,
+  ballCount: number,
+  holes: HoleCount = 18,
+  venue: VenueId = 'cync',
+): Round {
   const random = createRandom(seed ^ 0x5eed);
   const count = Math.min(6, Math.max(2, Math.round(ballCount)));
   const drawn = String(random.int(0, 9999)).padStart(4, '0');
@@ -78,7 +84,7 @@ export function simulatedRound(seed: number, ballCount: number, holes: HoleCount
     .shuffle(ballColors)
     .slice(0, count)
     .map((color) => ({ id: color.name.toLowerCase(), colorName: color.name }));
-  return { id: `round-${seed}`, joinCode, course: courseFor(holes), balls };
+  return { id: `round-${seed}`, joinCode, venue, course: courseFor(holes), balls };
 }
 
 export function autoplayScript(options: {

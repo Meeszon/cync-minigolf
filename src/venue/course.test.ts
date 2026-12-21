@@ -39,6 +39,7 @@ describe('courses', () => {
     const round = {
       id: 'round-1',
       joinCode: '1',
+      venue: 'par' as const,
       course: slate,
       courses: [fern, slate],
       balls: [],

@@ -1,3 +1,5 @@
+import type { VenueId } from '@/venue/types';
+
 export type BallId = string;
 
 interface Hole {
@@ -20,6 +22,7 @@ export interface Ball {
 export interface Round {
   id: string;
   joinCode: string;
+  venue: VenueId;
   course: Course;
   courses?: readonly Course[];
   balls: readonly Ball[];

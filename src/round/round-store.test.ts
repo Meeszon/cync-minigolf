@@ -52,6 +52,7 @@ function fakeService(round: Round) {
 const fakeRound: Round = {
   id: 'round-1',
   joinCode: '4321',
+  venue: 'cync',
   course: {
     holes: [
       { number: 1, par: 2 },

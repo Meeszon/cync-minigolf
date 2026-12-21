@@ -10,7 +10,8 @@ import { useOpenStats } from '@/navigation/use-open-stats';
 import { useOrderCover } from '@/navigation/use-order-cover';
 import { useOrder } from '@/order/app-order';
 import { roundStore, useRound } from '@/round/app-round';
-import { useTheme } from '@/theme/theme-provider';
+import { useVenueStore } from '@/venue/venue-store';
+import { venues } from '@/venue/venues';
 import { courseStore } from '@/venue/app-course';
 
 import type { JoinScreenProps } from './join-screen';
@@ -38,7 +39,7 @@ export function useJoinRoute(): JoinRoute {
     if (result !== 'joined') joiningHere.current = false;
     return result;
   }, []);
-  const venue = useTheme().venue;
+  const venue = venues[useVenueStore((s) => s.venueId)];
   const pickFirst = firstPickRoute(venue);
   const onJoined = useCallback(() => glide.go(1, () => router.push(pickFirst)), [glide, pickFirst]);
   const couponWaits = useOrder((s) => s.coupons.length > 0);

@@ -1,4 +1,5 @@
 import type { BallId, GameState, Round, RoundEvent } from '@/domain';
+import type { VenueId } from '@/venue/types';
 
 import type { SensorEvent } from './autoplay';
 import type { HoleCount } from './course';
@@ -11,9 +12,11 @@ const SENSED = new Set<RoundEvent['type']>(['ballAtTee', 'stroke', 'ballHoled'])
 export class SimulatorControls {
   constructor(private readonly simulator: Simulator) {}
 
-  startRound(options: { seed?: number; ballCount?: number; holes?: HoleCount } = {}): Round {
-    const seed = options.seed ?? randomSeed();
-    return this.simulator.start(seed, options.ballCount ?? 4, { holes: options.holes });
+  startRound(
+    options: { seed?: number; ballCount?: number; holes?: HoleCount; venue?: VenueId } = {},
+  ): Round {
+    const { seed = randomSeed(), ballCount = 4, holes, venue } = options;
+    return this.simulator.start(seed, ballCount, { holes, venue });
   }
 
   play(speed: AutoplaySpeed) {

@@ -13,6 +13,7 @@ const slate = { id: 'slate', holes };
 const parRound = (id: string, joinCode: string): Round => ({
   id,
   joinCode,
+  venue: 'par',
   course: fern,
   courses: [fern, slate],
   balls: [{ id: 'red', colorName: 'Red' }],

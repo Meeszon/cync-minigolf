@@ -17,6 +17,7 @@ function finished(cards: number[][], named = names) {
   const round: Round = {
     id: 'round-1',
     joinCode: '1234',
+    venue: 'cync',
     course: { holes: cards[0].map((_, i) => ({ number: i + 1, par: 3 })) },
     balls: colours.slice(0, cards.length).map((c) => ({ id: c.toLowerCase(), colorName: c })),
   };

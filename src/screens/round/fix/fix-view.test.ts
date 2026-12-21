@@ -14,6 +14,7 @@ import {
 const round: Round = {
   id: 'round-1',
   joinCode: '1234',
+  venue: 'cync',
   course: {
     holes: [
       { number: 1, par: 2 },

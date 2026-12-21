@@ -19,7 +19,7 @@ export const roundStore = createRoundStore({
   service: backend.roundService({
     storage: AsyncStorage,
     strokeCap: venueRules().strokeCap,
-    courses: () => roundCourses(venue()),
+    courses: (id) => roundCourses(venues[id]),
     pickedCourse,
   }),
   storage: AsyncStorage,

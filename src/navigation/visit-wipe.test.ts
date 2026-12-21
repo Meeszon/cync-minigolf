@@ -10,10 +10,12 @@ import { setupSimulator } from '@/round/testing/simulator-setup';
 import { PHONE_ROUNDS_KEY, createStatsStore } from '@/stats/stats-store';
 import { settle } from '@/testing/settle';
 import { COURSE_KEY, createCourseStore } from '@/venue/course-store';
+import type { VenueId } from '@/venue/types';
 
-import { wipeVisit } from './visit-wipe';
+import { VISIT_VENUE_KEY, followVisitVenue, wipeVisit } from './visit-wipe';
 
 const visa = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
+const empty = { cart: [], cards: [], tab: null, table: null, coupons: [] };
 
 function setup() {
   const { service, controls, round, scheduler } = setupSimulator({ ballCount: 2 });
@@ -33,41 +35,51 @@ function setup() {
     });
     followRound(orders, rounds, () => true);
     followCourse(rounds, courses);
-    return { courses, rounds, orders, stats };
+    return { courses, rounds, orders, stats, storage };
   };
   return { launch, controls, round, scheduler, storage };
 }
 
+type Visit = ReturnType<ReturnType<typeof setup>['launch']>;
+
+async function holdTabAndCoupon(
+  { rounds, orders }: Visit,
+  { controls, scheduler }: ReturnType<typeof setup>,
+) {
+  const ball = rounds.getState().round!.balls[0].id;
+  await rounds.getState().claimBall(ball);
+  await rounds.getState().setEnteredRound(true);
+  controls.sense({ type: 'ballAtTee', hole: 1, ball });
+  controls.sense({ type: 'ballHoled', hole: 1, ball });
+  await orders.getState().addCard(visa);
+  orders.getState().setTable(12);
+  orders.getState().add('fries');
+  const placed = orders.getState().place();
+  scheduler.runAll();
+  await placed;
+}
+
 describe('a new visit', () => {
   it('forgets the round, the order, the coupon, the course pick and the finished rounds, also after a relaunch', async () => {
-    const { launch, controls, round, scheduler, storage } = setup();
-    const { courses, rounds, orders, stats } = launch();
+    const simulator = setup();
+    const { round, storage, launch } = simulator;
+    const visit = launch();
+    const { courses, rounds, orders, stats } = visit;
     await orders.ready;
     await rounds.getState().join(round.joinCode);
-    const ball = round.balls[0].id;
-    await rounds.getState().claimBall(ball);
-    await rounds.getState().setEnteredRound(true);
     courses.getState().pick('slate');
     const now = Date.now();
     await stats.keep(
       { id: 'earlier', venueId: 'cync', joinCode: '1111', endedAt: now, players: [] },
       now,
     );
-    controls.sense({ type: 'ballAtTee', hole: 1, ball });
-    controls.sense({ type: 'ballHoled', hole: 1, ball });
-    await orders.getState().addCard(visa);
-    orders.getState().setTable(12);
-    orders.getState().add('fries');
-    const placed = orders.getState().place();
-    scheduler.runAll();
-    await placed;
+    await holdTabAndCoupon(visit, simulator);
     orders.getState().add('cola');
     expect(orders.getState()).toMatchObject({ table: 12, coupons: [{ joinCode: round.joinCode }] });
 
-    await wipeVisit({ rounds, orders, courses, stats });
+    await wipeVisit(visit);
     await settle();
 
-    const empty = { cart: [], cards: [], tab: null, table: null, coupons: [] };
     expect(rounds.getState()).toMatchObject({ joinStatus: 'idle', joinCode: null, game: null });
     expect(orders.getState()).toMatchObject(empty);
     expect(courses.getState()).toMatchObject({ courseId: null, roundId: null });
@@ -85,5 +97,37 @@ describe('a new visit', () => {
     expect(next.orders.getState()).toMatchObject(empty);
     expect(next.courses.getState().courseId).toBeNull();
     expect(next.stats.getState().phoneRounds).toEqual([]);
+  });
+});
+
+describe('joining a round', () => {
+  const joinAt = async ({ rounds }: Visit, simulator: ReturnType<typeof setup>, venue: VenueId) => {
+    const { joinCode } = simulator.controls.startRound({ ballCount: 2, venue });
+    await rounds.getState().leave();
+    await rounds.getState().join(joinCode);
+    await settle();
+  };
+
+  it("wears the round's venue, keeps the tab and coupon at the same venue and wipes them at another", async () => {
+    const simulator = setup();
+    const visit = simulator.launch();
+    const worn: VenueId[] = [];
+    followVisitVenue(visit, (venue) => worn.push(venue));
+    await visit.orders.ready;
+
+    await joinAt(visit, simulator, 'par');
+    await holdTabAndCoupon(visit, simulator);
+    await joinAt(visit, simulator, 'par');
+    expect(visit.orders.getState().tab).not.toBeNull();
+    expect(visit.orders.getState().coupons).not.toHaveLength(0);
+
+    await joinAt(visit, simulator, 'tapins');
+    expect(visit.orders.getState()).toMatchObject(empty);
+    expect(visit.rounds.getState()).toMatchObject({
+      joinStatus: 'joined',
+      round: { venue: 'tapins' },
+    });
+    expect(worn).toEqual(['par', 'par', 'tapins']);
+    expect(simulator.storage.data.get(VISIT_VENUE_KEY)).toBe('tapins');
   });
 });

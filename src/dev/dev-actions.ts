@@ -14,6 +14,7 @@ import { courseTee, liveStrokes } from './turn-controls';
 const REPLAY_DELAY_MS = 900;
 
 const store = () => roundStore.getState();
+const stripVenue = () => useVenueStore.getState().venueId;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function sense(events: readonly SensorEvent[]) {
@@ -27,13 +28,13 @@ interface NewRound {
 
 export async function joinNewRound(setup: NewRound) {
   await store().leave();
-  const round = simulatorControls.startRound(setup);
+  const round = simulatorControls.startRound({ ...setup, venue: stripVenue() });
   await store().join(round.joinCode);
 }
 
 export async function startRoundOnly(setup: NewRound): Promise<string> {
   await store().leave();
-  return simulatorControls.startRound(setup).joinCode;
+  return simulatorControls.startRound({ ...setup, venue: stripVenue() }).joinCode;
 }
 
 export async function resetRound() {

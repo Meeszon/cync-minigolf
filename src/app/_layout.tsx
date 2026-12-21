@@ -17,8 +17,9 @@ import { paintPage, removePageSplash } from '@/components/screen/page-splash';
 import { SafeArea } from '@/components/screen/safe-area';
 import { DevTools } from '@/dev/dev-tools';
 import { reportError } from '@/monitoring/report-error';
+import { resumeVisit } from '@/navigation/new-visit';
 import { openLaunchLink } from '@/navigation/open-launch-link';
-import { roundStore, useRound } from '@/round/app-round';
+import { useRound } from '@/round/app-round';
 import { OrderLayer } from '@/screens/order/order-layer';
 import { useLoadedVenue } from '@/theme/fonts/use-loaded-venue';
 import { ThemeProvider } from '@/theme/theme-provider';
@@ -82,7 +83,7 @@ export default function RootLayout() {
   }, [venueId]);
 
   useEffect(() => {
-    void openLaunchLink().finally(() => roundStore.getState().resume());
+    void openLaunchLink().finally(resumeVisit);
   }, []);
 
   useEffect(() => {

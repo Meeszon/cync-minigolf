@@ -19,6 +19,7 @@ const slate: Course = {
 const round: Round = {
   id: 'round-1',
   joinCode: '1234',
+  venue: 'cync',
   course: fern,
   courses: [fern, slate],
   balls: [

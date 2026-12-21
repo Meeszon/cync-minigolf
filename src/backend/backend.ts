@@ -2,11 +2,12 @@ import type { Course, CourseId } from '@/domain';
 import type { OrderService, RedeemCoupon } from '@/order/types';
 import type { KeyValueStorage, RoundService } from '@/round';
 import type { StatsService } from '@/stats/types';
+import type { VenueId } from '@/venue/types';
 
 export interface RoundServiceSetup {
   storage: KeyValueStorage;
   strokeCap: number;
-  courses: () => readonly Course[];
+  courses: (venue: VenueId) => readonly Course[];
   pickedCourse: () => CourseId | null;
 }
 
