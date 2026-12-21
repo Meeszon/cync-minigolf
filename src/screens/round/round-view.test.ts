@@ -3,6 +3,7 @@ import { gameState, type BallId, type Round, type RoundEvent } from '@/domain';
 import { navLabel, roundView } from './round-view';
 
 const round: Round = {
+  id: 'round-1',
   joinCode: '1234',
   course: {
     holes: [

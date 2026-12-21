@@ -1,4 +1,4 @@
-import type { BallId } from '@/domain';
+import type { BallId, CouponId } from '@/domain';
 import type { SendResult } from '@/round';
 
 export type Cents = number;
@@ -100,13 +100,14 @@ export interface OrderService {
   ): () => void;
 }
 
-export type RedeemCoupon = (joinCode: string) => Promise<SendResult>;
+export type RedeemCoupon = (coupons: readonly CouponId[]) => Promise<SendResult>;
 
 export interface OrderRound {
   hole: number;
 }
 
 export interface OrderCoupon {
+  id: CouponId;
   joinCode: string;
 }
 

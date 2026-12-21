@@ -89,19 +89,12 @@ export async function couponHoleInOne(): Promise<boolean> {
   couponBusy = true;
   try {
     setCouponFeature(true);
-    const code = simulatorControls.getStatus()?.joinCode;
-    if (!code) return false;
-    let settle = 0;
-    if (simulatorControls.takeBackCoupon() && store().joinStatus === 'joined') {
-      await store().join(code);
-      settle = REPLAY_DELAY_MS;
-    }
+    if (!simulatorControls.getStatus()) return false;
     const tee = turnTee();
     if (tee.length > 0) {
       sense(tee);
-      settle = Math.max(settle, LANDING_MS);
+      await wait(LANDING_MS);
     }
-    await wait(settle);
     const now = store().game;
     const ball = now?.activeBall;
     const hole = now?.currentHole;

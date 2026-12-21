@@ -175,7 +175,7 @@ function StripBar({ screen, onFold }: { screen: StripScreen; onFold: () => void 
         </DevText>
         <DevText size={10} mono color={devColors.secondary} numberOfLines={1}>
           {sim
-            ? `${sim.joinCode} · cpn ${sim.coupon} · ${sim.playing ? `▶${sim.speed}×` : '❚❚'}`
+            ? `${sim.joinCode} · cpn ${sim.coupons.waiting}/${sim.coupons.redeemed} · ${sim.playing ? `▶${sim.speed}×` : '❚❚'}`
             : 'no simulated round'}
         </DevText>
       </View>

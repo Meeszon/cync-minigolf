@@ -9,6 +9,7 @@ import { ReturnBallsScreen } from './return-balls-screen';
 jest.mock('@/components/ball', () => ({ FlatBall: () => null, useBallArt: () => null }));
 
 const round: Round = {
+  id: 'round-1',
   joinCode: '1234',
   course: { holes: [{ number: 1, par: 3 }] },
   balls: [

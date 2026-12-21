@@ -30,15 +30,19 @@ describe('the cart', () => {
       count: 2,
     });
     expect(cartMoney({ ...state, cart })).toBe(money);
-    expect(cartMoney({ ...state, coupon: { joinCode: '1234' } }).freeItem).toBe('cola');
+    expect(cartMoney({ ...state, coupon: { id: 'c1', joinCode: '1234' } }).freeItem).toBe('cola');
     expect(cartMoney({ ...state, taxPercent: () => 0 }).tax).toBe(0);
   });
 });
 
 describe('the cart total with the coupon', () => {
   const totalOf = (cart: OrderLine[], coupon: boolean) =>
-    cartMoney({ menu, cart, coupon: coupon ? { joinCode: '1234' } : null, taxPercent: () => 8 })
-      .total;
+    cartMoney({
+      menu,
+      cart,
+      coupon: coupon ? { id: 'c1', joinCode: '1234' } : null,
+      taxPercent: () => 8,
+    }).total;
 
   it('covers one of the drink and charges the rest', () => {
     expect(totalOf([{ item: 'cola', count: 1 }], true)).toBe(0);

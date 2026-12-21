@@ -62,7 +62,7 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 - **Table icon** (designer): the design has none; ours is a plain drawn table.
 - **Payments** (backend): a fake checkout. Real card holding, declines and receipts by email need a payment provider and an EAS dev build. Only a card's brand, last four and expiry are kept on the phone; what is typed goes only to `OrderService.addCard`, the provider's seam.
 - **Delivery** (backend): an order counts as delivered after 9 s in the fake bar, one more hole played, or 90 min. The real bar should say so.
-- **Coupon after the round** (backend): a coupon left unused stays on the phone for the visit and is redeemed by the round's join code (`RoundService.redeemCoupon`). Join codes come back, so the real backend needs a lasting round or coupon id to redeem against.
+- **Coupon after the round** (backend): a coupon left unused stays on the phone for the visit and is redeemed by its lasting id (`RoundService.redeemCoupon(ids)`), the round's `id` and the holing's `seq`, since join codes come back. Built for the fake: the simulator gives every round its own `id` and keeps earlier rounds' coupons (redeemed or not) until Reset, so one stays valid after its round and across rounds on the same code. The real backend must give rounds a lasting id and redeem coupons from rounds that have ended.
 
 ## Results
 

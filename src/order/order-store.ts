@@ -125,7 +125,7 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
       setCoupon(coupon) {
         latestCoupon = coupon;
         const { coupon: last, placing } = get();
-        if (placing || last?.joinCode === coupon?.joinCode) return;
+        if (placing || last?.id === coupon?.id) return;
         if (!restored) touched.add('coupon');
         set({ coupon });
       },

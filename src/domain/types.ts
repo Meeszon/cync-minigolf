@@ -18,6 +18,7 @@ export interface Ball {
 }
 
 export interface Round {
+  id: string;
   joinCode: string;
   course: Course;
   courses?: readonly Course[];
@@ -80,6 +81,7 @@ interface RoundEndedEvent extends EventBase {
 
 interface CouponRedeemedEvent extends EventBase {
   type: 'couponRedeemed';
+  coupons: readonly CouponId[];
 }
 
 export type RoundEvent =
@@ -139,7 +141,10 @@ export interface HoleInOne {
   hole: number;
 }
 
+export type CouponId = string;
+
 export interface Coupon {
+  id: CouponId;
   ball: BallId;
   hole: number;
   redeemed: boolean;
@@ -159,7 +164,7 @@ export interface GameState {
   ranking: RankEntry[];
   settledRanking: RankEntry[];
   holesInOne: HoleInOne[];
-  coupon: Coupon | null;
+  coupons: Coupon[];
   ballsReturned: boolean;
 }
 

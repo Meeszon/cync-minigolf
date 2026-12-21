@@ -26,8 +26,9 @@ function couponOf(
   if (!couponOn) return null;
   const { joinStatus, joinCode, game } = state;
   if (joinStatus !== 'joined' || !joinCode || !game) return kept;
-  if (game.coupon && !game.coupon.redeemed) return { joinCode };
-  return kept?.joinCode === joinCode ? null : kept;
+  if (kept && !game.coupons.some((c) => c.id === kept.id)) return kept;
+  const waiting = game.coupons.find((c) => !c.redeemed);
+  return waiting ? { id: waiting.id, joinCode } : null;
 }
 
 export function followRound(

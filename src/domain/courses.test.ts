@@ -17,6 +17,7 @@ const slate: Course = {
   ],
 };
 const round: Round = {
+  id: 'round-1',
   joinCode: '1234',
   course: fern,
   courses: [fern, slate],
@@ -99,7 +100,7 @@ describe('several courses', () => {
     const events = sequence([...play('fern', 1, 'B', 0), tee('slate', 1, 'A')]);
     const game = gameState(round, events, rules);
     expect(game.holesInOne).toEqual([]);
-    expect(game.coupon).toEqual({ ball: 'B', hole: 1, redeemed: false });
+    expect(game.coupons).toMatchObject([{ ball: 'B', hole: 1, redeemed: false }]);
   });
 
   it('no longer moves once the round has ended', () => {

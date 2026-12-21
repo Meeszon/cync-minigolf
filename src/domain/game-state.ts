@@ -40,7 +40,7 @@ interface Fold {
   lastDone: (BallId | null)[];
   inPlay: (BallId | null)[];
   firstHoleOrder: BallId[];
-  coupon: Coupon | null;
+  coupons: Coupon[];
 }
 
 export function gameState(
@@ -59,16 +59,18 @@ export function gameState(
   });
   const game =
     cards[courses.findIndex((c) => c.id === id)]?.game ?? cardState(round, sorted, rules);
-  const earned = cards
-    .filter((card) => card.game.coupon)
-    .map(({ game: { coupon }, onCard }) => ({
-      coupon: coupon!,
-      seq: onCard.find(
-        (e) => e.type === 'ballHoled' && e.ball === coupon!.ball && e.hole === coupon!.hole,
-      )!.seq,
-    }))
-    .sort((a, b) => a.seq - b.seq)[0];
-  return { ...game, coupon: earned?.coupon ?? null };
+  const coupons = cards
+    .flatMap(({ game: { coupons }, onCard }) =>
+      coupons.map((coupon) => ({
+        coupon,
+        seq: onCard.find(
+          (e) => e.type === 'ballHoled' && e.ball === coupon.ball && e.hole === coupon.hole,
+        )!.seq,
+      })),
+    )
+    .sort((a, b) => a.seq - b.seq)
+    .map(({ coupon }) => coupon);
+  return { ...game, coupons };
 }
 
 function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules): GameState {
@@ -104,7 +106,7 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
     lastDone: holes.map(() => null),
     inPlay: holes.map(() => null),
     firstHoleOrder: [],
-    coupon: null,
+    coupons: [],
   };
   const holeIndex = new Map(holes.map((h, i) => [h.number, i]));
   const lastIndex = holes.length - 1;
@@ -157,7 +159,9 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
       continue;
     }
     if (event.type === 'couponRedeemed') {
-      if (fold.coupon) fold.coupon.redeemed = true;
+      for (const coupon of fold.coupons) {
+        if (event.coupons.includes(coupon.id)) coupon.redeemed = true;
+      }
       continue;
     }
 
@@ -220,8 +224,9 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
         hole.sensed = Math.max(hole.sensed, 1);
         hole.holedFirstStroke = hole.strokes === 1;
         fold.lastDone[i] = event.ball;
-        if (hole.holedFirstStroke && !fold.coupon) {
-          fold.coupon = { ball: event.ball, hole: event.hole, redeemed: false };
+        if (hole.holedFirstStroke) {
+          const id = `${round.id}:${event.seq}`;
+          fold.coupons.push({ id, ball: event.ball, hole: event.hole, redeemed: false });
         }
       }
       hole.finish = 'holed';
@@ -309,7 +314,7 @@ function cardState(round: Round, events: readonly RoundEvent[], rules: GameRules
     ranking: rank(scores),
     settledRanking: rank(settledScores(scores)),
     holesInOne,
-    coupon: fold.coupon && { ...fold.coupon },
+    coupons: fold.coupons.map((coupon) => ({ ...coupon })),
     ballsReturned: fold.endedByService,
   };
 }

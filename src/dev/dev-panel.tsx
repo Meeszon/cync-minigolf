@@ -35,7 +35,7 @@ import {
   type DevOption,
 } from './dev-ui';
 import { simulatorControls } from './fake-controls';
-import { nameOf } from './format';
+import { couponCount, nameOf } from './format';
 import { OrderSection } from './order-section';
 import { RoundReadout } from './round-readout';
 import { liveStrokes, turnControls } from './turn-controls';
@@ -230,7 +230,10 @@ export function DevPanel() {
           ) : null}
         </DevSection>
 
-        <DevSection title="Hole in one · coupon" detail={`coupon ${sim?.coupon ?? 'none'}`}>
+        <DevSection
+          title="Hole in one · coupon"
+          detail={sim ? couponCount(sim.coupons) : 'no coupons'}
+        >
           <DevActions first>
             <DevAction
               tone="accent"
@@ -262,17 +265,20 @@ export function DevPanel() {
               }}
             />
           </DevActions>
-          <DevRow label="Coupon feature" detail="Off: a first hole in one without the coupon">
+          <DevRow label="Coupon feature" detail="Off: holes in one without the coupon">
             <DevSwitch
               accessibilityLabel="Coupon feature"
               value={couponOn}
               onChange={setCouponFeature}
             />
           </DevRow>
-          <DevRow label="Redeem it (another phone)" detail="Order's checkout on another phone">
+          <DevRow
+            label="Redeem one (another phone)"
+            detail="The oldest waiting, as Order's checkout on another phone"
+          >
             <DevAction
               label="Redeem"
-              disabled={sim?.coupon !== 'waiting'}
+              disabled={!sim?.coupons.waiting}
               onPress={() => simulatorControls.redeemCouponElsewhere()}
             />
           </DevRow>
@@ -345,7 +351,7 @@ function Summary() {
     ['hole', game?.currentHole != null ? String(game.currentHole) : '–'],
     ['live', game?.activeBall ? `${nameOf(game, game.activeBall)} (${liveStrokes(game)})` : '–'],
     ['status', game?.status ?? 'no round'],
-    ['coupon', sim?.coupon ?? '–'],
+    ['coupons', sim ? couponCount(sim.coupons) : '–'],
     ['auto', sim ? (sim.playing ? `${sim.speed}×` : 'paused') : '–'],
   ];
   return (

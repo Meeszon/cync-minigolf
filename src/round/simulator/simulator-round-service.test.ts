@@ -3,7 +3,6 @@ import { gameState, type RoundEvent } from '@/domain';
 import { createManualScheduler } from '../testing/manual-scheduler';
 import { collect, joinAs, setupSimulator } from '../testing/simulator-setup';
 import { createSimulator } from './create-simulator';
-import type { SimulatorControls } from './simulator-controls';
 
 const rules = { strokeCap: 9 };
 
@@ -142,54 +141,57 @@ describe('SimulatorRoundService', () => {
     });
   });
 
-  describe('the coupon', () => {
-    function aceFirstHole(
-      controls: SimulatorControls,
-      round: { balls: readonly { id: string }[] },
-    ) {
-      controls.sense({ type: 'ballAtTee', hole: 1, ball: round.balls[0].id });
-      controls.sense({ type: 'ballHoled', hole: 1, ball: round.balls[0].id });
+  describe('coupons', () => {
+    const refused = (reason: string) => ({ ok: false, reason });
+
+    async function twoAces() {
+      const setup = setupSimulator();
+      const { session } = await joinAs(setup.service, setup.round.joinCode);
+      const { events } = collect(session);
+      for (const { id: ball } of setup.round.balls.slice(0, 2)) {
+        setup.controls.sense({ type: 'ballAtTee', hole: 1, ball });
+        setup.controls.sense({ type: 'ballHoled', hole: 1, ball });
+      }
+      const coupons = () => gameState(setup.round, events, rules).coupons;
+      const [first, second] = coupons().map((c) => c.id);
+      return { ...setup, events, coupons, first, second };
     }
 
-    it('is turned down before a hole in one has earned it, and for another round', async () => {
-      const { service, controls, round } = setupSimulator();
-      await expect(service.redeemCoupon(round.joinCode)).resolves.toEqual({
-        ok: false,
-        reason: 'noCoupon',
-      });
-      aceFirstHole(controls, round);
-      await expect(service.redeemCoupon('0000')).resolves.toEqual({
-        ok: false,
-        reason: 'noCoupon',
-      });
+    it('redeems the coupons an order uses all or none, each once across phones', async () => {
+      const { service, events, coupons, first, second } = await twoAces();
+      await expect(service.redeemCoupon([])).resolves.toEqual(refused('noCoupon'));
+      await expect(service.redeemCoupon([second, 'unknown'])).resolves.toEqual(refused('noCoupon'));
+      await expect(service.redeemCoupon([first])).resolves.toEqual({ ok: true });
+      await expect(service.redeemCoupon([second, first])).resolves.toEqual(
+        refused('alreadyRedeemed'),
+      );
+      expect(coupons().map((c) => c.redeemed)).toEqual([true, false]);
+      await expect(service.redeemCoupon([second])).resolves.toEqual({ ok: true });
+      expect(events.filter((e) => e.type === 'couponRedeemed')).toHaveLength(2);
     });
 
-    it('is redeemed once per round, by the round’s code', async () => {
-      const { service, controls, round } = setupSimulator();
-      const { session } = await joinAs(service, round.joinCode);
-      const { events } = collect(session);
-      aceFirstHole(controls, round);
+    it('keeps a coupon after its round, when the same code opens another', async () => {
+      const { service, controls, storage, first, second } = await twoAces();
+      await service.redeemCoupon([first]);
+      controls.endRound('desk');
+      controls.startRound();
+      await service.flush();
 
-      await expect(service.redeemCoupon(round.joinCode)).resolves.toEqual({ ok: true });
-      await expect(service.redeemCoupon(round.joinCode)).resolves.toEqual({
-        ok: false,
-        reason: 'alreadyRedeemed',
-      });
-      expect(events.filter((e) => e.type === 'couponRedeemed')).toHaveLength(1);
-      expect(gameState(round, events, rules).coupon?.redeemed).toBe(true);
+      const relaunched = createSimulator({ scheduler: createManualScheduler(), storage });
+      await expect(relaunched.service.redeemCoupon([first])).resolves.toEqual(
+        refused('alreadyRedeemed'),
+      );
+      await expect(relaunched.service.redeemCoupon([second])).resolves.toEqual({ ok: true });
     });
 
-    it('lets the dev panel redeem it as another phone, once', async () => {
-      const { service, controls, round } = setupSimulator();
-      const { session } = await joinAs(service, round.joinCode);
-      const { events } = collect(session);
-      expect(controls.redeemCouponElsewhere()).toBe(false);
-      aceFirstHole(controls, round);
-      expect(controls.getStatus()?.coupon).toBe('waiting');
+    it('lets the dev panel redeem the oldest waiting one as another phone', async () => {
+      const { controls, coupons } = await twoAces();
+      expect(controls.getStatus()?.coupons).toEqual({ waiting: 2, redeemed: 0 });
+      expect(controls.redeemCouponElsewhere()).toBe(true);
+      expect(coupons().map((c) => c.redeemed)).toEqual([true, false]);
       expect(controls.redeemCouponElsewhere()).toBe(true);
       expect(controls.redeemCouponElsewhere()).toBe(false);
-      expect(controls.getStatus()?.coupon).toBe('redeemed');
-      expect(gameState(round, events, rules).coupon?.redeemed).toBe(true);
+      expect(controls.getStatus()?.coupons).toEqual({ waiting: 0, redeemed: 2 });
     });
   });
 
@@ -239,6 +241,7 @@ describe('SimulatorRoundService', () => {
       const result = await joinAs(relaunched.service, round.joinCode);
       const { events: after } = collect(result.session);
       expect(result.claimedBall).toBe(round.balls[1].id);
+      expect(result.session.round.id).toBe(round.id);
       expect(after).toEqual(before);
       expect(relaunched.controls.getStatus()).toMatchObject({ joinCode: round.joinCode, speed: 5 });
     });

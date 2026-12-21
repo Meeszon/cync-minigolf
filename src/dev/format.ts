@@ -22,6 +22,10 @@ export function nameOf(game: GameState, ball: string | null): string {
   return game.players.find((p) => p.ball === ball)?.name ?? ball;
 }
 
+export function couponCount({ waiting, redeemed }: { waiting: number; redeemed: number }): string {
+  return `${waiting} waiting · ${redeemed} redeemed`;
+}
+
 export function formatEvent(event: RoundEvent, game: GameState | null): string {
   const who = 'ball' in event ? (game ? nameOf(game, event.ball) : event.ball) : '';
   switch (event.type) {
@@ -42,6 +46,6 @@ export function formatEvent(event: RoundEvent, game: GameState | null): string {
     case 'roundEnded':
       return `#${event.seq} round ended`;
     case 'couponRedeemed':
-      return `#${event.seq} coupon redeemed`;
+      return `#${event.seq} ${event.coupons.length} coupon(s) redeemed`;
   }
 }

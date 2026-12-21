@@ -120,8 +120,14 @@ export function readOrder(
     saved.cards = cards;
     saved.cardId = (cards.find((card) => card.id === raw.cardId) ?? cards[0]).id;
   }
-  if (sameVisit && isRaw(raw.coupon) && typeof raw.coupon.joinCode === 'string') {
-    saved.coupon = { joinCode: raw.coupon.joinCode };
+  const coupon = raw.coupon;
+  if (
+    sameVisit &&
+    isRaw(coupon) &&
+    typeof coupon.id === 'string' &&
+    typeof coupon.joinCode === 'string'
+  ) {
+    saved.coupon = { id: coupon.id, joinCode: coupon.joinCode };
   }
   const tableMark = markFrom(raw.tableMark);
   if (isTable(raw.table) && tableMark && now - tableMark.at <= DAY_OVER) {

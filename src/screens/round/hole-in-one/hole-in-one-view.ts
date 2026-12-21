@@ -16,9 +16,8 @@ export function momentKind(
   hio: HoleInOne,
   features: Pick<VenueFeatures, 'coupon'>,
 ): MomentKind {
-  const { coupon } = game;
-  const earned = coupon !== null && coupon.ball === hio.ball && coupon.hole === hio.hole;
-  return features.coupon && earned && !coupon.redeemed ? 'coupon' : 'later';
+  const coupon = game.coupons.findLast((c) => c.ball === hio.ball && c.hole === hio.hole);
+  return features.coupon && coupon && !coupon.redeemed ? 'coupon' : 'later';
 }
 
 export function holdTurn(game: GameState, round: Round, hio: HoleInOne): GameState {

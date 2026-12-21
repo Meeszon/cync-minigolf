@@ -78,7 +78,7 @@ export function simulatedRound(seed: number, ballCount: number, holes: HoleCount
     .shuffle(ballColors)
     .slice(0, count)
     .map((color) => ({ id: color.name.toLowerCase(), colorName: color.name }));
-  return { joinCode, course: courseFor(holes), balls };
+  return { id: `round-${seed}`, joinCode, course: courseFor(holes), balls };
 }
 
 export function autoplayScript(options: {

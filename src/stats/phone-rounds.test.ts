@@ -4,6 +4,7 @@ import { keepRound, lastRound, phoneRoundOf } from './phone-rounds';
 import type { PhoneRound } from './types';
 
 const round: Round = {
+  id: 'round-1',
   joinCode: '4821',
   course: {
     holes: [

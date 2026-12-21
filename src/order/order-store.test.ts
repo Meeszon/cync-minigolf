@@ -7,7 +7,7 @@ import { ORDER_KEY, createOrderStore } from './order-store';
 import type { OrderRejection, OrderRequest, OrderService } from './types';
 
 const MINUTE = 60_000;
-const COUPON = { joinCode: '1234' };
+const COUPON = { id: 'c1', joinCode: '1234' };
 const visa = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
 const entry = { number: '5555 4444 3333 1111', expires: '09/29', cvc: '987', zip: '10001' };
 

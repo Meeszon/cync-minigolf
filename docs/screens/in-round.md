@@ -338,8 +338,8 @@ as the vs par numbers. The ranking itself (`game.ranking`) is for Results and Sc
 
 A new entry in `game.holesInOne` while this screen is showing the hole plays the Hole in one
 moment over the screen (docs/screens/hole-in-one.md). The hole opens under the ball and the ball
-drops in. The round's first one also gets the coupon; a later one gets "Hole in one!" in the
-venue's text colour. The screen holds the turn on that ball, in the spot, until the moment passes it on, and then
+drops in. Each one also gets its coupon (with the venue's coupon off, or its coupon already used,
+"Hole in one!" in the venue's text colour instead). The screen holds the turn on that ball, in the spot, until the moment passes it on, and then
 the dial rolls as on any turn (the next ball is usually awaited: 6a). A hole in one from a ball
 that was still awaited (the tee missed it) first rolls it in, and the moment starts once it is
 still. A relaunch does not replay old ones.

@@ -36,7 +36,13 @@ describe('courses', () => {
 
   it('grounds the app on the round’s course while in one, else on the pick', () => {
     const [fern, slate] = roundCourses(par);
-    const round = { joinCode: '1', course: slate, courses: [fern, slate], balls: [] };
+    const round = {
+      id: 'round-1',
+      joinCode: '1',
+      course: slate,
+      courses: [fern, slate],
+      balls: [],
+    };
     expect(groundCourse(round, 'fern')).toBe('slate');
     expect(groundCourse(null, 'fern')).toBe('fern');
     expect(groundCourse({ ...round, course: { holes: [] } }, 'fern')).toBe('fern');

@@ -50,6 +50,7 @@ function fakeService(round: Round) {
 }
 
 const fakeRound: Round = {
+  id: 'round-1',
   joinCode: '4321',
   course: {
     holes: [

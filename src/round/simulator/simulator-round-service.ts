@@ -1,5 +1,5 @@
 import type { FakeNetwork } from '@/backend/fake-network';
-import type { BallId } from '@/domain';
+import type { BallId, CouponId } from '@/domain';
 
 import { RECONNECT, backoffDelay } from '../backoff';
 import type {
@@ -45,16 +45,10 @@ export class SimulatorRoundService implements RoundService {
     return { ok: true, session: this.session(sim, phone), claimedBall: claimed?.[0] ?? null };
   }
 
-  async redeemCoupon(joinCode: string): Promise<SendResult> {
+  async redeemCoupon(coupons: readonly CouponId[]): Promise<SendResult> {
     await this.simulator.ready;
     if (!this.online) return { ok: false, reason: 'unreachable' };
-    const sim = this.simulator.sim;
-    if (!sim || sim.round.joinCode !== joinCode) return { ok: false, reason: 'noCoupon' };
-    const coupon = this.simulator.couponOf(sim);
-    if (coupon === 'none') return { ok: false, reason: 'noCoupon' };
-    if (coupon === 'redeemed') return { ok: false, reason: 'alreadyRedeemed' };
-    this.simulator.emit(sim, { type: 'couponRedeemed' });
-    return { ok: true };
+    return this.simulator.redeemCoupons(coupons);
   }
 
   flush(): Promise<void> {

@@ -4,11 +4,12 @@ Hole in one is not a screen of its own. It is a moment that plays over In round
 (`/round`, the hole view) when a ball holes in one. The hole opens under the live ball, and the
 ball looks down into it, looks back at you and drops in. Then one of two things happens:
 
-- **The round's first hole in one (the coupon).** The screen dims and a free-drink ticket rises
+- **A hole in one with its coupon.** Every hole in one earns a coupon. The screen dims and a free-drink ticket rises
   out of the hole, which shuts under it. "Hole in one!" bounces up over it. "Keep playing" drops
   the ticket into the Order tab; "Order your drink" opens Order with the ticket already in it. The
   turn passes.
-- **Any later one.** "Hole in one!" bounces up in the venue's text colour where the ball was, with
+- **One without the coupon** (the venue has the coupon off, or its coupon is already used; called a
+  later one). "Hole in one!" bounces up in the venue's text colour where the ball was, with
   "Alex aced hole 7" under it. 2.2 s later it goes, and the turn passes.
 
 Sources: the App walkthrough, `Scr_ns` (its markup at `data-hiottl`, the coupon, the buttons
@@ -25,21 +26,22 @@ The screen counts nothing. Every value comes from `gameState` (`src/domain`); th
 | On screen | From |
 |---|---|
 | That a hole in one happened | a new entry in `game.holesInOne` (ball and hole), seen once (`unseenHolesInOne`). A fix that takes one away and gives it back does not play it again. Those already there as the screen comes in (a relaunch) are never played. |
-| First (coupon) or later | `momentKind`. The coupon plays for the hole in one that earned `game.coupon` (the round's first), while the venue has the coupon (`features.coupon`, with any dev override) and no phone has used it. Anything else is a later one. |
+| Coupon or later | `momentKind`, by the hole in one's own coupon in `game.coupons`: the coupon plays while the venue has the coupon (`features.coupon`, with any dev override) and no phone has used that coupon. Anything else is a later one. |
 | The ball, its colours | its seat in `round.balls`; `colorsOf(colorName)`: `print` (the logo colour: the ball and the ticket's stub), `fill` (lighter: the ripples). No text takes the player's colour. |
 | The name, "<name> aced hole N" | `game.players` (the colour name if none), the hole in one's hole |
 | The print on the ball | "1" (a hole in one is one stroke) |
 | The Order tab's dot | `couponBadge`: the order store keeps a coupon (`coupon`, as on Join and Stats: this round's unused one, or one kept from an earlier round), and the venue has Order. Not while a coupon moment is playing or queued, until its ticket lands in the tab. |
 | The turn while it plays | `holdTurn`. The screen shows the game with the turn held on the ball that holed, on that hole: its 1 on the ball, its row the live one, the hole number and the list as they were. It lets go when the moment passes the turn. Everything else goes on underneath (other balls' strokes, names, fixes). |
 
-**The coupon in the domain.** `game.coupon` (`{ ball, hole, redeemed }`) is given by the round's
-first hole in one and stays given, even when a fix later takes that hole in one away (the drink
-is not taken back). A `couponRedeemed` event uses it. The round service sends one with
-`redeemCoupon()`, and it is turned down with `noCoupon` (none earned) or `alreadyRedeemed`.
-**Once per round** means once across every phone in the round: the event goes into the round's
-log, so every phone sees the coupon used and hides its dot. In the simulator the dev panel's
-"Redeem it (another phone)" sends the event as another phone. Redeeming happens in Order's
-checkout (M2), so M1 has no button for it.
+**Coupons in the domain.** `game.coupons` (`{ id, ball, hole, redeemed }`, in the order they
+happened) gets one coupon per hole in one, with no cap. Each stays given, even when a fix later
+takes its hole in one away (the drink is not taken back). Its `id` is lasting and the same on every
+phone (the round's `id` and the holing's `seq`). A `couponRedeemed` event names the coupons it
+uses. The round service sends one with `redeemCoupon(ids)`, all or none: turned down with
+`noCoupon` if any is unknown, `alreadyRedeemed` if any was used. **Once** means once across every
+phone in the round: the event goes into the round's log, so every phone sees the coupon used. In
+the simulator the dev panel's "Redeem one (another phone)" uses the oldest waiting coupon as
+another phone. Redeeming happens in Order's checkout.
 
 ## Layout
 
@@ -97,7 +99,7 @@ the bottom. On the 13 mini (35 shorter) the gap between the line and the buttons
 
 ## States
 
-### 1. The first hole in one, with the coupon
+### 1. A hole in one with its coupon
 
 The coupon kind plays as described above. The buttons take a tap once the ticket has landed.
 Either one passes the turn. "Keep playing" drops the ticket into the Order tab (whose dot pops).
@@ -113,9 +115,9 @@ and Fix a score does not open. Before the ticket has landed, a tap on it does no
 
 ### 3. The coupon feature off
 
-With the venue's coupon off (`features.coupon`, or the dev panel's "Coupon feature off"), the
-first hole in one plays as a later one: the title in the venue's text colour, no ticket, no dot. The
-domain still records `game.coupon`, so switching the feature back on mid-round shows the dot.
+With the venue's coupon off (`features.coupon`, or the dev panel's "Coupon feature off"), every
+hole in one plays as a later one: the title in the venue's text colour, no ticket, no dot. The
+domain still records `game.coupons`, so switching the feature back on mid-round shows the dot.
 
 ### 4. Two in quick succession
 
@@ -123,8 +125,7 @@ The moments queue (`moments` in `hole-in-one-view.ts`) and play one at a time. W
 plays, the second ball's hole in one is already in the game. The screen holds the turn on the
 first ball. As the first passes the turn, the hold moves to the second ball, which rolls onto the
 tee as the live ball with its 1 on it. Its moment starts once the first is over and the dial has
-the second ball still. Only the hole in one that earned the coupon plays it, so a second one is
-always a later one.
+the second ball still. Each plays its own coupon.
 
 ### 5. On the last hole, or as the round ends
 
@@ -146,8 +147,7 @@ it yet (`missedPlays`). Only the latest missed one is kept, so at most one plays
 are seen. A moment queued but not started when a page covers the round counts as missed too.
 While a missed one may still play, the turn is held on it (`holdTurn`), so on coming back the
 dial does not roll back to it (with Fix a score open the dial shows it held). Its kind is decided
-as it plays (a coupon redeemed meanwhile plays a later one). The dot shows meanwhile if it was
-the first. VoiceOver hears it in the row as usual: "hole in one, 1 stroke this hole".
+as it plays (a coupon redeemed meanwhile plays a later one). The dot shows meanwhile. VoiceOver hears it in the row as usual: "hole in one, 1 stroke this hole".
 
 Not after a reconnect: holes in one in the "Back online" catch-up (`useCatchingUp`), or in the
 rest of the round at once (`finishedAtOnce`), are seen and never played, and the catch-up drops a
@@ -155,10 +155,10 @@ missed one.
 
 ### 7. Redeeming the coupon
 
-Redeeming happens in Order's checkout (M2). Here, the dot goes as soon as any phone has used the
-coupon (the `couponRedeemed` event). If the coupon was already used when the hole in one comes in
-(possible only with a slow connection), it plays as a later one. Once per round across phones: see "The coupon in
-the domain".
+Redeeming happens in Order's checkout. Here, the dot goes as soon as any phone has used the
+last waiting coupon (the `couponRedeemed` event). If a hole in one's coupon was already used when
+it comes in (possible only with a slow connection), it plays as a later one. Once across phones:
+see "Coupons in the domain".
 
 ### 8. Reduce Motion
 
@@ -254,15 +254,15 @@ nothing lands (DECISIONS, Haptics in round).
 
 ## Reaching each state (dev panel and dev strip)
 
-The dev strip (on every screen) has Hole in one, Coupon HIO (forces the coupon version, taking back an earlier coupon), Last turn, Coupon and Redeem on the round and does not cover the round, so a moment plays while you watch; its Replay rewinds to just before the last hole in one and plays it again (anything after it is lost).
+The dev strip (on every screen) has Hole in one, Coupon HIO (a hole in one with the coupon feature switched on), Last turn, Coupon and Redeem on the round and does not cover the round, so a moment plays while you watch; its Replay rewinds to just before the last hole in one and plays it again (anything after it is lost).
 
 Start a round: Dev panel › Round › 2–6 › Join a new simulated round, then go through Pick your
 ball, Your name, Your group and Join the round. Then use Sensors · turn › Ball on tee 1, and pause
 autoplay.
 
-- **First, with the coupon:** Hole in one · coupon › Hole in one, on a live ball with no strokes. It is the
-  round's first, so it plays the coupon. Tap either button.
-- **A later one:** after the first, Hole in one · coupon › Hole in one again on a later turn.
+- **With the coupon:** Hole in one · coupon › Hole in one, on a live ball with no strokes. Every
+  hole in one plays the coupon. Tap either button.
+- **A later one:** as The coupon feature off (below).
 - **The coupon feature off:** Hole in one · coupon › Coupon feature (switch off), then a new round, then Hole in one · coupon › Hole
   in one.
 - **Two in quick succession:** Hole in one · coupon › Two holes in one. The live ball and the next ball both

@@ -108,7 +108,7 @@ export function createFakeOrderService({
       const charged = await charge(money.total);
       if (charged !== 'paid') return { ok: false, reason: charged };
       if (coupon) {
-        const redeemed = await redeemCoupon(coupon.joinCode);
+        const redeemed = await redeemCoupon([coupon.id]);
         if (!redeemed.ok) {
           const used = redeemed.reason === 'noCoupon' || redeemed.reason === 'alreadyRedeemed';
           return { ok: false, reason: used ? 'couponUsed' : 'unreachable' };

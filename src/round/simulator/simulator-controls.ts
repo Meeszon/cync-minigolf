@@ -1,9 +1,9 @@
-import type { BallId, GameState, Round, RoundEvent } from '@/domain';
+import type { BallId, GameState, Round } from '@/domain';
 
 import type { SensorEvent } from './autoplay';
 import type { HoleCount } from './course';
 import { randomSeed } from './random';
-import type { RoundEnding, Simulator, SimulatorStatus, UnsequencedEvent } from './simulator';
+import type { RoundEnding, Simulator, SimulatorStatus } from './simulator';
 import type { AutoplaySpeed } from './types';
 
 export class SimulatorControls {
@@ -43,9 +43,9 @@ export class SimulatorControls {
 
   redeemCouponElsewhere(): boolean {
     const sim = this.simulator.sim;
-    if (!sim || this.simulator.couponOf(sim) !== 'waiting') return false;
-    this.simulator.emit(sim, { type: 'couponRedeemed' });
-    return true;
+    const waiting = sim && this.simulator.game(sim).coupons.find((c) => !c.redeemed);
+    if (!waiting) return false;
+    return this.simulator.redeemCoupons([waiting.id]).ok;
   }
 
   playToLastTurn(): boolean {
@@ -91,26 +91,6 @@ export class SimulatorControls {
     if (at < 0) return null;
     this.simulator.replaceRound(sim, sim.events.slice(0, at));
     return { type: 'ballHoled', hole: last.hole, ball: last.ball };
-  }
-
-  takeBackCoupon(): boolean {
-    const sim = this.simulator.sim;
-    if (!sim || this.simulator.couponOf(sim) === 'none') return false;
-    const aces = new Set(this.simulator.game(sim).holesInOne.map((h) => `${h.ball}:${h.hole}`));
-    const events: UnsequencedEvent[] = [];
-    for (const event of sim.events) {
-      if (event.type === 'couponRedeemed') continue;
-      if (event.type === 'ballHoled' && aces.delete(`${event.ball}:${event.hole}`)) {
-        events.push({ type: 'stroke', hole: event.hole, ball: event.ball });
-        events.push({ type: 'stroke', hole: event.hole, ball: event.ball });
-      }
-      events.push(event);
-    }
-    this.simulator.replaceRound(
-      sim,
-      events.map((e, i) => ({ ...e, seq: i + 1 }) as RoundEvent),
-    );
-    return true;
   }
 
   endRound(how: RoundEnding) {

@@ -19,7 +19,7 @@ function setup() {
   const launch = () => {
     const rounds = createRoundStore({ service, storage: roundStorage, rules: { strokeCap: 9 } });
     const bar = createFakeOrderService({
-      redeemCoupon: (joinCode) => rounds.getState().redeemCoupon(joinCode),
+      redeemCoupon: (coupons) => rounds.getState().redeemCoupon(coupons),
       scheduler,
     });
     const orders = createOrderStore({
@@ -63,25 +63,30 @@ describe('following the round', () => {
     expect(orders.getState().round).toBeNull();
   });
 
-  it('has a coupon only while unused and with the feature on', async () => {
-    const { rounds, orders, features, refresh, mine, ace, round } = await playing();
+  it('offers the oldest unused coupon, with the feature on', async () => {
+    const { rounds, orders, features, refresh, mine, other, ace, round } = await playing();
     ace(mine, 1);
+    ace(other, 1);
+    const [first, second] = rounds.getState().game!.coupons.map((c) => c.id);
     features.coupon = false;
     refresh();
     expect(orders.getState().coupon).toBeNull();
     features.coupon = true;
     refresh();
-    expect(orders.getState().coupon).toEqual({ joinCode: round.joinCode });
-    await rounds.getState().redeemCoupon(round.joinCode);
+    expect(orders.getState().coupon).toEqual({ id: first, joinCode: round.joinCode });
+    await rounds.getState().redeemCoupon([first]);
+    expect(orders.getState().coupon).toEqual({ id: second, joinCode: round.joinCode });
+    await rounds.getState().redeemCoupon([second]);
     expect(orders.getState().coupon).toBeNull();
   });
 
   it('keeps an unused coupon after the round, to use from Join', async () => {
     const { rounds, orders, controls, scheduler, mine, ace, round } = await playing();
     ace(mine, 1);
+    const [coupon] = rounds.getState().game!.coupons;
     controls.endRound('desk');
     await rounds.getState().leave();
-    expect(orders.getState().coupon).toEqual({ joinCode: round.joinCode });
+    expect(orders.getState().coupon).toEqual({ id: coupon.id, joinCode: round.joinCode });
 
     await orders.getState().addCard(visa);
     orders.getState().setTable(12);
@@ -91,7 +96,7 @@ describe('following the round', () => {
     await expect(placed).resolves.toBe(true);
     expect(orders.getState().tab?.orders[0]).toMatchObject({ freeItem: 'cola' });
     expect(orders.getState().coupon).toBeNull();
-    expect(controls.getStatus()?.coupon).toBe('redeemed');
+    expect(controls.getStatus()?.coupons).toEqual({ waiting: 0, redeemed: 1 });
   });
 
   it('lets go of the table on the next tee', async () => {

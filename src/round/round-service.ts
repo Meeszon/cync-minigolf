@@ -1,4 +1,4 @@
-import type { BallId, CourseId, Round, RoundEvent, ScoreField } from '@/domain';
+import type { BallId, CouponId, CourseId, Round, RoundEvent, ScoreField } from '@/domain';
 
 export type PhoneId = string;
 
@@ -36,7 +36,7 @@ export interface RoundListener {
 export interface RoundService {
   join(code: string, phone: PhoneId): Promise<JoinResult>;
   // OPEN: Coupon after the round
-  redeemCoupon(joinCode: string): Promise<SendResult>;
+  redeemCoupon(coupons: readonly CouponId[]): Promise<SendResult>;
 }
 
 export interface RoundSession {

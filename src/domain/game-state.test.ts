@@ -2,6 +2,7 @@ import { gameState } from './game-state';
 import type { BallId, GameRules, GameState, Round, RoundEvent } from './types';
 
 const round: Round = {
+  id: 'round-1',
   joinCode: '1234',
   course: {
     holes: [
@@ -37,7 +38,7 @@ const joined = (ball: BallId): Unsequenced => ({ type: 'playerJoined', ball });
 const named = (ball: BallId, name: string): Unsequenced => ({ type: 'playerNamed', ball, name });
 const released = (ball: BallId): Unsequenced => ({ type: 'playerReleased', ball });
 const ended = (): Unsequenced => ({ type: 'roundEnded' });
-const redeemed = (): Unsequenced => ({ type: 'couponRedeemed' });
+const redeemed = (...coupons: string[]): Unsequenced => ({ type: 'couponRedeemed', coupons });
 
 const holeOut = (hole: number, ball: BallId, strokes: number): Unsequenced[] => [
   ...Array.from({ length: strokes }, () => stroke(hole, ball)),
@@ -61,6 +62,8 @@ const scoreOf = (state: GameState, ball: BallId) => state.scores.find((s) => s.b
 const holeOf = (state: GameState, ball: BallId, hole: number) =>
   scoreOf(state, ball).holes.find((h) => h.hole === hole)!;
 const playerOf = (state: GameState, ball: BallId) => state.players.find((p) => p.ball === ball)!;
+const couponsOf = (state: GameState) =>
+  state.coupons.map(({ ball, hole, redeemed }) => ({ ball, hole, redeemed }));
 
 const firstHole = [allAtTee(1), holeOut(1, 'A', 2), holeOut(1, 'B', 3), holeOut(1, 'C', 4)];
 
@@ -74,7 +77,7 @@ describe('gameState', () => {
       expect(state.currentHole).toBeNull();
       expect(state.upNext).toEqual([]);
       expect(state.holesInOne).toEqual([]);
-      expect(state.coupon).toBeNull();
+      expect(state.coupons).toEqual([]);
     });
 
     it('lists every ball as an unclaimed player named after its colour, in group order', () => {
@@ -597,36 +600,19 @@ describe('gameState', () => {
       expect(state.holesInOne).toEqual([]);
     });
 
-    it('counts a ball holed with no stroke recorded as a hole in one, with the coupon', () => {
+    it('counts a ball holed with no stroke recorded as a hole in one, with a coupon', () => {
       const state = play([allAtTee(1), holed(1, 'A')]);
       expect(holeOf(state, 'A', 1).holeInOne).toBe(true);
-      expect(state.coupon).toEqual({ ball: 'A', hole: 1, redeemed: false });
-    });
-
-    it('gives the round its coupon on the first one, and keeps it for later ones', () => {
-      const state = play([
-        allAtTee(1),
-        holeOut(1, 'C', 1),
-        holeOut(1, 'A', 1),
-        holeOut(1, 'B', 2),
-        allAtTee(2),
-        holeOut(2, 'B', 1),
-      ]);
-      expect(state.coupon).toEqual({ ball: 'C', hole: 1, redeemed: false });
-      expect(state.holesInOne).toEqual([
-        { ball: 'C', hole: 1 },
-        { ball: 'A', hole: 1 },
-        { ball: 'B', hole: 2 },
-      ]);
+      expect(couponsOf(state)).toEqual([{ ball: 'A', hole: 1, redeemed: false }]);
     });
 
     it('is not made by a fix to 1', () => {
       const state = play([firstHole, fix(1, 'B', 1)]);
       expect(holeOf(state, 'B', 1).holeInOne).toBe(false);
-      expect(state.coupon).toBeNull();
+      expect(state.coupons).toEqual([]);
     });
 
-    it('is taken away by a fix to more than 1, but a coupon given stays given', () => {
+    it('is taken away by a fix to more than 1, but its coupon stays given', () => {
       const state = play([
         allAtTee(1),
         holeOut(1, 'A', 1),
@@ -636,27 +622,57 @@ describe('gameState', () => {
       ]);
       expect(holeOf(state, 'A', 1).holeInOne).toBe(false);
       expect(state.holesInOne).toEqual([{ ball: 'B', hole: 1 }]);
-      expect(state.coupon).toEqual({ ball: 'A', hole: 1, redeemed: false });
+      expect(couponsOf(state)).toEqual([
+        { ball: 'A', hole: 1, redeemed: false },
+        { ball: 'B', hole: 1, redeemed: false },
+      ]);
     });
   });
 
-  describe('coupon', () => {
-    const aced = [allAtTee(1), holeOut(1, 'A', 1)];
+  describe('coupons', () => {
+    const aces = [
+      allAtTee(1),
+      holeOut(1, 'C', 1),
+      holeOut(1, 'A', 1),
+      holeOut(1, 'B', 2),
+      allAtTee(2),
+      holeOut(2, 'B', 1),
+    ];
 
-    it('is redeemed by any phone, once', () => {
-      const state = play([aced, redeemed(), redeemed()]);
-      expect(state.coupon).toEqual({ ball: 'A', hole: 1, redeemed: true });
+    it('are one per hole in one, in the order they happened', () => {
+      expect(couponsOf(play(aces))).toEqual([
+        { ball: 'C', hole: 1, redeemed: false },
+        { ball: 'A', hole: 1, redeemed: false },
+        { ball: 'B', hole: 2, redeemed: false },
+      ]);
     });
 
-    it('ignores a redemption before the coupon is earned', () => {
-      const state = play([allAtTee(1), redeemed(), holeOut(1, 'A', 1)]);
-      expect(state.coupon).toEqual({ ball: 'A', hole: 1, redeemed: false });
+    it('have ids of their own, the same on every phone', () => {
+      const events = sequence(aces);
+      const mine = gameState(round, events, rules).coupons;
+      const theirs = gameState(round, [...events].reverse().concat(events), rules).coupons;
+      expect(theirs).toEqual(mine);
+      expect(new Set(mine.map((c) => c.id)).size).toBe(3);
+      const nextRound = gameState({ ...round, id: 'round-2' }, events, rules).coupons;
+      expect(nextRound.some((c) => mine.some((m) => m.id === c.id))).toBe(false);
+    });
+
+    it('are redeemed one by one, by any phone', () => {
+      const [first, second] = play(aces).coupons.map((c) => c.id);
+      const state = play([aces, redeemed(second), redeemed(second, 'unknown')]);
+      expect(state.coupons.map((c) => c.redeemed)).toEqual([false, true, false]);
+      expect(play([aces, redeemed(first, second)]).coupons.map((c) => c.redeemed)).toEqual([
+        true,
+        true,
+        false,
+      ]);
     });
 
     it('can be redeemed after the round has ended', () => {
-      const state = play([aced, ended(), redeemed()]);
+      const [first] = play(aces).coupons.map((c) => c.id);
+      const state = play([aces, ended(), redeemed(first)]);
       expect(state.status).toBe('ended');
-      expect(state.coupon?.redeemed).toBe(true);
+      expect(state.coupons[0].redeemed).toBe(true);
     });
 
     it('does not start the round', () => {

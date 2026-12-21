@@ -3,6 +3,7 @@ import { gameState, type Round, type RoundEvent } from '@/domain';
 import { pageCentre } from './page-centre';
 
 const round: Round = {
+  id: 'round-1',
   joinCode: '1234',
   course: {
     holes: [

@@ -46,7 +46,7 @@ export function RoundReadout() {
           `h-in-one  ${game.holesInOne.map((h) => `${nameOf(game, h.ball)} on ${h.hole}`).join(', ') || '–'}`,
         )}
         {line(
-          `coupon    ${game.coupon ? `${nameOf(game, game.coupon.ball)} on ${game.coupon.hole}${game.coupon.redeemed ? ', redeemed' : ', waiting'}` : '–'}`,
+          `coupons   ${game.coupons.map((c) => `${nameOf(game, c.ball)} on ${c.hole}${c.redeemed ? ' (redeemed)' : ''}`).join(', ') || '–'}`,
         )}
       </View>
 

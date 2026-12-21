@@ -17,6 +17,7 @@ import {
 } from './hole-in-one-view';
 
 const round: Round = {
+  id: 'round-1',
   joinCode: '1234',
   course: {
     holes: [
@@ -49,20 +50,21 @@ const holeOut = (hole: number, ball: BallId, n: number) => [
 const features = { order: true, coupon: true, stats: true };
 
 describe('momentKind', () => {
-  it('plays the coupon for the hole in one that earned it, while the venue has coupons', () => {
-    const game = play([allAtTee(1), holeOut(1, 'A', 1), holeOut(1, 'B', 1)]);
-    expect(momentKind(game, { ball: 'A', hole: 1 }, features)).toBe('coupon');
+  const aces = [allAtTee(1), holeOut(1, 'A', 1), holeOut(1, 'B', 1), holeOut(1, 'C', 1)];
+
+  it('plays the coupon for every hole in one, while the venue has coupons', () => {
+    const game = play(aces);
+    for (const ball of ['A', 'B', 'C']) {
+      expect(momentKind(game, { ball, hole: 1 }, features)).toBe('coupon');
+      expect(momentKind(game, { ball, hole: 1 }, { ...features, coupon: false })).toBe('later');
+    }
+  });
+
+  it('plays no coupon for a hole in one whose coupon another phone has used', () => {
+    const redeemed = { type: 'couponRedeemed', coupons: [play(aces).coupons[1].id] } as const;
+    const game = play([...aces, redeemed]);
     expect(momentKind(game, { ball: 'B', hole: 1 }, features)).toBe('later');
-  });
-
-  it('plays the first one as a later one where the venue has the coupon off', () => {
-    const game = play([allAtTee(1), holeOut(1, 'A', 1)]);
-    expect(momentKind(game, { ball: 'A', hole: 1 }, { ...features, coupon: false })).toBe('later');
-  });
-
-  it('plays no coupon once another phone has used it', () => {
-    const game = play([allAtTee(1), holeOut(1, 'A', 1), { type: 'couponRedeemed' }]);
-    expect(momentKind(game, { ball: 'A', hole: 1 }, features)).toBe('later');
+    expect(momentKind(game, { ball: 'C', hole: 1 }, features)).toBe('coupon');
   });
 });
 

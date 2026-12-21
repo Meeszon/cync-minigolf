@@ -256,10 +256,8 @@ describe('SimulatorControls', () => {
   });
 
   describe('rewinding to before the last hole in one (dev strip)', () => {
-    it('has nothing to rewind or take back before a hole in one', () => {
-      const { controls } = setupSimulator();
-      expect(controls.rewindLastHoleInOne()).toBeNull();
-      expect(controls.takeBackCoupon()).toBe(false);
+    it('has nothing to rewind before a hole in one', () => {
+      expect(setupSimulator().controls.rewindLastHoleInOne()).toBeNull();
     });
 
     it('drops the last hole in one and what came after it, for the same code to join again', async () => {
@@ -278,7 +276,7 @@ describe('SimulatorControls', () => {
       const status = controls.getStatus()!;
       expect(status.joinCode).toBe(round.joinCode);
       expect(status.playing).toBe(false);
-      expect(status.coupon).toBe('none');
+      expect(status.coupons).toEqual({ waiting: 0, redeemed: 0 });
       expect(status.eventCount).toBe(before - 2);
 
       await expect(session.fixScore(1, first, 2)).resolves.toEqual({
@@ -294,7 +292,7 @@ describe('SimulatorControls', () => {
       controls.sense(replay!);
       const game = gameState(again.session.round, events, rules);
       expect(game.holesInOne).toEqual([{ ball: first, hole: 1 }]);
-      expect(game.coupon).toEqual({ ball: first, hole: 1, redeemed: false });
+      expect(game.coupons).toMatchObject([{ ball: first, hole: 1, redeemed: false }]);
     });
   });
 
@@ -349,33 +347,6 @@ describe('SimulatorControls', () => {
       controls.playToLastTurn();
       expect(controls.playToNextHole()).toBe(false);
       expect(gameState(round, events, rules).status).toBe('playing');
-    });
-  });
-
-  describe('taking the coupon back (dev strip)', () => {
-    it('turns the holes in one so far into twos, so the next one earns the coupon again', async () => {
-      const { service, controls, round } = setupSimulator();
-      await joinAs(service, round.joinCode);
-      const [a, b] = round.balls.map((ball) => ball.id);
-      controls.sense({ type: 'ballAtTee', hole: 1, ball: a });
-      controls.sense({ type: 'ballHoled', hole: 1, ball: a });
-      controls.redeemCouponElsewhere();
-      expect(controls.getStatus()?.coupon).toBe('redeemed');
-
-      expect(controls.takeBackCoupon()).toBe(true);
-      expect(controls.getStatus()?.coupon).toBe('none');
-      const again = await joinAs(service, round.joinCode);
-      expect(again.session.round).not.toBe(round);
-      const { events } = collect(again.session);
-      let game = gameState(again.session.round, events, rules);
-      expect(game.holesInOne).toEqual([]);
-      expect(game.coupon).toBeNull();
-      expect(game.scores.find((s) => s.ball === a)?.holes[0].strokes).toBe(2);
-      expect(events.map((e) => e.seq)).toEqual(events.map((_, i) => i + 1));
-
-      controls.sense({ type: 'ballHoled', hole: 1, ball: b });
-      game = gameState(again.session.round, events, rules);
-      expect(game.coupon).toEqual({ ball: b, hole: 1, redeemed: false });
     });
   });
 
