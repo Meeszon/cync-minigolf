@@ -25,6 +25,7 @@ const findMetro = metroFinder({
 });
 const DEFAULT_METRO_PORT = 8081;
 let lastFreshCode = null;
+let onScreen = null;
 
 function freshCode() {
   let code;
@@ -72,6 +73,7 @@ const server = createServer(async (request, response) => {
     if (url.pathname === '/') {
       const asked = url.searchParams.get('code') ?? '';
       if (!isCode(asked)) return send(response, 302, '', { Location: `/?code=${freshCode()}` });
+      onScreen = asked;
       const page = await receiptPage({
         code: asked,
         link: linkUrl(asked),
@@ -96,7 +98,10 @@ const server = createServer(async (request, response) => {
   }
 });
 
-attachRelay(server);
+attachRelay(server, {
+  print: () => (onScreen = freshCode()),
+  onScreen: () => onScreen,
+});
 
 server.listen(port, async () => {
   const metroPort = await findMetro();

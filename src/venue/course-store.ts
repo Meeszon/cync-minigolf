@@ -15,6 +15,7 @@ export interface CourseState extends SavedPick {
   ready: boolean;
   pick: (id: CourseId) => void;
   enterRound: (roundId: string) => void;
+  forget: () => void;
 }
 
 export type CourseStore = StoreApi<CourseState>;
@@ -34,6 +35,7 @@ export function createCourseStore(storage: KeyValueStorage): CourseStore {
   const save = ({ courseId, roundId }: SavedPick) =>
     void storage.setItem(COURSE_KEY, JSON.stringify({ courseId, roundId })).catch(() => undefined);
 
+  let forgotten = false;
   const store = createStore<CourseState>()((set, get) => ({
     courseId: null,
     roundId: null,
@@ -47,13 +49,18 @@ export function createCourseStore(storage: KeyValueStorage): CourseStore {
       set({ roundId, courseId: null });
       save(get());
     },
+    forget: () => {
+      forgotten = true;
+      set({ courseId: null, roundId: null });
+      void storage.removeItem(COURSE_KEY).catch(() => undefined);
+    },
   }));
   void storage
     .getItem(COURSE_KEY)
     .then((raw) => {
       const saved = readPick(raw);
       const now = store.getState();
-      if (!saved || now.courseId !== null) return;
+      if (!saved || forgotten || now.courseId !== null) return;
       if (now.roundId === null) store.setState(saved);
       else if (now.roundId === saved.roundId) store.setState({ courseId: saved.courseId });
     })

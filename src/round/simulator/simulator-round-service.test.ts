@@ -184,6 +184,13 @@ describe('SimulatorRoundService', () => {
       await expect(relaunched.service.redeemCoupon([second])).resolves.toEqual({ ok: true });
     });
 
+    it('forgets every coupon on a reset, earlier rounds’ too', async () => {
+      const { service, controls, first } = await twoAces();
+      controls.startRound();
+      controls.reset();
+      await expect(service.redeemCoupon([first])).resolves.toEqual(refused('noCoupon'));
+    });
+
     it('lets the dev panel redeem the oldest waiting one as another phone', async () => {
       const { controls, coupons } = await twoAces();
       expect(controls.getStatus()?.coupons).toEqual({ waiting: 2, redeemed: 0 });

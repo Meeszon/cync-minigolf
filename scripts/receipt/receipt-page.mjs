@@ -1,8 +1,23 @@
 import QRCode from 'qrcode';
 
 import { escapeHtml, page } from './html.mjs';
+import { LINK_PATH } from './relay.mjs';
 
 export const NO_METRO = "Metro isn't running — start it with npm start";
+
+const RETRY_MS = 1000;
+
+const reprint = `
+(function connect() {
+  var ws = new WebSocket('ws://' + location.host + '${LINK_PATH}?role=receipt');
+  ws.onmessage = function (event) {
+    var message;
+    try { message = JSON.parse(event.data); } catch (e) { return; }
+    if (message.type === 'receipt') location.replace('/?code=' + encodeURIComponent(message.code));
+  };
+  ws.onclose = function () { setTimeout(connect, ${RETRY_MS}); };
+})();
+`;
 
 const failingCode = (code) => code.slice(0, 3) + ((Number(code[3]) + 1) % 10);
 
@@ -73,6 +88,7 @@ export async function receiptPage({ code, link, metroPort }) {
     <button type="submit">Print with this code</button>
   </form>
   Each receipt is a new round; scanning the same receipt again joins the same round. A code whose last digit fails the check tests the wrong-code shake, e.g. ${escapeHtml(failingCode(code))}.
-</aside>`;
+</aside>
+<script>${reprint}</script>`;
   return page(`Receipt · round ${code}`, receiptStyle, body);
 }

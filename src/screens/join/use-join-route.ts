@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useGlideScreen } from '@/components/motion';
 import { firstPickRoute } from '@/navigation/course-flow';
 import { joinLink, takeJoinLink, useJoinLink } from '@/navigation/join-link';
+import { useVisit } from '@/navigation/new-visit';
 import type { Ready } from '@/navigation/route-state';
 import { useOpenStats } from '@/navigation/use-open-stats';
 import { useOrderCover } from '@/navigation/use-order-cover';
@@ -26,6 +27,7 @@ export function useJoinRoute(): JoinRoute {
   const linkIsThisRound = status === 'joined' && link === joinedCode;
   const joiningHere = useRef(false);
   const [fresh, setFresh] = useState(0);
+  const visit = useVisit();
   const [cameraLive, setCameraLive] = useState(true);
   const freshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -95,7 +97,7 @@ export function useJoinRoute(): JoinRoute {
   return {
     kind: 'ready',
     glide,
-    key: fresh,
+    key: `${visit}.${fresh}`,
     props: {
       join,
       onJoined,

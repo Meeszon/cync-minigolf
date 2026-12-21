@@ -14,6 +14,11 @@ const ROUND_KEYS = [
   { key: 'ballsReturned', label: 'Balls returned' },
 ];
 
+const STAND_KEYS = [
+  { key: 'nextVisitor', label: 'Next visitor', withoutPhone: true },
+  { key: 'skipToRound', label: 'Skip to round' },
+];
+
 const consoleStyle = `
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; padding: 16px; background: #1f2326; color: #e9ecef;
@@ -26,7 +31,7 @@ const consoleStyle = `
   dd { margin: 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .on { color: #ffd166; }
   .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
-  .round { margin-top: 14px; }
+  .round, .stand { margin-top: 14px; }
   button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px;
     padding: 8px 12px; border: 0; border-radius: 8px; background: #3a4147; color: #fff;
     font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
@@ -60,8 +65,9 @@ const script = `
 
   function showKeys() {
     var live = connected();
+    var open = socket !== null && socket.readyState === WebSocket.OPEN;
     buttons.forEach(function (button) {
-      button.disabled = !live || !enabled[button.dataset.key];
+      button.disabled = button.dataset.withoutPhone ? !open : !live || !enabled[button.dataset.key];
     });
     field('lost').hidden = live;
   }
@@ -108,10 +114,10 @@ const script = `
 })();
 `;
 
-const button = ({ key, label, glyph }) =>
-  `<button type="button" id="key-${key}" data-key="${key}" disabled><span>${label}</span>${
-    glyph ? `<kbd>${glyph}</kbd>` : ''
-  }</button>`;
+const button = ({ key, label, glyph, withoutPhone }) =>
+  `<button type="button" id="key-${key}" data-key="${key}"${
+    withoutPhone ? ' data-without-phone="1"' : ''
+  } disabled><span>${label}</span>${glyph ? `<kbd>${glyph}</kbd>` : ''}</button>`;
 
 export function consolePage() {
   const body = `
@@ -124,6 +130,7 @@ export function consolePage() {
 </dl>
 <div class="keys">${BALL_KEYS.map(button).join('')}</div>
 <div class="keys round">${ROUND_KEYS.map(button).join('')}</div>
+<div class="keys stand">${STAND_KEYS.map(button).join('')}</div>
 <script>${script}</script>`;
   return page('Console', consoleStyle, body);
 }

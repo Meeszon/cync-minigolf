@@ -1,7 +1,7 @@
 import { gameState, type RoundEvent } from '@/domain';
 import { simulatedRound } from '@/round/simulator/autoplay';
 
-import { consoleKeys, type PhoneState } from './console-keys';
+import { consoleKeys, skipToRoundPlan, type PhoneState } from './console-keys';
 
 const round = simulatedRound(1, 3);
 const [a, b] = round.balls.map((ball) => ball.id);
@@ -15,6 +15,7 @@ function phone(unsequenced: Unsequenced[], more: Partial<PhoneState> = {}): Phon
   const events = unsequenced.map((e, i) => ({ ...e, seq: i + 1 }) as RoundEvent);
   return {
     joinStatus: 'joined',
+    joinCode: round.joinCode,
     round,
     game: gameState(round, events, { strokeCap: 9 }),
     events,
@@ -74,5 +75,15 @@ describe('the console keys', () => {
     const done = phone([], { game: { ...phone([]).game!, status: 'ended' } });
     expect(enabledKeys(done)).toEqual(['ballsReturned']);
     expect(enabledKeys(phone([{ type: 'roundEnded' }]))).toEqual([]);
+  });
+
+  it('Skip to round joins the receipt’s round, goes on in it, and does nothing on the round', () => {
+    const away = phone([], { enteredRound: false });
+    const join = phone([], { joinStatus: 'idle', joinCode: null, round: null, game: null });
+    expect(skipToRoundPlan(join, '1234')).toBe('join');
+    expect(skipToRoundPlan(away, round.joinCode)).toBe('enter');
+    expect(skipToRoundPlan(away, '9999')).toBe('join');
+    expect(skipToRoundPlan(join, null)).toBe('none');
+    expect(skipToRoundPlan(phone([]), '9999')).toBe('none');
   });
 });

@@ -190,7 +190,9 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
       },
 
       clear() {
-        if (!isBusy()) change(newPhone(get().menu));
+        if (isBusy()) return;
+        latestCoupon = null;
+        change(newPhone(get().menu));
       },
     };
   });

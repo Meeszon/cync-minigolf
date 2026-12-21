@@ -16,12 +16,19 @@ export const CONSOLE_KEYS = [
 
 export type ConsoleKey = (typeof CONSOLE_KEYS)[number];
 
+export const STAND_KEYS = ['nextVisitor', 'skipToRound'] as const;
+
+export type StandKey = (typeof STAND_KEYS)[number];
+
+export type SkipPlan = 'none' | 'join' | 'enter';
+
 export type BallKey = 'tee' | 'stroke' | 'holed';
 
 export type FinishPlan = 'none' | 'enterFirst' | 'now';
 
 export interface PhoneState {
   joinStatus: JoinStatus;
+  joinCode: string | null;
   round: Round | null;
   game: GameState | null;
   events: readonly RoundEvent[];
@@ -63,4 +70,13 @@ export function consoleKeys(phone: PhoneState): ConsoleKeys {
     events: { tee: turn.events.tee, stroke: turn.events.stroke, holed: turn.events.holed },
     finish,
   };
+}
+
+const onTheRound = (phone: PhoneState) => phone.joinStatus === 'joined' && phone.enteredRound;
+
+export const canSkipToRound = (phone: PhoneState) => !onTheRound(phone);
+
+export function skipToRoundPlan(phone: PhoneState, code: string | null): SkipPlan {
+  if (onTheRound(phone) || !code) return 'none';
+  return phone.joinStatus === 'joined' && phone.joinCode === code ? 'enter' : 'join';
 }
