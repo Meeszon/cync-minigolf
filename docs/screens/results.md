@@ -38,7 +38,8 @@ number comes from `gameState` and `fieldPlace` (`src/domain`).
   (`HeaderSwap`) as the step changes.
 - **Close warning** (`header/close-results-sheet.tsx`): the shared `Sheet` in the help sheets' style:
   caps label "Close results?", the line "You won’t be able to open these results again.", and
-  while the balls are still out "Next, bring your balls back to the front desk."; then "Close
+  while the balls are still out "Next, bring your balls back to the front desk." (not on a day
+  pass, where more rounds can follow; owner, 21 Dec); then "Close
   results" (`PrimaryButton`, 24 under the lines), which does what Home does, and "Stay" (a 44
   tall `TextButton`, 10 under it), which only closes the sheet (as a tap on the scrim does). The
   sheet goes over everything, the header included; it starts down and the screen glides on 120 ms
@@ -128,7 +129,10 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
 
 - The walkthrough's last button is "Save my round", which the app does not have; the board's post-save label "Home" is
   used. Home and × (once confirmed) glide on to Return balls, or straight to Join a round (leaving the round) when
-  the balls are already in (`return-balls.md`).
+  the balls are already in (`return-balls.md`). On a day pass, once another phone has started the next round
+  (`nextRound`), they lead to that round instead: Pick your course where the venue has courses, else the round, with
+  the same ball and name (`homeTarget` in `results-view.ts`; owner, 21 Dec). The page keeps showing this round's
+  results while it glides out. If the next round can't be reached, Home goes on to Return balls as before.
 - Share glides to the Share page, built ahead of M2 (`docs/screens/share.md`).
 - The walkthrough's close warning ("Close without saving?": "You won't be able to open these
   results again. Save your round to keep them.", Save my round / Close without saving) offers

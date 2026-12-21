@@ -175,7 +175,7 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
       ) : null}
       <CloseResultsSheet
         open={asking}
-        ballsOut={!game.ballsReturned}
+        ballsNext={!game.ballsReturned && !round.dayPass}
         onStay={stay}
         onClose={closeResults}
       />

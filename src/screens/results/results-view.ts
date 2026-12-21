@@ -35,3 +35,11 @@ export function resultsView(
     leaderboard: options.field ? leaderboardOf(options.field, players) : null,
   };
 }
+
+export function homeTarget(
+  game: GameState,
+  nextRound: string | null,
+): 'join' | 'nextRound' | 'returnBalls' {
+  if (game.ballsReturned) return 'join';
+  return nextRound ? 'nextRound' : 'returnBalls';
+}

@@ -2,9 +2,10 @@ import { router } from 'expo-router';
 import { useCallback } from 'react';
 
 import { useGlideScreen } from '@/components/motion';
+import { afterCourseRoute, seatedIn } from '@/navigation/course-flow';
 import { outOfRound, type RouteState } from '@/navigation/route-state';
 import { useLeaveOnExit } from '@/navigation/use-leave-on-exit';
-import { useRound } from '@/round/app-round';
+import { roundStore, useRound } from '@/round/app-round';
 import { useVenue } from '@/theme/theme-provider';
 import { courseStore, useCourse } from '@/venue/app-course';
 import type { CourseId } from '@/venue/types';
@@ -27,13 +28,15 @@ export function usePickCourseRoute(): RouteState<PickCourseScreenProps> {
       }),
     [glide, leaveOnExit],
   );
+  const next = afterCourseRoute(useRound((s) => seatedIn(s.game?.players, s.claimedBall)));
   const onPlay = useCallback(
     (id: CourseId) =>
       glide.go(1, () => {
         courseStore.getState().pick(id);
-        router.push('/pick-ball');
+        if (next === '/round') void roundStore.getState().setEnteredRound(true);
+        router.push(next);
       }),
-    [glide],
+    [glide, next],
   );
 
   if (outOfRound(status)) return { kind: 'back' };

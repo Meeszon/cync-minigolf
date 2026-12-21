@@ -2,7 +2,7 @@ import { router, useFocusEffect, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useGlideScreen } from '@/components/motion';
-import { firstPickRoute, resumedRoutes } from '@/navigation/course-flow';
+import { firstPickRoute, resumedRoutes, seatedIn } from '@/navigation/course-flow';
 import { joinLink, takeJoinLink, useJoinLink } from '@/navigation/join-link';
 import { useVisit } from '@/navigation/new-visit';
 import type { Ready } from '@/navigation/route-state';
@@ -56,11 +56,12 @@ export function useJoinRoute(): JoinRoute {
     const pending = joinLink.getState().code;
     const linkedElsewhere = pending !== null && pending !== roundStore.getState().joinCode;
     if (status === 'joined' && !joiningHere.current && !linkedElsewhere && navigation.isFocused()) {
-      const { round, claimedBall, enteredRound } = roundStore.getState();
+      const { round, game, claimedBall, enteredRound } = roundStore.getState();
       const course = courseStore.getState();
       const done = {
         coursePicked: course.courseId !== null && course.roundId === round?.id,
         ballClaimed: claimedBall !== null,
+        ballNamed: seatedIn(game?.players, claimedBall),
         enteredRound,
       };
       for (const route of resumedRoutes(venue, done)) router.push(route);

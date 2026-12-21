@@ -6,7 +6,8 @@ PAR only: the player picks one of the venue's two courses, swiped as floating is
 
 - After Join when the venue has courses (`course-flow.ts`, `firstPickRoute`); a resumed or dev-joined round pushes it under Pick your ball once this round has a pick or this phone holds a ball, and lands on it otherwise. Other venues go straight to Pick your ball.
 - Close (the X, top left; owner, 21 Dec: was a Back chevron) leaves the round to Join, once the screen has gone (as Pick your ball's Back did). Pick your ball's Back now glides back here.
-- Play Fern / Play Slate keeps the pick (`courseStore.pick`) and glides on to Pick your ball. From then the whole app plays on that course's ground, and the round shows that course's holes and par, until a ball lands on a tee.
+- Play Fern / Play Slate keeps the pick (`courseStore.pick`) and glides on to Pick your ball; in a day pass's next round, where this phone's ball is already claimed and named, it glides straight on to the round (entered, not started; `afterCourseRoute`).
+- Return balls' Play another round (and Results' Home once another phone started it) glides here forward on a day pass, with only Join under it (`return-balls.md`). A relaunch before Play lands here alone. From then the whole app plays on that course's ground, and the round shows that course's holes and par, until a ball lands on a tee.
 - A ball landing on the other course's tee (at the start or mid-round) moves the round, the ground (a 700 ms cross-fade) and the saved pick to that course; mid-round the round screen says "Playing Slate now". A pick made after a tee has decided changes nothing until the next tee.
 - Opens on the round's pick: the course last picked in this round or played to by a tee, kept across a relaunch; a new round (another join code, or the day pass's next round) opens on Fern (owner, 21 Dec).
 

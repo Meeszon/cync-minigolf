@@ -1,8 +1,9 @@
 # Return balls (plan step 4.12)
 
 The last screen of a round (`/return-balls`). Results' Home (and its ×) glides on to it while the
-group's balls are still out. It has no button: it waits for the front desk to check the balls in
-(the round service's `roundEnded`), then the phone leaves the round and glides on to Join a round.
+group's balls are still out. It waits for the front desk to check the balls in (the round service's
+`roundEnded`), then the phone leaves the round and glides on to Join a round. Only on a day pass
+does it have a button: Play another round (see Day pass).
 
 Sources: All screens › `ReturnBalls` (ReturnBalls.dc.html, "B2", chosen 23 Nov); App walkthrough ›
 `Scr_ret` and its `push` (Results → Return balls → Join a round, both forward). Numbers are
@@ -19,6 +20,8 @@ The screen counts nothing. `src/screens/return-balls/return-balls-view.ts` words
 | VoiceOver: "4 balls to hand in: Blue, Red, …" | `round.balls[].colorName` |
 | The nav ring's label: "Your round, 18 of 18 holes played" | the most holes a ball has finished (`game.scores[].holes[].finish`), the course's holes |
 | Leaving for Join a round | `game.ballsReturned` (new: `roundEnded` has come) |
+| "Done for today?", its line and Play another round | `round.dayPass` (the button only while `!game.ballsReturned`) |
+| Gliding on to the next round by itself | `nextRound` (another phone started it) |
 
 ## Layout
 
@@ -36,6 +39,32 @@ The screen counts nothing. `src/screens/return-balls/return-balls-view.ts` words
   before you leave."
 - **Nav**: the Ring nav, as everywhere; the centre is the ring with the flag, the progress ring round it closed (DECISIONS ›
   The Ring nav), not a button. Order and Stats do nothing yet.
+
+## Day pass
+
+At a day-pass venue (PAR; issue #23, decided in #6, the prototype's pick B; owner, 21 Dec):
+
+- **Title block**: "Done for today?" over "Your day pass covers more rounds. When you’re done, bring
+  every ball back to the front desk." (in place of "Return your balls" and its count line).
+- **Play another round**: a `PrimaryButton`, the content column's width, 28 under the title block
+  (the column's gap), while the balls are out. It asks the round service for the next round
+  (`playNextRound`, the same call for every phone; the first one starts it) and glides forward to
+  Pick your course where the venue has courses, else straight to the round (entered, not started).
+  The phone keeps its ball, name and seat: no Join, no Pick your ball. Pick your course's Play then
+  goes straight to the round (`afterCourseRoute`). The stack under it is Join only.
+- **The other phones follow by themselves:** a phone on this screen glides to the next round as soon
+  as another phone starts it (`nextRound`), once nothing covers it (Order, Stats); a phone on Results
+  gets there through Home. No banners or prompts.
+- **Done for today has no button:** the desk checking the balls in ends the day, and the phone goes
+  to Join as on any venue.
+- **Can't reach the round:** the toast "Couldn't reach the round. Check your connection and try
+  again." 16 over the nav; nothing moves. A phone following by itself tries again when the
+  connection is back.
+- The page keeps showing this round's balls while it glides out (the store has already moved on).
+- **Relaunch during the next round's setup** (before Play on Pick your course): lands on Pick your
+  course alone, the ball and name kept (`resumedRoutes`: a claimed, named ball without a course pick
+  for this round). After Play it lands on the round, as any entered round.
+- No haptics: opening a page is not confirmed.
 
 ## Motion
 

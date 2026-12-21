@@ -1,3 +1,4 @@
+import type { BallId, Player } from '@/domain';
 import { hasCourses } from '@/venue/course';
 import type { Venue } from '@/venue/types';
 
@@ -8,6 +9,7 @@ type SetupRoute = PickRoute | '/round';
 interface SetupDone {
   coursePicked: boolean;
   ballClaimed: boolean;
+  ballNamed: boolean;
   enteredRound: boolean;
 }
 
@@ -19,14 +21,28 @@ export function pickBallBack(venue: Venue): 'course' | 'leave' {
   return hasCourses(venue) ? 'course' : 'leave';
 }
 
+export function nextRoundRoute(venue: Venue): '/pick-course' | '/round' {
+  return hasCourses(venue) ? '/pick-course' : '/round';
+}
+
+export function seatedIn(players: readonly Player[] | undefined, claimedBall: BallId | null) {
+  return players?.some((p) => p.ball === claimedBall && p.named) ?? false;
+}
+
+export function afterCourseRoute(seated: boolean): '/pick-ball' | '/round' {
+  return seated ? '/round' : '/pick-ball';
+}
+
 export function resumedRoutes(
   venue: Venue,
-  { coursePicked, ballClaimed, enteredRound }: SetupDone,
+  { coursePicked, ballClaimed, ballNamed, enteredRound }: SetupDone,
 ): SetupRoute[] {
   const first = firstPickRoute(venue);
   const routes: SetupRoute[] = [first];
-  if (first === '/pick-course' && (coursePicked || ballClaimed || enteredRound)) {
-    routes.push('/pick-ball');
+  if (first === '/pick-course') {
+    const nextRoundSetup = ballClaimed && ballNamed && !coursePicked && !enteredRound;
+    if (nextRoundSetup) return routes;
+    if (coursePicked || ballClaimed || enteredRound) routes.push('/pick-ball');
   }
   if (enteredRound) routes.push('/round');
   return routes;

@@ -8,12 +8,12 @@ import { RESULTS } from '../results-layout';
 
 export function CloseResultsSheet({
   open,
-  ballsOut,
+  ballsNext,
   onStay,
   onClose,
 }: {
   open: boolean;
-  ballsOut: boolean;
+  ballsNext: boolean;
   onStay: () => void;
   onClose: () => void;
 }) {
@@ -23,7 +23,7 @@ export function CloseResultsSheet({
     <Sheet open={open} onClose={onStay} accessibilityLabel={copy.title}>
       <SheetTitle>{copy.title}</SheetTitle>
       <SheetLine>{copy.gone}</SheetLine>
-      {ballsOut ? <SheetLine>{copy.ballsNext}</SheetLine> : null}
+      {ballsNext ? <SheetLine>{copy.ballsNext}</SheetLine> : null}
       <PrimaryButton
         label={copy.close}
         onPress={onClose}

@@ -1,6 +1,6 @@
 import { gameState, type Round, type RoundEvent } from '@/domain';
 
-import { resultsView } from './results-view';
+import { homeTarget, resultsView } from './results-view';
 
 type Unsequenced = RoundEvent extends infer E
   ? E extends RoundEvent
@@ -92,5 +92,19 @@ describe('Results', () => {
       expect([race.lo, race.hi, race.step]).toEqual([-2, 2, 1]);
       expect(race.grid.map((g) => g.label)).toEqual(['−2', '−1', 'Par', '+1', '+2']);
     });
+  });
+});
+
+describe('Home', () => {
+  const { game } = finished([[3], [3]]);
+  const returned = { ...game, ballsReturned: true };
+
+  it('leads to the next round once another phone started it', () => {
+    expect(homeTarget(game, 'round-2')).toBe('nextRound');
+  });
+
+  it('leads to Return balls while the balls are out, Join once they are in', () => {
+    expect(homeTarget(game, null)).toBe('returnBalls');
+    expect(homeTarget(returned, null)).toBe('join');
   });
 });

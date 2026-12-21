@@ -632,6 +632,11 @@ export const en = {
       `Don’t forget to bring ${count === 2 ? 'both' : `all ${['zero', 'one', 'two', 'three', 'four', 'five', 'six'][count] ?? count}`} back to the front desk before you leave.`,
     ballsLabel: (count: number, colors: string[]) =>
       `${plural(count, { one: '# ball', other: '# balls' })} to hand in: ${colors.join(', ')}`,
+    dayPass: {
+      title: 'Done for today?',
+      line: 'Your day pass covers more rounds. When you’re done, bring every ball back to the front desk.',
+      playAnother: 'Play another round',
+    },
   },
 
   stats: {

@@ -35,13 +35,13 @@ function gameOf(returned: boolean) {
   return gameState(round, events, { strokeCap: 9 });
 }
 
-async function setup(returned = false, venue = venues.cync) {
+async function setup(returned = false, venue = venues.cync, dayPass = false) {
   const onHome = jest.fn();
   const onShare = jest.fn();
   await render(
     <ResultsScreen
       game={gameOf(returned)}
-      round={round}
+      round={{ ...round, dayPass }}
       you="blue"
       field={null}
       onHome={onHome}
@@ -164,6 +164,13 @@ describe('Results', () => {
 
     it('says nothing about the balls once they are in', async () => {
       await setup(true);
+      await press(close);
+      expect(screen.getByText(warning.gone)).toBeTruthy();
+      expect(screen.queryByText(warning.ballsNext)).toBeNull();
+    });
+
+    it('on a day pass, keeps only that the results go', async () => {
+      await setup(false, venues.par, true);
       await press(close);
       expect(screen.getByText(warning.gone)).toBeTruthy();
       expect(screen.queryByText(warning.ballsNext)).toBeNull();

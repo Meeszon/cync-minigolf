@@ -1,35 +1,53 @@
 import { router } from 'expo-router';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 
 import { useGlideScreen } from '@/components/motion';
 import { outOfRound, type RouteState } from '@/navigation/route-state';
 import { useLeaveToJoin } from '@/navigation/use-leave-to-join';
+import { useNextRound } from '@/navigation/use-next-round';
 import { roundStore, useRound } from '@/round/app-round';
 
 import type { ResultsScreenProps } from './results-screen';
+import { homeTarget } from './results-view';
 
 export function useResultsRoute(): RouteState<ResultsScreenProps> {
   const glide = useGlideScreen();
   const status = useRound((s) => s.joinStatus);
-  const round = useRound((s) => s.round);
-  const game = useRound((s) => s.game);
+  const liveRound = useRound((s) => s.round);
+  const liveGame = useRound((s) => s.game);
   const you = useRound((s) => s.claimedBall);
   const field = useRound((s) => s.scoreField);
+  const nextRound = useRound((s) => s.nextRound);
 
   useEffect(() => {
     void roundStore.getState().loadScoreField();
-  }, [round]);
+  }, [liveRound]);
 
+  const live = useMemo(
+    () => ({ round: liveRound, game: liveGame, you, field }),
+    [field, liveGame, liveRound, you],
+  );
+  const { shown, playNext } = useNextRound(glide, live);
   const leaveRound = useCallback(() => void roundStore.getState().leave(), []);
   const leaveToJoin = useLeaveToJoin(glide, leaveRound);
-  const ballsReturned = game?.ballsReturned ?? false;
+  const target = liveGame ? homeTarget(liveGame, nextRound) : 'returnBalls';
   const onHome = useCallback(() => {
-    if (ballsReturned) leaveToJoin();
-    else glide.go(1, () => router.push('/return-balls'));
-  }, [ballsReturned, glide, leaveToJoin]);
+    const toReturnBalls = () => glide.go(1, () => router.push('/return-balls'));
+    if (target === 'join') leaveToJoin();
+    else if (target === 'returnBalls') toReturnBalls();
+    else
+      void playNext().then((result) => {
+        if (!result.ok) toReturnBalls();
+      });
+  }, [glide, leaveToJoin, playNext, target]);
   const onShare = useCallback(() => glide.go(1, () => router.push('/share')), [glide]);
 
+  const { round, game } = shown;
   if (outOfRound(status)) return { kind: 'back' };
   if (!round || !game) return { kind: 'loading' };
-  return { kind: 'ready', glide, props: { game, round, you, field, onHome, onShare } };
+  return {
+    kind: 'ready',
+    glide,
+    props: { game, round, you: shown.you, field: shown.field, onHome, onShare },
+  };
 }

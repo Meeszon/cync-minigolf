@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useCopy } from '@/copy';
+import { PrimaryButton } from '@/components/buttons/primary-button';
 import { FlatBall, useBallArt } from '@/components/ball';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { GlideView, haptics } from '@/components/motion';
@@ -10,8 +11,10 @@ import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { TitleBlock } from '@/components/screen/title-block';
+import { Toast, useToast } from '@/components/toast';
 import { VenueBadge } from '@/components/venue-badge';
 import type { GameState, Round } from '@/domain';
+import type { SendResult } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
 import { RETURN_BALLS } from './return-balls-layout';
@@ -21,6 +24,7 @@ export interface ReturnBallsScreenProps {
   game: GameState;
   round: Round;
   onReturned: () => void;
+  onPlayAnother?: () => Promise<SendResult>;
   onOrder?: () => void;
   onStats?: () => void;
   covered?: boolean;
@@ -30,6 +34,7 @@ export function ReturnBallsScreen({
   game,
   round,
   onReturned,
+  onPlayAnother,
   onOrder,
   onStats,
   covered = false,
@@ -41,6 +46,13 @@ export function ReturnBallsScreen({
   const navSpace = useBottomNavSpace();
   const view = useMemo(() => returnBallsView(game, round), [game, round]);
   const help = useHelpSheet();
+  const toast = useToast();
+  const playAnother = useCallback(async () => {
+    const result = await onPlayAnother?.();
+    if (result?.ok === false && result.reason === 'unreachable') {
+      toast.show(copy.error.unreachable);
+    }
+  }, [copy.error.unreachable, onPlayAnother, toast]);
 
   const openAtStart = useRef(!game.ballsReturned);
   useEffect(() => {
@@ -88,13 +100,21 @@ export function ReturnBallsScreen({
             </View>
           ))}
         </View>
-        <TitleBlock title={copy.returnBalls.title} titleVariant="titleSmall" line={view.line} />
+        <TitleBlock title={view.title} titleVariant="titleSmall" line={view.line} />
+        {view.playAnother ? (
+          <PrimaryButton
+            label={copy.returnBalls.dayPass.playAnother}
+            onPress={() => void playAnother()}
+            style={styles.button}
+          />
+        ) : null}
       </GlideView>
       <BottomNav
         centre={{ kind: 'roundOver', label: view.navLabel }}
         onOrder={onOrder}
         onStats={onStats}
       />
+      <Toast message={toast.message} bottom={navSpace + RETURN_BALLS.aboveNav} />
       <HelpSheet copy={copy.help.returnBalls} open={help.open} onClose={help.hide} />
     </Screen>
   );
@@ -109,5 +129,8 @@ const styles = StyleSheet.create({
   balls: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  button: {
+    alignSelf: 'stretch',
   },
 });

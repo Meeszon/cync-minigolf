@@ -8,7 +8,9 @@ interface ReturnBallsView {
   balls: { ball: BallId; print: string }[];
   ballSize: number;
   overlap: number;
+  title: string;
   line: string;
+  playAnother: boolean;
   ballsLabel: string;
   navLabel: string;
 }
@@ -21,7 +23,9 @@ export function returnBallsView(game: GameState, round: Round): ReturnBallsView 
     balls: round.balls.map((b) => ({ ball: b.id, print: colorsOf(b.colorName).print })),
     ballSize,
     overlap: Math.round(ballSize * RETURN_BALLS.overlap),
-    line: words.line(count),
+    title: round.dayPass ? words.dayPass.title : words.title,
+    line: round.dayPass ? words.dayPass.line : words.line(count),
+    playAnother: round.dayPass && !game.ballsReturned,
     ballsLabel: words.ballsLabel(
       count,
       round.balls.map((b) => b.colorName),

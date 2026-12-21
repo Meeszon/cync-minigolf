@@ -1,6 +1,12 @@
 import { venues } from '@/venue/venues';
 
-import { firstPickRoute, pickBallBack, resumedRoutes } from './course-flow';
+import {
+  afterCourseRoute,
+  firstPickRoute,
+  nextRoundRoute,
+  pickBallBack,
+  resumedRoutes,
+} from './course-flow';
 
 describe('the pick steps', () => {
   it('PAR picks a course before the balls; Back from the balls goes back to it', () => {
@@ -15,7 +21,7 @@ describe('the pick steps', () => {
 });
 
 describe('a resumed round', () => {
-  const none = { coursePicked: false, ballClaimed: false, enteredRound: false };
+  const none = { coursePicked: false, ballClaimed: false, ballNamed: false, enteredRound: false };
   const ballsOverCourse = ['/pick-course', '/pick-ball'];
 
   it('lands on the first step not yet done, with the earlier steps under it', () => {
@@ -23,7 +29,12 @@ describe('a resumed round', () => {
     expect(resumedRoutes(venues.par, { ...none, coursePicked: true })).toEqual(ballsOverCourse);
     expect(resumedRoutes(venues.par, { ...none, ballClaimed: true })).toEqual(ballsOverCourse);
     expect(
-      resumedRoutes(venues.par, { coursePicked: true, ballClaimed: true, enteredRound: true }),
+      resumedRoutes(venues.par, {
+        coursePicked: true,
+        ballClaimed: true,
+        ballNamed: true,
+        enteredRound: true,
+      }),
     ).toEqual([...ballsOverCourse, '/round']);
   });
 
@@ -33,5 +44,19 @@ describe('a resumed round', () => {
       '/pick-ball',
       '/round',
     ]);
+  });
+});
+
+describe('the next round on a day pass', () => {
+  it('keeps the seat: Pick your course where there are courses, else the round', () => {
+    expect(nextRoundRoute(venues.par)).toBe('/pick-course');
+    expect(nextRoundRoute(venues.cync)).toBe('/round');
+    expect(afterCourseRoute(true)).toBe('/round');
+    expect(afterCourseRoute(false)).toBe('/pick-ball');
+  });
+
+  it('a relaunch before Play lands on Pick your course alone', () => {
+    const seated = { coursePicked: false, ballClaimed: true, ballNamed: true, enteredRound: false };
+    expect(resumedRoutes(venues.par, seated)).toEqual(['/pick-course']);
   });
 });
