@@ -12,6 +12,7 @@ const REFUSAL = 58;
 
 export const yourOrderLayout = {
   top: orderRhythm.section,
+  room: { top: 1, end: 2 },
   gap: orderRhythm.item,
   fadeTop: 54,
   moneyTop: orderRhythm.near - orderRhythm.item,

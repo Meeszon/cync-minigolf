@@ -48,7 +48,7 @@ Under the title while a coupon is unused, 20 under it; not a button. One ticket 
 
 ### Your order
 
-- From 32 under the header, 12 apart; the sums box 20 under the last line. Lines are the menu's card without the detail line: name, price, − n + with both buttons glass. Emptying the order glides back to the menu.
+- From 32 under the header, 12 apart; the sums box 20 under the last line. Bigger phones keep the sizes; a third of the height beyond the 13 mini's (`roomY`) goes over the first line, the rest stays above the bottom stack (`yourOrderLayout.room`). Lines are the menu's card without the detail line: name, price, − n + with both buttons glass. Emptying the order glides back to the menu.
 - Money: Subtotal, Coupon (Coupons with two or more) if any, Sales tax, a line, Total (24/30). The same fade, gone 164 above the bottom.
 - The bottom stack is 12 apart: the button, the tile over it, the note or the refusal over the tile; the list's end keeps the same 74 over the stack's top whichever shows.
 - First order: "Opens a tab. Pay once, when you’re done." (bottom 184); a 64 tile (bottom 108) "Open a tab on / Visa 4242 ›" opens the cards; "Open tab · $X" (bottom 40). With no card yet the tile reads "Open a tab on / Add a card ›" and Open tab opens Add a card.

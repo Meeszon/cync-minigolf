@@ -14,10 +14,12 @@ import { useCopy } from '@/copy';
 import { EdgeFade } from '@/components/edge-fade';
 import { FadeSwapView, haptics } from '@/components/motion';
 import { useHeaderBottom } from '@/components/screen/screen-header';
+import { useScreenSize } from '@/components/screen/use-screen-size';
 import { ThemedText } from '@/components/themed-text';
 import { useOrder } from '@/order/app-order';
 import { cartMoney } from '@/order/cart';
 import { menuOf } from '@/order/menu';
+import { spread } from '@/theme/screen-size';
 import { useTheme } from '@/theme/theme-provider';
 
 import { BusyButton } from './busy-button';
@@ -41,7 +43,8 @@ interface YourOrderProps {
 export function YourOrder({ onCards, onTab, onScan, onPlaced, scrollY }: YourOrderProps) {
   const copy = useCopy().order;
   const theme = useTheme();
-  const top = useHeaderBottom() + layout.top;
+  const { roomY } = useScreenSize();
+  const top = useHeaderBottom() + layout.top + spread(roomY, layout.room).top;
   const { bottom, side } = useEdges();
   const menu = useOrder(menuOf);
   const current = useOrder((s) => s);
