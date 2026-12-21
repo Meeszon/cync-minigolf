@@ -35,7 +35,7 @@ list, Scores and the dial's initials show it from the game.
 
 **Naming during the round** (`ROUND_NAMING`, the walkthrough's `onBlur`):
 
-- your own row and every open seat are fields; a friend's row is theirs (CONTEXT › Names);
+- your own row and every open seat are fields; a friend's row is theirs (GLOSSARY › Names);
 - leaving a field sends its trimmed name if it changed;
 - a field left empty sends an empty name, so the player goes back to their ball's colour name,
   the same as an emptied open seat before the round (owner, 18 Dec);
@@ -122,7 +122,7 @@ A soft haptic plays as the row lands (as on Your group; DECISIONS, Haptics).
 ### 7. The turn passing, a hole in one, the round ending, while it is open
 
 - **The turn passing**: nothing on the page changes (it shows no turn).
-- **A hole in one**: the moment is missed, as on Scores (CONTEXT › Hole in one): it plays on the
+- **A hole in one**: the moment is missed, as on Scores (GLOSSARY › Hole in one): it plays on the
   way back to the hole if it is still the round's latest and its hole is still being played.
 - **The round ending**: the page stays. Results waits until the page is closed, then comes 900 ms
   after the round screen is back (as with Fix a score open), so a name being typed is not lost.

@@ -137,7 +137,7 @@ the round's end the ball is not given back on the tee.
 ### 6. One arriving while Scores, Fix a score or Your group is open: played on coming back
 
 A moment plays only on the hole view, and only while the round is live and the app is in front.
-A hole in one that comes in on Scores (CONTEXT: there the solid white tile shows it), with Fix a
+A hole in one that comes in on Scores (GLOSSARY: there the solid white tile shows it), with Fix a
 score open, under a page over the round (Your group, Order), before the first ball has landed, or
 with the app in the background is **missed** (owner, 18 Dec). It plays once the guest is back on
 the hole view, if it is still the round's latest hole in one and its hole is still being played:
@@ -285,7 +285,7 @@ autoplay.
 ## Differences from the walkthrough (built as the walkthrough unless listed)
 
 - **The prize is always the free drink.** The walkthrough draws a drink (65%) or a snack (35%)
-  at random. CONTEXT speaks of a free drink, and a prize must be the same on every phone, so it
+  at random. GLOSSARY speaks of a free drink, and a prize must be the same on every phone, so it
   belongs in the round's data, not a random draw on one phone. OPEN: Coupon prize.
 - **"Order your drink" opens Order at once** on Drinks, the ticket already in it (owner, 15 Dec).
   The walkthrough drops the ticket into the tab first and opens Order as it lands.

@@ -7,9 +7,10 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 ## Rules and the event contract
 
 - **Tee sensor on every turn** (backend): the turn rule needs `ballAtTee` for every ball at every turn, not only the first on a hole. Built: a ball is in play from its `ballAtTee` on the current hole, or from its first stroke when the tee missed it (DECISIONS: A turn starts on the tee), with the stroke fallback.
+- **The real round service** (backend): a multi-phone relay that implements the `RoundService` contract, then the real sensors. Built: the simulator, behind `src/backend/`.
 - **Event order and duplicates** (backend): every event has a `seq`, its place in the round's log; the app orders by it and ignores a repeated `seq`. Confirm the backend can give that.
 - **Desk ends the round with balls out** (backend): `roundEnded` means "the balls are in" or "the desk closed the round by hand", and both send Return balls on to Join. If the desk can close a round with balls still out, the contract must tell the two apart.
-- **Coupon prize** (venue, then backend): the walkthrough draws a free drink (65%) or snack (35%) per phone. Built: always the free drink (CONTEXT). A prize must be the same on every phone, so more than one means the round's data says which.
+- **Coupon prize** (venue, then backend): the walkthrough draws a free drink (65%) or snack (35%) per phone. Built: always the free drink (GLOSSARY). A prize must be the same on every phone, so more than one means the round's data says which.
 
 ## Venues, brand and licences
 
@@ -26,6 +27,7 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 
 - **Licensed fonts in EAS builds** (owner): the fonts are gitignored, so cloud builds won't get them (and Tap Ins' ball numbers fall back to Fraunces). Solve before the first EAS build: an `.easignore`, or the files kept somewhere private.
 - **App Clip link from the landing page** (owner, with the Apple account): the receipt link page's Start playing needs the App Clip's invocation link, written into the `app-clip-url` meta of `public/join-link.html` (`{code}` for the round code; a per-venue build may fill it later). Until then it is empty and Start playing opens the page's own link.
+- **One app per venue** (owner): before the first store release, an EAS build profile per venue with its own name, bundle id, icon and splash screen, and the venue fixed.
 - **Apple Developer account** (owner): needed for TestFlight. Is there one (personal or OWOW)?
 - **Web host for receipt links** (owner, backend): pick the host. It needs two rewrites (status 200, not redirects), in this order: `/j/*` → `/join-link.html` (the receipt link page), then every other path that is not a file → `/index.html` (the web app is one page, `output: single`; `/join/<code>` is one of these). Netlify `_redirects`: `/j/*  /join-link.html  200` and `/*  /index.html  200`. Vercel `vercel.json`: `{ "rewrites": [{ "source": "/j/:code", "destination": "/join-link.html" }, { "source": "/(.*)", "destination": "/index.html" }] }` (both hosts serve a file that exists before any rewrite). `expo serve` has no rewrites (a link would show Not Found); the web end-to-end fixture applies the same two.
 - **Maestro in CI** (owner): `.maestro/full-round.yaml` plays a whole round, but has never been run and no CI runs it. It needs an installable iOS simulator build (Maestro's iOS driver runs only on macOS) with `EXPO_PUBLIC_SIM_SPEED=20`, and a bundle id in `app.json`. Options: (1) EAS Workflows: an EAS simulator build plus its built-in Maestro job (needs `eas.json`, an EAS project and the fonts solved); (2) GitHub Actions on a macOS runner: `expo prebuild` + `xcodebuild` for the simulator, install Maestro, `maestro test .maestro` (macOS minutes cost 10× on private repos); (3) Maestro Cloud with an uploaded build (paid). Expo Go in CI is not worth it (Metro, Expo Go install, first-run screens).
@@ -46,9 +48,6 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 ## Fix a score
 
 - **Fix a score, live ball before its tee** (backend): a fix on the hole being played counts only once a sensor has seen the ball there. If the tee sensor missed the live ball and it has no strokes yet, a + is ignored (the count goes back).
-
-## Your group during the round
-
 
 ## Hole in one
 

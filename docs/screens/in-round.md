@@ -145,7 +145,7 @@ Any sensor event starts the round (DECISIONS). On this screen, in the walkthroug
 
 ### 4. Your turn, someone else's turn
 
-There is no "you" on this screen (CONTEXT: game state is the same on every phone; the app does
+There is no "you" on this screen (GLOSSARY: game state is the same on every phone; the app does
 not need to mark which player is you). The live ball is whoever's turn it is.
 
 - The live ball at twelve o'clock shows its putt count printed on it, or the venue logo at 0.
@@ -190,7 +190,7 @@ one that just played and next up (2 players, or the sensor taking a different ba
 off to the left like the others, then 820 ms after the pass it is parked, out of sight and without
 motion, at the next-up spot.
 
-The sensor decides (CONTEXT): if a ball other than next up strokes, it becomes the live ball and
+The sensor decides (GLOSSARY): if a ball other than next up strokes, it becomes the live ball and
 rolls in the same way from wherever it is.
 
 When the ball's last stroke comes in the same update as the pass (at 5× and 20× a stroke and the

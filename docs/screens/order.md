@@ -8,7 +8,7 @@ Drinks and snacks, brought to the hole you are on or to a table, on one tab you 
 - Order is a layer over the screens, not a route: built the first time it opens, then only shown and hidden, so it opens as fast as the glide and keeps its scroll and category (owner, 8 Dec: building it on every open took about 2 s in Expo Go). Put away it stays mounted at opacity 0 (not display none, which unmounts its native views and rebuilt them on every open), and opening re-renders only the layer, not the page. The screen under it glides its content out and back in, and counts as covered (camera off, hole in one skipped) once Order is all the way in, so it does not re-render during the glide. A table's link (`cyncminigolf://order?table=12`) is a route that sets the table and opens the layer.
 - The cart, the tab and the table live in a store, so they are there when you come back.
 - In a round: from going on to the round until it ends. Anywhere else only a table works.
-- A hole in one that comes in while Order is open is missed: it plays back on the hole view if it is still the latest and its hole is still being played (CONTEXT).
+- A hole in one that comes in while Order is open is missed: it plays back on the hole view if it is still the latest and its hole is still being played (GLOSSARY).
 - "Order your drink" on the coupon opens Order on Drinks at once, the ticket already resting under the title (no flight, no landing; owner, 15 Dec).
 - Its Stats tab (outside a round, and on Round not started) closes Order and opens Stats over the screen under it, as Scores shows under it in a round: Stats glides in as Order goes, and that screen's content stays out until Stats goes. On Stats itself it just closes Order.
 

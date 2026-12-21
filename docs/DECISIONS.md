@@ -28,7 +28,7 @@ No backend exists yet. The app talks to a typed round-service interface, and we 
 
 ## White label
 
-One codebase. No forks. Everything that differs between venues lives in a **venue config** (see `CONTEXT.md`):
+One codebase. No forks. Everything that differs between venues lives in a **venue config** (see `GLOSSARY.md`):
 - **Brand:** colours and gradients, display and body fonts with their letter-spacing, logo marks, app name and icon.
 - **Rules:** the stroke cap. The course and its par come with the round from the round service, so a venue can run more than one course; with several (PAR), the tee a ball lands on decides (14 Dec, below).
 - **Features:** Order, the coupon and Stats, each on or off.
@@ -47,7 +47,7 @@ Screens never hard-code a colour, font or rule; they read them from the current 
 
 ## Group model
 
-The terms are in `CONTEXT.md`. In short: phones are optional, there is one player per ball, all phones share one game state, and there is no host. Any phone can fix any score.
+The terms are in `GLOSSARY.md`. In short: phones are optional, there is one player per ball, all phones share one game state, and there is no host. Any phone can fix any score.
 
 ## Scope and milestones
 
@@ -80,7 +80,7 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 **Your group during the round (step 4.8, 2026-12-06):**
 
 - **A page, not a sheet.** The walkthrough opens it as a page over the round that glides in like a push and back out on close, with the round underneath. Built as its own route (`/group`) pushed over `/round` with the app's Glide, so the round screen stays mounted and keeps up with the game, and the motion is the one every screen change already uses (the stack's 260 ms cross-fade carries the header icons and the nav; the walkthrough's in-circle icon swap is not rebuilt).
-- **Your own name is a field mid-round** (CONTEXT › Names: a phone edits its own player's name and the open seats'). A friend who joined on their own phone stays locked.
+- **Your own name is a field mid-round** (GLOSSARY › Names: a phone edits its own player's name and the open seats'). A friend who joined on their own phone stays locked.
 - **An emptied field keeps its old name** during the round (the walkthrough's rule), unlike the onboarding Your group, where an emptied open seat gets its colour back (OPEN: Emptied names). (Superseded 18 Dec: An emptied name is the colour, also in the round.) Same names stay allowed, so there is no "Taken".
 - **The round goes on underneath.** A hole in one while the page is up is missed and plays on return if still due (Hole in one, missed and per venue, 18 Dec), and Results waits until the page is closed (as with Fix a score open).
 - **Round not started's instruction sheet** no longer comes back each time the screen regains focus once it has been put away (coming back from Your group or the dev panel); the (i) brings it back. Before it has been seen it still comes up 420 ms after the screen is back.
@@ -153,9 +153,9 @@ The terms are in `CONTEXT.md`. In short: phones are optional, there is one playe
 
 - **The walkthrough is the spec.** All screens has no Hole in one board; the walkthrough's `Scr_ns` moment (the Ticket coupon and the Tint title, picked 27 Nov) is built. The "Hole in one" ideas page is not. The motion is rebuilt from its timings on one UI-thread clock (`moment-plan.ts`), not ported.
 - **The coupon is in the game state.** `game.coupon` (`{ ball, hole, redeemed }`) replaces `firstHoleInOne`. The round's first hole in one gives it, and it stays given if a fix later takes that hole in one away: a drink already shown is not taken back. A `couponRedeemed` event uses it, once per round across every phone. The round service sends it (`redeemCoupon`, turned down with `noCoupon` or `alreadyRedeemed`); Order's checkout (M2) will call it. The dev panel sends it as another phone.
-- **A free drink only.** The walkthrough draws a drink or a snack at random per phone. CONTEXT says a free drink, and a prize must be the same on every phone (OPEN: Coupon prize).
+- **A free drink only.** The walkthrough draws a drink or a snack at random per phone. GLOSSARY says a free drink, and a prize must be the same on every phone (OPEN: Coupon prize).
 - **The turn is held on screen, not in the game.** The game passes the turn as soon as the ball holes; the sensors and other phones go on. While the moment plays, the screen shows the game with the turn held on the ball that holed (`holdTurn`): its 1, its row live, its hole. As the moment passes it on, the dial rolls as on any turn. Two in a row queue; Results waits for a moment to finish.
-- **Skipped means never played.** A hole in one that comes in on Scores, with Fix a score or Your group open, before the first ball has landed or with the app in the background is marked seen and not played later (CONTEXT: only on the hole view). (Superseded 18 Dec: Hole in one, missed and per venue.) The coupon is still given. The dev panel over the round does not count as covered, so holes in one made from it play as you go back.
+- **Skipped means never played.** A hole in one that comes in on Scores, with Fix a score or Your group open, before the first ball has landed or with the app in the background is marked seen and not played later (GLOSSARY: only on the hole view). (Superseded 18 Dec: Hole in one, missed and per venue.) The coupon is still given. The dev panel over the round does not count as covered, so holes in one made from it play as you go back.
 - **No jump at the handoff.** The dial lends the live ball once it is still. The layer's ball copies its pose on its first frame, and the dial hides its own on the second, in the same UI frame as the layer shows its shadow. At the end the ball is given back out of sight. If it is still on the tee (it has the next turn too), it fades back in.
 - **The dim is the walkthrough's.** `rgb(7,22,12)` at 80% over everything (header and nav too) behind the coupon, the same in every venue (OPEN: Hole in one colours per venue). (Superseded 18 Dec: Hole in one, missed and per venue; per venue, CYNC keeps these.) A later one never dims.
 - **Reduce Motion: fades only.** The ball fades out where it stands (no hole, no drop, no ripples); everything else fades in place in 200 ms; the nav and the label only fade. The walkthrough's `calm` mode still drops the ball.

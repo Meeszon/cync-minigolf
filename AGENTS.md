@@ -4,7 +4,7 @@ The front end of a venue minigolf companion app: guests join a round from a rece
 
 ## Read first
 
-- `docs/CONTEXT.md`: the domain words (round, hole, ball, turn, fix, coupon). Use them in code.
+- `GLOSSARY.md`: the domain words (round, hole, ball, turn, fix, coupon). Use them in code.
 - `docs/DECISIONS.md`: what was decided and why. Don't re-decide; add a dated entry when something changes.
 - `docs/screens/<screen>.md`: each screen's spec (measurements, motion, copy). Spec prose lives there, never in code.
 - `docs/OPEN.md`: open questions. Code resting on one is marked `// OPEN: <entry name>`.
@@ -42,3 +42,17 @@ A commit runs prettier and eslint on the staged files only; CI (GitHub) runs typ
 - **No comments** unless strictly needed: only where the code would otherwise be "fixed" into a bug (a platform workaround, a constraint you can't see from the code), one short line. Names and types carry the meaning; no doc comments restating them, no narration, specs, dates or history. `// OPEN:` markers and lint directives stay.
 - **Files over ~300 lines** get split by part.
 - **No dead code:** delete it; git keeps history.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `Meeszon/cync-minigolf`, through `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five defaults: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/DECISIONS.md` (no ADRs). See `docs/agents/domain.md`.
