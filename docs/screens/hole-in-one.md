@@ -90,7 +90,7 @@ the bottom. On the 13 mini (35 shorter) the gap between the line and the buttons
 - The ticket's words are one soft near-black on every venue and course (owner, 21 Dec;
   `ticketColors` in `components/ticket/ticket-layout.ts`): the name `#1F2124`, the line `#64686D`.
 - "Hole in one!": white, no shadow, its box 123 (170) from the top, the letters 12 into it.
-- The line: "Order it now, or later in Order." (one line on the mini, owner 21 Dec) Lexend 15/21, 85% white,
+- The line: "Order it now, or save it for later in the Order tab." (two even lines on the mini, owner 21 Dec) Lexend 15/21, 85% white,
   centred, 405 (452) from the top, 40 in from each side.
 - "Order your drink": the primary button (`PrimaryButton`, 60 tall), 24 in from each side, 12
   above "Keep playing".
