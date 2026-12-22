@@ -4,9 +4,11 @@ The words the code, the contract and the designs share. When code names somethin
 
 ## Glossary
 
-**Round**: one game of minigolf, played by one group from the first tee to the last hole. One round belongs to one receipt.
+**Round**: one game of minigolf, played by one group from the first tee to the last hole. One round belongs to one receipt, except on a day pass.
 
 **Join code**: the QR on the receipt, with a 4-digit code as fallback. It identifies one round. Scanning it or typing it joins that round.
+
+**Day pass**: a receipt that pays for a day of play, not one round (PAR). After a round's Results the group starts the **next round** themselves, with the same balls and players; the balls are returned only when the group is done for the day. At venues without day passes one receipt is one round.
 
 **Ball**: one physical, coloured ball, tracked by the course system. A ball is the scoring identity: strokes are counted per ball, not per person or phone. A round has 2–6 balls.
 
@@ -24,11 +26,13 @@ The words the code, the contract and the designs share. When code names somethin
 
 **Hole in one**: a ball sinking on its first stroke on a hole. It plays a moment on the hole view; one that comes in while the guest is elsewhere (Scores, a sheet, the app in the background) plays on their return if it is still the latest and its hole is still being played. On Scores an aced hole is a solid white tile; there is no flag.
 
-**Coupon**: the first hole in one of a round earns one coupon for a free drink. It belongs to the round, not to a phone: any phone in the round can redeem it, once. An unused one stays on the phone after the round, until it is used or the visit ends.
+**Coupon**: every hole in one earns one coupon for a free drink. It belongs to the round, not to a phone: any phone in the round can redeem it, once. A coupon covers one drink. Unused ones stay on the phone after the round, across rounds and receipts, until each is used or the visit ends.
 
 **Tab**: what this phone's orders go on. The first order opens it on a card (held, not charged), later orders are added, and it is paid once, with one tip, when it is closed. Staff close a tab left open at the end of the day.
 
 **Table**: where an order is brought instead of the hole you are on, set by scanning the code on the table. It holds until your ball is on the next tee.
+
+**Visit**: a group's time at one venue, from its first receipt until it leaves. Coupons and the tab live for the visit. A receipt from another venue starts a new visit.
 
 **Venue**: a minigolf business the app is branded for (CYNC, PAR, Tap Ins, Sand Valley). A venue has a brand (colours, fonts, logo), rules (stroke cap, course) and features (Order, coupon, Stats, each on or off). Each venue ships as its own app.
 
