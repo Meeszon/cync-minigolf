@@ -25,10 +25,9 @@ export function OrderStatus({ view, onOpen }: OrderStatusProps) {
   return (
     <View style={{ minHeight: menuLayout.status.height }}>
       <LayoutAnimationConfig skipEntering>
-        {left.map((old) => (
-          <StatusBody key={old.key} view={old} leaving onOpen={onOpen} />
+        {[...left, view].map((shown) => (
+          <StatusBody key={shown.key} view={shown} leaving={shown !== view} onOpen={onOpen} />
         ))}
-        <StatusBody key={view.key} view={view} leaving={false} onOpen={onOpen} />
       </LayoutAnimationConfig>
     </View>
   );
