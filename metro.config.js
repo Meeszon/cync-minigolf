@@ -7,6 +7,10 @@ linkLicensedFonts();
 
 const config = getDefaultConfig(__dirname);
 
+// The shared cache keys files by their path in the project, so without this a worktree (its
+// node_modules linked to this checkout's) bundles expo-router pointing at another checkout's routes.
+config.cacheVersion = `${config.cacheVersion ?? ''}:${__dirname}`;
+
 // Agent worktrees inside this checkout each hold a full app and node_modules; watching them times Metro out.
 const worktrees = path.join(__dirname, '.claude', 'worktrees', path.sep);
 config.resolver.blockList = [].concat(
