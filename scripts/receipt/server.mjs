@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { venueOfCode } from '../../src/round/simulator/desk-code.ts';
@@ -15,6 +16,7 @@ import {
 } from './demo-venues.ts';
 import { escapeHtml } from './html.mjs';
 import { lanHost, metroFinder } from './network.mjs';
+import { openPhoneLog } from './phone-log-file.mjs';
 import { NO_METRO, receiptPage } from './receipt-page.mjs';
 import { attachRelay } from './relay.mjs';
 
@@ -115,7 +117,9 @@ const server = createServer(async (request, response) => {
   }
 });
 
-attachRelay(server, {
+const phoneLog = openPhoneLog(fileURLToPath(new URL('../../logs/', import.meta.url)));
+
+attachRelay(server, phoneLog, {
   print: (asked) => {
     venue = demoVenue(asked);
     onScreen = print();
@@ -128,6 +132,7 @@ server.listen(port, async () => {
   const metroPort = await findMetro();
   console.log(`Receipt:  http://localhost:${port}/   (LAN: http://${host}:${port}/)`);
   console.log(`Console:  http://localhost:${port}/console`);
+  console.log('Phone:    its console in logs/phone.log');
   console.log(metroPort ? `Metro:    port ${metroPort}` : `Metro:    ${NO_METRO}`);
   console.log(
     'Open the receipt on the laptop and scan its QR with the iPhone Camera; phone and laptop on the same wifi, `npm start` running.',

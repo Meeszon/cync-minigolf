@@ -14,6 +14,7 @@ import {
   type StandKey,
 } from './console-keys';
 import { createDropDetector } from './drop-detector';
+import { onPhoneLog, takePhoneLogs } from './phone-console';
 import { demoReadout } from './readout';
 
 const BEAT_MS = 1000;
@@ -69,6 +70,12 @@ export function linkToConsole(address: string, pathname: () => string): () => vo
     lastSent = message;
   };
 
+  const sendLogs = () => {
+    if (socket?.readyState !== WebSocket.OPEN) return;
+    const entries = takePhoneLogs();
+    if (entries.length > 0) socket.send(JSON.stringify({ type: 'log', entries }));
+  };
+
   const reconnect = () => {
     if (retry) return;
     attempt += 1;
@@ -81,6 +88,7 @@ export function linkToConsole(address: string, pathname: () => string): () => vo
     socket = ws;
     ws.onopen = () => {
       attempt = 0;
+      sendLogs();
       send(true);
     };
     ws.onmessage = (event) => {
@@ -112,6 +120,7 @@ export function linkToConsole(address: string, pathname: () => string): () => vo
   }, CHECK_MS);
   const stopRound = roundStore.subscribe(() => send(false));
   const stopSimulator = simulatorControls.subscribeStatus(() => send(false));
+  const stopLogs = onPhoneLog(sendLogs);
 
   return () => {
     clearInterval(beat);
@@ -119,6 +128,7 @@ export function linkToConsole(address: string, pathname: () => string): () => vo
     if (retry) clearTimeout(retry);
     stopRound();
     stopSimulator();
+    stopLogs();
     const closing = socket;
     socket = null;
     closing?.close();

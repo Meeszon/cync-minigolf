@@ -13,7 +13,7 @@ function pressedKey(message) {
   }
 }
 
-export function attachRelay(server, receipts) {
+export function attachRelay(server, phoneLog, receipts) {
   const relay = new WebSocketServer({ server, path: LINK_PATH });
   const peers = Object.fromEntries(ROLES.map((role) => [role, new Set()]));
   const sendTo = (role, message) => {
@@ -40,9 +40,10 @@ export function attachRelay(server, receipts) {
     const asked = new URL(request.url ?? '', 'http://relay.local').searchParams.get('role');
     const role = ROLES.includes(asked) ? asked : 'console';
     peers[role].add(socket);
+    if (role === 'phone') phoneLog.connected();
     socket.on('message', (data) => {
       const message = data.toString();
-      if (role === 'phone') sendTo('console', message);
+      if (role === 'phone' && !phoneLog.heard(message)) sendTo('console', message);
       if (role === 'console') fromConsole(message);
     });
     socket.on('close', () => peers[role].delete(socket));
