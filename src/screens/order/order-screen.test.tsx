@@ -70,6 +70,25 @@ describe('OrderScreen', () => {
     expect(screen.getByRole('button', { name: 'Receipt, 1 item, $3.78' })).toBeOnTheScreen();
   });
 
+  it('keeps the receipt tile out of reach while it leaves for the tab', async () => {
+    await open();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add Coca-Cola' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'View order, 1 item, $3.50' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Open tab · $3.78' }));
+    await act(async () => bar.placed({ ok: true, id: 'o1', at: 0 }));
+    const receipt = { name: 'Receipt, 1 item, $3.78' };
+    expect(screen.getByRole('button', receipt)).toBeOnTheScreen();
+
+    await act(async () => bar.store.getState().setRound({ hole: 4 }));
+    expect(screen.getByRole('button', { name: 'Your tab, $3.78 so far' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', receipt)).toBeNull();
+    expect(
+      screen.getByRole('button', { ...receipt, includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    await act(async () => jest.advanceTimersByTime(1000));
+    expect(screen.queryByRole('button', { ...receipt, includeHiddenElements: true })).toBeNull();
+  });
+
   it('swaps the list to another category', async () => {
     await open();
     await act(async () => jest.advanceTimersByTime(600));

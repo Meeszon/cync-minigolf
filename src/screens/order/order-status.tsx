@@ -3,7 +3,7 @@ import Animated, { LayoutAnimationConfig, useReducedMotion } from 'react-native-
 
 import { PressableScale } from '@/components/buttons/pressable-scale';
 import { Icon } from '@/components/icon';
-import { enterFrom, glideOutY } from '@/components/motion';
+import { enterFrom } from '@/components/motion';
 import { Pill } from '@/components/pill';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
@@ -13,6 +13,7 @@ import { ItemPicture } from './item-picture';
 import { menuColors, menuLayout } from './order-menu-layout';
 import type { StatusTile, StatusView } from './order-view';
 import { ShimmerText } from './shimmer-text';
+import { useLeaveStyle, useLeaving } from './use-leaving';
 
 interface OrderStatusProps {
   view: StatusView;
@@ -20,42 +21,61 @@ interface OrderStatusProps {
 }
 
 export function OrderStatus({ view, onOpen }: OrderStatusProps) {
+  const left = useLeaving(view);
+  return (
+    <View style={{ minHeight: menuLayout.status.height }}>
+      <LayoutAnimationConfig skipEntering>
+        {left.map((old) => (
+          <StatusBody key={old.key} view={old} leaving onOpen={onOpen} />
+        ))}
+        <StatusBody key={view.key} view={view} leaving={false} onOpen={onOpen} />
+      </LayoutAnimationConfig>
+    </View>
+  );
+}
+
+interface StatusBodyProps extends OrderStatusProps {
+  leaving: boolean;
+}
+
+function StatusBody({ view, leaving, onOpen }: StatusBodyProps) {
   const { motion } = useTheme();
   const reduceMotion = useReducedMotion();
+  const leave = useLeaveStyle(leaving);
   const { status, tile } = menuLayout;
   const { from, rise, pop, scale, ...delay } = motion.orderMenu.status;
   const riseAt = (ms: number) => enterFrom({ y: from, duration: rise, delay: ms }, reduceMotion);
   return (
-    <View style={{ minHeight: status.height, paddingLeft: status.indent }}>
-      <LayoutAnimationConfig skipEntering>
-        <Animated.View key={view.key} exiting={glideOutY(1, motion.glide.title, reduceMotion)}>
-          <View style={{ paddingRight: view.tile ? tile.size + status.tileGap : 0 }}>
-            <Animated.View entering={riseAt(delay.title)}>
-              <ThemedText
-                variant="orderTitle"
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                accessibilityRole="header"
-                accessibilityLiveRegion="polite"
-              >
-                {view.title}
-              </ThemedText>
-            </Animated.View>
-            <Animated.View entering={riseAt(delay.line)} style={{ marginTop: status.lineGap }}>
-              <StatusLine view={view} />
-            </Animated.View>
-          </View>
-          {view.tile ? (
-            <Animated.View
-              entering={enterFrom({ scale, duration: pop, delay: delay.tile }, reduceMotion)}
-              style={[styles.tile, { top: tile.top }]}
-            >
-              <Tile tile={view.tile} onOpen={onOpen} />
-            </Animated.View>
-          ) : null}
+    <Animated.View
+      pointerEvents={leaving ? 'none' : 'auto'}
+      aria-hidden={leaving}
+      style={[{ paddingLeft: status.indent }, leaving && styles.leaving, leave]}
+    >
+      <View style={{ paddingRight: view.tile ? tile.size + status.tileGap : 0 }}>
+        <Animated.View entering={riseAt(delay.title)}>
+          <ThemedText
+            variant="orderTitle"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            accessibilityRole="header"
+            accessibilityLiveRegion="polite"
+          >
+            {view.title}
+          </ThemedText>
         </Animated.View>
-      </LayoutAnimationConfig>
-    </View>
+        <Animated.View entering={riseAt(delay.line)} style={{ marginTop: status.lineGap }}>
+          <StatusLine view={view} />
+        </Animated.View>
+      </View>
+      {view.tile ? (
+        <Animated.View
+          entering={enterFrom({ scale, duration: pop, delay: delay.tile }, reduceMotion)}
+          style={[styles.tile, { top: tile.top }]}
+        >
+          <Tile tile={view.tile} onOpen={onOpen} />
+        </Animated.View>
+      ) : null}
+    </Animated.View>
   );
 }
 
@@ -120,6 +140,12 @@ function Tile({ tile, onOpen }: { tile: StatusTile; onOpen: OrderStatusProps['on
 }
 
 const styles = StyleSheet.create({
+  leaving: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+  },
   tile: {
     position: 'absolute',
     right: 0,
