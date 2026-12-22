@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const git = (args, cwd = process.cwd()) =>
-  execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+  execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 const mainCheckout = () =>
   path.dirname(git(['rev-parse', '--path-format=absolute', '--git-common-dir']));
