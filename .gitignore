@@ -44,7 +44,8 @@ npm-debug.*
 *.tsbuildinfo
 
 # Claude Code local settings and agent worktrees
-.claude/
+.claude/*
+!.claude/settings.json
 
 # Copied from canvaskit-wasm on install (Skia on web)
 public/canvaskit.wasm

@@ -1,0 +1,19 @@
+{
+  "worktree": {
+    "symlinkDirectories": ["node_modules"],
+    "baseRef": "head"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/guard-test-runs.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}
