@@ -4,13 +4,6 @@ import { createLogBuffer, LOG_LEVELS, logEntry, type LogEntry, type LogLevel } f
 
 const KEPT = 500;
 
-type RejectionTracker = {
-  enablePromiseRejectionTracker?: (options: {
-    allRejections: boolean;
-    onUnhandled: (id: number, rejection: unknown) => void;
-  }) => void;
-};
-
 const buffer = createLogBuffer(KEPT);
 const startedAt = Date.now();
 let onEntry: (() => void) | null = null;
@@ -47,17 +40,6 @@ function captureConsole() {
   ErrorUtils.setGlobalHandler((error, isFatal) => {
     record('error', [isFatal ? 'Uncaught (fatal):' : 'Uncaught:', error]);
     quietly(() => previous(error, isFatal));
-  });
-
-  const hermes = (globalThis as { HermesInternal?: RejectionTracker }).HermesInternal;
-  hermes?.enablePromiseRejectionTracker?.({
-    allRejections: true,
-    onUnhandled: (_id, rejection) => {
-      record('error', ['Unhandled promise rejection:', rejection]);
-      quietly(() =>
-        previous(rejection instanceof Error ? rejection : new Error(String(rejection)), false),
-      );
-    },
   });
 }
 
