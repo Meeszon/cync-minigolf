@@ -16,6 +16,8 @@ The front end of a venue minigolf companion app: guests join a round from a rece
 
 A commit runs prettier and eslint on the staged files only; CI (GitHub) runs typecheck, knip, every test and a web export. Locally, run what your change touches (`npx jest --maxWorkers=2 --findRelatedTests <files>`), never the whole suite: it runs on a laptop beside Metro and other agents, and a full run takes most of its memory. Don't start Metro, a browser or `npm ci` unless the task needs them.
 
+In a worktree under `.claude/worktrees/`, `npm run worktree -- setup` links the main checkout's `node_modules` (no `npm ci`); from the main checkout, `npm run worktree -- clean <name>` (or `--all`) stops its processes, removes it and deletes its branch once on main.
+
 ## Where things go
 
 - `src/app/`: expo-router routes only. A route renders its screen with props from a `use-<screen>-route` hook; no logic, effects or timers in routes.
