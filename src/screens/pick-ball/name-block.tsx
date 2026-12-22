@@ -50,7 +50,7 @@ export function NameBlock({
       onLayout={onLayout}
     >
       <Animated.View pointerEvents="box-none" style={glideStyle}>
-        <TitleBlock title={words.title} line={words.line} />
+        <TitleBlock title={words.title} line={words.line} noLoneWord />
         <TextField
           value={name}
           onChangeText={onChangeText}

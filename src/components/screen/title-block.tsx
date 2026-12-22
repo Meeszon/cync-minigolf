@@ -1,4 +1,11 @@
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Platform,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 
 import { useTheme } from '@/theme/theme-provider';
 import type { TextVariant } from '@/theme/typography';
@@ -9,14 +16,26 @@ interface TitleBlockProps {
   title: string;
   line?: string;
   titleVariant?: Extract<TextVariant, 'title' | 'titleSmall'>;
+  noLoneWord?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
-export function TitleBlock({ title, line, titleVariant = 'title', style }: TitleBlockProps) {
+export function TitleBlock({
+  title,
+  line,
+  titleVariant = 'title',
+  noLoneWord = false,
+  style,
+}: TitleBlockProps) {
   const theme = useTheme();
   return (
     <View style={[styles.block, { gap: theme.spacing.sm }, style]}>
-      <ThemedText variant={titleVariant} accessibilityRole="header" style={styles.centre}>
+      <ThemedText
+        variant={titleVariant}
+        accessibilityRole="header"
+        lineBreakStrategyIOS={noLoneWord ? 'push-out' : undefined}
+        style={[styles.centre, noLoneWord && webBalance]}
+      >
         {title}
       </ThemedText>
       {line ? (
@@ -31,6 +50,8 @@ export function TitleBlock({ title, line, titleVariant = 'title', style }: Title
     </View>
   );
 }
+
+const webBalance = Platform.OS === 'web' ? ({ textWrap: 'balance' } as TextStyle) : null;
 
 const styles = StyleSheet.create({
   block: {
