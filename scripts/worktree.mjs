@@ -8,6 +8,8 @@ const git = (args, cwd = process.cwd()) =>
 const mainCheckout = () =>
   path.dirname(git(['rev-parse', '--path-format=absolute', '--git-common-dir']));
 
+const IGNORED_ASSETS = ['public/canvaskit.wasm', 'assets/fonts/licensed'];
+
 const samePath = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 
 const setup = () => {
@@ -18,12 +20,18 @@ const setup = () => {
     return;
   }
   const link = path.join(root, 'node_modules');
-  if (fs.existsSync(link)) {
-    console.log('node_modules is already there.');
-    return;
+  if (!fs.existsSync(link)) {
+    fs.symlinkSync(path.join(main, 'node_modules'), link, 'junction');
+    console.log(`node_modules -> ${path.join(main, 'node_modules')}`);
   }
-  fs.symlinkSync(path.join(main, 'node_modules'), link, 'junction');
-  console.log(`node_modules -> ${path.join(main, 'node_modules')}`);
+  for (const ignored of IGNORED_ASSETS) {
+    const from = path.join(main, ignored);
+    const to = path.join(root, ignored);
+    if (fs.existsSync(from) && !fs.existsSync(to)) {
+      fs.cpSync(from, to, { recursive: true });
+      console.log(`copied ${ignored}`);
+    }
+  }
 };
 
 const worktreesDir = () => path.join(mainCheckout(), '.claude', 'worktrees');

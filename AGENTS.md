@@ -12,11 +12,11 @@ The front end of a venue minigolf companion app: guests join a round from a rece
 
 ## Commands
 
-`npm run typecheck` · `npm run lint` · `npm test` · `npm start` (Expo Go) · `npm run demo` (Metro in demo mode, with `npm run receipt` for the receipt and `/console`) · `npm run web` · `npm run check` (typecheck, lint, knip and every test) · `npm run e2e:web` (Playwright: the web build on a phone-sized Chrome; CI only, not in `check`)
+`npm run typecheck` · `npm run lint` · `npm test` · `npm start` (Expo Go) · `npm run demo` (Metro in demo mode, with `npm run receipt` for the receipt and `/console`) · `npm run web` · `npm run check` (typecheck, lint, knip and every test) · `npm run e2e:web` (Playwright: the web build on a phone-sized Chrome; CI only, not in `check`) · `npm run sweep` (local only, ~13 min: the web build at five phone sizes and two venues, a small JPEG and a rendered-text `.txt` per screen in `sweep-output/`; read `index.txt` and the `.txt` files before any image; narrow with `SWEEP_SIZES=375x667 SWEEP_VENUES=par SWEEP_SCREENS=order`)
 
 A commit runs prettier and eslint on the staged files only; CI (GitHub) runs typecheck, knip, every test and a web export. Locally, run what your change touches (`npx jest --maxWorkers=2 --findRelatedTests <files>`); a hook (`.claude/settings.json`) refuses whole-suite runs, which take most of the laptop beside Metro and other agents. Don't start Metro, a browser or `npm ci` unless the task needs them.
 
-In a worktree under `.claude/worktrees/`, `npm run worktree -- setup` links the main checkout's `node_modules` (no `npm ci`); from the main checkout, `npm run worktree -- clean <name>` (or `--all`) stops its processes, removes it and deletes its branch once on main.
+In a worktree under `.claude/worktrees/`, `npm run worktree -- setup` links the main checkout's `node_modules` (no `npm ci`) and copies its ignored web assets (Skia's wasm, the licensed fonts); from the main checkout, `npm run worktree -- clean <name>` (or `--all`) stops its processes, removes it and deletes its branch once on main.
 
 ## Where things go
 

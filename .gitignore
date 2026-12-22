@@ -52,3 +52,6 @@ public/canvaskit.wasm
 
 # Demo mode: the phone's console (npm run receipt)
 /logs/
+
+# npm run sweep
+/sweep-output/
