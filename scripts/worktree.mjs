@@ -106,18 +106,20 @@ const clean = (names, force) => {
         git(['worktree', 'remove', '--force', dir]);
       } catch {}
     }
+    let gone = 'removed';
     try {
       fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
     } catch {
-      console.log(`${name}: folder still in use (a shell or editor open in it); rerun clean later`);
+      gone =
+        'unregistered, but its folder is still in use (a shell or editor in it); rerun clean later';
     }
     if (entry?.branch && landedOnMain(entry.branch)) {
       git(['branch', '-D', entry.branch]);
-      console.log(`${name}: removed, branch ${entry.branch} deleted`);
+      console.log(`${name}: ${gone}; branch ${entry.branch} deleted`);
     } else if (entry?.branch) {
-      console.log(`${name}: removed, branch ${entry.branch} kept (not on main yet)`);
+      console.log(`${name}: ${gone}; branch ${entry.branch} kept (not on main yet)`);
     } else {
-      console.log(`${name}: removed`);
+      console.log(`${name}: ${gone}`);
     }
   }
   git(['worktree', 'prune']);
