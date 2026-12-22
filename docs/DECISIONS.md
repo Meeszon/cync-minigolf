@@ -792,3 +792,7 @@ The rule stands: big phones and the web keep the 13 mini's sizes and share out t
 ### The phone's console lands on the laptop in demo mode (2026-12-22)
 
 So an agent can read what the phone logs without the owner pasting Metro output (issue #12 took three pastes). In demo mode on a phone (not the web app), `src/dev/demo/phone-console.ts`, the first import of `dev-tools`, wraps `console.log/info/warn/error` (the originals still run), and the global error handler; unhandled promise rejections arrive through React Native's own dev warning. It keeps the last 500 entries (ms since start-up, level, text; an Error with its stack) from before the demo link connects, sends them all when it does, then each as it comes, as `{type: 'log', entries}`. The relay never passes these to the console page: `npm run receipt` writes each as `+1234ms warn text` (a stack indented under it) to `logs/phone.log`, with a `===== phone connected <local time> =====` line on each phone connection. Each server start begins a fresh file and keeps the last as `logs/phone.prev.log`. Product code is untouched; no new dependency.
+
+### Join's next page comes from the round in hand (2026-12-22)
+
+Sharpens "The venue comes from the receipt code". Join reads the joined round's venue when it moves on (`joinedVenue`, `navigation/course-flow.ts`), for a typed code, a scan, a receipt link and a relaunch alike, never a venue kept from an earlier render: a Tap Ins or Sand Valley code on a phone that last wore PAR goes to Pick your ball, a PAR code after Tap Ins to Pick your course.

@@ -4,6 +4,7 @@ import {
   afterCourseRoute,
   firstPickRoute,
   inNextRoundSetup,
+  joinedVenue,
   nextRoundRoute,
   pickBallBack,
   resumedRoutes,
@@ -18,6 +19,15 @@ describe('the pick steps', () => {
   it.each(['cync', 'tapins'] as const)('%s goes straight to the balls; Back leaves', (id) => {
     expect(firstPickRoute(venues[id])).toBe('/pick-ball');
     expect(pickBallBack(venues[id])).toBe('leave');
+  });
+});
+
+describe('after a join', () => {
+  it("follows the round's venue, not the one the phone wore", () => {
+    expect(firstPickRoute(joinedVenue({ venue: 'tapins' }, 'par'))).toBe('/pick-ball');
+    expect(firstPickRoute(joinedVenue({ venue: 'sandvalley' }, 'par'))).toBe('/pick-ball');
+    expect(firstPickRoute(joinedVenue({ venue: 'par' }, 'tapins'))).toBe('/pick-course');
+    expect(firstPickRoute(joinedVenue({ venue: 'par' }, 'par'))).toBe('/pick-course');
   });
 });
 

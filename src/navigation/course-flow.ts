@@ -1,6 +1,7 @@
-import type { BallId, Player } from '@/domain';
+import type { BallId, Player, Round } from '@/domain';
 import { hasCourses } from '@/venue/course';
-import type { Venue } from '@/venue/types';
+import type { Venue, VenueId } from '@/venue/types';
+import { venues } from '@/venue/venues';
 
 export type PickRoute = '/pick-course' | '/pick-ball';
 
@@ -15,6 +16,10 @@ interface SetupDone {
 
 export function firstPickRoute(venue: Venue): PickRoute {
   return hasCourses(venue) ? '/pick-course' : '/pick-ball';
+}
+
+export function joinedVenue(round: Pick<Round, 'venue'> | null, worn: VenueId): Venue {
+  return venues[round?.venue ?? worn];
 }
 
 export function pickBallBack(venue: Venue): 'course' | 'leave' {

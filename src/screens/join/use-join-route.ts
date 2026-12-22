@@ -2,7 +2,7 @@ import { router, useFocusEffect, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useGlideScreen } from '@/components/motion';
-import { firstPickRoute, resumedRoutes, seatedIn } from '@/navigation/course-flow';
+import { firstPickRoute, joinedVenue, resumedRoutes, seatedIn } from '@/navigation/course-flow';
 import { joinLink, takeJoinLink, useJoinLink } from '@/navigation/join-link';
 import { useVisit } from '@/navigation/new-visit';
 import type { Ready } from '@/navigation/route-state';
@@ -11,7 +11,6 @@ import { useOrderCover } from '@/navigation/use-order-cover';
 import { useOrder } from '@/order/app-order';
 import { roundStore, useRound } from '@/round/app-round';
 import { useVenueStore } from '@/venue/venue-store';
-import { venues } from '@/venue/venues';
 import { courseStore } from '@/venue/app-course';
 
 import type { JoinScreenProps } from './join-screen';
@@ -39,9 +38,10 @@ export function useJoinRoute(): JoinRoute {
     if (result !== 'joined') joiningHere.current = false;
     return result;
   }, []);
-  const venue = venues[useVenueStore((s) => s.venueId)];
-  const pickFirst = firstPickRoute(venue);
-  const onJoined = useCallback(() => glide.go(1, () => router.push(pickFirst)), [glide, pickFirst]);
+  const onJoined = useCallback(() => {
+    const venue = joinedVenue(roundStore.getState().round, useVenueStore.getState().venueId);
+    glide.go(1, () => router.push(firstPickRoute(venue)));
+  }, [glide]);
   const couponWaits = useOrder((s) => s.coupons.length > 0);
   const onStats = useOpenStats(glide);
   const order = useOrderCover(glide, onStats);
@@ -57,6 +57,7 @@ export function useJoinRoute(): JoinRoute {
     const linkedElsewhere = pending !== null && pending !== roundStore.getState().joinCode;
     if (status === 'joined' && !joiningHere.current && !linkedElsewhere && navigation.isFocused()) {
       const { round, game, claimedBall, enteredRound } = roundStore.getState();
+      const venue = joinedVenue(round, useVenueStore.getState().venueId);
       const course = courseStore.getState();
       const done = {
         coursePicked: course.courseId !== null && course.roundId === round?.id,
@@ -66,8 +67,6 @@ export function useJoinRoute(): JoinRoute {
       };
       for (const route of resumedRoutes(venue, done)) router.push(route);
     }
-    // The venue's flow as it stands when the round arrives.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigation, status]);
 
   useFocusEffect(
