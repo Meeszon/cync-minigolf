@@ -49,3 +49,6 @@ npm-debug.*
 
 # Copied from canvaskit-wasm on install (Skia on web)
 public/canvaskit.wasm
+
+# Demo mode: the phone's console (npm run receipt)
+/logs/

@@ -30,7 +30,7 @@ In a worktree under `.claude/worktrees/`, `npm run worktree -- setup` links the 
 - `src/theme/`: shared tokens (colours, type, spacing, motion). A measurement only one screen uses lives in that screen's `*-layout.ts`.
 - `src/venue/`: per-venue brand, rules and features.
 - `src/copy/`: the copy catalogue (`en.ts`, typed; a new language is a file typed `Copy`), read through `t()` in views and `useCopy()` in components. `src/format/`: money, numbers, vs par and times in the app's locale (`format/locale.ts`) and the venue's currency.
-- `src/dev/`: dev panel, simulator controls and demo mode (`demo/`, the laptop console's link); the strip and panel `__DEV__` only, demo mode by its own flag (`EXPO_PUBLIC_DEMO`, `npm run demo`). Product code never imports it (lint enforces this).
+- `src/dev/`: dev panel, simulator controls and demo mode (`demo/`, the laptop console's link); the strip and panel `__DEV__` only, demo mode by its own flag (`EXPO_PUBLIC_DEMO`, `npm run demo`). Product code never imports it (lint enforces this). In demo mode the phone's console and uncaught errors land in `logs/phone.log` while `npm run receipt` runs (the run before in `logs/phone.prev.log`): read it there instead of asking for Metro logs.
 
 ## Rules
 
