@@ -8,7 +8,7 @@ How the engineering skills should consume this repo's domain documentation when 
 - **`docs/DECISIONS.md`**: what was decided and why, by topic, with dated entries. Read the sections that touch the area you're about to work in.
 - **`docs/OPEN.md`**: open questions. Code resting on one is marked `// OPEN: <entry name>`.
 
-This repo has no `docs/adr/`. A new or changed decision is a dated entry in the right section of `docs/DECISIONS.md`, not an ADR file. A new or sharpened term goes into `GLOSSARY.md`.
+This repo has no `docs/adr/`. A new or changed decision is a dated `### <title> (<date>)` entry in the right section of `docs/DECISIONS.md`, not an ADR file; `grep -n "^##" docs/DECISIONS.md` gives the outline. A new or sharpened term goes into `GLOSSARY.md`.
 
 ## Use the glossary's vocabulary
 

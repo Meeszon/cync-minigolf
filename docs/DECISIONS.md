@@ -16,15 +16,25 @@ Joining a round: scan the QR on the receipt (4-digit code as fallback). No Bluet
 
 No backend exists yet. The app talks to a typed round-service interface, and we write the event contract ourselves. Until the real system exists, a local **simulator** sits behind that interface and fires realistic events (joins, strokes, turn passes, hole in one, round end), so a full round can be played on the phone with no hardware. Later the real backend replaces the simulator behind the same interface, and the contract becomes the spec handed to whoever builds it.
 
-**One seam (15 Dec):** `src/backend` picks the implementation behind `RoundService`, `OrderService` and `StatsService` by `EXPO_PUBLIC_BACKEND` (unset or `fake`: the simulator, the fake bar and the generated venue history); stores get only the interfaces, and the fake's dev controls reach `src/dev` through `backend/dev-controls.ts`. A build that picks another backend leaves the simulator out of the bundle. Order's menu comes from `OrderService` too (null until in; Order shows its ground meanwhile), and a typed card goes straight to `OrderService.addCard`, the payment provider's tokenising seam.
+### One seam (15 Dec)
 
-**Event contract (draft):** `ballAtTee(hole, ball, course?)`, `stroke(hole, ball, course?)`, `ballHoled(hole, ball, course?)` (`course` where the venue has several), `scoreFixed(hole, ball, strokes)`, `playerJoined(ball)`, `playerReleased(ball)`, `playerNamed(ball, name)`, `roundEnded`, `nextRoundStarted(round)`. Raw events plus the course, nothing derived: the app computes the turn, scores and rankings with pure functions, so one set of rules runs on the simulator and on the real backend.
+`src/backend` picks the implementation behind `RoundService`, `OrderService` and `StatsService` by `EXPO_PUBLIC_BACKEND` (unset or `fake`: the simulator, the fake bar and the generated venue history); stores get only the interfaces, and the fake's dev controls reach `src/dev` through `backend/dev-controls.ts`. A build that picks another backend leaves the simulator out of the bundle. Order's menu comes from `OrderService` too (null until in; Order shows its ground meanwhile), and a typed card goes straight to `OrderService.addCard`, the payment provider's tokenising seam.
 
-**Simulator controls:** the simulator plays a believable round by itself (gaps between strokes, an occasional hole in one or a hole played past the cap) at 1×, 5× or 20× speed. A hidden dev panel lets you step in: stroke or hole a ball, put a ball on a tee, jump to a hole, force a hole in one, end the round. The dev panel is left out of production builds. A small dev strip floats over every screen (fold it, drag it to either edge; it keeps clear of the bottom's buttons and folds while the keyboard is up) with the actions that screen needs, and Panel, the venue and Reset; it replaces the Dev link. On the round: Stroke, Holed, Hole in one, Coupon hole in one, End, autoplay (Next hole, To the last turn, Replay, the coupon switch and Redeem are in the panel only). It is a view over the navigator (mounted in the root layout), not a page, so no screen loses focus, the round is not covered and a moment plays while you watch. On Join and Results, New round, → Round, Open round and Finished round start a round with the balls (2–6) and holes (9 or 18) picked above them, kept across launches. Coupon hole in one takes a coupon already given back first (the simulator turns the holes in one so far into twos and forgets a coupon used, and the app joins that round again). (Superseded 21 Dec: Every hole in one earns a coupon; it no longer takes anything back.) Autoplay carries on from where the round is: steps for holes already played by hand are skipped. Replay takes the simulated round back to just before the last hole in one, joins it again (a fresh round screen) and sends that holing again; what came after it is dropped. The dev tools have their own plain dark look, not the product's. Like the panel, the strip renders nothing in production (`__DEV__`).
+### Event contract (draft)
 
-**Resume:** the round service holds the round. The app saves the join code, and on relaunch it reconnects and returns straight to the current state: the round's screen if this phone had gone on to the round (Join the round on Your group; saved too), otherwise Your group. In the simulator the round lives on the device. (Refined 21 Dec: a relaunch mid-setup lands on the step the guest was on; see "A relaunch mid-setup".)
+`ballAtTee(hole, ball, course?)`, `stroke(hole, ball, course?)`, `ballHoled(hole, ball, course?)` (`course` where the venue has several), `scoreFixed(hole, ball, strokes)`, `playerJoined(ball)`, `playerReleased(ball)`, `playerNamed(ball, name)`, `roundEnded`, `nextRoundStarted(round)`. Raw events plus the course, nothing derived: the app computes the turn, scores and rankings with pure functions, so one set of rules runs on the simulator and on the real backend.
 
-**One phone in M1:** other players' phones joining are simulated. A real multi-phone relay is the first piece of the real backend and comes after M1.
+### Simulator controls
+
+The simulator plays a believable round by itself (gaps between strokes, an occasional hole in one or a hole played past the cap) at 1×, 5× or 20× speed. A hidden dev panel lets you step in: stroke or hole a ball, put a ball on a tee, jump to a hole, force a hole in one, end the round. The dev panel is left out of production builds. A small dev strip floats over every screen (fold it, drag it to either edge; it keeps clear of the bottom's buttons and folds while the keyboard is up) with the actions that screen needs, and Panel, the venue and Reset; it replaces the Dev link. On the round: Stroke, Holed, Hole in one, Coupon hole in one, End, autoplay (Next hole, To the last turn, Replay, the coupon switch and Redeem are in the panel only). It is a view over the navigator (mounted in the root layout), not a page, so no screen loses focus, the round is not covered and a moment plays while you watch. On Join and Results, New round, → Round, Open round and Finished round start a round with the balls (2–6) and holes (9 or 18) picked above them, kept across launches. Coupon hole in one takes a coupon already given back first (the simulator turns the holes in one so far into twos and forgets a coupon used, and the app joins that round again). (Superseded 21 Dec: Every hole in one earns a coupon; it no longer takes anything back.) Autoplay carries on from where the round is: steps for holes already played by hand are skipped. Replay takes the simulated round back to just before the last hole in one, joins it again (a fresh round screen) and sends that holing again; what came after it is dropped. The dev tools have their own plain dark look, not the product's. Like the panel, the strip renders nothing in production (`__DEV__`).
+
+### Resume
+
+The round service holds the round. The app saves the join code, and on relaunch it reconnects and returns straight to the current state: the round's screen if this phone had gone on to the round (Join the round on Your group; saved too), otherwise Your group. In the simulator the round lives on the device. (Refined 21 Dec: a relaunch mid-setup lands on the step the guest was on; see "A relaunch mid-setup".)
+
+### One phone in M1
+
+Other players' phones joining are simulated. A real multi-phone relay is the first piece of the real backend and comes after M1.
 
 ## White label
 
@@ -35,9 +45,13 @@ One codebase. No forks. Everything that differs between venues lives in a **venu
 
 Screens never hard-code a colour, font or rule; they read them from the current venue. A real layout difference becomes a feature flag or a small component per venue, never a copied screen. All three designed venues (CYNC, PAR, Tap Ins) are built from M1 on, and the dev panel switches between them.
 
-**Sand Valley replaces PGA Frisco (2026-12-16, owner):** PGA Frisco is dropped; Sand Valley (sandvalley.com) is the fourth venue, to see the app in a brand from outside the canvas. Only its fonts, mark and ground differ. All its fonts are free (Google, OFL) on iOS and web, with no Adobe kit and no licence: DM Serif Display for display at every weight (closest free face to the site's Ivyora Display, a high-contrast display serif, with lining digits by default; its one weight carries numbers as firmly as the others' bold), Rubik for labels (the site's buttons, nav and tags: Medium, SemiBold from 600, caps 0.1 em) and Hanken Grotesk for body (the site's text font, a step lighter than nominal). Ground from the site's scrolled header `#425253`: `#485A5B` → `#425253` → `#2A3637` (top as light as keeps cream text at 7:1), sheet `#516566`/`#445656`, card `#323E3E`, cup edge `#4A5B5C`, ink `#425253`, round buttons a light teal of the ground, `rgba(150,215,210)` at 0.14 and 0.38. Mark: the logo's SV monogram, one colour, on the ball and the scorecard. **Revised (2026-12-16, owner):** the grey ground was too flat, so it is the site's dark teal (`#2E4042`, its buttons and dark sections) pulled toward its pines and fairways: `#2D5B57` → `#254B49` → `#152B29` (cream 7.2:1 at the top), sheet `#326562`/`#2A5653`, card `#1C3836`, cup edge `#27504D`, ink `#254B49`, round buttons `rgba(125,212,206)`; the colours above are superseded. DM Serif's digits read too thin at score sizes, so the theme gained a `figures` role (scores, counts, keys, prices, podium places, the ball; every other venue keeps its display face there) and Sand Valley sets it in Rubik Medium/SemiBold, as the site sets its own numbers in its sans. What PGA Frisco brought stays for any venue: a brand's optional `webFontKit` with per-weight `webFaces`, display capitals centred mid-line from each face's measured metrics, and a licensed face falling back to its family's lighter file before a stand-in.
+### Sand Valley replaces PGA Frisco (2026-12-16, owner)
 
-**Shipping:** each venue will eventually be its own App Store app, with its own name, icon and store page, built from the same code with one EAS build profile per venue. The venue stays data that the app reads, so one shared app would also work without a rewrite.
+PGA Frisco is dropped; Sand Valley (sandvalley.com) is the fourth venue, to see the app in a brand from outside the canvas. Only its fonts, mark and ground differ. All its fonts are free (Google, OFL) on iOS and web, with no Adobe kit and no licence: DM Serif Display for display at every weight (closest free face to the site's Ivyora Display, a high-contrast display serif, with lining digits by default; its one weight carries numbers as firmly as the others' bold), Rubik for labels (the site's buttons, nav and tags: Medium, SemiBold from 600, caps 0.1 em) and Hanken Grotesk for body (the site's text font, a step lighter than nominal). Ground from the site's scrolled header `#425253`: `#485A5B` → `#425253` → `#2A3637` (top as light as keeps cream text at 7:1), sheet `#516566`/`#445656`, card `#323E3E`, cup edge `#4A5B5C`, ink `#425253`, round buttons a light teal of the ground, `rgba(150,215,210)` at 0.14 and 0.38. Mark: the logo's SV monogram, one colour, on the ball and the scorecard. **Revised (2026-12-16, owner):** the grey ground was too flat, so it is the site's dark teal (`#2E4042`, its buttons and dark sections) pulled toward its pines and fairways: `#2D5B57` → `#254B49` → `#152B29` (cream 7.2:1 at the top), sheet `#326562`/`#2A5653`, card `#1C3836`, cup edge `#27504D`, ink `#254B49`, round buttons `rgba(125,212,206)`; the colours above are superseded. DM Serif's digits read too thin at score sizes, so the theme gained a `figures` role (scores, counts, keys, prices, podium places, the ball; every other venue keeps its display face there) and Sand Valley sets it in Rubik Medium/SemiBold, as the site sets its own numbers in its sans. What PGA Frisco brought stays for any venue: a brand's optional `webFontKit` with per-weight `webFaces`, display capitals centred mid-line from each face's measured metrics, and a licensed face falling back to its family's lighter file before a stand-in.
+
+### Shipping
+
+Each venue will eventually be its own App Store app, with its own name, icon and store page, built from the same code with one EAS build profile per venue. The venue stays data that the app reads, so one shared app would also work without a rewrite.
 
 ## Audience and devices
 
@@ -55,13 +69,21 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
 2. **M2, Order and Stats**: Order is the full flow with a fake checkout. Stats uses the version on the All screens page and App walkthrough; outside a round only Course stats (owner, 14 Dec, below); the "Stats (ideas)" page is not the spec.
 3. **M3, Share**: the share scorecards, built ahead of M2. No Profile and no Save my round (below).
 
-**Out of scope:** Side bet (scrapped), and the BLE version page (dead for now).
+### Out of scope
 
-**Spec source:** the "All screens" page and the App walkthrough are the design, and nothing else is. The other pages (ideas, Hole in one, BLE) are where options get explored. A decided option is moved into All screens and the walkthrough, so code never reads the other pages.
+Side bet (scrapped), and the BLE version page (dead for now).
 
-**Motion reference:** the App walkthrough's own code. Durations, easings and sequencing are read from it and rebuilt in Reanimated; the prototype code itself is not ported.
+### Spec source
 
-**When a design changes:** the user says which screen changed, and that artboard is read again and the code updated. There is no automatic syncing.
+The "All screens" page and the App walkthrough are the design, and nothing else is. The other pages (ideas, Hole in one, BLE) are where options get explored. A decided option is moved into All screens and the walkthrough, so code never reads the other pages.
+
+### Motion reference
+
+The App walkthrough's own code. Durations, easings and sequencing are read from it and rebuilt in Reanimated; the prototype code itself is not ported.
+
+### When a design changes
+
+The user says which screen changed, and that artboard is read again and the code updated. There is no automatic syncing.
 
 ## Game rules (decided 2026-12-04)
 
@@ -77,7 +99,7 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
 - **Phone identity:** the app makes up a phone id once, keeps it, and sends it when joining. The round service uses it to check claims and names, and to give a relaunched phone its ball back. The real backend takes this into its contract.
 - **Round end:** when every ball has finished the last hole, or when the round service sends `roundEnded`. It sends that when the balls are returned, or when the desk ends the round by hand.
 
-**Your group during the round (step 4.8, 2026-12-06):**
+### Your group during the round (step 4.8, 2026-12-06)
 
 - **A page, not a sheet.** The walkthrough opens it as a page over the round that glides in like a push and back out on close, with the round underneath. Built as its own route (`/group`) pushed over `/round` with the app's Glide, so the round screen stays mounted and keeps up with the game, and the motion is the one every screen change already uses (the stack's 260 ms cross-fade carries the header icons and the nav; the walkthrough's in-circle icon swap is not rebuilt).
 - **Your own name is a field mid-round** (GLOSSARY › Names: a phone edits its own player's name and the open seats'). A friend who joined on their own phone stays locked.
@@ -104,7 +126,7 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
 | Quality | Strict TypeScript, ESLint, Prettier |
 | Tests | Jest + React Native Testing Library, Maestro |
 
-**Checks on commit, everything in CI (owner: lean, fast commits; 2026-12-15):**
+### Checks on commit, everything in CI (owner: lean, fast commits; 2026-12-15)
 
 - **On commit** (simple-git-hooks + lint-staged, `lint-staged.config.js`): prettier and eslint on the staged files only. Typecheck and tests left the hook (owner, 2026-12-16): every commit re-checking the whole project, on top of the checks already run while working, made local work slow; CI covers them.
 - **In CI** (`.github/workflows/ci.yml`, every push and pull request, Node from `.nvmrc`): `npm ci`, typecheck, lint, knip, the full jest suite and `expo export --platform web` as the build check. 
@@ -114,22 +136,26 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
 - **Cost:** before screens were skipped, a commit touching shared code pulled in every screen that renders it (Round, Share, Your group) and took 1.5–3 minutes.
 - **Lean tests (owner, 15 Dec):** a test protects a rule or a user-visible behaviour that could break; no tests of styles, measurements, test IDs or constants, queried by role, label and text. Every test holds Jest's default 5 s. A whole round's rules are tested on the simulator (`src/round/full-round.test.ts`, `autoplay.test.ts`); on screen, one run plays two holes into the hand-over to Results (the 18-hole screen run took 2–4 minutes). `src/testing/jest-setup.ts` mocks expo-router for every file (the real one took seconds to load in each) and steps Reanimated's frames 16 ms apart under fake timers (it scheduled one every 1 ms).
 
-**Why 2D for the ball:** it is always seen face-on, a shader covers every design (spin, roll, flight, flat-to-3D, cup clipping), and up to 8 balls on screen stay cheap. Add three.js only if a design needs a real 3D scene.
+### Why 2D for the ball
 
-**Ball decisions after the step 1 spike (2026-12-04)**, checked on an iPhone 13 mini in Expo Go at 60 fps:
+It is always seen face-on, a shader covers every design (spin, roll, flight, flat-to-3D, cup clipping), and up to 8 balls on screen stay cheap. Add three.js only if a design needs a real 3D scene.
+
+### Ball decisions after the step 1 spike (2026-12-04)
+
+Checked on an iPhone 13 mini in Expo Go at 60 fps:
 
 - **In round dial:** every ball on the dial is a 3D shader `Ball`, and they all roll together when the turn passes (3 to 4 at once), as designed.
 - **Drag to spin on Your name:** first left out as a stand-in for the sensors; the owner asked for it as a player feature on 7 Dec (see Spin the ball, step 4.13.5).
 - **Seat balls** (Pick your ball, Your group, Return balls): drawn with the same `Ball` at rest, so the 3D ball lands in its seat without a jump.
 
-**Ball fixes after the In round phone test (2026-12-05):**
+### Ball fixes after the In round phone test (2026-12-05)
 
 - **The print faces you when a dial ball rests.** The dial sees its balls a little from above (pitch 0.35, the walkthrough's dial pitch), but its poses only set the rest pitch and left the pitch at 0, so the two never cancelled and every ball rested with its print 0.35 rad (20°) above the middle, turned up and away. The dial's poses now carry the same pitch as their rest pitch (`restingPose` does it by default), so a resting ball shows its count or logo straight on. The view from above stays: a ball still spins about an axis leaning towards you, so a rolling print curves up towards the sides. Durations, easings and the roll are unchanged.
 - **Numbers on the ball in the venue's display font.** The putt count or initial on a ball is set in the venue's display font: Unbounded 800 for CYNC and PAR (as the walkthrough draws it), New Kansas Bold for Tap Ins (its Fraunces stand-in when the licensed file is not linked). The walkthrough printed Unbounded for every venue only because its Tap Ins font swap did not reach the canvas. The face is the display typeface's `ballFace`, or else its 700 face. One size (380 on the 512 print) fits all three: measured, their digits stand 273 to 309 tall and Unbounded's are the widest; a glyph whose ink is wider than 90% of the print (Unbounded's W) is drawn smaller. Each face is loaded once and kept, so a venue switch only loads a new face; if a face fails to load, the balls show the venue's logo.
 - **Initials centred in every venue's font (`CentredGlyph`).** The initial on a ball dot was set 12/12, but every display face's natural line is taller (ascender − descender: Unbounded 1.24 em, New Kansas 1.228, Fraunces 1.233, i.e. ~14.8 pt at 12). With a lineHeight below that, React Native on iOS skips its centring baseline offset (`RCTApplyBaselineOffset` bails out) and TextKit squeezes the line, so the letter lands where that font's ascender and descender put it, not in the middle. Tap Ins' fixed tracking also added 0.42 pt after the letter, pushing it left. `CentredGlyph` keeps the style's font and size but sets no lineHeight (the font's own line box), no letter-spacing, and moves the capital's ink onto the box's centre by (−descender − ascender + capHeight) / 2 em, from each face's hhea and OS/2 metrics (`src/theme/fonts/font-metrics.ts`, checked against the font files by a test). At 12 pt: Unbounded 0, New Kansas Bold +0.10, Fraunces −0.14, Lexend −0.30, Hanken Grotesk 0, Area Normal +0.48. Advance-centred horizontally (no per-letter ink nudge).
 - **Number ring centred in every venue's font (`centredNumberStyle`, `numberNudge`).** The hole number in the nav's ring sat low on the phone, for the reason the initials did: it was set 20/20, under every display face's natural line (Unbounded 24.8 pt at 20), so iOS dropped React Native's centring offset. Its tracking also went after the last digit (−0.5 in Unbounded, Tap Ins' fixed 0.7), shifting it sideways. The ring now sets no lineHeight (the font's own line box), moves the digits' ink onto the box's centre from the face's metrics (the capital's offset: every display face's digits are lining and, measured from the font files, their flat tops stand within 0.15 pt of the cap height at 20 pt; Unbounded 0, New Kansas Medium +0.09, Fraunces −0.23), keeps the tracking between digits and makes up for the trailing half (half of it back). The walkthrough's `NB_OPTICAL` nudges were measured in a browser on digits centred in their line box with the trailing tracking still there, in Unbounded 500: they stay for Unbounded (CYNC, PAR; with the browser's trailing half-space put back, the net nudge is the table's own) and are not used for Tap Ins, whose digits are geometrically centred. The rolling column is unchanged (each number centred in its own 50-tall cell). Checked by tests against the font metrics. (The cup, 14 Dec, re-derived the table for 22: The nav's centre, below.)
 
-**Scores (step 4.6, 2026-12-06):**
+### Scores (step 4.6, 2026-12-06)
 
 - **On the round's screen.** Scores is not a route: the hole and the card stay mounted on one ground and swap with the Glide (the walkthrough's `glideView`), the header title and the Number ring as the switch, only once the round is on.
 - **Places count settled holes only (`settledRanking`).** The walkthrough ranks on the holes everyone has finished ("so going last never puts you ahead"). The domain now gives a second ranking, over only the holes every ball is done with, so the screen still counts nothing. Ties share a place, so before any hole is settled everyone is "1st". Vs par in the totals is the ball's own (`vsPar`, its counted holes, the current one once it is done).
@@ -139,7 +165,7 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
 - **Tiles:** a skipped hole (left with no strokes) shows "–" until fixed (owner, 18 Dec; VoiceOver "skipped"), a hole not reached is an empty tile; a ball the sensor counts out of turn shows a playing (dashed) tile; a fixed score keeps its dot (from `fixed` in the game state).
 - **A hole in one while Scores shows** is missed: the moment plays back on the hole view if it is still the latest and its hole still being played (Hole in one, missed and per venue, 18 Dec).
 
-**Fix a score (step 4.7, 2026-12-06):**
+### Fix a score (step 4.7, 2026-12-06)
 
 - **On the hole view, as the walkthrough.** The pen opens an edit view in place (× · ‹ Hole N › · ✓, the intro where the dial was, − count + per row). From Scores the pen glides back to the hole. Scores' `renderCell` stays unused.
 - **A draft until Done.** − and + change a draft on this phone; ✓ sends each changed score as its own `scoreFixed` through the round service, and the screen shows it once the event comes back. × sends nothing. The draft is kept per hole while open.
@@ -149,7 +175,7 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
 - **Results waits for an open fix.** When the round ends with Fix a score open, Results comes 900 ms after it closes, so a fix to the last hole is not lost.
 - **One fade rule for the swap** (`useFadeSwap`): out 200 ms CSS ease-out, in 280 ms on `out`, the editor's parts 60 ms later; the walkthrough's instant header and row swaps cross-fade the same way.
 
-**Hole in one (step 4.9, 2026-12-06):**
+### Hole in one (step 4.9, 2026-12-06)
 
 - **The walkthrough is the spec.** All screens has no Hole in one board; the walkthrough's `Scr_ns` moment (the Ticket coupon and the Tint title, picked 27 Nov) is built. The "Hole in one" ideas page is not. The motion is rebuilt from its timings on one UI-thread clock (`moment-plan.ts`), not ported.
 - **The coupon is in the game state.** `game.coupon` (`{ ball, hole, redeemed }`) replaces `firstHoleInOne`. The round's first hole in one gives it, and it stays given if a fix later takes that hole in one away: a drink already shown is not taken back. A `couponRedeemed` event uses it, once per round across every phone. The round service sends it (`redeemCoupon`, turned down with `noCoupon` or `alreadyRedeemed`); Order's checkout (M2) will call it. The dev panel sends it as another phone. (Superseded 21 Dec: Every hole in one earns a coupon.)
@@ -162,7 +188,7 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
 - **No haptics** at first (the walkthrough implies none); now see Haptics in round.
 - **"Order your drink"** ends the moment and opens Order on Drinks; since 15 Dec at once, with no flight (below). If that hole in one ended the round, Results waits until Order closes.
 
-**Hole in one after the first phone check (2026-12-06):**
+### Hole in one after the first phone check (2026-12-06)
 
 - **No text in the player's colour.** Built differently from the walkthrough (its Tint pick) after the phone check: "Hole in one!" is white over the coupon's dim and the venue's text colour for a later one, never the player's colour, and has no shadow. Only the ripples keep the player's colour.
 - **Animated values read the clock themselves.** Reanimated subscribes a derived value or animated style only to the shared values in its own closure, not to those read by a helper function it calls. The layer's shadow, dim, ripples and coupon buttons read the clock through helpers, so they froze on the frame they were made in: the ball's full shadow stayed seconds after the ball had gone. Each now reads `clock` and `backAt` directly; the rule holds for all motion code.
@@ -171,7 +197,7 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
 - **The coupon crash: a worklet's default parameter.** The round's first hole in one closed Expo Go every time, with no red screen; later ones played. The cause (found with switches that left each part of the moment out, 7 Dec): `buttonAt` had default parameters that read its closure (`fade = MOMENT.buttonFade`). Compiled for the UI thread, a worklet's defaults run before its closure is unpacked, so the first frame of Order your drink's and Keep playing's styles threw a ReferenceError on the UI thread, which takes the app down. Jest runs worklets as plain JS, where `MOMENT` is in scope, so no test saw it. Rule: no default parameter in a worklet; lint enforces it (`noWorkletDefaults` in `eslint.config.js`: the 'worklet' directive, the Reanimated hooks and the gesture callbacks). It replaced a test that compiled every worklet (40 s of every run), 15 Dec.
 - **No MaskedView in the moment.** First blamed for the crash (wrongly). The coupon is still clipped by plain views rather than `@react-native-masked-view/masked-view` (a legacy Paper view on iOS, run through the New Architecture's interop layer): one copy of the ticket in a box that ends at the hole's middle (it grows to the whole screen once the hole has shut), one in the lower half of the hole (a circle clip squashed to the hole's ellipse, its content unsquashed), hidden once the hole has shut; they meet on one pixel row and never overlap. The look and timing are unchanged.
 
-**Results (step 4.10, 2026-12-07):**
+### Results (step 4.10, 2026-12-07)
 
 - **Three steps, one screen.** Podium, against par and the leaderboard are cards on one stage, all mounted; only the current one shows and takes touches. Next, the step track and a sideways swipe change step; the balls fly between steps (the walkthrough's flyers) and the steps' own dots show in the frame they land, so no frame is empty.
 - **The race comes from the game state.** `game.scores[ball].running` (new) holds the total and vs par after each course hole over the counted holes; a hole that does not count keeps the one before. The screen counts nothing.
@@ -187,7 +213,7 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
   - **The rest of the round at once plays no holes in one.** An update that finishes more than one turn and ends the round (Finish, or a phone catching up) has its holes in one seen, not played (`finishedAtOnce`), so Results is not held up by a queue of moments. The coupon is the game's and is still earned. A hole in one that ends the round by itself still plays.
   - **The race plays once.** It plays the first time its step is reached; coming back to it (either way) shows it at rest, and a tap on its bar still replays it on the chart. The flyers aim at the frame the race card last set (a shared value set from JS reaches the UI thread later, so reading it back could give the frame before), or at the race's own frame while it plays.
 
-**Return balls (step 4.12, 2026-12-07):**
+### Return balls (step 4.12, 2026-12-07)
 
 - **The desk ends it.** The walkthrough has no button on Return balls (its tap on the balls stands in for the desk). The game state now says when the balls are in: `game.ballsReturned`, set by `roundEnded` (sent when the balls come back or the desk closes the round). Return balls then leaves the round and glides forward to Join a round, as the walkthrough's `push('scan')`.
 - **Home and × both lead to Return balls** (the walkthrough: "Results (Home or Close) goes to Return balls"), gliding forward. With the balls already in, they skip it and leave for Join a round, also forward (before, Home glided back).
@@ -196,7 +222,7 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
 - **"Both" for two balls**, not the board's "all two".
 - **Dev:** the strip's "Balls returned" sends the desk's check-in; autoplay sends it 30 to 90 s after the last hole, so an autoplayed round ends on Join a round by itself.
 
-**A round with no dev tools (step 5, 2026-12-07):**
+### A round with no dev tools (step 5, 2026-12-07)
 
 - **The desk round.** The simulator always has a round open at one join code, standing in for the receipt the desk prints: `EXPO_PUBLIC_SIM_JOIN_CODE`, default **1234**. Typing it (or scanning a QR with it) joins that round; any other code is still wrong, so the shake can be seen. Once that round has ended (`roundEnded`), the same code opens a fresh one. Rounds started from the dev panel keep their own codes and stay paused until played, as before.
 - **It plays itself.** Autoplay starts once a phone claims its ball (so no seat is taken from under you while you pick), at `EXPO_PUBLIC_SIM_SPEED` (1, 5 or 20; default 1): other phones drop in, the group tees off and plays the 18 holes, and the desk takes the balls back (`roundEnded`) 30 to 90 s (at 1×) after the last holing, which takes Return balls on to Join. `EXPO_PUBLIC_SIM_SEED` makes every desk round the same one. The settings are read when Metro bundles: `EXPO_PUBLIC_SIM_SPEED=20 npx expo start`. A round at 1× takes about 45 minutes, at 20× about 2½. The first hole in one's coupon waits for a tap (Keep playing), as designed.
@@ -206,7 +232,9 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
   - **A build instead of Expo Go:** `maestro test -e APP_ID=<bundle id> -e EXPO_URL= .maestro` (no link: the app has its JS inside). A development build (`expo-dev-client`) also needs `EXPO_URL` set to its dev-client link to load from Metro.
   - **CI** needs an installable simulator build made with `EXPO_PUBLIC_SIM_SPEED=20` and a macOS runner. Not set up; the options are in OPEN: Maestro in CI.
 
-**Spin the ball (Your name, step 4.13.5, 2026-12-07):** the walkthrough's touch and spin (its `spinCtl`), rebuilt. The onboarding screens have no spec pages; the code and this entry are the spec (owner, 18 Dec).
+### Spin the ball (Your name, step 4.13.5, 2026-12-07)
+
+The walkthrough's touch and spin (its `spinCtl`), rebuilt. The onboarding screens have no spec pages; the code and this entry are the spec (owner, 18 Dec).
 
 - **When.** Only while the ball floats on Your name (the sway): not during the rise, Back, the glide to Your group or back. A finger on the ball itself (its 136 pt spot, lifted with the keyboard) spins it; the name field and the rest of the screen are untouched. The ball stays one image for VoiceOver (no new focus stop).
 - **Drag.** The spot under the finger rolls with it in any direction: a move of d points turns the ball d / radius radians, about the axis across the move. The ball trails the finger a little, as if it has weight (it closes the gap at 16 per second, e^(−16 t)). A finger landing on a coasting or settling ball catches it.
@@ -216,14 +244,14 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
 - **Reduce Motion.** Dragging, the fling and the settle stay, as in the walkthrough (it is the player's own motion); the ball's moves away jump as before, so the spin is simply cleared.
 - **Code.** The spin is the pose's extra turn (`turnX`…`turnAngle`), stepped on the UI thread (`spin.ts`, `use-ball-spin.ts`); the turns compose as quaternions in `sphere.ts`. Gesture Handler is now set up (`GestureHandlerRootView` in the root layout, its Jest mocks in `src/testing/jest-setup.ts`).
 
-**Results: back and the close warning (step 4.13.4, 2026-12-07):**
+### Results: back and the close warning (step 4.13.4, 2026-12-07)
 
 - **Back on the later steps.** On against par and the leaderboard the header's × becomes a chevron back ("Back") to the step before, the owner's ask (the walkthrough keeps × on every step). It is the same step change as a swipe back or a tap on the bar, so the flyers and the cross-fade are the same. The icons cross-fade with the header's own swap (`HeaderSwap`, now shared in `components/screen/header-swap.tsx`).
 - **× asks first.** The walkthrough's × opens "Close without saving?" while the round is not saved. The app has no saving, so ours is the same idea without it: the help sheets' style (caps label, lines, no separate title), "Close results" to go on as × did, "Stay" to close the sheet. The line about the balls shows only while they are out (with them in, closing leaves for Join a round). The words are ours.
 - **Home does not ask.** The leaderboard's Home is the plain way on; only × (from the podium, before the other steps are seen) asks. In the walkthrough Home is Save my round, which opens a save sheet; the app has none.
 - **"You won’t be able to open these results again"** holds in the app: Return balls has no way back, and leaving for Join lets go of the round. The one exception is a relaunch on Return balls, which comes back on Results (owner, 18 Dec).
 
-**Help sheets and the top-right gap (step 4.13.1 and 4.13.2, 2026-12-07):**
+### Help sheets and the top-right gap (step 4.13.1 and 4.13.2, 2026-12-07)
 
 - **One help sheet.** Every header ? opens a `HelpSheet`: the shared `Sheet` with a caps label on top (the instruction sheet's `SheetTitle`), then a few `SheetLine`s that explain themselves, and Got it. No separate title under the label (owner, 7 Dec). The words for every screen are the catalogue's `help` section, `src/copy/en.ts`. Your group during the round uses it too, with its walkthrough words and the label added, so every ? looks the same.
 - **Pick your ball, Your name and Your group** show the walkthrough's bare ? (the `question` icon), not Join's circled one; the sheet explains the page that shows (`pageHelp`).
@@ -231,14 +259,16 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
 - **Sheets cover the header.** The header sits over the content (z 3); the sheet's scrim now goes over it too, as on the boards, so the header's buttons can't be tapped under an open sheet.
 - **Opening a help sheet puts the keyboard away** (which sends a name being typed), and Join's camera stops scanning while it is up.
 
-**Join: the camera on request, Back while typing (step 4.13.3, 2026-12-07):**
+### Join: the camera on request, Back while typing (step 4.13.3, 2026-12-07)
 
 - **The camera is off on arrival**, also once it is allowed (owner, 7 Dec): the window shows the camera-off state ("Enable camera") until it is tapped. The walkthrough always arrives on Camera off and its only way on is that tap; what it does not show is the off state after permission is given. Ours is the same window and words either way; a tap turns the camera on at once when allowed, asks iOS the first time, and opens Settings after a no (coming back allowed then turns it on, as that tap asked for it).
 - **It goes off again** when typing starts, when Join is covered (`cameraLive`), and when the app goes to the background (not on "inactive", which iOS's own prompt causes). Back on the window it stays off until tapped again; the walkthrough's board turns it back on after typing, the owner asked for off. The picture fades out over the same 300 ms as it fades in, instead of cutting.
 - **Back while typing.** The typing state's top left is the chevron back ("Back", the app's `back` icon, as on Pick your ball), not in the walkthrough, whose way back is the number pad's left key (kept too). Both run the same scan ⇄ type glide. Help stays top right in both states (2026-12-08), and Back cross-fades with the venue's mark in the top left (No Profile, no Save my round).
 - **"Type the 4-digit code on your receipt." on one line.** At the board's 16 pt with the scan line's 40 pt sides it needs about 292 pt in Lexend and 303 pt in Area (Tap Ins) but has 295 on the 13 mini, so it wrapped. It now runs out to the screen's 24 pt sides (327 pt) on one line, and shrinks to at most 85% should a font still not fit.
 
-**Haptics in round (2026-12-08):** subtle but fun (owner). A buzz confirms something seen land on screen, at the moment it lands, and is rare enough to mean something: about one tap per hole for you, more only for a hole in one. Named by intent in `components/motion/haptics.ts` (`roundHaptics`). Nothing plays while Scores, Fix a score or a page is over the round (a hole in one there is missed and plays, with its haptics, on return if still due); under Reduce Motion each fires at once with the jump.
+### Haptics in round (2026-12-08)
+
+Subtle but fun (owner). A buzz confirms something seen land on screen, at the moment it lands, and is rare enough to mean something: about one tap per hole for you, more only for a hole in one. Named by intent in `components/motion/haptics.ts` (`roundHaptics`). Nothing plays while Scores, Fix a score or a page is over the round (a hole in one there is missed and plays, with its haptics, on return if still due); under Reduce Motion each fires at once with the jump.
 
 | Event | Haptic | Why |
 |---|---|---|
@@ -255,12 +285,14 @@ The terms are in `GLOSSARY.md`. In short: phones are optional, there is one play
 
 The round's haptics are part of the app's one haptics system: see Haptics (below).
 
-**No Profile, no Save my round (owner, 2026-12-08):**
+### No Profile, no Save my round (owner, 2026-12-08)
 
 - **Never in this app.** The designs' Profile button (Join a round, Return balls) and Results' Save my round (with its sign-in: Apple, Google, email) are dropped for good, not waiting for a backend. M3 is just Share, already built. Results' last button stays "Home"; the close warning says nothing about saving.
 - **The venue's mark top left.** Join a round and Return balls had Help top right and nothing on the left. The left now shows a `VenueBadge`: the venue's small mark (its seat-ball mark) inside a circle that looks exactly like the round header buttons (`useRoundButtonLook`: same size, fill and edge), so the header is balanced against the ? and the title stays centred. It is not a button (no press, hidden from VoiceOver: the title says where you are). On Join it cross-fades with Back while typing (`HeaderSwap`).
 
-**A turn starts on the tee (owner, 2026-12-08):** a ball is in play once it is put on the tee, not as soon as the ball before it is done.
+### A turn starts on the tee (owner, 2026-12-08)
+
+A ball is in play once it is put on the tee, not as soon as the ball before it is done.
 
 - **Waiting.** When the ball in play is done with the hole (holed, or gone on to a later tee), the next unfinished ball in turn order is up, but not in play: the app names it and waits for its `ballAtTee` on that hole. The first ball of every hole waits the same way; the round's first `ballAtTee` starts the round with that ball in play.
 - **Another ball.** A different ball put on the tee while the app waits is up and in play at once; the order goes on from it.
@@ -271,7 +303,9 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **The screen (step 4.14.2).** While a ball is awaited the live spot is empty: the ball that played rolls off, the up ball waits at next up (out of sight), and the spot shows Round not started's dashed tee circle with the dial's gap round it (timings: Dial choreography). The label names who's up with PLACE YOUR BALL under the name in place of TO PUTT; the highlight is on their row at once (it says who's up, like the name). On the tee the ball rolls in with the dial's 760 ms roll, the tee flashes and goes as on the round's first tee, and the cue cross-fades to TO PUTT as the ball lands. A swap rolls the new ball in and swaps the name; an early ball passes straight on; a hole in one's held turn has its ball in the spot. Details: docs/screens/in-round.md › 6a.
 - **Simulator.** Autoplay puts each ball on the tee at its turn, 2–5 s (at 1×) after the ball before it is done, so the wait shows. About 15% of turns another ball than the named one is put down; about 10% the next ball is put down early, after one of the putting ball's strokes. The dev strip's round row is Tee (the up ball, when awaited) or Stroke, Holed, and Other (the ball after the up one: a swap while waiting, an early tee while a ball plays).
 
-**Haptics (owner, 2026-12-08):** one small vocabulary for the whole app, in `components/motion/haptics.ts` (`haptics`). `roundHaptics` (Haptics in round) keeps its names and plays them on these six.
+### Haptics (owner, 2026-12-08)
+
+One small vocabulary for the whole app, in `components/motion/haptics.ts` (`haptics`). `roundHaptics` (Haptics in round) keeps its names and plays them on these six.
 
 | Name | iOS | Means |
 |---|---|---|
@@ -313,7 +347,9 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 | Return balls | The desk closes the round while it shows | `success` |
 | Everywhere | Strokes, other players holing, the against-par race while it plays, buttons, sheets, nav | none |
 
-**Dial choreography (owner, 2026-12-08):** the turn's motion round the dial had been tuned piece by piece and did not read as one thing. One set of rules now, applied to every turn; the walkthrough's own motions (the roll, the ring's flash, the label, the highlight, the first tee) are unchanged, and the undesigned wait is built from them. Timelines: docs/screens/in-round.md › 6b.
+### Dial choreography (owner, 2026-12-08)
+
+The turn's motion round the dial had been tuned piece by piece and did not read as one thing. One set of rules now, applied to every turn; the walkthrough's own motions (the roll, the ring's flash, the label, the highlight, the first tee) are unchanged, and the undesigned wait is built from them. Timelines: docs/screens/in-round.md › 6b.
 
 - **The balls lead.** Every ball rolls 760 ms on `move` (`cubic-bezier(.45,0,.2,1)`, `motion.easing.move`, which the dial now reads instead of its own copy). Nothing else on the dial moves position; everything else fades, trims or glides in place.
 - **Who's up is one beat, after the ball that played clears the spot.** 240 ms into the roll the leaving ball has cleared the tee ring (about 250 ms). The name (with its cue) and, while that ball is awaited, the tee and the dial's gap all come in then, over 360 ms on CSS ease-out (`motion.turnLabel`, the walkthrough's label). Before, the tee and gap used 240 ms on a different curve from the name.
@@ -324,9 +360,13 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Reduce Motion:** the balls jump; the tee and its gap fade in at once (200 ms) and fade out as the ball jumps in (200 ms, no flash); the cue cross-fades at once; the label appears at once (as before).
 - **Hole in one:** unchanged. The dial line fades out as the hole opens and back at the pass (300 ms), then the tee and gap come in on the next turn's beat as on any turn.
 
-**Keyboard (2026-12-08):** `react-native-keyboard-controller` replaces Reanimated's deprecated `useAnimatedKeyboard`, which guessed the keyboard's place from a fixed curve; the library reads the real keyboard each frame (`useKeyboardHeight`). On Your name the lift is spread over the keyboard's whole way: following its edge, the field stood still for most of it (about 291 of 336 pt on the 13 mini) and was then shoved up. The resting places are unchanged. Your group still follows the edge.
+### Keyboard (2026-12-08)
 
-**Scores page and hole picker (10 Dec design, built 14 Dec):** the designer's 10 Dec boards and the owner's 14 Dec decisions (design brief › A and B). The rail itself: docs/screens/fix-score.md.
+`react-native-keyboard-controller` replaces Reanimated's deprecated `useAnimatedKeyboard`, which guessed the keyboard's place from a fixed curve; the library reads the real keyboard each frame (`useKeyboardHeight`). On Your name the lift is spread over the keyboard's whole way: following its edge, the field stood still for most of it (about 291 of 336 pt on the 13 mini) and was then shoved up. The resting places are unchanged. Your group still follows the edge.
+
+### Scores page and hole picker (10 Dec design, built 14 Dec)
+
+The designer's 10 Dec boards and the owner's 14 Dec decisions (design brief › A and B). The rail itself: docs/screens/fix-score.md.
 
 - **Scores is its own page in a round.** The nav's right tab is Scores (Lucide `list-ordered`); it glides Scores in from the right with the app's sideways glide (`SideGlideView`, now shared in `components/motion`, as Order's two layers) and the hole glides away left. The nav's centre always goes back to the hole. On Scores the Scores tab is lit and the centre dims (the cup's number and collar; The nav's centre, below). The title and ring no longer roll the two in place.
 - **No Stats in a round.** Before the round starts the right slot keeps the Stats icon and cross-fades to Scores as the round starts; that Stats tab opens Course stats since 15 Dec (Stats before the round starts, below). Order over a started round has the same Scores tab: Scores shown or not lives in `navigation/round-page.ts`, outside the round screen, so Order's tab can set it as Order closes.
@@ -341,7 +381,9 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Unchanged rules.** A hole in one's moment plays on the hole view only (missed while Scores shows or the picker is open, and played on return if still due). Over the coupon the pen and the title are Keep playing, so the picker never opens behind it. Results waits while the picker is open. No new haptics.
 - **Fixed-score dot kept** (was OPEN): the 10 Dec boards keep it on Scores' tiles and add it to the rail's cards (a hole with any fixed score); the list hides it only while the rail is open.
 
-**Stats (owner's decisions 14 Dec, built 14 Dec):** design brief › C. Spec: docs/screens/stats.md.
+### Stats (owner's decisions 14 Dec, built 14 Dec)
+
+Design brief › C. Spec: docs/screens/stats.md.
 
 - **Outside a round only.** Stats opens from Join's nav and after the round from Return balls' nav; in a round the right tab is Scores (before the round starts it is Stats again since 15 Dec: below). It is a route that glides in from the right (`glideStackOptions`), with the nav of the screen it came from, Stats lit, and the centre as the way back.
 - **Course stats only.** The title is not a switch; there is no Hole stats and no 18-hole strip (they belong to the hole being played).
@@ -351,7 +393,9 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Shared parts.** The period switch is `SegmentedTabs` in `components/` (Order's category tabs, made generic; Order still has its own copy until it moves over). The crown moved from Results to `components/crown/`. The header follows Order's arrangement (Help right).
 - **Motion and haptics.** Counts up from 0 on open (900 ms from 80 ms, ease-out quart), 450 ms between periods; the thumb slides 300 ms; the rail settles on a period change (0.3 → 1, 6 px, 260 ms). Reduce Motion: values just change. One `tick` when the thumb lands on a new period; nothing on open, nav or scroll.
 
-**The nav's centre: the cup (owner, 14 Dec, after a prototype round):** "Dish refined". The centre of every nav is a soft golf cup seen from above, sunk into the ground, with its glyph in it: the hole number in a round, a + on Join, the flag on Return balls. Built as `NavCup` (`components/nav/nav-cup.tsx`); tokens `layout.navCup`, `motion.navPress`.
+### The nav's centre: the cup (owner, 14 Dec, after a prototype round)
+
+"Dish refined". The centre of every nav is a soft golf cup seen from above, sunk into the ground, with its glyph in it: the hole number in a round, a + on Join, the flag on Return balls. Built as `NavCup` (`components/nav/nav-cup.tsx`); tokens `layout.navCup`, `motion.navPress`.
 
 - **The cup.** An 88 square touch area in both navs (the round's nav stays 72 tall, Join's 76; the square overhangs). The dish: a circle of radius 34, a black radial gradient centred with its focal point 62% down (stops 0 / .5 / .75 / .9 / 1 at .13 / .16 / .22 / .31 / .42), so its top inner edge is darkest. The collar: a white band from radius 34 to 38 (.075 at 34, .06 at 35.5, 0 at 38), nothing inside the dish. No glow, no progress ring: the dashed ring before the round and its closing dashes are gone; before the round the cup shows 1 and is not a button.
 - **The number.** Unbounded 500 at 22 (was 20), −0.5 tracking, white, still rolling to the next hole inside the dish (460 ms). Centred by `centredNumberStyle` and the per-number `OPTICAL` table, re-derived for 22: each number's ink centred from the font file (Unbounded 500's tabular digits sit up to 0.46 off their advance box), then the walkthrough's optical nudges scaled to 22 with their vertical part halved, as the prototype re-measured the "7" (0.5 left, 0.75 down from its ink centre). Net from the advance-centred number: 7 is −0.25, +0.75; 18 is −1.5, +0.25. Tap Ins' digits stay geometric.
@@ -360,7 +404,9 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Press: a hole doesn't shrink.** The centre no longer scales: a second, deeper dish (each stop × 1.25 + 0.02, at most .62, focal point 70%) fades in over the resting one, and the glyph sinks 1 and dims to 85%. In 90 ms, out 200 ms, CSS ease-out, no bounce. Two stacked SVG layers, the deeper one's opacity animated; no gradient stop is animated. A side tab's icon dips (scale .96, 70%) on the same timing; the tab itself never scales. Reduce Motion: opacity only.
 - **The row is 8 higher** (`layout.navLift`) in every nav, in a round too; the round's geometry (`useNavBottom`), Join, Order, Stats and Return balls measure from the lifted nav. The side icons are unchanged (the prototype's new icons were not taken). No new haptics.
 
-**PAR: Pick your course (14 Dec brief, built 14 Dec):** docs/screens/pick-course.md.
+### PAR: Pick your course (14 Dec brief, built 14 Dec)
+
+Docs/screens/pick-course.md.
 
 - **PAR only, between Join and Pick your ball.** A venue with two or more `courses` (only PAR) gets the step; Join goes to it (and a resumed or dev-joined round has it pushed under Pick your ball). Back leaves the round to Join, as Pick your ball's Back did; Pick your ball's Back now goes back to it (`course-flow.ts`).
 - **The course's look for the app.** The course's colours and grounds replace the venue's (`withCourse`, applied in the root layout before the theme), so every screen, sheet, button and the nav's cup follow it; PAR's own colours are Fern's until a pick. The pick is kept on the phone (AsyncStorage `venue.course`) and the splash waits for it, so a relaunch opens on the right ground. Which course a round plays: the next entry.
@@ -368,7 +414,9 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Haptics:** one `tick` as a new course comes to rest in the centre (the Share carousel's rule); none on Play, Back or the scroll.
 - **New tokens:** `factLabel` (body 400 13/16) and `factValue` (display 600 20/24) for the tiles; the course name and line reuse `TitleBlock`.
 
-**PAR: the course follows the tee (owner, 14 Dec):** "The join code doesn't decide the course. Picking the course is more just for the user: if they walk to the other course, it just updates to that course automatically. So really it's decided when they place their ball. Not locked."
+### PAR: the course follows the tee (owner, 14 Dec)
+
+"The join code doesn't decide the course. Picking the course is more just for the user: if they walk to the other course, it just updates to that course automatically. So really it's decided when they place their ball. Not locked."
 
 - **The tee decides, never locked.** Sensor events carry their course (`course` on `ballAtTee`, `stroke`, `ballHoled`; the round carries the venue's `courses`). The course in play is the course of the last tee a ball landed on (`courseInPlay`); a tee after `roundEnded` no longer moves it. Its holes and pars score the round, and the app's ground and colours follow it (`groundCourse`: the round's course while in one, the pick outside).
 - **The pick is a preview.** Pick your course sets the ground, the tiles and the round's course until a ball lands on a tee (`startingOn`). When a tee moves the round to the other course, the saved pick follows, so Pick your course opens on it next time in that round (`round/follow-course.ts`; since 2026-12-21 a new round starts on the default course, below).
@@ -377,54 +425,74 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Simulator:** it gets the venue's courses (`roundCourses`; Slate's pars are sample: 3 3 2 4 3 3 4 2 3 / 3 4 3 2 4 3 3 4 3, par 56) and tags a sensor event sent without a course with the course the group is on (the phone's pick until a tee). Dev strip on the round and the panel's Sensors · turn: "Fern tee / Slate tee" puts the up ball of that course's card on its tee (the first ball on tee 1 of a card not started).
 - **Fern has 9 holes, Slate 18 (owner, 2026-12-18).** Fern's pars are sample: 2 3 2 3 4 2 3 3 2, par 24. The simulator plays the course the group tees off on (the pick until the first tee), to that course's last hole; the dev strip's 9 / 18 still cuts both courses to at most that many holes.
 
-**Round not started looks like a tee wait (owner, 14 Dec):** the screen before the first ball reads as the wait between turns (docs/screens/in-round.md › 1 and 3).
+### Round not started looks like a tee wait (owner, 14 Dec)
+
+The screen before the first ball reads as the wait between turns (docs/screens/in-round.md › 1 and 3).
 
 - **"Who's first?"** The empty live spot shows the tee (as before), and under it the turn's label in its place and styles: "Who's first?" in the name's (display 700 32/36), "PLACE YOUR BALL / IN THE WHITE CIRCLE" in the cue's caps (`cue`). The cue takes two balanced lines: on one, its tracked caps measure 320 of the 327 a 375-wide phone leaves. No new text style. VoiceOver: "Who's first? Place your ball in the white circle." The sentence under the tee and its tokens went.
 - **The first landing is a turn's landing.** The ball rolls on from next up, the tee flashes with the roll (`start.roll` in, as the dial's), "Who's first?" goes 240 ms before the name comes in with TO PUTT, as a turn's name does. The phase's own flash state went: the landing phase drives the tee.
 - **Help moved to the header's ?.** The (i) on the tee is gone; the ? top right (in the pen's place until the round is live) opens the instruction video sheet. The round's `HelpSheet` and its copy are gone: one help sheet for the round. Its pen line was not folded in: the sheet is about the first ball, and the pen takes the ?'s place once the round is live.
 
-**Stats before the round starts (owner, 2026-12-15):** on Round not started ("Who's first?") the owner wants to look at Course stats while the group waits.
+### Stats before the round starts (owner, 2026-12-15)
+
+On Round not started ("Who's first?") the owner wants to look at Course stats while the group waits.
 
 - **The right tab is Stats until the first stroke.** It opens the same Stats page as Join's (Course stats only), pushed over the round like Your group (`useRoundCover`), so the round stays mounted and a hole in one or the start meanwhile is handled as under any page. Once the round has started the tab is Scores, as before.
 - **Stats' nav is the round's.** The cup with the hole number, dimmed, leads back to the round; Stats is lit and stays Stats even if the round starts meanwhile; Order opens over it as anywhere. The centre of a page over a screen (Order, Stats) comes from one place (`navigation/page-centre.ts`), so Stats no longer needs `?from=`.
 
-**Page swaps: the nav holds still (owner, 2026-12-15):** outside a round, Join → Stats and Join → Order moved the nav with Join's content; in a round it holds still and only the content glides.
+### Page swaps: the nav holds still (owner, 2026-12-15)
+
+Outside a round, Join → Stats and Join → Order moved the nav with Join's content; in a round it holds still and only the content glides.
 
 - **Every screen's nav sits outside its gliding content**, as the round's always did: Join's nav came out of its `GlideView` (the number pad still comes up over it). Between screens with the same nav (Join, Stats, Order, Return balls; the round, Stats and Order over it) the native cross-fade lays the new nav exactly over the old one, so only the lit tab and the cup's dim change. Pages without a nav (Pick your course, Pick your ball, Your group) take or bring the nav with the stack's cross-fade, as before.
 - **The centre always leads to the hole.** Scores shows only from the right tab. Order's and Stats' centre put the hole back (`setScoresShown(false)`); while a page covers the round, its hole ⇄ Scores swap jumps (`SideGlideView`'s `hidden`), so the round glides back in whole rather than sliding twice.
 - **Order's tabs out at the sides, outside a round (owner, 15 Dec, again after the above):** not the glide. Order's page is built once and kept, so its nav turns from the round's row (centre column 140 wide) into Join's (three equal cells) in place. Yoga keeps a flex basis a node already holds, and Fabric's re-render does not clear it, so the centre cell stayed 140 at its base and grew from there: Order's side tabs stood about 23 pt further out than Join's (centres 55 and 320 instead of 78.5 and 296.5), and cross-faded outwards as Order came in. The nav's centre is now always a width (a third outside a round, 140 in one), which Yoga reads again on every pass. `order-nav.test.tsx` lays the row out as Yoga does and locks it.
 
-**Order your drink goes straight to Order (owner, 2026-12-15):** after the phone check, "It shouldn't show the coupon flying away here, just go to the order page with the coupon there." The walkthrough dropped the ticket into the Order tab, opened Order as it landed, and the ticket landed again under Order's title.
+### Order your drink goes straight to Order (owner, 2026-12-15)
+
+After the phone check, "It shouldn't show the coupon flying away here, just go to the order page with the coupon there." The walkthrough dropped the ticket into the Order tab, opened Order as it landed, and the ticket landed again under Order's title.
 
 - **Order opens on the tap**, on Drinks, the ticket already at rest under the title (`couponLanding.finish()` before `openOrder`). The moment leaves under it: the buttons and letters go as for Keep playing, the ticket fades where it is over 0.22 s (`couponAt`'s `ordered`), the dim lifts, and the round's content glides out as for any Order. The round's nav stays away through it (step `ordered`), since Order's own nav fades in over it, and is put back at once once Order covers the round.
 - **No haptic.** Nothing lands: the coupon's put-away tap stays Keep playing's, as its ticket lands in the tab. Opening a page is not confirmed with a buzz.
 - **Keep playing is unchanged**: the ticket still drops into the Order tab, and Order shows it landing the first time it opens on that coupon.
 
-**Stats from Order (2026-12-15):** Order's Stats tab did nothing. It now closes Order and the screen under it opens Stats as its own Stats tab would (Join, Return balls; the round before it starts, over the round). That screen's content stays out until Stats goes, so it does not glide back in under Stats. On Order over Stats it just closes Order. A table link's Order, which covered no screen, opens Stats from the screen showing.
+### Stats from Order (2026-12-15)
 
-**The simpler coupon in Order (owner, 2026-12-15):** from the coupon prototypes the owner picked Card: the two-line ticket, in the menu cards' voice.
+Order's Stats tab did nothing. It now closes Order and the screen under it opens Stats as its own Stats tab would (Join, Return balls; the round before it starts, over the round). That screen's content stays out until Stats goes, so it does not glide back in under Stats. On Order over Stats it just closes Order. A table link's Order, which covered no screen, opens Stats from the screen showing.
+
+### The simpler coupon in Order (owner, 2026-12-15)
+
+From the coupon prototypes the owner picked Card: the two-line ticket, in the menu cards' voice.
 
 - **Two lines, not three.** "Free drink" (the cards' name, 16/21 semibold) over "Any drink, on the house" (the cards' detail, 13/18 muted), which becomes "On your <drink>" once a drink uses the coupon. The caps "On the house" and the 18 bold title are gone.
 - **Smaller paper.** 76 high (was 96), a 64 stub with a 32 cup (was 76 and 41), a 24 dashed circle (was 28) that fills with a check. The rhythm holds: 20 under the title, the tabs 32 under the coupon; the sticky tabs follow the ticket's height through `TICKET_ROOM`.
 - **Unchanged:** the landing, the line's swap, the accessibility labels, the tear line and notches (`TicketPaper`). The hole-in-one coupon keeps its own ticket.
 
-**The moment's coupon is the Card ticket at Hero size (owner, 2026-12-15):** from the hole-in-one coupon prototypes the owner picked Hero: Order's two-line Card, grown for the celebration, so the ticket that lands is the one Order shows.
+### The moment's coupon is the Card ticket at Hero size (owner, 2026-12-15)
+
+From the hole-in-one coupon prototypes the owner picked Hero: Order's two-line Card, grown for the celebration, so the ticket that lands is the one Order shows.
 
 - **One ticket, two sizes.** `TicketFace` (`screens/order/coupon-ticket.tsx`) draws the Card at a `TicketSize`: Order's `ticketLayout` (76 high, 64 stub, 32 cup, 24 mark, radius 20, the cards' name 16/21) or the moment's `holeInOneLayout.coupon` (104 high, 76 stub, 40 cup, 28 mark, radius 24, "Free drink" in the moment's display 26/30, the line 4 under it). The shadow, the mark's inset and the words' gaps are the same at both sizes (`ticketParts`). Both are as wide as Order's (`useTicketWidth`: the screen less its insets); Order's ticket is unchanged to the pixel.
 - **The same copy as Order's** ("Free drink" / "Any drink, on the house", VoiceOver "Free drink, any drink, on the house", from `ticketView`). The three-line ticket (the "ON THE HOUSE" caps, "Use it today", the drawn glass) and its `couponCaps` style are gone.
 - **The line under it drops "On the house."** The ticket already says it, so it reads "Order it now, or later from the Order tab."
 - **Unchanged:** the rise, the clip in the hole, the single sheen pass as it lands (its travel now follows the ticket's width, so it always leaves past the right edge), the timings, the haptics, Keep playing's drop into the Order tab (to 9% about its centre: about 31 × 9 as it fades), and Order your drink opening Order with the ticket in place.
 
-**No caps cue under the name (owner, 2026-12-15):** from the round cue prototypes the owner picked Soft. "TO PUTT" and "PLACE YOUR BALL" in tracked caps went.
+### No caps cue under the name (owner, 2026-12-15)
+
+From the round cue prototypes the owner picked Soft. "TO PUTT" and "PLACE YOUR BALL" in tracked caps went.
 
 - **In play, only the name** (display 700 32/36). Whose ball is in the spot needs no line.
 - **Waiting for the ball, "Place your ball"** in sentence case 8 under the name, in the app's subtext style (`body`, 16/22, secondary), as under "Who's first?". No new text style.
 - **The line's room stays**, so the name never moves as it comes and goes. It fades out on the landing with the old cue's timing (`labelSwap`, from 680 ms); Reduce Motion fades it at once.
 - **VoiceOver unchanged:** the label stays hidden and the live spot says it ("Name to putt, N strokes on hole H" / "Name is up: place the ball in the white circle").
 
-**Order's pill leaves out the tax (owner, 2026-12-15):** View order / Add to tab shows the order before tax with the coupon taken off ("Free" for $0). The tax shows from Your order on, where the button and the Total row carry the full total.
+### Order's pill leaves out the tax (owner, 2026-12-15)
 
-**An edited score is marked (owner, 2026-12-15):** after prototyping in the hole picker, a score away from what the sensors counted gets a short line under it; the counted number itself is the stop. Spec: docs/screens/fix-score.md › The list, Stepping.
+View order / Add to tab shows the order before tax with the coupon taken off ("Free" for $0). The tax shows from Your order on, where the button and the Total row carry the full total.
+
+### An edited score is marked (owner, 2026-12-15)
+
+After prototyping in the hole picker, a score away from what the sensors counted gets a short line under it; the counted number itself is the stop. Spec: docs/screens/fix-score.md › The list, Stepping.
 
 - **The line marks the edit, not the count.** 10 × 2, radius 1, the text colour at 50%, centred 17 under the count's middle, clear of − and +. It shows while the stepper's number differs from the sensors' count, whether the fix is a draft here or was sent before (by any phone); an unedited row shows nothing. It draws in fading and widening from 40% (180 ms, `out`) and fades back (140 ms, CSS ease-out); Reduce Motion only fades it. Only this phone's steps animate it.
 - **The count kept beside the fix.** `HoleScore.sensed` is what the sensors counted, kept beside `strokes` (which a `scoreFixed` overwrites); strokes after a fix on the hole being played add to both.
@@ -432,15 +500,25 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **VoiceOver** says ", changed" whenever the line shows (before, only for a draft not sent yet).
 - **Not taken from the prototypes:** absorbing the next press after the stop, and a "Counted" word under the number.
 
-**Platforms: an iOS App Clip, and a web app for everyone else (owner, 2026-12-15):** guests open the round from a link or QR. On iPhone that opens an App Clip (no App Store download); where an App Clip can't open (Android, older iPhones), the same link opens the web app. One codebase serves both: iOS (Expo, with the App Clip as a target) and web (Expo web). The front end is the production app, not a demo; text is written for translation later (English first). Everything is in the App Clip, Order and Stats included (owner: dropping even Stats is not wanted).
+### Platforms: an iOS App Clip, and a web app for everyone else (owner, 2026-12-15)
 
-**Copy and formats (2026-12-15):** every user-facing word is in one typed catalogue, `src/copy/en.ts`, by area (`common`, `nav`, `error`, `help`, `group`, `scores`, then one section per screen as each screen moves in). Code reads it through `t()` (views, plain functions) or `useCopy()` (components); both return the catalogue of `LOCALE.language` (`src/format/locale.ts`, `en` / `en-US` today). Interpolation is plain functions (`backToRound(hole)`); plurals and ordinals go through `pluralsOf(rules)` (`src/copy/plural.ts`) with `#` for the number. No i18next or ICU message library: a typed object catches a missing key or a wrong argument at typecheck (`nl.ts` would be typed `Copy`), costs the App Clip nothing, and the words stay greppable. Plural and ordinal rules are written per language from CLDR rather than read from `Intl.PluralRules`, which Hermes does not implement. Money, numbers, vs par and times go through `src/format/`, built on `Intl.NumberFormat` and `Intl.DateTimeFormat` (in Hermes on iOS and on the web; only `style: 'currency'`, fraction digits, grouping and `hour`/`minute` are used), in the app's locale and the venue's `currency` (ISO 4217, USD for all three venues). Output is unchanged in English, except money from $1,000 up now has its thousands comma. Shared components read the catalogue for generic words (Help, Got it, Close, Try again, the nav's labels); words for one screen come from that screen. Lint warns on JSX text and string label props in screens and components until the per-screen moves bring it to zero; it then becomes an error.
+Guests open the round from a link or QR. On iPhone that opens an App Clip (no App Store download); where an App Clip can't open (Android, older iPhones), the same link opens the web app. One codebase serves both: iOS (Expo, with the App Clip as a target) and web (Expo web). The front end is the production app, not a demo; text is written for translation later (English first). Everything is in the App Clip, Order and Stats included (owner: dropping even Stats is not wanted).
 
-**How a receipt QR opens the round (owner, 2026-12-15):** the receipt's QR is a link on our domain carrying the round code (e.g. `/j/1234`). Scanned on any phone it opens the web app on that round. On an iPhone with iOS 17+ the page shows Apple's App Clip banner, and one tap opens the App Clip with the same link, so the code comes along and nobody types it. The clip is iOS 17+ only, which allows up to 100 MB (the 15 MB limit for direct scans is out of reach with the whole app inside). Venue signs may use Apple's App Clip demo link, which carries no code; the clip then asks to scan the receipt or type the code. To verify on a device with TestFlight: what the Camera does with our link while the clip is over 15 MB.
+### Copy and formats (2026-12-15)
 
-**Web targets modern phones (owner, 2026-12-15):** the web app is built and tuned for reasonably modern phones; no simplified mode for low-end Android for now. Load time still matters (static splash, a first screen that doesn't wait on CanvasKit, lighter fonts and images).
+Every user-facing word is in one typed catalogue, `src/copy/en.ts`, by area (`common`, `nav`, `error`, `help`, `group`, `scores`, then one section per screen as each screen moves in). Code reads it through `t()` (views, plain functions) or `useCopy()` (components); both return the catalogue of `LOCALE.language` (`src/format/locale.ts`, `en` / `en-US` today). Interpolation is plain functions (`backToRound(hole)`); plurals and ordinals go through `pluralsOf(rules)` (`src/copy/plural.ts`) with `#` for the number. No i18next or ICU message library: a typed object catches a missing key or a wrong argument at typecheck (`nl.ts` would be typed `Copy`), costs the App Clip nothing, and the words stay greppable. Plural and ordinal rules are written per language from CLDR rather than read from `Intl.PluralRules`, which Hermes does not implement. Money, numbers, vs par and times go through `src/format/`, built on `Intl.NumberFormat` and `Intl.DateTimeFormat` (in Hermes on iOS and on the web; only `style: 'currency'`, fraction digits, grouping and `hour`/`minute` are used), in the app's locale and the venue's `currency` (ISO 4217, USD for all three venues). Output is unchanged in English, except money from $1,000 up now has its thousands comma. Shared components read the catalogue for generic words (Help, Got it, Close, Try again, the nav's labels); words for one screen come from that screen. Lint warns on JSX text and string label props in screens and components until the per-screen moves bring it to zero; it then becomes an error.
 
-**The Ring nav (owner, 2026-12-15, after the bottom-nav prototypes):** the owner picked Ring: Ink's bare side icons and a centre with no fill, a white ring. It replaces the cup (14 Dec, above: The nav's centre), whose `NavCup` and `layout.navCup` are gone. Built in `components/nav/` (`bottom-nav.tsx`, `nav-centre.tsx`, `nav-number.tsx`); tokens `layout.nav`, `motion.navRing`, `motion.navDot`.
+### How a receipt QR opens the round (owner, 2026-12-15)
+
+The receipt's QR is a link on our domain carrying the round code (e.g. `/j/1234`). Scanned on any phone it opens the web app on that round. On an iPhone with iOS 17+ the page shows Apple's App Clip banner, and one tap opens the App Clip with the same link, so the code comes along and nobody types it. The clip is iOS 17+ only, which allows up to 100 MB (the 15 MB limit for direct scans is out of reach with the whole app inside). Venue signs may use Apple's App Clip demo link, which carries no code; the clip then asks to scan the receipt or type the code. To verify on a device with TestFlight: what the Camera does with our link while the clip is over 15 MB.
+
+### Web targets modern phones (owner, 2026-12-15)
+
+The web app is built and tuned for reasonably modern phones; no simplified mode for low-end Android for now. Load time still matters (static splash, a first screen that doesn't wait on CanvasKit, lighter fonts and images).
+
+### The Ring nav (owner, 2026-12-15, after the bottom-nav prototypes)
+
+The owner picked Ring: Ink's bare side icons and a centre with no fill, a white ring. It replaces the cup (14 Dec, above: The nav's centre), whose `NavCup` and `layout.navCup` are gone. Built in `components/nav/` (`bottom-nav.tsx`, `nav-centre.tsx`, `nav-number.tsx`); tokens `layout.nav`, `motion.navRing`, `motion.navDot`.
 
 - **One nav geometry, in and out of a round.** 72 tall (every tab a 72 square touch area), three equal columns (the centre is a width, a third, for Yoga's sake: Order's tabs, above), `max(safe area bottom, 16) + 8` above the screen's bottom. On a phone with a home bar it is where the round's always was (42 up on 375 × 812), and its top stands where Join's did (114 up), so no screen's content moved; in a round the side tabs stand at the thirds (centres 78.5 and 296.5 on 375, were 70.75 and 304.25). Join's old 76 row, the round's 140 centre column and its 56 tabs are gone. Without a home bar (web, SE) the round's nav now keeps 24 off the edge like the others.
 - **Sides.** Lucide 24 at stroke 2, 60% unlit, full white lit, a 4 dot 2 under the icon's box (Lucide's ink ends 3 inside it, so it reads 5 under the icon). The dot fades in and grows from 50% with the tab (180 ms CSS ease-out); Reduce Motion: fade only. Pressed: the icon dips to 96% and 70% (90 ms in, 200 out). The coupon dot: 8, full white, its centre 14 up and right of the Order icon's, popping in as before.
@@ -448,13 +526,17 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **The progress ring is back (owner, 2026-12-15, superseding the 14 Dec removal), a second ring round the centre's as in the prototype.** A first build merged it into the centre's ring (that ring as the track); the owner preferred the prototype's two rings, so that is gone. In a round, a 70 ring (outer edge) on the same centre as the 58, at the same stroke, so their strokes stand 6 apart (4.5 clear at @2x) and it ends 1 inside the 72 touch square. A white 14% track, and over it the holes played (hole − 1 of the holes) in white 75%, from 12 o'clock, clockwise. The centre's ring stays the hero (full white, no track styling): the outer one is a quieter halo by opacity alone, the same weight so the pair reads as one object. Round caps, like the glyphs' lines; the caps are counted in the arc, so its ends span the holes played, its first cap's edge sits at 12 o'clock, and on hole 1 only the track shows (no dot). It grows when a hole is done (300 ms, `out`); Reduce Motion: it jumps. With a side page open both rings dim by the same factor (to 40%: ring 40%, played 30%, track about 6%), so the halo stays quieter than the ring. Join has no progress ring (only the ring with its +). After the round it is closed, every hole played: the last hole's arc closes it as the round ends, instead of the count vanishing just as it completes. It fades in and out with the glyphs (the shared fade swap) when a page's centre changes kind.  Tokens: `layout.nav.progress`.
 - **Unchanged:** the labels and roles (a tab list; Order, Join a round / Back to the round, hole N / the round's label, Scores, Stats, "free coupon waiting"), the selected states, which tab shows when, the centre leading back to the hole, the bottom fades under the nav (the glyphs' band is already clear of content), no haptics on the nav.
 
-**Cards for the visit only (owner, 2026-12-15):** guests have no accounts, and a card is not kept for a later visit. A guest adds a card once and it is kept for this visit only, so later orders don't ask for it again.
+### Cards for the visit only (owner, 2026-12-15)
+
+Guests have no accounts, and a card is not kept for a later visit. A guest adds a card once and it is kept for this visit only, so later orders don't ask for it again.
 
 - **No cards on file.** `OrderService` has no `cards()`; Order starts with none. With no card the tile reads "Open a tab on / Add a card", and Open tab opens the cards sheet straight on Add a card (its Back closes the sheet, as there is nothing to pick). Dev panel › Order: "Add a test card".
 - **The visit ends when the tab is paid.** Closing the tab drops the cards (and the saved copy), so they last across orders and relaunches until then. Clear order data in the dev panel drops them too. A visit never paid on the phone (staff close the tab) ends with the day: cards saved over 12 hours ago are let go on the next launch, like the table.
 - **Add a card says** "Kept for this visit only."
 
-**Course stats per course (owner, 2026-12-15):** "I should be able to swap which course I want to see." At a venue with several courses (PAR) Stats shows one course at a time. Spec: docs/screens/stats.md.
+### Course stats per course (owner, 2026-12-15)
+
+"I should be able to swap which course I want to see." At a venue with several courses (PAR) Stats shows one course at a time. Spec: docs/screens/stats.md.
 
 - **Data.** A finished round carries its course (`FinishedRound.courseId`, none at one-course venues): this phone's from the course the round ended on, the generated history per course (`StatsServiceSetup.courses`). `courseStats` filters by course; your group shows on its own course only.
 - **The switch.** (Replaced the same day: the title switches course, below.) A small capsule under the header, not the title (the owner keeps the title plain) and not a second white-thumb control (too loud next to the period's). It opens on the ground's course, keeps a pick for the visit while the ground stays put, and never changes the phone's pick or the ground. Same motion and haptic as the period: numbers count over, the rail settles, one `tick` on landing.
@@ -465,7 +547,9 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **A place is never cut short (owner, 2026-12-15).** The phone showed "1…" in a pill: the place was laid out inside the 30-wide rail column. Each place is now measured in a wider stage, and the column grows to the widest place shown, numbers and pills alike.
 - **Polish from a worst-case pass.** Values too wide for their third shrink to fit about their baseline; a place is never shortened and its pill may grow the rail column; " (you)" is never cut off; no average shows "–", not "0.0"; "1 round", "1 ace"; VoiceOver says counts in full and "strokes over par"; Dynamic Type capped at 130% on the rail's words; `/stats` goes back to Join where Stats is off; it opens on the first period with rounds (OPEN: Stats opening period).
 
-**Course picker is an anchored menu (owner, 2026-12-15):** from the Stats course picker prototypes (Sheet, Menu, Islands, Inline) the owner picked Menu, and asked for a clearer top-left icon. Spec: docs/screens/stats.md › Course menu.
+### Course picker is an anchored menu (owner, 2026-12-15)
+
+From the Stats course picker prototypes (Sheet, Menu, Islands, Inline) the owner picked Menu, and asked for a clearer top-left icon. Spec: docs/screens/stats.md › Course menu.
 
 - **A small card under what opened it,** not a sheet: under the title it hangs centred, under the left button at the screen edge; it grows from right under the trigger (0.96 → 1 and a fade, 180 ms in, 140 ms out, `out` curve). Reduce Motion fades only. It sits over the header and the nav, with no scrim.
 - **Modal, no scroll behind:** any touch outside closes it on touch-down and goes no further, so the stats never scroll under the open menu and nothing behind takes the tap. Closing on scroll was dropped: a drag would close it and move the page in one go.
@@ -475,7 +559,9 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Change course is a course mark** (Lucide `land-plot`, a flag on its ground; owner, 15 Dec, replacing a signpost): it says "a course", not a hole or any swap; the title's chevron carries "change". Drawn at the `?` button's weight (stroke 2.2, 20 in the 44 circle). Single-course venues keep the venue's mark, not a button.
 - **Generic part:** none yet; the anchored card stays in `screens/stats/` until a second screen needs one.
 
-**When the connection drops (2026-12-15):** guests play on patchy venue wifi and 4G, so a lost connection is ordinary, not an error. The app keeps what it last had, says so once and quietly, and never lets something look done that was not.
+### When the connection drops (2026-12-15)
+
+Guests play on patchy venue wifi and 4G, so a lost connection is ordinary, not an error. The app keeps what it last had, says so once and quietly, and never lets something look done that was not.
 
 - **Detecting it.** No new native dependency (NetInfo would add one to the App Clip): the round's live connection (`RoundSession` reports `reconnecting`) and failed calls tell the app. The session retries on its own with backoff (`round/backoff.ts`: 1, 2, 4, 8 s up to 15 s, each between half and all of its step so a venue's phones don't return together); once back, the events missed arrive before `connected`. On web the fake backend also follows the browser's `online`/`offline` events.
 - **In a round** the screen stays as last seen. After 1.5 s of reconnecting (a blip shows nothing) a toast-style "Reconnecting…" hangs under the header until it is back; VoiceOver hears "Reconnecting" and "Back online" once each. No haptic: a connection change confirms nothing. Back online, the round jumps to where it is: no haptic or hole in one moment for what was missed (`useCatchingUp`).
@@ -487,7 +573,9 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Web loads every screen up front** (`asyncRoutes: false`): split per route, a screen not yet opened could not load offline and fell to Something went wrong. About 0.5 MB more on the first load; the App Clip is unaffected.
 - **Dev:** Dev panel › Connection drops and restores the fake backend's one network (round, Order and Stats together).
 
-**Screen sizes: more room, not a bigger design (owner, 2026-12-16):** every layout was tuned on the iPhone 13 mini (375×812, safe area 50 top, 34 bottom). On the web at Pixel 9 size (412×923) the header touched the top edge, the nav did not adapt and the round's parts sat out of place. The owner: bigger screens get more room, with sizes as on the mini and the extra space shared out so parts keep their places, "but some things will need to get a bit bigger".
+### Screen sizes: more room, not a bigger design (owner, 2026-12-16)
+
+Every layout was tuned on the iPhone 13 mini (375×812, safe area 50 top, 34 bottom). On the web at Pixel 9 size (412×923) the header touched the top edge, the nav did not adapt and the round's parts sat out of place. The owner: bigger screens get more room, with sizes as on the mini and the extra space shared out so parts keep their places, "but some things will need to get a bit bigger".
 
 - **The mini is the reference and stays pixel-identical.** Everything below is a no-op at 375×812 with its real insets.
 - **Safe area with a floor** (`theme/screen-size.ts`, `minInsets`): a screen reporting no inset (desktop web, Android Chrome, phones without a notch or home bar) still keeps 17 on top and 16 at the bottom, so the header sits 24 off the top and the nav 24 off the bottom. Expo-router gives the web zero insets, so the web gets its own `SafeAreaProvider` (`components/screen/safe-area.web.tsx`) and iOS Safari reads its notch and home bar.
@@ -500,13 +588,21 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
   - extra room: `const { roomY, scale } = useScreenSize()`, then `spread(roomY, { … })` for the screen's gaps;
   - a hero that may grow: `grow(size, scale)` with the screen's own cap in its `*-layout.ts`.
 
-**A receipt to test the guest flow without an Apple Developer account (2026-12-18):** the owner wants the real path on an iPhone: receipt QR, Camera, App Clip card, the round. `npm run receipt` (`scripts/receipt.mjs`, dev only) serves a till receipt whose QR opens, on the phone, a landing page served from the laptop that stands in for the App Clip card; its Open goes to Expo Go (`exp://<lan-ip>:8081/--/j/<code>`), which stands in for the App Clip, and "Continue on the web" goes to the web app's `/j/<code>`. The QR points at the landing page, not straight at Expo Go, as a real receipt carries an https link and the card step is part of the flow.
+### A receipt to test the guest flow without an Apple Developer account (2026-12-18)
 
-**A Skia canvas lets go on the web when its screen is out of sight (2026-12-18):** the web stack keeps the screens under the top one mounted, and Chrome keeps at most 16 WebGL contexts, dropping the oldest (a ball goes blank). Pick your ball's 10 canvases stayed alive through the round, so Results went past 16. Every Skia canvas now comes from `@/components/skia-canvas` (lint enforces it): on the web it draws only while its screen is focused and is a plain view of the same size otherwise; its owner stays mounted, so motion state is kept. On iOS it is Skia's own `Canvas`.
+The owner wants the real path on an iPhone: receipt QR, Camera, App Clip card, the round. `npm run receipt` (`scripts/receipt.mjs`, dev only) serves a till receipt whose QR opens, on the phone, a landing page served from the laptop that stands in for the App Clip card; its Open goes to Expo Go (`exp://<lan-ip>:8081/--/j/<code>`), which stands in for the App Clip, and "Continue on the web" goes to the web app's `/j/<code>`. The QR points at the landing page, not straight at Expo Go, as a real receipt carries an https link and the card step is part of the flow.
 
-**The stroke cap and skipped holes on Scores (owner, 2026-12-18):** at the venue's cap (9) a ball is done with the hole and the turn moves on. A score at the cap carries a quiet "MAX" (small caps, secondary text colour; on Scores after the number, on the In round row under it; no motion, no haptic), and VoiceOver adds "cap reached". `HoleScore.capped` is set from the strokes (finished and at the cap), not from how the hole ended, so a capped hole fixed down loses its mark. (Superseded the same day for the cap and MAX: The stroke cap counts, nothing is forced, below; the skipped-hole dash stands.) On Scores a hole a player left with no strokes shows "–" (VoiceOver: "skipped") so it can be spotted and fixed; a hole not reached yet stays empty.
+### A Skia canvas lets go on the web when its screen is out of sight (2026-12-18)
 
-**Open questions settled by the owner (2026-12-18):** the owner, who is also the designer, confirmed these as built unless a line says otherwise.
+The web stack keeps the screens under the top one mounted, and Chrome keeps at most 16 WebGL contexts, dropping the oldest (a ball goes blank). Pick your ball's 10 canvases stayed alive through the round, so Results went past 16. Every Skia canvas now comes from `@/components/skia-canvas` (lint enforces it): on the web it draws only while its screen is focused and is a plain view of the same size otherwise; its owner stays mounted, so motion state is kept. On iOS it is Skia's own `Canvas`.
+
+### The stroke cap and skipped holes on Scores (owner, 2026-12-18)
+
+At the venue's cap (9) a ball is done with the hole and the turn moves on. A score at the cap carries a quiet "MAX" (small caps, secondary text colour; on Scores after the number, on the In round row under it; no motion, no haptic), and VoiceOver adds "cap reached". `HoleScore.capped` is set from the strokes (finished and at the cap), not from how the hole ended, so a capped hole fixed down loses its mark. (Superseded the same day for the cap and MAX: The stroke cap counts, nothing is forced, below; the skipped-hole dash stands.) On Scores a hole a player left with no strokes shows "–" (VoiceOver: "skipped") so it can be spotted and fixed; a hole not reached yet stays empty.
+
+### Open questions settled by the owner (2026-12-18)
+
+The owner, who is also the designer, confirmed these as built unless a line says otherwise.
 
 - **In round vs par:** a finished row shows that hole's vs par (strokes minus par), not the round's so far.
 - **Hole in one on In round and Scores:** no visible flag. On Scores the solid white tile is the mark; VoiceOver says "Hole in one".
@@ -538,29 +634,53 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Help copy:** as written in the catalogue for now; the owner tunes it on the phone.
 - **Spec pages for the onboarding screens:** none; the code is the spec for Join, Pick your ball, Your name and Your group.
 
-**Hole in one, missed and per venue (owner, 2026-12-18):** a hole in one that comes in while the hole view isn't showing (Scores, Fix a score, a page over the round, the app in the background, before the first ball has landed) is missed, not skipped: it plays once the guest is back on the hole view, if it is still the round's latest hole in one and its hole is still being played (the next hole not begun: no ball on its tee, no stroke on it; `missedPlays`). Only the latest plays, once; the turn is held on it meanwhile so the dial doesn't roll back. Its kind (coupon or later) is decided as it plays. Not after a reconnect: the "Back online" catch-up and the rest of the round at once play nothing and drop a missed one. The dim behind the moment and the ticket's dashed circle are per venue (`theme/moment-colors.ts`, following the course's ground): the dim is the ground's darkest tone at 80%, the circle the venue's `ink` 58% toward white. (The ticket's words: The coupon's words in one soft ink, 21 Dec.) CYNC keeps the walkthrough's values in its config. Replaces "Skipped means never played" and "The dim is the walkthrough's" (above).
+### Hole in one, missed and per venue (owner, 2026-12-18)
 
-**An emptied name is the colour, also in the round (owner, 2026-12-18):** on Your group during the round, a field left empty sends an empty name, so the player goes back to their ball's colour name, as an open seat does before the round. `ROUND_NAMING` no longer keeps the old name; this differs from the walkthrough's `Scr_grp`.
+A hole in one that comes in while the hole view isn't showing (Scores, Fix a score, a page over the round, the app in the background, before the first ball has landed) is missed, not skipped: it plays once the guest is back on the hole view, if it is still the round's latest hole in one and its hole is still being played (the next hole not begun: no ball on its tee, no stroke on it; `missedPlays`). Only the latest plays, once; the turn is held on it meanwhile so the dial doesn't roll back. Its kind (coupon or later) is decided as it plays. Not after a reconnect: the "Back online" catch-up and the rest of the round at once play nothing and drop a missed one. The dim behind the moment and the ticket's dashed circle are per venue (`theme/moment-colors.ts`, following the course's ground): the dim is the ground's darkest tone at 80%, the circle the venue's `ink` 58% toward white. (The ticket's words: The coupon's words in one soft ink, 21 Dec.) CYNC keeps the walkthrough's values in its config. Replaces "Skipped means never played" and "The dim is the walkthrough's" (above).
 
-**Share keeps the photo for the round (owner, 2026-12-18):** the With photo card's photo lives in `navigation/share-photo.ts`, in memory only. Share opened again in the same round shows it; leaving or changing the round drops it, and it is not kept across a relaunch.
+### An emptied name is the colour, also in the round (owner, 2026-12-18)
 
-**The coupon outlives its round (owner, 2026-12-18):** an unused coupon stays on the phone after the round ends or is left, until it is used or the visit ends (the tab paid, or 12 hours, the cards' rule). The Order tab's dot shows on Join and Stats whenever one waits. It is redeemed by the round's code (`RoundService.redeemCoupon`, which replaced the session's), so Order can use it from Join; outside a round the order goes to a table. One coupon at a time: a new round's own coupon replaces an older kept one (superseded 21 Dec: Every hole in one earns a coupon). Not refused while reconnecting: the service answers for itself. The round's own Order dot follows the same kept coupon (`couponBadge`), hidden while a coupon moment plays and popping as its ticket lands.
+On Your group during the round, a field left empty sends an empty name, so the player goes back to their ball's colour name, as an open seat does before the round. `ROUND_NAMING` no longer keeps the old name; this differs from the walkthrough's `Scr_grp`.
 
-**Every receipt is a new fake round (2026-12-18):** the fake backend opens a desk round for the configured desk code or any code that passes a check digit (the 4th digit is the sum of the first three mod 10, `simulator/desk-code.ts`), each code its own round, autoplaying once a phone claims a ball. Rounds started from the dev tools never get a passing code, so they stay paused. `npm run receipt` prints a fresh passing code on each bare load and finds Metro's port itself.
+### Share keeps the photo for the round (owner, 2026-12-18)
 
-**The stroke cap counts, nothing is forced (owner, 2026-12-18):** making a player stop putting through the app is too hard, so the cap only stops the counting. The cap is 15 for every venue (`rules.strokeCap`; OPEN: Stroke cap per venue). Strokes past it are not counted (`strokes` and `sensed` stay at the cap), but the ball is not finished and the turn stays with it: it moves on only as for any ball still on the hole, when it is holed, another ball strokes (Stroke fallback), or it turns up at a later tee (the hole is then left, counted at the cap). Another ball put on the tee meanwhile is put down early. On the last hole a ball at the cap that is never holed keeps the round going until the round service ends it (balls returned or the desk), as any ball left on the last hole. (Changed the same day by the owner: a hole still out with strokes when the round ends counts as left, its strokes at most the cap; one with no strokes stays uncounted.) A fix is still held to the cap and no longer finishes the hole. Nothing on screen shows the cap: the MAX mark, `HoleScore.capped` and "cap reached" are gone. The simulator now holes every ball, now and then a little past the cap.
+The With photo card's photo lives in `navigation/share-photo.ts`, in memory only. Share opened again in the same round shows it; leaving or changing the round drops it, and it is not kept across a relaunch.
 
-**The receipt link page: one button by device (owner, 2026-12-18):** the receipt's QR opens the web app at `/j/<code>`. On the web on an iPhone or iPad (an iPad that reports a Mac counts by its touch), it shows a page in Join's look (spec: join-link): the code typing itself into the boxes, one Open round button that opens the App Clip, and a quiet Continue in browser that goes on to Join with the code typed in, as the fallback. On the web on any other device, and in the app itself (Expo Go, App Clip, iOS app), the link skips the page and goes straight to Join typing the code, as before. Open round uses `EXPO_PUBLIC_APP_CLIP_URL` (`{code}` for the round code; OPEN: App Clip link from the landing page), Expo Go on Metro in development, and the page's own link otherwise. `npm run receipt` no longer serves a page of its own; its QR points at the web app on Metro. (Replaced the same day: the page is now a standalone static page, see The receipt link page without the app.)
+### The coupon outlives its round (owner, 2026-12-18)
 
-**The first paint is the ground that will show (2026-12-18):** the owner saw CYNC green, then Fern, then Slate on a reload. The web page now starts on the ground the app last showed (`page.ground` in localStorage, read by an inline script in `public/index.html` before the first paint; `paintPage` in `components/screen/page-splash.web.ts` keeps it, the html background and `theme-color` in step, so Safari's overscroll shows the ground's top colour). The layout waits for the saved course before its first themed paint. The static defaults (first ever visit, favicon, native splash `#186E49`) are PAR's Fern, the default venue; a per-venue build will set its own.
+An unused coupon stays on the phone after the round ends or is left, until it is used or the visit ends (the tab paid, or 12 hours, the cards' rule). The Order tab's dot shows on Join and Stats whenever one waits. It is redeemed by the round's code (`RoundService.redeemCoupon`, which replaced the session's), so Order can use it from Join; outside a round the order goes to a table. One coupon at a time: a new round's own coupon replaces an older kept one (superseded 21 Dec: Every hole in one earns a coupon). Not refused while reconnecting: the service answers for itself. The round's own Order dot follows the same kept coupon (`couponBadge`), hidden while a coupon moment plays and popping as its ticket lands.
 
-**Web first, the App Clip as the iPhone upgrade (owner, 2026-12-18):** the App Clip cannot get under 15 MB (checked earlier), so the Camera can't open it straight from the receipt QR and an iPhone guest always lands on the web first. Web only was considered and turned down: the app runs much better natively. So the receipt link opens a page that is as light as possible on iPhone, pointing to the App Clip with the browser as the fallback; everyone else goes straight into the web app. Keeping the App Clip small still matters (its download is the wait after Open round).
+### Every receipt is a new fake round (2026-12-18)
 
-**The receipt link page without the app (2026-12-18):** after Web first, the App Clip as the iPhone upgrade, the page an iPhone guest lands on must not load the web app (about 2.5 MB of code, plus CanvasKit) only to send them to the App Clip. It is now `public/join-link.html`: plain HTML, CSS and a few lines of script, about 15 KB plus two subset fonts (about 31 KB), in Join's look by hand (spec: join-link; change it when Join's look changes). The host serves it for `/j/<code>` (OPEN: Web host for receipt links). On an Apple touch device it shows the page; anywhere else it replaces itself at once with the web app's `/join/<code>`, which goes straight to Join typing the code, as `/j/<code>` still does inside the app (native deep links, the App Clip, a host without the rewrite). Continue in browser goes to `/join/<code>` too. Open round uses the page's `app-clip-url` meta (OPEN: App Clip link from the landing page), Expo Go on Metro when `npm run receipt` serves the page. The in-app landing, its copy and `PrimaryButton`'s `href` are gone. The page drops Join's ? (its help sheet is app machinery). It reads the ground the app last showed, as `public/index.html` does; `paintPage` now also keeps the course's ink and button colours, so the badge and Open round match on Slate too.
+The fake backend opens a desk round for the configured desk code or any code that passes a check digit (the 4th digit is the sum of the first three mod 10, `simulator/desk-code.ts`), each code its own round, autoplaying once a phone claims a ball. Rounds started from the dev tools never get a passing code, so they stay paused. `npm run receipt` prints a fresh passing code on each bare load and finds Metro's port itself.
 
-**The receipt link page: the owner's design (owner, 2026-12-18):** the page no longer copies Join's look. It shows the venue's app icon (PAR's mark on a tile in the ground's own gradient, with a faint ring), "Round <code>" under it, and at the bottom a white Start playing pill with an arrow (the App Clip) over a muted Continue in browser (`/join/<code>`). No header, no code boxes, no line; the content only fades in. Measured from the owner's reference at 390 × 844 (spec: join-link). The tile takes its colours from the saved ground, so every course and venue gets its own icon without new colours; `paintPage` keeps only the ground and the ink, the button colours went with the badge. Fonts: Unbounded 700 and Lexend 600 Latin subsets (about 33 KB) replace the 400s; the page is about 13 KB.
+### The stroke cap counts, nothing is forced (owner, 2026-12-18)
 
-**Every hole in one earns a coupon (owner, 2026-12-21; decided in issue #7):** replaces "The coupon is in the game state" (the round's first hole in one gives it), "One coupon at a time" in The coupon outlives its round (18 Dec) and Coupon hole in one's take-back.
+Making a player stop putting through the app is too hard, so the cap only stops the counting. The cap is 15 for every venue (`rules.strokeCap`; OPEN: Stroke cap per venue). Strokes past it are not counted (`strokes` and `sensed` stay at the cap), but the ball is not finished and the turn stays with it: it moves on only as for any ball still on the hole, when it is holed, another ball strokes (Stroke fallback), or it turns up at a later tee (the hole is then left, counted at the cap). Another ball put on the tee meanwhile is put down early. On the last hole a ball at the cap that is never holed keeps the round going until the round service ends it (balls returned or the desk), as any ball left on the last hole. (Changed the same day by the owner: a hole still out with strokes when the round ends counts as left, its strokes at most the cap; one with no strokes stays uncounted.) A fix is still held to the cap and no longer finishes the hole. Nothing on screen shows the cap: the MAX mark, `HoleScore.capped` and "cap reached" are gone. The simulator now holes every ball, now and then a little past the cap.
+
+### The receipt link page: one button by device (owner, 2026-12-18)
+
+The receipt's QR opens the web app at `/j/<code>`. On the web on an iPhone or iPad (an iPad that reports a Mac counts by its touch), it shows a page in Join's look (spec: join-link): the code typing itself into the boxes, one Open round button that opens the App Clip, and a quiet Continue in browser that goes on to Join with the code typed in, as the fallback. On the web on any other device, and in the app itself (Expo Go, App Clip, iOS app), the link skips the page and goes straight to Join typing the code, as before. Open round uses `EXPO_PUBLIC_APP_CLIP_URL` (`{code}` for the round code; OPEN: App Clip link from the landing page), Expo Go on Metro in development, and the page's own link otherwise. `npm run receipt` no longer serves a page of its own; its QR points at the web app on Metro. (Replaced the same day: the page is now a standalone static page, see The receipt link page without the app.)
+
+### The first paint is the ground that will show (2026-12-18)
+
+The owner saw CYNC green, then Fern, then Slate on a reload. The web page now starts on the ground the app last showed (`page.ground` in localStorage, read by an inline script in `public/index.html` before the first paint; `paintPage` in `components/screen/page-splash.web.ts` keeps it, the html background and `theme-color` in step, so Safari's overscroll shows the ground's top colour). The layout waits for the saved course before its first themed paint. The static defaults (first ever visit, favicon, native splash `#186E49`) are PAR's Fern, the default venue; a per-venue build will set its own.
+
+### Web first, the App Clip as the iPhone upgrade (owner, 2026-12-18)
+
+The App Clip cannot get under 15 MB (checked earlier), so the Camera can't open it straight from the receipt QR and an iPhone guest always lands on the web first. Web only was considered and turned down: the app runs much better natively. So the receipt link opens a page that is as light as possible on iPhone, pointing to the App Clip with the browser as the fallback; everyone else goes straight into the web app. Keeping the App Clip small still matters (its download is the wait after Open round).
+
+### The receipt link page without the app (2026-12-18)
+
+After Web first, the App Clip as the iPhone upgrade, the page an iPhone guest lands on must not load the web app (about 2.5 MB of code, plus CanvasKit) only to send them to the App Clip. It is now `public/join-link.html`: plain HTML, CSS and a few lines of script, about 15 KB plus two subset fonts (about 31 KB), in Join's look by hand (spec: join-link; change it when Join's look changes). The host serves it for `/j/<code>` (OPEN: Web host for receipt links). On an Apple touch device it shows the page; anywhere else it replaces itself at once with the web app's `/join/<code>`, which goes straight to Join typing the code, as `/j/<code>` still does inside the app (native deep links, the App Clip, a host without the rewrite). Continue in browser goes to `/join/<code>` too. Open round uses the page's `app-clip-url` meta (OPEN: App Clip link from the landing page), Expo Go on Metro when `npm run receipt` serves the page. The in-app landing, its copy and `PrimaryButton`'s `href` are gone. The page drops Join's ? (its help sheet is app machinery). It reads the ground the app last showed, as `public/index.html` does; `paintPage` now also keeps the course's ink and button colours, so the badge and Open round match on Slate too.
+
+### The receipt link page: the owner's design (owner, 2026-12-18)
+
+The page no longer copies Join's look. It shows the venue's app icon (PAR's mark on a tile in the ground's own gradient, with a faint ring), "Round <code>" under it, and at the bottom a white Start playing pill with an arrow (the App Clip) over a muted Continue in browser (`/join/<code>`). No header, no code boxes, no line; the content only fades in. Measured from the owner's reference at 390 × 844 (spec: join-link). The tile takes its colours from the saved ground, so every course and venue gets its own icon without new colours; `paintPage` keeps only the ground and the ink, the button colours went with the badge. Fonts: Unbounded 700 and Lexend 600 Latin subsets (about 33 KB) replace the 400s; the page is about 13 KB.
+
+### Every hole in one earns a coupon (owner, 2026-12-21; decided in issue #7)
+
+Replaces "The coupon is in the game state" (the round's first hole in one gives it), "One coupon at a time" in The coupon outlives its round (18 Dec) and Coupon hole in one's take-back.
 
 - **Coupons belong to the round, with no cap.** `game.coupon` is now `game.coupons`: every hole in one adds one (its ball and hole), in the order they happened. A fix away from 1 never takes one back.
 - **A lasting id per coupon.** The round carries a lasting `id` from the service (join codes come back); a coupon's id is the round's `id` and its holing's `seq`, the same on every phone. The fake gives every round its own id and keeps the coupons of rounds it has dropped, so a coupon stays valid after its round and across rounds on the same code (OPEN: Coupon after the round).
@@ -569,49 +689,67 @@ The round's haptics are part of the app's one haptics system: see Haptics (below
 - **Order, until its own issue lands,** still holds one coupon: a kept one from an earlier round first, else the round's oldest unused one. Its `OrderCoupon` carries the coupon's id.
 - **Dev tools.** The simulator's status counts coupons (waiting / redeemed); Redeem uses the oldest waiting one as another phone; Coupon hole in one only switches the coupon feature on before the hole in one, since every hole in one now plays the coupon (the take-back is gone).
 
-**Demo mode and the laptop console's link (2026-12-21):** for the market stand (docs/demo-script.md). `npm run demo` starts Metro with `EXPO_PUBLIC_DEMO=1` (`scripts/demo.mjs`, so it runs in the Windows shell); the web app on that Metro is in demo mode too. Demo mode is its own flag, not `__DEV__`: the dev strip never shows, and `DevTools` mounts the demo link instead (`src/dev/demo/`); `/dev/panel` stays reachable on the laptop. The fake round is manual: claiming a ball on a desk round starts no autoplay, and autoplay adds no simulated phones, so the other balls keep their colours as names; it also skips the wait before each phone it would have added, which at 1× held the first tee back by up to 30 s and made the console's Autoplay look dead (owner, 2026-12-21). Autoplay in demo mode runs at 4× (`DEMO_SPEED`, the console's key and the silence fallback alike). `npm run receipt` (now `scripts/receipt/`) serves the console at `/console` and a WebSocket relay at `/link` (`ws`, a devDependency, laptop only): the console sends a beat every second, the phone its readout (hole, who's up as the app names them, their strokes on the hole, autoplay on or off) every second and on each change, and the relay passes each side's messages to the other. The console shows a red Phone not connected when no readout came for 3 s. The phone finds the console from the receipt link (the link page's `link-query` meta, `?console=<host>:<port>`, added to both its links), remembers the last one, and before any link tries Metro's host at port 8090; it reconnects with the round's backoff. A phone that has heard the console and then hears nothing for 3 s turns autoplay on at 4× by itself (once per silence) and opens a fresh socket; autoplay stays on after the console is back, until the owner turns it off. The console's keys come next (the ball keys on the arrow keys; every other control a clicked button).
+### Demo mode and the laptop console's link (2026-12-21)
 
-**The console's keys (2026-12-21):** the console (`/console`) has seven buttons, each sent to the phone over the demo link as `{type: 'key', key}`; the phone checks each against the round it has and does nothing when the key can't act. Only the four ball keys have shortcuts, on the arrow keys, shown on their buttons: ↓ On the tee, ↑ Stroke, → Holed, ← Undo last. Autoplay, Finish the round and Balls returned are clicked only. The readout carries which keys can act; the console greys out the rest, and all of them while the phone is not connected. The ball keys move the ball that's up (`turnControls`, as the dev strip's Tee, Stroke and Holed) and, with Undo, work only with autoplay off and the round not over. **Undo last** takes back the round's last `ballAtTee`, `stroke` or `ballHoled` (`SimulatorControls.undoLastSensed`): the simulator replays the round without it (later events kept, renumbered), and the phone joins again, as the dev panel's Replay does; a hole in one undone takes its coupon with it. Autoplay toggles play at 4× and pause. **Finish the round** closes Order and the keyboard, enters the round first on a phone that hasn't (the first open ball, or its own; no names filled), else goes back to the round page (closing Your group, Stats and their sheets), plays the rest at once (`playToEnd`) and sets the round page's `toResultsNow`: the round then leaves for Results at once, closing Fix a score and cutting a hole-in-one moment in play, instead of waiting for them. Balls returned is `endRound('ballsReturned')`.
+For the market stand (docs/demo-script.md). `npm run demo` starts Metro with `EXPO_PUBLIC_DEMO=1` (`scripts/demo.mjs`, so it runs in the Windows shell); the web app on that Metro is in demo mode too. Demo mode is its own flag, not `__DEV__`: the dev strip never shows, and `DevTools` mounts the demo link instead (`src/dev/demo/`); `/dev/panel` stays reachable on the laptop. The fake round is manual: claiming a ball on a desk round starts no autoplay, and autoplay adds no simulated phones, so the other balls keep their colours as names; it also skips the wait before each phone it would have added, which at 1× held the first tee back by up to 30 s and made the console's Autoplay look dead (owner, 2026-12-21). Autoplay in demo mode runs at 4× (`DEMO_SPEED`, the console's key and the silence fallback alike). `npm run receipt` (now `scripts/receipt/`) serves the console at `/console` and a WebSocket relay at `/link` (`ws`, a devDependency, laptop only): the console sends a beat every second, the phone its readout (hole, who's up as the app names them, their strokes on the hole, autoplay on or off) every second and on each change, and the relay passes each side's messages to the other. The console shows a red Phone not connected when no readout came for 3 s. The phone finds the console from the receipt link (the link page's `link-query` meta, `?console=<host>:<port>`, added to both its links), remembers the last one, and before any link tries Metro's host at port 8090; it reconnects with the round's backoff. A phone that has heard the console and then hears nothing for 3 s turns autoplay on at 4× by itself (once per silence) and opens a fresh socket; autoplay stays on after the console is back, until the owner turns it off. The console's keys come next (the ball keys on the arrow keys; every other control a clicked button).
 
-**The prefilled demo card (2026-12-21; issue #21):** in demo mode Order's card form opens with the test card already in it (4242 4242 4242 4242, 12/30, 123, 10001, the dev strip's Fill card entry, `TEST_CARD`), so the visitor only taps Add card. `src/dev/demo/demo-card.tsx` fills it through the `useCardFill` hook-in when `formOpen` turns true; Order's code is unchanged, there is no saved card on the cards sheet, and without demo mode the form opens empty.
+### The console's keys (2026-12-21)
+
+The console (`/console`) has seven buttons, each sent to the phone over the demo link as `{type: 'key', key}`; the phone checks each against the round it has and does nothing when the key can't act. Only the four ball keys have shortcuts, on the arrow keys, shown on their buttons: ↓ On the tee, ↑ Stroke, → Holed, ← Undo last. Autoplay, Finish the round and Balls returned are clicked only. The readout carries which keys can act; the console greys out the rest, and all of them while the phone is not connected. The ball keys move the ball that's up (`turnControls`, as the dev strip's Tee, Stroke and Holed) and, with Undo, work only with autoplay off and the round not over. **Undo last** takes back the round's last `ballAtTee`, `stroke` or `ballHoled` (`SimulatorControls.undoLastSensed`): the simulator replays the round without it (later events kept, renumbered), and the phone joins again, as the dev panel's Replay does; a hole in one undone takes its coupon with it. Autoplay toggles play at 4× and pause. **Finish the round** closes Order and the keyboard, enters the round first on a phone that hasn't (the first open ball, or its own; no names filled), else goes back to the round page (closing Your group, Stats and their sheets), plays the rest at once (`playToEnd`) and sets the round page's `toResultsNow`: the round then leaves for Results at once, closing Fix a score and cutting a hole-in-one moment in play, instead of waiting for them. Balls returned is `endRound('ballsReturned')`.
+
+### The prefilled demo card (2026-12-21; issue #21)
+
+In demo mode Order's card form opens with the test card already in it (4242 4242 4242 4242, 12/30, 123, 10001, the dev strip's Fill card entry, `TEST_CARD`), so the visitor only taps Add card. `src/dev/demo/demo-card.tsx` fills it through the `useCardFill` hook-in when `formOpen` turns true; Order's code is unchanged, there is no saved card on the cards sheet, and without demo mode the form opens empty.
 The keyboard stays down when the card comes prefilled (owner, 2026-12-21): `DemoCard` sets `prefilled` in `useCardFill` while mounted, and the card form then skips focusing the number field, so the keyboard never rises; outside demo mode it still rises on open.
 
-**Every new round opens on the default course; Pick your course closes (owner, 2026-12-21):**
+### Every new round opens on the default course; Pick your course closes (owner, 2026-12-21)
 
 - **The pick belongs to its round.** The saved pick (`venue.course`) carries the round's id. Within one round it holds as before: a relaunch keeps it and a tee still moves it. Joining a different round (another join code, or the day pass's next round, which has its own id) starts again on the venue's default course (Fern at PAR), never a course from an earlier round. One seam: `round/follow-course.ts` enters each joined round into the course store, which drops a pick made in another round. A pick saved before this change has no round and is dropped.
 - **Close, not Back.** Pick your course's top-left button is the X (`dismiss`, labelled Close) other screens use; it still leaves the round to Join.
 
-**Next visitor and Skip to round on the console (2026-12-21; issue #16):** two stand buttons under the round keys, clicked only, no shortcut and no confirm step.
+### Next visitor and Skip to round on the console (2026-12-21; issue #16)
+
+Two stand buttons under the round keys, clicked only, no shortcut and no confirm step.
 
 - **Next visitor** works from any screen and even with no phone connected. The receipt server prints a fresh receipt (`freshCode()`) and every open receipt page, which listens on the relay as `role=receipt`, redraws itself with the new code. The phone, if connected, starts a **new visit** (`navigation/new-visit.ts`, product code, so a receipt from another venue can reuse it): it closes Order and the keyboard, drops a pending join link, goes back to Join and wipes the visit (`navigation/visit-wipe.ts`): Order's cart, cards, tab, table and coupon (`clear`), the round (`leave`: join code, entered) and the course pick (the course store's `forget`, so the venue's default course). The wipe also clears what each store saved, so a relaunch shows the same empty Join. Join is keyed by the visit, so its code boxes start empty. The demo code then resets the simulator, which drops the round and every earlier round's coupons, so the old code no longer joins and no old coupon can be redeemed. Next visitor goes ahead even while another key is in progress.
 - **Next visitor also clears Stats (owner, 2026-12-21):** the wipe also forgets the phone's own finished rounds (`stats.phoneRounds`, the stats store's `forget`, saved copy included), so each visitor's Stats starts empty, also after a relaunch.
 - **Skip to round** joins the round of the receipt last shown on the laptop (the server adds its code to the key), takes the phone's ball or the first open one, enters the round and goes to it, past Join, Pick your ball, Your name and Your group, with no names filled. A phone already in that round goes on from where it is; one in another round goes back to Join and joins the receipt's round; on the round the key does nothing, and the console greys it out.
 
-**The coupon's words in one soft ink (owner, 2026-12-21):** "I don't think the text on the coupon should match the background colours, it should just be a soft blackish colour that looks good on the coupon — this makes it seem see-through." The ticket's name and line (Order, the hole-in-one moment) no longer take the venue's or course's ink: they are one soft near-black on the white paper everywhere, `ticketColors.ink` `#1F2124` and `ticketColors.muted` `#64686D` (`components/ticket/ticket-layout.ts`). The venue's `ticketInk` and `ticketMuted` are gone. Only the words change; the dashed circle still follows the venue's ink.
+### The coupon's words in one soft ink (owner, 2026-12-21)
 
-**A relaunch mid-setup (owner, 2026-12-21):** "when I close mid setup it always takes me back to Pick your course, even if I already did that; that shouldn't happen." A resumed round now lands on the setup step the guest was on, with the earlier steps under it, so Back and Close work as before; nothing new is saved, each step is read from what it left behind (`resumedRoutes`, `navigation/course-flow.ts`). Pick your course is done once the course store holds a pick for this round (or the phone holds a ball, or has entered the round); Pick your ball once the round service gives this phone its claimed ball back, which opens Your name with that ball up; Your name once that ball has a name, which opens Your group; Your group once Join the round was pressed (`round.entered`), which opens the round. Back on the reopened Your name still releases the ball, as before.
+"I don't think the text on the coupon should match the background colours, it should just be a soft blackish colour that looks good on the coupon — this makes it seem see-through." The ticket's name and line (Order, the hole-in-one moment) no longer take the venue's or course's ink: they are one soft near-black on the white paper everywhere, `ticketColors.ink` `#1F2124` and `ticketColors.muted` `#64686D` (`components/ticket/ticket-layout.ts`). The venue's `ticketInk` and `ticketMuted` are gone. Only the words change; the dashed circle still follows the venue's ink.
 
-**Order uses several coupons, one ticket with a count (owner, 2026-12-21; issue #20, decided in #7):** replaces "Order, until its own issue lands, still holds one coupon" in Every hole in one earns a coupon.
+### A relaunch mid-setup (owner, 2026-12-21)
+
+"when I close mid setup it always takes me back to Pick your course, even if I already did that; that shouldn't happen." A resumed round now lands on the setup step the guest was on, with the earlier steps under it, so Back and Close work as before; nothing new is saved, each step is read from what it left behind (`resumedRoutes`, `navigation/course-flow.ts`). Pick your course is done once the course store holds a pick for this round (or the phone holds a ball, or has entered the round); Pick your ball once the round service gives this phone its claimed ball back, which opens Your name with that ball up; Your name once that ball has a name, which opens Your group; Your group once Join the round was pressed (`round.entered`), which opens the round. Back on the reopened Your name still releases the ball, as before.
+
+### Order uses several coupons, one ticket with a count (owner, 2026-12-21; issue #20, decided in #7)
+
+Replaces "Order, until its own issue lands, still holds one coupon" in Every hole in one earns a coupon.
 
 - **Kept, not replaced.** Order holds a list (`coupons`): every unused coupon this phone has seen, from every round, until each is used or the visit ends (the tab paid, or 12 hours). The earlier rounds' first, then the round's own unused ones (`follow-round.ts`). Saved with the order; a saved order from before (one `coupon`) reads as none.
 - **One coupon, one drink.** `freeItemsOf` frees the priciest drinks, one per coupon, up to the coupons held; the order sends the free items and the coupons it uses (the oldest first) and redeems them only when it goes through. On `couponUsed` it isn't placed and drops the coupons it tried; the round's still-unused ones come back with its next change.
 - **One ticket with a count.** "Free drink" / "Any drink, on the house"; "2 free drinks" / "Any drinks, on the house"; partial use "On your Lemonade · 1 more free drink"; all used "On your Lemonade and Cola" (owner: the drinks as a list; each drink named once, `listed` in the copy catalogue, since Hermes has no `Intl.ListFormat`). The circle fills only once every coupon is used. The Order tab keeps one dot, no number.
 - **Money.** Each free drink comes off the subtotal; tax on what is left. Your order, the receipt and the closed tab say "Coupons" / "Coupons · 2 free drinks" for two or more. A placed order keeps `freeItems` (a saved one with the old `freeItem` reads as that one drink).
 
-**The venue comes from the receipt code, and another venue starts a new visit (2026-12-21; issue #17, decided in #8):** supersedes "Every receipt is a new fake round" where it differs.
+### The venue comes from the receipt code, and another venue starts a new visit (2026-12-21; issue #17, decided in #8)
+
+Supersedes "Every receipt is a new fake round" where it differs.
 
 - **The round names its venue:** `Round.venue`, filled in by the round service; the real backend sends it with the round, and nothing in the app reads the code for it. Only the fake does (`venueOfCode`, `simulator/desk-code.ts`): the first digit names the venue (1 CYNC, 2 PAR, 3 Tap Ins, 4 Sand Valley) and the check digit stays. A code starting with any other digit fails as a wrong code, the configured desk code too. Scanned links and typed codes work the same; the link gets no extra part. A desk round gets its venue's courses (`RoundServiceSetup.courses(venue)`). Rounds the dev tools start are at the dev strip's venue. `npm run receipt` prints codes for any of the four venues until the console's venue picker lands (landed 21 Dec: The console's venue picker).
 - **The app follows it:** whenever a round arrives (join, link, relaunch), the app's venue becomes the round's (`followVisitVenue`, `navigation/visit-wipe.ts`), so Pick your ball onward wears its look, rules and features. Join picks its next page from that venue, not from the theme, so a venue whose fonts are still loading still gets its own first step (Pick your course or Pick your ball).
 - **Another venue, a new visit:** the phone keeps its visit's venue (`visit.venue`, saved). A round at another venue wipes the visit's Order (cart, cards, tab, table, coupon) and Stats, as Next visitor does; the earlier round is already left and the course pick already belongs to the new round. Within one venue's visit the tab and coupons carry over. Next visitor forgets the visit's venue, so the next round starts a visit at its own.
 
-**The console's venue picker, and a receipt and link page in each venue's look (2026-12-21; issue #18, decided in #8):**
+### The console's venue picker, and a receipt and link page in each venue's look (2026-12-21; issue #18, decided in #8)
 
 - **CYNC is not in the demo (owner, 2026-12-21).** The console's picker offers PAR, Tap Ins and Sand Valley (`DEMO_VENUES`, `scripts/receipt/demo-venues.ts`), PAR picked when the console opens; clicked only, no shortcut. The receipt server never prints a CYNC (1xxx) receipt: a receipt asked for with a code outside the demo's venues is printed afresh, as a bare load is. CYNC stays in the app as a venue, and its link page still wears its look.
 - **Next visitor prints the picked venue's receipt.** The console sends the pick with the key; the server prints one fresh code at that venue (its digit, the check digit kept; `freshCode`), every open receipt page redraws with it, and a bare load prints at the last picked venue. The receipt wears the code's venue: its mark (the app's seat mark, in ink) and name on top in place of "MINIGOLF / Course & Bar", except PAR, whose mark is its name: its mark sits above "MINIGOLF / Course & Bar" (owner); PAR's adds **Day pass**. The rest of the till receipt stays. Its words are laptop-only English in the script.
 - **The phone's empty Join wears it too.** The relay sends the pick to the phone with Next visitor; after the new visit the demo code sets the app's venue to it. In demo mode the phone saves the venue it wears (`demo.venue`, `src/dev/demo/demo-venue.ts`) and wears it again after a relaunch, unless a resumed round already set one; a phone that missed Next visitor keeps its last venue's look.
 - **The link page wears the code's venue, from the app's data.** The venues' grounds, inks, names and seat marks (paths and box) moved into `src/venue/looks.ts`, a plain data module the venue configs import (PAR's from its Fern course); `cssGradient` moved to `theme/css-gradient.ts`. `npm run receipt` imports them in Node (`scripts/receipt/main.mjs` adds the `.ts` the app's imports leave out) and fills the static page's new `venue-look` meta, `theme-color` and the tile's mark, so a venue's new ground reaches its link page with no other edit. The static `public/join-link.html` keeps PAR's look by hand for a real host, where the meta stays empty and the saved ground applies (spec: join-link). The mark is 68.16 high when wide (PAR's 94 × 68.16), else 85.2, as the venue badge sizes wide and square marks.
 
-**The round service starts the next round on a day pass (2026-12-21; issue #22, decided in #6):** the service side of Next round on a day pass; the screens are #23. This settles the map's fog on the round service contract for a next round.
+### The round service starts the next round on a day pass (2026-12-21; issue #22, decided in #6)
+
+The service side of Next round on a day pass; the screens are #23. This settles the map's fog on the round service contract for a next round.
 
 - **The round says it's a day pass:** `Round.dayPass`, filled in by the round service, a flag on the round, not a venue setting. The fake sets it for PAR rounds (`hasDayPass`, `simulator/desk-code.ts`).
 - **One call, "next round for these balls":** `RoundSession.nextRound()` on the round in hand, from any phone in the group. The first call opens the next round; every later call, from any phone, gets that same round back (once per round). It answers like a join (`{ ok, session, claimedBall }`), so the phone needs no Join or Pick your ball. Refused with `invalid` on a round that isn't a day pass or whose balls are back (`roundEnded`); `unreachable` while offline.
@@ -622,7 +760,9 @@ The keyboard stays down when the card comes prefilled (owner, 2026-12-21): `Demo
 - **Kept:** the open tab and the unused coupons; Order keeps both across rounds as it does across codes (`follow-round.ts`). Paying the tab still keeps only the round in play's coupons.
 - **The fake:** the simulator opens the next round with the same balls, claims and names and a new script without phones joining; it autoplays at the desk speed as a desk round does, not in demo mode. The dev panel's End section has Next round (another phone).
 
-**Play another round on Return balls (owner, 2026-12-21; issue #23, decided in #6, pick B):** the screens of Next round on a day pass; the service side is The round service starts the next round on a day pass.
+### Play another round on Return balls (owner, 2026-12-21; issue #23, decided in #6, pick B)
+
+The screens of Next round on a day pass; the service side is The round service starts the next round on a day pass.
 
 - **Return balls on a day pass** (`round.dayPass`) reads "Done for today?" over "Your day pass covers more rounds. When you're done, bring every ball back to the front desk.", with Play another round under it while the balls are out. Results is unchanged; other venues' Return balls too.
 - **Play another round** calls the store's `playNextRound()` and glides forward to Pick your course where the venue has courses (`nextRoundRoute`), else to the round, entered and not started, with only Join under it. Ball, name and seat are kept: no Join, no Pick your ball; Pick your course's Play goes straight to the round once this phone's ball is claimed and named (`afterCourseRoute`). The page holds what it showed until it has gone (`navigation/use-next-round.ts`), since the store moves first. Unreachable: the round's toast, nothing moves.
@@ -633,13 +773,15 @@ The keyboard stays down when the card comes prefilled (owner, 2026-12-21): `Demo
 - **Close on the next round's Pick your course goes back to Return balls (owner, 2026-12-21)**, gliding backwards, with only Join under it; the first round's Close still leaves to Join. The store has already moved, so Return balls shows the next round (same balls, Done for today?); its Play another round sees this phone seated and not yet on to the round (`inNextRoundSetup`) and glides forward to that round without calling `playNextRound()`, which on the next round would open a third one.
 
 
-**Fixes from the web sweep at five phone sizes (2026-12-21; issue #9):**
+### Fixes from the web sweep at five phone sizes (2026-12-21; issue #9)
 
 - **Scores' totals count what its places count.** Mid-hole a ball's total included the hole it had just finished while its place counted only settled holes, so `+2 1st` sat beside `E 1st`. While the round is on, a column's vs par and its place both come from `game.settledRanking` (the holes every ball is done with; going last still never puts you ahead); once the round has ended, both from `game.ranking`, so the scorecard cover agrees with Results. Replaces "Vs par in the totals is the ball's own" under Scores (step 4.6).
 - **The leaderboard's field has the group in it.** The field is the venue's history without this group, so a total worse than everyone's was placed one past the axis's count (`#1,136` of `1,135 players`). The leaderboard now adds the group's totals to the field (`fieldWith`): its count, places and bars include the group, so no place is past the count.
 - **The list's "Strokes" heading reads in full on the web.** The heading is 96 wide, centred over the 44-wide strokes column; on the web a one-line text is capped at its parent's width and was cut to "St…". The heading drops its one-line limit; the sizes are unchanged.
 
-**Short and bigger phones from the web sweep (owner, 2026-12-21; issue #9, items 4–8):** the rule stands: big phones and the web keep the 13 mini's sizes and share out the extra room, some parts grow a bit; short phones (SE, 375 × 667) give up gaps and flexible parts first, never by overlapping. The 13 mini is unchanged everywhere.
+### Short and bigger phones from the web sweep (owner, 2026-12-21; issue #9, items 4–8)
+
+The rule stands: big phones and the web keep the 13 mini's sizes and share out the extra room, some parts grow a bit; short phones (SE, 375 × 667) give up gaps and flexible parts first, never by overlapping. The 13 mini is unchanged everywhere.
 
 - **The round on SE:** the ball keeps 8 under the header and the label 8 over the Players heading. What does not fit comes, in turn, from the list's bottom margin, up to 12 between the ball and its name, the ball (to 0.75), then the rows (to 36) (`roundLayout.short`, spec: in-round).
 - **Join on SE:** the boxes keep at least 24 over the nav. The gaps around the scan window (under the header, over and under the line, over the nav) give up to half first, then the window shrinks (`JOIN_LAYOUT.minAboveNav`, `shortGapCut`).
