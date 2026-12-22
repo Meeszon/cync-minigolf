@@ -1,0 +1,64 @@
+import type { Locator } from '@playwright/test';
+
+import { expect } from '../app-test';
+import { tap } from '../tap';
+import type { Walk } from './walk';
+
+const CARD = [
+  ['Card number', '4242424242424242'],
+  ['Expiry, month and year', '1230'],
+  ['Security code', '123'],
+  ['ZIP code', '94110'],
+] as const;
+
+const DELIVERED_MS = 20_000;
+
+export async function orderAndCheckout({ app, shot, button }: Walk) {
+  const order = app.getByTestId('order-screen');
+  await tap(app.getByTestId('round-screen').getByRole('tab', { name: /^Order food and drinks/ }));
+  await expect(order).toBeVisible();
+  await shot('order');
+  const add = order.getByRole('button', { name: /^Add / }).first();
+  await tap(add);
+  await tap(add);
+  await shot('order-added');
+  await tap(order.getByRole('button', { name: /^View order/ }));
+  await shot('your-order');
+  await tap(app.getByTestId('order-place'));
+  await expect(button('Add card')).toBeVisible();
+  for (const [label, value] of CARD) {
+    const field = app.getByRole('textbox', { name: label, exact: true });
+    await tap(field);
+    await field.pressSequentially(value);
+  }
+  await shot('add-a-card');
+  await tap(button('Add card'));
+  await shot('your-order-card');
+  await tap(app.getByTestId('order-place'));
+  const receipt = order.getByRole('button', { name: /^Receipt,/ });
+  const tab = order.getByRole('button', { name: /^Your tab,/ });
+  await expect(receipt.or(tab).first()).toBeVisible();
+  await shot('order-placed');
+  if (await receipt.isVisible()) {
+    await tapSettled(receipt);
+    await shot('receipt');
+    await tap(button('Done'));
+  }
+  await expect(tab).toBeVisible({ timeout: DELIVERED_MS });
+  await shot('order-delivered');
+  await tapSettled(tab);
+  await shot('your-tab');
+  await tap(app.getByTestId('tab-close'));
+  await shot('close-tab');
+  await tap(app.getByTestId('tab-pay'));
+  await expect(app.getByTestId('tab-done')).toBeVisible();
+  await shot('tab-closed');
+  await tap(app.getByTestId('tab-done'));
+  const back = order.getByTestId('nav-centre');
+  if (await back.isVisible()) await tap(back);
+}
+
+async function tapSettled(target: Locator) {
+  // A status tile is swapped for a new one as the order moves on; the old one can go mid-tap.
+  await tap(target).catch(() => tap(target));
+}

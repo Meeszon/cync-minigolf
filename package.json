@@ -21,6 +21,7 @@
     "check": "npm run typecheck && npm run lint && npm run knip && npm test",
     "e2e": "maestro test .maestro",
     "e2e:web": "playwright test",
+    "sweep": "playwright test -c e2e-web/sweep/sweep.config.ts",
     "postinstall": "setup-skia-web public",
     "prepare": "simple-git-hooks"
   },
