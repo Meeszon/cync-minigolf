@@ -1,4 +1,5 @@
 import { expect, test } from './app-test';
+import { PAR_CODE } from './join-code';
 import { expectOnTop, tap } from './tap';
 
 const ROUND_MS = 5 * 60_000;
@@ -13,7 +14,7 @@ test('a whole round: Join → Which course → Pick your ball → Your group →
   await test.step('Join: type the desk round code', async () => {
     await tap(button('Round code. Tap to type it.'));
     const pad = app.getByLabel('Number pad');
-    for (const digit of '2125') await tap(pad.getByRole('button', { name: digit, exact: true }));
+    for (const digit of PAR_CODE) await tap(pad.getByRole('button', { name: digit, exact: true }));
     await expect(screen('pick-course-screen')).toBeVisible({ timeout: 15_000 });
     await expectOnTop(screen('pick-course-screen'));
     await tap(screen('play-course-button'));
