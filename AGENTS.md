@@ -42,7 +42,7 @@ In a worktree under `.claude/worktrees/`, `npm run worktree -- setup` links the 
 - **Haptics** only through `@/components/motion/haptics`, with the named haptics in DECISIONS (confirm, never decorate; never two within ~150 ms).
 - **Motion:** ease-out, honour Reduce Motion, values from `theme/motion` or the screen's layout.
 - **No comments** unless strictly needed: only where the code would otherwise be "fixed" into a bug (a platform workaround, a constraint you can't see from the code), one short line. Names and types carry the meaning; no doc comments restating them, no narration, specs, dates or history. `// OPEN:` markers and lint directives stay.
-- **Files over ~300 lines** get split by part.
+- **Files over 300 lines** get split by part (lint enforces it; a file in `longFilesNotYetSplit` in `eslint.config.js` may only shrink, and comes off the list once split).
 - **No dead code:** delete it; git keeps history.
 
 ## Agent skills

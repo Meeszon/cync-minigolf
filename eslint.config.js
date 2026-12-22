@@ -52,6 +52,23 @@ const oneCanvasHome = {
   message:
     'Canvas comes from @/components/skia-canvas, which lets the web drop the WebGL contexts of screens out of sight.',
 };
+const MAX_LINES = 300;
+const longFilesNotYetSplit = {
+  'src/domain/game-state.test.ts': 897,
+  'src/round/simulator/simulator.ts': 560,
+  'src/order/order-store.test.ts': 471,
+  'src/components/scores/score-grid.tsx': 451,
+  'src/round/simulator/simulator-controls.test.ts': 444,
+  'src/dev/dev-panel.tsx': 435,
+  'src/dev/strip-actions.tsx': 393,
+  'src/round/round-store.test.ts': 376,
+  'src/domain/game-state.ts': 362,
+  'src/round/simulator/simulator-round-service.test.ts': 340,
+  'src/components/dial/ball-dial.tsx': 332,
+  'src/dev/dev-ui.tsx': 325,
+  'src/round/round-store.ts': 322,
+};
+const maxLines = (max) => ['error', { max, skipBlankLines: false, skipComments: false }];
 const wordsFromTheCatalogue = [
   {
     selector: 'JSXText[value=/[A-Za-z]/]',
@@ -240,6 +257,15 @@ module.exports = defineConfig([
       'import/no-restricted-paths': ['error', { basePath: __dirname, zones: layers }],
     },
   },
+  {
+    files: ['src/**/*.{ts,tsx}', 'scripts/**/*.{js,mjs}', 'e2e-web/**/*.ts'],
+    ignores: ['src/copy/*.ts'],
+    rules: { 'max-lines': maxLines(MAX_LINES) },
+  },
+  ...Object.entries(longFilesNotYetSplit).map(([file, max]) => ({
+    files: [file],
+    rules: { 'max-lines': maxLines(max) },
+  })),
   {
     files: ['scripts/**/*.js', 'eslint.config.js', 'lint-staged.config.js'],
     languageOptions: { globals: { __dirname: 'readonly' } },
