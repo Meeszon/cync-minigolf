@@ -1,4 +1,4 @@
-import { deskCodeFrom, venueOfCode } from '../../src/round/simulator/desk-code';
+import { deskCodeFrom, playersOfCode, venueOfCode } from '../../src/round/simulator/desk-code';
 import { cssGradient } from '../../src/theme/css-gradient';
 import { venueLooks, type VenueLook } from '../../src/venue/looks';
 import type { VenueId } from '../../src/venue/types';
@@ -6,6 +6,9 @@ import type { VenueId } from '../../src/venue/types';
 export const DEMO_VENUES: readonly VenueId[] = ['par', 'tapins', 'sandvalley'];
 
 export const VENUE_CHOICES = DEMO_VENUES.map((id) => ({ id, name: venueLooks[id].name }));
+
+export const PLAYER_CHOICES = [2, 3, 4, 5, 6];
+export const DEFAULT_PLAYERS = 4;
 
 const DAY_PASS: readonly VenueId[] = ['par'];
 
@@ -21,6 +24,9 @@ const WIDE = 1.2;
 export const demoVenue = (asked: unknown): VenueId =>
   DEMO_VENUES.find((venue) => venue === asked) ?? DEMO_VENUES[0];
 
+export const demoPlayers = (asked: unknown): number =>
+  PLAYER_CHOICES.find((players) => players === asked) ?? DEFAULT_PLAYERS;
+
 export const demoVenueOfCode = (code: string): VenueId | null =>
   DEMO_VENUES.find((venue) => venue === venueOfCode(code)) ?? null;
 
@@ -30,11 +36,22 @@ function venueDigit(venue: VenueId): string {
   return digit;
 }
 
-export function freshCode(venue: VenueId, last: string | null, random = Math.random): string {
-  const digit = () => String(Math.floor(random() * 10));
+export interface ReceiptPick {
+  venue: VenueId;
+  players: number;
+}
+
+export function freshCode(
+  { venue, players }: ReceiptPick,
+  recent: readonly string[],
+  random = Math.random,
+): string {
+  const codes = Array.from({ length: 100 }, (_, middle) =>
+    deskCodeFrom(venueDigit(venue) + String(middle).padStart(2, '0')),
+  ).filter((code) => playersOfCode(code) === players);
   let code: string;
-  do code = deskCodeFrom(venueDigit(venue) + digit() + digit());
-  while (code === last);
+  do code = codes[Math.floor(random() * codes.length)];
+  while (recent.includes(code));
   return code;
 }
 

@@ -14,6 +14,8 @@ import { usePhoneLink, type Key } from './use-phone-link';
 
 interface ConsoleData {
   venues: { id: string; name: string }[];
+  players: number[];
+  defaultPlayers: number;
   linkPath: string;
 }
 
@@ -48,14 +50,15 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Console({ venues, linkPath }: ConsoleData) {
+function Console({ venues, players, defaultPlayers, linkPath }: ConsoleData) {
   const { connected, readout, can, send } = usePhoneLink(linkPath);
   const autoplay = readout?.autoplay ?? false;
   const [venue, setVenue] = useState(venues[0].id);
+  const [playerCount, setPlayerCount] = useState(defaultPlayers);
   const [pressed, setPressed] = useState<Key | null>(null);
 
   const press = (key: Key) => {
-    if (can(key)) send(key, key === 'nextVisitor' ? venue : undefined);
+    if (can(key)) send(key, key === 'nextVisitor' ? { venue, players: playerCount } : undefined);
   };
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -68,7 +71,7 @@ function Console({ venues, linkPath }: ConsoleData) {
     setPressed(ballKey.key);
   });
 
-  // Capture: the venue picker would otherwise take the arrow keys for its own focus.
+  // Capture: the venue and players pickers would otherwise take the arrow keys for their own focus.
   useEffect(() => {
     const listener = (event: KeyboardEvent) => onKeyDown(event);
     window.addEventListener('keydown', listener, true);
@@ -177,6 +180,27 @@ function Console({ venues, linkPath }: ConsoleData) {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
+        <div className="col-span-2 flex items-center gap-3">
+          <span id="players-label" className="text-sm text-muted-foreground">
+            Players
+          </span>
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            aria-labelledby="players-label"
+            className="flex-1"
+            value={String(playerCount)}
+            onValueChange={(picked) => {
+              if (picked) setPlayerCount(Number(picked));
+            }}
+          >
+            {players.map((count) => (
+              <ToggleGroupItem key={count} value={String(count)} className="h-11 flex-1">
+                {count}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
         <Button
           className="h-11"
           disabled={!can('nextVisitor')}

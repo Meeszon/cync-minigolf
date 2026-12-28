@@ -23,7 +23,7 @@ export function attachRelay(server, phoneLog, receipts) {
   const fromConsole = (message) => {
     const pressed = pressedKey(message);
     if (pressed?.key === 'nextVisitor') {
-      const { code, venue } = receipts.print(pressed.venue);
+      const { code, venue } = receipts.print(pressed);
       sendTo('receipt', JSON.stringify({ type: 'receipt', code }));
       sendTo('phone', JSON.stringify({ type: 'key', key: 'nextVisitor', venue }));
       return;

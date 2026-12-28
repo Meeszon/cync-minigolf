@@ -5,6 +5,11 @@ import type { Readout } from '../../../src/dev/demo/readout';
 
 export type Key = ConsoleKey | StandKey;
 
+export interface ReceiptPick {
+  venue: string;
+  players: number;
+}
+
 const SILENCE_MS = 3000;
 const BEAT_MS = 1000;
 const CHECK_MS = 250;
@@ -64,10 +69,10 @@ export function usePhoneLink(linkPath: string) {
     };
   }, [linkPath]);
 
-  const send = useCallback((key: Key, venue?: string) => {
+  const send = useCallback((key: Key, pick?: ReceiptPick) => {
     const socket = socketRef.current;
     if (socket?.readyState !== WebSocket.OPEN) return;
-    socket.send(JSON.stringify({ type: 'key', key, venue }));
+    socket.send(JSON.stringify({ type: 'key', key, ...pick }));
   }, []);
 
   const can = (key: Key) =>

@@ -5,11 +5,14 @@ import { parseArgs } from 'node:util';
 
 import { venueOfCode } from '../../src/round/simulator/desk-code.ts';
 import {
+  DEFAULT_PLAYERS,
   DEMO_VENUES,
+  demoPlayers,
   demoVenue,
   demoVenueOfCode,
   freshCode,
   linkLook,
+  PLAYER_CHOICES,
   receiptLook,
   VENUE_CHOICES,
 } from './demo-venues.ts';
@@ -36,13 +39,20 @@ const findMetro = metroFinder({
 const DEFAULT_METRO_PORT = 8081;
 const NO_METRO = "Metro isn't running — start it with npm start";
 const bundle = await bundlePages();
-let venue = DEMO_VENUES[0];
-let lastFreshCode = null;
+const RECENT_CODES = 10;
+let pick = { venue: DEMO_VENUES[0], players: DEFAULT_PLAYERS };
+let recentCodes = [];
 let onScreen = null;
+const CONSOLE_CHOICES = {
+  venues: VENUE_CHOICES,
+  players: PLAYER_CHOICES,
+  defaultPlayers: DEFAULT_PLAYERS,
+};
 
 function print() {
-  lastFreshCode = freshCode(venue, lastFreshCode);
-  return lastFreshCode;
+  const code = freshCode(pick, recentCodes);
+  recentCodes = [code, ...recentCodes].slice(0, RECENT_CODES);
+  return code;
 }
 
 const isCode = (code) => /^\d{4}$/.test(code);
@@ -101,7 +111,7 @@ const server = createServer(async (request, response) => {
       });
       return send(response, 200, page);
     }
-    if (url.pathname === '/console') return send(response, 200, consolePage(VENUE_CHOICES));
+    if (url.pathname === '/console') return send(response, 200, consolePage(CONSOLE_CHOICES));
     const link = url.pathname.match(/^\/j\/([^/]+)\/?$/);
     if (link) return send(response, 200, await linkPage(await findMetro(), link[1]));
     const asset = bundle.get(url.pathname);
@@ -126,9 +136,9 @@ const phoneLog = openPhoneLog(fileURLToPath(new URL('../../logs/', import.meta.u
 
 attachRelay(server, phoneLog, {
   print: (asked) => {
-    venue = demoVenue(asked);
+    pick = { venue: demoVenue(asked.venue), players: demoPlayers(asked.players) };
     onScreen = print();
-    return { code: onScreen, venue };
+    return { code: onScreen, venue: pick.venue };
   },
   onScreen: () => onScreen,
 });

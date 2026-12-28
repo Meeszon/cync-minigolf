@@ -60,8 +60,8 @@ const page = ({ title, name, data, theme = '', background }) => `<!DOCTYPE html>
 </body>
 </html>`;
 
-export const consolePage = (venues) =>
-  page({ title: 'Console', name: 'console', theme: 'dark', data: { venues } });
+export const consolePage = (choices) =>
+  page({ title: 'Console', name: 'console', theme: 'dark', data: choices });
 
 export async function receiptPage({ code, link, look: { ground, ...look } }) {
   const now = new Date();

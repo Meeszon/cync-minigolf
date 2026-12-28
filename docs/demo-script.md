@@ -27,9 +27,9 @@ Decisions behind this script: the wayfinder map [The market demo on 21 January 2
 
 ## A visitor
 
-Every round has 4 balls. PAR is the default venue.
+A round has as many balls as the console's **Players** picker says, 2 to 6; it starts at 4. PAR is the default venue.
 
-1. **Join.** The visitor scans the receipt on the laptop with the iPhone's Camera, or types its 4-digit code. Then Join → Pick your ball → their own name → Your group. The other three balls keep their colours as names. When there is a queue, press **Skip to round** and hand over the phone mid-hole.
+1. **Join.** The visitor scans the receipt on the laptop with the iPhone's Camera, or types its 4-digit code. Then Join → Pick your ball → their own name → Your group. The other balls keep their colours as names. When there is a queue, press **Skip to round** and hand over the phone mid-hole.
 2. **Play.** Either the visitor holds the phone and putts, or the owner shows it to them. The console is in manual mode: the keys move the ball that's up.
    - The ball is placed: **On the tee**.
    - A putt: **Stroke**.
@@ -37,9 +37,9 @@ Every round has 4 balls. PAR is the default venue.
    - A wrong press: **Undo last**.
    - They putt as long as they like. Nobody has to finish the hole.
 3. **Optional, free form.** Show whatever fits the moment: Scores, Order (prefilled demo card, coupons), Results (**Finish the round**), PAR's Play another round on Return balls, Share, Stats, Fix a score.
-4. **Next visitor.** From any screen. It wipes the phone (round, names, orders, coupons), prints a fresh receipt for the venue on the picker, and the phone lands on an empty Join in that venue's look. If the phone missed it (locked, or the console red), joining the new receipt clears the last visitor's orders, coupons and Stats too.
+4. **Next visitor.** From any screen. It wipes the phone (round, names, orders, coupons), prints a fresh receipt for the venue and number of players on the pickers, and the phone lands on an empty Join in that venue's look. If the phone missed it (locked, or the console red), joining the new receipt clears the last visitor's orders, coupons and Stats too.
 
-**Another venue:** pick it on the console before pressing Next visitor.
+**Another venue or another number of players:** pick it on the console before pressing Next visitor. The pick stays until you change it, and never touches the round being played.
 
 ## When something breaks
 

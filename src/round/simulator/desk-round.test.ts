@@ -92,6 +92,19 @@ describe('the desk round', () => {
     await expect(service.join('5005', 'me')).resolves.toEqual({ ok: false, reason: 'wrongCode' });
   });
 
+  it('has the 2 to 6 balls its receipt code names, also for a day pass’s next round', async () => {
+    const { service } = setup();
+    const ballsOf = async (code: string) =>
+      (await joinAs(service, code)).session.round.balls.length;
+    expect(await ballsOf('2002')).toBe(2);
+    expect(await ballsOf('2125')).toBe(4);
+    expect(await ballsOf('3047')).toBe(6);
+
+    const { session } = await joinAs(service, '2046');
+    const next = await session.nextRound();
+    expect(next).toMatchObject({ ok: true, session: { round: { balls: { length: 6 } } } });
+  });
+
   it('leaves a round started from the dev tools paused', async () => {
     const { service, controls } = setup();
     const round = controls.startRound({ seed: 3 });
