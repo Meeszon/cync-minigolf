@@ -51,6 +51,7 @@ const newPhone = (menu: Menu | null) =>
     table: null,
     tableMark: null,
     coupons: [],
+    helpSeen: false,
     placing: false,
     closing: false,
     refused: null,
@@ -131,6 +132,11 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
         if (placing || sameCoupons(last, coupons)) return;
         if (!restored) touched.add('coupons');
         set({ coupons });
+      },
+
+      seeHelp() {
+        if (!restored) touched.add('helpSeen');
+        set({ helpSeen: true });
       },
 
       async place() {
@@ -245,7 +251,16 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
     if (touched.has('cardId')) store.getState().pickCard(store.getState().cardId);
     if (touched.size > 0) save(store.getState());
     store.subscribe((state, last) => {
-      const keys = ['cart', 'cards', 'cardId', 'tab', 'table', 'tableMark', 'coupons'] as const;
+      const keys = [
+        'cart',
+        'cards',
+        'cardId',
+        'tab',
+        'table',
+        'tableMark',
+        'coupons',
+        'helpSeen',
+      ] as const;
       if (keys.some((key) => state[key] !== last[key])) save(state);
     });
     service.onDelivered(

@@ -15,7 +15,7 @@ import type { VenueId } from '@/venue/types';
 import { VISIT_VENUE_KEY, followVisitVenue, wipeVisit } from './visit-wipe';
 
 const visa = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
-const empty = { cart: [], cards: [], tab: null, table: null, coupons: [] };
+const empty = { cart: [], cards: [], tab: null, table: null, coupons: [], helpSeen: false };
 
 function setup() {
   const { service, controls, round, scheduler } = setupSimulator({ ballCount: 2 });
@@ -72,6 +72,7 @@ describe('a new visit', () => {
     await stats.keep({ id: 'earlier', venueId: 'cync', endedAt: now, players: [] }, now);
     await holdTabAndCoupon(visit, simulator);
     orders.getState().add('cola');
+    orders.getState().seeHelp();
     expect(orders.getState()).toMatchObject({ table: 12, coupons: [{ roundId: round.id }] });
 
     await wipeVisit(visit);
@@ -114,9 +115,11 @@ describe('joining a round', () => {
 
     await joinAt(visit, simulator, 'par');
     await holdTabAndCoupon(visit, simulator);
+    visit.orders.getState().seeHelp();
     await joinAt(visit, simulator, 'par');
     expect(visit.orders.getState().tab).not.toBeNull();
     expect(visit.orders.getState().coupons).not.toHaveLength(0);
+    expect(visit.orders.getState().helpSeen).toBe(true);
 
     await joinAt(visit, simulator, 'tapins');
     expect(visit.orders.getState()).toMatchObject(empty);

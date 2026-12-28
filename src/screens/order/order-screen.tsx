@@ -8,10 +8,11 @@ import { FadeSwapView, GlideView, SideGlideView } from '@/components/motion';
 import { BottomNav, useBottomNavSpace, type NavCentre } from '@/components/nav/bottom-nav';
 import { Screen } from '@/components/screen/screen';
 import { useHeaderBottom } from '@/components/screen/screen-header';
-import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
+import { useHelpSheet } from '@/components/sheet/help-sheet';
 import { orderStore, useOrder } from '@/order/app-order';
 
 import { OrderHeader } from './order-header';
+import { OrderHelp } from './order-help';
 import { OrderMenu } from './order-menu';
 import { OrderSheets, type OrderSheet } from './order-sheets';
 import { whereLabel } from './order-view';
@@ -113,7 +114,7 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
           onScores={onScores}
         />
       </FadeSwapView>
-      <HelpSheet copy={copy.help.order} open={help.open} onClose={help.hide} />
+      <OrderHelp help={help} menuUp={menuIn && !reviewing && !scanning && sheet === null} />
       {menuIn ? <OrderSheets sheet={sheet} onSheet={setSheet} onScan={scan} /> : null}
       {scannerBuilt ? <TableScanner open={scanning} onClose={() => setScanning(false)} /> : null}
     </Screen>
