@@ -32,7 +32,7 @@ export function fillLinkPage(
   page = fillMeta(page, 'web-app', web);
   page = fillMeta(page, 'link-query', query);
   if (!venue) return page;
-  const { ground, mark, coursePicker } = linkLook(venue);
+  const { ground, coursePicker } = linkLook(venue);
   page = fillMeta(page, 'venue-look', JSON.stringify(ground));
   page = fillMeta(page, 'course-picker', String(coursePicker));
   page = fillMeta(page, 'theme-color', ground.top);
@@ -41,5 +41,5 @@ export function fillLinkPage(
     /<style id="venue-type">[\s\S]*?<\/style>/,
     `<style id="venue-type">\n${linkTypeCss(venue, licensedFaces)}\n</style>`,
   );
-  return swap(page, /<symbol id="mark"[\s\S]*?<\/symbol>/, mark);
+  return page.replace(/\/(intro-(?:pick|putt))-par\.webp/g, `/$1-${venue}.webp`);
 }

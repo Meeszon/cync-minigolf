@@ -17,5 +17,5 @@
     "interface": true,
     "type": true
   },
-  "ignoreDependencies": ["babel-preset-expo"]
+  "ignoreDependencies": ["babel-preset-expo", "canvaskit-wasm"]
 }

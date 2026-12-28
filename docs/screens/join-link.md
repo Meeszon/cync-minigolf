@@ -12,27 +12,33 @@ the pictures and the words are ours. Reference: https://mobbin.com/screens/b7557
 ## What it shows
 
 "How it works", "Setup takes 1-2 min", the steps, each with a picture, and one white Start playing
-button. The venue's mark is on the ball in the second picture:
+button. The venue's mark is printed on the balls in the second picture:
 
 1. Choose your course (only at a venue with a course picker: PAR)
-2. Pick the ball you’re holding and add your name
+2. Match names to balls
 3. Just putt, we count your strokes
-4. Order drinks to your hole
+4. Order drinks as you play
 
 The words live only in the page (English). The page's title is "Round <code>".
 
-## Where the buttons go
+## Where the button goes
 
-- **An iPhone, iPad or iPod** user agent, or a Mac one with touch (iPadOS reports a Mac): Start
-  playing opens the App Clip, with a quiet Continue in browser under it, to the web app's
-  `/join/<code>`.
-- **Anything else:** Start playing goes to `/join/<code>`. There is no Continue in browser.
+There is one button, Start playing (owner, 28 Dec: no Continue in browser).
+
+- **An iPhone, iPad or iPod** user agent, or a Mac one with touch (iPadOS reports a Mac): the first tap
+  opens the App Clip. Closing the App Clip's card only returns to this page, so a second after that tap
+  the button's link becomes the web app's `/join/<code>`: the next tap is the way to the browser. The
+  second keeps a double tap from opening both. Nothing navigates by itself, and nothing on the page
+  changes. Back from the web app, with the page out of Safari's back-forward cache, the button still goes
+  to the web app; a reload starts over.
+- **With no App Clip link** (`app-clip-url` empty), and on **anything else**: `/join/<code>` at once.
 - **A link without a 4-digit code** never shows the page: it replaces itself at once, before it draws
   or loads a font, with the web app (`/`).
 - A code typed in the app never sees the page.
 
 The App Clip link is the page's `app-clip-url` meta with `{code}` replaced (OPEN: App Clip link from
-the landing page); empty, the page's own link. `npm run receipt` fills it with Expo Go on Metro
+the landing page). It must not be this page's own address: that reloads the page, which forgets the
+first tap. `npm run receipt` fills it with Expo Go on Metro
 (`exp://<host>:<port>/--/j/{code}`) and the `web-app` meta with the web app on Metro. The
 `link-query` meta is added to both links; the receipt server puts the laptop console's address there
 (`?console=<host>:<port>`), empty on a real host.
@@ -44,12 +50,12 @@ fills it for the code's venue (its first digit) from `src/venue/looks.ts`:
 
 - `venue-look`: the ground, its top colour and the ink, as JSON; and `theme-color`.
 - `course-picker`: `false` takes the course step out.
-- the `#mark` symbol, which the ball and the third course card draw.
+- the ball pictures: `intro-pick-par.webp` and `intro-putt-par.webp` become the venue's own.
 - the `venue-type` style: the venue's font faces, and the size, line height and tracking of each part
   (`scripts/receipt/link-type.ts`).
 
-On a real host nothing is filled in, so the static page is PAR's: four steps, with PAR's ground, ink
-and mark, copied by hand from `looks.ts`, and its type from `link-type.ts` (when they change, change
+On a real host nothing is filled in, so the static page is PAR's: four steps, with PAR's balls, ground
+and ink, copied by hand from `looks.ts`, and its type from `link-type.ts` (when they change, change
 the page too; a test compares the type). Its ground is then
 the one the app last showed (`page.ground` in localStorage), if any. A build for another venue has to
 fill in the same four things.
@@ -59,31 +65,39 @@ fill in the same four things.
 Read from the reference's pixels at 3×, in points. The page matches each within 1, but for the type.
 
 - **Type:** the venue's own (Type, below), sized to look as big and as heavy as the reference's Clash
-  Display. All white; the button label is the venue's ink. The name (13) and the count (17) in the pictures
-  are in the face the venue sets its figures in (`--type`); the count in Purple's print colour.
+  Display. All white; the button label is the venue's ink.
 - **Header:** centred. The title's box starts 24.4 under the safe area; 25 between title and line.
 - **Steps:** side margins 30. Pictures are centred 68 from the left edge, words start at 132. A row is at
   least 52 high, 30 apart, picture and words centred on each other. The free height is split 114 above
   the list to 128 under it.
 - **Button:** 60 high, full width, 47 above the bottom edge, ends with iOS's smoothed corners. No shadow.
-- **Continue in browser:** like the line under the title, in the 47 under the button, 44 high. Not in the reference.
 - Lines break evenly (`text-wrap: balance`), so no word stands alone; the reference breaks greedily.
   "we count" stays together.
 
 The pictures are small pieces of our own app (owner, 28 Dec: the reference's shapes showed its features,
 not ours), in a 52 square that they may overhang by about 10. All are lit from the top left:
 
-- **Course** (Pick your course): the islands as the picker shows them, the chosen one 49 × 53.5, the other
-  at 0.42 and 60% beside it, over the picker's two dots. `public/intro-fern.webp` and `intro-slate.webp`
+- **Course** (Pick your course): the islands as the picker shows them, the chosen one 49 × 53.5 in
+  the middle of the square, the other at 0.42 and 60% beside it. No dots (owner, 28 Dec). `public/intro-fern.webp` and `intro-slate.webp`
   are 3× copies of `assets/courses/`, a little brighter and sharper.
-- **Ball** (Pick your ball, Your name): the 42 ball with the venue's mark in Purple's print colour, "Kim"
-  under it.
+- **Balls** (Pick your ball): three balls with the venue's mark in Blue, Purple and Orange, the picked one
+  38 in front, the others 25.5 behind it on both sides at 84% brightness. No name.
 - **Putt** (the round): a 30 ball with its stroke count printed on it, by a 42 wide cup with a flag.
-- **Drinks** (Order): the menu's cola bottle standing in the same cup.
+- **Drinks** (Order): a plain glass bottle of orange soda, 24 wide, standing in the same cup. No brand
+  (owner, 28 Dec); every bottle in `assets/order/` has one, so it is drawn for this page.
 
-`public/intro-ball.webp` is the app's ball shader without a print, 12 frames of 6° about the axis it rolls
-on. The dimples repeat every 72° about that axis, so the 12 frames loop. `intro-cup.webp` is the app's cup
-shader. The five images are 46 KB. The mark, the count and the name are live, in the page's font.
+The print is part of the balls, not laid over them (owner, 28 Dec: it was too clear that the logo and
+number were not on the ball). `npm run intro:balls` renders them with the app's own ball shader, so the
+print wraps round the ball, follows the dimples and takes the light. Two images per venue, in `public/`:
+
+- `intro-pick-<venue>.webp`: the three balls, each turned a little its own way.
+- `intro-putt-<venue>.webp`: 39 frames of the roll, with a 1 and a 2 half a turn apart on the same ball. It
+  has 22 frames in the first third of the move, then 11, then 5, as the ball slows down; the page's `roll`
+  keyframes have the same steps. It stops 10° short of half a turn, so the 2 lies as on a real ball. The
+  count is in the face the app prints on balls there; Tap Ins' in Fraunces, New Kansas' open stand-in.
+
+Run it again when the ball, a venue's mark or its figures face changes; a new venue needs a line in the
+script. `intro-cup.webp` is the app's cup shader. A visit loads about 83 KB of pictures, 58 of them the venue's balls.
 
 ## Type
 
@@ -139,10 +153,10 @@ second. It starts once the type is in, or after 1 s. Times are from the start, w
 | --- | --- | --- | --- |
 | Title, line and first step | 0 | 500 ms | fade, ease-in-out, nothing moves |
 | Each next step | 700 ms after the one before | 500 ms | the same fade |
-| Course | 2420 | 800 ms | one swipe of the picker: Slate comes to the middle, Fern steps aside, the dot follows |
-| Button and link | 2840 | 700 ms | up 110 with a fade, a spring (response 0.38, damping 0.72) that goes 4 past |
-| Ball | 3520 | 700 ms | the ball in the middle comes forward, the blue and orange ones go behind it, then the name comes in |
-| Putt | 4620 | 1100 ms | the ball rolls half a turn up to the cup, slowing down; the 1 goes round the back and a 2 comes up |
+| Course | 2420 | 800 ms | one swipe of the picker: Slate comes to the middle, Fern steps aside |
+| Button | 2840 | 700 ms | up 110 with a fade, a spring (response 0.38, damping 0.72) that goes 4 past |
+| Balls | 3520 | 700 ms | from a row of three equal balls the middle one comes forward; the other two stay and dim a little |
+| Putt | 4620 | 1100 ms | the ball rolls up to the cup, slowing down; the 1 goes over the top and round the back, the 2 comes up from below |
 | Drinks | 6120 | 800 ms | the bottle rises 37 out of the cup and settles, about 1 past |
 
 With three steps the button comes 700 ms earlier, and what follows the course 1100 ms earlier still. It

@@ -12,16 +12,13 @@ interface PartType {
   missingSignsFrom?: string;
 }
 
-interface LinkType extends Record<Part, PartType> {
-  figures: Part;
-}
+type LinkType = Record<Part, PartType>;
 
 const unboundedLexend: LinkType = {
   title: { face: 'Unbounded_600SemiBold', size: 30, tracking: -0.016 },
   line: { face: 'Lexend_400Regular', size: 19 },
   step: { face: 'Lexend_500Medium', size: 22.5 },
   button: { face: 'Unbounded_400Regular', size: 20 },
-  figures: 'title',
 };
 
 export const linkTypes: Readonly<Record<VenueId, LinkType>> = {
@@ -32,14 +29,12 @@ export const linkTypes: Readonly<Record<VenueId, LinkType>> = {
     line: { face: 'HankenGrotesk_400Regular', size: 20 },
     step: { face: 'HankenGrotesk_600SemiBold', size: 24 },
     button: { face: 'Rubik_500Medium', size: 23 },
-    figures: 'button',
   },
   tapins: {
     title: { face: 'Fraunces_600SemiBold', size: 34, tracking: 0.035 },
     line: { face: 'HankenGrotesk_700Bold', size: 20 },
     step: { face: 'HankenGrotesk_800ExtraBold', size: 24 },
     button: { face: 'HankenGrotesk_800ExtraBold', size: 24, tracking: 0.025 },
-    figures: 'title',
   },
 };
 
@@ -55,7 +50,6 @@ export const licensedLinkTypes: Readonly<Partial<Record<VenueId, LinkType>>> = {
     line: { face: 'AreaNormal-Bold', size: 18.5 },
     step: areaExtrabold,
     button: { ...areaExtrabold, tracking: 0.025 },
-    figures: 'title',
   },
 };
 
@@ -107,8 +101,5 @@ export function linkTypeCss(venue: VenueId, licensedFaces: readonly string[]): s
       drop ? `--${part}-drop: ${drop}px;` : [],
     ].flat();
   });
-  return [
-    ...fontFaces,
-    `:root { ${vars.join(' ')} --type: ${familyList(type[type.figures])}; }`,
-  ].join('\n');
+  return [...fontFaces, `:root { ${vars.join(' ')} }`].join('\n');
 }

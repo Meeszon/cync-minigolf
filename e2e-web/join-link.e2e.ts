@@ -9,9 +9,9 @@ const APP_CODE = /\/_expo\/static\/js\//;
 
 const STEPS = [
   'Choose your course',
-  'Pick the ball you’re holding and add your name',
+  'Match names to balls',
   'Just putt, we count your strokes',
-  'Order drinks to your hole',
+  'Order drinks as you play',
 ];
 
 async function expectIntro(app: Page, steps: string[]) {
@@ -34,7 +34,6 @@ test.describe('a receipt link on Android', () => {
 
   test('shows the intro, whose one button types the code into Join', async ({ app }) => {
     await expectIntro(app, STEPS);
-    await expect(app.getByRole('link', { name: 'Continue in browser' })).toHaveCount(0);
     await tap(app.getByRole('link', { name: 'Start playing' }));
     await expectJoined(app);
   });
@@ -43,13 +42,31 @@ test.describe('a receipt link on Android', () => {
 test.describe('a receipt link on an iPhone', () => {
   test.use({ start: `/j/${PAR_CODE}`, userAgent: IPHONE, opensApp: false });
 
-  test('shows the intro, whose browser path types the code into Join', async ({ app }) => {
+  test('opens the App Clip on the first tap and the web app on the next', async ({ page, app }) => {
+    const clip = 'https://clip.example/';
+    await page.route(`${clip}**`, (route) => route.fulfill({ status: 204 }));
+    await page.route(/\/j\/\d+$/, async (route) => {
+      const response = await route.fetch({ url: new URL('/join-link.html', page.url()).href });
+      const body = (await response.text()).replace(
+        'name="app-clip-url" content=""',
+        `name="app-clip-url" content="${clip}{code}"`,
+      );
+      await route.fulfill({ response, body });
+    });
+    await page.reload();
     await expectIntro(app, STEPS);
-    await expect(app.getByRole('link', { name: 'Start playing' })).toHaveAttribute(
-      'href',
-      new RegExp(`/j/${PAR_CODE}$`),
-    );
-    await tap(app.getByRole('link', { name: 'Continue in browser' }));
+    const start = app.getByRole('link', { name: 'Start playing' });
+    await expect(start).toHaveAttribute('href', `${clip}${PAR_CODE}`);
+    const opened = page.waitForRequest(`${clip}${PAR_CODE}`);
+    await tap(start);
+    await opened;
+    await expect(start).toHaveAttribute('href', `/join/${PAR_CODE}`);
+    await tap(start);
+    await expectJoined(app);
+  });
+
+  test('goes straight to the web app while there is no App Clip link', async ({ app }) => {
+    await tap(app.getByRole('link', { name: 'Start playing' }));
     await expectJoined(app);
   });
 });

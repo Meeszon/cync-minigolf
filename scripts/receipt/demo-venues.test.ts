@@ -51,7 +51,7 @@ describe('the look for the pages', () => {
     expect(look.ground.image).toContain(ground.colors.at(-1));
     expect(look.ground.ink).toBe(venues[venue].brand.colors.ink);
     for (const path of venues[venue].brand.ball.seatMark.paths) {
-      expect(look.mark).toContain(path.d);
+      expect(receiptLook(venue).mark).toContain(path.d);
     }
   });
 

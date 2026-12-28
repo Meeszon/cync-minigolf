@@ -72,10 +72,9 @@ function markSvg({ paths, box }: VenueLook['mark'], heights: MarkHeights, fill: 
 }
 
 export function linkLook(venue: VenueId) {
-  const { ground, ink, mark } = venueLooks[venue];
+  const { ground, ink } = venueLooks[venue];
   return {
     ground: { image: cssGradient(ground), top: ground.colors[0], ink },
-    mark: `<symbol id="mark" viewBox="${viewBox(mark.box)}">${markShapes(mark.paths)}</symbol>`,
     coursePicker: COURSE_PICKER.includes(venue),
   };
 }
