@@ -5,13 +5,14 @@ The intro everyone sees after scanning the receipt's QR: a standalone static pag
 It loads none of the app. DECISIONS › The playthrough on the iPhone 13 mini has the why (and The
 receipt link page without the app, why it is static).
 
-**The design is not picked yet.** Three designs wait for the owner; the measurements come here after
-the pick. See The three designs.
+The design is an exact copy of Runbuds' "How it works" (owner, 28 Dec): only the ground, the pictures
+and the words are ours. Reference: https://mobbin.com/screens/b7557394-bd81-414d-b6ee-fcf529fad7af,
+393 × 852; its motion is in that flow's Video tab, 6.6 to 14.9 s.
 
 ## What it shows
 
-The venue's mark, "How it works", the steps, each with a small picture, and one white Start playing
-button:
+"How it works", "No app to install", the steps, each with a picture, and one white Start playing
+button. The venue's mark is on the ball in the second picture:
 
 1. Choose your course (only at a venue with a course picker: PAR)
 2. Pick the ball you’re holding and add your name
@@ -43,21 +44,48 @@ fills it for the code's venue (its first digit) from `src/venue/looks.ts`:
 
 - `venue-look`: the ground, its top colour and the ink, as JSON; and `theme-color`.
 - `course-picker`: `false` takes the course step out.
-- the `#mark` symbol, which the header and the pictures draw.
+- the `#mark` symbol, which the ball and the third course card draw.
 
 On a real host nothing is filled in, so the static page is PAR's: four steps, with PAR's ground, ink
 and mark, copied by hand from `looks.ts` (when they change, change the page too). Its ground is then
 the one the app last showed (`page.ground` in localStorage), if any. A build for another venue has to
 fill in the same three things.
 
-Type: Unbounded 700 and Lexend 600, PAR's, at every venue, from Latin subsets in `public/fonts/`
-(`python -m fontTools.subset` of the `@expo-google-fonts` files with the Google Fonts Latin range,
+## Measurements
+
+Read from the reference's pixels at 3×, in points. The page matches each within 1.
+
+- **Type:** Clash Display at every venue, tracking 0, line height 1.14. Title 600 at 36, line under it
+  400 at 20, steps 500 at 24, button 500 at 24, badge 600 at 18.5. All white; the button label is the
+  venue's ink, the badge and the plus the ground's bottom colour.
+- **Header:** centred. The title's box starts 24.4 under the safe area; 25 between title and line.
+- **Steps:** side margins 30. Pictures are centred 68 from the left edge, words start at 132. A row is at
+  least 52 high, 30 apart, picture and words centred on each other. The free height is split 114 above
+  the list to 128 under it.
+- **Button:** 60 high, full width, 47 above the bottom edge, ends with iOS's smoothed corners. No shadow.
+- **Continue in browser:** 400 at 20 in the 47 under the button, 44 high. Not in the reference.
+- Lines break evenly (`text-wrap: balance`), so no word stands alone; the reference breaks greedily.
+
+The pictures keep the reference's sizes, places and motion, with golf subjects:
+
+- **Course** (its app icons): three stacked 47.4 cards, 3.4 under the row's middle; each card behind is
+  0.15 smaller and 6.2 higher. Fern, Slate, the mark. `public/course-*.webp` are 132 px copies of
+  `assets/courses/`.
+- **Ball** (its friend): a 52 disc with a 2.3 white ring, and a 26 plus at its top right.
+- **Putt** (its New badge): 62.7 × 32.3, slanted 11.2°, "+1".
+- **Drinks** (its track): five lines, 45.5 × 65, 2.7 above the row's middle; a 27 hole and a 36 × 38 drink
+  ride the middle line, opposite each other.
+
+Clash Display comes from Fontshare's stylesheet (`api.fontshare.com`), not from this repo (OPEN: Clash
+Display on the receipt link page). Without it the page uses Lexend 600 from `public/fonts/`, a Latin
+subset (`python -m fontTools.subset` of the `@expo-google-fonts` file with the Google Fonts Latin range,
 `--flavor=woff2`; needs `brotli`).
 
 ## Room
 
 With four steps it fits 375 × 628 without scrolling: the iPhone 13 mini in Safari with its bars
-showing. On a shorter screen the page scrolls. Wider than a phone, the content stays 400 wide.
+showing. Only the free height above and under the list gives way there, to 34 and 37. On a shorter
+screen the page scrolls. Wider than a phone, the content stays 333 wide.
 
 ## Safari's bars
 
@@ -74,20 +102,19 @@ for older Safari's status bar.
 
 ## Motion
 
-CSS only: the content and the buttons fade in together, 260 ms, ease-out (`motion.out`'s curve).
-Nothing else moves; no press scale. Reduce Motion: no fade.
+CSS only, measured from the reference's recording at 60 frames a second. It starts once the type is in,
+or after 1 s. Times are from the start, with four steps:
 
-## The three designs
+| What | Starts | Lasts | How |
+| --- | --- | --- | --- |
+| Title, line and first step | 0 | 500 ms | fade, ease-in-out, nothing moves |
+| Each next step | 700 ms after the one before | 500 ms | the same fade |
+| Course cards | 2420 | 1820 ms | three swaps, 700 apart, 400 each: the front card grows, drops and fades, the ones behind step forward; ends on the first card |
+| Button and link | 2840 | 700 ms | up 110 with a fade, a spring (response 0.38, damping 0.72) that goes 4 past |
+| Plus | 4480 | 500 ms | to 1.1 and back |
+| Hole and drink | 5480 | 2 s | one lap clockwise, ease-in-out, both stay upright |
+| Badge | 7540 | 630 ms | the words roll up 25 to the same words while it grows to 36.7 high and back |
 
-`npm run receipt` puts a black 1 2 3 switcher in the page's top right corner; the choice is in the
-URL (`/j/<code>?design=2`). A real host shows design 1 and no switcher.
-
-1. **List:** the Runbuds reference. Centred title, a picture on the left of each line.
-2. **The hole:** one picture instead of four. A lane runs down the right side, from the courses to the
-   ball, its strokes and the cup, with each step beside its spot.
-3. **Sentences:** no picture column. The steps are large centred sentences with the pictures between
-   the words.
-
-A design is one `<style id="design">` and one `<main>`. Design 1's are in `public/join-link.html`; the
-others are in `scripts/receipt/link-designs/`. After the pick: copy the winner's two blocks into
-`join-link.html`, delete that folder and its two uses in `scripts/receipt/server.mjs`.
+With three steps the button comes 700 ms earlier, and what follows the cards 2070 ms earlier still. It
+all plays once: the recording shows no repeat in the 1.6 s before the button is tapped. A press dims the
+button's label to 0.47. Reduce Motion: everything is there at once, nothing moves.
