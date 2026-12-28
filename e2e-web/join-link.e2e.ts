@@ -8,7 +8,7 @@ import { expectOnTop, tap } from './tap';
 const APP_CODE = /\/_expo\/static\/js\//;
 
 const STEPS = [
-  'Choose your course',
+  'Choose the course you want to play',
   'Match names to balls',
   'Just putt, we count your strokes',
   'Order drinks as you play',

@@ -45,11 +45,11 @@
         src: url('/fonts/unbounded-400-latin.woff2');
       }
       :root {
-        --title: 30px/41px 'Unbounded_600SemiBold', system-ui, sans-serif;
+        --title: 30px/36px 'Unbounded_600SemiBold', system-ui, sans-serif;
         --title-tracking: -0.016em;
-        --line: 19px/23px 'Lexend_400Regular', system-ui, sans-serif;
-        --step: 22.5px/27.4px 'Lexend_500Medium', system-ui, sans-serif;
-        --button: 20px/27.4px 'Unbounded_400Regular', system-ui, sans-serif;
+        --line: 17px/22px 'Lexend_400Regular', system-ui, sans-serif;
+        --step: 19px/25px 'Lexend_500Medium', system-ui, sans-serif;
+        --button: 18px/22px 'Unbounded_400Regular', system-ui, sans-serif;
       }
     </style>
     <script>
@@ -131,7 +131,8 @@
         align-items: center;
         min-height: 100vh;
         min-height: 100dvh;
-        padding: calc(env(safe-area-inset-top) + 24.4px) 30px 47px;
+        padding: calc(env(safe-area-inset-top) + 24px) 24px
+          max(24px, env(safe-area-inset-bottom) + 16px);
         overflow: clip;
       }
       /* Safari colours its bars from full-width fixed elements over 10px high; it can't read a gradient. */
@@ -166,22 +167,23 @@
         letter-spacing: var(--title-tracking, 0);
       }
       .sub {
-        margin-top: 25px;
+        margin-top: 8px;
+        color: rgba(255, 255, 255, 0.85);
       }
       ol {
         display: flex;
         flex-direction: column;
-        gap: 30px;
-        box-sizing: border-box;
-        width: 100%;
-        max-width: 333px;
+        flex: 30 0 auto;
+        justify-content: space-between;
+        gap: 24px;
+        max-height: 340px;
         list-style: none;
       }
       .space {
-        flex: 114 0 12px;
+        flex: 70 0 16px;
       }
-      .space.low {
-        flex-grow: 128;
+      .space.head {
+        flex: 8 0 0;
       }
       li {
         display: flex;
@@ -189,8 +191,7 @@
         min-height: 52px;
       }
       li p {
-        margin-right: -12px;
-        text-wrap: balance;
+        white-space: nowrap;
         font: 500 var(--step);
       }
       svg {
@@ -202,7 +203,7 @@
         flex: none;
         width: 52px;
         height: 52px;
-        margin: 0 38px 0 12px;
+        margin: 0 32px 0 12px;
       }
       .art * {
         position: absolute;
@@ -305,7 +306,7 @@
       }
       .actions {
         width: 100%;
-        max-width: 333px;
+        max-width: 382px;
       }
       .actions a {
         display: flex;
@@ -321,14 +322,13 @@
       }
       .actions .open {
         box-sizing: border-box;
-        height: 60px;
-        padding-top: 1px;
+        height: 56px;
         background:
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='60'%3E%3Cpath fill='%23fff' d='M46 0C32.7 0 23.9 .13 18.9 2.12A30 30 0 0 0 18.9 57.88C23.9 59.87 32.7 60 46 60'/%3E%3C/svg%3E")
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='43' height='56' viewBox='0 0 46 60' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M46 0C32.7 0 23.9 .13 18.9 2.12A30 30 0 0 0 18.9 57.88C23.9 59.87 32.7 60 46 60'/%3E%3C/svg%3E")
             left no-repeat,
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='60'%3E%3Cpath fill='%23fff' d='M0 0C13.3 0 22.1 .13 27.1 2.12A30 30 0 0 1 27.1 57.88C22.1 59.87 13.3 60 0 60'/%3E%3C/svg%3E")
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='43' height='56' viewBox='0 0 46 60' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0C13.3 0 22.1 .13 27.1 2.12A30 30 0 0 1 27.1 57.88C22.1 59.87 13.3 60 0 60'/%3E%3C/svg%3E")
             right no-repeat,
-          linear-gradient(#fff, #fff) center / calc(100% - 90px) 60px no-repeat;
+          linear-gradient(#fff, #fff) center / calc(100% - 84px) 56px no-repeat;
         color: var(--ink, #166645);
         font: 500 var(--button);
         letter-spacing: var(--button-tracking, 0);
@@ -493,6 +493,7 @@
       </linearGradient>
     </svg>
     <div class="page">
+      <div class="space head"></div>
       <h1 class="top">How it works</h1>
       <p class="sub top">Setup takes 1-2 min</p>
       <div class="space"></div>
@@ -502,7 +503,7 @@
             <img class="island fern" src="/intro-fern.webp" alt="" />
             <img class="island slate" src="/intro-slate.webp" alt="" />
           </div>
-          <p>Choose your course</p>
+          <p>Choose the course <br />you want to play</p>
         </li>
         <li data-step="ball">
           <div class="art pick" aria-hidden="true">
@@ -510,7 +511,7 @@
             <div class="other orange"><i class="shade"></i><i class="ball"></i></div>
             <div class="picked"><i class="shade"></i><i class="ball"></i></div>
           </div>
-          <p>Match names to balls</p>
+          <p>Match names <br />to balls</p>
         </li>
         <li data-step="putt">
           <div class="art putt" aria-hidden="true">
@@ -521,17 +522,17 @@
             </svg>
             <div class="putted"><i class="shade"></i><i class="ball"></i></div>
           </div>
-          <p>Just putt, we&nbsp;count your strokes</p>
+          <p>Just putt, we count <br />your strokes</p>
         </li>
         <li data-step="drinks">
           <div class="art drinks" aria-hidden="true">
             <img class="cup" src="/intro-cup.webp" alt="" />
             <div class="well"><img src="/intro-drink.webp" alt="" /></div>
           </div>
-          <p>Order drinks as you play</p>
+          <p>Order drinks <br />as you play</p>
         </li>
       </ol>
-      <div class="space low"></div>
+      <div class="space"></div>
       <div class="actions">
         <a class="open" id="open"><span>Start playing</span></a>
       </div>

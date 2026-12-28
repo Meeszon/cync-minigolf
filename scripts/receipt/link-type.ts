@@ -1,6 +1,6 @@
 import type { VenueId } from '../../src/venue/types';
 
-const LINE_HEIGHTS = { title: 41, line: 23, step: 27.4, button: 27.4 };
+const LINE_HEIGHTS = { title: 36, line: 22, step: 25, button: 22 };
 
 type Part = keyof typeof LINE_HEIGHTS;
 
@@ -16,40 +16,40 @@ type LinkType = Record<Part, PartType>;
 
 const unboundedLexend: LinkType = {
   title: { face: 'Unbounded_600SemiBold', size: 30, tracking: -0.016 },
-  line: { face: 'Lexend_400Regular', size: 19 },
-  step: { face: 'Lexend_500Medium', size: 22.5 },
-  button: { face: 'Unbounded_400Regular', size: 20 },
+  line: { face: 'Lexend_400Regular', size: 17 },
+  step: { face: 'Lexend_500Medium', size: 19 },
+  button: { face: 'Unbounded_400Regular', size: 18 },
 };
 
 export const linkTypes: Readonly<Record<VenueId, LinkType>> = {
   par: unboundedLexend,
   cync: unboundedLexend,
   sandvalley: {
-    title: { face: 'DMSerifDisplay_400Regular', size: 38 },
-    line: { face: 'HankenGrotesk_400Regular', size: 20 },
-    step: { face: 'HankenGrotesk_600SemiBold', size: 24 },
-    button: { face: 'Rubik_500Medium', size: 23 },
+    title: { face: 'DMSerifDisplay_400Regular', size: 38, drop: -3 },
+    line: { face: 'HankenGrotesk_400Regular', size: 18 },
+    step: { face: 'HankenGrotesk_600SemiBold', size: 20 },
+    button: { face: 'Rubik_500Medium', size: 20.5 },
   },
   tapins: {
     title: { face: 'Fraunces_600SemiBold', size: 34, tracking: 0.035 },
-    line: { face: 'HankenGrotesk_700Bold', size: 20 },
-    step: { face: 'HankenGrotesk_800ExtraBold', size: 24 },
-    button: { face: 'HankenGrotesk_800ExtraBold', size: 24, tracking: 0.025 },
+    line: { face: 'HankenGrotesk_700Bold', size: 18 },
+    step: { face: 'HankenGrotesk_800ExtraBold', size: 20 },
+    button: { face: 'HankenGrotesk_800ExtraBold', size: 21.5, tracking: 0.025 },
   },
 };
 
 const areaExtrabold = {
   face: 'AreaNormal-Extrabold',
-  size: 22,
+  size: 18.5,
   missingSignsFrom: 'HankenGrotesk_800ExtraBold',
 };
 
 export const licensedLinkTypes: Readonly<Partial<Record<VenueId, LinkType>>> = {
   tapins: {
-    title: { face: 'NewKansas-SemiBold', size: 34, tracking: 0.035, drop: 3 },
-    line: { face: 'AreaNormal-Bold', size: 18.5 },
+    title: { face: 'NewKansas-SemiBold', size: 34, tracking: 0.035, drop: 1.5 },
+    line: { face: 'AreaNormal-Bold', size: 16.5 },
     step: areaExtrabold,
-    button: { ...areaExtrabold, tracking: 0.025 },
+    button: { ...areaExtrabold, size: 20, tracking: 0.025 },
   },
 };
 
