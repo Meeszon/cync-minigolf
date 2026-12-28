@@ -30,59 +30,25 @@ const CanvasKit = await require('canvaskit-wasm/bin/full/canvaskit.js')({
   locateFile: (file) => resolve(root, 'node_modules/canvaskit-wasm/bin/full', file),
 });
 
-const VENUES = {
-  par: {
-    mark: { size: 0.62, stroke: 2.6 },
-    count: 'unbounded/800ExtraBold/Unbounded_800ExtraBold',
-  },
-  cync: { mark: { size: 0.56, stroke: 4 }, count: 'unbounded/800ExtraBold/Unbounded_800ExtraBold' },
-  tapins: { mark: { size: 0.54, stroke: 5 }, count: 'fraunces/700Bold/Fraunces_700Bold' },
-  sandvalley: { mark: { size: 0.62, stroke: 0.6 }, count: 'rubik/600SemiBold/Rubik_600SemiBold' },
+const MARKS = {
+  par: { size: 0.62, stroke: 2.6 },
+  cync: { size: 0.56, stroke: 4 },
+  tapins: { size: 0.54, stroke: 5 },
+  sandvalley: { size: 0.62, stroke: 0.6 },
 };
 
 const DENSITY = 3;
 const SUPERSAMPLE = 4;
 const QUALITY = 64;
 
-const PICKED = { color: 'Purple', turn: { yaw: -0.2, pitch: 0.1, roll: 0.12 } };
 const PICK = [
   { color: 'Blue', turn: { yaw: -0.5, pitch: 0.12, roll: 0.22 } },
-  PICKED,
+  { color: 'Purple', turn: { yaw: -0.2, pitch: 0.1, roll: 0.12 } },
   { color: 'Orange', turn: { yaw: 0.42, pitch: 0.1, roll: -0.2 } },
 ];
 const PICK_SIZE = 40;
 
-const PUTT_SIZE = 30;
-// Frames per third of the move; must match the page's roll keyframes.
-const PUTT_STEPS = [22, 11, 5];
-const PUTT_EASE = [0.3, 0.5, 0.2, 1];
-const PUTT_AXIS = [-0.88, 0.24, -0.41];
-// Short of half a turn on purpose: the 2 rests as a ball lies, not squared up to the page.
-const PUTT_TURN = 0.945 * Math.PI;
-const COUNT_PX = 460;
-
-function twoPrints(source) {
-  const swaps = [
-    ['half4 main(float2 xy) {', 'uniform float3x3 secondPrint;\nhalf4 main(float2 xy) {'],
-    [
-      'float ink = onPrint * mix(float(print.eval(pc).a), float(seatPrint.eval(pc).a), flatness);',
-      `float ink = onPrint * float(print.eval(pc).a);
-  float3 o2 = secondPrint * o;
-  float2 uv2 = o2.xy / reach * 0.5 + 0.5;
-  if (o2.z > 0.0 && uv2.x > 0.0 && uv2.x < 1.0 && uv2.y > 0.0 && uv2.y < 1.0) {
-    ink = max(ink, float(seatPrint.eval(float2(uv2.x, 1.0 - uv2.y) * printPixels).a));
-  }`,
-    ],
-  ];
-  return swaps.reduce((text, [from, to]) => {
-    if (!text.includes(from)) throw new Error(`ball-shader.ts no longer has: ${from}`);
-    return text.replace(from, to);
-  }, source);
-}
-
-const effect = CanvasKit.RuntimeEffect.Make(
-  twoPrints(ballShaderSource(dimpleRadius(dimpleCentres().length))),
-);
+const effect = CanvasKit.RuntimeEffect.Make(ballShaderSource(dimpleRadius(dimpleCentres().length)));
 if (!effect) throw new Error('The ball shader did not compile.');
 
 const { Clamp } = CanvasKit.TileMode;
@@ -134,21 +100,8 @@ const markPrint = (mark) =>
     }
   });
 
-const countPrint = (typeface, text) =>
-  printOf((canvas) => {
-    const font = new CanvasKit.Font(typeface, COUNT_PX);
-    const [left, top, right, bottom] = font.getGlyphBounds(font.getGlyphIDs(text));
-    canvas.drawText(
-      text,
-      (PRINT_PIXELS - left - right) / 2,
-      (PRINT_PIXELS - top - bottom) / 2,
-      inkPaint(),
-      font,
-    );
-  });
-
-const turned = ({ yaw = 0, pitch = 0, roll = 0 }, [x, y, z] = [1, 0, 0], angle = 0) =>
-  ballRotation(new Array(9), yaw, pitch, roll, 0, x, y, z, angle);
+const turned = ({ yaw, pitch, roll }) =>
+  ballRotation(new Array(9), yaw, pitch, roll, 0, 1, 0, 0, 0);
 
 const rgb = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255);
 
@@ -158,7 +111,7 @@ const uniforms = (values) =>
     (_, i) => values[effect.getUniformName(i)],
   ).flat();
 
-function drawBall(canvas, { x, y, size, rotation, color, prints, second }) {
+function drawBall(canvas, { x, y, size, rotation, color, prints }) {
   const radius = size / 2;
   const paint = new CanvasKit.Paint();
   paint.setShader(
@@ -177,7 +130,6 @@ function drawBall(canvas, { x, y, size, rotation, color, prints, second }) {
           hole: 0,
           dimpleSize: [DIMPLE_MAP_WIDTH, DIMPLE_MAP_HEIGHT],
           printPixels: PRINT_PIXELS,
-          secondPrint: second,
         }),
       ],
       [dimples, ...prints],
@@ -216,25 +168,8 @@ function sheet(name, size, balls) {
   console.log(`${name} (${width} × ${cell}, ${bytes.length} bytes)`);
 }
 
-function eased(time, [x1, y1, x2, y2]) {
-  const at = (s, a, b) => 3 * s * (1 - s) ** 2 * a + 3 * s * s * (1 - s) * b + s ** 3;
-  let low = 0;
-  let high = 1;
-  for (let i = 0; i < 40; i++) {
-    const middle = (low + high) / 2;
-    if (at(middle, x1, x2) < time) low = middle;
-    else high = middle;
-  }
-  return at(low, y1, y2);
-}
-
-const FRONT = turned({});
-const puttTimes = PUTT_STEPS.flatMap((steps, third) =>
-  Array.from({ length: steps }, (_, i) => (third + i / steps) / PUTT_STEPS.length),
-).concat(1);
-
 mkdirSync(out, { recursive: true });
-for (const [venue, { mark, count }] of Object.entries(VENUES)) {
+for (const [venue, mark] of Object.entries(MARKS)) {
   const print = markPrint({ ...venueLooks[venue].mark, ...mark });
   sheet(
     `intro-pick-${venue}.webp`,
@@ -243,22 +178,6 @@ for (const [venue, { mark, count }] of Object.entries(VENUES)) {
       color,
       rotation: turned(turn),
       prints: [print, noPrint],
-      second: FRONT,
-    })),
-  );
-
-  const typeface = CanvasKit.Typeface.MakeFreeTypeFaceFromData(
-    readFileSync(resolve(root, `node_modules/@expo-google-fonts/${count}.ttf`)).buffer,
-  );
-  const prints = [countPrint(typeface, '1'), countPrint(typeface, '2')];
-  sheet(
-    `intro-putt-${venue}.webp`,
-    PUTT_SIZE,
-    puttTimes.map((time) => ({
-      color: PICKED.color,
-      rotation: turned({}, PUTT_AXIS, PUTT_TURN * eased(time, PUTT_EASE)),
-      prints,
-      second: turned({}, PUTT_AXIS, Math.PI),
     })),
   );
 }

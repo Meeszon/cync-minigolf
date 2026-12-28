@@ -151,9 +151,6 @@
         bottom: 0;
         background-color: var(--ground-bottom, #0b3f29);
       }
-      .symbols {
-        position: absolute;
-      }
       h1,
       ol,
       p {
@@ -194,10 +191,6 @@
         white-space: nowrap;
         font: 500 var(--step);
       }
-      svg {
-        display: block;
-        overflow: visible;
-      }
       .art {
         position: relative;
         flex: none;
@@ -225,8 +218,7 @@
         background: url('/intro-pick-par.webp') 50% 0 / 300% 100%;
       }
       .picked,
-      .other,
-      .putted {
+      .other {
         width: 100%;
         height: 100%;
       }
@@ -263,28 +255,23 @@
         width: 62px;
         height: 38px;
       }
-      .putt .cup {
-        top: 4px;
-        left: 5px;
-      }
-      .pin {
-        top: -11px;
-        left: 34px;
-        width: 22px;
-        height: 44px;
-      }
-      .putt .shade {
-        top: 38px;
-        left: 4px;
-        width: 32px;
-        height: 14px;
-      }
-      .putt .ball {
-        top: 19px;
+      .putter {
+        top: -8px;
         left: 0;
-        width: 30px;
-        height: 30px;
-        background: url('/intro-putt-par.webp') 100% 0 / 3900% 100%;
+        width: 68px;
+        height: 72px;
+        transform-origin: 48px 6px;
+      }
+      .putter img {
+        width: 100%;
+        height: 100%;
+      }
+      .count {
+        top: 41px;
+        left: 14px;
+        width: 20px;
+        height: 17px;
+        background: url('/intro-count-par.webp') 100% 0 / 1500% 100%;
       }
       .drinks .cup {
         top: 23px;
@@ -299,10 +286,10 @@
         overflow: hidden;
       }
       .well img {
-        top: 5.5px;
-        left: 6.7px;
-        width: 25.33px;
-        height: 56px;
+        top: 6.6px;
+        left: 7.4px;
+        width: 24px;
+        height: 55.5px;
       }
       .actions {
         width: 100%;
@@ -400,12 +387,12 @@
         animation-delay: calc(var(--rows-in) + var(--course) + 1420ms);
         animation-duration: 1100ms;
       }
-      .putted {
+      .putter {
         animation-name: putt;
-        animation-timing-function: cubic-bezier(0.3, 0.5, 0.2, 1);
       }
-      .putt .ball {
-        animation-name: roll;
+      .count {
+        animation-name: count;
+        animation-timing-function: steps(14);
       }
       .well img {
         animation: serve 800ms cubic-bezier(0.3, 1.18, 0.5, 1)
@@ -448,22 +435,27 @@
         }
       }
       @keyframes putt {
-        from {
-          transform: translate(-13px, 12px);
+        0% {
+          transform: none;
+          animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+        }
+        40% {
+          transform: translate(3px, -4px) rotate(-9deg);
+          animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
+        }
+        66% {
+          transform: translate(-1.5px, 1.5px) rotate(4deg);
+          animation-timing-function: cubic-bezier(0.35, 0, 0.3, 1);
         }
       }
-      @keyframes roll {
-        0% {
+      @keyframes count {
+        0%,
+        54% {
           background-position-x: 0;
-          animation-timing-function: steps(22);
         }
-        33.333% {
-          background-position-x: calc(100% * 22 / 38);
-          animation-timing-function: steps(11);
-        }
-        66.667% {
-          background-position-x: calc(100% * 33 / 38);
-          animation-timing-function: steps(5);
+        94%,
+        100% {
+          background-position-x: 100%;
         }
       }
       @keyframes serve {
@@ -480,18 +472,6 @@
     </style>
   </head>
   <body>
-    <svg class="symbols" width="0" height="0" aria-hidden="true">
-      <linearGradient id="cloth" x2="1">
-        <stop offset="0" stop-color="#fff" />
-        <stop offset="0.32" stop-color="#d3dbd8" />
-        <stop offset="0.6" stop-color="#fff" />
-        <stop offset="1" stop-color="#e3e9e7" />
-      </linearGradient>
-      <linearGradient id="pole" gradientUnits="userSpaceOnUse" x2="0" y2="43">
-        <stop offset="0.6" stop-color="#fff" />
-        <stop offset="1" stop-color="#5d6663" />
-      </linearGradient>
-    </svg>
     <div class="page">
       <div class="space head"></div>
       <h1 class="top">How it works</h1>
@@ -515,19 +495,14 @@
         </li>
         <li data-step="putt">
           <div class="art putt" aria-hidden="true">
-            <img class="cup" src="/intro-cup.webp" alt="" />
-            <svg class="pin" viewBox="0 0 22 44">
-              <path d="M2 1.2V42" stroke="url(#pole)" stroke-width="1.7" stroke-linecap="round" />
-              <path d="M2.8 1.2C8 -.4 11 4.2 20.6 5.4C15 8 10 14.6 2.8 13.4Z" fill="url(#cloth)" />
-            </svg>
-            <div class="putted"><i class="shade"></i><i class="ball"></i></div>
+            <div class="putter"><img src="/intro-putter.webp" alt="" /><i class="count"></i></div>
           </div>
           <p>Just putt, we count <br />your strokes</p>
         </li>
         <li data-step="drinks">
           <div class="art drinks" aria-hidden="true">
             <img class="cup" src="/intro-cup.webp" alt="" />
-            <div class="well"><img src="/intro-drink.webp" alt="" /></div>
+            <div class="well"><img src="/intro-cola.webp" alt="" /></div>
           </div>
           <p>Order drinks <br />as you play</p>
         </li>

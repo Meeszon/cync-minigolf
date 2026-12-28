@@ -52,7 +52,7 @@ fills it for the code's venue (its first digit) from `src/venue/looks.ts`:
 
 - `venue-look`: the ground, its top colour and the ink, as JSON; and `theme-color`.
 - `course-picker`: `false` takes the course step out.
-- the ball pictures: `intro-pick-par.webp` and `intro-putt-par.webp` become the venue's own.
+- the pictures: `intro-pick-par.webp` and `intro-count-par.webp` become the venue's own.
 - the `venue-type` style: the venue's font faces, and the size, line height and tracking of each part
   (`scripts/receipt/link-type.ts`).
 
@@ -92,22 +92,26 @@ not ours), in a 52 square that they may overhang by about 10. All are lit from t
   are 3× copies of `assets/courses/`, a little brighter and sharper.
 - **Balls** (Pick your ball): three balls with the venue's mark in Blue, Purple and Orange, the picked one
   38 in front, the others 25.5 behind it on both sides at 84% brightness. No name.
-- **Putt** (the round): a 30 ball with its stroke count printed on it, by a 42 wide cup with a flag.
-- **Drinks** (Order): a plain glass bottle of orange soda, 24 wide, standing in the same cup. No brand
-  (owner, 28 Dec); every bottle in `assets/order/` has one, so it is drawn for this page.
+- **Putt** (the round): a putter, its head 47 wide, with the stroke count on a number wheel where the insert
+  of its face is. No ball and no cup: every picture has its own things (owner, 28 Dec).
+- **Drinks** (Order): the Coca-Cola bottle, 24 wide, standing in the app's cup (`intro-cola.webp`,
+  `intro-cup.webp`; owner, 28 Dec: better than a drink without a brand).
 
 The print is part of the balls, not laid over them (owner, 28 Dec: it was too clear that the logo and
 number were not on the ball). `npm run intro:balls` renders them with the app's own ball shader, so the
-print wraps round the ball, follows the dimples and takes the light. Two images per venue, in `public/`:
+print wraps round the ball, follows the dimples and takes the light: `public/intro-pick-<venue>.webp`,
+the three balls, each turned a little its own way. Run it again when the ball or a venue's mark changes; a
+new venue needs a line in the script.
 
-- `intro-pick-<venue>.webp`: the three balls, each turned a little its own way.
-- `intro-putt-<venue>.webp`: 39 frames of the roll, with a 1 and a 2 half a turn apart on the same ball. It
-  has 22 frames in the first third of the move, then 11, then 5, as the ball slows down; the page's `roll`
-  keyframes have the same steps. It stops 10° short of half a turn, so the 2 lies as on a real ball. The
-  count is in the face the app prints on balls there; Tap Ins' in Fraunces, New Kansas' open stand-in.
+`npm run intro:putter` (about a minute) renders the putter as a 3D shape, drawn for this page:
 
-Run it again when the ball, a venue's mark or its figures face changes; a new venue needs a line in the
-script. `intro-cup.webp` is the app's cup shader. A visit loads about 83 KB of pictures, 58 of them the venue's balls.
+- `intro-putter.webp`: the putter with an empty wheel, the same at every venue.
+- `intro-count-<venue>.webp`: 15 frames of the wheel turning from 2 to 3, in the shape of the window, so the
+  number lies in the head and takes its light. The page's `count` keyframes have the same steps, and
+  `.count` the place the script prints. The digits are in the typeface the app prints on balls there; Tap Ins'
+  in Fraunces, New Kansas' open stand-in. A new venue needs a line here too.
+
+A visit loads about 47 KB of pictures.
 
 ## Type
 
@@ -163,7 +167,7 @@ second. It starts once the type is in, or after 1 s. Times are from the start, w
 | Course | 2420 | 800 ms | one swipe of the picker: Slate comes to the middle, Fern steps aside |
 | Button | 2840 | 700 ms | up 110 with a fade, a spring (response 0.38, damping 0.72) that goes 4 past |
 | Balls | 3520 | 700 ms | from a row of three equal balls the middle one comes forward; the other two stay and dim a little |
-| Putt | 4620 | 1100 ms | the ball rolls up to the cup, slowing down; the 1 goes over the top and round the back, the 2 comes up from below |
+| Putt | 4620 | 1100 ms | one short stroke, back and through; as the putter comes through, at 600, the count rolls up from 2 to 3 |
 | Drinks | 6120 | 800 ms | the bottle rises 37 out of the cup and settles, about 1 past |
 
 With three steps the button comes 700 ms earlier, and what follows the course 1100 ms earlier still. It
