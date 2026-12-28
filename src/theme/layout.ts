@@ -58,7 +58,6 @@ export const layout = {
   listTop: 28,
   listBottom: 16,
   keyboardGap: 6,
-  toastGap: 18,
   toastMaxWidth: 300,
 } as const;
 

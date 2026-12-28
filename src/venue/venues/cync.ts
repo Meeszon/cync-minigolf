@@ -13,7 +13,7 @@ export const cync: Venue = {
     appName: 'CYNC Minigolf',
     colors: {
       ink: look.ink,
-      card: '#125027',
+      card: '#1F7C3A',
       buttonFill: 'rgba(70,210,110,0.14)',
       buttonEdge: 'rgba(70,210,110,0.38)',
       cupEdge: '#296B38',

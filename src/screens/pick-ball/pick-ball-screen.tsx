@@ -224,7 +224,7 @@ export function PickBallScreen({
 
         <Toast
           message={toast.message}
-          bottom={buttonBottom + theme.layout.buttonHeight + theme.layout.toastGap}
+          bottom={buttonBottom + theme.layout.buttonHeight + theme.spacing.md}
         />
 
         <PrimaryButton

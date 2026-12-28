@@ -31,6 +31,4 @@ export const fade = { taken: 0.35, dimmed: 0.45, openSeat: 0.45 } as const;
 
 export const roundFade = { done: 0.6, tee: 0.5, chevron: 0.8 } as const;
 
-export const toastShadow = '0 8px 24px rgba(0,0,0,0.25)';
-
 export const buttonShadow = '0 6px 16px rgba(0,0,0,0.2)';

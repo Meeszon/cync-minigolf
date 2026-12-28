@@ -6,7 +6,7 @@ import { resolveFontFace } from './fonts/font-faces';
 import { capCentreNudge } from './fonts/font-metrics';
 import type { LicensedFontAssets } from './fonts/licensed-fonts';
 import { webFontStyle } from './fonts/web-fonts';
-import { buttonShadow, fade, roundFade, sharedColors, toastShadow } from './colors';
+import { buttonShadow, fade, roundFade, sharedColors } from './colors';
 import { fixLayout, layout, radii, roundLayout, spacing } from './layout';
 import { momentColors, type MomentColors } from './moment-colors';
 import { motion } from './motion';
@@ -21,7 +21,6 @@ export interface Theme {
   radii: typeof radii;
   layout: typeof layout;
   buttonShadow: string;
-  toastShadow: string;
   fade: typeof fade;
   motion: typeof motion;
   round: typeof roundLayout;
@@ -68,7 +67,6 @@ export function createTheme(venue: Venue, licensed: LicensedFontAssets): Theme {
     radii,
     layout,
     buttonShadow,
-    toastShadow,
     fade,
     motion,
     round: roundLayout,

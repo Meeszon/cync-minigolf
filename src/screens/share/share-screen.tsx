@@ -147,7 +147,7 @@ export function ShareScreen({ view, photo, onPhoto, onClose }: ShareScreenProps)
       </View>
       <Toast
         message={toast.message}
-        bottom={ctaBottom + theme.layout.buttonHeight + theme.layout.toastGap}
+        bottom={ctaBottom + theme.layout.buttonHeight + theme.spacing.md}
       />
       <GlideView
         k={0.66}

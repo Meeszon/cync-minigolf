@@ -11,7 +11,7 @@ const fern: VenueCourse = {
   island: require('../../../assets/courses/fern.webp'),
   colors: {
     ink: courseLooks.fern.ink,
-    card: '#0F4E33',
+    card: '#1D7E55',
     buttonFill: 'rgba(80,220,150,0.14)',
     buttonEdge: 'rgba(80,220,150,0.38)',
     cupEdge: '#20724D',
@@ -32,7 +32,7 @@ const slate: VenueCourse = {
   island: require('../../../assets/courses/slate.webp'),
   colors: {
     ink: courseLooks.slate.ink,
-    card: '#163848',
+    card: '#28566A',
     buttonFill: 'rgba(120,190,230,0.14)',
     buttonEdge: 'rgba(120,190,230,0.38)',
     cupEdge: '#284B5E',

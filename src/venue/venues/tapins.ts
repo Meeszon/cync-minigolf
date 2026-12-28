@@ -23,7 +23,7 @@ export const tapins: Venue = {
     appName: 'Tap Ins at the Greenhouse',
     colors: {
       ink: look.ink,
-      card: '#003D32',
+      card: '#00614A',
       buttonFill: 'rgba(25,255,200,0.14)',
       buttonEdge: 'rgba(25,255,200,0.38)',
       cupEdge: '#0A533D',

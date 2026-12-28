@@ -76,14 +76,14 @@ export function Toast({ message, bottom, top, style }: ToastProps) {
             {
               maxWidth: theme.layout.toastMaxWidth,
               backgroundColor: theme.colors.card,
-              borderRadius: theme.radii.md,
+              borderRadius: theme.radii.xl,
               paddingVertical: theme.spacing.sm,
-              paddingHorizontal: theme.spacing.md,
-              boxShadow: theme.toastShadow,
+              paddingHorizontal: theme.spacing.lg,
+              boxShadow: `inset 0 0 0 1px ${theme.colors.cardRing}, ${theme.buttonShadow}`,
             },
           ]}
         >
-          <ThemedText variant="bodySmall" style={styles.centre}>
+          <ThemedText variant="status" noLoneWord style={styles.centre}>
             {message}
           </ThemedText>
         </Animated.View>

@@ -12,7 +12,7 @@ export const sandvalley: Venue = {
     appName: 'Sand Valley',
     colors: {
       ink: look.ink,
-      card: '#1C3836',
+      card: '#2A5653',
       buttonFill: 'rgba(125,212,206,0.14)',
       buttonEdge: 'rgba(125,212,206,0.38)',
       cupEdge: '#27504D',
