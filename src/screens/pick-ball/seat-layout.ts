@@ -10,6 +10,9 @@ const GRIDS = {
 } as const;
 
 const LABEL_ROOM = 40;
+const LABEL_HEIGHT = 18;
+const MIN_ROW_GAP = 16;
+const RING_ROOM = 10;
 
 export interface SeatSpot extends BallSpot {
   colW: number;
@@ -25,14 +28,19 @@ export function seatLayout(
   const labelGap = grid.size >= 96 ? 18 : 14;
   const rowH = grid.size + labelGap + LABEL_ROOM;
   const height = grid.rows.length * rowH + (grid.rows.length - 1) * grid.rowGap;
-  const top = (area.top + area.bottom) / 2 - height / 2;
+  const top = Math.max((area.top + area.bottom) / 2 - height / 2, area.top + RING_ROOM);
+  const over = Math.max(0, top + height - (LABEL_ROOM - LABEL_HEIGHT) - area.bottom);
+  const gaps = grid.rows.length - 1;
+  const rowGap = Math.max(MIN_ROW_GAP, grid.rowGap - over / Math.max(1, gaps));
+  const size = grid.size - Math.max(0, over - gaps * (grid.rowGap - rowGap)) / grid.rows.length;
+  const pitch = size + labelGap + LABEL_ROOM + rowGap;
   const spots: SeatSpot[] = [];
   grid.rows.forEach((cols, row) => {
     for (let col = 0; col < cols; col++) {
       spots.push({
         x: area.width / 2 + (col - (cols - 1) / 2) * grid.colW,
-        y: top + row * (rowH + grid.rowGap) + grid.size / 2,
-        size: grid.size,
+        y: top + row * pitch + size / 2,
+        size,
         colW: grid.colW,
         labelGap,
       });
@@ -43,7 +51,8 @@ export function seatLayout(
 
 export const PICK_LAYOUT = {
   titleTop: GROUP_LAYOUT.titleTop,
-  bandTop: 118,
+  titleHeight: 70,
+  titleGap: 16,
   bandGap: 28,
   heroY: 134,
   heroSize: 136,

@@ -16,4 +16,15 @@ describe('seatLayout', () => {
       expect(s.y - s.size / 2).toBeGreaterThanOrEqual(219);
     }
   });
+
+  it.each([2, 3, 4, 5, 6])(
+    'keeps %i balls between a two-line title and the button in a short phone browser',
+    (count) => {
+      const area = { width: 375, top: 222, bottom: 529 };
+      for (const s of seatLayout(count, area)) {
+        expect(s.y - s.size / 2).toBeGreaterThanOrEqual(area.top + 10);
+        expect(s.y + s.size / 2 + s.labelGap + 18).toBeLessThanOrEqual(area.bottom);
+      }
+    },
+  );
 });

@@ -72,16 +72,18 @@ export function PickBallScreen({
 
   const headerBottom = useHeaderBottom();
   const room = useGroupRoom();
+  const [titleHeight, setTitleHeight] = useState<number>(PICK_LAYOUT.titleHeight);
+  const titleTop = headerBottom + PICK_LAYOUT.titleTop + room.title;
   const buttonBottom = insets.bottom + theme.layout.buttonBottom;
   const buttonTop = height - buttonBottom - theme.layout.buttonHeight;
   const spots = useMemo(
     () =>
       seatLayout(seats.length, {
         width,
-        top: headerBottom + PICK_LAYOUT.bandTop + room.title,
+        top: titleTop + titleHeight + PICK_LAYOUT.titleGap,
         bottom: buttonTop - PICK_LAYOUT.bandGap,
       }),
-    [buttonTop, headerBottom, room.title, seats.length, width],
+    [buttonTop, seats.length, titleHeight, titleTop, width],
   );
   const geometry = useGroupGeometry();
   const heroLift = useSharedValue(0);
@@ -159,10 +161,11 @@ export function PickBallScreen({
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
         <Animated.View
           pointerEvents="none"
+          onLayout={(event) => setTitleHeight(event.nativeEvent.layout.height)}
           style={[
             styles.absolute,
             {
-              top: headerBottom + PICK_LAYOUT.titleTop + room.title,
+              top: titleTop,
               left: theme.layout.screenInset,
               right: theme.layout.screenInset,
             },
