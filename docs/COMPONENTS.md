@@ -22,14 +22,14 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `TitleBlock`: `screen/title-block.tsx`. Centred heading with an optional line under it (`titleVariant`; `noLoneWord` keeps a last word off a line of its own). Pick, Name, Group, Group in round, Return balls.
 - `Sheet` + `SheetTitle` + `SheetLine`: `sheet/sheet.tsx`. Floating card over a scrim (and over the header); always mounted, built on Reanimated (not @gorhom/bottom-sheet, see DECISIONS). Not started, Group in round, Results, Order. At most the screen − 80 high; `SheetSteps` (`sheet/sheet-steps.tsx`) swaps steps in place, `SheetScroll` scrolls a long one, `lift` keeps a form above the keyboard (`use-sheet-lift.ts`).
 - `SheetStack`, `SheetBox`, `SheetButtons`, `QuietButton` (`sheet/sheet-parts.tsx`) and `ChoiceRow` + `usePickedFade` (`sheet/choice-row.tsx`): a sheet's caps title and parts, its dark list box, and a pick-one row (circle, one or two lines, a tick on the one picked); measurements in `sheetPartsLayout`. Order's sheets.
-- `HelpSheet` + `useHelpSheet`: `sheet/help-sheet.tsx`. What a header's ? opens: caps label, a few lines, Got it; the words are the catalogue's `help` section, Got it its `common.gotIt`. Join, Pick, Name, Group, Group in round, Return balls (the round's ? opens its `InstructionSheet`).
+- `HelpSheet` + `useHelpSheet`: `sheet/help-sheet.tsx`. What a header's ? opens: caps label, a few lines, Got it; the words are the catalogue's `help` section, Got it its `common.gotIt`. Join, Pick, Name, Group, Group in round, Order (`screens/order/order-help.tsx` also opens it once a visit), Stats, Return balls (the round's ? opens its `InstructionSheet`).
 - `announce`: `announce.ts`, `announce.web.ts`. Has the screen reader say a message (an aria-live region on web, where React Native's call does nothing).
 - `focusInPlace`: `focus-in-place.ts`, `focus-in-place.web.ts`. Focuses without the web page scrolling to it (a field in a sheet still sliding in). Order's card form, Stats' course picker.
 - `Toast` + `useToast`: `toast.tsx`. Short note above the primary button, read by VoiceOver; with `top` it hangs under the header instead (the round's Reconnecting…).
 - `LoadFailed`: `load-failed.tsx`. A quiet line and Try again in place of something that did not load. Order's menu, Stats' history.
 - `Icon`: `icon.tsx`. The canvas's stroke icons (Order adds `mapPin`, `table`, `receipt`, `cup`; Scores `listOrdered`, `diff`).
 - `ScanWindow` + `useCamera`: `camera/scan-window.tsx`, `camera/use-camera.ts`. The camera window with its corner marks, and the camera's permission and on/off. Join, Order's table scanner.
-- `ThemedText`: `themed-text.tsx`. Text in a theme type style.
+- `ThemedText`: `themed-text.tsx`. Text in a theme type style (`noLoneWord` keeps a last word off a line of its own, as every `SheetLine` does).
 - `VenueBadge`: `venue-badge.tsx`. The venue's mark in the round button's circle (`useRoundButtonLook`); a header's top left. Decorative, never a button. Join, Return balls, Stats (single-course venues).
 
 ## Buttons and inputs

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { testOrderStore } from '@/testing/order-store';
 import { providersFor } from '@/testing/providers';
 
+import { LayerShown } from './layer-shown';
 import { OrderScreen } from './order-screen';
 
 // Built inside the mock: the screen's modules read the store as they load.
@@ -32,6 +33,7 @@ const VISA = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip:
 
 async function open() {
   await bar.store.ready;
+  bar.store.getState().seeHelp();
   await bar.store.getState().addCard(VISA);
   bar.store.getState().setRound({ hole: 3 });
   await render(<OrderScreen centre={{ kind: 'join' }} onBack={jest.fn()} couponPrint={null} />, {
@@ -96,5 +98,86 @@ describe('OrderScreen', () => {
     await fireEvent.press(screen.getByRole('tab', { name: 'Snacks' }));
     expect(screen.getByRole('button', { name: 'Add Fries' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Add Coca-Cola' })).toBeNull();
+  });
+});
+
+describe("Order's help", () => {
+  const page = (shown: boolean) => (
+    <LayerShown value={shown}>
+      <OrderScreen centre={{ kind: 'join' }} onBack={jest.fn()} couponPrint={null} />
+    </LayerShown>
+  );
+  const show = async () => {
+    await bar.store.ready;
+    const { rerender } = await render(page(true), { wrapper: providersFor() });
+    return (shown: boolean) => rerender(page(shown));
+  };
+  const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
+  const gotIt = () => screen.queryByRole('button', { name: 'Got it' });
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+  afterEach(async () => {
+    await act(async () => bar.store.getState().clear());
+    jest.useRealTimers();
+  });
+
+  it('opens by itself the first time in a visit only', async () => {
+    const turn = await show();
+    expect(gotIt()).toBeNull();
+    await wait(1000);
+    await fireEvent.press(gotIt()!);
+
+    await turn(false);
+    await turn(true);
+    await wait(2000);
+    expect(gotIt()).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Help' }));
+    expect(gotIt()).toBeOnTheScreen();
+  });
+
+  it('waits for a coupon that lands meanwhile', async () => {
+    await show();
+    await wait(500);
+    await act(async () => bar.store.getState().setCoupons([{ id: 'c1', roundId: 'r1' }]));
+    await wait(580);
+    expect(gotIt()).toBeNull();
+    await wait(1000);
+    expect(gotIt()).toBeOnTheScreen();
+  });
+
+  it('keeps its turn when Order is left before it opens', async () => {
+    const turn = await show();
+    await wait(300);
+    await turn(false);
+    await wait(2000);
+    expect(gotIt()).toBeNull();
+    await turn(true);
+    await wait(1000);
+    expect(gotIt()).toBeOnTheScreen();
+  });
+
+  it('waits while Your order is up', async () => {
+    await show();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add Coca-Cola' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'View order, 1 item, $3.50' }));
+    await wait(2000);
+    expect(gotIt()).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Back to the menu' }));
+    await wait(1000);
+    expect(gotIt()).toBeOnTheScreen();
+  });
+
+  it('is put away with Order, for the next visitor', async () => {
+    const turn = await show();
+    await wait(1000);
+    await turn(false);
+    await act(async () => bar.store.getState().clear());
+    await turn(true);
+    expect(gotIt()).toBeNull();
+    await wait(1000);
+    expect(gotIt()).toBeOnTheScreen();
   });
 });

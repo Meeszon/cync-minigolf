@@ -133,6 +133,7 @@ export interface OrderState {
   tableMark: TableMark | null;
   round: OrderRound | null;
   coupons: readonly OrderCoupon[];
+  helpSeen: boolean;
   placing: boolean;
   closing: boolean;
   refused: OrderRejection | null;
@@ -149,6 +150,7 @@ export interface OrderState {
   setRound(round: OrderRound | null): void;
   setCoupons(coupons: readonly OrderCoupon[]): void;
   setTableMark(mark: TableMark): void;
+  seeHelp(): void;
   taxPercent(): number;
   clear(): void;
 }

@@ -1,6 +1,7 @@
 import type { Locator } from '@playwright/test';
 
 import { expect } from '../app-test';
+import { closeOrderHelp } from '../order-help';
 import { tap } from '../tap';
 import type { Walk } from './walk';
 
@@ -17,6 +18,7 @@ export async function orderAndCheckout({ app, shot, button }: Walk) {
   const order = app.getByTestId('order-screen');
   await tap(app.getByTestId('round-screen').getByRole('tab', { name: /^Order food and drinks/ }));
   await expect(order).toBeVisible();
+  await closeOrderHelp(order);
   await shot('order');
   const add = order.getByRole('button', { name: /^Add / }).first();
   await tap(add);

@@ -1,4 +1,5 @@
 import { expect, test } from './app-test';
+import { closeOrderHelp } from './order-help';
 import { expectOnTop, tap } from './tap';
 
 const pages = [
@@ -17,6 +18,7 @@ test('every bottom nav tap lands, ten times round', async ({ app }) => {
       await test.step(`lap ${lap}: ${from} → ${tab}`, async () => {
         await tap(tabOn(from, tab));
         await expectOnTop(app.getByTestId(screen));
+        if (lap === 1 && screen === 'order-screen') await closeOrderHelp(app.getByTestId(screen));
         await expect(tabOn(screen, tab), `${tab} is lit`).toHaveAttribute('aria-selected', 'true');
       });
       from = screen;

@@ -76,7 +76,8 @@ and its Pick your ball title and seats move down with the title's quarter.
 28 20 20, the venue's sheet gradient). YOUR GROUP (the caps label every help sheet has, display
 700 14/18), then "Adding or removing a player? Ask at the front desk. They add players to your
 round or take them out." and "Here you can change your own name and the names you added."
-(Lexend 16/22, 85%, at most 300 wide; `SheetLine`); no separate title (owner, 7 Dec), 24 under that Got it
+(Lexend 16/22, 85%, at most 300 wide, a last word kept off a line of its own;
+`SheetLine`); no separate title (owner, 7 Dec), 24 under that Got it
 (`PrimaryButton`).
 
 ## States
