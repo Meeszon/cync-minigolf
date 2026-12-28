@@ -1,8 +1,8 @@
 import type { ComponentProps } from 'react';
 
 import type { BallArt } from '@/components/ball';
+import { useNameTyping } from '@/components/fields/use-name-typing';
 import { PlayerRow } from '@/components/players/player-row';
-import { NAME_MAX_LENGTH } from '@/domain';
 
 import {
   isNameField,
@@ -37,6 +37,7 @@ export function SeatRow({
   nameStyle?: AnimatedViewStyle;
   tagStyle?: AnimatedViewStyle;
 }) {
+  const typing = useNameTyping((text) => names.type(row.ball, text));
   const shared = {
     art,
     color: row.print,
@@ -67,13 +68,12 @@ export function SeatRow({
       tag={row.kind === 'you' ? copy.you : undefined}
       filled={round && !empty}
       ballDimmed={empty}
-      onChangeText={(text) => names.type(row.ball, text)}
+      {...typing}
       onFocus={() => names.focus(row.ball)}
       onBlur={() => names.blur(row.ball)}
       onSubmitEditing={() => names.submit(row.ball)}
       submitBehavior="submit"
       returnKeyType={names.returnKey(row.ball)}
-      maxLength={NAME_MAX_LENGTH}
       editable={editable}
       inputRef={names.inputRef(row.ball)}
       accessibilityLabel={copy.fieldLabel(row.colorName, row.kind === 'you')}

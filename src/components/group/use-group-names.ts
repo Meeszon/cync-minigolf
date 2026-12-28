@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'rea
 import type { TextInput } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
-import { NAME_MAX_LENGTH, type BallId } from '@/domain';
+import { haptics } from '@/components/motion';
+import type { BallId } from '@/domain';
 import type { SendResult } from '@/round';
 
 import {
@@ -23,6 +24,7 @@ interface UseGroupNamesOptions {
   toast: { show: (message: string) => void; hide: () => void };
   rules?: NamingRules;
   unreachable: string;
+  tooShort: string;
 }
 
 export function useGroupNames({
@@ -31,6 +33,7 @@ export function useGroupNames({
   toast,
   rules = ONBOARDING_NAMING,
   unreachable,
+  tooShort,
 }: UseGroupNamesOptions) {
   const [typed, setTyped] = useState<Record<BallId, string>>({});
   const current = useRef({ rows, typed, rules });
@@ -62,6 +65,7 @@ export function useGroupNames({
       const text = current.current.typed[ball];
       if (text === undefined) return true;
       const decision = commitName(text, ball, current.current.rows, current.current.rules);
+      if (decision.type === 'refuse') return false;
       setDraft(ball, undefined);
       if (decision.type === 'keep') return true;
       const result = await nameBall(ball, decision.name);
@@ -71,10 +75,7 @@ export function useGroupNames({
     [nameBall, setDraft, toast, unreachable],
   );
 
-  const type = useCallback(
-    (ball: BallId, text: string) => setDraft(ball, text.slice(0, NAME_MAX_LENGTH)),
-    [setDraft],
-  );
+  const type = useCallback((ball: BallId, text: string) => setDraft(ball, text), [setDraft]);
 
   // No React state here: the keyboard is coming up.
   const focus = useCallback(
@@ -94,9 +95,15 @@ export function useGroupNames({
 
   const flush = useCallback(async () => {
     const balls = Object.keys(current.current.typed);
+    const { rows: now, typed: drafts, rules: naming } = current.current;
+    const refused = anyRefused(drafts, now, naming);
     const results = await Promise.all(balls.map((ball) => commit(ball)));
+    if (refused) {
+      haptics.error();
+      toast.show(tooShort);
+    }
     return results.every(Boolean);
-  }, [commit]);
+  }, [commit, toast, tooShort]);
 
   const inputRef = useCallback(
     (ball: BallId) => (input: Input | null) => {
@@ -110,6 +117,7 @@ export function useGroupNames({
 
   return {
     typed,
+    refused: anyRefused(typed, rows, rules),
     focusedRow,
     valueOf,
     type,
@@ -121,4 +129,14 @@ export function useGroupNames({
     returnKey: (ball: BallId): 'next' | 'done' =>
       nextEmptySeat(rows, ball, typed, rules) ? 'next' : 'done',
   };
+}
+
+function anyRefused(
+  typed: Readonly<Record<BallId, string>>,
+  rows: readonly GroupRow[],
+  rules: NamingRules,
+): boolean {
+  return Object.entries(typed).some(
+    ([ball, text]) => commitName(text, ball, rows, rules).type === 'refuse',
+  );
 }

@@ -114,6 +114,12 @@ opened while a score is being fixed.
 - Typing: the row darkens with the thin ring (switched on the UI thread, nothing re-renders).
   Leaving the field (Return, another field, the keyboard going away, ×, Back to the round, ?)
   sends the name; the round's list, Scores and the dial pick it up from the game.
+- What a name may be is one rule for every page (`src/domain/player-name.ts`): letters of any
+  script, digits, spaces, hyphens, apostrophes and full stops, at most 12 characters; anything
+  else does not appear. A name with fewer than 2 letters (1 is enough in Chinese, Japanese or
+  Korean) goes back to the old one on leaving the field. On the onboarding Your group it stays in
+  its field instead, Join the round is dimmed, and tapping it says "Use at least 2 letters." in a
+  toast.
 - A name that does not go through: a toast ("Couldn't reach the round. Check your connection and
   try again."). × and Back to the round then stay on the page.
 

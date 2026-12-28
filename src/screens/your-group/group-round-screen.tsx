@@ -40,6 +40,7 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
     toast,
     rules: ROUND_NAMING,
     unreachable: copy.error.unreachable,
+    tooShort: copy.group.tooShort,
   });
   const help = useHelpSheet();
 

@@ -190,18 +190,16 @@ describe('pickReducer', () => {
     expect(back.phase).toBe('pick');
   });
 
-  it('keeps names to 12 characters and only takes them on Your name', () => {
+  it('only takes a name on Your name', () => {
     expect(run([{ type: 'typed', name: 'Alex' }]).name).toBe('');
-    const named = run([{ type: 'rise', name: '' }, { type: 'landed' }]);
-    expect(run([{ type: 'typed', name: 'Abcdefghijklmnop' }], named).name).toBe('Abcdefghijkl');
   });
 
   it('asks for a name, shaking the field, until one is typed', () => {
     const named = run([{ type: 'rise', name: '' }, { type: 'landed' }]);
-    const once = run([{ type: 'noName' }], named);
-    expect(once).toMatchObject({ phase: 'name', nameError: true, shakeCount: 1 });
-    expect(run([{ type: 'noName' }], once).shakeCount).toBe(2);
-    expect(run([{ type: 'typed', name: 'S' }], once).nameError).toBe(false);
+    const once = run([{ type: 'refuseName', problem: 'empty' }], named);
+    expect(once).toMatchObject({ phase: 'name', nameError: 'empty', shakeCount: 1 });
+    expect(run([{ type: 'refuseName', problem: 'empty' }], once).shakeCount).toBe(2);
+    expect(run([{ type: 'typed', name: 'S' }], once).nameError).toBeNull();
   });
 
   it('keeps what was typed when the ball goes up again after Back', () => {

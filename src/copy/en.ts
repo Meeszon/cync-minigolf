@@ -136,6 +136,7 @@ export const en = {
     you: 'You',
     joinedTag: (named: boolean) => (named ? 'Joined' : 'Joining'),
     fieldLabel: seatLabel,
+    tooShort: 'Use at least 2 letters.',
     join: {
       title: 'Who’s playing?',
       line: 'Add a name to every open ball.',
@@ -190,7 +191,7 @@ export const en = {
       `Your ball, with a ${colorName.toLowerCase()} ${venue} logo`,
     name: {
       title: 'What’s your name?',
-      line: 'Your group sees it on the scoreboard.',
+      line: 'It shows on your scoreboard and the venue’s leaderboards.',
       placeholder: 'Your name',
     },
   },

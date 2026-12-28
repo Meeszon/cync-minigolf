@@ -40,7 +40,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `RoundIconButton`: `buttons/round-icon-button.tsx`. 44 px round icon button; `variant="white"` for Fix's Done; `tint` lays an (animated) fill and edge over the look, e.g. mixing between two grounds.
 - `Pill`: `pill.tsx`. Small rounded label, filled or clear. Scores.
 - `SegmentedTabs`: `segmented-tabs.tsx`. A row of tabs with the sliding white thumb and an ink copy of the labels clipped to it (Order's category tabs, made generic). Stats.
-- `TextField` + `useFieldFocus`: `fields/text-field.tsx`, `fields/use-field-focus.ts`. Text field with focus ring and error shake. Name.
+- `TextField` + `useFieldFocus`: `fields/text-field.tsx`, `fields/use-field-focus.ts`. Text field with focus ring and error shake. Name. `useNameTyping` (`fields/use-name-typing.ts`, `.web.ts`): spread into a name field, drops what a name may not hold but never touches text an input method is still composing. Name, Group, Group in round.
 - `CodeBoxes`: `code/code-boxes.tsx`. One box per code digit, with shake and accepted animation. Join.
 - `Keypad`: `code/keypad.tsx`. 3 × 4 number pad. Join.
 - `ScoreStepper`: `scores/score-stepper.tsx`. − count + for one player; one adjustable VoiceOver control. A count away from `sensed` (what the sensors counted) has the edited line under it; a step back onto `sensed` is a `tap`, every other step a `tick`. Fix.

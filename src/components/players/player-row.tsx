@@ -4,6 +4,7 @@ import {
   TextInput,
   View,
   type ReturnKeyTypeOptions,
+  type TextInputProps,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -39,13 +40,13 @@ interface PlayerRowProps {
 
   value?: string;
   placeholder?: string;
+  onChange?: TextInputProps['onChange'];
   onChangeText?: (text: string) => void;
   onFocus?: () => void;
   onBlur?: () => void;
   onSubmitEditing?: () => void;
   returnKeyType?: ReturnKeyTypeOptions;
   submitBehavior?: 'submit' | 'blurAndSubmit';
-  maxLength?: number;
   editable?: boolean;
   inputRef?: Ref<ComponentRef<typeof TextInput>>;
   accessibilityLabel?: string;
@@ -68,13 +69,13 @@ export function PlayerRow({
   ballHidden = false,
   value = '',
   placeholder,
+  onChange,
   onChangeText,
   onFocus,
   onBlur,
   onSubmitEditing,
   returnKeyType = 'done',
   submitBehavior,
-  maxLength,
   editable = true,
   inputRef,
   accessibilityLabel,
@@ -176,6 +177,7 @@ export function PlayerRow({
             <TextInput
               ref={inputRef}
               value={value}
+              onChange={onChange}
               onChangeText={onChangeText}
               onFocus={() => {
                 focused.set(1);
@@ -191,7 +193,6 @@ export function PlayerRow({
               placeholder={placeholder}
               placeholderTextColor={colors.textTertiary}
               selectionColor={colors.text}
-              maxLength={maxLength}
               editable={editable}
               autoCapitalize="words"
               autoCorrect={false}

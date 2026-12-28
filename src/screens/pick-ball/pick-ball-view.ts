@@ -1,5 +1,5 @@
 import { t } from '@/copy';
-import { colorsOf, NAME_MAX_LENGTH, type Ball, type BallId, type Player } from '@/domain';
+import { colorsOf, type Ball, type BallId, type NameProblem, type Player } from '@/domain';
 import type { HelpCopy } from '@/components/sheet/help-sheet';
 import type { SendRejection } from '@/round';
 
@@ -48,6 +48,15 @@ export function nameForField(player: Player | undefined): string {
   return player?.named ? player.name : '';
 }
 
+export function nameProblemMessage(problem: NameProblem): string {
+  switch (problem) {
+    case 'empty':
+      return t().pickBall.noName;
+    case 'tooShort':
+      return t().group.tooShort;
+  }
+}
+
 export function takenMessage(seat: Seat): string {
   return t().pickBall.taken(seat.colorName, seat.holder);
 }
@@ -83,7 +92,7 @@ export interface PickState {
   phase: PickPhase;
   selected: BallId | null;
   name: string;
-  nameError: boolean;
+  nameError: NameProblem | null;
   shakeCount: number;
 }
 
@@ -96,7 +105,7 @@ export type PickAction =
   | { type: 'back' }
   | { type: 'returned' }
   | { type: 'typed'; name: string }
-  | { type: 'noName' }
+  | { type: 'refuseName'; problem: NameProblem }
   | { type: 'save' }
   | { type: 'saved' }
   | { type: 'seat' }
@@ -109,7 +118,7 @@ export const initialPickState: PickState = {
   phase: 'pick',
   selected: null,
   name: '',
-  nameError: false,
+  nameError: null,
   shakeCount: 0,
 };
 
@@ -127,7 +136,7 @@ export function pickReducer(state: PickState, action: PickAction): PickState {
       return state.phase === 'pick' ? { ...state, phase: 'claiming' } : state;
     case 'rise':
       return state.phase === 'pick' || state.phase === 'claiming'
-        ? { ...state, phase: 'rising', name: action.name || state.name, nameError: false }
+        ? { ...state, phase: 'rising', name: action.name || state.name, nameError: null }
         : state;
     case 'refused':
       return state.phase === 'claiming' ? { ...state, phase: 'pick', selected: null } : state;
@@ -135,7 +144,7 @@ export function pickReducer(state: PickState, action: PickAction): PickState {
       return state.phase === 'rising' ? { ...state, phase: 'name' } : state;
     case 'back':
       if (state.phase === 'rising' || state.phase === 'name') {
-        return { ...state, phase: 'returning', nameError: false };
+        return { ...state, phase: 'returning', nameError: null };
       }
       return state.phase === 'seating' || state.phase === 'group'
         ? { ...state, phase: 'unseating' }
@@ -143,12 +152,10 @@ export function pickReducer(state: PickState, action: PickAction): PickState {
     case 'returned':
       return state.phase === 'returning' ? { ...state, phase: 'pick' } : state;
     case 'typed':
+      return state.phase === 'name' ? { ...state, name: action.name, nameError: null } : state;
+    case 'refuseName':
       return state.phase === 'name'
-        ? { ...state, name: action.name.slice(0, NAME_MAX_LENGTH), nameError: false }
-        : state;
-    case 'noName':
-      return state.phase === 'name'
-        ? { ...state, nameError: true, shakeCount: state.shakeCount + 1 }
+        ? { ...state, nameError: action.problem, shakeCount: state.shakeCount + 1 }
         : state;
     case 'save':
       return state.phase === 'name' ? { ...state, phase: 'saving' } : state;

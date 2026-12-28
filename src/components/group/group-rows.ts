@@ -1,4 +1,4 @@
-import { cleanName, colorsOf, type Ball, type BallId, type Player } from '@/domain';
+import { cleanName, colorsOf, nameProblem, type Ball, type BallId, type Player } from '@/domain';
 
 type GroupRowKind = 'you' | 'joined' | 'open';
 
@@ -38,16 +38,17 @@ export function fieldValue(row: GroupRow): string {
 
 export interface NamingRules {
   you: boolean;
+  tooShort: 'refuse' | 'keepOld';
 }
 
-export const ONBOARDING_NAMING: NamingRules = { you: false };
-export const ROUND_NAMING: NamingRules = { you: true };
+export const ONBOARDING_NAMING: NamingRules = { you: false, tooShort: 'refuse' };
+export const ROUND_NAMING: NamingRules = { you: true, tooShort: 'keepOld' };
 
 export function isNameField(row: GroupRow, rules: NamingRules = ONBOARDING_NAMING): boolean {
   return row.kind === 'open' || (rules.you && row.kind === 'you');
 }
 
-export type NameCommit = { type: 'keep' } | { type: 'send'; name: string };
+export type NameCommit = { type: 'keep' } | { type: 'refuse' } | { type: 'send'; name: string };
 
 export function commitName(
   typed: string,
@@ -59,6 +60,9 @@ export function commitName(
   if (!row || !isNameField(row, rules)) return { type: 'keep' };
   const name = cleanName(typed);
   if (name === fieldValue(row)) return { type: 'keep' };
+  if (nameProblem(name) === 'tooShort') {
+    return { type: rules.tooShort === 'refuse' ? 'refuse' : 'keep' };
+  }
   return { type: 'send', name };
 }
 
