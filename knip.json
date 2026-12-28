@@ -1,7 +1,18 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["index.web.ts", "scripts/**/*.{js,mjs}"],
-  "project": ["src/**/*.{ts,tsx}", "scripts/**/*.{js,mjs,ts}", "e2e-web/**/*.ts", "*.{js,ts}"],
+  "entry": [
+    "index.web.ts",
+    "scripts/**/*.{js,mjs}",
+    "scripts/receipt/pages/{console,receipt}.tsx",
+    "scripts/receipt/pages/styles.css"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.{js,mjs,ts,tsx,css}",
+    "e2e-web/**/*.ts",
+    "*.{js,ts}"
+  ],
+  "ignore": ["scripts/receipt/pages/ui/**"],
   "ignoreExportsUsedInFile": {
     "interface": true,
     "type": true

@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { venueOfCode } from '../../src/round/simulator/desk-code.ts';
-import { consolePage } from './console-page.mjs';
 import {
   DEMO_VENUES,
   demoVenue,
@@ -17,7 +16,7 @@ import {
 import { escapeHtml } from './html.mjs';
 import { lanHost, metroFinder } from './network.mjs';
 import { openPhoneLog } from './phone-log-file.mjs';
-import { NO_METRO, receiptPage } from './receipt-page.mjs';
+import { bundlePages, consolePage, receiptPage } from './pages.mjs';
 import { attachRelay } from './relay.mjs';
 
 const { values: args } = parseArgs({
@@ -35,6 +34,8 @@ const findMetro = metroFinder({
   skip: port,
 });
 const DEFAULT_METRO_PORT = 8081;
+const NO_METRO = "Metro isn't running — start it with npm start";
+const bundle = await bundlePages();
 let venue = DEMO_VENUES[0];
 let lastFreshCode = null;
 let onScreen = null;
@@ -96,7 +97,6 @@ const server = createServer(async (request, response) => {
       const page = await receiptPage({
         code: asked,
         link: linkUrl(asked),
-        metroPort: await findMetro(),
         look: receiptLook(askedVenue),
       });
       return send(response, 200, page);
@@ -104,6 +104,11 @@ const server = createServer(async (request, response) => {
     if (url.pathname === '/console') return send(response, 200, consolePage(VENUE_CHOICES));
     const link = url.pathname.match(/^\/j\/([^/]+)\/?$/);
     if (link) return send(response, 200, await linkPage(await findMetro(), link[1]));
+    const asset = bundle.get(url.pathname);
+    if (asset) {
+      response.writeHead(200, { 'Content-Type': asset.type, 'Cache-Control': 'no-store' });
+      return response.end(asset.body);
+    }
     const type = PUBLIC_FILES[url.pathname];
     if (type) {
       const file = await readFile(new URL(`.${url.pathname}`, PUBLIC));

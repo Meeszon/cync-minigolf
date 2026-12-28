@@ -796,3 +796,7 @@ So an agent can read what the phone logs without the owner pasting Metro output 
 ### Join's next page comes from the round in hand (2026-12-22)
 
 Sharpens "The venue comes from the receipt code". Join reads the joined round's venue when it moves on (`joinedVenue`, `navigation/course-flow.ts`), for a typed code, a scan, a receipt link and a relaunch alike, never a venue kept from an earlier render: a Tap Ins or Sand Valley code on a phone that last wore PAR goes to Pick your ball, a PAR code after Tap Ins to Pick your course.
+
+### The receipt and console pages use shadcn (owner, 2026-12-28)
+
+Both laptop pages are React with shadcn components on Tailwind (`scripts/receipt/pages/`, the components in `ui/`). `npm run receipt` bundles them with Vite in memory when it starts, so there is no build step, and a change to a page needs a restart. All of it is dev dependencies; the App Clip and the web app don't carry it. The receipt loses its DEV ONLY box: a new receipt comes from the console's Next visitor (or a load of `/`), a chosen code from `/?code=1234`, and a missing Metro is told in the terminal only. It lies on its venue's ground, with the round code in large digits. The console's buttons, shortcuts and messages are unchanged; autoplay's button reads Start autoplay or Pause autoplay and is lit green while it plays.

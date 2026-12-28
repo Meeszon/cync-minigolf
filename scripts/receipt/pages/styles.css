@@ -1,0 +1,99 @@
+@import 'tailwindcss' source('./');
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.2 0.01 160);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.01 160);
+  --primary: oklch(0.45 0.1 158);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.005 160);
+  --secondary-foreground: oklch(0.25 0.01 160);
+  --muted: oklch(0.96 0.005 160);
+  --muted-foreground: oklch(0.5 0.01 160);
+  --accent: oklch(0.96 0.005 160);
+  --accent-foreground: oklch(0.25 0.01 160);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.88 0.005 160);
+  --input: oklch(0.88 0.005 160);
+  --ring: oklch(0.65 0.05 158);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.16 0.008 160);
+  --foreground: oklch(0.97 0.003 160);
+  --card: oklch(0.21 0.01 160);
+  --card-foreground: oklch(0.97 0.003 160);
+  --primary: oklch(0.8 0.15 155);
+  --primary-foreground: oklch(0.2 0.04 158);
+  --secondary: oklch(0.28 0.012 160);
+  --secondary-foreground: oklch(0.97 0.003 160);
+  --muted: oklch(0.28 0.012 160);
+  --muted-foreground: oklch(0.72 0.01 160);
+  --accent: oklch(0.33 0.015 160);
+  --accent-foreground: oklch(0.97 0.003 160);
+  --destructive: oklch(0.58 0.22 27);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.65 0.08 156);
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
+
+@utility torn {
+  mask:
+    conic-gradient(from 135deg at top, #000 90deg, #0000 0) top / 12px 6px repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 12px) no-repeat,
+    conic-gradient(from -45deg at bottom, #000 90deg, #0000 0) bottom / 12px 6px repeat-x;
+}
+
+@utility animate-print {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: print 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes print {
+  from {
+    opacity: 0;
+    transform: translateY(-32px);
+  }
+}

@@ -60,8 +60,9 @@ export function linkLook(venue: VenueId) {
 const WORDMARKS: readonly VenueId[] = ['par'];
 
 export function receiptLook(venue: VenueId) {
-  const { name, mark } = venueLooks[venue];
+  const { name, mark, ground } = venueLooks[venue];
   return {
+    ground: cssGradient(ground),
     name: WORDMARKS.includes(venue) ? null : name,
     dayPass: DAY_PASS.includes(venue),
     mark: markSvg(mark, RECEIPT_MARK, 'currentColor'),

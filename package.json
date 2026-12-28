@@ -63,12 +63,18 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@fontsource-variable/geist": "^6.0.1",
+    "@fontsource-variable/geist-mono": "^6.0.1",
     "@playwright/test": "^1.66.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/qrcode": "^1.5.6",
     "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
     "babel-preset-expo": "~58.0.28",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
     "eslint-config-prettier": "^10.1.9",
@@ -76,10 +82,14 @@
     "jest-expo": "^58.0.16",
     "knip": "^6.56.0",
     "lint-staged": "^17.7.0",
+    "lucide-react": "^1.96.0",
     "prettier": "^3.10.2",
     "qrcode": "^1.5.4",
+    "radix-ui": "^1.10.1",
     "simple-git-hooks": "^2.14.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
+    "vite": "^8.4.6",
     "ws": "^8.23.4"
   },
   "jest": {
