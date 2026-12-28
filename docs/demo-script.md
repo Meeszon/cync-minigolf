@@ -13,9 +13,9 @@ Decisions behind this script: the wayfinder map [The market demo on 21 January 2
 
 1. Phone and laptop charged, with a charger or power bank for both.
 2. School wifi or the laptop's hotspot up.
-3. Metro running on the laptop, the app open in Expo Go, demo mode on (no dev strip on the phone).
+3. `npm run demo` in one terminal and `npm run receipt` in another, the app open in Expo Go (no dev strip on the phone).
 4. The AirPlay receiver on the laptop showing the phone.
-5. The console page open and connected: no red "phone not connected".
+5. The console page (`http://localhost:8090/console`) open and connected: no red "phone not connected".
 6. PAR picked on the console's venue picker, Next visitor pressed once.
 7. One test scan and one test stroke, then Next visitor again.
 

@@ -1,15 +1,84 @@
-# cync-minigolf
-Auto scoring minigolf - User Interface / Front-end
+# CYNC Minigolf
 
-## Test the guest flow on a phone
+The front end of a venue minigolf companion app: guests join a round from the QR on their receipt, follow it live, order food and drinks, and see their results. One Expo codebase, made to ship as an iOS App Clip and a web app. There is no backend yet: rounds, orders and stats are faked behind service interfaces.
 
-1. `npm start`, with Expo Go on the iPhone and the phone on the same wifi as the laptop.
-2. `npm run receipt` in a second terminal, and open the receipt URL it prints on the laptop.
-3. Scan the receipt's QR with the iPhone Camera: Safari opens the receipt link page (`http://<lan>:8090/j/<code>`, served by `npm run receipt` from `public/join-link.html`). Open round launches Expo Go, standing in for the App Clip, on Join with the code typed in; Continue in browser opens the web app on Metro (`/join/<code>`) on Join with the code typed in. On Android (or any phone that isn't an iPhone or iPad) the link goes straight to Join in the web app.
+## Run the demo
 
-- Windows may ask to allow Node through the firewall: allow it on private networks.
-- The web app's own scanner needs https, so it does not work over the LAN; the Camera app is the real flow anyway.
-- Every receipt is a new round: the bare receipt URL (or New receipt) prints a fresh code, and scanning the same receipt again joins the same round.
-- The fake backend opens a round for the desk code (`EXPO_PUBLIC_SIM_JOIN_CODE`, default 1234) and for any code whose last digit is the sum of the first three mod 10. The first digit names the venue (1 CYNC, 2 PAR, 3 Tap Ins, 4 Sand Valley) and the app wears it on joining; a code that fails the check or starts with another digit shakes as a wrong code. A code from another venue than the phone's visit starts a new visit (round, Order, tab, coupon and Stats wiped). Each phone still runs its own fake round.
-- The receipt server fills the page's `app-clip-url` and `web-app` metas with Expo Go and the web app on Metro; a real host serves the file as it is (docs/OPEN.md › Web host for receipt links). The page's ground is the default (Fern) in development: it sits on another port than the web app, so it can't read the ground the app last showed.
-- Metro's port (8081–8090) is found automatically; `npm run receipt -- --metro-port <port>` overrides it. If Metro isn't running, the receipt says so.
+Phone and laptop on the same wifi, Expo Go on the iPhone. Stop any running `npm start` first, then use two terminals:
+
+```sh
+npm run demo       # terminal 1: the app in demo mode
+npm run receipt    # terminal 2: the receipt and the console
+```
+
+1. On the laptop, open the receipt at <http://localhost:8090/> and the console at <http://localhost:8090/console>.
+2. Scan the receipt's QR with the iPhone's Camera and tap **Open round**. It opens in Expo Go, on Join with the code typed in.
+3. Check that the console no longer says "Phone not connected".
+4. Join, pick a ball, and move the ball from the console:
+
+| Key | Does            |
+| --- | --------------- |
+| ↓   | On the tee      |
+| ↑   | Stroke          |
+| →   | Holed           |
+| ←   | Undo last       |
+
+The other buttons are clicked:
+
+- **Skip to round** goes straight into the round.
+- **Autoplay on** plays the round by itself.
+- **Finish the round** jumps to Results.
+- **Next visitor** wipes the phone and prints a new receipt for the venue picked above it (PAR, Tap Ins or Sand Valley).
+
+To run the market stand, follow [docs/demo-script.md](docs/demo-script.md).
+
+### If something doesn't work
+
+- **The phone can't reach the laptop:** allow Node through the Windows firewall on private networks, or use the laptop's hotspot. After changing networks, restart both commands.
+- **The receipt says Metro isn't running:** start terminal 1. Metro is found on ports 8081–8090; `npm run receipt -- --metro-port <port>` sets it by hand.
+- **The dev strip shows on the phone:** that is `npm start`, not `npm run demo`.
+- **Errors on the phone:** in demo mode they are in `logs/phone.log`.
+
+## Develop
+
+Needs Node 24 (`.nvmrc`).
+
+```sh
+npm install
+npm start          # Metro with the dev strip, for Expo Go
+npm run web        # the same, opened in the browser
+```
+
+`npm run receipt` works beside `npm start` too, to try joining from a receipt.
+
+| Command             | Does                                                       |
+| ------------------- | ---------------------------------------------------------- |
+| `npm run typecheck` | TypeScript                                                 |
+| `npm run lint`      | ESLint                                                     |
+| `npm test`          | Jest                                                       |
+| `npm run check`     | Typecheck, lint, unused code (knip) and every test         |
+| `npm run e2e:web`   | Playwright on the web build                                |
+| `npm run sweep`     | A picture and the text of every screen, in `sweep-output/` |
+
+CI runs the checks, a web export and the Playwright tests on every push.
+
+Tap Ins uses paid fonts that are not in the repo; without them it falls back to free ones. See [assets/fonts/README.md](assets/fonts/README.md).
+
+## Joining from a receipt
+
+- **iPhone:** the QR opens a small page in Safari. **Open round** launches Expo Go, standing in for the App Clip; **Continue in browser** opens the web app.
+- **Android and other devices:** the QR goes straight to Join in the web app.
+- **A new receipt is a new round.** Scanning the same receipt again joins the same code.
+- **Typing a code:** `1234` always works (CYNC). Otherwise the first digit is the venue (1 CYNC, 2 PAR, 3 Tap Ins, 4 Sand Valley) and the last is the sum of the first three, mod 10: `2125` is PAR.
+- **Another venue's code** starts a new visit: the order, tab, coupons and stats are wiped.
+- Each phone runs its own fake round, so two phones on one code don't see each other.
+- The web app's own QR scanner needs https, so it doesn't work over wifi from the laptop. Use the Camera app.
+
+## Read more
+
+- [AGENTS.md](AGENTS.md): where code goes and the rules it follows
+- [GLOSSARY.md](GLOSSARY.md): the domain words
+- [docs/DECISIONS.md](docs/DECISIONS.md): what was decided and why
+- [docs/OPEN.md](docs/OPEN.md): open questions
+- [docs/screens/](docs/screens): each screen's spec
+- [docs/COMPONENTS.md](docs/COMPONENTS.md): the shared components
