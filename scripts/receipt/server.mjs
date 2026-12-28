@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { venueOfCode } from '../../src/round/simulator/desk-code.ts';
+import { playersOfCode, venueOfCode } from '../../src/round/simulator/desk-code.ts';
 import {
   DEFAULT_PLAYERS,
   DEMO_VENUES,
@@ -99,6 +99,7 @@ const server = createServer(async (request, response) => {
       onScreen = asked;
       const page = await receiptPage({
         code: asked,
+        players: playersOfCode(asked),
         link: linkUrl(asked),
         look: receiptLook(askedVenue),
       });

@@ -7,6 +7,7 @@ import { Separator } from './ui/separator';
 
 interface ReceiptData {
   code: string;
+  players: number;
   qr: string;
   date: string;
   time: string;
@@ -16,10 +17,10 @@ interface ReceiptData {
 
 const RETRY_MS = 1000;
 
-const ITEMS = [
-  { label: 'Round of minigolf', count: '4 balls', amount: '€ 36.00' },
-  { label: 'Lemonade', count: '2', amount: '€ 7.00' },
-];
+const BALL_PRICE = 9;
+const LEMONADES = 7;
+
+const euros = (amount: number) => `€ ${amount.toFixed(2)}`;
 
 function Row({ label, amount }: { label: ReactNode; amount: ReactNode }) {
   return (
@@ -32,7 +33,13 @@ function Row({ label, amount }: { label: ReactNode; amount: ReactNode }) {
 
 const Dashes = () => <Separator className="border-t border-dashed bg-transparent" />;
 
-function Receipt({ code, qr, date, time, look }: ReceiptData) {
+function Receipt({ code, players, qr, date, time, look }: ReceiptData) {
+  const round = players * BALL_PRICE;
+  const total = euros(round + LEMONADES);
+  const items = [
+    { label: 'Round of minigolf', count: `${players} balls`, amount: euros(round) },
+    { label: 'Lemonade', count: '2', amount: euros(LEMONADES) },
+  ];
   const subtitle = [!look.name && 'Course & Bar', look.dayPass && 'Day pass']
     .filter(Boolean)
     .join(' · ');
@@ -54,7 +61,7 @@ function Receipt({ code, qr, date, time, look }: ReceiptData) {
             </div>
             <Dashes />
             <div className="flex flex-col gap-1.5">
-              {ITEMS.map(({ label, count, amount }) => (
+              {items.map(({ label, count, amount }) => (
                 <Row
                   key={label}
                   label={
@@ -69,10 +76,10 @@ function Receipt({ code, qr, date, time, look }: ReceiptData) {
             <Dashes />
             <div className="flex flex-col gap-1">
               <div className="text-base font-semibold">
-                <Row label="Total" amount="€ 43.00" />
+                <Row label="Total" amount={total} />
               </div>
               <div className="text-muted-foreground">
-                <Row label="Paid by card" amount="€ 43.00" />
+                <Row label="Paid by card" amount={total} />
               </div>
             </div>
             <Dashes />

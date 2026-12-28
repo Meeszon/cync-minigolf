@@ -63,7 +63,7 @@ const page = ({ title, name, data, theme = '', background }) => `<!DOCTYPE html>
 export const consolePage = (choices) =>
   page({ title: 'Console', name: 'console', theme: 'dark', data: choices });
 
-export async function receiptPage({ code, link, look: { ground, ...look } }) {
+export async function receiptPage({ code, players, link, look: { ground, ...look } }) {
   const now = new Date();
   return page({
     title: `Receipt · round ${code}`,
@@ -71,6 +71,7 @@ export async function receiptPage({ code, link, look: { ground, ...look } }) {
     background: ground,
     data: {
       code,
+      players,
       look,
       qr: await QRCode.toString(link, { type: 'svg', margin: 0 }),
       date: now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
