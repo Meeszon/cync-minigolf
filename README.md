@@ -66,7 +66,7 @@ Tap Ins uses paid fonts that are not in the repo; without them it falls back to 
 
 ## Joining from a receipt
 
-- **iPhone:** the QR opens the How it works page in Safari. **Start playing** launches Expo Go, standing in for the App Clip; **Continue in browser** opens the web app.
+- **iPhone:** the QR opens the How it works page in Safari. **Start playing** launches Expo Go, standing in for the App Clip; tapped again on the same page, it opens the web app.
 - **Android and other devices:** the same page; **Start playing** goes to Join in the web app.
 - **A new receipt is a new round.** Scanning the same receipt again joins the same code.
 - **Typing a code:** `1234` always works (CYNC). Otherwise the first digit is the venue (1 CYNC, 2 PAR, 3 Tap Ins, 4 Sand Valley) and the last is the sum of the first three, mod 10: `2125` is PAR.

@@ -62,14 +62,7 @@ const consoleQuery = `?console=${host}:${port}`;
 const metroOrigin = (metroPort) => `http://${host}:${metroPort ?? DEFAULT_METRO_PORT}`;
 const expoGoUrl = (metroPort) => `exp://${host}:${metroPort ?? DEFAULT_METRO_PORT}/--/j/{code}`;
 const PUBLIC = new URL('../../public/', import.meta.url);
-const PUBLIC_FILES = {
-  '/favicon.svg': 'image/svg+xml',
-  '/intro-ball.webp': 'image/webp',
-  '/intro-cola.webp': 'image/webp',
-  '/intro-cup.webp': 'image/webp',
-  '/intro-fern.webp': 'image/webp',
-  '/intro-slate.webp': 'image/webp',
-};
+const INTRO_IMAGE = /^\/intro-[a-z-]+\.webp$/;
 const OPEN_FONT = /^\/fonts\/[a-z0-9-]+\.woff2$/;
 
 const LICENSED = new URL('../../assets/fonts/licensed/', import.meta.url);
@@ -83,7 +76,11 @@ const LICENSED_FONT = /^\/fonts\/licensed\/([A-Za-z-]+)\.otf$/;
 function publicFile(pathname) {
   const licensed = licensedFiles.get(pathname.match(LICENSED_FONT)?.[1]);
   if (licensed) return { file: licensed, type: 'font/otf' };
-  const type = OPEN_FONT.test(pathname) ? 'font/woff2' : PUBLIC_FILES[pathname];
+  const type = OPEN_FONT.test(pathname)
+    ? 'font/woff2'
+    : INTRO_IMAGE.test(pathname)
+      ? 'image/webp'
+      : pathname === '/favicon.svg' && 'image/svg+xml';
   const file = new URL(`.${pathname}`, PUBLIC);
   return type && existsSync(file) ? { file, type } : null;
 }
