@@ -62,8 +62,11 @@ const expoGoUrl = (metroPort) => `exp://${host}:${metroPort ?? DEFAULT_METRO_POR
 const PUBLIC = new URL('../../public/', import.meta.url);
 const PUBLIC_FILES = {
   '/favicon.svg': 'image/svg+xml',
-  '/course-fern.webp': 'image/webp',
-  '/course-slate.webp': 'image/webp',
+  '/intro-ball.webp': 'image/webp',
+  '/intro-cola.webp': 'image/webp',
+  '/intro-cup.webp': 'image/webp',
+  '/intro-fern.webp': 'image/webp',
+  '/intro-slate.webp': 'image/webp',
   '/fonts/lexend-600-latin.woff2': 'font/woff2',
 };
 
