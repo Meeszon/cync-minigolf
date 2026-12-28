@@ -28,6 +28,7 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 ## Builds, release and tests
 
 - **Licensed fonts in EAS builds** (owner): the fonts are gitignored, so cloud builds won't get them (and Tap Ins' ball numbers fall back to Fraunces). Solve before the first EAS build: an `.easignore`, or the files kept somewhere private.
+- **Where Your order is brought** (phone check): three designs for the place on Your order wait for the owner's pick, flipped with the 1 2 3 under the title in development and demo mode; every other build shows the first. Which one stays? See `docs/screens/order.md` › Three designs for the place.
 - **App Clip link from the landing page** (owner, with the Apple account): the receipt link page's Start playing needs the App Clip's invocation link, written into the `app-clip-url` meta of `public/join-link.html` (`{code}` for the round code; a per-venue build may fill it later). Until then it is empty and Start playing opens the page's own link.
 - **One app per venue** (owner): before the first store release, an EAS build profile per venue with its own name, bundle id, icon and splash screen, and the venue fixed.
 - **Apple Developer account** (owner): needed for TestFlight. Is there one (personal or OWOW)?

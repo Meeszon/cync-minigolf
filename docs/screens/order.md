@@ -30,7 +30,7 @@ One screen, two layers. The header buttons and the nav hold still on the swap.
   - at the bottom: whole down to 200 above the bottom (just over the View order pill), gone at the nav's icons (64).
 - The coupon's room opens and closes in the scroll; the tabs' resting place moves with it. A tap on the status bar scrolls to the top.
 - Title "Drinks & snacks" (24/34) and a 15/21 line at 75%: "Brought straight to whichever hole you’re on." / "Brought to table 12." / "Scan the code on your table to order."
-- Drinks · Snacks · Sweets, 32 under the title (or the coupon), the first card 20 under them: 56 high, radius 22, 6 padding; a white 44-high thumb, radius 16, slides in 300 ms; labels 12 caps, a dark copy clipped to the thumb. The list comes in from its side (24, 260 ms). Switching with the tabs stuck puts the new list just under them (they stay stuck), the leaving one going from where it was; at rest nothing scrolls. A short list still leaves room to scroll the tabs to stuck.
+- Drinks · Snacks · Sweets, 32 under the title (or the coupon), the first card 20 under them: 56 high, radius 22, 6 padding; a white 44-high thumb, radius 16, slides in 300 ms; labels in normal case in the item names’ font (`orderLineName`, 16/21 semibold; owner, 28 Dec: no capitals), a dark copy clipped to the thumb. The list comes in from its side (24, 260 ms). Switching with the tabs stuck puts the new list just under them (they stay stuck), the leaving one going from where it was; at rest nothing scrolls. A short list still leaves room to scroll the tabs to stuck.
 - Cards: 96 high, radius 24, gap 12, 12 padding: a 72 picture box at the left, standing 4 into the bottom padding, so it starts 16 from the card's top, level with the name, then name 16/21, detail 13/18 at 75%, price 16/20 ("Free" and the struck price beside it under the coupon). The picture is a bottle photo (square, the bottle cut off at its bottom, no shadow, as on the board), sized so the bottle's top meets the box's top and its bottom the box's bottom (the photo 86 square, its empty top standing above the box). Every item shows one of the five bottle photos as a stand-in: the five bottles their own, the others in turn through Coca-Cola, Lemonade, Iced tea, Water, Beer. The photos are fetched into the image cache shortly after launch.
 - Stepper, 110 × 40, at the right: − (40, glass), the count (30), + (40). At 0 only a white + with an ink icon; once there is one − and the count fade in and + cross-fades to glass (180 ms). Numbers tick 4 up or down in 180 ms. The list ends 108 above the nav (32 over the pill's top), with the pill shown or not.
 - White pill, 56 high, 20 above the nav (126 above the bottom), only with something in the order (opacity 200 ms, rise 8 in 320 ms): the count in an ink circle, "View order" ("Add to tab" with a tab open), the amount before tax with the coupon taken off ("Free" for $0); the tax shows from Your order on (owner, 15 Dec).
@@ -52,11 +52,22 @@ Under the title while a coupon is unused, 20 under it; not a button. One ticket 
 - From 32 under the header, 12 apart; the sums box 20 under the last line. Bigger phones keep the sizes; a third of the height beyond the 13 mini's (`roomY`) goes over the first line, the rest stays above the bottom stack (`yourOrderLayout.room`). Lines are the menu's card without the detail line: name, price, − n + with both buttons glass. Emptying the order glides back to the menu.
 - Money: Subtotal, Coupon (Coupons with two or more) if any, Sales tax, a line, Total (24/30). The same fade, gone 164 above the bottom.
 - The bottom stack is 12 apart: the button, the tile over it, the note or the refusal over the tile; the list's end keeps the same 74 over the stack's top whichever shows.
+- **Where it is brought** (owner, 28 Dec): over the card tile, "Bring it to" and "Where you’re playing", "Table 12" once a table is scanned, or "Not set yet" with nowhere to bring it (the button then says "Scan your table"). A tap opens Bring it to, the same sheet as the menu's pin; picking, or scanning a table from there, comes back to Your order. It is no step: the button places the order in as many taps as before. VoiceOver: "Bring it to: Table 12. Change". Its design is not picked yet, see below.
 - First order: "Opens a tab. Pay once, when you’re done." (bottom 184); a 64 tile (bottom 108) "Open a tab on / Visa 4242 ›" opens the cards; "Open tab · $X" (bottom 40). With no card yet the tile reads "Open a tab on / Add a card ›" and Open tab opens Add a card.
 - With a tab: the tile says "On your tab / Visa 4242" with the total after this order and opens Your tab; "Add to tab · $X". "Free" in place of $0.
 - Nowhere to bring it: the button says "Scan your table" and opens the scanner.
 - Busy: a spinner, about 1.1 s (600 ms when it is free).
 - Declined: "**Card declined.** Nothing was held. Try another card." in the note's place and a 2 px white ring on the tile; tapping the note opens the cards.
+
+#### Three designs for the place
+
+They wait for the owner's pick (OPEN: Where Your order is brought); the measurements above are without the place. A 1 2 3 under the title flips them, in development and demo mode only, and keeps the choice while the app runs; every other build shows 1. No new text style. The note, the refusal, the fade and the list's end all move up by what the stack grows.
+
+1. **Two tiles:** a tile like the card's, 12 over it. The stack grows 76.
+2. **One box:** the place and the card as two 48 rows in one box with a line between them, the label left and the value right. Grows 32. A declined card rings its row only.
+3. **Quiet line:** no box; a 44 high line over the card tile in the note's size (13/18, the place semibold), level with the note. Grows 32.
+
+After the pick: the winner's view moves out of `src/screens/order/place-designs/` (for 1, two `StackTile`s in `your-order.tsx`), its growth goes into `yourOrderLayout.fromBottom`, and the folder, `usePlaceDesign`, `<DesignSwitch>`, the OPEN entry and this section go.
 
 ## Sheets
 

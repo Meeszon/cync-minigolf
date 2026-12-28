@@ -420,6 +420,8 @@ export const en = {
       scan: 'Scan the code on your table',
       rescan: 'Scan again to change table',
       here: 'We bring it to this table',
+      notSet: 'Not set yet',
+      change: (place: string) => `Bring it to: ${place}. Change`,
     },
 
     scanner: {

@@ -18,6 +18,7 @@ export const yourOrderLayout = {
   moneyTop: orderRhythm.near - orderRhythm.item,
   money: orderSheetLayout.box,
   tileHeight: TILE_HEIGHT,
+  tile: { gap: 8, padLeft: 16, padRight: 14 },
   noteInset: 6,
   fromBottom: {
     button: BUTTON,

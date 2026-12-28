@@ -1,4 +1,7 @@
 import { t } from '@/copy';
+import type { OrderState } from '@/order/types';
+
+import type { TileView } from './your-order-view';
 
 export interface PlaceRow {
   place: 'hole' | 'table';
@@ -25,4 +28,11 @@ export function placeView(inRound: boolean, table: number | null) {
     rows: [row],
     close: table === null ? t().common.cancel : copy.done,
   };
+}
+
+export function placeTile({ table, round }: Pick<OrderState, 'table' | 'round'>): TileView {
+  const copy = t().order;
+  const words = copy.place;
+  const value = table !== null ? copy.table(table) : round ? words.hole : words.notSet;
+  return { label: words.bringTo, value, amount: null, said: words.change(value) };
 }
