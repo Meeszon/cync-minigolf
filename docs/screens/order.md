@@ -50,26 +50,23 @@ Under the title while a coupon is unused, 20 under it; not a button. One ticket 
 ### Your order
 
 - From 32 under the header, 12 apart; the sums box 20 under the last line. Bigger phones keep the sizes; a third of the height beyond the 13 mini's (`roomY`) goes over the first line, the rest stays above the bottom stack (`yourOrderLayout.room`). Lines are the menu's card without the detail line: name, price, − n + with both buttons glass. Emptying the order glides back to the menu.
-- Money: Subtotal, Coupon (Coupons with two or more) if any, Sales tax, a line, Total (24/30). The same fade, gone 164 above the bottom.
+- Money: Subtotal, Coupon (Coupons with two or more) if any, Sales tax, a line, Total (24/30). The same fade, gone 166 above the bottom (8 under the top of the tiles).
 - The bottom stack is 12 apart: the button, the place and the card side by side over it, and a refusal over those when there is one; the list's end keeps the same 74 over the stack's top, with a refusal or without.
-- **Where it is brought** (owner, 28 Dec): with the card, over the button: "Bring it to" and "Your hole", "Table 12" once a table is scanned, or "Not set yet" with nowhere to bring it (the button then says "Scan your table"). A tap opens Bring it to, the same sheet as the menu's pin; picking, or scanning a table from there, comes back to Your order. It is no step: the button places the order in as many taps as before. VoiceOver: "Bring it to: Table 12. Change". Its design is not picked yet, see below.
+- **Where it is brought** (owner, 28 Dec): with the card, over the button: "Bring it to" and "Your group", "Table 12" once a table is scanned, or "Not set yet" with nowhere to bring it (the button then says "Scan your table"). A tap opens Bring it to, the same sheet as the menu's pin; picking, or scanning a table from there, comes back to Your order. It is no step: the button places the order in as many taps as before. VoiceOver: "Bring it to: Table 12. Change". Its look is below.
 - First order: "Open tab on / Visa •••• 4242" (bottom 108) opens the cards; "Open tab · $X" (bottom 40). Nothing over them says that it opens a tab and is paid once (owner, 28 Dec); Help does. With no card yet it reads "Open tab on / Add a card" and Open tab opens Add a card.
 - With a tab: the card says "On your tab / Visa •••• 4242" and opens Your tab; "Add to tab · $X". "Free" in place of $0.
 - Nowhere to bring it: the button says "Scan your table" and opens the scanner.
 - Busy: a spinner, about 1.1 s (600 ms when it is free).
 - Declined: "**Card declined.** Nothing was held. Try another card." 12 over the stack and a 2 px white ring on the card; tapping the note opens the cards.
 
-#### Three designs for the place and the card
+#### The place and the card
 
-They stand side by side (owner, 28 Dec), the place left and the card right; which look is the owner's pick (OPEN: Where Your order is brought). A 1 2 3 under the title flips them, in development and demo mode only, and keeps the choice while the app runs; every other build shows 1. The refusal, the fade and the list's end follow the stack's height.
+Two glass tiles side by side (owner, 28 Dec), the place left and the card right (`order-tiles.tsx`, measurements in `yourOrderLayout.tile`). Glass (`stepperFill`) as the − and + of the lines, because dark boxes only hold information; the white button stays the one loud thing.
 
-The same in all three: a mark leads each side, then one line of value. The place has the sheet's flag ("Your hole") or map pin ("Table 12", "Not set yet"), the card its brand's mark and "•••• 4242", or a plus and "Add a card". The mark names the brand, so a Mastercard is no longer than a Visa. The tab's total after this order is not shown, only said by VoiceOver. No new text style. A declined card rings its own side only.
-
-1. **Marked tiles:** two glass tiles (`stepperFill`, as the − and + of the lines; dark boxes only hold information), 60 high, radius 20, 12 apart. A white 36 circle with the mark, as in the sheets the tiles open, dashed while there is no place or card; beside it the label ("Bring it to"; "Open tab on" or "On your tab") over the value. Padded 12 left, 8 from circle to words. The tightest, "Not set yet" on a 360 screen, keeps about 11 to the edge.
-2. **Split bar:** one glass pill, 56 high as the button under it, halved by a 24 line. Icon and value only, centred in each half, no labels. A press lights its half.
-3. **Open words:** no surface, 56 high. The label over mark, value and a small chevron down, centred in each half, a line between them.
-
-After the pick: the winner's view moves out of `src/screens/order/place-designs/`, its height goes into `yourOrderLayout.tileHeight` and `fromBottom`, and the folder, `usePlaceDesign`, `<DesignSwitch>`, the OPEN entry and this section go.
+- 66 high, radius 20, equal widths (159.5 on the 13 mini), 8 apart so they read as a pair. Inside: 14 left, a white 34 circle, 10 to the words, at least 8 right; 2 between label and value. The longest words keep 17 or more to the right edge on a 375 screen and 10 on a 360 one, at every venue.
+- The circle is the one in the sheets the tiles open, smaller: the flag ("Your group"), the map pin ("Table 12", "Not set yet"), the card's brand mark, or a plus ("Add a card"). It is dashed while there is no place or card.
+- One line each: the label ("Bring it to"; "Open tab on" or "On your tab") over the value. The mark names the brand, so the card is "•••• 4242" and a Mastercard is no longer than a Visa. The tab's total after this order is not shown, only said by VoiceOver.
+- A declined card rings its own tile only.
 
 ## Sheets
 

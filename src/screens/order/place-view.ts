@@ -34,7 +34,7 @@ export function placeTile({ table, round }: Pick<OrderState, 'table' | 'round'>)
   const copy = t().order;
   const words = copy.place;
   const atHole = table === null && round !== null;
-  const value = table !== null ? copy.table(table) : atHole ? words.yourHole : words.notSet;
+  const value = table !== null ? copy.table(table) : atHole ? words.yourGroup : words.notSet;
   return {
     label: words.bringTo,
     value,

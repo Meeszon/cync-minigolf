@@ -6,18 +6,12 @@ import { CentredGlyph } from '@/components/centred-glyph';
 import type { CardBrand } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
-interface CardMarkProps {
-  brand: CardBrand;
-  variant?: 'cardBrand' | 'orderNoteBold';
-  color?: string;
-}
-
-export function CardMark({ brand, variant = 'cardBrand', color }: CardMarkProps) {
+export function CardMark({ brand }: { brand: CardBrand }) {
   const copy = useCopy();
   const theme = useTheme();
   if (brand === 'visa') {
     return (
-      <CentredGlyph variant={variant} color={color ?? theme.colors.ink} style={styles.visa}>
+      <CentredGlyph variant="cardBrand" color={theme.colors.ink} style={styles.visa}>
         {copy.order.card.visaMark}
       </CentredGlyph>
     );

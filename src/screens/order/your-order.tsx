@@ -24,8 +24,7 @@ import { useTheme } from '@/theme/theme-provider';
 import { BusyButton } from './busy-button';
 import { ItemCard } from './item-card';
 import { Rule, SumRows, TotalRow } from './money-rows';
-import { DesignSwitch } from './place-designs/design-switch';
-import { usePlaceDesign } from './place-designs/place-designs';
+import { OrderTiles } from './order-tiles';
 import { placeTile } from './place-view';
 import { RefusedNote } from './refused-note';
 import { TickingNumber } from './ticking-number';
@@ -47,8 +46,7 @@ export function YourOrder({ onCards, onTab, onScan, onWhere, onPlaced, scrollY }
   const theme = useTheme();
   const { roomY } = useScreenSize();
   const top = useHeaderBottom() + layout.top + spread(roomY, layout.room).top;
-  const { Stack, taller } = usePlaceDesign();
-  const { bottom, side } = useEdges(taller);
+  const { bottom, side } = useEdges();
   const menu = useOrder(menuOf);
   const current = useOrder((s) => s);
   const filled = current.cart.length > 0;
@@ -108,7 +106,6 @@ export function YourOrder({ onCards, onTab, onScan, onWhere, onPlaced, scrollY }
             gap: layout.gap,
           }}
         >
-          <DesignSwitch top={top} />
           {view.lines.map((line) => (
             <ItemCard
               key={line.item}
@@ -146,8 +143,8 @@ export function YourOrder({ onCards, onTab, onScan, onWhere, onPlaced, scrollY }
           style={[side, { bottom: bottom('note') }]}
         />
       ) : null}
-      <View style={[side, { bottom: bottom('tile') }]}>
-        <Stack
+      <View style={[side, { bottom: bottom('tiles') }]}>
+        <OrderTiles
           place={placeTile(order)}
           card={cardTile(card, view.tabAfter)}
           cardRinged={refused === 'declined'}
@@ -167,14 +164,13 @@ export function YourOrder({ onCards, onTab, onScan, onWhere, onPlaced, scrollY }
   );
 }
 
-function useEdges(taller: number) {
+function useEdges() {
   const { layout: shared } = useTheme();
   const insets = useSafeAreaInsets();
   const { fromBottom, buttonAboveBar, buttonMin } = layout;
   const shift = Math.max(insets.bottom + buttonAboveBar, buttonMin) - fromBottom.button;
   return {
-    bottom: (part: keyof typeof fromBottom) =>
-      fromBottom[part] + shift + (part === 'button' || part === 'tile' ? 0 : taller),
+    bottom: (part: keyof typeof fromBottom) => fromBottom[part] + shift,
     side: { position: 'absolute', left: shared.screenInset, right: shared.screenInset } as const,
   };
 }

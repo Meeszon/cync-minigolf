@@ -171,8 +171,8 @@ describe('cardTile', () => {
 describe('placeTile', () => {
   it('says where the order goes, and to a screen reader that it can change', () => {
     expect(placeTile({ table: null, round: { hole: 3 } })).toMatchObject({
-      value: 'Your hole',
-      said: 'Bring it to: Your hole. Change',
+      value: 'Your group',
+      said: 'Bring it to: Your group. Change',
     });
     expect(placeTile({ table: 12, round: { hole: 3 } }).value).toBe('Table 12');
     expect(placeTile({ table: 12, round: null }).value).toBe('Table 12');
