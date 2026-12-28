@@ -49,7 +49,4 @@ export function cardLabel(card: PaymentCard): string {
   return copy.label(copy.brand[card.brand], card.last4);
 }
 
-export function cardShort(card: PaymentCard): string {
-  const copy = t().order.card;
-  return copy.short(copy.brand[card.brand], card.last4);
-}
+export const cardEnding = (card: PaymentCard): string => t().order.card.ending(card.last4);

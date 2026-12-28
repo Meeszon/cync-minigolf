@@ -343,10 +343,10 @@ export const en = {
 
     tile: {
       onTab: 'On your tab',
-      openOn: 'Open a tab on',
+      openOn: 'Open tab on',
       addCard: 'Add a card',
       onTabLabel: (card: string, after: string) => `On your tab, ${card}, ${after} with this order`,
-      openOnLabel: (card: string | null) => `Open a tab on ${card ?? 'a card you add'}`,
+      openOnLabel: (card: string | null) => `Open tab on ${card ?? 'a card you add'}`,
       tabHint: 'Opens your tab',
       cardsHint: 'Opens your cards',
     },
@@ -355,7 +355,7 @@ export const en = {
       brand: { visa: 'Visa', mastercard: 'Mastercard' },
       visaMark: 'VISA',
       label: (brand: string, last4: string) => `${brand} •••• ${last4}`,
-      short: (brand: string, last4: string) => `${brand} ${last4}`,
+      ending: (last4: string) => `•••• ${last4}`,
     },
 
     cards: {
@@ -416,6 +416,7 @@ export const en = {
       bringTo: 'Bring it to',
       yourTable: 'Your table',
       hole: 'Where you’re playing',
+      yourHole: 'Your hole',
       followBall: 'We follow your ball',
       atTable: 'At a table',
       scan: 'Scan the code on your table',

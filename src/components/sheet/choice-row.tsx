@@ -6,6 +6,7 @@ import { useTheme } from '@/theme/theme-provider';
 
 import { PressableScale } from '../buttons/pressable-scale';
 import { Icon } from '../icon';
+import { MarkCircle } from '../mark-circle';
 import { evenWhenReduced } from '../motion/easing';
 import { ThemedText } from '../themed-text';
 import { sheetPartsLayout } from './sheet-layout';
@@ -35,7 +36,6 @@ export function ChoiceRow({
 }: ChoiceRowProps) {
   const theme = useTheme();
   const choice = selected !== undefined;
-  const fill = dashed ? styles.dashed : { backgroundColor: theme.colors.primaryFill };
   return (
     <PressableScale
       press="none"
@@ -47,7 +47,7 @@ export function ChoiceRow({
       testID={testID}
       style={[styles.row, { height }]}
     >
-      <View style={[styles.circle, fill]}>{mark}</View>
+      <MarkCircle dashed={dashed}>{mark}</MarkCircle>
       <View style={styles.text}>
         <ThemedText variant="orderRowBold" numberOfLines={1}>
           {title}
@@ -90,18 +90,6 @@ const styles = StyleSheet.create({
     gap: layout.gap,
     paddingLeft: layout.padLeft,
     paddingRight: layout.padRight,
-  },
-  circle: {
-    width: layout.circle,
-    height: layout.circle,
-    borderRadius: layout.circle / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dashed: {
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: 'rgba(255,255,255,0.6)',
   },
   text: {
     flex: 1,

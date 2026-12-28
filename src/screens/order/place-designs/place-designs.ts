@@ -2,8 +2,9 @@ import type { ComponentType } from 'react';
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 
-import { ONE_BOX_TALLER, OneBox } from './one-box';
-import { SIDE_BY_SIDE_TALLER, SideBySide } from './side-by-side';
+import { MARKED_TILES_TALLER, MarkedTiles } from './marked-tiles';
+import { OPEN_WORDS_TALLER, OpenWords } from './open-words';
+import { SPLIT_BAR_TALLER, SplitBar } from './split-bar';
 import type { StackProps } from './stack-props';
 
 interface PlaceDesign {
@@ -13,8 +14,9 @@ interface PlaceDesign {
 
 // OPEN: Where Your order is brought
 export const placeDesigns: readonly PlaceDesign[] = [
-  { Stack: OneBox, taller: ONE_BOX_TALLER },
-  { Stack: SideBySide, taller: SIDE_BY_SIDE_TALLER },
+  { Stack: MarkedTiles, taller: MARKED_TILES_TALLER },
+  { Stack: SplitBar, taller: SPLIT_BAR_TALLER },
+  { Stack: OpenWords, taller: OPEN_WORDS_TALLER },
 ];
 
 export const designsCanSwitch = __DEV__ || process.env.EXPO_PUBLIC_DEMO === '1';
