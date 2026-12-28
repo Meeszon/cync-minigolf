@@ -56,24 +56,15 @@ describe('the leaderboard chart', () => {
     expect(board.flags[0].top).toBe(board.flags[1].top);
   });
 
-  it('lights every bar you beat and no other', () => {
+  it('lights only your own bar', () => {
     const view = leaderboardOf(field, [player('A', 47), player('B', 50, true)]);
     const { bars } = leaderboardLayout(view, 327, BOARD.height);
-    expect(bars.map((b) => b.lit)).toEqual(bars.map((_, k) => view.lo + k > 50));
+    expect(bars.flatMap((b, k) => (b.lit ? [view.lo + k] : []))).toEqual([50]);
   });
 
-  it('shows the lit bars when only one player was beaten, far out in the tail', () => {
-    const view = leaderboardOf(field, [player('A', 71, true), player('B', 72)]);
-    const { bars } = leaderboardLayout(view, 327, BOARD.minHeight);
-    const lit = bars.filter((b, k) => b.lit && view.bins[k] > 0);
-    expect(lit).toHaveLength(1);
-    expect(lit[0].height).toBeGreaterThanOrEqual(BOARD.minLit);
-  });
-
-  it('lights your own bar when you beat nobody', () => {
+  it('shows your bar far out in the tail', () => {
     const view = leaderboardOf(field, [player('A', 72, true)]);
     const { bars } = leaderboardLayout(view, 327, BOARD.minHeight);
-    expect(bars.flatMap((b, k) => (b.lit ? [view.lo + k] : []))).toEqual([72]);
     expect(bars[72 - view.lo].height).toBeGreaterThanOrEqual(BOARD.minLit);
   });
 
@@ -87,7 +78,7 @@ describe('the leaderboard chart', () => {
     };
     const others = [51, 52, 53, 54, 55].map((total, i) => player(`P${i}`, total));
     const view = leaderboardOf(wide, [player('Me', 56, true), ...others]);
-    const chart = chartHeightIn(513, 106);
+    const chart = chartHeightIn(513, 72);
     const { flags } = leaderboardLayout(view, 327, chart);
     const tops = flags.map((f) => f.top).sort((a, b) => a - b);
     const ballRadius = 14;

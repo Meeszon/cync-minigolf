@@ -101,13 +101,12 @@ export function leaderboardLayout(
   const lane = laneOver(placed);
   const room = Math.max(BOARD.minBars, height - lane);
   const most = Math.max(1, ...view.bins);
-  const own = kOf(view.about.total);
-  const isLit = (k: number) => (view.about.beaten > 0 ? k > own : k === own);
+  const lit = kOf(view.litTotal);
   const barHeights = view.bins.map((c, k) =>
-    Math.max(isLit(k) && c > 0 ? BOARD.minLit : 0, Math.round((c / most) * room * BOARD.barFill)),
+    Math.max(k === lit ? BOARD.minLit : 0, Math.round((c / most) * room * BOARD.barFill)),
   );
   const bars = barHeights.map((h, k) => ({
-    lit: isLit(k),
+    lit: k === lit,
     left: binX(k) + 1,
     width: bw - 2,
     height: h,

@@ -25,10 +25,10 @@ number comes from `gameState` and `fieldPlace` (`src/domain`).
 | The race: each line after every hole | `game.scores[ball].running[]` (new: `{ total, vsPar }` per course hole over the counted holes; a hole that does not count keeps the one before) |
 | The race's leader (the small crown) | lowest vs par at that point; ties go to the final place order |
 | The leaderboard's bars | `scoreField.totals` (new: the round service's `scoreField()`; the simulator makes one up per course and seed) |
-| A flag's place in the field ("You · 12th", "#1,284"), the heading's player count | `fieldPlace` and `fieldSize` over `fieldWith(field, the group's totals)`: the service's field leaves the group out, so the leaderboard adds it (place = 1 + players with fewer strokes, never past the count) |
+| A flag's place in the field ("You · 12th", "#1,284"), the player count | `fieldPlace` and `fieldSize` over `fieldWith(field, the group's totals)`: the service's field leaves the group out, so the leaderboard adds it (place = 1 + players with fewer strokes, never past the count) |
 | "You" | the ball this phone claimed (`claimedBall`) |
 | The full scorecard | `scoresView(game, round, SCORES_COPY)` (`components/scores/scores-view.ts`, Scores' grid) |
-| The leaderboard's heading, its lit bars | `leaderboardOf(…).about`: the claimed ball, else the group's best player; `fieldBeaten` counts the players with more strokes (a tie isn't a win), over the same field as the place, so place − 1 + ties + beaten = the player count |
+| The leaderboard's heading, its lit bar | The claimed ball, else the group's best player (`leaderboardOf`). `percentBeaten`: the players with more strokes (`fieldBeaten`; a tie isn't a win) as a share of the other players, `fieldSize` − 1 over the same field as the place. A whole number, at least 1% when anyone was beaten; 100% only when every other player was, else at most 99% |
 
 ## Layout
 
@@ -82,16 +82,14 @@ replaying the hole being played is bold and its neighbours make room.
 
 ### Leaderboard
 
-The heading is the result, in the step heading's style: "You beat 243 of 1,139 players". 8 under it, quiet (Lexend 400
-15/22), "Here, in the last 30 days". With no ball claimed it names the group's best player ("Kim beat 243 of 1,139
-players"; the first of them on a tie); for a player who beat nobody it is "1,139 players". It breaks only between its
-phrases (You / beat 243 / of 1,139 players; no-break spaces in the catalogue), so no number or last word stands alone: two
-lines at 375 and 360 wide, three with a long name.
+The heading is the result, in the step heading's style: "You beat 34%". 8 under it, quiet (Lexend 400 15/22), it reads
+on: "of players here in the last 30 days". With no ball claimed it names the group's best player ("Kim beat 34%"; the
+first of them on a tie). For a player who beat nobody it is "1,139 players" with "Here, in the last 30 days". Both are
+one line at 375 wide; a long name may wrap, only before "beat" (a no-break space in the catalogue holds the number).
 
 The chart: the field's totals as bars (26% white, radius 3 at the top), fewest strokes on the right, ±2.7 deviations
-wide with the tails in the end bars; a base line 34% white. Every bar the player in the heading beat is lit (66% white),
-their own (with its ties) not; a player who beat nobody has their own bar lit instead. A lit bar with players in it is
-at least 4 tall, so it shows in the tails too. Each total in the group is a flagstick (2 wide, 70% white)
+wide with the tails in the end bars; a base line 34% white. Only the bar of the player in the heading is lit
+(94% white), at least 4 tall so it shows in the tails too. Each total in the group is a flagstick (2 wide, 70% white)
 standing on its bar, its balls stacked on top (30 apart) and its place over them (Lexend 600 13).
 Flags step up so that no labels or balls touch, with at least 8 between a flag's label and the
 balls of the flag stepped over it (owner, 21 Dec: at 430 wide "#225" sat right under "You · #136"). Where that leaves

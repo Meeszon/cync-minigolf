@@ -15,20 +15,15 @@ interface LeaderboardFlag {
   players: ResultsPlayer[];
 }
 
-interface LeaderboardAbout {
-  total: number;
-  beaten: number;
-}
-
 export interface LeaderboardView {
   size: number;
   lo: number;
   hi: number;
   bins: number[];
   flags: LeaderboardFlag[];
-  about: LeaderboardAbout;
+  litTotal: number;
   heading: string;
-  period: string;
+  intro: string;
   accessibilityLabel: string;
 }
 
@@ -41,6 +36,11 @@ export function labelWidth(text: string): number {
     else w += 7.2;
   }
   return Math.ceil(w);
+}
+
+export function percentBeaten(beaten: number, others: number): number {
+  if (beaten === others) return 100;
+  return Math.min(99, Math.max(1, Math.round((beaten / others) * 100)));
 }
 
 export function leaderboardOf(
@@ -85,7 +85,7 @@ export function leaderboardOf(
 
   const who =
     players.find((p) => p.you) ?? players.reduce((best, p) => (p.total < best.total ? p : best));
-  const about = { total: who.total, beaten: fieldBeaten(field, who.total) };
+  const beaten = fieldBeaten(field, who.total);
   const said = players.map((p) =>
     words.player(p.name, p.total, words.place(fieldPlace(field, p.total)), size),
   );
@@ -95,12 +95,13 @@ export function leaderboardOf(
     hi,
     bins,
     flags,
-    about,
-    heading:
-      about.beaten > 0
-        ? words.result(who.you ? null : who.name, about.beaten, size)
-        : words.everyone(size),
-    period: words.period(field.days),
+    litTotal: who.total,
+    ...(beaten > 0
+      ? {
+          heading: words.result(who.you ? null : who.name, percentBeaten(beaten, size - 1)),
+          intro: words.ofPlayers(field.days),
+        }
+      : { heading: words.everyone(size), intro: words.period(field.days) }),
     accessibilityLabel: words.label(size, field.days, said),
   };
 }

@@ -1,4 +1,4 @@
-import { formatNumber, formatSigned, formatSignedDecimal } from '@/format/numbers';
+import { formatNumber, formatPercent, formatSigned, formatSignedDecimal } from '@/format/numbers';
 
 import { englishRules, pluralsOf } from './plural';
 
@@ -13,7 +13,7 @@ const listed = (items: readonly string[]) =>
     ? items.join('')
     : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
-const heldPlayers = (n: number) => plural(n, { one: '#\u00A0player', other: '#\u00A0players' });
+const players = (n: number) => plural(n, { one: '# player', other: '# players' });
 
 const freeDrinks = (n: number) => plural(n, { one: 'Free drink', other: '# free drinks' });
 const moreFree = (n: number) =>
@@ -578,17 +578,18 @@ export const en = {
     leaderboard: {
       place: (place: number) => (place <= 3 ? nth(place) : `#${formatNumber(place)}`),
       flag: (place: string, you: boolean) => `${you ? 'You · ' : ''}${place}`,
-      result: (name: string | null, beaten: number, size: number) =>
-        `${name ?? 'You'} beat\u00A0${formatNumber(beaten)} of\u00A0${heldPlayers(size)}`,
-      everyone: heldPlayers,
+      result: (name: string | null, percent: number) =>
+        `${name ?? 'You'} beat\u00A0${formatPercent(percent)}`,
+      ofPlayers: (days: number) => `of players here in the last ${days} days`,
+      everyone: players,
       period: (days: number) => `Here, in the last ${days} days`,
       worse: 'More strokes',
       better: 'Fewer strokes',
       strokes,
       player: (name: string, total: number, place: string, size: number) =>
         `${name}: ${strokes(total)}, ${place} of ${formatNumber(size)}`,
-      label: (size: number, days: number, players: string[]) =>
-        `Total strokes of ${plural(size, { one: '# player', other: '# players' })} here in the last ${days} days. Fewer is better. ${players.join('; ')}.`,
+      label: (size: number, days: number, said: string[]) =>
+        `Total strokes of ${players(size)} here in the last ${days} days. Fewer is better. ${said.join('; ')}.`,
     },
 
     close: {
