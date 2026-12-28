@@ -169,7 +169,7 @@ export function PickBallScreen({
             pickStyle,
           ]}
         >
-          <TitleBlock title={copy.pickBall.heading} line={copy.pickBall.line} />
+          <TitleBlock title={copy.pickBall.heading} line={copy.pickBall.line} noLoneWord />
         </Animated.View>
 
         <SeatGrid

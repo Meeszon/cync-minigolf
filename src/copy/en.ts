@@ -165,8 +165,8 @@ export const en = {
 
   pickBall: {
     title: { pick: 'Your ball', name: 'Your name', group: 'Your group' },
-    heading: 'Pick your ball',
-    line: 'Tap the ball in your hand, by logo color.',
+    heading: 'Which ball is yours?',
+    line: 'Match the logo color on your ball.',
     balls: 'Balls in this round',
     confirm: 'This is my ball',
     continue: 'Continue',
@@ -191,7 +191,7 @@ export const en = {
       `Your ball, with a ${colorName.toLowerCase()} ${venue} logo`,
     name: {
       title: 'What’s your name?',
-      line: 'It shows on your scoreboard and the venue’s leaderboards.',
+      line: 'Other visitors can see your name.',
       placeholder: 'Your name',
     },
   },
