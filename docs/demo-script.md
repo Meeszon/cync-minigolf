@@ -27,7 +27,7 @@ Decisions behind this script: the wayfinder map [The market demo on 21 January 2
 
 ## A visitor
 
-A round has as many balls as the console's **Players** picker says, 2 to 6; it starts at 4. PAR is the default venue.
+A round has as many balls as the row of numbers under the venues on the console says, 2 to 6; it starts at 4. PAR is the default venue.
 
 1. **Join.** The visitor scans the receipt on the laptop with the iPhone's Camera, or types its 4-digit code. Then Join → Pick your ball → their own name → Your group. The other balls keep their colours as names. When there is a queue, press **Skip to round** and hand over the phone mid-hole.
 2. **Play.** Either the visitor holds the phone and putts, or the owner shows it to them. The console is in manual mode: the keys move the ball that's up.

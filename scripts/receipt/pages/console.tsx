@@ -180,27 +180,22 @@ function Console({ venues, players, defaultPlayers, linkPath }: ConsoleData) {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <div className="col-span-2 flex items-center gap-3">
-          <span id="players-label" className="text-sm text-muted-foreground">
-            Players
-          </span>
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            aria-labelledby="players-label"
-            className="flex-1"
-            value={String(playerCount)}
-            onValueChange={(picked) => {
-              if (picked) setPlayerCount(Number(picked));
-            }}
-          >
-            {players.map((count) => (
-              <ToggleGroupItem key={count} value={String(count)} className="h-11 flex-1">
-                {count}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          aria-label="Players"
+          className="col-span-2 w-full"
+          value={String(playerCount)}
+          onValueChange={(picked) => {
+            if (picked) setPlayerCount(Number(picked));
+          }}
+        >
+          {players.map((count) => (
+            <ToggleGroupItem key={count} value={String(count)} className="h-11 flex-1">
+              {count}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
         <Button
           className="h-11"
           disabled={!can('nextVisitor')}
