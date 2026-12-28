@@ -33,6 +33,13 @@ export function placeView(inRound: boolean, table: number | null) {
 export function placeTile({ table, round }: Pick<OrderState, 'table' | 'round'>): TileView {
   const copy = t().order;
   const words = copy.place;
-  const value = table !== null ? copy.table(table) : round ? words.hole : words.notSet;
-  return { label: words.bringTo, value, amount: null, said: words.change(value) };
+  const atHole = table === null && round !== null;
+  const value = table !== null ? copy.table(table) : atHole ? words.yourHole : words.notSet;
+  return {
+    label: words.bringTo,
+    value,
+    mark: { icon: atHole ? 'flag' : 'mapPin' },
+    empty: table === null && !atHole,
+    said: words.change(value),
+  };
 }

@@ -7,7 +7,7 @@ import { placeTile, placeView } from './place-view';
 import { receiptView } from './receipt-view';
 import { refusedCopy } from './refused-view';
 import { allLines, closedView, closingView, tabGroups, tipOptions } from './tab-view';
-import { yourOrderView } from './your-order-view';
+import { cardTile, yourOrderView } from './your-order-view';
 
 const card = { id: 'c', brand: 'visa', last4: '4242', expires: '08/28' } as const;
 const at = (h: number, m: number) => new Date(2026, 11, 8, h, m).getTime();
@@ -158,11 +158,21 @@ describe('placeView', () => {
   });
 });
 
+describe('cardTile', () => {
+  it('shows the card alone and says the tab after this order', () => {
+    expect(cardTile(card, '$48.88')).toMatchObject({
+      label: 'On your tab',
+      value: '•••• 4242',
+      said: 'On your tab, Visa •••• 4242, $48.88 with this order',
+    });
+  });
+});
+
 describe('placeTile', () => {
   it('says where the order goes, and to a screen reader that it can change', () => {
     expect(placeTile({ table: null, round: { hole: 3 } })).toMatchObject({
-      value: 'Where you’re playing',
-      said: 'Bring it to: Where you’re playing. Change',
+      value: 'Your hole',
+      said: 'Bring it to: Your hole. Change',
     });
     expect(placeTile({ table: 12, round: { hole: 3 } }).value).toBe('Table 12');
     expect(placeTile({ table: 12, round: null }).value).toBe('Table 12');
