@@ -5,13 +5,13 @@ The intro everyone sees after scanning the receipt's QR: a standalone static pag
 It loads none of the app. DECISIONS › The playthrough on the iPhone 13 mini has the why (and The
 receipt link page without the app, why it is static).
 
-The design is an exact copy of Runbuds' "How it works" (owner, 28 Dec): only the ground, the pictures
-and the words are ours. Reference: https://mobbin.com/screens/b7557394-bd81-414d-b6ee-fcf529fad7af,
+The design is an exact copy of Runbuds' "How it works" (owner, 28 Dec): only the ground, the type,
+the pictures and the words are ours. Reference: https://mobbin.com/screens/b7557394-bd81-414d-b6ee-fcf529fad7af,
 393 × 852; its motion is in that flow's Video tab, 6.6 to 14.9 s.
 
 ## What it shows
 
-"How it works", "No app to install", the steps, each with a picture, and one white Start playing
+"How it works", "Setup takes 1-2 min", the steps, each with a picture, and one white Start playing
 button. The venue's mark is on the ball in the second picture:
 
 1. Choose your course (only at a venue with a course picker: PAR)
@@ -45,26 +45,30 @@ fills it for the code's venue (its first digit) from `src/venue/looks.ts`:
 - `venue-look`: the ground, its top colour and the ink, as JSON; and `theme-color`.
 - `course-picker`: `false` takes the course step out.
 - the `#mark` symbol, which the ball and the third course card draw.
+- the `venue-type` style: the venue's font faces, and the size, line height and tracking of each part
+  (`scripts/receipt/link-type.ts`).
 
 On a real host nothing is filled in, so the static page is PAR's: four steps, with PAR's ground, ink
-and mark, copied by hand from `looks.ts` (when they change, change the page too). Its ground is then
+and mark, copied by hand from `looks.ts`, and its type from `link-type.ts` (when they change, change
+the page too; a test compares the type). Its ground is then
 the one the app last showed (`page.ground` in localStorage), if any. A build for another venue has to
-fill in the same three things.
+fill in the same four things.
 
 ## Measurements
 
-Read from the reference's pixels at 3×, in points. The page matches each within 1.
+Read from the reference's pixels at 3×, in points. The page matches each within 1, but for the type.
 
-- **Type:** Clash Display at every venue, tracking 0, line height 1.14. Title 600 at 36, line under it
-  400 at 20, steps 500 at 24, button 500 at 24, badge 600 at 18.5. All white; the button label is the
-  venue's ink, the badge and the plus the ground's bottom colour.
+- **Type:** the venue's own (Type, below), sized to look as big and as heavy as the reference's Clash
+  Display. All white; the button label is the venue's ink, the badge and the plus the ground's bottom
+  colour. The badge is 18.5 in the face the venue sets its figures in (`--type`).
 - **Header:** centred. The title's box starts 24.4 under the safe area; 25 between title and line.
 - **Steps:** side margins 30. Pictures are centred 68 from the left edge, words start at 132. A row is at
   least 52 high, 30 apart, picture and words centred on each other. The free height is split 114 above
   the list to 128 under it.
 - **Button:** 60 high, full width, 47 above the bottom edge, ends with iOS's smoothed corners. No shadow.
-- **Continue in browser:** 400 at 20 in the 47 under the button, 44 high. Not in the reference.
+- **Continue in browser:** like the line under the title, in the 47 under the button, 44 high. Not in the reference.
 - Lines break evenly (`text-wrap: balance`), so no word stands alone; the reference breaks greedily.
+  "we count" stays together.
 
 The pictures keep the reference's sizes, places and motion, with golf subjects:
 
@@ -76,15 +80,36 @@ The pictures keep the reference's sizes, places and motion, with golf subjects:
 - **Drinks** (its track): five lines, 45.5 × 65, 2.7 above the row's middle; a 27 hole and a 36 × 38 drink
   ride the middle line, opposite each other.
 
-Clash Display comes from Fontshare's stylesheet (`api.fontshare.com`), not from this repo (OPEN: Clash
-Display on the receipt link page). Without it the page uses Lexend 600 from `public/fonts/`, a Latin
-subset (`python -m fontTools.subset` of the `@expo-google-fonts` file with the Google Fonts Latin range,
-`--flavor=woff2`; needs `brotli`).
+## Type
+
+Each part is set in the role the app gives such text: the title in the display face, the line and the
+steps in body, the button in label. Weights are the ones whose stems are closest to the reference's
+(5.4 in the title, 2.6 in steps and button). Sizes sit between the same x-height and the same line
+width.
+
+| | Title | Line | Steps | Button |
+| --- | --- | --- | --- | --- |
+| Reference (Clash Display) | 600 at 36 | 400 at 20 | 500 at 24 | 500 at 24 |
+| PAR, CYNC | Unbounded SemiBold 30, tracking -0.016 em | Lexend Regular 19 | Lexend Medium 22.5 | Unbounded Regular 20 |
+| Sand Valley | DM Serif Display 38 | Hanken Grotesk Regular 20 | Hanken Grotesk SemiBold 24 | Rubik Medium 23 |
+| Tap Ins | New Kansas SemiBold 34, tracking 0.035 em | Area Bold 18.5 | Area Extrabold 22 | Area Extrabold 22, tracking 0.025 em |
+| Tap Ins, no licensed files | Fraunces SemiBold 34, tracking 0.035 em | Hanken Grotesk Bold 20 | Hanken Grotesk ExtraBold 24 | Hanken Grotesk ExtraBold 24, tracking 0.025 em |
+
+Line heights are the reference's in points at every venue (41, 23, 27.4, 27.4), so the rows never move.
+New Kansas sits high in its line, so its title is 3 lower. Area's trial has no comma, ’ or +: Hanken
+Grotesk ExtraBold draws them.
+
+The page loads only its venue's faces, all from its own server. The open ones are Latin subsets in
+`public/fonts/` (`python -m fontTools.subset` of the `@expo-google-fonts` file with the Google Fonts
+Latin range, `--layout-features='*' --flavor=woff2`; needs `brotli`). The licensed ones are never
+committed: `npm run receipt` serves them from `assets/fonts/licensed/` when all of them are there (OPEN:
+Licensed fonts in EAS builds). Without its fonts the page uses the system's, at the same sizes, and
+still fits.
 
 ## Room
 
 With four steps it fits 375 × 628 without scrolling: the iPhone 13 mini in Safari with its bars
-showing. Only the free height above and under the list gives way there, to 34 and 37. On a shorter
+showing. Only the free height above and under the list gives way there, to 35 and 38. On a shorter
 screen the page scrolls. Wider than a phone, the content stays 333 wide.
 
 ## Safari's bars

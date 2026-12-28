@@ -1,12 +1,14 @@
 import type { VenueId } from '../../src/venue/types';
 import { linkLook } from './demo-venues';
 import { escapeHtml } from './html';
+import { linkTypeCss } from './link-type';
 
 interface LinkPage {
   clip: string;
   web: string;
   query: string;
   venue: VenueId | null;
+  licensedFaces: readonly string[];
 }
 
 function swap(page: string, part: RegExp, replacement: string): string {
@@ -22,7 +24,10 @@ function fillMeta(page: string, name: string, value: string): string {
   );
 }
 
-export function fillLinkPage(html: string, { clip, web, query, venue }: LinkPage): string {
+export function fillLinkPage(
+  html: string,
+  { clip, web, query, venue, licensedFaces }: LinkPage,
+): string {
   let page = fillMeta(html, 'app-clip-url', clip);
   page = fillMeta(page, 'web-app', web);
   page = fillMeta(page, 'link-query', query);
@@ -31,5 +36,10 @@ export function fillLinkPage(html: string, { clip, web, query, venue }: LinkPage
   page = fillMeta(page, 'venue-look', JSON.stringify(ground));
   page = fillMeta(page, 'course-picker', String(coursePicker));
   page = fillMeta(page, 'theme-color', ground.top);
+  page = swap(
+    page,
+    /<style id="venue-type">[\s\S]*?<\/style>/,
+    `<style id="venue-type">\n${linkTypeCss(venue, licensedFaces)}\n</style>`,
+  );
   return swap(page, /<symbol id="mark"[\s\S]*?<\/symbol>/, mark);
 }

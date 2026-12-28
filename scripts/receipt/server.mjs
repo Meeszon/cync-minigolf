@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +16,7 @@ import {
   receiptLook,
   VENUE_CHOICES,
 } from './demo-venues.ts';
+import licensedFonts from '../licensed-fonts.js';
 import { fillLinkPage } from './link-page.ts';
 import { lanHost, metroFinder } from './network.mjs';
 import { openPhoneLog } from './phone-log-file.mjs';
@@ -64,8 +66,24 @@ const PUBLIC_FILES = {
   '/favicon.svg': 'image/svg+xml',
   '/course-fern.webp': 'image/webp',
   '/course-slate.webp': 'image/webp',
-  '/fonts/lexend-600-latin.woff2': 'font/woff2',
 };
+const OPEN_FONT = /^\/fonts\/[a-z0-9-]+\.woff2$/;
+
+const LICENSED = new URL('../../assets/fonts/licensed/', import.meta.url);
+const licensedFiles = new Map(
+  licensedFonts.licensedFontFiles
+    .map((file) => [licensedFonts.faceName(file), new URL(file, LICENSED)])
+    .filter(([, file]) => existsSync(file)),
+);
+const LICENSED_FONT = /^\/fonts\/licensed\/([A-Za-z-]+)\.otf$/;
+
+function publicFile(pathname) {
+  const licensed = licensedFiles.get(pathname.match(LICENSED_FONT)?.[1]);
+  if (licensed) return { file: licensed, type: 'font/otf' };
+  const type = OPEN_FONT.test(pathname) ? 'font/woff2' : PUBLIC_FILES[pathname];
+  const file = new URL(`.${pathname}`, PUBLIC);
+  return type && existsSync(file) ? { file, type } : null;
+}
 
 // The receipt link page as a host serves it, sending on to Metro: Expo Go stands in for the App Clip.
 async function linkPage(metroPort, code) {
@@ -75,6 +93,7 @@ async function linkPage(metroPort, code) {
     web: metroOrigin(metroPort),
     query: consoleQuery,
     venue: isCode(code) ? venueOfCode(code) : null,
+    licensedFaces: [...licensedFiles.keys()],
   });
 }
 
@@ -112,10 +131,10 @@ const server = createServer(async (request, response) => {
       response.writeHead(200, { 'Content-Type': asset.type, 'Cache-Control': 'no-store' });
       return response.end(asset.body);
     }
-    const type = PUBLIC_FILES[url.pathname];
-    if (type) {
-      const file = await readFile(new URL(`.${url.pathname}`, PUBLIC));
-      response.writeHead(200, { 'Content-Type': type });
+    const known = publicFile(url.pathname);
+    if (known) {
+      const file = await readFile(known.file);
+      response.writeHead(200, { 'Content-Type': known.type });
       return response.end(file);
     }
     return send(response, 404, 'Not found');
