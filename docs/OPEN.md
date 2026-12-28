@@ -21,6 +21,7 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 - **Tap Ins logo** (venue): no clean source file; the artwork is traced from the App walkthrough.
 - **Sand Valley logo** (venue): the mark is the SV monogram of the site's own logo (`SandValley_Logo_Registered.svg`) in one colour, without the ® marks. Confirm the venue allows that use on balls and in the app, or get an official one-colour mark.
 - **Features per venue** (venue): Order, the coupon and Stats are on for every venue. Does any venue go without one?
+- **Venue sheet words** (venue): the sheet behind the header's mark will hold a line about each venue and its website, drafted by us. Each venue confirms its own.
 - **Venue app names** (venue): assumed "CYNC Minigolf", "PAR Minigolf", "Tap Ins at the Greenhouse" (the walkthrough's share text) and "Sand Valley". Confirm for the store listings.
 - **Stroke cap per venue** (venue, backend): 15 for every venue for now; each venue should set its own in its dashboard, and the round's data would carry it.
 
@@ -35,6 +36,7 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 
 ## Join a round, Pick your ball, Your name, Your group
 
+- **Rude names** (venue, backend): names show on the venue's leaderboards for every guest. The app checks only their characters and length. Who filters or removes a rude one?
 - **Join's header while typing** (designer): not designed. Built: the top left is a chevron back (owner, 7 Dec), fading in while typing; Help stays top right in both states (owner, 8 Dec). Confirm.
 - **QR contents** (designer of the receipt, backend): not decided. The app takes the last run of exactly 4 digits in the QR, so a bare code and a link with the code both work.
 
