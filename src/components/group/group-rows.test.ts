@@ -81,6 +81,11 @@ describe('naming an open seat', () => {
     expect(commitName('Bob', 'blue', rows)).toEqual({ type: 'keep' });
   });
 
+  it('refuses a name that is too short', () => {
+    expect(commitName('P.', 'orange', rows)).toEqual({ type: 'refuse' });
+    expect(commitName('J', 'pink', rows)).toEqual({ type: 'refuse' });
+  });
+
   it('allows a name another player has', () => {
     expect(commitName('Mike', 'orange', rows)).toEqual({ type: 'send', name: 'Mike' });
   });

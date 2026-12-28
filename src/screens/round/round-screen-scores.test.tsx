@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 describe('RoundScreen before the round', () => {
-  it('has no Scores tab: the right tab opens Course stats, and the rows take no tap', async () => {
+  it('has no Scores tab: the right tab opens Stats, and the rows take no tap', async () => {
     const onStats = jest.fn();
     const { store } = await setup({ ballCount: 2 });
     await render(<Connected store={store} onStats={onStats} />, { wrapper: providersFor() });

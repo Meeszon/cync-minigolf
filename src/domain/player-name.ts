@@ -1,9 +1,35 @@
 import { LOCALE } from '@/format/locale';
 
-export const NAME_MAX_LENGTH = 12;
+const MAX_LENGTH = 12;
+const MIN_LETTERS = 2;
+
+const LETTER = /\p{L}/gu;
+const ALLOWED = /\p{L}(?:(?![\uFE00-\uFE0F])[\p{Mn}\p{Mc}])*|[\p{Nd} .'‘’\-‐‑]/gu;
+const WHOLE_NAME_IN_ONE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}가-힣]/u;
+
+export type NameProblem = 'empty' | 'tooShort';
+
+export function typedName(text: string): string {
+  const characters = text.normalize('NFC').replace(/\s/g, ' ').match(ALLOWED) ?? [];
+  let name = '';
+  let length = 0;
+  for (const character of characters) {
+    length += Array.from(character).length;
+    if (length > MAX_LENGTH) break;
+    name += character;
+  }
+  return name;
+}
 
 export function cleanName(typed: string): string {
-  return typed.trim().slice(0, NAME_MAX_LENGTH).trim();
+  return typedName(typed.trim()).trim();
+}
+
+export function nameProblem(typed: string): NameProblem | null {
+  const name = cleanName(typed);
+  if (name === '') return 'empty';
+  const letters = name.match(LETTER)?.length ?? 0;
+  return letters >= MIN_LETTERS || WHOLE_NAME_IN_ONE.test(name) ? null : 'tooShort';
 }
 
 export function initialOf(name: string): string {

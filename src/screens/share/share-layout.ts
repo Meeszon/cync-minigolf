@@ -10,7 +10,7 @@ export const SHARE = {
   },
   dotsGap: 22,
   dotsRoom: 32,
-  dot: { size: 7, hit: 20, gap: 8, off: 0.4 },
+  dot: { size: 7, hit: 20, gap: 4, off: 0.4 },
   ctaBottom: 20,
   swipe: {
     slop: 6,

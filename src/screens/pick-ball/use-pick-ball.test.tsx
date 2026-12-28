@@ -134,7 +134,15 @@ describe('usePickBall', () => {
     await act(() => result.current.continueOn());
     expect(props.nameBall).not.toHaveBeenCalled();
     expect(props.hero.toSeat).not.toHaveBeenCalled();
-    expect(result.current.state).toMatchObject({ phase: 'name', nameError: true, shakeCount: 1 });
+    expect(result.current.state).toMatchObject({
+      phase: 'name',
+      nameError: 'empty',
+      shakeCount: 1,
+    });
+    await act(() => result.current.typeName('P.'));
+    await act(() => result.current.continueOn());
+    expect(props.nameBall).not.toHaveBeenCalled();
+    expect(result.current.state).toMatchObject({ phase: 'name', nameError: 'tooShort' });
   });
 
   it('sends a typed name trimmed', async () => {

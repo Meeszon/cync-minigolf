@@ -30,6 +30,7 @@ async function setup(result: SendResult = { ok: true }) {
     toast: { show: jest.fn(), hide: jest.fn() },
     rules: undefined as NamingRules | undefined,
     unreachable: "Couldn't reach the round.",
+    tooShort: 'Use at least 2 letters.',
   };
   const hook = await renderHook((p: typeof props) => useGroupNames(p), { initialProps: props });
   return { ...hook, props };
@@ -73,6 +74,21 @@ describe('useGroupNames', () => {
     });
     expect(ok).toBe(false);
     expect(props.toast.show).toHaveBeenCalledWith(props.unreachable);
+  });
+
+  it('holds back joining while a typed name is too short, and keeps it in its field', async () => {
+    const { result, props } = await setup();
+    await act(() => result.current.type('red', 'P.'));
+    await act(async () => result.current.blur('red'));
+    expect(result.current.valueOf(props.rows[1])).toBe('P.');
+    expect(result.current.refused).toBe(true);
+    let ok = true;
+    await act(async () => {
+      ok = await result.current.flush();
+    });
+    expect(ok).toBe(false);
+    expect(props.nameBall).not.toHaveBeenCalled();
+    expect(props.toast.show).toHaveBeenCalledWith(props.tooShort);
   });
 
   it('drops what was typed in a seat a friend claims meanwhile', async () => {

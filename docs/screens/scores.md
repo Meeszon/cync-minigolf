@@ -109,7 +109,7 @@ CSS ease-out (DECISIONS › The Ring nav).
 
 ### 1. Hole ⇄ Scores (only once the round is on)
 
-Before the round starts the right tab is Stats, which opens Course stats over the round (owner,
+Before the round starts the right tab is Stats, which opens Stats over the round (owner,
 15 Dec, docs/screens/stats.md); as the round starts it cross-fades to Scores. Once on, the Scores tab
 opens Scores and the centre goes back to the hole. With the hole picker open, the Scores tab closes
 it first (sending what was changed, docs/screens/fix-score.md). Scores opens on the same scroll
@@ -168,7 +168,7 @@ hole 1 in differs from the group order (`turnOrder`).
 
 ### 7. A fixed score
 
-A 4 px dot in the tile's top right corner (3 in), in the tile's text colour.
+A 4 px dot in the tile's top right corner (4 in), in the tile's text colour.
 
 ### 8. A hole in one
 

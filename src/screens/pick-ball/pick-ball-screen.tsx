@@ -18,7 +18,7 @@ import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header
 import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
 import { TitleBlock } from '@/components/screen/title-block';
 import { Toast, useToast } from '@/components/toast';
-import { cleanName, type BallId, type Player } from '@/domain';
+import { nameProblem, type BallId, type Player } from '@/domain';
 import type { SendResult } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -28,6 +28,7 @@ import {
   isAway,
   isGrouping,
   isNaming,
+  nameProblemMessage,
   pageHelp,
   pageTitle,
   startingState,
@@ -99,6 +100,7 @@ export function PickBallScreen({
     nameBall,
     toast,
     unreachable: copy.error.unreachable,
+    tooShort: copy.group.tooShort,
   });
   const help = useHelpSheet();
 
@@ -138,10 +140,12 @@ export function PickBallScreen({
   const keyboard = useKeyboardLift({
     nameTop,
     ballRoom: heroSpots.name.y - heroSpots.name.size / 2 - headerBottom - theme.spacing.xs,
-    errorShown: flow.state.nameError,
+    errorShown: flow.state.nameError !== null,
     heroLift,
   });
-  const typed = cleanName(name);
+  const problem = nameProblem(name);
+  const problemHint = problem ? nameProblemMessage(problem) : undefined;
+  const refusedHint = names.refused ? copy.group.tooShort : undefined;
 
   return (
     <Screen testID="pick-ball-screen">
@@ -235,8 +239,8 @@ export function PickBallScreen({
                 ? () => void flow.continueOn()
                 : () => void flow.confirm()
           }
-          dimmed={grouping ? false : away ? typed === '' : !flow.picked}
-          accessibilityHint={away && !grouping && typed === '' ? copy.pickBall.noName : undefined}
+          dimmed={grouping ? names.refused : away ? problem !== null : !flow.picked}
+          accessibilityHint={grouping ? refusedHint : away ? problemHint : undefined}
           testID="pick-ball-button"
           style={[
             styles.absolute,

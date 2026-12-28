@@ -78,6 +78,17 @@ describe('Your group during the round', () => {
     expect(field(you, true)!.props.value).toBe('');
   });
 
+  it('goes back to the old name when the new one is too short', async () => {
+    const { store, round } = await setup();
+    const you = round.balls[0];
+    const input = field(you, true)!;
+    await act(async () => fireEvent.changeText(input, 'S😀'));
+    expect(field(you, true)!.props.value).toBe('S');
+    await act(async () => fireEvent(input, 'blur'));
+    expect(nameOf(store, you.id)).toBe('Sam');
+    expect(field(you, true)!.props.value).toBe('Sam');
+  });
+
   it('turns an open seat into a locked row when a phone joins live', async () => {
     const { simulator, round } = await setup();
     const seat = round.balls[1];

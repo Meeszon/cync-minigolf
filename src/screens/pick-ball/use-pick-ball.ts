@@ -5,12 +5,13 @@ import { t } from '@/copy';
 import { announce } from '@/components/announce';
 import { SEAT } from '@/components/ball/motions';
 import { haptics, useTimeline } from '@/components/motion';
-import { cleanName, type BallId, type Player } from '@/domain';
+import { cleanName, nameProblem, type BallId, type Player } from '@/domain';
 import type { SendResult } from '@/round';
 
 import {
   claimRefusedMessage,
   nameForField,
+  nameProblemMessage,
   pickedBall,
   pickReducer,
   takenMessage,
@@ -187,10 +188,11 @@ export function usePickBall({
   const continueOn = useCallback(async () => {
     const ball = pickedBall(round.current.seats, current.current.selected);
     if (!ball || current.current.phase !== 'name') return;
-    if (cleanName(current.current.name) === '') {
-      send({ type: 'noName' });
+    const problem = nameProblem(current.current.name);
+    if (problem) {
+      send({ type: 'refuseName', problem });
       haptics.error();
-      announce(t().pickBall.noName);
+      announce(nameProblemMessage(problem));
       return;
     }
     if (!send({ type: 'save' })) return;

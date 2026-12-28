@@ -136,6 +136,7 @@ export const en = {
     you: 'You',
     joinedTag: (named: boolean) => (named ? 'Joined' : 'Joining'),
     fieldLabel: seatLabel,
+    tooShort: 'Use at least 2 letters.',
     join: {
       title: 'Who’s playing?',
       line: 'Add a name to every open ball.',
@@ -165,7 +166,7 @@ export const en = {
   pickBall: {
     title: { pick: 'Your ball', name: 'Your name', group: 'Your group' },
     heading: 'Pick your ball',
-    line: 'Match your ball’s logo color.',
+    line: 'Tap the ball in your hand, by logo color.',
     balls: 'Balls in this round',
     confirm: 'This is my ball',
     continue: 'Continue',
@@ -190,7 +191,7 @@ export const en = {
       `Your ball, with a ${colorName.toLowerCase()} ${venue} logo`,
     name: {
       title: 'What’s your name?',
-      line: 'Your group sees it on the scoreboard.',
+      line: 'It shows on your scoreboard and the venue’s leaderboards.',
       placeholder: 'Your name',
     },
   },
@@ -640,7 +641,7 @@ export const en = {
   },
 
   stats: {
-    title: 'Course stats',
+    title: 'Leaderboard',
     periods: { today: 'Today', week: 'Week', month: 'Month' },
     periodSwitch: 'Period',
     coursePicker: 'Courses',
