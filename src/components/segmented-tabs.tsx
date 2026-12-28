@@ -126,7 +126,7 @@ export function SegmentedTabs<T extends string>({
 
 function TabLabel({ color, children }: { color: string; children: string }) {
   return (
-    <ThemedText variant="caps" color={color} numberOfLines={1} allowFontScaling={false}>
+    <ThemedText variant="orderLineName" color={color} numberOfLines={1} allowFontScaling={false}>
       {children}
     </ThemedText>
   );
