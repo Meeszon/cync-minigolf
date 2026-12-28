@@ -1,4 +1,4 @@
-import { Text, type TextProps } from 'react-native';
+import { Platform, Text, type TextProps, type TextStyle } from 'react-native';
 
 import { useTheme } from '@/theme/theme-provider';
 import type { TextVariant } from '@/theme/typography';
@@ -6,11 +6,29 @@ import type { TextVariant } from '@/theme/typography';
 interface ThemedTextProps extends TextProps {
   variant: TextVariant;
   color?: string;
+  noLoneWord?: boolean;
 }
 
-export function ThemedText({ variant, color, style, ...props }: ThemedTextProps) {
+export function ThemedText({
+  variant,
+  color,
+  noLoneWord = false,
+  style,
+  ...props
+}: ThemedTextProps) {
   const theme = useTheme();
   return (
-    <Text style={[theme.text[variant], { color: color ?? theme.colors.text }, style]} {...props} />
+    <Text
+      lineBreakStrategyIOS={noLoneWord ? 'push-out' : undefined}
+      style={[
+        theme.text[variant],
+        { color: color ?? theme.colors.text },
+        noLoneWord && webBalance,
+        style,
+      ]}
+      {...props}
+    />
   );
 }
+
+const webBalance = Platform.OS === 'web' ? ({ textWrap: 'balance' } as TextStyle) : null;

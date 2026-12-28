@@ -29,7 +29,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `LoadFailed`: `load-failed.tsx`. A quiet line and Try again in place of something that did not load. Order's menu, Stats' history.
 - `Icon`: `icon.tsx`. The canvas's stroke icons (Order adds `mapPin`, `table`, `receipt`, `cup`; Scores `listOrdered`, `diff`).
 - `ScanWindow` + `useCamera`: `camera/scan-window.tsx`, `camera/use-camera.ts`. The camera window with its corner marks, and the camera's permission and on/off. Join, Order's table scanner.
-- `ThemedText`: `themed-text.tsx`. Text in a theme type style.
+- `ThemedText`: `themed-text.tsx`. Text in a theme type style (`noLoneWord` keeps a last word off a line of its own, as every `SheetLine` does).
 - `VenueBadge`: `venue-badge.tsx`. The venue's mark in the round button's circle (`useRoundButtonLook`); a header's top left. Decorative, never a button. Join, Return balls, Stats (single-course venues).
 
 ## Buttons and inputs

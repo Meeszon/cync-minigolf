@@ -69,36 +69,36 @@ export const en = {
     join: {
       label: 'Join a round',
       lines: [
-        'Tap the camera window to scan the QR code on your receipt, or tap the boxes and type its 4-digit code.',
-        'Any of you can join on your own phone. Whoever has the app keeps score for the balls nobody joined.',
+        'The code is on the receipt you got at the front desk. No receipt? Ask whoever paid, or the desk.',
+        'Everyone can use the same receipt. You can also play with just one phone for the whole group.',
       ],
     },
     pickCourse: {
       label: 'Your course',
       lines: [
-        'Swipe to see each course, then tap Play to start your round on it.',
-        'Skill shows how tricky a course is: three dots is our hardest.',
+        'There’s more than one course here, and you play one per round. Pick the one your group wants to play.',
+        'First time? Go for the one with the fewest skill dots. If you change your mind, tee off on the other one and the app follows.',
       ],
     },
     pickBall: {
       label: 'Your ball',
       lines: [
-        'Each player plays the whole round with one of these balls, always the same one.',
-        'Tap the one in your hand, by its logo color. A ball someone else picked is taken.',
+        'Everyone plays with their own ball from the front desk. No ball yet? Someone in your group may be holding them all, so share them out first.',
+        'Then tap the one with the same logo color as yours. That’s how we know which strokes are yours.',
       ],
     },
     yourName: {
       label: 'Your name',
       lines: [
-        'Your name shows next to your ball on your group’s scoreboard and on the venue’s leaderboards.',
-        'Picked the wrong ball? Go back and choose another.',
+        'Type the name of whoever plays this ball. You can name the others on the next page.',
+        'Other guests can see it on the venue’s leaderboards, so use a nickname if you like.',
       ],
     },
     yourGroup: {
       label: 'Your group',
       lines: [
-        'Friends can join on their own phones with the same receipt.',
-        'Balls nobody picked are open: name them here, or they go by their color. You can change names during the round.',
+        'Not everyone needs a phone. Type a name for anyone playing without one.',
+        'Someone still joining? You don’t have to wait. They can scan the same receipt later, and names can change during the round.',
       ],
     },
     groupInRound: {
@@ -111,15 +111,15 @@ export const en = {
     order: {
       label: 'Order',
       lines: [
-        'Pick what you like. We bring it to the hole you’re on, or to your table: tap the pin up here and scan its code.',
-        'Your first order opens a tab on your card. Order as often as you like and pay once, when you’re done.',
+        'Keep playing, we bring it to you. If you move on to the next hole, we follow.',
+        'Sitting at a table? Tap the pin and scan the code on it. You pay once, when you’re done.',
       ],
     },
     stats: {
-      label: 'Course stats',
+      label: 'Leaderboard',
       lines: [
-        'Every round finished here today, this week or this month: how many, the average score against par, and the holes in one.',
-        'The leaderboard ranks each player’s round against par. Once your round is over, your group shows up at its places.',
+        'Not on here yet? Your group shows up when your round is over.',
+        '+5 means five strokes more than par, the number a good player needs. Lower is better.',
       ],
     },
     returnBalls: {

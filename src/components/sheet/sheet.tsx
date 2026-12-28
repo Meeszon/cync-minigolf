@@ -138,6 +138,7 @@ export function SheetLine({ children }: { children: string }) {
     <ThemedText
       variant="body"
       color={theme.colors.textSecondary}
+      noLoneWord
       style={[styles.title, { maxWidth: sheetLayout.lineMaxWidth, marginTop: sheetLayout.lineGap }]}
     >
       {children}

@@ -1,11 +1,4 @@
-import {
-  Platform,
-  StyleSheet,
-  View,
-  type StyleProp,
-  type TextStyle,
-  type ViewStyle,
-} from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme/theme-provider';
 import type { TextVariant } from '@/theme/typography';
@@ -33,8 +26,8 @@ export function TitleBlock({
       <ThemedText
         variant={titleVariant}
         accessibilityRole="header"
-        lineBreakStrategyIOS={noLoneWord ? 'push-out' : undefined}
-        style={[styles.centre, noLoneWord && webBalance]}
+        noLoneWord={noLoneWord}
+        style={styles.centre}
       >
         {title}
       </ThemedText>
@@ -50,8 +43,6 @@ export function TitleBlock({
     </View>
   );
 }
-
-const webBalance = Platform.OS === 'web' ? ({ textWrap: 'balance' } as TextStyle) : null;
 
 const styles = StyleSheet.create({
   block: {
