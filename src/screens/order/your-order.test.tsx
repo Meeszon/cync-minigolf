@@ -24,6 +24,7 @@ const handlers = () => ({
   onCards: jest.fn(),
   onTab: jest.fn(),
   onScan: jest.fn(),
+  onWhere: jest.fn(),
   onPlaced: jest.fn(),
 });
 

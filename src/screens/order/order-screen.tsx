@@ -84,6 +84,7 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
                 onCards={() => setSheet('cards')}
                 onTab={() => setSheet('tab')}
                 onScan={scan}
+                onWhere={() => setSheet('place')}
                 onPlaced={() => setReviewing(false)}
               />
             ) : null}

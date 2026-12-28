@@ -3,7 +3,7 @@ import { FAKE_MENU as menu } from '@/order/fake-order-service';
 import type { ClosedTab, OrderLine, PlacedOrder, Tab } from '@/order/types';
 
 import { pillView } from './order-view';
-import { placeView } from './place-view';
+import { placeTile, placeView } from './place-view';
 import { receiptView } from './receipt-view';
 import { refusedCopy } from './refused-view';
 import { allLines, closedView, closingView, tabGroups, tipOptions } from './tab-view';
@@ -155,6 +155,21 @@ describe('placeView', () => {
       close: 'Done',
       rows: [{ title: 'Table 12', line: 'We bring it to this table', info: true }],
     });
+  });
+});
+
+describe('placeTile', () => {
+  it('says where the order goes, and to a screen reader that it can change', () => {
+    expect(placeTile({ table: null, round: { hole: 3 } })).toMatchObject({
+      value: 'Where you’re playing',
+      said: 'Bring it to: Where you’re playing. Change',
+    });
+    expect(placeTile({ table: 12, round: { hole: 3 } }).value).toBe('Table 12');
+    expect(placeTile({ table: 12, round: null }).value).toBe('Table 12');
+  });
+
+  it('names no place while there is none', () => {
+    expect(placeTile({ table: null, round: null }).value).toBe('Not set yet');
   });
 });
 

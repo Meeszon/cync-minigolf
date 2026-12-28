@@ -1,8 +1,9 @@
 import { t } from '@/copy';
 import { formatMoney, formatMoneyOff } from '@/format';
+import { cardLabel, cardShort } from '@/order/card';
 import { itemOf } from '@/order/menu';
 import { tabMoney } from '@/order/money';
-import type { Menu, MenuItemId, OrderMoney, OrderState } from '@/order/types';
+import type { Menu, MenuItemId, OrderMoney, OrderState, PaymentCard } from '@/order/types';
 
 import { totalText } from './order-view';
 import type { SumView } from './receipt-view';
@@ -16,6 +17,14 @@ export interface YourOrderLineView {
   price: string;
   was: string | null;
   count: number;
+}
+
+export interface TileView {
+  label: string;
+  value: string;
+  amount: string | null;
+  said: string;
+  hint?: string;
 }
 
 export function yourOrderView(
@@ -54,5 +63,17 @@ export function yourOrderView(
       ? copy.yourOrder.scanTable
       : copy.yourOrder.place(tab !== null, totalText(money.total)),
     tabAfter: tab ? formatMoney(tabMoney(tab).total + money.total) : null,
+  };
+}
+
+export function cardTile(card: PaymentCard | null, tabAfter: string | null): TileView {
+  const copy = t().order.tile;
+  const named = card ? cardLabel(card) : null;
+  return {
+    label: tabAfter ? copy.onTab : copy.openOn,
+    value: card ? cardShort(card) : copy.addCard,
+    amount: tabAfter,
+    said: tabAfter && named ? copy.onTabLabel(named, tabAfter) : copy.openOnLabel(named),
+    hint: tabAfter ? copy.tabHint : copy.cardsHint,
   };
 }
