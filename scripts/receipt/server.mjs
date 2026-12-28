@@ -11,12 +11,12 @@ import {
   demoVenue,
   demoVenueOfCode,
   freshCode,
-  linkLook,
   PLAYER_CHOICES,
   receiptLook,
   VENUE_CHOICES,
 } from './demo-venues.ts';
-import { escapeHtml } from './html.mjs';
+import { withDesign } from './link-designs/index.mjs';
+import { fillLinkPage } from './link-page.ts';
 import { lanHost, metroFinder } from './network.mjs';
 import { openPhoneLog } from './phone-log-file.mjs';
 import { bundlePages, consolePage, receiptPage } from './pages.mjs';
@@ -56,8 +56,6 @@ function print() {
 }
 
 const isCode = (code) => /^\d{4}$/.test(code);
-const fillMeta = (page, name, value) =>
-  page.replace(`name="${name}" content=""`, `name="${name}" content="${escapeHtml(value)}"`);
 const linkUrl = (code) => `http://${host}:${port}/j/${code}`;
 const consoleQuery = `?console=${host}:${port}`;
 const metroOrigin = (metroPort) => `http://${host}:${metroPort ?? DEFAULT_METRO_PORT}`;
@@ -70,20 +68,15 @@ const PUBLIC_FILES = {
 };
 
 // The receipt link page as a host serves it, sending on to Metro: Expo Go stands in for the App Clip.
-async function linkPage(metroPort, code) {
+async function linkPage(metroPort, code, design) {
   const html = await readFile(new URL('join-link.html', PUBLIC), 'utf8');
-  const withClip = fillMeta(html, 'app-clip-url', expoGoUrl(metroPort));
-  const page = fillMeta(
-    fillMeta(withClip, 'web-app', metroOrigin(metroPort)),
-    'link-query',
-    consoleQuery,
-  );
-  const codeVenue = isCode(code) ? venueOfCode(code) : null;
-  if (!codeVenue) return page;
-  const look = linkLook(codeVenue);
-  return fillMeta(page, 'venue-look', JSON.stringify(look.ground))
-    .replace(/(<meta name="theme-color" content=")[^"]*/, (_, open) => open + look.ground.top)
-    .replace(/(<div class="tile">)[\s\S]*?(<\/div>)/, (_, open, close) => open + look.mark + close);
+  const page = fillLinkPage(html, {
+    clip: expoGoUrl(metroPort),
+    web: metroOrigin(metroPort),
+    query: consoleQuery,
+    venue: isCode(code) ? venueOfCode(code) : null,
+  });
+  return withDesign(page, design);
 }
 
 function send(response, status, html, headers = {}) {
@@ -113,7 +106,10 @@ const server = createServer(async (request, response) => {
     }
     if (url.pathname === '/console') return send(response, 200, consolePage(CONSOLE_CHOICES));
     const link = url.pathname.match(/^\/j\/([^/]+)\/?$/);
-    if (link) return send(response, 200, await linkPage(await findMetro(), link[1]));
+    if (link) {
+      const design = url.searchParams.get('design');
+      return send(response, 200, await linkPage(await findMetro(), link[1], design));
+    }
     const asset = bundle.get(url.pathname);
     if (asset) {
       response.writeHead(200, { 'Content-Type': asset.type, 'Cache-Control': 'no-store' });

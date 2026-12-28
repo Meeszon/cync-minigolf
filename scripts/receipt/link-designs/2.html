@@ -1,0 +1,107 @@
+<style id="design">
+  main {
+    --lane: 88px;
+  }
+  ol::before {
+    content: '';
+    position: absolute;
+    inset: 16px 0 20px auto;
+    width: var(--lane);
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.09);
+  }
+  h1 {
+    width: 210px;
+    margin-top: 20px;
+    font: 700 34px/38px var(--display);
+    letter-spacing: -0.035em;
+  }
+  ol {
+    position: relative;
+    flex: 1;
+    display: grid;
+    grid-auto-rows: 1fr;
+    padding: 20px 0 24px;
+  }
+  li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 72px;
+    padding-right: calc(var(--lane) + 20px);
+  }
+  li p {
+    font: 600 17px/23px var(--body);
+    text-wrap: balance;
+  }
+  li svg {
+    position: absolute;
+    right: 0;
+    top: calc(50% - 36px);
+    width: var(--lane);
+    height: 72px;
+  }
+  [data-step='ball']::before {
+    content: '';
+    position: absolute;
+    top: calc(50% + 40px);
+    right: calc(var(--lane) / 2 - 1px);
+    height: calc(200% - 70px);
+    border-left: 2px dashed rgba(255, 255, 255, 0.45);
+  }
+</style>
+<main>
+  <svg class="mark" aria-hidden="true"><use href="#mark" /></svg>
+  <h1>How it works</h1>
+  <ol>
+    <li data-step="course">
+      <svg viewBox="0 0 88 72" aria-hidden="true">
+        <g
+          fill="none"
+          stroke="#fff"
+          stroke-width="19"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M26 50V27H36" />
+          <path d="M64 27V50" stroke-opacity="0.4" />
+        </g>
+        <g fill="var(--ground-top, #1f8559)">
+          <circle cx="36" cy="27" r="3.5" />
+          <circle cx="64" cy="27" r="3.5" />
+        </g>
+      </svg>
+      <p>Choose your course</p>
+    </li>
+    <li data-step="ball">
+      <svg viewBox="0 0 88 72" aria-hidden="true">
+        <circle cx="44" cy="32" r="27" fill="url(#ball)" />
+        <use href="#mark" x="27" y="17" width="34" height="25" fill="#4b2496" />
+        <rect x="22" y="48" width="44" height="21" rx="10.5" fill="#a890ec" />
+        <text x="44" y="62.5" text-anchor="middle" fill="#2b1160" font-size="11">Kim</text>
+      </svg>
+      <p>Pick the ball you’re holding and add your name</p>
+    </li>
+    <li data-step="putt">
+      <svg viewBox="0 0 88 72" aria-hidden="true">
+        <circle cx="44" cy="36" r="21" fill="url(#ball)" />
+        <text x="43.5" y="43.5" text-anchor="middle" fill="#4b2496" font-size="21">2</text>
+      </svg>
+      <p>Just putt, we count your strokes</p>
+    </li>
+    <li data-step="drinks">
+      <svg viewBox="0 0 88 72" aria-hidden="true">
+        <ellipse cx="44" cy="46" rx="12" ry="8" fill="#000" fill-opacity="0.5" />
+        <path d="M44 46V6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M44 6 24 13 44 20Z" fill="#fff" />
+        <g stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M60 38H80L77 62H63Z" fill="#fff" />
+          <path d="M71 37 74 28H79" fill="none" />
+        </g>
+      </svg>
+      <p>Order drinks to your hole</p>
+    </li>
+  </ol>
+</main>

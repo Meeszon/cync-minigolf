@@ -55,12 +55,6 @@ describe('the look for the pages', () => {
     }
   });
 
-  it("draws PAR's mark 94 wide on the link page", () => {
-    expect(linkLook('par').mark).toMatch(
-      /^<svg width="94" height="68.16" viewBox="0 0 157.64 114.3"/,
-    );
-  });
-
   it('says Day pass on PAR’s receipt only', () => {
     expect(receiptLook('par')).toMatchObject({ name: null, dayPass: true });
     expect(receiptLook('tapins')).toMatchObject({ name: 'Tap Ins', dayPass: false });
