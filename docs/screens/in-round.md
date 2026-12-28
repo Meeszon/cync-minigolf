@@ -81,7 +81,7 @@ least 44. `roundLayout.short`; every phone that fits (the 13 mini and up) is as 
 
 Bottom nav: the Ring nav, the same on every screen (DECISIONS › The Ring nav): 72 tall, three
 equal columns, 8 above the safe area's bottom (at least 16 from the edge). Order and Scores (Lucide
-`list-ordered`; Stats until the round starts, opening Course stats) are bare 24 line icons at 60%,
+`list-ordered`; Stats until the round starts, opening Stats) are bare 24 line icons at 60%,
 full white with a 4 dot under the lit one, and the centre is a 58 white ring with no fill, with
 the progress ring round it: a 70 ring on a white 14% track, the holes played in white 75% from
 12 o'clock, clockwise. The hole number inside in display 500 22, −0.5 tracking, each number nudged to its optical centre.
@@ -103,7 +103,7 @@ the progress ring round it: a 70 ring on a white 14% track, the holes played in 
   showing the venue logo. Unlike a turn, no ball waits at next up, as nobody is up yet.
 - No list (it is laid out but hidden: opacity 0, 24 lower).
 - Nav centre: number 1, the progress ring only its track (no hole played). Not a button. The
-  right tab is Stats: it opens Course stats over the round (owner, 15 Dec; docs/screens/stats.md),
+  right tab is Stats: it opens Stats over the round (owner, 15 Dec; docs/screens/stats.md),
   whose centre leads back here. It cross-fades to Scores as the round starts (the shared fade swap).
 
 ### 2. The instruction video sheet (Not started only)
@@ -404,7 +404,7 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
   latest and its hole is still being played, and Results waits for it to close.
 - The Scores tab (right in the nav) glides Scores in from the right once the round is on; the
   centre glides the hole back (docs/screens/scores.md). Before the round starts that tab is Stats,
-  opening Course stats over the round (docs/screens/stats.md).
+  opening Stats over the round (docs/screens/stats.md).
 - The centre always leads to the hole, never to Scores: from Scores, and from Order or Stats over the
   round, even when Order was opened from Scores.
 - "Hole N" and the pen open the hole picker on this screen; ✓, the title, the ring, the Scores

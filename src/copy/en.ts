@@ -166,7 +166,7 @@ export const en = {
   pickBall: {
     title: { pick: 'Your ball', name: 'Your name', group: 'Your group' },
     heading: 'Pick your ball',
-    line: 'Match your ball’s logo color.',
+    line: 'Tap the ball in your hand, by logo color.',
     balls: 'Balls in this round',
     confirm: 'This is my ball',
     continue: 'Continue',
@@ -641,7 +641,7 @@ export const en = {
   },
 
   stats: {
-    title: 'Course stats',
+    title: 'Leaderboard',
     periods: { today: 'Today', week: 'Week', month: 'Month' },
     periodSwitch: 'Period',
     coursePicker: 'Courses',

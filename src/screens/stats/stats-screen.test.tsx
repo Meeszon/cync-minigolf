@@ -47,7 +47,7 @@ describe('StatsScreen', () => {
 
   it('shows today under a plain title where the venue has one course, counting the numbers up', async () => {
     await show();
-    expect(screen.getByRole('header', { name: 'Course stats' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Leaderboard' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /Change course/ })).toBeNull();
     expect(screen.getByLabelText('1 round')).toBeOnTheScreen();
     expect(screen.getByLabelText('Place 1, Today 0, 1 stroke over par')).toBeOnTheScreen();
@@ -115,7 +115,7 @@ describe('StatsScreen', () => {
       <StatsScreen history={null} now={NOW} centre={{ kind: 'join' }} onBack={jest.fn()} />,
       { wrapper: providersFor() },
     );
-    expect(screen.getByText('Course stats')).toBeOnTheScreen();
+    expect(screen.getByText('Leaderboard')).toBeOnTheScreen();
     expect(screen.queryByRole('tab', { name: 'Today' })).toBeNull();
   });
 });

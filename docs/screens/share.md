@@ -34,8 +34,8 @@ for the phone's own; the app uses the real ones (see "Differences").
   (room − 32) / 2 from its top (400 on the artboard); every card is 318 wide in a 420 tall slot,
   centred in it, shown at 0.9. Cards are 302 apart (286 + 16). The one off-centre is 6% smaller
   and dimmed (18% black); the centred one is tilted (−1.2°, 1°, −0.8° for cards 1 to 3).
-- **Dots**: 7 points, 40% white (100% for the card in view, crossing over as you drag), 8 apart in
-  20-point tap targets; 22 under the tallest card (at most 300 from the centre), the same place for
+- **Dots**: 7 points, 40% white (100% for the card in view, crossing over as you drag), in
+  20-point tap targets 4 apart; 22 under the tallest card (at most 300 from the centre), the same place for
   every card.
 - **Button**: the primary button, 20 over the safe area's bottom (734 on the artboard). "Send to
   group"; on the photo card without a photo "Add a photo", and Save is dimmed (its icon at 40%).
