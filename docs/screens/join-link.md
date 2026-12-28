@@ -59,8 +59,8 @@ fill in the same four things.
 Read from the reference's pixels at 3×, in points. The page matches each within 1, but for the type.
 
 - **Type:** the venue's own (Type, below), sized to look as big and as heavy as the reference's Clash
-  Display. All white; the button label is the venue's ink, the badge and the plus the ground's bottom
-  colour. The badge is 18.5 in the face the venue sets its figures in (`--type`).
+  Display. All white; the button label is the venue's ink. The name (13) and the count (17) in the pictures
+  are in the face the venue sets its figures in (`--type`); the count in Purple's print colour.
 - **Header:** centred. The title's box starts 24.4 under the safe area; 25 between title and line.
 - **Steps:** side margins 30. Pictures are centred 68 from the left edge, words start at 132. A row is at
   least 52 high, 30 apart, picture and words centred on each other. The free height is split 114 above
@@ -70,15 +70,20 @@ Read from the reference's pixels at 3×, in points. The page matches each within
 - Lines break evenly (`text-wrap: balance`), so no word stands alone; the reference breaks greedily.
   "we count" stays together.
 
-The pictures keep the reference's sizes, places and motion, with golf subjects:
+The pictures are small pieces of our own app (owner, 28 Dec: the reference's shapes showed its features,
+not ours), in a 52 square that they may overhang by about 10. All are lit from the top left:
 
-- **Course** (its app icons): three stacked 47.4 cards, 3.4 under the row's middle; each card behind is
-  0.15 smaller and 6.2 higher. Fern, Slate, the mark. `public/course-*.webp` are 132 px copies of
-  `assets/courses/`.
-- **Ball** (its friend): a 52 disc with a 2.3 white ring, and a 26 plus at its top right.
-- **Putt** (its New badge): 62.7 × 32.3, slanted 11.2°, "+1".
-- **Drinks** (its track): five lines, 45.5 × 65, 2.7 above the row's middle; a 27 hole and a 36 × 38 drink
-  ride the middle line, opposite each other.
+- **Course** (Pick your course): the islands as the picker shows them, the chosen one 49 × 53.5, the other
+  at 0.42 and 60% beside it, over the picker's two dots. `public/intro-fern.webp` and `intro-slate.webp`
+  are 3× copies of `assets/courses/`, a little brighter and sharper.
+- **Ball** (Pick your ball, Your name): the 42 ball with the venue's mark in Purple's print colour, "Kim"
+  under it.
+- **Putt** (the round): a 30 ball with its stroke count printed on it, by a 42 wide cup with a flag.
+- **Drinks** (Order): the menu's cola bottle standing in the same cup.
+
+`public/intro-ball.webp` is the app's ball shader without a print, 12 frames of 6° about the axis it rolls
+on. The dimples repeat every 72° about that axis, so the 12 frames loop. `intro-cup.webp` is the app's cup
+shader. The five images are 46 KB. The mark, the count and the name are live, in the page's font.
 
 ## Type
 
@@ -127,19 +132,19 @@ for older Safari's status bar.
 
 ## Motion
 
-CSS only, measured from the reference's recording at 60 frames a second. It starts once the type is in,
-or after 1 s. Times are from the start, with four steps:
+CSS only. All but the pictures' own moves is measured from the reference's recording at 60 frames a
+second. It starts once the type is in, or after 1 s. Times are from the start, with four steps:
 
 | What | Starts | Lasts | How |
 | --- | --- | --- | --- |
 | Title, line and first step | 0 | 500 ms | fade, ease-in-out, nothing moves |
 | Each next step | 700 ms after the one before | 500 ms | the same fade |
-| Course cards | 2420 | 1820 ms | three swaps, 700 apart, 400 each: the front card grows, drops and fades, the ones behind step forward; ends on the first card |
+| Course | 2420 | 800 ms | one swipe of the picker: Slate comes to the middle, Fern steps aside, the dot follows |
 | Button and link | 2840 | 700 ms | up 110 with a fade, a spring (response 0.38, damping 0.72) that goes 4 past |
-| Plus | 4480 | 500 ms | to 1.1 and back |
-| Hole and drink | 5480 | 2 s | one lap clockwise, ease-in-out, both stay upright |
-| Badge | 7540 | 630 ms | the words roll up 25 to the same words while it grows to 36.7 high and back |
+| Ball | 3520 | 700 ms | the ball in the middle comes forward, the blue and orange ones go behind it, then the name comes in |
+| Putt | 4620 | 1100 ms | the ball rolls half a turn up to the cup, slowing down; the 1 goes round the back and a 2 comes up |
+| Drinks | 6120 | 800 ms | the bottle rises 37 out of the cup and settles, about 1 past |
 
-With three steps the button comes 700 ms earlier, and what follows the cards 2070 ms earlier still. It
+With three steps the button comes 700 ms earlier, and what follows the course 1100 ms earlier still. It
 all plays once: the recording shows no repeat in the 1.6 s before the button is tapped. A press dims the
 button's label to 0.47. Reduce Motion: everything is there at once, nothing moves.
