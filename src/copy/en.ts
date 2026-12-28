@@ -323,7 +323,6 @@ export const en = {
 
     yourOrder: {
       count: (count: number, name: string) => plural(count, { other: `# ${name}` }),
-      opensTab: 'Opens a tab. Pay once, when you’re done.',
       scanTable: 'Scan your table',
       place: (tab: boolean, total: string) => `${tab ? 'Add to tab' : 'Open tab'} · ${total}`,
       placing: 'Placing your order',

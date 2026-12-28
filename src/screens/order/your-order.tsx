@@ -12,10 +12,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCopy } from '@/copy';
 import { EdgeFade } from '@/components/edge-fade';
-import { FadeSwapView, haptics } from '@/components/motion';
+import { haptics } from '@/components/motion';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { useScreenSize } from '@/components/screen/use-screen-size';
-import { ThemedText } from '@/components/themed-text';
 import { useOrder } from '@/order/app-order';
 import { cartMoney } from '@/order/cart';
 import { menuOf } from '@/order/menu';
@@ -62,7 +61,7 @@ export function YourOrder({ onCards, onTab, onScan, onWhere, onPlaced, scrollY }
   const refused = failed ? order.refused : null;
   const card =
     order.tab?.card ?? order.cards.find((c) => c.id === order.cardId) ?? order.cards[0] ?? null;
-  const room = refused ? layout.refusedRoom : order.tab ? 0 : layout.noteRoom;
+  const room = refused ? layout.refusedRoom : 0;
 
   const step = (change: () => void) => {
     haptics.tick();
@@ -139,14 +138,6 @@ export function YourOrder({ onCards, onTab, onScan, onWhere, onPlaced, scrollY }
         </Animated.ScrollView>
       </EdgeFade>
 
-      <FadeSwapView
-        shown={!order.tab && !refused}
-        style={[styles.opens, { bottom: bottom('note') }]}
-      >
-        <ThemedText variant="couponLine" color={theme.colors.textSecondary}>
-          {copy.yourOrder.opensTab}
-        </ThemedText>
-      </FadeSwapView>
       {refused ? (
         <RefusedNote
           reason={refused}
@@ -215,10 +206,5 @@ const styles = StyleSheet.create({
     paddingVertical: layout.money.padY,
     paddingHorizontal: layout.money.padX,
     gap: layout.money.gap,
-  },
-  opens: {
-    position: 'absolute',
-    left: 30,
-    right: 30,
   },
 });

@@ -3,9 +3,8 @@ import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 
 import { ONE_BOX_TALLER, OneBox } from './one-box';
-import { QUIET_LINE_TALLER, QuietLine } from './quiet-line';
+import { SIDE_BY_SIDE_TALLER, SideBySide } from './side-by-side';
 import type { StackProps } from './stack-props';
-import { TWO_TILES_TALLER, TwoTiles } from './two-tiles';
 
 interface PlaceDesign {
   Stack: ComponentType<StackProps>;
@@ -14,9 +13,8 @@ interface PlaceDesign {
 
 // OPEN: Where Your order is brought
 export const placeDesigns: readonly PlaceDesign[] = [
-  { Stack: TwoTiles, taller: TWO_TILES_TALLER },
   { Stack: OneBox, taller: ONE_BOX_TALLER },
-  { Stack: QuietLine, taller: QUIET_LINE_TALLER },
+  { Stack: SideBySide, taller: SIDE_BY_SIDE_TALLER },
 ];
 
 export const designsCanSwitch = __DEV__ || process.env.EXPO_PUBLIC_DEMO === '1';

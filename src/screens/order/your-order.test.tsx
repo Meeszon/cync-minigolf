@@ -49,7 +49,6 @@ describe('YourOrder', () => {
     await withOrder();
     const on = handlers();
     await render(<YourOrder {...on} />, { wrapper: providersFor() });
-    expect(screen.getByText('Opens a tab. Pay once, when you’re done.')).toBeOnTheScreen();
     const place = screen.getByRole('button', { name: 'Open tab · $7.56' });
 
     await fireEvent.press(place);

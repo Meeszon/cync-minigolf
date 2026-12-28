@@ -29,15 +29,23 @@ export function StackTile({ view, ringed = false, onPress, testID }: StackTilePr
       testID={testID}
       style={[styles.tile, shape, { backgroundColor: theme.colors.listBox }]}
     >
-      <View style={styles.text}>
-        <ThemedText variant="couponLine" color={theme.colors.textSecondary}>
+      <View style={styles.top}>
+        <ThemedText
+          variant="couponLine"
+          color={theme.colors.textSecondary}
+          numberOfLines={1}
+          style={styles.label}
+        >
           {view.label}
         </ThemedText>
-        <ThemedText variant="orderRowBold" numberOfLines={1}>
+        <TileEnd amount={null} />
+      </View>
+      <View>
+        <ThemedText variant="orderRowBold" numberOfLines={view.amount ? 1 : 2}>
           {view.value}
         </ThemedText>
+        {view.amount ? <TileEnd amount={view.amount} /> : null}
       </View>
-      <TileEnd amount={view.amount} />
       <TileRing shown={ringed} />
     </PressableScale>
   );
@@ -72,14 +80,18 @@ export function TileRing({ shown }: { shown: boolean }) {
 
 const styles = StyleSheet.create({
   tile: {
-    height: layout.tileHeight,
+    flex: 1,
+    height: layout.halfTile.height,
+    justifyContent: 'space-between',
+    paddingVertical: layout.halfTile.padY,
+    paddingLeft: layout.halfTile.padLeft,
+    paddingRight: layout.halfTile.padRight,
+  },
+  top: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: layout.tile.gap,
-    paddingLeft: layout.tile.padLeft,
-    paddingRight: layout.tile.padRight,
   },
-  text: {
+  label: {
     flex: 1,
   },
 });
