@@ -1,3 +1,4 @@
+import { RESULTS } from '../results-layout';
 import { labelWidth, type LeaderboardView } from './leaderboard-view';
 
 export const BOARD = {
@@ -11,9 +12,34 @@ export const BOARD = {
   labelPad: 5,
   minHalf: 14,
   flagGap: 8,
+  tightGap: 2,
+  roomyBars: 100,
+  minOwn: 4,
 } as const;
 
+export type LeaderboardDesign = 'ends' | 'beaten' | 'split';
+
+const { axisTop, axisHeight, captionTop, endsTop, splitTop, splitLine } = RESULTS.board;
+const underTicks: Record<LeaderboardDesign, number> = {
+  ends: endsTop + axisHeight + captionTop + axisHeight,
+  beaten: captionTop + axisHeight,
+  split: splitTop + splitLine + captionTop + axisHeight,
+};
+
+export function chartHeightIn(
+  stageHeight: number,
+  headHeight: number,
+  design: LeaderboardDesign,
+): number {
+  const under = axisTop + axisHeight + underTicks[design];
+  const left = stageHeight - headHeight - under - RESULTS.minGrow * 2;
+  return Math.min(BOARD.height, Math.max(BOARD.minHeight, left));
+}
+
+type BarSide = 'beaten' | 'own' | 'ahead';
+
 interface BoardBar {
+  side: BarSide;
   left: number;
   width: number;
   height: number;
@@ -27,12 +53,50 @@ interface BoardFlag {
   z: number;
 }
 
-interface BoardLayout {
+interface PlacedFlag {
+  x: number;
+  half: number;
+  b: number;
+  bot: number;
+  top: number;
+  index: number;
+}
+
+export interface BoardLayout {
   bars: BoardBar[];
   flags: BoardFlag[];
   ticks: { x: number; label: string }[];
   xOf: (total: number) => number;
 }
+
+function placeFlags(
+  view: LeaderboardView,
+  xOf: (total: number) => number,
+  gap: number,
+): PlacedFlag[] {
+  const placed: PlacedFlag[] = [];
+  view.flags.forEach((flag, index) => {
+    const x = xOf(flag.total);
+    const half = Math.max(BOARD.minHalf, Math.ceil(labelWidth(flag.label) / 2)) + BOARD.labelPad;
+    const span = (b: number) => [b - 16, b + (flag.players.length - 1) * BOARD.stack + 37];
+    const hits = (b: number) =>
+      placed.some(
+        (p) =>
+          Math.abs(p.x - x) < p.half + half && span(b)[0] < p.top + gap && p.bot < span(b)[1] + gap,
+      );
+    const spots = [0, ...placed.map((p) => p.top + 16 + gap)].sort((a, b) => a - b);
+    const b = spots.find((s) => !hits(s)) ?? spots[spots.length - 1];
+    const [bot, top] = span(b);
+    placed.push({ x, half, b, bot, top, index });
+  });
+  return placed;
+}
+
+const sideOf = (k: number, own: number): BarSide =>
+  k === own ? 'own' : k > own ? 'beaten' : 'ahead';
+
+const laneOver = (placed: PlacedFlag[]) =>
+  BOARD.laneFloor + Math.max(0, ...placed.map((p) => p.top));
 
 export function leaderboardLayout(
   view: LeaderboardView,
@@ -46,30 +110,22 @@ export function leaderboardLayout(
   const kOf = (t: number) => Math.min(nb - 1, Math.max(0, t - view.lo));
   const xOf = (t: number) => binX(kOf(t)) + Math.floor(bw / 2);
 
-  const placed: { x: number; half: number; b: number; bot: number; top: number; index: number }[] =
-    [];
-  view.flags.forEach((flag, index) => {
-    const x = xOf(flag.total);
-    const half = Math.max(BOARD.minHalf, Math.ceil(labelWidth(flag.label) / 2)) + BOARD.labelPad;
-    const span = (b: number) => [b - 16, b + (flag.players.length - 1) * BOARD.stack + 37];
-    const hits = (b: number) =>
-      placed.some(
-        (p) =>
-          Math.abs(p.x - x) < p.half + half &&
-          span(b)[0] < p.top + BOARD.flagGap &&
-          p.bot < span(b)[1] + BOARD.flagGap,
-      );
-    const spots = [0, ...placed.map((p) => p.top + 16 + BOARD.flagGap)].sort((a, b) => a - b);
-    const b = spots.find((s) => !hits(s)) ?? spots[spots.length - 1];
-    const [bot, top] = span(b);
-    placed.push({ x, half, b, bot, top, index });
-  });
-
-  const lane = BOARD.laneFloor + Math.max(0, ...placed.map((p) => p.top));
+  const roomy = placeFlags(view, xOf, BOARD.flagGap);
+  const fits = laneOver(roomy) + BOARD.roomyBars <= height;
+  const placed = fits ? roomy : placeFlags(view, xOf, BOARD.tightGap);
+  const lane = laneOver(placed);
   const room = Math.max(BOARD.minBars, height - lane);
   const most = Math.max(1, ...view.bins);
-  const barHeights = view.bins.map((c) => Math.round((c / most) * room * BOARD.barFill));
-  const bars = barHeights.map((h, k) => ({ left: binX(k) + 1, width: bw - 2, height: h }));
+  const own = kOf(view.about.total);
+  const barHeights = view.bins.map((c, k) =>
+    Math.max(k === own ? BOARD.minOwn : 0, Math.round((c / most) * room * BOARD.barFill)),
+  );
+  const bars = barHeights.map((h, k) => ({
+    side: sideOf(k, own),
+    left: binX(k) + 1,
+    width: bw - 2,
+    height: h,
+  }));
 
   const byLift = [...placed].sort((a, b) => b.b - a.b);
   const flags = placed.map((p) => {

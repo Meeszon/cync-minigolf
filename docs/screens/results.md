@@ -28,6 +28,7 @@ number comes from `gameState` and `fieldPlace` (`src/domain`).
 | A flag's place in the field ("You · 12th", "#1,284"), the axis's player count | `fieldPlace` and `fieldSize` over `fieldWith(field, the group's totals)`: the service's field leaves the group out, so the leaderboard adds it (place = 1 + players with fewer strokes, never past the count) |
 | "You" | the ball this phone claimed (`claimedBall`) |
 | The full scorecard | `scoresView(game, round, SCORES_COPY)` (`components/scores/scores-view.ts`, Scores' grid) |
+| The leaderboard's result line, its lit bar | `leaderboardOf(…).about`: the claimed ball, else the group's best player; `fieldBeaten` counts the players with more strokes (a tie isn't a win), over the same field as the place, so place − 1 + ties + beaten = the player count |
 
 ## Layout
 
@@ -81,13 +82,28 @@ replaying the hole being played is bold and its neighbours make room.
 
 ### Leaderboard
 
-Heading "The leaderboard", the intro line 8 under it. The chart: the field's totals as bars (26%
+Heading "The leaderboard", the result line 8 under it: "You beat 243 of 1,139 players here in the last 30 days."
+With no ball claimed it names the group's best player ("Kim beat …"; the first of them on a tie); a player who beat
+nobody gets "Everyone here in the last 30 days." The chart: the field's totals as bars (26%
 white, radius 3 at the top), fewest strokes on the right, ±2.7 deviations wide with the tails in
 the end bars; a base line 34% white. Each total in the group is a flagstick (2 wide, 70% white)
 standing on its bar, its balls stacked on top (30 apart) and its place over them (Lexend 600 13).
 Flags step up so that no labels or balls touch, with at least 8 between a flag's label and the
-balls of the flag stepped over it (owner, 21 Dec: at 430 wide "#225" sat right under "You · #136"). Strokes every 5 under the axis, then the caption
-"Total strokes · 1,284 players". Chart height 200 to 380 from what the stage leaves.
+balls of the flag stepped over it (owner, 21 Dec: at 430 wide "#225" sat right under "You · #136"). Where that leaves
+the bars under 100, the steps close up to the least that keeps those 8. The bar of the player in the result line is
+at least 4 tall, so it shows in the tails too. Strokes every 5 under the axis. Chart height 200 to 380 from what the
+stage leaves. A screen reader hears the result line, then the chart as one image (the field, that fewer is better,
+each player's strokes and place); the words under the chart are left out of it.
+
+What says the rest waits for the owner's pick (#32); measurements follow it. Development and demo builds flip the
+three with the 1/3 button at the bottom right of this step; a production build shows the first.
+
+1. **Ends**: that player's bar is lit; "more strokes" and "fewer strokes" at the axis's ends, then the caption "Total
+   strokes · 1,284 players" on its own row (on one row they would touch).
+2. **Beaten**: every bar the player beat is lit, their own (with its ties) not; the caption is "Total strokes · fewer
+   is better".
+3. **Split**: that player's bar is lit; under the strokes a thin line runs either side of it, with "243 took more
+   strokes" and "895 took fewer strokes" in place of the caption. A side with nobody has no line or words.
 
 ### Full scorecard
 

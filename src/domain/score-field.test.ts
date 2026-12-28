@@ -1,4 +1,4 @@
-import { fieldPlace, fieldSize, fieldWith } from './score-field';
+import { fieldBeaten, fieldPlace, fieldSize, fieldWith } from './score-field';
 import type { ScoreField } from './types';
 
 const field: ScoreField = {
@@ -24,6 +24,13 @@ describe('the score field (Results’ leaderboard)', () => {
     expect(fieldPlace(field, 42)).toBe(3);
     expect(fieldPlace(field, 45)).toBe(8);
     expect(fieldPlace(field, 60)).toBe(21);
+  });
+
+  it('beats only the players with more strokes, never a tie', () => {
+    expect(fieldBeaten(field, 39)).toBe(20);
+    expect(fieldBeaten(field, 42)).toBe(13);
+    expect(fieldBeaten(field, 43)).toBe(13);
+    expect(fieldBeaten(field, 50)).toBe(0);
   });
 
   it('does not depend on the order the totals come in', () => {

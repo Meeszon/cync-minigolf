@@ -17,7 +17,13 @@ import { useTheme } from '@/theme/theme-provider';
 import { RESULTS } from '../results-layout';
 import { dotSpot, measureView, type DiscSpots } from '../steps/carry';
 import { LeaderboardFlag } from './leaderboard-flag';
-import { BOARD, leaderboardLayout } from './leaderboard-layout';
+import { LeaderboardAxis } from './leaderboard-axis';
+import {
+  BOARD,
+  chartHeightIn,
+  leaderboardLayout,
+  type LeaderboardDesign,
+} from './leaderboard-layout';
 import type { LeaderboardView } from './leaderboard-view';
 
 export interface LeaderboardCardHandle {
@@ -28,28 +34,27 @@ export interface LeaderboardCardHandle {
 
 interface LeaderboardCardProps {
   view: LeaderboardView | null;
+  design: LeaderboardDesign;
   width: number;
   stageHeight: number;
   carried: SharedValue<boolean>;
   reduceMotion: boolean;
 }
 
-const UNDER =
-  RESULTS.board.axisTop +
-  RESULTS.board.axisHeight +
-  RESULTS.board.captionTop +
-  RESULTS.board.axisHeight;
+const { bar, barBeaten, barOwn } = RESULTS.board;
+const barColors = {
+  ends: { beaten: bar, own: barOwn, ahead: bar },
+  beaten: { beaten: barBeaten, own: bar, ahead: bar },
+  split: { beaten: bar, own: barOwn, ahead: bar },
+} as const;
 
 export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCardProps>(
-  function LeaderboardCard({ view, width, stageHeight, carried, reduceMotion }, ref) {
+  function LeaderboardCard({ view, design, width, stageHeight, carried, reduceMotion }, ref) {
     const copy = useCopy();
     const theme = useTheme();
     const B = RESULTS.board;
     const [topHeight, setTopHeight] = useState(8 + 34 + 8 + 22);
-    const chartHeight = Math.min(
-      BOARD.height,
-      Math.max(BOARD.minHeight, stageHeight - topHeight - UNDER - RESULTS.minGrow * 2),
-    );
+    const chartHeight = chartHeightIn(stageHeight, topHeight, design);
     const layout = useMemo(
       () => (view ? leaderboardLayout(view, width, chartHeight) : null),
       [chartHeight, view, width],
@@ -145,6 +150,7 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
           {view ? (
             <ThemedText
               variant="intro"
+              noLoneWord
               color={theme.colors.textSecondary}
               style={[styles.centre, { marginTop: RESULTS.introTop }]}
             >
@@ -176,7 +182,7 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
                             height: bar.height,
                             borderTopLeftRadius: B.barRadius,
                             borderTopRightRadius: B.barRadius,
-                            backgroundColor: B.bar,
+                            backgroundColor: barColors[design][bar.side],
                           },
                         ]}
                       />
@@ -202,25 +208,7 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
                 />
               ))}
             </View>
-            <View style={{ height: B.axisHeight, marginTop: B.axisTop }}>
-              {layout.ticks.map((t) => (
-                <ThemedText
-                  key={t.label}
-                  variant="chartAxis"
-                  color={B.axis}
-                  style={[styles.tick, styles.tabular, { left: t.x - 20 }]}
-                >
-                  {t.label}
-                </ThemedText>
-              ))}
-            </View>
-            <ThemedText
-              variant="chartAxis"
-              color={B.caption}
-              style={[styles.centre, { marginTop: B.captionTop }]}
-            >
-              {view.axisLabel}
-            </ThemedText>
+            <LeaderboardAxis view={view} layout={layout} width={width} design={design} />
           </View>
         ) : null}
         <View style={[styles.grow, { flexGrow: 0.4 }]} />
@@ -240,9 +228,6 @@ const styles = StyleSheet.create({
   centre: {
     textAlign: 'center',
   },
-  tabular: {
-    fontVariant: ['tabular-nums'],
-  },
   clip: {
     position: 'absolute',
     left: 0,
@@ -260,11 +245,5 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: -1,
     height: 1,
-  },
-  tick: {
-    position: 'absolute',
-    top: 0,
-    width: 40,
-    textAlign: 'center',
   },
 });

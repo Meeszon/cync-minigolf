@@ -69,6 +69,7 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 
 ## Results
 
+- **Leaderboard design** (owner): pick one of the three on Results' third step (#32). Then the other two go, with `leaderboard/prototype/`, `LeaderboardDesign` and the losing designs' words and measurements.
 - **Leaderboard labels** (phone check): two flags' labels are kept apart by an estimated text width (Lexend 600 13 per character), not a measured one. Check that long labels ("You · #1,284") never touch.
 
 ## Share

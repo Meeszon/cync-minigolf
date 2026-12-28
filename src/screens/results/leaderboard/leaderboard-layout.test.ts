@@ -1,6 +1,6 @@
 import type { ResultsPlayer, ScoreField } from '@/domain';
 
-import { BOARD, leaderboardLayout } from './leaderboard-layout';
+import { BOARD, chartHeightIn, leaderboardLayout } from './leaderboard-layout';
 import { leaderboardOf } from './leaderboard-view';
 
 const field: ScoreField = {
@@ -54,6 +54,47 @@ describe('the leaderboard chart', () => {
     const view = leaderboardOf(field, [player('A', 42), player('B', 58)]);
     const board = leaderboardLayout(view, 342, BOARD.height);
     expect(board.flags[0].top).toBe(board.flags[1].top);
+  });
+
+  it('marks the bar the result is about, those you beat on its left', () => {
+    const view = leaderboardOf(field, [player('A', 47), player('B', 50, true)]);
+    const { bars, xOf } = leaderboardLayout(view, 327, BOARD.height);
+    const own = bars.filter((b) => b.side === 'own');
+    expect(own).toHaveLength(1);
+    expect(own[0].left).toBeLessThan(xOf(50));
+    expect(own[0].left + own[0].width).toBeGreaterThan(xOf(50));
+    const left = bars.filter((b) => b.left < own[0].left);
+    expect(left.length).toBeGreaterThan(0);
+    expect(left.every((b) => b.side === 'beaten')).toBe(true);
+  });
+
+  it.each([28, 72])('shows that bar far out in the tail, at %i strokes', (total) => {
+    const view = leaderboardOf(field, [player('A', total, true)]);
+    const { bars, xOf } = leaderboardLayout(view, 327, BOARD.minHeight);
+    const own = bars.find((b) => b.side === 'own')!;
+    expect(own.left).toBeLessThan(xOf(total));
+    expect(own.left + own.width).toBeGreaterThan(xOf(total));
+    expect(own.height).toBeGreaterThanOrEqual(BOARD.minOwn);
+  });
+
+  it('keeps six neighbouring flags on the chart on the iPhone 13 mini, none touching', () => {
+    const wide: ScoreField = {
+      days: 30,
+      totals: Array.from({ length: 33 }, (_, i) => ({
+        strokes: 34 + i,
+        players: Math.round(110 * Math.exp(-((i - 16) ** 2) / 46)),
+      })),
+    };
+    const others = [51, 52, 53, 54, 55].map((total, i) => player(`P${i}`, total));
+    const view = leaderboardOf(wide, [player('Me', 56, true), ...others]);
+    const chart = chartHeightIn(513, 94, 'ends');
+    const { flags } = leaderboardLayout(view, 327, chart);
+    const tops = flags.map((f) => f.top).sort((a, b) => a - b);
+    const ballRadius = 14;
+    expect(tops[0]).toBeGreaterThanOrEqual(BOARD.labelTop);
+    expect(tops[5] + ballRadius).toBeLessThan(chart);
+    for (let i = 1; i < tops.length; i++)
+      expect(tops[i] - tops[i - 1]).toBeGreaterThanOrEqual(BOARD.labelTop + ballRadius + 8);
   });
 
   it('puts a tick every 5 strokes under its bar', () => {
