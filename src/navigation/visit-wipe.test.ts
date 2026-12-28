@@ -95,6 +95,22 @@ describe('a new visit', () => {
     expect(next.courses.getState().courseId).toBeNull();
     expect(next.stats.getState().phoneRounds).toEqual([]);
   });
+
+  it('forgets an order still on its way to the bar', async () => {
+    const simulator = setup();
+    const visit = simulator.launch();
+    await visit.orders.ready;
+    await visit.rounds.getState().join(simulator.round.joinCode);
+    await holdTabAndCoupon(visit, simulator);
+    visit.orders.getState().add('fries');
+    const placed = visit.orders.getState().place();
+
+    await wipeVisit(visit);
+    simulator.scheduler.runAll();
+    await placed;
+
+    expect(visit.orders.getState()).toMatchObject({ ...empty, placing: false, round: null });
+  });
 });
 
 describe('joining a round', () => {
@@ -126,5 +142,55 @@ describe('joining a round', () => {
     });
     expect(worn).toEqual(['par', 'par', 'tapins']);
     expect(simulator.storage.data.get(VISIT_VENUE_KEY)).toBe('tapins');
+  });
+
+  describe('in demo mode', () => {
+    const demoVisit = async () => {
+      const simulator = setup();
+      const visit = simulator.launch();
+      followVisitVenue(visit, () => undefined, { visitPerReceipt: true });
+      await visit.orders.ready;
+      await joinAt(visit, simulator, 'par');
+      await holdTabAndCoupon(visit, simulator);
+      const now = Date.now();
+      await visit.stats.keep({ id: 'mine', venueId: 'par', endedAt: now, players: [] }, now);
+      await settle();
+      return { simulator, visit };
+    };
+    const held = { tab: { orders: [{}] }, coupons: [{}] };
+
+    it('starts a new visit for another receipt at the same venue', async () => {
+      const { simulator, visit } = await demoVisit();
+      await joinAt(visit, simulator, 'par');
+      expect(visit.orders.getState()).toMatchObject(empty);
+      expect(visit.stats.getState().phoneRounds).toEqual([]);
+      expect(visit.rounds.getState()).toMatchObject({ joinStatus: 'joined' });
+    });
+
+    it('keeps the visit for the same receipt again and for Play another round', async () => {
+      const { visit } = await demoVisit();
+      const code = visit.rounds.getState().joinCode!;
+      await visit.rounds.getState().leave();
+      await visit.rounds.getState().join(code);
+      await settle();
+      expect(visit.orders.getState()).toMatchObject(held);
+
+      await expect(visit.rounds.getState().playNextRound()).resolves.toEqual({ ok: true });
+      await settle();
+      expect(visit.orders.getState()).toMatchObject(held);
+      expect(visit.stats.getState().phoneRounds).toHaveLength(1);
+    });
+
+    it('after a relaunch keeps the visit, and still starts a new one for another receipt', async () => {
+      const { simulator } = await demoVisit();
+      const next = simulator.launch();
+      followVisitVenue(next, () => undefined, { visitPerReceipt: true });
+      await Promise.all([next.orders.ready, next.rounds.getState().resume()]);
+      await settle();
+      expect(next.orders.getState()).toMatchObject(held);
+
+      await joinAt(next, simulator, 'par');
+      expect(next.orders.getState()).toMatchObject(empty);
+    });
   });
 });

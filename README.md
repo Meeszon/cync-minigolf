@@ -28,7 +28,7 @@ The other buttons are clicked:
 - **Skip to round** goes straight into the round.
 - **Autoplay on** plays the round by itself.
 - **Finish the round** jumps to Results.
-- **Next visitor** wipes the phone and prints a new receipt for the venue picked above it (PAR, Tap Ins or Sand Valley).
+- **Next visitor** wipes the phone and prints a new receipt for the venue picked above it (PAR, Tap Ins or Sand Valley). Joining a new receipt in demo mode clears the last visitor too, if the phone missed it.
 
 To run the market stand, follow [docs/demo-script.md](docs/demo-script.md).
 

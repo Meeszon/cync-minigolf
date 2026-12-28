@@ -37,12 +37,12 @@ Every round has 4 balls. PAR is the default venue.
    - A wrong press: **Undo last**.
    - They putt as long as they like. Nobody has to finish the hole.
 3. **Optional, free form.** Show whatever fits the moment: Scores, Order (prefilled demo card, coupons), Results (**Finish the round**), PAR's Play another round on Return balls, Share, Stats, Fix a score.
-4. **Next visitor.** From any screen. It wipes the phone (round, names, orders, coupons), prints a fresh receipt for the venue on the picker, and the phone lands on an empty Join in that venue's look.
+4. **Next visitor.** From any screen. It wipes the phone (round, names, orders, coupons), prints a fresh receipt for the venue on the picker, and the phone lands on an empty Join in that venue's look. If the phone missed it (locked, or the console red), joining the new receipt clears the last visitor's orders, coupons and Stats too.
 
 **Another venue:** pick it on the console before pressing Next visitor.
 
 ## When something breaks
 
-1. **The console shows red:** the phone carries on with autoplay. Reconnect when it's quiet.
+1. **The console shows red:** the round waits where it is, and the phone reconnects by itself once it can reach the laptop. The keys work again when the red is gone.
 2. **The stream drops:** show the phone itself, and restart the receiver later.
 3. **Expo Go or Metro dies:** reload. If it's still dead, switch to the web app in the laptop's browser.

@@ -61,6 +61,7 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
   const standing = options.standing ?? (() => NO_STANDING);
   const now = options.now ?? Date.now;
   let restored = false;
+  let cleared = 0;
   const touched = new Set<string>();
   let latestRound: OrderRound | null = null;
   let latestCoupons: readonly OrderCoupon[] = [];
@@ -103,8 +104,9 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
       },
       async addCard(entry) {
         if (isBusy()) return false;
+        const before = cleared;
         const result = await service.addCard(entry).catch(unreachable);
-        if (!result.ok || isBusy()) return false;
+        if (!result.ok || isBusy() || before !== cleared) return false;
         const { card } = result;
         const { cards } = get();
         const saved = cards.find((other) => isSameCard(other, card));
@@ -152,8 +154,10 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
         if (!card) return false;
 
         set({ placing: true, refused: null });
+        const before = cleared;
         const used = coupons.slice(0, freeItems.length);
         const result = await service.place({ ...sent, card, coupons: used }).catch(unreachable);
+        if (before !== cleared) return false;
         if (result.ok || result.reason === 'couponUsed') {
           latestCoupons = latestCoupons.filter((coupon) => !used.some((u) => u.id === coupon.id));
         }
@@ -186,7 +190,9 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
         const total = tabMoney(open).total + tip;
 
         set({ closing: true, refused: null });
+        const before = cleared;
         const result = await service.closeTab(open, tip).catch(unreachable);
+        if (before !== cleared) return null;
         if (!result.ok) {
           set({ closing: false, refused: result.reason });
           return null;
@@ -200,9 +206,9 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
       },
 
       clear() {
-        if (isBusy()) return;
+        cleared += 1;
         latestCoupons = [];
-        change(newPhone(get().menu));
+        change({ ...newPhone(get().menu), round: latestRound });
       },
     };
   });

@@ -24,7 +24,9 @@ const visitStores = {
   storage: AsyncStorage,
 };
 
-followVisitVenue(visitStores, (venue) => useVenueStore.getState().setVenueId(venue));
+followVisitVenue(visitStores, (venue) => useVenueStore.getState().setVenueId(venue), {
+  visitPerReceipt: process.env.EXPO_PUBLIC_DEMO === '1',
+});
 
 export const useVisit = () => useStore(visit, (state) => state.count);
 

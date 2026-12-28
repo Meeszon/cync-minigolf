@@ -19,7 +19,7 @@ import {
 } from './console-keys';
 import { takeSeat } from './take-seat';
 
-export const DEMO_SPEED = 4;
+const DEMO_SPEED = 4;
 
 // So the round screen is up before the round ends under it.
 const ON_ROUND_MS = 400;

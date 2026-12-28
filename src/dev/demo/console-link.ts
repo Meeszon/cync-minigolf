@@ -4,7 +4,7 @@ import type { VenueId } from '@/venue/types';
 import { venueIds } from '@/venue/venues';
 
 import { simulatorControls } from '../fake-controls';
-import { DEMO_SPEED, phoneState, pressKey } from './console-actions';
+import { phoneState, pressKey } from './console-actions';
 import {
   CONSOLE_KEYS,
   STAND_KEYS,
@@ -105,7 +105,6 @@ export function linkToConsole(address: string, pathname: () => string): () => vo
   };
 
   const drop = () => {
-    simulatorControls.play(DEMO_SPEED);
     // A socket on a dropped network can stay open for minutes without a close.
     const stale = socket;
     socket = null;
