@@ -41,5 +41,5 @@ export function fillLinkPage(
     /<style id="venue-type">[\s\S]*?<\/style>/,
     `<style id="venue-type">\n${linkTypeCss(venue, licensedFaces)}\n</style>`,
   );
-  return page.replace(/\/(intro-(?:pick|putt))-par\.webp/g, `/$1-${venue}.webp`);
+  return page.replace(/\/(intro-(?:pick|count))-par\.webp/g, `/$1-${venue}.webp`);
 }
