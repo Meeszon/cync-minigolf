@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import QRCode from 'qrcode';
 import { build } from 'vite';
 
-import { escapeHtml } from './html.mjs';
+import { escapeHtml } from './html.ts';
 import { LINK_PATH } from './relay.mjs';
 
 const BASE = '/assets/';

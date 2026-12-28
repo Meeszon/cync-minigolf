@@ -25,7 +25,7 @@ for (const size of sweepSizes()) {
         const walk = walkOn(app, screenCapture(app, dir, `${size.name} ${venue}`));
         const seen = { aced: false };
         try {
-          await test.step('receipt link', () => receiptLink(walk, code));
+          await test.step('receipt link', () => receiptLink(walk));
           await test.step('join', () => join(walk, code));
           await test.step('pick your ball, your group', () => pickBallAndGroup(walk));
           await test.step('in round, scores, fix a score', () => scoresAndFix(walk, seen));

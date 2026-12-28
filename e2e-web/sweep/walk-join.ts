@@ -4,8 +4,8 @@ import type { Walk } from './walk';
 
 const STUCK_MS = 10_000;
 
-export async function receiptLink({ app, shot }: Walk, code: string) {
-  await expect(app.getByRole('heading', { name: `Round ${code}` })).toBeVisible();
+export async function receiptLink({ app, shot }: Walk) {
+  await expect(app.getByRole('heading', { name: 'How it works' })).toBeVisible();
   await shot('receipt-link');
 }
 
