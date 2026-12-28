@@ -4,6 +4,7 @@ import {
   formatMoney,
   formatMoneyOff,
   formatNumber,
+  formatPercent,
   formatSigned,
   formatSignedDecimal,
 } from '.';
@@ -27,6 +28,10 @@ describe('money', () => {
 describe('numbers', () => {
   it('groups whole numbers', () => {
     expect([0, 9, 1284, 1283.6].map(formatNumber)).toEqual(['0', '9', '1,284', '1,284']);
+  });
+
+  it('writes whole percentages', () => {
+    expect([1, 29, 57, 100].map(formatPercent)).toEqual(['1%', '29%', '57%', '100%']);
   });
 
   it.each([

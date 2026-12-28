@@ -43,15 +43,15 @@ interface LeaderboardCardProps {
 }
 
 const { headingTop, introTop } = RESULTS;
-const twoLineTop =
-  headingTop + textVariants.stepHeading.lineHeight * 2 + introTop + textVariants.intro.lineHeight;
+const oneLineTop =
+  headingTop + textVariants.stepHeading.lineHeight + introTop + textVariants.intro.lineHeight;
 
 export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCardProps>(
   function LeaderboardCard({ view, design, width, stageHeight, carried, reduceMotion }, ref) {
     const copy = useCopy();
     const theme = useTheme();
     const B = RESULTS.board;
-    const [topHeight, setTopHeight] = useState(twoLineTop);
+    const [topHeight, setTopHeight] = useState(oneLineTop);
     const chartHeight = chartHeightIn(stageHeight, topHeight);
     const layout = useMemo(
       () => (view ? leaderboardLayout(view, width, chartHeight) : null),
@@ -151,7 +151,7 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
               color={theme.colors.textSecondary}
               style={[styles.centre, { marginTop: introTop }]}
             >
-              {view.period}
+              {view.intro}
             </ThemedText>
           ) : null}
         </View>

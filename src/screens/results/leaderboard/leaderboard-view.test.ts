@@ -1,6 +1,6 @@
 import type { ResultsPlayer, ScoreField } from '@/domain';
 
-import { leaderboardOf } from './leaderboard-view';
+import { leaderboardOf, percentBeaten } from './leaderboard-view';
 
 const player = (
   place: number,
@@ -17,8 +17,6 @@ const player = (
   you: false,
   ...extra,
 });
-
-const spaced = (text: string) => text.replaceAll('\u00A0', ' ');
 
 describe('the leaderboard', () => {
   const field: ScoreField = {
@@ -43,32 +41,33 @@ describe('the leaderboard', () => {
     ]);
   });
 
-  it('says how many you beat, agreeing with your flag', () => {
+  it('says what share of the other players you beat, breaking only before “beat”', () => {
     const board = leaderboardOf(field, [
       player(1, 'Kim', { total: 19 }),
       player(2, 'Sam', { total: 23, you: true }),
     ]);
-    expect(spaced(board.heading)).toBe('You beat 49 of 102 players');
-    expect(board.period).toBe('Here, in the last 30 days');
-    expect(board.about).toEqual({ total: 23, beaten: 49 });
-    expect(board.flags[0].label).toBe('You · #53');
+    expect(board.heading).toBe('You beat\u00A049%');
+    expect(board.intro).toBe('of players here in the last 30 days');
+    expect(board.litTotal).toBe(23);
   });
 
   it('does not count a tie as a win, in the field or in the group', () => {
-    const board = leaderboardOf(field, [
-      player(1, 'Kim', { total: 22 }),
+    const tied: ScoreField = { days: 30, totals: [{ strokes: 22, players: 2 }] };
+    const board = leaderboardOf(tied, [
       player(1, 'Sam', { total: 22, you: true }),
+      player(1, 'Kim', { total: 22 }),
+      player(3, 'Bo', { total: 25 }),
     ]);
-    expect(board.about).toEqual({ total: 22, beaten: 49 });
+    expect(board.heading).toBe('You beat\u00A025%');
   });
 
   it('is about the group’s best player while no ball is claimed', () => {
     const board = leaderboardOf(field, [
       player(2, 'Sam', { total: 23 }),
-      player(1, 'Kim', { total: 19 }),
+      player(1, 'Kim', { total: 17 }),
     ]);
-    expect(spaced(board.heading)).toBe('Kim beat 100 of 102 players');
-    expect(board.about.total).toBe(19);
+    expect(board.heading).toBe('Kim beat\u00A0100%');
+    expect(board.litTotal).toBe(17);
   });
 
   it('gives only the player count to a player who beat nobody', () => {
@@ -76,13 +75,17 @@ describe('the leaderboard', () => {
       player(1, 'Kim', { total: 19 }),
       player(2, 'Sam', { total: 40, you: true }),
     ]);
-    expect(spaced(board.heading)).toBe('102 players');
-    expect(board.period).toBe('Here, in the last 30 days');
+    expect(board.heading).toBe('102 players');
+    expect(board.intro).toBe('Here, in the last 30 days');
   });
 
-  it('breaks the result only between its phrases', () => {
-    const board = leaderboardOf(field, [player(1, 'Sam', { total: 23, you: true })]);
-    expect(board.heading.split(' ')).toEqual(['You', 'beat\u00A049', 'of\u00A0101\u00A0players']);
+  it.each([
+    [1, 1138, 1],
+    [387, 1138, 34],
+    [1137, 1138, 99],
+    [1138, 1138, 100],
+  ])('beating %d of %d others is %d%%', (beaten, others, percent) => {
+    expect(percentBeaten(beaten, others)).toBe(percent);
   });
 
   it('stacks players on the same total on one flag, yours on top', () => {

@@ -63,7 +63,7 @@ export const RESULTS = {
     stemAfterDrop: 160,
     labelAfterDrop: 260,
     bar: 'rgba(255,255,255,0.26)',
-    barLit: 'rgba(255,255,255,0.66)',
+    barLit: 'rgba(255,255,255,0.94)',
     base: 'rgba(255,255,255,0.34)',
     stem: 'rgba(255,255,255,0.7)',
     barRadius: 3,

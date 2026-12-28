@@ -21,6 +21,10 @@ export function formatNumber(n: number): string {
   return numberFormat({ maximumFractionDigits: 0 }).format(Math.round(n));
 }
 
+export function formatPercent(percent: number): string {
+  return numberFormat({ style: 'percent', maximumFractionDigits: 0 }).format(percent / 100);
+}
+
 export function formatCount(n: number): string {
   const whole = Math.round(n);
   if (whole < 10000) return formatNumber(whole);
