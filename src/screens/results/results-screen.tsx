@@ -79,7 +79,7 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
   });
   const swipeHandlers = useStepSwipe(turn);
   const scorecard = useScorecardCover(reduceMotion);
-  const [design, setDesign] = useState<LeaderboardDesign>('ends');
+  const [design, setDesign] = useState<LeaderboardDesign>('words');
 
   // Results stays mounted under the next screen, where its fireworks and haptics would go on.
   const settle = () => {

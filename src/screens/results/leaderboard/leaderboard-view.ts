@@ -18,7 +18,6 @@ interface LeaderboardFlag {
 interface LeaderboardAbout {
   total: number;
   beaten: number;
-  ahead: number;
 }
 
 export interface LeaderboardView {
@@ -28,9 +27,8 @@ export interface LeaderboardView {
   bins: number[];
   flags: LeaderboardFlag[];
   about: LeaderboardAbout;
-  ticks: number[];
-  intro: string;
-  axisLabel: string;
+  heading: string;
+  period: string;
   accessibilityLabel: string;
 }
 
@@ -85,15 +83,9 @@ export function leaderboardOf(
       };
     });
 
-  const ticks: number[] = [];
-  for (let t = Math.ceil(lo / 5) * 5; t <= hi; t += 5) ticks.push(t);
   const who =
     players.find((p) => p.you) ?? players.reduce((best, p) => (p.total < best.total ? p : best));
-  const about = {
-    total: who.total,
-    beaten: fieldBeaten(field, who.total),
-    ahead: fieldPlace(field, who.total) - 1,
-  };
+  const about = { total: who.total, beaten: fieldBeaten(field, who.total) };
   const said = players.map((p) =>
     words.player(p.name, p.total, words.place(fieldPlace(field, p.total)), size),
   );
@@ -104,12 +96,11 @@ export function leaderboardOf(
     bins,
     flags,
     about,
-    ticks,
-    intro:
+    heading:
       about.beaten > 0
-        ? words.result(who.you ? null : who.name, about.beaten, size, field.days)
-        : words.intro(field.days),
-    axisLabel: words.axis(size),
+        ? words.result(who.you ? null : who.name, about.beaten, size)
+        : words.everyone(size),
+    period: words.period(field.days),
     accessibilityLabel: words.label(size, field.days, said),
   };
 }

@@ -13,6 +13,7 @@ import { useCopy } from '@/copy';
 import { bezier, useSharedValues } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
+import { textVariants } from '@/theme/typography';
 
 import { RESULTS } from '../results-layout';
 import { dotSpot, measureView, type DiscSpots } from '../steps/carry';
@@ -41,20 +42,17 @@ interface LeaderboardCardProps {
   reduceMotion: boolean;
 }
 
-const { bar, barBeaten, barOwn } = RESULTS.board;
-const barColors = {
-  ends: { beaten: bar, own: barOwn, ahead: bar },
-  beaten: { beaten: barBeaten, own: bar, ahead: bar },
-  split: { beaten: bar, own: barOwn, ahead: bar },
-} as const;
+const { headingTop, introTop } = RESULTS;
+const twoLineTop =
+  headingTop + textVariants.stepHeading.lineHeight * 2 + introTop + textVariants.intro.lineHeight;
 
 export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCardProps>(
   function LeaderboardCard({ view, design, width, stageHeight, carried, reduceMotion }, ref) {
     const copy = useCopy();
     const theme = useTheme();
     const B = RESULTS.board;
-    const [topHeight, setTopHeight] = useState(8 + 34 + 8 + 22);
-    const chartHeight = chartHeightIn(stageHeight, topHeight, design);
+    const [topHeight, setTopHeight] = useState(twoLineTop);
+    const chartHeight = chartHeightIn(stageHeight, topHeight);
     const layout = useMemo(
       () => (view ? leaderboardLayout(view, width, chartHeight) : null),
       [chartHeight, view, width],
@@ -143,18 +141,17 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
           <ThemedText
             variant="stepHeading"
             accessibilityRole="header"
-            style={[styles.centre, { marginTop: RESULTS.headingTop }]}
+            style={[styles.centre, { marginTop: headingTop }]}
           >
-            {copy.results.steps[2]}
+            {view?.heading ?? copy.results.steps[2]}
           </ThemedText>
           {view ? (
             <ThemedText
               variant="intro"
-              noLoneWord
               color={theme.colors.textSecondary}
-              style={[styles.centre, { marginTop: RESULTS.introTop }]}
+              style={[styles.centre, { marginTop: introTop }]}
             >
-              {view.intro}
+              {view.period}
             </ThemedText>
           ) : null}
         </View>
@@ -182,7 +179,7 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
                             height: bar.height,
                             borderTopLeftRadius: B.barRadius,
                             borderTopRightRadius: B.barRadius,
-                            backgroundColor: barColors[design][bar.side],
+                            backgroundColor: bar.lit ? B.barLit : B.bar,
                           },
                         ]}
                       />
@@ -208,7 +205,7 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
                 />
               ))}
             </View>
-            <LeaderboardAxis view={view} layout={layout} width={width} design={design} />
+            <LeaderboardAxis view={view} xOf={layout.xOf} design={design} />
           </View>
         ) : null}
         <View style={[styles.grow, { flexGrow: 0.4 }]} />

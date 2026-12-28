@@ -1,6 +1,6 @@
 import type { ResultsPlayer, ScoreField } from '@/domain';
 
-import { BOARD, chartHeightIn, leaderboardLayout } from './leaderboard-layout';
+import { axisTicks, BOARD, chartHeightIn, leaderboardLayout } from './leaderboard-layout';
 import { leaderboardOf } from './leaderboard-view';
 
 const field: ScoreField = {
@@ -56,25 +56,25 @@ describe('the leaderboard chart', () => {
     expect(board.flags[0].top).toBe(board.flags[1].top);
   });
 
-  it('marks the bar the result is about, those you beat on its left', () => {
+  it('lights every bar you beat and no other', () => {
     const view = leaderboardOf(field, [player('A', 47), player('B', 50, true)]);
-    const { bars, xOf } = leaderboardLayout(view, 327, BOARD.height);
-    const own = bars.filter((b) => b.side === 'own');
-    expect(own).toHaveLength(1);
-    expect(own[0].left).toBeLessThan(xOf(50));
-    expect(own[0].left + own[0].width).toBeGreaterThan(xOf(50));
-    const left = bars.filter((b) => b.left < own[0].left);
-    expect(left.length).toBeGreaterThan(0);
-    expect(left.every((b) => b.side === 'beaten')).toBe(true);
+    const { bars } = leaderboardLayout(view, 327, BOARD.height);
+    expect(bars.map((b) => b.lit)).toEqual(bars.map((_, k) => view.lo + k > 50));
   });
 
-  it.each([28, 72])('shows that bar far out in the tail, at %i strokes', (total) => {
-    const view = leaderboardOf(field, [player('A', total, true)]);
-    const { bars, xOf } = leaderboardLayout(view, 327, BOARD.minHeight);
-    const own = bars.find((b) => b.side === 'own')!;
-    expect(own.left).toBeLessThan(xOf(total));
-    expect(own.left + own.width).toBeGreaterThan(xOf(total));
-    expect(own.height).toBeGreaterThanOrEqual(BOARD.minOwn);
+  it('shows the lit bars when only one player was beaten, far out in the tail', () => {
+    const view = leaderboardOf(field, [player('A', 71, true), player('B', 72)]);
+    const { bars } = leaderboardLayout(view, 327, BOARD.minHeight);
+    const lit = bars.filter((b, k) => b.lit && view.bins[k] > 0);
+    expect(lit).toHaveLength(1);
+    expect(lit[0].height).toBeGreaterThanOrEqual(BOARD.minLit);
+  });
+
+  it('lights your own bar when you beat nobody', () => {
+    const view = leaderboardOf(field, [player('A', 72, true)]);
+    const { bars } = leaderboardLayout(view, 327, BOARD.minHeight);
+    expect(bars.flatMap((b, k) => (b.lit ? [view.lo + k] : []))).toEqual([72]);
+    expect(bars[72 - view.lo].height).toBeGreaterThanOrEqual(BOARD.minLit);
   });
 
   it('keeps six neighbouring flags on the chart on the iPhone 13 mini, none touching', () => {
@@ -87,7 +87,7 @@ describe('the leaderboard chart', () => {
     };
     const others = [51, 52, 53, 54, 55].map((total, i) => player(`P${i}`, total));
     const view = leaderboardOf(wide, [player('Me', 56, true), ...others]);
-    const chart = chartHeightIn(513, 94, 'ends');
+    const chart = chartHeightIn(513, 106);
     const { flags } = leaderboardLayout(view, 327, chart);
     const tops = flags.map((f) => f.top).sort((a, b) => a - b);
     const ballRadius = 14;
@@ -97,10 +97,19 @@ describe('the leaderboard chart', () => {
       expect(tops[i] - tops[i - 1]).toBeGreaterThanOrEqual(BOARD.labelTop + ballRadius + 8);
   });
 
-  it('puts a tick every 5 strokes under its bar', () => {
-    const view = leaderboardOf(field, [player('A', 50)]);
-    const board = leaderboardLayout(view, 342, BOARD.height);
-    expect(board.ticks.map((t) => t.label)).toContain('50');
-    expect(board.ticks.find((t) => t.label === '50')!.x).toBe(board.xOf(50));
+  describe('the stroke numbers', () => {
+    const inStrokes = (total: number) => `${total} strokes`;
+    const ticksOver = (barWidth: number) =>
+      axisTicks({ lo: 41, hi: 67 }, (total) => (67 - total) * barWidth, inStrokes).map(
+        (t) => t.label,
+      );
+
+    it('stand every 5, with the unit on the leftmost', () => {
+      expect(ticksOver(18)).toEqual(['65 strokes', '60', '55', '50', '45']);
+    });
+
+    it('stand every 10 where the unit would touch the next number', () => {
+      expect(ticksOver(12)).toEqual(['60 strokes', '50']);
+    });
   });
 });

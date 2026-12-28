@@ -14,32 +14,21 @@ export const BOARD = {
   flagGap: 8,
   tightGap: 2,
   roomyBars: 100,
-  minOwn: 4,
+  minLit: 4,
+  tickStep: 5,
+  tickGap: 8,
 } as const;
 
-export type LeaderboardDesign = 'ends' | 'beaten' | 'split';
+export type LeaderboardDesign = 'words' | 'numbers';
 
-const { axisTop, axisHeight, captionTop, endsTop, splitTop, splitLine } = RESULTS.board;
-const underTicks: Record<LeaderboardDesign, number> = {
-  ends: endsTop + axisHeight + captionTop + axisHeight,
-  beaten: captionTop + axisHeight,
-  split: splitTop + splitLine + captionTop + axisHeight,
-};
-
-export function chartHeightIn(
-  stageHeight: number,
-  headHeight: number,
-  design: LeaderboardDesign,
-): number {
-  const under = axisTop + axisHeight + underTicks[design];
+export function chartHeightIn(stageHeight: number, headHeight: number): number {
+  const under = RESULTS.board.axisTop + RESULTS.board.axisHeight;
   const left = stageHeight - headHeight - under - RESULTS.minGrow * 2;
   return Math.min(BOARD.height, Math.max(BOARD.minHeight, left));
 }
 
-type BarSide = 'beaten' | 'own' | 'ahead';
-
 interface BoardBar {
-  side: BarSide;
+  lit: boolean;
   left: number;
   width: number;
   height: number;
@@ -65,7 +54,6 @@ interface PlacedFlag {
 export interface BoardLayout {
   bars: BoardBar[];
   flags: BoardFlag[];
-  ticks: { x: number; label: string }[];
   xOf: (total: number) => number;
 }
 
@@ -92,9 +80,6 @@ function placeFlags(
   return placed;
 }
 
-const sideOf = (k: number, own: number): BarSide =>
-  k === own ? 'own' : k > own ? 'beaten' : 'ahead';
-
 const laneOver = (placed: PlacedFlag[]) =>
   BOARD.laneFloor + Math.max(0, ...placed.map((p) => p.top));
 
@@ -117,11 +102,12 @@ export function leaderboardLayout(
   const room = Math.max(BOARD.minBars, height - lane);
   const most = Math.max(1, ...view.bins);
   const own = kOf(view.about.total);
+  const isLit = (k: number) => (view.about.beaten > 0 ? k > own : k === own);
   const barHeights = view.bins.map((c, k) =>
-    Math.max(k === own ? BOARD.minOwn : 0, Math.round((c / most) * room * BOARD.barFill)),
+    Math.max(isLit(k) && c > 0 ? BOARD.minLit : 0, Math.round((c / most) * room * BOARD.barFill)),
   );
   const bars = barHeights.map((h, k) => ({
-    side: sideOf(k, own),
+    lit: isLit(k),
     left: binX(k) + 1,
     width: bw - 2,
     height: h,
@@ -141,10 +127,31 @@ export function leaderboardLayout(
     };
   });
 
-  return {
-    bars,
-    flags,
-    ticks: view.ticks.map((t) => ({ x: xOf(t), label: String(t) })),
-    xOf,
+  return { bars, flags, xOf };
+}
+
+interface AxisTick {
+  total: number;
+  left: number;
+  label: string;
+}
+
+export function axisTicks(
+  { lo, hi }: Pick<LeaderboardView, 'lo' | 'hi'>,
+  xOf: BoardLayout['xOf'],
+  withUnit: (total: number) => string,
+): AxisTick[] {
+  const leftOf = (total: number) => xOf(total) - labelWidth(String(total)) / 2;
+  const totalsEvery = (step: number): number[] => {
+    const totals: number[] = [];
+    for (let t = Math.floor(hi / step) * step; t >= lo; t -= step) totals.push(t);
+    if (totals.length < 2) return totals;
+    const unitEnd = leftOf(totals[0]) + labelWidth(withUnit(totals[0]));
+    return unitEnd + BOARD.tickGap <= leftOf(totals[1]) ? totals : totalsEvery(step * 2);
   };
+  return totalsEvery(BOARD.tickStep).map((total, i) => ({
+    total,
+    left: leftOf(total),
+    label: i === 0 ? withUnit(total) : String(total),
+  }));
 }

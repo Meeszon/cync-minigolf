@@ -6,7 +6,7 @@ import { useTheme } from '@/theme/theme-provider';
 import type { LeaderboardDesign } from '../leaderboard-layout';
 
 // OPEN: Leaderboard design
-const DESIGNS: readonly LeaderboardDesign[] = ['ends', 'beaten', 'split'];
+const DESIGNS: readonly LeaderboardDesign[] = ['words', 'numbers'];
 const SHOWN = __DEV__ || process.env.EXPO_PUBLIC_DEMO === '1';
 
 export function DesignSwitcher({

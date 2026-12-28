@@ -13,6 +13,8 @@ const listed = (items: readonly string[]) =>
     ? items.join('')
     : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
+const heldPlayers = (n: number) => plural(n, { one: '#\u00A0player', other: '#\u00A0players' });
+
 const freeDrinks = (n: number) => plural(n, { one: 'Free drink', other: '# free drinks' });
 const moreFree = (n: number) =>
   plural(n, { one: '# more free drink', other: '# more free drinks' });
@@ -576,16 +578,13 @@ export const en = {
     leaderboard: {
       place: (place: number) => (place <= 3 ? nth(place) : `#${formatNumber(place)}`),
       flag: (place: string, you: boolean) => `${you ? 'You · ' : ''}${place}`,
-      intro: (days: number) => `Everyone here in the last ${days} days.`,
-      result: (name: string | null, beaten: number, size: number, days: number) =>
-        `${name ?? 'You'} beat ${formatNumber(beaten)} of ${plural(size, { one: '# player', other: '# players' })} here in the last ${days} days.`,
-      worse: 'more strokes',
-      better: 'fewer strokes',
-      fewerIsBetter: 'Total strokes · fewer is better',
-      beaten: (players: number) => `${formatNumber(players)} took more strokes`,
-      ahead: (players: number) => `${formatNumber(players)} took fewer strokes`,
-      axis: (size: number) =>
-        `Total strokes · ${plural(size, { one: '# player', other: '# players' })}`,
+      result: (name: string | null, beaten: number, size: number) =>
+        `${name ?? 'You'} beat\u00A0${formatNumber(beaten)} of\u00A0${heldPlayers(size)}`,
+      everyone: heldPlayers,
+      period: (days: number) => `Here, in the last ${days} days`,
+      worse: 'More strokes',
+      better: 'Fewer strokes',
+      strokes,
       player: (name: string, total: number, place: string, size: number) =>
         `${name}: ${strokes(total)}, ${place} of ${formatNumber(size)}`,
       label: (size: number, days: number, players: string[]) =>
