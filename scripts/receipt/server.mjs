@@ -15,7 +15,6 @@ import {
   receiptLook,
   VENUE_CHOICES,
 } from './demo-venues.ts';
-import { withDesign } from './link-designs/index.mjs';
 import { fillLinkPage } from './link-page.ts';
 import { lanHost, metroFinder } from './network.mjs';
 import { openPhoneLog } from './phone-log-file.mjs';
@@ -63,20 +62,20 @@ const expoGoUrl = (metroPort) => `exp://${host}:${metroPort ?? DEFAULT_METRO_POR
 const PUBLIC = new URL('../../public/', import.meta.url);
 const PUBLIC_FILES = {
   '/favicon.svg': 'image/svg+xml',
-  '/fonts/unbounded-700-latin.woff2': 'font/woff2',
+  '/course-fern.webp': 'image/webp',
+  '/course-slate.webp': 'image/webp',
   '/fonts/lexend-600-latin.woff2': 'font/woff2',
 };
 
 // The receipt link page as a host serves it, sending on to Metro: Expo Go stands in for the App Clip.
-async function linkPage(metroPort, code, design) {
+async function linkPage(metroPort, code) {
   const html = await readFile(new URL('join-link.html', PUBLIC), 'utf8');
-  const page = fillLinkPage(html, {
+  return fillLinkPage(html, {
     clip: expoGoUrl(metroPort),
     web: metroOrigin(metroPort),
     query: consoleQuery,
     venue: isCode(code) ? venueOfCode(code) : null,
   });
-  return withDesign(page, design);
 }
 
 function send(response, status, html, headers = {}) {
@@ -107,10 +106,7 @@ const server = createServer(async (request, response) => {
     }
     if (url.pathname === '/console') return send(response, 200, consolePage(CONSOLE_CHOICES));
     const link = url.pathname.match(/^\/j\/([^/]+)\/?$/);
-    if (link) {
-      const design = url.searchParams.get('design');
-      return send(response, 200, await linkPage(await findMetro(), link[1], design));
-    }
+    if (link) return send(response, 200, await linkPage(await findMetro(), link[1]));
     const asset = bundle.get(url.pathname);
     if (asset) {
       response.writeHead(200, { 'Content-Type': asset.type, 'Cache-Control': 'no-store' });

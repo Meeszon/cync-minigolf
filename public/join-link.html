@@ -44,6 +44,25 @@
           appleTouch: appleTouch,
           coursePicker: meta('course-picker') !== 'false',
         };
+        function start() {
+          document.documentElement.classList.add('ready');
+        }
+        // OPEN: Clash Display on the receipt link page
+        var type = document.createElement('link');
+        type.rel = 'stylesheet';
+        type.media = 'print';
+        type.href = 'https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600&display=swap';
+        type.onload = function () {
+          type.media = 'all';
+          Promise.all(
+            [400, 500, 600].map(function (weight) {
+              return document.fonts.load(weight + ' 24px "Clash Display"');
+            }),
+          ).then(start, start);
+        };
+        type.onerror = start;
+        document.head.append(type);
+        setTimeout(start, 1000);
         try {
           var ground = JSON.parse(meta('venue-look') || localStorage.getItem('page.ground'));
           if (ground) {
@@ -57,22 +76,27 @@
         } catch (e) {}
       })();
     </script>
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
     <style>
-      @font-face {
-        font-family: 'Unbounded';
-        font-weight: 700;
-        font-display: block;
-        src: url('/fonts/unbounded-700-latin.woff2') format('woff2');
-      }
       @font-face {
         font-family: 'Lexend';
         font-weight: 600;
-        font-display: block;
+        font-display: swap;
         src: url('/fonts/lexend-600-latin.woff2') format('woff2');
       }
       :root {
-        --display: 'Unbounded', system-ui, sans-serif;
-        --body: 'Lexend', system-ui, sans-serif;
+        --type: 'Clash Display', 'Lexend', system-ui, sans-serif;
+        --rows-in: 2.1s;
+        --stack: 2.07s;
+      }
+      .no-courses {
+        --rows-in: 1.4s;
+        --stack: 0s;
+      }
+      @property --shift {
+        syntax: '<number>';
+        inherits: true;
+        initial-value: 0;
       }
       html {
         background: var(--ground-bottom, #0b3f29);
@@ -80,19 +104,25 @@
         text-size-adjust: 100%;
       }
       body {
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        min-height: 100dvh;
         margin: 0;
-        padding: max(20px, env(safe-area-inset-top)) 24px max(12px, env(safe-area-inset-bottom));
         overscroll-behavior: none;
         color: #fff;
         background: var(--ground, linear-gradient(180deg, #1f8559 0%, #186e49 45%, #0b3f29 100%));
+        font: 400 20px/1.14 var(--type);
+        -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
         -webkit-user-select: none;
         user-select: none;
+      }
+      .page {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: calc(env(safe-area-inset-top) + 24.4px) 30px 47px;
+        overflow: clip;
       }
       /* Safari colours its bars from full-width fixed elements over 10px high; it can't read a gradient. */
       .edge {
@@ -113,114 +143,315 @@
       .symbols {
         position: absolute;
       }
-      main,
-      .actions {
-        position: relative;
-        box-sizing: border-box;
-        width: 100%;
-        max-width: 400px;
-        margin: 0 auto;
-        animation: fade 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
-      }
-      main {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-      }
       h1,
       ol,
       p {
         margin: 0;
         padding: 0;
       }
+      h1 {
+        font: 600 36px/1.14 var(--type);
+      }
+      .sub {
+        margin-top: 25px;
+      }
       ol {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 333px;
         list-style: none;
+      }
+      .space {
+        flex: 114 0 12px;
+      }
+      .space.low {
+        flex-grow: 128;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        min-height: 52px;
+      }
+      li p {
+        margin-right: -12px;
+        text-wrap: balance;
+        font: 500 24px/1.14 var(--type);
       }
       svg {
         display: block;
         overflow: visible;
       }
-      svg text {
-        font-family: var(--display);
-        font-weight: 700;
+      .art {
+        position: relative;
+        flex: none;
+        width: 52px;
+        height: 52px;
+        margin: 0 38px 0 12px;
       }
-      .mark {
-        width: 50px;
-        height: 36px;
+      .stack,
+      .badge,
+      .lap {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+      }
+      .stack {
+        --shift: 0;
+        isolation: isolate;
+        width: 47.4px;
+        height: 47.4px;
+        margin: -20.3px 0 0 -23.7px;
+      }
+      .card {
+        --depth: calc(var(--i) - var(--shift));
+        position: absolute;
+        inset: 0;
+        z-index: calc(-1 * var(--i));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        opacity: calc(min(var(--depth) + 1, 3 - var(--depth)));
+        transform: translateY(calc(var(--depth) * -6.2px)) scale(calc(1 - 0.15 * var(--depth)));
+      }
+      .card img {
+        height: 40px;
+      }
+      .card svg {
+        width: 34px;
+        height: 34px;
         fill: #fff;
+      }
+      .fern {
+        background: #fff;
+      }
+      .slate {
+        background: linear-gradient(#9fd8f2, #4b8bab);
+      }
+      .club {
+        background: #0b2a1c;
+      }
+      .plus {
+        position: absolute;
+        top: -2.6px;
+        left: 31.5px;
+        width: 26px;
+        height: 26px;
+      }
+      .badge {
+        width: 59.6px;
+        height: 32.3px;
+        border-radius: 9.5px;
+        background: #fff;
+        color: var(--ground-bottom, #0b3f29);
+        font: 600 18.5px/25px var(--type);
+        text-align: center;
+        overflow: hidden;
+        transform: translate(-50%, -50%) skewX(-11.2deg);
+      }
+      .badge div {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        margin-top: -12.5px;
+      }
+      .badge span {
+        display: block;
+        transform: skewX(11.2deg);
+      }
+      .lap {
+        width: 45.5px;
+        height: 65px;
+        margin: -35.2px 0 0 -22.75px;
+      }
+      .lap > svg:first-child {
+        width: 100%;
+        height: 100%;
+      }
+      .rider {
+        position: absolute;
+        top: 0;
+        left: 0;
+        offset-path: path(
+          'M38.3 18.7A16.05 16.05 0 0 1 38.8 22.75V42.25A16.05 16.05 0 0 1 6.7 42.25V22.75A16.05 16.05 0 0 1 38.3 18.7Z'
+        );
+        offset-rotate: 0deg;
+      }
+      .hole {
+        width: 27px;
+        height: 27px;
+      }
+      .drink {
+        width: 36px;
+        height: 38px;
+        offset-anchor: 14.1px 12.2px;
+        offset-distance: 50%;
+      }
+      .actions {
+        position: relative;
+        width: 100%;
+        max-width: 333px;
       }
       .actions a {
         display: flex;
         align-items: center;
         justify-content: center;
+        color: inherit;
         text-decoration: none;
       }
       .actions a:focus-visible {
         outline: 2px solid #fff;
         outline-offset: 3px;
+        border-radius: 30px;
       }
-      .open {
-        height: 56px;
-        border-radius: 999px;
-        background: #fff;
+      .actions .open {
+        box-sizing: border-box;
+        height: 60px;
+        padding-top: 1px;
+        background:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='60'%3E%3Cpath fill='%23fff' d='M46 0C32.7 0 23.9 .13 18.9 2.12A30 30 0 0 0 18.9 57.88C23.9 59.87 32.7 60 46 60'/%3E%3C/svg%3E")
+            left no-repeat,
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='60'%3E%3Cpath fill='%23fff' d='M0 0C13.3 0 22.1 .13 27.1 2.12A30 30 0 0 1 27.1 57.88C22.1 59.87 13.3 60 0 60'/%3E%3C/svg%3E")
+            right no-repeat,
+          linear-gradient(#fff, #fff) center / calc(100% - 90px) 60px no-repeat;
         color: var(--ink, #166645);
-        font: 700 16px/20px var(--display);
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+        font: 500 24px/1.14 var(--type);
+      }
+      .open:active span {
+        opacity: 0.47;
       }
       .browser {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
         height: 44px;
-        margin-top: 6px;
-        color: rgba(255, 255, 255, 0.7);
-        font: 600 13.5px/18px var(--body);
       }
-      .open:last-child {
-        margin-bottom: 12px;
+      .top,
+      li {
+        animation: fade 500ms ease-in-out both;
+      }
+      li:nth-child(2) {
+        animation-delay: 700ms;
+      }
+      li:nth-child(3) {
+        animation-delay: 1400ms;
+      }
+      li:nth-child(4) {
+        animation-delay: 2100ms;
+      }
+      .actions {
+        animation: rise 700ms cubic-bezier(0.3, 1.35, 0.6, 1) both;
+        animation-timing-function: linear(
+          0,
+          0.07,
+          0.226,
+          0.41,
+          0.586,
+          0.736,
+          0.852,
+          0.935,
+          0.989,
+          1.02,
+          1.035,
+          1.038,
+          1.036,
+          1.03,
+          1.022,
+          1.016,
+          1.01,
+          1.006,
+          1.002,
+          1,
+          0.999 71%,
+          1
+        );
+        animation-delay: calc(var(--rows-in) + 740ms);
+      }
+      .stack {
+        animation: shuffle 1820ms ease-in-out calc(var(--rows-in) + 320ms) forwards;
+      }
+      .plus {
+        animation: pulse 500ms ease-in-out calc(var(--rows-in) + var(--stack) + 310ms);
+      }
+      .rider {
+        animation: ride 2s ease-in-out calc(var(--rows-in) + var(--stack) + 1310ms);
+      }
+      .drink {
+        --from: 50%;
+      }
+      .badge {
+        animation: swell 630ms ease-in-out calc(var(--rows-in) + var(--stack) + 3370ms);
+      }
+      .badge div {
+        animation: roll 500ms cubic-bezier(0.3, 0.5, 0.1, 1)
+          calc(var(--rows-in) + var(--stack) + 3370ms) forwards;
+      }
+      :root:not(.ready) * {
+        animation-play-state: paused;
       }
       @keyframes fade {
         from {
           opacity: 0;
         }
       }
-      @media (prefers-reduced-motion: reduce) {
-        main,
-        .actions {
-          animation: none;
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(110px);
         }
       }
-    </style>
-    <style id="design">
-      main {
-        align-items: center;
+      @keyframes shuffle {
+        22% {
+          --shift: 1;
+        }
+        39% {
+          --shift: 1;
+        }
+        61% {
+          --shift: 2;
+        }
+        78% {
+          --shift: 2;
+        }
+        100% {
+          --shift: 3;
+        }
       }
-      h1 {
-        margin-top: 18px;
-        font: 700 28px/36px var(--display);
-        letter-spacing: -0.035em;
+      @keyframes pulse {
+        30%,
+        66% {
+          transform: scale(1.1);
+        }
       }
-      ol {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 20px;
-        width: 100%;
-        padding: 12px 0 20px;
+      @keyframes ride {
+        from {
+          offset-distance: var(--from, 0%);
+        }
+        to {
+          offset-distance: calc(var(--from, 0%) + 100%);
+        }
       }
-      li {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        min-height: 64px;
+      @keyframes swell {
+        48%,
+        73% {
+          height: 36.7px;
+        }
       }
-      li svg {
-        flex: none;
-        width: 64px;
-        height: 64px;
-        margin-left: 4px;
+      @keyframes roll {
+        to {
+          transform: translateY(-25px);
+        }
       }
-      li p {
-        font: 600 17px/23px var(--body);
-        text-wrap: balance;
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        .actions {
+          animation: none !important;
+        }
       }
     </style>
   </head>
@@ -248,69 +479,183 @@
           d="M61.0859 0.0146779C61.8375 -0.000248584 62.6073 1.09115 62.8936 1.70023C66.0911 8.50947 69.9629 15.4514 73.0137 22.2773C71.9516 22.7692 70.8337 23.3583 69.7822 23.8887C69.6344 24.0306 69.5082 24.0109 69.2949 24.0322C67.8973 22.9351 64.7049 15.5272 63.541 13.4639C61.9693 10.6775 60.2472 7.38047 58.8193 4.47562C57.478 1.74642 58.8228 1.04917 61.0859 0.0146779Z"
         />
       </symbol>
-      <radialGradient id="ball" cx="0.38" cy="0.3" r="0.75">
-        <stop offset="0.45" stop-color="#fff" />
-        <stop offset="1" stop-color="#cfd8d3" />
+      <radialGradient id="ball" cx="0.36" cy="0.28" r="0.8">
+        <stop offset="0.3" stop-color="#fff" />
+        <stop offset="0.75" stop-color="#dfe4ea" />
+        <stop offset="1" stop-color="#a9b4c4" />
       </radialGradient>
+      <pattern id="dimples" width="5" height="4.4" patternUnits="userSpaceOnUse">
+        <g fill="#8d9aae" fill-opacity="0.32">
+          <circle cx="1.25" cy="1.1" r="0.95" />
+          <circle cx="3.75" cy="3.3" r="0.95" />
+        </g>
+      </pattern>
+      <radialGradient id="green" cx="0.4" cy="0.25" r="0.85">
+        <stop offset="0" stop-color="#d6f77a" />
+        <stop offset="0.55" stop-color="#8fd63f" />
+        <stop offset="1" stop-color="#4c9f27" />
+      </radialGradient>
+      <linearGradient id="flag" x2="1" y2="1">
+        <stop offset="0" stop-color="#ff7a5c" />
+        <stop offset="1" stop-color="#e0241f" />
+      </linearGradient>
+      <linearGradient id="glass" x2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.85" />
+        <stop offset="0.25" stop-color="#fff" stop-opacity="0.35" />
+        <stop offset="0.8" stop-color="#fff" stop-opacity="0.25" />
+        <stop offset="1" stop-color="#fff" stop-opacity="0.75" />
+      </linearGradient>
+      <linearGradient id="juice" x2="0.3" y2="1">
+        <stop offset="0" stop-color="#ffc83a" />
+        <stop offset="0.5" stop-color="#ff9a26" />
+        <stop offset="1" stop-color="#f0541e" />
+      </linearGradient>
     </svg>
-    <main>
-      <svg class="mark" aria-hidden="true"><use href="#mark" /></svg>
-      <h1>How it works</h1>
+    <div class="page">
+      <h1 class="top">How it works</h1>
+      <p class="sub top">No app to install</p>
+      <div class="space"></div>
       <ol>
         <li data-step="course">
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 47V24H46" stroke="#d8ccb0" stroke-width="29" />
-              <path d="M18 47V24H46" stroke="#5c9a45" stroke-width="23" />
-              <path d="M46 24V3" stroke="#fff" stroke-width="2" />
-            </g>
-            <ellipse cx="46" cy="25" rx="4.5" ry="3" fill="#0b2a1c" />
-            <path d="M46 24V3" stroke="#fff" stroke-width="2" stroke-linecap="round" />
-            <path d="M46 3 59 7.5 46 12Z" fill="#fff" />
-            <circle cx="18" cy="48" r="3.5" fill="#fff" />
-          </svg>
+          <div class="art" aria-hidden="true">
+            <div class="stack">
+              <div class="card fern" style="--i: 0"><img src="/course-fern.webp" alt="" /></div>
+              <div class="card slate" style="--i: 1"><img src="/course-slate.webp" alt="" /></div>
+              <div class="card club" style="--i: 2">
+                <svg><use href="#mark" /></svg>
+              </div>
+              <div class="card fern" style="--i: 3"><img src="/course-fern.webp" alt="" /></div>
+              <div class="card slate" style="--i: 4"><img src="/course-slate.webp" alt="" /></div>
+              <div class="card club" style="--i: 5">
+                <svg><use href="#mark" /></svg>
+              </div>
+            </div>
+          </div>
           <p>Choose your course</p>
         </li>
         <li data-step="ball">
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <circle cx="32" cy="28" r="26" fill="url(#ball)" />
-            <use href="#mark" x="16" y="13" width="32" height="24" fill="#4b2496" />
-            <rect x="11" y="43" width="42" height="20" rx="10" fill="#a890ec" />
-            <text x="32" y="57" text-anchor="middle" fill="#2b1160" font-size="11">Kim</text>
-          </svg>
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 52 52">
+              <circle cx="26" cy="26" r="26.1" fill="#fff" />
+              <circle cx="26" cy="26" r="23.8" fill="#5f9ce4" />
+              <circle cx="26" cy="27" r="17.5" fill="url(#ball)" />
+              <circle cx="26" cy="27" r="17" fill="url(#dimples)" />
+              <use href="#mark" x="15" y="19" width="22" height="16" fill="var(--ink, #166645)" />
+            </svg>
+            <svg class="plus" viewBox="0 0 26 26">
+              <circle cx="13" cy="13" r="13" fill="#fff" />
+              <path
+                d="M13 7.9V18.1M7.9 13H18.1"
+                stroke="var(--ground-bottom, #0b3f29)"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
           <p>Pick the ball you’re holding and add your name</p>
         </li>
         <li data-step="putt">
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <path
-              d="M3 60C12 60 18 56 23 49"
-              fill="none"
-              stroke="#fff"
-              stroke-opacity="0.7"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-dasharray="4 5.5"
-            />
-            <circle cx="37" cy="27" r="25" fill="url(#ball)" />
-            <text x="36.5" y="36" text-anchor="middle" fill="#4b2496" font-size="25">2</text>
-          </svg>
+          <div class="art" aria-hidden="true">
+            <div class="badge">
+              <div><span>+1</span><span>+1</span></div>
+            </div>
+          </div>
           <p>Just putt, we count your strokes</p>
         </li>
         <li data-step="drinks">
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <g stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 21H48L43.5 59H18.5Z" fill="#fff" />
-              <path d="M34 20 39 5H48" fill="none" />
-            </g>
-            <use href="#mark" x="20" y="31" width="22" height="17" fill="var(--ink, #166645)" />
-          </svg>
+          <div class="art" aria-hidden="true">
+            <div class="lap">
+              <svg viewBox="0 0 45.5 65" fill="none" stroke="#fff" stroke-width="1.15">
+                <rect x="0.6" y="0.6" width="44.3" height="63.8" rx="22.15" />
+                <rect x="3.7" y="3.7" width="38.1" height="57.6" rx="19.05" />
+                <rect x="6.8" y="6.8" width="31.9" height="51.4" rx="15.95" />
+                <rect x="9.9" y="9.9" width="25.7" height="45.2" rx="12.85" />
+                <rect x="13" y="13" width="19.5" height="39" rx="9.75" />
+              </svg>
+              <svg class="rider drink" viewBox="0 0 36 38">
+                <g transform="rotate(-24 18 19)">
+                  <path
+                    d="M20 12 24.5 -3.5"
+                    stroke="#fff"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M20 12 24.5 -3.5"
+                    stroke="#ff5a4f"
+                    stroke-width="2.6"
+                    stroke-dasharray="2.4 2.4"
+                  />
+                  <path
+                    d="M8.6 13H29.4L27 34.5Q26.8 36.5 24.8 36.5H13.2Q11.2 36.5 11 34.5Z"
+                    fill="url(#juice)"
+                  />
+                  <g
+                    fill="#fff"
+                    fill-opacity="0.5"
+                    stroke="#fff"
+                    stroke-opacity="0.7"
+                    stroke-width="0.6"
+                  >
+                    <rect
+                      x="11.5"
+                      y="12.5"
+                      width="7.5"
+                      height="7.5"
+                      rx="1.8"
+                      transform="rotate(14 15 16)"
+                    />
+                    <rect
+                      x="19.6"
+                      y="14.5"
+                      width="7"
+                      height="7"
+                      rx="1.8"
+                      transform="rotate(-18 23 18)"
+                    />
+                  </g>
+                  <path
+                    d="M7.5 5H30.5L27.6 35Q27.4 37.5 25 37.5H13Q10.6 37.5 10.4 35Z"
+                    fill="url(#glass)"
+                    fill-opacity="0.75"
+                    stroke="#fff"
+                    stroke-opacity="0.9"
+                    stroke-width="1"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M11.3 9 13.2 31"
+                    stroke="#fff"
+                    stroke-opacity="0.8"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="10.4" cy="7" r="5.6" fill="#3fa535" />
+                  <circle cx="10.4" cy="7" r="4.6" fill="#f2ffc9" />
+                  <circle cx="10.4" cy="7" r="3.9" fill="#a5db4a" />
+                  <path
+                    d="M10.4 3.1V10.9M7 5.05 13.8 8.95M13.8 5.05 7 8.95"
+                    stroke="#f2ffc9"
+                    stroke-width="0.8"
+                  />
+                </g>
+              </svg>
+              <svg class="rider hole" viewBox="0 0 27 27">
+                <circle cx="13.5" cy="13.5" r="13.5" fill="url(#green)" />
+                <ellipse cx="12" cy="19.5" rx="5.2" ry="2.6" fill="#17401f" />
+                <path d="M12 19.5V4.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M12.6 4.2 21.5 7.6 12.6 11.4Z" fill="url(#flag)" />
+              </svg>
+            </div>
+          </div>
           <p>Order drinks to your hole</p>
         </li>
       </ol>
-    </main>
-    <div class="actions">
-      <a class="open" id="open">Start playing</a>
-      <a class="browser" id="browser">Continue in browser</a>
+      <div class="space low"></div>
+      <div class="actions">
+        <a class="open" id="open"><span>Start playing</span></a>
+        <a class="browser" id="browser">Continue in browser</a>
+      </div>
     </div>
     <div class="edge top" aria-hidden="true"></div>
     <div class="edge bottom" aria-hidden="true"></div>
@@ -323,7 +668,10 @@
         document.getElementById('open').href = link.appleTouch ? link.clip : link.web;
         if (link.appleTouch) browser.href = link.web;
         else browser.remove();
-        if (!link.coursePicker) document.querySelector('[data-step="course"]').remove();
+        if (!link.coursePicker) {
+          document.querySelector('[data-step="course"]').remove();
+          document.documentElement.classList.add('no-courses');
+        }
       })();
     </script>
   </body>
