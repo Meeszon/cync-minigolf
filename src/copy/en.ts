@@ -585,7 +585,6 @@ export const en = {
       period: (days: number) => `Here, in the last ${days} days`,
       worse: 'More strokes',
       better: 'Fewer strokes',
-      strokes,
       player: (name: string, total: number, place: string, size: number) =>
         `${name}: ${strokes(total)}, ${place} of ${formatNumber(size)}`,
       label: (size: number, days: number, said: string[]) =>

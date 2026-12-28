@@ -15,11 +15,7 @@ export const BOARD = {
   tightGap: 2,
   roomyBars: 100,
   minLit: 4,
-  tickStep: 5,
-  tickGap: 8,
 } as const;
-
-export type LeaderboardDesign = 'words' | 'numbers';
 
 export function chartHeightIn(stageHeight: number, headHeight: number): number {
   const under = RESULTS.board.axisTop + RESULTS.board.axisHeight;
@@ -51,10 +47,9 @@ interface PlacedFlag {
   index: number;
 }
 
-export interface BoardLayout {
+interface BoardLayout {
   bars: BoardBar[];
   flags: BoardFlag[];
-  xOf: (total: number) => number;
 }
 
 function placeFlags(
@@ -126,31 +121,5 @@ export function leaderboardLayout(
     };
   });
 
-  return { bars, flags, xOf };
-}
-
-interface AxisTick {
-  total: number;
-  left: number;
-  label: string;
-}
-
-export function axisTicks(
-  { lo, hi }: Pick<LeaderboardView, 'lo' | 'hi'>,
-  xOf: BoardLayout['xOf'],
-  withUnit: (total: number) => string,
-): AxisTick[] {
-  const leftOf = (total: number) => xOf(total) - labelWidth(String(total)) / 2;
-  const totalsEvery = (step: number): number[] => {
-    const totals: number[] = [];
-    for (let t = Math.floor(hi / step) * step; t >= lo; t -= step) totals.push(t);
-    if (totals.length < 2) return totals;
-    const unitEnd = leftOf(totals[0]) + labelWidth(withUnit(totals[0]));
-    return unitEnd + BOARD.tickGap <= leftOf(totals[1]) ? totals : totalsEvery(step * 2);
-  };
-  return totalsEvery(BOARD.tickStep).map((total, i) => ({
-    total,
-    left: leftOf(total),
-    label: i === 0 ? withUnit(total) : String(total),
-  }));
+  return { bars, flags };
 }

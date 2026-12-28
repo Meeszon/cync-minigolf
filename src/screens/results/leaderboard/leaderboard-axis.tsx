@@ -4,18 +4,10 @@ import { ThemedText } from '@/components/themed-text';
 import { useCopy } from '@/copy';
 
 import { RESULTS } from '../results-layout';
-import { axisTicks, type BoardLayout, type LeaderboardDesign } from './leaderboard-layout';
-import type { LeaderboardView } from './leaderboard-view';
 
 const { axis, axisHeight, axisTop } = RESULTS.board;
 
-interface LeaderboardAxisProps {
-  view: LeaderboardView;
-  xOf: BoardLayout['xOf'];
-  design: LeaderboardDesign;
-}
-
-export function LeaderboardAxis({ view, xOf, design }: LeaderboardAxisProps) {
+export function LeaderboardAxis() {
   const words = useCopy().results.leaderboard;
   return (
     <View
@@ -23,28 +15,12 @@ export function LeaderboardAxis({ view, xOf, design }: LeaderboardAxisProps) {
       importantForAccessibility="no-hide-descendants"
       style={styles.row}
     >
-      {design === 'words' ? (
-        <>
-          <ThemedText variant="chartAxis" color={axis}>
-            {words.worse}
-          </ThemedText>
-          <ThemedText variant="chartAxis" color={axis}>
-            {words.better}
-          </ThemedText>
-        </>
-      ) : (
-        axisTicks(view, xOf, words.strokes).map((tick) => (
-          <ThemedText
-            key={tick.total}
-            variant="chartAxis"
-            color={axis}
-            numberOfLines={1}
-            style={[styles.tick, { left: tick.left }]}
-          >
-            {tick.label}
-          </ThemedText>
-        ))
-      )}
+      <ThemedText variant="chartAxis" color={axis}>
+        {words.worse}
+      </ThemedText>
+      <ThemedText variant="chartAxis" color={axis}>
+        {words.better}
+      </ThemedText>
     </View>
   );
 }
@@ -55,10 +31,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: axisHeight,
     marginTop: axisTop,
-  },
-  tick: {
-    position: 'absolute',
-    top: 0,
-    fontVariant: ['tabular-nums'],
   },
 });

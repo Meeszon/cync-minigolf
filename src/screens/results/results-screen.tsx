@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { StyleSheet, View, type HostInstance } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,8 +21,6 @@ import { LeaderboardCard, type LeaderboardCardHandle } from './leaderboard/leade
 import { PodiumCard, type PodiumCardHandle } from './podium/podium-card';
 import { fitFor } from './podium/podium-view';
 import { RaceCard, type RaceCardHandle } from './race/race-card';
-import { DesignSwitcher } from './leaderboard/prototype/design-switcher';
-import type { LeaderboardDesign } from './leaderboard/leaderboard-layout';
 import { RESULTS } from './results-layout';
 import { resultsView } from './results-view';
 import { ScorecardCover } from './scorecard/scorecard-cover';
@@ -79,7 +77,6 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
   });
   const swipeHandlers = useStepSwipe(turn);
   const scorecard = useScorecardCover(reduceMotion);
-  const [design, setDesign] = useState<LeaderboardDesign>('words');
 
   // Results stays mounted under the next screen, where its fireworks and haptics would go on.
   const settle = () => {
@@ -144,7 +141,6 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
                 <LeaderboardCard
                   ref={boardRef}
                   view={view.leaderboard}
-                  design={design}
                   width={stage.width}
                   stageHeight={stage.height}
                   carried={carried[2]}
@@ -167,7 +163,6 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
           onPress={scorecard.show}
           style={{ marginTop: RESULTS.textButtonTop }}
         />
-        {step === 2 ? <DesignSwitcher design={design} onChange={setDesign} /> : null}
       </GlideView>
       <FlyLayer ref={flyRef} players={view.players} />
       {scorecard.open ? (

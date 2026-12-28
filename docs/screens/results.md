@@ -97,13 +97,8 @@ the bars under 100, the steps close up to the least that keeps those 8. Chart he
 stage leaves. A screen reader hears the heading and its line, then the chart as one image (the field, the period, that
 fewer is better, each player's strokes and place); the row under the chart is left out of it.
 
-One row stands under the chart, 6 below it (Lexend 400 12/16, 62% white). Which one waits for the owner's pick (#32).
-Development and demo builds flip the two with the 1/2 button at the bottom right of this step; a production build shows
-the first.
-
-1. **Words**: "More strokes" at the left end, "Fewer strokes" at the right end.
-2. **Numbers**: the strokes every 5, each under its bar, the leftmost with the unit ("35 strokes", 30, 25, 20). Where the
-   unit would come within 8 of the next number they stand every 10 (18 holes on a phone: "60 strokes", 50, 40).
+One row stands under the chart, 6 below it (Lexend 400 12/16, 62% white): "More strokes" at the left end, "Fewer
+strokes" at the right end.
 
 ### Full scorecard
 

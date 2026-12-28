@@ -19,12 +19,7 @@ import { RESULTS } from '../results-layout';
 import { dotSpot, measureView, type DiscSpots } from '../steps/carry';
 import { LeaderboardFlag } from './leaderboard-flag';
 import { LeaderboardAxis } from './leaderboard-axis';
-import {
-  BOARD,
-  chartHeightIn,
-  leaderboardLayout,
-  type LeaderboardDesign,
-} from './leaderboard-layout';
+import { BOARD, chartHeightIn, leaderboardLayout } from './leaderboard-layout';
 import type { LeaderboardView } from './leaderboard-view';
 
 export interface LeaderboardCardHandle {
@@ -35,7 +30,6 @@ export interface LeaderboardCardHandle {
 
 interface LeaderboardCardProps {
   view: LeaderboardView | null;
-  design: LeaderboardDesign;
   width: number;
   stageHeight: number;
   carried: SharedValue<boolean>;
@@ -47,7 +41,7 @@ const oneLineTop =
   headingTop + textVariants.stepHeading.lineHeight + introTop + textVariants.intro.lineHeight;
 
 export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCardProps>(
-  function LeaderboardCard({ view, design, width, stageHeight, carried, reduceMotion }, ref) {
+  function LeaderboardCard({ view, width, stageHeight, carried, reduceMotion }, ref) {
     const copy = useCopy();
     const theme = useTheme();
     const B = RESULTS.board;
@@ -205,7 +199,7 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
                 />
               ))}
             </View>
-            <LeaderboardAxis view={view} xOf={layout.xOf} design={design} />
+            <LeaderboardAxis />
           </View>
         ) : null}
         <View style={[styles.grow, { flexGrow: 0.4 }]} />

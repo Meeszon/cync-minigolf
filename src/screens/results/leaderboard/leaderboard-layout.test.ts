@@ -1,6 +1,6 @@
 import type { ResultsPlayer, ScoreField } from '@/domain';
 
-import { axisTicks, BOARD, chartHeightIn, leaderboardLayout } from './leaderboard-layout';
+import { BOARD, chartHeightIn, leaderboardLayout } from './leaderboard-layout';
 import { leaderboardOf } from './leaderboard-view';
 
 const field: ScoreField = {
@@ -31,7 +31,6 @@ describe('the leaderboard chart', () => {
     const bw = Math.floor(342 / nb);
     expect(board.bars.every((b) => b.width === bw - 2)).toBe(true);
     expect(board.bars[0].left).toBeGreaterThan(board.bars[nb - 1].left);
-    expect(board.xOf(view.lo)).toBeGreaterThan(board.xOf(view.hi));
   });
 
   it('stands each flag on its bar', () => {
@@ -40,7 +39,7 @@ describe('the leaderboard chart', () => {
     const [flag] = board.flags;
     const bar = board.bars[50 - view.lo];
     expect(flag.top + flag.stem).toBe(BOARD.height - bar.height);
-    expect(flag.x).toBe(board.xOf(50));
+    expect(flag.x).toBe(Math.floor(bar.left + bar.width / 2));
   });
 
   it('lifts a flag whose label would touch its neighbour’s', () => {
@@ -86,21 +85,5 @@ describe('the leaderboard chart', () => {
     expect(tops[5] + ballRadius).toBeLessThan(chart);
     for (let i = 1; i < tops.length; i++)
       expect(tops[i] - tops[i - 1]).toBeGreaterThanOrEqual(BOARD.labelTop + ballRadius + 8);
-  });
-
-  describe('the stroke numbers', () => {
-    const inStrokes = (total: number) => `${total} strokes`;
-    const ticksOver = (barWidth: number) =>
-      axisTicks({ lo: 41, hi: 67 }, (total) => (67 - total) * barWidth, inStrokes).map(
-        (t) => t.label,
-      );
-
-    it('stand every 5, with the unit on the leftmost', () => {
-      expect(ticksOver(18)).toEqual(['65 strokes', '60', '55', '50', '45']);
-    });
-
-    it('stand every 10 where the unit would touch the next number', () => {
-      expect(ticksOver(12)).toEqual(['60 strokes', '50']);
-    });
   });
 });
