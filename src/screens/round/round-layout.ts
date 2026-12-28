@@ -40,58 +40,54 @@ function placeDial(options: {
   layout: typeof roundLayout;
 }): DialPlace {
   const { headerBottom, blockTop, blockBottom, n, layout } = options;
-  const { short } = layout;
   const missing = Math.max(0, layout.artboardBlock - (blockBottom - blockTop));
   const share = Math.round(((6 - n) * layout.freeRoomPerPlayer) / 3);
   const scale = layout.ballScale[n] ?? 1;
-  const listHeight = (row: number) =>
+  const listHeight =
     layout.boxPad * 2 +
-    n * row +
+    n * layout.rowHeight +
     (n - 1) * layout.rowGap +
     layout.headingGap +
     layout.headingHeight;
-  const labelSpan = (s: number, cut: number) =>
+  const labelSpan =
     layout.labelTop +
     layout.labelNameGap +
     layout.labelHeight -
     layout.spot -
     layout.ball / 2 +
-    s * layout.ball -
-    cut;
+    scale * layout.ball;
 
   const origin = blockTop + layout.dialTop + share - Math.round((missing * 2) / 3);
   const listBottom = blockBottom - share;
   const ballTop = origin + layout.spot - (layout.ball * scale) / 2;
-  const cueBottom = ballTop + labelSpan(scale, 0);
-  const top = headerBottom + short.headerGap;
-  if (ballTop >= top && listBottom - listHeight(layout.rowHeight) - cueBottom >= short.listGap) {
+  const listGap = listBottom - listHeight - ballTop - labelSpan;
+  const { snug, short } = layout;
+  if (ballTop >= headerBottom + snug.headerGap && listGap >= snug.listGap) {
     return { origin, scale, labelCut: 0, rowHeight: layout.rowHeight, listBottom };
   }
 
-  const over =
-    labelSpan(scale, 0) +
-    short.listGap +
-    listHeight(layout.rowHeight) +
-    share -
-    (blockBottom - top);
-  const bottom = Math.max(0, Math.min(share, share - over));
-  const afterBottom = over - (share - bottom);
-  const labelCut = Math.max(0, Math.min(short.labelCut, afterBottom));
-  const afterCut = afterBottom - labelCut;
-  const fitScale = Math.max(short.minBallScale, scale - Math.max(0, afterCut) / layout.ball);
-  const afterScale = afterCut - (scale - fitScale) * layout.ball;
-  const rowHeight = Math.max(
-    short.minRowHeight,
-    layout.rowHeight - Math.ceil(Math.max(0, afterScale) / n),
-  );
-  const spare = Math.max(0, -afterBottom);
-  return {
-    origin: Math.round(top + spare / 2 - layout.spot + (layout.ball * fitScale) / 2),
-    scale: fitScale,
-    labelCut,
-    rowHeight,
-    listBottom: blockBottom - bottom,
+  const squeeze = (limits: typeof snug | typeof short): DialPlace & { fits: boolean } => {
+    const top = headerBottom + limits.headerGap;
+    const over = labelSpan + limits.listGap + listHeight + share - (blockBottom - top);
+    const bottom = Math.max(0, Math.min(share, share - over));
+    const afterBottom = over - (share - bottom);
+    const labelCut = Math.max(0, Math.min(limits.labelCut, afterBottom));
+    const afterCut = afterBottom - labelCut;
+    const fitScale = Math.max(limits.minBallScale, scale - Math.max(0, afterCut) / layout.ball);
+    const afterScale = Math.max(0, afterCut - (scale - fitScale) * layout.ball);
+    const rowHeight = layout.rowHeight - Math.ceil(afterScale / n);
+    const spare = Math.max(0, -afterBottom);
+    return {
+      origin: Math.round(top + spare / 2 - layout.spot + (layout.ball * fitScale) / 2),
+      scale: fitScale,
+      labelCut,
+      rowHeight: Math.max(limits.minRowHeight, rowHeight),
+      listBottom: blockBottom - bottom,
+      fits: rowHeight >= limits.minRowHeight,
+    };
   };
+  const snugPlace = squeeze(snug);
+  return snugPlace.fits ? snugPlace : squeeze(short);
 }
 
 export function roundGeometry(options: {

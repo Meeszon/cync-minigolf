@@ -32,10 +32,17 @@ describe('roundGeometry', () => {
     });
   });
 
+  it.each([2, 3, 4, 5, 6])(
+    'keeps the ball well clear of the header on the 13 mini (%i players)',
+    (players) => {
+      const g = roundGeometry({ ...mini, navTop: 698, players });
+      expect(g.spotY - g.ballSize / 2 - mini.headerBottom).toBeGreaterThan(31);
+    },
+  );
+
   it('keeps the name and the line under it clear of the list on the 13 mini (6 players)', () => {
     const six = roundGeometry({ ...mini, players: 6 });
-    const listTop = six.listBottom - (20 + 12 + 8 + 6 * 44 + 5 * 4 + 8);
-    expect(six.labelTop + 36 + 8 + 22).toBeLessThan(listTop);
+    expect(six.labelTop + 36 + 8 + 22).toBeLessThan(six.listTop);
   });
 
   it.each([2, 3, 4, 5, 6])(

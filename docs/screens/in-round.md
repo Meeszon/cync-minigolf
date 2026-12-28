@@ -72,12 +72,26 @@ the dial moves up by two thirds of what is missing, so the gaps above the ball a
 label and the list shrink about evenly (a layout choice for the smaller phone; on the artboard's
 size everything is where the walkthrough puts it).
 
-**SE (375 × 667)**: the ball keeps at least 8 under the header and the line under the name at
-least 8 over "Players"; nothing overlaps. Where that does not fit, the phone gives up, in turn:
-the list's bottom margin, up to 12 between the ball and its name, the ball (down to 0.75 of its
-size), then the rows (down to 36; the dot stays 28). With 4 players only the margin gives (24 of
-32); with 5 the ball is 0.92; with 6 the ball is 0.75 and the rows 39. Fix a score's rows stay at
-least 44. `roundLayout.short`; every phone that fits (the 13 mini and up) is as before.
+**Air under the title (owner, 28 Dec: at 6 players the ball sat too close to "Hole N").** For every
+number of players the ball keeps about 32 under the header, and the line under the name at least 12
+over "Players". Where that does not fit, room comes from, in turn: the list's bottom margin, the
+ball (down to 0.88 of its size), then the rows (down to 40); the 30 between the ball and its name
+stays (`roundLayout.snug`). On the 13 mini only 6 players need it: the ball is 127 (was 134) and the
+rows 42.
+
+| 13 mini, players | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| Header to ball | 79 | 63 | 47 | 33 | 32 (was 13) |
+| Name to "Players" | 96 | 80 | 64 | 50 | 45 |
+| "Place your ball" to "Players" | 66 | 50 | 34 | 20 | 15 |
+| List to nav | 72 | 56 | 40 | 24 | 8 |
+
+**SE (375 × 667)**: 2 to 4 players fit the rule above (with 4 the ball is 127 and the rows 41).
+With 5 and 6 there is no room for it: the ball keeps at least 8 under the header and the line under
+the name at least 8 over "Players"; nothing overlaps. The phone gives up, in turn: the list's bottom
+margin, up to 12 between the ball and its name, the ball (down to 0.75 of its size), then the rows
+(down to 36; the dot stays 28). With 5 the ball is 0.75 and the rows 43, with 6 the rows are 36. Fix a
+score's rows stay at least 44. `roundLayout.short`.
 
 Bottom nav: the Ring nav, the same on every screen (DECISIONS › The Ring nav): 72 tall, three
 equal columns, 8 above the safe area's bottom (at least 16 from the edge). Order and Scores (Lucide
