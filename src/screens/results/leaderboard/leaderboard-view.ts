@@ -1,5 +1,12 @@
 import { t } from '@/copy';
-import { fieldPlace, fieldSize, fieldWith, type ResultsPlayer, type ScoreField } from '@/domain';
+import {
+  fieldBeaten,
+  fieldPlace,
+  fieldSize,
+  fieldWith,
+  type ResultsPlayer,
+  type ScoreField,
+} from '@/domain';
 
 interface LeaderboardFlag {
   total: number;
@@ -8,12 +15,19 @@ interface LeaderboardFlag {
   players: ResultsPlayer[];
 }
 
+interface LeaderboardAbout {
+  total: number;
+  beaten: number;
+  ahead: number;
+}
+
 export interface LeaderboardView {
   size: number;
   lo: number;
   hi: number;
   bins: number[];
   flags: LeaderboardFlag[];
+  about: LeaderboardAbout;
   ticks: number[];
   intro: string;
   axisLabel: string;
@@ -73,6 +87,13 @@ export function leaderboardOf(
 
   const ticks: number[] = [];
   for (let t = Math.ceil(lo / 5) * 5; t <= hi; t += 5) ticks.push(t);
+  const who =
+    players.find((p) => p.you) ?? players.reduce((best, p) => (p.total < best.total ? p : best));
+  const about = {
+    total: who.total,
+    beaten: fieldBeaten(field, who.total),
+    ahead: fieldPlace(field, who.total) - 1,
+  };
   const said = players.map((p) =>
     words.player(p.name, p.total, words.place(fieldPlace(field, p.total)), size),
   );
@@ -82,8 +103,12 @@ export function leaderboardOf(
     hi,
     bins,
     flags,
+    about,
     ticks,
-    intro: words.intro(field.days),
+    intro:
+      about.beaten > 0
+        ? words.result(who.you ? null : who.name, about.beaten, size, field.days)
+        : words.intro(field.days),
     axisLabel: words.axis(size),
     accessibilityLabel: words.label(size, field.days, said),
   };

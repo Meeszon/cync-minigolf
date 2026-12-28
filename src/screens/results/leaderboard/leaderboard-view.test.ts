@@ -40,7 +40,42 @@ describe('the leaderboard', () => {
       [19, 2, '2nd'],
     ]);
     expect(board.axisLabel).toBe('Total strokes · 102 players');
+  });
+
+  it('says how many you beat, agreeing with your flag', () => {
+    const board = leaderboardOf(field, [
+      player(1, 'Kim', { total: 19 }),
+      player(2, 'Sam', { total: 23, you: true }),
+    ]);
+    expect(board.intro).toBe('You beat 49 of 102 players here in the last 30 days.');
+    expect(board.about).toEqual({ total: 23, beaten: 49, ahead: 52 });
+    expect(board.flags[0].label).toBe('You · #53');
+  });
+
+  it('does not count a tie as a win, in the field or in the group', () => {
+    const board = leaderboardOf(field, [
+      player(1, 'Kim', { total: 22 }),
+      player(1, 'Sam', { total: 22, you: true }),
+    ]);
+    expect(board.about).toEqual({ total: 22, beaten: 49, ahead: 11 });
+  });
+
+  it('is about the group’s best player while no ball is claimed', () => {
+    const board = leaderboardOf(field, [
+      player(2, 'Sam', { total: 23 }),
+      player(1, 'Kim', { total: 19 }),
+    ]);
+    expect(board.intro).toBe('Kim beat 100 of 102 players here in the last 30 days.');
+    expect(board.about.total).toBe(19);
+  });
+
+  it('keeps the plain line for a player who beat nobody', () => {
+    const board = leaderboardOf(field, [
+      player(1, 'Kim', { total: 19 }),
+      player(2, 'Sam', { total: 40, you: true }),
+    ]);
     expect(board.intro).toBe('Everyone here in the last 30 days.');
+    expect(board.about).toEqual({ total: 40, beaten: 0, ahead: 101 });
   });
 
   it('stacks players on the same total on one flag, yours on top', () => {

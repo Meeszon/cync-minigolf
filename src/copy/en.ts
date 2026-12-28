@@ -578,12 +578,19 @@ export const en = {
       place: (place: number) => (place <= 3 ? nth(place) : `#${formatNumber(place)}`),
       flag: (place: string, you: boolean) => `${you ? 'You · ' : ''}${place}`,
       intro: (days: number) => `Everyone here in the last ${days} days.`,
+      result: (name: string | null, beaten: number, size: number, days: number) =>
+        `${name ?? 'You'} beat ${formatNumber(beaten)} of ${plural(size, { one: '# player', other: '# players' })} here in the last ${days} days.`,
+      worse: 'more strokes',
+      better: 'fewer strokes',
+      fewerIsBetter: 'Total strokes · fewer is better',
+      beaten: (players: number) => `${formatNumber(players)} took more strokes`,
+      ahead: (players: number) => `${formatNumber(players)} took fewer strokes`,
       axis: (size: number) =>
         `Total strokes · ${plural(size, { one: '# player', other: '# players' })}`,
       player: (name: string, total: number, place: string, size: number) =>
         `${name}: ${strokes(total)}, ${place} of ${formatNumber(size)}`,
       label: (size: number, days: number, players: string[]) =>
-        `Total strokes of ${plural(size, { one: '# player', other: '# players' })} here in the last ${days} days. ${players.join('; ')}.`,
+        `Total strokes of ${plural(size, { one: '# player', other: '# players' })} here in the last ${days} days. Fewer is better. ${players.join('; ')}.`,
     },
 
     close: {
