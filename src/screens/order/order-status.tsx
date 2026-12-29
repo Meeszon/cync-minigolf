@@ -2,13 +2,13 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 
 import { PressableScale } from '@/components/buttons/pressable-scale';
+import { FitLine } from '@/components/fit-line';
 import { Icon } from '@/components/icon';
-import { enterFrom } from '@/components/motion';
+import { enterFrom, EnterView, StillAtFirst } from '@/components/motion';
 import { Pill } from '@/components/pill';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
-import { FitLine } from './fit-line';
 import { ItemPicture } from './item-picture';
 import { menuColors, menuLayout } from './order-menu-layout';
 import type { StatusTile, StatusView } from './order-view';
@@ -25,9 +25,11 @@ export function OrderStatus({ view, onOpen }: OrderStatusProps) {
   return (
     <View style={{ minHeight: menuLayout.status.height }}>
       <LayoutAnimationConfig skipEntering>
-        {[...left, view].map((shown) => (
-          <StatusBody key={shown.key} view={shown} leaving={shown !== view} onOpen={onOpen} />
-        ))}
+        <StillAtFirst>
+          {[...left, view].map((shown) => (
+            <StatusBody key={shown.key} view={shown} leaving={shown !== view} onOpen={onOpen} />
+          ))}
+        </StillAtFirst>
       </LayoutAnimationConfig>
     </View>
   );
@@ -43,7 +45,6 @@ function StatusBody({ view, leaving, onOpen }: StatusBodyProps) {
   const leave = useLeaveStyle(leaving);
   const { status, tile } = menuLayout;
   const { from, rise, pop, scale, ...delay } = motion.orderMenu.status;
-  const riseAt = (ms: number) => enterFrom({ y: from, duration: rise, delay: ms }, reduceMotion);
   return (
     <Animated.View
       pointerEvents={leaving ? 'none' : 'auto'}
@@ -51,7 +52,7 @@ function StatusBody({ view, leaving, onOpen }: StatusBodyProps) {
       style={[{ paddingLeft: status.indent }, leaving && styles.leaving, leave]}
     >
       <View style={{ paddingRight: view.tile ? tile.size + status.tileGap : 0 }}>
-        <Animated.View entering={riseAt(delay.title)}>
+        <EnterView y={from} duration={rise} delay={delay.title}>
           <ThemedText
             variant="orderTitle"
             numberOfLines={1}
@@ -61,10 +62,15 @@ function StatusBody({ view, leaving, onOpen }: StatusBodyProps) {
           >
             {view.title}
           </ThemedText>
-        </Animated.View>
-        <Animated.View entering={riseAt(delay.line)} style={{ marginTop: status.lineGap }}>
+        </EnterView>
+        <EnterView
+          y={from}
+          duration={rise}
+          delay={delay.line}
+          style={{ marginTop: status.lineGap }}
+        >
           <StatusLine view={view} />
-        </Animated.View>
+        </EnterView>
       </View>
       {view.tile ? (
         <Animated.View
@@ -80,16 +86,16 @@ function StatusBody({ view, leaving, onOpen }: StatusBodyProps) {
 
 function StatusLine({ view }: { view: StatusView }) {
   const { motion } = useTheme();
-  const reduceMotion = useReducedMotion();
   const { from, duration } = motion.orderMenu.where;
   return (
-    <LayoutAnimationConfig skipEntering>
-      <Animated.View
+    <StillAtFirst>
+      <EnterView
         key={view.line}
         accessible
         accessibilityRole="text"
         accessibilityLabel={`${view.shimmer ?? ''}${view.line}`}
-        entering={enterFrom({ y: from, duration }, reduceMotion)}
+        y={from}
+        duration={duration}
       >
         <FitLine>
           {view.shimmer ? <ShimmerText variant="momentLine">{view.shimmer}</ShimmerText> : null}
@@ -97,8 +103,8 @@ function StatusLine({ view }: { view: StatusView }) {
             {view.line}
           </ThemedText>
         </FitLine>
-      </Animated.View>
-    </LayoutAnimationConfig>
+      </EnterView>
+    </StillAtFirst>
   );
 }
 

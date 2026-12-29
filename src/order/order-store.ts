@@ -238,7 +238,7 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
           menu,
           menuFailed: false,
           cart: linesOnMenu(menu, cart),
-          category: category || firstCategory(menu),
+          category: menu.some(({ id }) => id === category) ? category : firstCategory(menu),
         });
       })
       .catch(() => store.setState({ menuFailed: true }));

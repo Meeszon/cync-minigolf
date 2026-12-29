@@ -72,7 +72,13 @@ function ChipFace({ option, color }: { option: TipOption; color: string }) {
       <ThemedText variant="orderRowBold" color={color} numberOfLines={1}>
         {option.label}
       </ThemedText>
-      <ThemedText variant="couponLine" color={color} numberOfLines={1} style={styles.amount}>
+      <ThemedText
+        variant="couponLine"
+        color={color}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={styles.amount}
+      >
         {option.amount}
       </ThemedText>
     </View>

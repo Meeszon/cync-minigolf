@@ -20,14 +20,20 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <Sheet open={open} onClose={onClose} accessibilityLabel={copy.receipt.title}>
       <SheetStack title={copy.receipt.title} line={view.when}>
-        <SheetBox note={copy.receipt.onTab(cardLabel(tab.card))}>
+        <SheetBox
+          note={copy.receipt.onTab(cardLabel(tab.card))}
+          total={
+            <>
+              <Rule />
+              <TotalRow label={copy.sums.total}>
+                <ThemedText variant="sheetHeading">{view.total}</ThemedText>
+              </TotalRow>
+            </>
+          }
+        >
           <LineRows lines={view.lines} />
           <Rule />
           <SumRows sums={view.sums} />
-          <Rule />
-          <TotalRow label={copy.sums.total}>
-            <ThemedText variant="sheetHeading">{view.total}</ThemedText>
-          </TotalRow>
         </SheetBox>
         <PrimaryButton label={copy.done} onPress={onClose} />
       </SheetStack>

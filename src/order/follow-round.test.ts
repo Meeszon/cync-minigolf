@@ -9,7 +9,7 @@ import { followRound } from './follow-round';
 import { createOrderStore } from './order-store';
 import { standingOf } from './table-hold';
 
-const visa = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
+const visa = { number: '4242 4242 4242 4242', expires: '08/98', cvc: '123', zip: '10001' };
 
 function setup(venue?: VenueId) {
   const { service, controls, round, scheduler } = setupSimulator({ ballCount: 2, venue });

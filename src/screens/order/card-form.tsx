@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
-import { StyleSheet, View, type TextInput } from 'react-native';
+import { Keyboard, StyleSheet, View, type TextInput } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { useCopy } from '@/copy';
@@ -29,10 +29,11 @@ interface CardFormProps {
   open: boolean;
   busy: boolean;
   onAdd: (entry: CardEntry) => Promise<CardAdded>;
+  onFilled: () => void;
   onBack: () => void;
 }
 
-export function CardForm({ open, busy, onAdd, onBack }: CardFormProps) {
+export function CardForm({ open, busy, onAdd, onFilled, onBack }: CardFormProps) {
   const copy = useCopy().order;
   const words = copy.cardForm;
   const theme = useTheme();
@@ -74,7 +75,9 @@ export function CardForm({ open, busy, onAdd, onBack }: CardFormProps) {
     setEntry((now) => ({ ...now, [key]: value }));
     setRefused(null);
     const justFull = value.length === FULL[key] && entry[key].length < FULL[key];
-    if (justFull && field.current?.isFocused()) focusInPlace(next?.current ?? null);
+    if (!justFull || !field.current?.isFocused()) return;
+    if (next) focusInPlace(next.current);
+    else onFilled();
   };
 
   const add = async () => {
@@ -86,6 +89,7 @@ export function CardForm({ open, busy, onAdd, onBack }: CardFormProps) {
       adding.current = false;
       if (added.ok) return;
       setRefused(added.reason);
+      Keyboard.dismiss();
     }
     setShakes((n) => n + 1);
     haptics.error();

@@ -39,18 +39,28 @@ function SmallLine({ children }: { children: string }) {
 interface SheetBoxProps {
   rows?: boolean;
   note?: string;
+  total?: ReactNode;
+  fromEnd?: boolean;
   children: ReactNode;
 }
 
-export function SheetBox({ rows = false, note, children }: SheetBoxProps) {
+export function SheetBox({ rows = false, note, total, fromEnd, children }: SheetBoxProps) {
   const theme = useTheme();
   const box = (
-    <SheetScroll
-      style={{ borderRadius: theme.radii.xl, backgroundColor: theme.colors.listBox }}
-      contentStyle={rows ? styles.rows : styles.box}
+    <View
+      style={[
+        styles.frame,
+        { borderRadius: theme.radii.xl, backgroundColor: theme.colors.listBox },
+      ]}
     >
-      {children}
-    </SheetScroll>
+      <SheetScroll
+        fromEnd={fromEnd}
+        contentStyle={rows ? styles.rows : [styles.box, total != null && styles.overTotal]}
+      >
+        {children}
+      </SheetScroll>
+      {total != null ? <View style={[styles.box, styles.total]}>{total}</View> : null}
+    </View>
   );
   if (!note) return box;
   return (
@@ -80,10 +90,20 @@ const styles = StyleSheet.create({
   line: {
     textAlign: 'center',
   },
+  frame: {
+    flexShrink: 1,
+    overflow: 'hidden',
+  },
   box: {
     paddingVertical: layout.box.padY,
     paddingHorizontal: layout.box.padX,
     gap: layout.box.gap,
+  },
+  overTotal: {
+    paddingBottom: 0,
+  },
+  total: {
+    paddingTop: layout.box.gap,
   },
   rows: {
     paddingVertical: layout.rowsPadY,

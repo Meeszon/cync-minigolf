@@ -14,7 +14,7 @@ import type { VenueId } from '@/venue/types';
 
 import { VISIT_VENUE_KEY, followVisitVenue, wipeVisit } from './visit-wipe';
 
-const visa = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
+const visa = { number: '4242 4242 4242 4242', expires: '08/98', cvc: '123', zip: '10001' };
 const empty = { cart: [], cards: [], tab: null, table: null, coupons: [], helpSeen: false };
 
 function setup() {

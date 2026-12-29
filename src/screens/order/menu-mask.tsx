@@ -8,7 +8,6 @@ import Animated, {
 
 import { FadeEdges, fades, type Edges } from '@/components/edge-fade';
 import { MaskedView } from '@/components/scores/score-grid-mask';
-import { SEGMENTS } from '@/components/segmented-tabs';
 
 import { menuLayout } from './order-menu-layout';
 
@@ -19,14 +18,21 @@ interface MenuMaskProps {
   edges: Edges;
   scrollY: SharedValue<number>;
   tabsTop: SharedValue<number>;
+  tabsHeight: number;
   strength: SharedValue<number>;
   children: ReactNode;
 }
 
-export function MenuMask({ edges, scrollY, tabsTop, strength, children }: MenuMaskProps) {
+export function MenuMask({
+  edges,
+  scrollY,
+  tabsTop,
+  tabsHeight: tabs,
+  strength,
+  children,
+}: MenuMaskProps) {
   const { height } = useWindowDimensions();
   const { aboveTabs, fade } = menuLayout.sticky;
-  const tabs = SEGMENTS.height;
   const above = useDerivedValue(() => tabsTop.get() - aboveTabs);
   const below = useDerivedValue(() => tabsTop.get() + tabs + fade - SEAM);
   const fadeAt = useAnimatedStyle(() => ({ transform: [{ translateY: tabsTop.get() + tabs }] }));

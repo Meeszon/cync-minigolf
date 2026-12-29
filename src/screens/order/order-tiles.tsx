@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { PressableScale } from '@/components/buttons/pressable-scale';
+import { FitLine } from '@/components/fit-line';
 import { Icon } from '@/components/icon';
 import { MarkCircle } from '@/components/mark-circle';
 import { usePickedFade } from '@/components/sheet/choice-row';
@@ -60,12 +61,16 @@ function Tile({ view, ringed = false, onPress, testID }: TileProps) {
         )}
       </MarkCircle>
       <View style={styles.words}>
-        <ThemedText variant="couponLine" color={colors.textSecondary} numberOfLines={1}>
-          {label}
-        </ThemedText>
-        <ThemedText variant="orderRowBold" numberOfLines={1}>
-          {value}
-        </ThemedText>
+        <FitLine>
+          <ThemedText variant="couponLine" color={colors.textSecondary} numberOfLines={1}>
+            {label}
+          </ThemedText>
+        </FitLine>
+        <FitLine>
+          <ThemedText variant="orderRowBold" numberOfLines={1}>
+            {value}
+          </ThemedText>
+        </FitLine>
       </View>
       <Animated.View
         pointerEvents="none"

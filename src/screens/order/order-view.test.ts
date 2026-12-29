@@ -52,7 +52,7 @@ describe('statusView', () => {
 
   it('names the table it is prepared for', () => {
     const view = statusView({ ...inRound, tab: tab(order({ table: 12 })), paid: null });
-    expect(view.line).toBe(' for table 12.');
+    expect(view.line).toBe('\u00a0for table 12.');
   });
 
   it('is a new status for each order', () => {
@@ -79,6 +79,21 @@ describe('statusView', () => {
       line: 'Thank you! Paid $31.86.',
       tile: null,
     });
+  });
+});
+
+describe('a tab that costs nothing', () => {
+  const money = { subtotal: 400, discount: 400, tax: 0, total: 0 };
+
+  it('has nothing to pay, open or closed', () => {
+    const open = statusView({
+      ...inRound,
+      tab: tab(order({ delivered: true, money })),
+      paid: null,
+    });
+    expect(open.line).toBe('Nothing to pay so far.');
+    expect(open.tile?.label).toBe('Your tab, nothing to pay so far');
+    expect(statusView({ ...inRound, tab: null, paid: 0 }).line).toBe('Thank you! Nothing to pay.');
   });
 });
 

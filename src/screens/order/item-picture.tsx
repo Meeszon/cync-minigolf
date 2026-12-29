@@ -1,7 +1,9 @@
 import { memo } from 'react';
-import { Image, type ImageSourcePropType, View } from 'react-native';
+import { Image, StyleSheet, type ImageSourcePropType, View } from 'react-native';
 
 import { assetUri } from '@/components/asset-uri';
+import { Icon } from '@/components/icon';
+import { useTheme } from '@/theme/theme-provider';
 
 const BOTTLES = {
   cola: require('../../../assets/order/cola.png'),
@@ -14,6 +16,7 @@ const BOTTLES = {
 const isBottle = (picture: string): picture is keyof typeof BOTTLES => picture in BOTTLES;
 
 const EMPTY_ABOVE_BOTTLE = 0.159;
+const NO_PHOTO = 0.45;
 
 export function preloadItemPhotos() {
   for (const photo of Object.values(BOTTLES)) {
@@ -28,9 +31,10 @@ interface ItemPictureProps {
 }
 
 export const ItemPicture = memo(function ItemPicture({ picture, size }: ItemPictureProps) {
+  const { colors } = useTheme();
   const photo = size / (1 - EMPTY_ABOVE_BOTTLE);
   return (
-    <View style={{ width: size, height: size }} pointerEvents="none">
+    <View style={[styles.box, { width: size, height: size }]} pointerEvents="none">
       {isBottle(picture) ? (
         <Image
           source={BOTTLES[picture]}
@@ -44,7 +48,16 @@ export const ItemPicture = memo(function ItemPicture({ picture, size }: ItemPict
           fadeDuration={0}
           accessible={false}
         />
-      ) : null}
+      ) : (
+        <Icon name="order" size={size * NO_PHOTO} color={colors.textSecondary} />
+      )}
     </View>
   );
+});
+
+const styles = StyleSheet.create({
+  box: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

@@ -1,10 +1,10 @@
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
+import { FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useCopy } from '@/copy';
 import { PressableScale } from '@/components/buttons/pressable-scale';
-import { glideInY } from '@/components/motion';
+import { EnterView } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import type { OrderRejection } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
@@ -23,12 +23,16 @@ export function RefusedNote({ reason, during, onCards, style }: RefusedNoteProps
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const { title, line } = refusedCopy(reason, during);
+  const { glide, glideReduced } = theme.motion;
+  const pace = reduceMotion ? glideReduced : glide;
   const opensCards = reason === 'declined' && onCards !== undefined;
   return (
-    <Animated.View
+    <EnterView
       style={style}
-      entering={glideInY(1, theme.motion.glide.title, reduceMotion)}
-      exiting={FadeOut.duration(theme.motion.glide.out).reduceMotion(ReduceMotion.Never)}
+      y={glide.from * glide.title}
+      duration={pace.in}
+      delay={pace.gap}
+      exiting={FadeOut.duration(glide.out).reduceMotion(ReduceMotion.Never)}
     >
       <PressableScale
         press={opensCards ? 'pill' : 'none'}
@@ -53,11 +57,11 @@ export function RefusedNote({ reason, during, onCards, style }: RefusedNoteProps
           <Circle cx={12} cy={12} r={10} />
           <Path d="M12 7v6M12 17h.01" />
         </Svg>
-        <ThemedText variant="couponLine" numberOfLines={2} style={styles.text}>
+        <ThemedText variant="couponLine" style={styles.text}>
           <ThemedText variant="orderNoteBold">{title}</ThemedText> {line}
         </ThemedText>
       </PressableScale>
-    </Animated.View>
+    </EnterView>
   );
 }
 

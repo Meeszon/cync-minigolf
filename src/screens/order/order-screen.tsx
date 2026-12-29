@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { useCopy } from '@/copy';
-import { LoadFailed } from '@/components/load-failed';
 import { EdgeBack, FadeSwapView, GlideView, SideGlideView } from '@/components/motion';
-import { BottomNav, useBottomNavSpace, type NavCentre } from '@/components/nav/bottom-nav';
+import { BottomNav, type NavCentre } from '@/components/nav/bottom-nav';
 import { NavSwipe } from '@/components/nav/nav-swipe';
 import { Screen } from '@/components/screen/screen';
 import { useHeaderBottom } from '@/components/screen/screen-header';
@@ -12,6 +10,7 @@ import { useHelpSheet } from '@/components/sheet/help-sheet';
 import { orderStore, useOrder } from '@/order/app-order';
 import { menuOf } from '@/order/menu';
 
+import { MenuMissing } from './menu-missing';
 import { OrderHeader } from './order-header';
 import { OrderHelp } from './order-help';
 import { OrderMenu } from './order-menu';
@@ -31,12 +30,8 @@ interface OrderScreenProps {
 }
 
 export function OrderScreen({ centre, onBack, onStats, onScores }: OrderScreenProps) {
-  const copy = useCopy();
   const menuIn = useOrder((state) => menuOf(state).length > 0);
-  const menuEmpty = useOrder((state) => state.menu?.length === 0);
-  const menuFailed = useOrder((state) => state.menuFailed);
   const headerBottom = useHeaderBottom();
-  const navSpace = useBottomNavSpace();
   const empty = useOrder((state) => state.cart.length === 0);
   const where = useOrder(whereLabel);
   const placing = useOrder((state) => state.placing);
@@ -100,14 +95,9 @@ export function OrderScreen({ centre, onBack, onStats, onScores }: OrderScreenPr
             </SideGlideView>
           </EdgeBack>
         </GlideView>
-      ) : menuFailed || menuEmpty ? (
-        <LoadFailed
-          message={menuFailed ? copy.connection.menuFailed : copy.order.menu.empty}
-          retryLabel={copy.error.retry}
-          onRetry={() => void orderStore.getState().loadMenu()}
-          style={[styles.failed, { top: headerBottom, bottom: navSpace }]}
-        />
-      ) : null}
+      ) : (
+        <MenuMissing covered={sheet !== null} onOpen={setSheet} />
+      )}
       <OrderHeader
         reviewing={reviewing}
         whereLabel={where}
@@ -125,16 +115,8 @@ export function OrderScreen({ centre, onBack, onStats, onScores }: OrderScreenPr
         />
       </FadeSwapView>
       <OrderHelp help={help} menuUp={menuIn && !reviewing && !scanning && sheet === null} />
-      {menuIn ? <OrderSheets sheet={sheet} onSheet={setSheet} onScan={scan} /> : null}
+      <OrderSheets sheet={sheet} onSheet={setSheet} onScan={scan} />
       {scannerBuilt ? <TableScanner open={scanning} onClose={() => setScanning(false)} /> : null}
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  failed: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-  },
-});

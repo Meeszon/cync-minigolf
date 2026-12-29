@@ -9,8 +9,8 @@ import type { OrderRejection, OrderRequest, OrderService } from './types';
 const MINUTE = 60_000;
 const COUPON = { id: 'c1', roundId: 'round-1', colorName: 'Pink' };
 const LATER = { id: 'c2', roundId: 'round-2' };
-const visa = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
-const entry = { number: '5555 4444 3333 1111', expires: '09/29', cvc: '987', zip: '10001' };
+const visa = { number: '4242 4242 4242 4242', expires: '08/98', cvc: '123', zip: '10001' };
+const entry = { number: '5555 4444 3333 1111', expires: '09/98', cvc: '987', zip: '10001' };
 
 type PlaceResult = Awaited<ReturnType<OrderService['place']>>;
 
@@ -368,7 +368,7 @@ describe('after a relaunch', () => {
       id: expect.any(String),
       brand: 'mastercard',
       last4: '1111',
-      expires: '09/29',
+      expires: '09/98',
     });
 
     const second = setup(storage);

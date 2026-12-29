@@ -1,5 +1,6 @@
 export { bezier, easeGlide, evenWhenReduced } from './easing';
 export { enterFrom } from './enter-from';
+export { EnterView, StillAtFirst } from './enter-view';
 export { haptics, railTick } from './haptics';
 export { glideInY, glideOutY, type GlideDirection } from './glide';
 export { layoutMove } from './layout-move';

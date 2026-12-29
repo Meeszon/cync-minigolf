@@ -4,10 +4,11 @@ import {
   formatCardNumber,
   formatExpiry,
   isCompleteCard,
+  isExpiryToCome,
   isOnlyExpiryWrong,
 } from './card';
 
-const entry = { number: '5555 4444 3333 1111', expires: '09/29', cvc: '123', zip: '10001' };
+const entry = { number: '5555 4444 3333 1111', expires: '09/98', cvc: '123', zip: '10001' };
 
 describe('cards', () => {
   it('writes the number in fours, at most 16 digits', () => {
@@ -47,8 +48,17 @@ describe('cards', () => {
     }
   });
 
+  it('takes a card up to the end of its month', () => {
+    const inMarch = new Date(2027, 2, 31, 23).getTime();
+    expect(isExpiryToCome('03/27', inMarch)).toBe(true);
+    expect(isExpiryToCome('02/27', inMarch)).toBe(false);
+    expect(isExpiryToCome('12/26', inMarch)).toBe(false);
+    expect(isExpiryToCome('01/28', inMarch)).toBe(true);
+  });
+
   it('tells a wrong expiry from an empty field', () => {
     expect(isOnlyExpiryWrong({ ...entry, expires: '13/30' })).toBe(true);
+    expect(isOnlyExpiryWrong({ ...entry, expires: '01/20' })).toBe(true);
     expect(isOnlyExpiryWrong({ ...entry, expires: '13/30', zip: '' })).toBe(false);
     expect(isOnlyExpiryWrong({ ...entry, expires: '09/' })).toBe(false);
     expect(isOnlyExpiryWrong(entry)).toBe(false);
@@ -59,7 +69,7 @@ describe('cards', () => {
       id: 'a',
       brand: 'mastercard',
       last4: '1111',
-      expires: '09/29',
+      expires: '09/98',
     });
     expect(cardFrom({ ...entry, cvc: '' }, 'a')).toBeNull();
   });

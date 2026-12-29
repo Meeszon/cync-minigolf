@@ -35,7 +35,7 @@ async function withOrder(card = true) {
     if (card)
       await mockBar.store
         .getState()
-        .addCard({ number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' });
+        .addCard({ number: '4242 4242 4242 4242', expires: '08/98', cvc: '123', zip: '10001' });
     mockBar.store.getState().setRound({ hole: 3 });
     mockBar.store.getState().add('cola');
     mockBar.store.getState().add('cola');
