@@ -1,6 +1,6 @@
 const LEAST_PAD = 6;
 const OWN_PAD = 16;
-const WIDEST = 0.8;
+const WIDEST = 0.62;
 
 export const labelPad = LEAST_PAD;
 
