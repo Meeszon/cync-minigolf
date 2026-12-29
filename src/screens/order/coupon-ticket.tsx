@@ -24,12 +24,14 @@ export function CouponTicket({ shown, motion, print, coupons, freeItems }: Coupo
   const width = useTicketWidth();
   const menu = useOrder(menuOf);
   const fresh = useMemo(
-    () =>
-      ticketView(
+    () => ({
+      ...ticketView(
         coupons,
         freeItems.map((item) => itemOf(menu, item).name),
       ),
-    [coupons, freeItems, menu],
+      print,
+    }),
+    [coupons, freeItems, menu, print],
   );
   const view = useKept(shown ? fresh : null, shown);
   if (view === null) return null;
@@ -51,7 +53,7 @@ export function CouponTicket({ shown, motion, print, coupons, freeItems }: Coupo
         <TicketFace
           size={ticketLayout}
           width={width}
-          print={print}
+          print={view.print}
           name={view.title}
           line={view.line}
           used={view.used}

@@ -36,7 +36,7 @@ async function open() {
   bar.store.getState().seeHelp();
   await bar.store.getState().addCard(VISA);
   bar.store.getState().setRound({ hole: 3 });
-  await render(<OrderScreen centre={{ kind: 'join' }} onBack={jest.fn()} couponPrint={null} />, {
+  await render(<OrderScreen centre={{ kind: 'join' }} onBack={jest.fn()} />, {
     wrapper: providersFor(),
   });
 }
@@ -104,7 +104,7 @@ describe('OrderScreen', () => {
 describe("Order's help", () => {
   const page = (shown: boolean) => (
     <LayerShown value={shown}>
-      <OrderScreen centre={{ kind: 'join' }} onBack={jest.fn()} couponPrint={null} />
+      <OrderScreen centre={{ kind: 'join' }} onBack={jest.fn()} />
     </LayerShown>
   );
   const show = async () => {

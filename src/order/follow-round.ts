@@ -29,7 +29,11 @@ function couponsOf(
   const earlier = kept.filter((coupon) => !game.coupons.some((c) => c.id === coupon.id));
   const waiting = game.coupons
     .filter((c) => !c.redeemed)
-    .map((c) => ({ id: c.id, roundId: round.id }));
+    .map((c) => ({
+      id: c.id,
+      roundId: round.id,
+      colorName: round.balls.find((b) => b.id === c.ball)?.colorName,
+    }));
   return [...earlier, ...waiting];
 }
 

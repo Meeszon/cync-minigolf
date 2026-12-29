@@ -26,10 +26,9 @@ interface OrderScreenProps {
   onBack: () => void;
   onStats?: () => void;
   onScores?: () => void;
-  couponPrint: string | null;
 }
 
-export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: OrderScreenProps) {
+export function OrderScreen({ centre, onBack, onStats, onScores }: OrderScreenProps) {
   const copy = useCopy();
   const menuIn = useOrder((state) => state.menu !== null);
   const menuFailed = useOrder((state) => state.menuFailed);
@@ -66,7 +65,6 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
             <OrderMenu
               away={reviewing}
               covered={sheet !== null}
-              couponPrint={couponPrint}
               onOpen={setSheet}
               onReview={() => setReviewing(true)}
             />

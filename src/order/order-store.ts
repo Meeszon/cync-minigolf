@@ -38,7 +38,8 @@ const unreachable = () => ({ ok: false, reason: 'unreachable' }) as const;
 const firstCategory = (menu: Menu | null) => menu?.[0]?.id ?? '';
 
 const sameCoupons = (a: readonly OrderCoupon[], b: readonly OrderCoupon[]) =>
-  a.length === b.length && a.every((coupon, i) => coupon.id === b[i].id);
+  a.length === b.length &&
+  a.every((coupon, i) => coupon.id === b[i].id && coupon.colorName === b[i].colorName);
 
 const newPhone = (menu: Menu | null) =>
   ({

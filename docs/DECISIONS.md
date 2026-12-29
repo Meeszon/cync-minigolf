@@ -659,6 +659,8 @@ The With photo card's photo lives in `navigation/share-photo.ts`, in memory only
 
 An unused coupon stays on the phone after the round ends or is left, until it is used or the visit ends (the tab paid, or 12 hours, the cards' rule). The Order tab's dot shows on Join and Stats whenever one waits. It is redeemed by the round's code (`RoundService.redeemCoupon`, which replaced the session's), so Order can use it from Join; outside a round the order goes to a table. One coupon at a time: a new round's own coupon replaces an older kept one (superseded 21 Dec: Every hole in one earns a coupon). Not refused while reconnecting: the service answers for itself. The round's own Order dot follows the same kept coupon (`couponBadge`), hidden while a coupon moment plays and popping as its ticket lands.
 
+**It keeps its colour (owner, 2026-12-29).** The ticket turned PAR's green after Play another round, "not one of the ball colours": its colour was looked up in the round in hand. A coupon now carries the colour name of the ball that earned it (`OrderCoupon.colorName`), taken from its round and saved with the order, so the ticket stays that colour until the coupon is used or the visit ends. With several held it shows the oldest's, the one used next.
+
 ### Every receipt is a new fake round (2026-12-18)
 
 The fake backend opens a desk round for the configured desk code or any code that passes a check digit (the 4th digit is the sum of the first three mod 10, `simulator/desk-code.ts`), each code its own round, autoplaying once a phone claims a ball. Rounds started from the dev tools never get a passing code, so they stay paused. `npm run receipt` prints a fresh passing code on each bare load and finds Metro's port itself.

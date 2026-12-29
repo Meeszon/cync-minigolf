@@ -109,6 +109,7 @@ export interface OrderRound {
 export interface OrderCoupon {
   id: CouponId;
   roundId: string;
+  colorName?: string;
 }
 
 export interface RoundStanding {
