@@ -29,16 +29,22 @@ export function OpenTab({ tab, onCloseTab, onKeep }: OpenTabProps) {
   const copy = useCopy().order;
   return (
     <SheetStack title={copy.tab.title} line={copy.tab.on(cardLabel(tab.card))}>
-      <SheetBox>
+      <SheetBox
+        fromEnd
+        total={
+          <>
+            <Rule />
+            <TotalRow label={copy.sums.soFarWithTax} light>
+              <ThemedText variant="orderSum">{formatMoney(tabMoney(tab).total)}</ThemedText>
+            </TotalRow>
+          </>
+        }
+      >
         <View style={styles.groups}>
           {tabGroups(tab).map((group) => (
             <OrderGroup key={group.id} group={group} />
           ))}
         </View>
-        <Rule />
-        <TotalRow label={copy.sums.soFarWithTax} light>
-          <ThemedText variant="orderSum">{formatMoney(tabMoney(tab).total)}</ThemedText>
-        </TotalRow>
       </SheetBox>
       <SheetButtons>
         <PrimaryButton label={copy.tab.close} onPress={onCloseTab} testID="tab-close" />
@@ -116,14 +122,20 @@ export function TabClosed({ closed, onDone }: { closed: ClosedTab; onDone: () =>
   const view = closedView(closed);
   return (
     <SheetStack title={copy.closed.title} line={view.orders}>
-      <SheetBox note={copy.closed.note(cardLabel(closed.tab.card))}>
+      <SheetBox
+        note={copy.closed.note(cardLabel(closed.tab.card))}
+        total={
+          <>
+            <Rule />
+            <TotalRow label={copy.sums.paid}>
+              <ThemedText variant="sheetHeading">{view.paid}</ThemedText>
+            </TotalRow>
+          </>
+        }
+      >
         <LineRows lines={view.lines} />
         <Rule />
         <SumRows sums={view.sums} />
-        <Rule />
-        <TotalRow label={copy.sums.paid}>
-          <ThemedText variant="sheetHeading">{view.paid}</ThemedText>
-        </TotalRow>
       </SheetBox>
       <PrimaryButton label={copy.done} onPress={onDone} testID="tab-done" />
     </SheetStack>

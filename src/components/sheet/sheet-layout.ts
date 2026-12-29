@@ -34,5 +34,6 @@ export const sheetPartsLayout = {
   noteGap: spacing.sm,
   box: { padX: 18, padY: spacing.lg, gap: spacing.sm },
   rowsPadY: 4,
-  choice: { padLeft: 12, padRight: 16, gap: 12, tick: 24, tickIcon: 14, tickFade: 160 },
+  scrollFade: 24,
+  choice: { padLeft: 12, padRight: 16, padY: 8, gap: 12, tick: 24, tickIcon: 14, tickFade: 160 },
 } as const;

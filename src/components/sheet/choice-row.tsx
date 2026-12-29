@@ -45,15 +45,15 @@ export function ChoiceRow({
       aria-checked={choice ? selected : undefined}
       accessibilityLabel={line ? `${title}, ${line}` : title}
       testID={testID}
-      style={[styles.row, { height }]}
+      style={[styles.row, { minHeight: height }]}
     >
       <MarkCircle dashed={dashed}>{mark}</MarkCircle>
       <View style={styles.text}>
-        <ThemedText variant="orderRowBold" numberOfLines={1}>
+        <ThemedText variant="orderRowBold" numberOfLines={2}>
           {title}
         </ThemedText>
         {line ? (
-          <ThemedText variant="couponLine" color={theme.colors.textSecondary} numberOfLines={1}>
+          <ThemedText variant="couponLine" color={theme.colors.textSecondary} numberOfLines={2}>
             {line}
           </ThemedText>
         ) : null}
@@ -88,6 +88,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: layout.gap,
+    paddingVertical: layout.padY,
     paddingLeft: layout.padLeft,
     paddingRight: layout.padRight,
   },
