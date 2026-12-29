@@ -65,6 +65,7 @@ export function OrderMenu({ away, covered, couponPrint, onOpen, onReview }: Orde
     listsMinHeight,
     tabsTop,
     tabsStyle,
+    underHeaderStyle,
     strength,
     lift,
     leave,
@@ -89,10 +90,7 @@ export function OrderMenu({ away, covered, couponPrint, onOpen, onReview }: Orde
         style={styles.fill}
       >
         {/* In the content, so they scroll natively until they stick; first, for VoiceOver. */}
-        <Animated.View
-          pointerEvents="box-none"
-          style={[styles.tabs, { left: inset, right: inset }, tabsStyle]}
-        >
+        <Animated.View style={[styles.tabs, { left: inset, right: inset }, tabsStyle]}>
           <CategoryTabs menu={menu} active={category} onPick={pick} />
         </Animated.View>
         <MenuMask
@@ -129,6 +127,8 @@ export function OrderMenu({ away, covered, couponPrint, onOpen, onReview }: Orde
             </View>
           </View>
         </MenuMask>
+        {/* Takes the taps masked cards would still get; in the content, so a drag here scrolls. */}
+        <Animated.View style={[styles.underHeader, { height: headerBottom }, underHeaderStyle]} />
       </Animated.ScrollView>
       <OrderPill money={money} tabOpen={tab !== null} onPress={onReview} />
     </>
@@ -141,7 +141,14 @@ const styles = StyleSheet.create({
   },
   tabs: {
     position: 'absolute',
-    top: 0,
+    top: -menuLayout.sticky.aboveTabs,
+    paddingTop: menuLayout.sticky.aboveTabs,
     zIndex: 1,
+  },
+  underHeader: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
   },
 });

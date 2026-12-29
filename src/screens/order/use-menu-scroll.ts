@@ -45,6 +45,7 @@ export function useMenuScroll(couponOpen: SharedValue<number>) {
     y.set(event.contentOffset.y);
   });
   const tabsStyle = useAnimatedStyle(() => ({ transform: [{ translateY: tabsTop.get() }] }));
+  const underHeaderStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }));
 
   const onStatusLayout = (event: LayoutChangeEvent) => {
     statusHeight.set(event.nativeEvent.layout.height);
@@ -71,6 +72,7 @@ export function useMenuScroll(couponOpen: SharedValue<number>) {
     listsMinHeight: window.height - stuck - SEGMENTS.height,
     tabsTop,
     tabsStyle,
+    underHeaderStyle,
     strength,
     lift,
     onStatusLayout,
