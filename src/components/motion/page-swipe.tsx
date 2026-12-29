@@ -10,9 +10,14 @@ import { usePageSwipe } from './use-page-swipe';
 interface Swipe {
   pan: PanGesture;
   scrolled: SharedValue<boolean>;
+  drag: SharedValue<number>;
 }
 
 const SwipeContext = createContext<Swipe | null>(null);
+
+export function useSwipedPage(): Swipe | null {
+  return use(SwipeContext);
+}
 
 interface PageSwipeProps {
   shown?: boolean;
@@ -39,7 +44,7 @@ export function PageSwipe({
   bottom = 0,
   children,
 }: PageSwipeProps) {
-  const { pan, scrolled, style } = usePageSwipe({
+  const { pan, scrolled, drag, style } = usePageSwipe({
     shown,
     enabled,
     onLeft,
@@ -48,7 +53,7 @@ export function PageSwipe({
     staysOnPage,
     sidewaysScroll,
   });
-  const swipe = useMemo(() => ({ pan, scrolled }), [pan, scrolled]);
+  const swipe = useMemo(() => ({ pan, scrolled, drag }), [drag, pan, scrolled]);
   return (
     <SwipeContext value={swipe}>
       <GestureDetector gesture={pan} touchAction="pan-y">
@@ -83,7 +88,7 @@ export function EdgeBack({ onBack, ...props }: EdgeBackProps) {
 }
 
 export function SidewaysScroll({ x, children }: { x: SharedValue<number>; children: ReactNode }) {
-  const swipe = use(SwipeContext);
+  const swipe = useSwipedPage();
   return swipe ? (
     <ScrollFirst swipe={swipe} x={x}>
       {children}

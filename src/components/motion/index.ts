@@ -10,7 +10,7 @@ export {
   useGlideScreen,
   type GlideScreen,
 } from './glide-screen';
-export { EdgeBack, PageSwipe, SidewaysScroll } from './page-swipe';
+export { EdgeBack, PageSwipe, SidewaysScroll, useSwipedPage } from './page-swipe';
 export { GlideSwapView } from './glide-swap-view';
 export { useTimeline } from './timeline';
 export { SideGlideView } from './side-glide-view';

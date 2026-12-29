@@ -187,5 +187,5 @@ export function usePageSwipe({
     transform: [{ translateX: drag.get() }],
   }));
 
-  return { pan, scrolled, style };
+  return { pan, scrolled, drag, style };
 }

@@ -5,6 +5,8 @@ export const connectionNote = {
   top: 6,
 } as const;
 
+export const dialCircleGoneAfter = 72;
+
 export interface RoundGeometry {
   blockTop: number;
   blockBottom: number;

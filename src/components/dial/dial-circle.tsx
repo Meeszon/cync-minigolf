@@ -1,14 +1,16 @@
 import { memo, useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, {
   ReduceMotion,
   useAnimatedProps,
+  useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withDelay,
   withTiming,
   type DerivedValue,
+  type SharedValue,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
@@ -30,6 +32,7 @@ interface DialCircleProps {
   gap: number;
   open: DerivedValue<number>;
   hidden?: boolean;
+  strength?: SharedValue<number>;
 }
 
 export const DialCircle = memo(function DialCircle({
@@ -39,6 +42,7 @@ export const DialCircle = memo(function DialCircle({
   gap,
   open,
   hidden = false,
+  strength,
 }: DialCircleProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -71,10 +75,15 @@ export const DialCircle = memo(function DialCircle({
     strokeDashoffset: arcs.get().tailOffset,
     strokeOpacity: shown.get(),
   }));
+  const strengthStyle = useAnimatedStyle(() => ({ opacity: strength ? strength.get() : 1 }));
   return (
-    <View
+    <Animated.View
       pointerEvents="none"
-      style={[styles.box, { left: cx - radius, top: cy - radius, width: size, height: size }]}
+      style={[
+        styles.box,
+        { left: cx - radius, top: cy - radius, width: size, height: size },
+        strengthStyle,
+      ]}
     >
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none">
         <AnimatedPath
@@ -90,7 +99,7 @@ export const DialCircle = memo(function DialCircle({
           animatedProps={tailProps}
         />
       </Svg>
-    </View>
+    </Animated.View>
   );
 });
 

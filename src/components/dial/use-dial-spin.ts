@@ -1,15 +1,11 @@
 import { useCallback, useEffect } from 'react';
-import { usePanGesture } from 'react-native-gesture-handler';
-import {
-  useDerivedValue,
-  useReducedMotion,
-  useSharedValue,
-  type SharedValue,
-} from 'react-native-reanimated';
+import { GestureStateManager, usePanGesture } from 'react-native-gesture-handler';
+import { useReducedMotion, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import type { BallPose } from '../ball';
 import { dragSpin, releaseSpin } from '../ball/spin';
+import { useSwipedPage } from '../motion/page-swipe';
 import type { DialTrack } from './dial-motion';
 import { canGrab, DIAL_SPIN, grabDialSpin, isSpun, takeOver, type DialSpin } from './dial-spin';
 
@@ -36,7 +32,6 @@ export function useDialSpin({
 }: DialSpinOptions) {
   const reduceMotion = useReducedMotion();
   const free = spinnable && focused;
-  const on = useSharedValue(free);
   const letGo = useCallback(
     (seat?: number) => {
       scheduleOnUI(
@@ -56,23 +51,29 @@ export function useDialSpin({
     [dialSpin, focused, reduceMotion, wake, write],
   );
   useEffect(() => {
-    on.set(free);
     if (!free) letGo();
-  }, [free, letGo, on]);
+  }, [free, letGo]);
 
-  // Stays on for a finger already down: switched off, the page swipe would take the touch over.
-  const held = useSharedValue(false);
-  const enabled = useDerivedValue(() => held.get() || (on.get() && inSpot.get() >= 0));
+  const page = useSwipedPage()?.pan;
+  const ready = useCallback(() => {
+    'worklet';
+    const seat = inSpot.get();
+    return seat >= 0 && canGrab(tracks.get()[seat]) && poses[seat].get().opacity >= 1;
+  }, [inSpot, poses, tracks]);
   const gesture = usePanGesture({
     testID: 'dial-spin',
     minDistance: 0,
-    enabled,
+    enabled: free,
+    block: page,
+    onTouchesDown: (e) => {
+      'worklet';
+      // Failing at once hands the finger to the page swipe, which waits for this one.
+      if (e.numberOfTouches === 1 && !ready()) GestureStateManager.fail(e.handlerTag);
+    },
     onBegin: () => {
       'worklet';
-      held.set(true);
+      if (!ready()) return;
       const seat = inSpot.get();
-      if (!on.get() || seat < 0 || !canGrab(tracks.get()[seat])) return;
-      if (poses[seat].get().opacity < 1) return;
       const d = dialSpin.get();
       const before = d.seat;
       const left = before !== seat && isSpun(d, before);
@@ -89,7 +90,6 @@ export function useDialSpin({
     },
     onFinalize: () => {
       'worklet';
-      held.set(false);
       releaseSpin(dialSpin.get().spin, Date.now());
     },
   });

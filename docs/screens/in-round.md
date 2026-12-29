@@ -332,7 +332,8 @@ if the tee goes without a ball landing (the up ball gone, the round over), it fa
 ### 6c. Rolling the ball with a finger
 
 The ball resting in the live spot rolls under a finger as on Your name (DECISIONS › Spin the ball in
-the round). The touch area is the ball's circle.
+the round). The touch area is the ball's circle. On the ball it goes before the page swipe; with no
+ball there to roll, a swipe on the spot turns the page.
 
 - Drag, lag, fling, settle and clicks are Your name's; the coast is shorter (friction 1.6).
 - A stroke, the pass or a new hole takes over at once, from the ball's turn and speed: the player's
@@ -439,7 +440,8 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
   picker open too: it saves the picker's changes first. Stats opens only before the round starts.
 - The round ending → Results → Return balls → Join a round.
 - A sideways swipe goes to the page beside this one in the nav: right to Order, left to Scores (Stats
-  before the round starts); from Scores, right to the hole. Not with the hole picker open or during a
+  before the round starts); from Scores, right to the hole. The dashed dial circle fades out with the
+  finger, gone after 72, and back with the page (`dialCircleGoneAfter`). Not with the hole picker open or during a
   hole in one or its coupon (DECISIONS › Swiping between pages and back).
 
 ## Shared components
