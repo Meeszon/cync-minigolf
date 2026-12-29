@@ -125,8 +125,9 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
   are measured there. Otherwise, or when the touch is cancelled or flicked back, it springs back (400 ms, damping
   0.8, with the finger's speed); it can be caught again on the way. Past the podium and the leaderboard it gives 30%.
   A swipe while a step is still changing moves nothing and asks for the step after. Next, Back or the track during a
-  drag takes the card from the finger. A swipe can start on the chart too (owner, 29 Dec); a finger held still there
-  first picks holes and never changes step. Nothing moves under the scorecard or the close warning.
+  drag takes the card from the finger. A swipe can start anywhere at the stage's height, on the chart
+  too and up to both screen edges (owner, 29 Dec; on the web not in the side margins, where the browser's own back
+  swipe starts); a finger held still on the chart first picks holes and never changes step. Nothing moves under the scorecard or the close warning.
 - **The race replay** (120 ms after the balls land, the first time the step is reached, and on a
   tap on its bar): 650
   ms a hole (smoothstep each); more than 9 holes play at the 9-hole spacing (480 ms a hole) with the
