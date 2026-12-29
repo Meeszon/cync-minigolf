@@ -7,6 +7,7 @@ import {
   isNaming,
   pageHelp,
   nameForField,
+  noPickMessage,
   pageTitle,
   pickedBall,
   pickReducer,
@@ -116,6 +117,12 @@ describe('messages', () => {
     expect(takenMessage(red)).toBe(
       'Someone else has the red ball. Ask them to swap if it is yours.',
     );
+  });
+
+  it('sends a guest to the group or the desk once every ball is taken', () => {
+    const all = balls.map((b) => player(b.id, { claimed: true }));
+    expect(noPickMessage(seatsFor(balls, all, null))).toBe(t().pickBall.full);
+    expect(noPickMessage(seatsFor(balls, open, null))).toBe(t().pickBall.noPick);
   });
 
   it('explains a refused claim', () => {

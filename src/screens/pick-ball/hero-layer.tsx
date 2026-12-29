@@ -37,9 +37,10 @@ export function HeroLayer({
   const copy = useCopy();
   const theme = useTheme();
   const carry = useHeroCarry(tripSeconds);
+  const aboutBall = { transformOrigin: `${nameSpot.x}px ${nameSpot.y}px` };
   return (
     <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, carry]}>
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, liftStyle]}>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, aboutBall, liftStyle]}>
         {/* Always there (empty until a ball rises), so the hero draws on its first frame. */}
         {art ? (
           <Canvas style={StyleSheet.absoluteFill} colorSpace="srgb">
@@ -52,7 +53,7 @@ export function HeroLayer({
       {/* Its own layer, so only the ball itself takes a finger (to spin it). */}
       <Animated.View
         pointerEvents={naming ? 'box-none' : 'none'}
-        style={[StyleSheet.absoluteFill, liftStyle]}
+        style={[StyleSheet.absoluteFill, aboutBall, liftStyle]}
       >
         {seat ? (
           <GestureDetector gesture={hero.spinGesture}>

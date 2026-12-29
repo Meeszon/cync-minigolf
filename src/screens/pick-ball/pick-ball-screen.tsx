@@ -24,6 +24,7 @@ import type { SendResult } from '@/round';
 import { useTheme } from '@/theme/theme-provider';
 
 import { HeroLayer } from './hero-layer';
+import { HERO_AT_REST } from './keyboard-travel';
 import { NameBlock } from './name-block';
 import {
   GROUP_STEP,
@@ -96,7 +97,7 @@ export function PickBallScreen({
     [buttonTop, seats.length, titleHeight, titleTop, width],
   );
   const geometry = useGroupGeometry();
-  const heroLift = useSharedValue(0);
+  const heroLift = useSharedValue(HERO_AT_REST);
   const heroSpots = useMemo(
     () => ({
       seat: (ball: BallId) => spots[seats.findIndex((s) => s.ball === ball)],
@@ -152,7 +153,6 @@ export function PickBallScreen({
   const nameTop = headerBottom + PICK_LAYOUT.nameTop;
   const keyboard = useKeyboardLift({
     nameTop,
-    ballRoom: heroSpots.name.y - heroSpots.name.size / 2 - headerBottom - theme.spacing.xs,
     errorShown: flow.state.nameError !== null,
     heroLift,
   });

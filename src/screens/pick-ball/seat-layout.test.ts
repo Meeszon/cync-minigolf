@@ -17,6 +17,14 @@ describe('seatLayout', () => {
     }
   });
 
+  it.each([2, 3, 4, 5, 6])('keeps %i balls and their names on a 320 wide screen', (count) => {
+    for (const s of seatLayout(count, { width: 320, top: 222, bottom: 469 })) {
+      expect(s.x - s.colW / 2).toBeGreaterThanOrEqual(7.99);
+      expect(s.x + s.colW / 2).toBeLessThanOrEqual(312.01);
+      expect(s.size).toBeLessThanOrEqual(s.colW);
+    }
+  });
+
   it.each([2, 3, 4, 5, 6])(
     'keeps %i balls between a two-line title and the button in a short phone browser',
     (count) => {

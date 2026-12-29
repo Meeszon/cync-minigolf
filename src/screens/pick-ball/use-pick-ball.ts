@@ -12,6 +12,7 @@ import {
   claimRefusedMessage,
   nameForField,
   nameProblemMessage,
+  noPickMessage,
   pickedBall,
   pickReducer,
   takenMessage,
@@ -120,7 +121,7 @@ export function usePickBall({
     const all = round.current.seats;
     const ball = pickedBall(all, current.current.selected);
     if (!ball) {
-      toast.show(t().pickBall.noPick);
+      toast.show(noPickMessage(all));
       return;
     }
     toast.hide();
