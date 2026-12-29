@@ -56,6 +56,7 @@ const DELIVER_MS = 9000;
 
 interface FakeOrderOptions {
   redeemCoupon: RedeemCoupon;
+  menu?: () => Menu | Promise<Menu>;
   network?: FakeNetwork;
   scheduler?: Scheduler;
   now?: () => number;
@@ -63,6 +64,7 @@ interface FakeOrderOptions {
 
 export function createFakeOrderService({
   redeemCoupon,
+  menu = () => FAKE_MENU,
   network,
   scheduler = systemScheduler,
   now = Date.now,
@@ -98,7 +100,7 @@ export function createFakeOrderService({
   };
 
   const service: OrderService = {
-    menu: async () => (isOffline(network) ? unanswered(scheduler) : FAKE_MENU),
+    menu: async () => (isOffline(network) ? unanswered(scheduler) : menu()),
     async addCard(entry) {
       if (isOffline(network)) return { ok: false, reason: 'unreachable' };
       const card = cardFrom(entry, `card-${now().toString(36)}-${++added}`);

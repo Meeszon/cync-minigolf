@@ -5,7 +5,7 @@ import { pageProblems } from './page-problems';
 import { sweepDir, sweepSizes, sweepVenues } from './sweep-options';
 import { walkOn } from './walk';
 import { resultsAndShare, returnBallsAndStats } from './walk-after';
-import { join, pickBallAndGroup, receiptLink } from './walk-join';
+import { beforeTheRound, join, pickBallAndGroup, receiptLink } from './walk-join';
 import { orderAndCheckout } from './walk-order';
 import { scoresAndFix, untilAced, untilResults } from './walk-round';
 
@@ -26,6 +26,7 @@ for (const size of sweepSizes()) {
         const seen = { aced: false };
         try {
           await test.step('receipt link', () => receiptLink(walk));
+          await test.step('stats and order first', () => beforeTheRound(walk));
           await test.step('join', () => join(walk, code));
           await test.step('pick your ball, your group', () => pickBallAndGroup(walk));
           await test.step('in round, scores, fix a score', () => scoresAndFix(walk, seen));

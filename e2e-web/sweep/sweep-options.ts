@@ -1,8 +1,7 @@
 import path from 'node:path';
 
+import { FAKE_DATA_NAMES, type FakeDataName } from '../../src/backend/fake-data/types';
 import { VENUE_CODES } from '../join-code';
-
-export const OUTPUT_DIR = path.resolve(__dirname, '../../sweep-output');
 
 const SIZES = ['375x667', '375x812', '393x852', '430x932', '412x915'];
 
@@ -16,6 +15,13 @@ const listFrom = (value: string | undefined, all: string[]) => {
   if (unknown.length) throw new Error(`Unknown: ${unknown.join(', ')} (known: ${all.join(', ')})`);
   return picked;
 };
+
+const [data] = listFrom(process.env.SWEEP_DATA, [...FAKE_DATA_NAMES]);
+export const SWEEP_DATA = data as FakeDataName;
+
+const SWEEP_OUTPUT = path.resolve(__dirname, '../../sweep-output');
+export const OUTPUT_DIR =
+  SWEEP_DATA === 'demo' ? SWEEP_OUTPUT : path.join(SWEEP_OUTPUT, SWEEP_DATA);
 
 export const sweepSizes = () =>
   listFrom(process.env.SWEEP_SIZES, SIZES).map((size) => {

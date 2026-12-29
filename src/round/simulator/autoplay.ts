@@ -11,6 +11,7 @@ import type { VenueId } from '@/venue/types';
 import { courseFor, type HoleCount } from './course';
 import { deskCodeFrom, hasDayPass } from './desk-code';
 import { createRandom, type Random } from './random';
+import type { RoundPlan } from './round-plan';
 
 export type SensorEvent =
   Omit<BallAtTeeEvent, 'seq'> | Omit<StrokeEvent, 'seq'> | Omit<BallHoledEvent, 'seq'>;
@@ -98,8 +99,9 @@ export function autoplayScript(options: {
   seed: number;
   round: Round;
   strokeCap: number;
+  plan?: RoundPlan;
 }): AutoplayScript {
-  const { round, strokeCap } = options;
+  const { round, strokeCap, plan } = options;
   const random = createRandom(options.seed);
   const gap = (range: readonly [number, number]) => Math.round(random.between(...range));
   const steps: AutoplayStep[] = [];
@@ -117,7 +119,8 @@ export function autoplayScript(options: {
     else push({ kind: 'event', delay: gap(range), event: sensorEvent });
   };
 
-  const joining = random.int(0, Math.max(0, order.length - 2));
+  const planned = plan?.strokes(round.course.holes.map((h) => h.par));
+  const joining = plan ? 0 : random.int(0, Math.max(0, order.length - 2));
   for (const name of random.shuffle(PLAYER_NAMES).slice(0, joining)) {
     push({ kind: 'phoneJoins', delay: gap(GAP.phoneJoins), name });
   }
@@ -126,10 +129,18 @@ export function autoplayScript(options: {
 
   round.course.holes.forEach((hole, i) => {
     const number = hole.number;
-    const planned = new Map(
-      order.map((ball) => [
+    const plannedPlay = (ball: BallId, seat: number): PlannedPlay => ({
+      hole: number,
+      ball,
+      strokes: Math.min(strokeCap, planned?.[seat]?.[i] ?? hole.par),
+      missed: [],
+    });
+    const playOf = new Map(
+      order.map((ball, seat) => [
         ball,
-        planPlay(random, number, hole.par, ball, strokeCap, i !== lastHole),
+        planned
+          ? plannedPlay(ball, seat)
+          : planPlay(random, number, hole.par, ball, strokeCap, i !== lastHole),
       ]),
     );
     const turnOrder = i === 0 ? order : [...firstHoleOrder];
@@ -148,7 +159,7 @@ export function autoplayScript(options: {
     };
 
     for (let ball = chooseNext(i > 0); ball !== undefined;) {
-      const play = planned.get(ball)!;
+      const play = playOf.get(ball)!;
       const first = waiting.length === turnOrder.length;
       waiting.splice(waiting.indexOf(ball), 1);
       if (i === 0 && first) play.missed = play.missed.filter((m) => m !== 'tee');
@@ -162,9 +173,7 @@ export function autoplayScript(options: {
 
       const next = chooseNext(true);
       const early =
-        next !== undefined &&
-        !planned.get(next)!.missed.includes('tee') &&
-        random.chance(EARLY_TEE);
+        next !== undefined && !playOf.get(next)!.missed.includes('tee') && random.chance(EARLY_TEE);
       const earlyAfter = early ? random.int(0, play.strokes - 1) : -1;
       teedEarly = early ? next : null;
 

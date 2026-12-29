@@ -19,6 +19,7 @@ import {
   setCouponFeature,
   startRoundOnly,
 } from './dev-actions';
+import { DataSection } from './data-section';
 import { CourseTee } from './course-tee';
 import { ConnectionSection } from './connection-section';
 import { BALL_COUNTS, HOLE_COUNTS, VENUES, type Play } from './dev-options';
@@ -37,8 +38,10 @@ import {
 import { simulatorControls } from './fake-controls';
 import { couponCount, nameOf } from './format';
 import { OrderSection } from './order-section';
+import { PanelSummary } from './panel-summary';
 import { RoundReadout } from './round-readout';
-import { liveStrokes, turnControls } from './turn-controls';
+import { useStripStore } from './strip-store';
+import { turnControls } from './turn-controls';
 import { useSimulator } from './use-simulator';
 
 const PLAY_OPTIONS: DevOption<Play>[] = [
@@ -58,8 +61,8 @@ export function DevPanel() {
   const venueId = useVenueStore((s) => s.venueId);
   const setVenueId = useVenueStore((s) => s.setVenueId);
   const couponOn = useVenueStore((s) => s.featureOverrides.coupon !== false);
-  const [ballCount, setBallCount] = useState(4);
-  const [holes, setHoles] = useState<HoleCount>(18);
+  const [ballCount, setBallCount] = useState(() => useStripStore.getState().ballCount);
+  const [holes, setHoles] = useState<HoleCount>(() => useStripStore.getState().holes);
   const [typedCode, setTypedCode] = useState('');
 
   const ended = sim?.endedBy != null;
@@ -86,7 +89,7 @@ export function DevPanel() {
         </DevText>
         <View style={styles.back} />
       </View>
-      <Summary />
+      <PanelSummary />
 
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
@@ -284,6 +287,8 @@ export function DevPanel() {
           </DevRow>
         </DevSection>
 
+        <DataSection />
+
         <ConnectionSection />
 
         <OrderSection />
@@ -355,32 +360,6 @@ export function DevPanel() {
   );
 }
 
-function Summary() {
-  const game = useRound((s) => s.game);
-  const sim = useSimulator();
-  const cells: [string, string][] = [
-    ['hole', game?.currentHole != null ? String(game.currentHole) : '–'],
-    ['live', game?.activeBall ? `${nameOf(game, game.activeBall)} (${liveStrokes(game)})` : '–'],
-    ['status', game?.status ?? 'no round'],
-    ['coupons', sim ? couponCount(sim.coupons) : '–'],
-    ['auto', sim ? (sim.playing ? `${sim.speed}×` : 'paused') : '–'],
-  ];
-  return (
-    <View style={styles.summary}>
-      {cells.map(([label, value]) => (
-        <View key={label} style={styles.cell}>
-          <DevText size={10} color={devColors.secondary} style={styles.cellLabel}>
-            {label}
-          </DevText>
-          <DevText size={12} mono numberOfLines={1}>
-            {value}
-          </DevText>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -400,20 +379,6 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     textAlign: 'center',
-  },
-  summary: {
-    flexDirection: 'row',
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: devColors.separator,
-  },
-  cell: {
-    flexShrink: 1,
-  },
-  cellLabel: {
-    textTransform: 'uppercase',
   },
   content: {
     padding: 16,

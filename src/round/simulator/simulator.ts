@@ -2,7 +2,6 @@ import {
   courseInPlay,
   gameState,
   startingOn,
-  type Ball,
   type BallId,
   type Course,
   type CouponId,
@@ -27,6 +26,8 @@ import type { HoleCount } from './course';
 import { deskBalls, isDeskCode, venueOfCode } from './desk-code';
 import { carriedSeats } from './next-round';
 import { randomSeed } from './random';
+import { seatPlanned, type RoundPlan } from './round-plan';
+import type { SavedSimulation } from './saved-simulation';
 import type { AutoplaySpeed, DeskRound } from './types';
 
 export type RoundEnding = 'ballsReturned' | 'desk';
@@ -56,6 +57,8 @@ export interface SimulatorOptions {
   courses?: (venue: VenueId) => readonly Course[];
   pickedCourse?: () => CourseId | null;
   demo?: boolean;
+  plan?: () => RoundPlan | undefined;
+  planReady?: Promise<void>;
 }
 
 export interface Simulation {
@@ -77,30 +80,6 @@ export interface Simulation {
 
 type UnsequencedEvent = DistributiveOmit<RoundEvent, 'seq'>;
 
-interface SavedSimulation {
-  version: 1;
-  // Absent in rounds saved before every hole in one earned a coupon.
-  roundId?: string;
-  earlierCoupons?: [CouponId, boolean][];
-  // Absent in rounds saved before desk rounds.
-  joinCode?: string;
-  // Absent in rounds saved before rounds named their venue.
-  venue?: VenueId;
-  seed: number;
-  ballCount: number;
-  // Absent in rounds saved before 9-hole rounds.
-  holes?: HoleCount;
-  // Absent in rounds saved before day passes.
-  balls?: Ball[];
-  seated?: boolean;
-  events: RoundEvent[];
-  stepsDone: number;
-  claims: [BallId, PhoneId][];
-  speed: AutoplaySpeed;
-  playing: boolean;
-  endedBy: RoundEnding | null;
-}
-
 const STORAGE_KEY = 'simulator.round';
 const SIMULATED_PHONE = 'simulated-phone-';
 
@@ -115,6 +94,7 @@ export class Simulator {
   private readonly courses: (venue: VenueId) => readonly Course[];
   private readonly pickedCourse: () => CourseId | null;
   private readonly demo: boolean;
+  private readonly plan: () => RoundPlan | undefined;
   private touched = false;
   private timer: { cancel: () => void; dueAt: number } | null = null;
   private pausedRemaining: number | null = null;
@@ -132,7 +112,8 @@ export class Simulator {
     this.courses = options.courses ?? (() => []);
     this.pickedCourse = options.pickedCourse ?? (() => null);
     this.demo = options.demo ?? false;
-    this.ready = this.restore();
+    this.plan = options.plan ?? (() => undefined);
+    this.ready = this.restore(options.planReady);
   }
 
   get sim(): Simulation | null {
@@ -145,6 +126,8 @@ export class Simulator {
     { holes = 18, ...named }: { joinCode?: string; venue?: VenueId; holes?: HoleCount } = {},
   ): Round {
     const sim = this.build(seed, ballCount, holes, named);
+    const plan = this.plan();
+    if (plan) seatPlanned(sim, plan);
     this.open(sim);
     return sim.round;
   }
@@ -211,7 +194,12 @@ export class Simulator {
     if (!desk || !venue || !isDeskCode(code, desk.joinCode)) return;
     const sim = this.sim;
     if (sim && sim.round.joinCode === code && !sim.endedBy) return;
-    this.start(desk.seed ?? randomSeed(), deskBalls(code, desk), { joinCode: code, venue });
+    const plan = this.plan();
+    this.start(desk.seed ?? randomSeed(), plan?.ballCount ?? deskBalls(code, desk), {
+      joinCode: code,
+      venue,
+      holes: plan?.holes,
+    });
   }
 
   phoneClaimed(sim: Simulation) {
@@ -280,7 +268,12 @@ export class Simulator {
       const round = { ...sim.round, course };
       sim.script = {
         course,
-        steps: autoplayScript({ seed: sim.seed, round, strokeCap: this.strokeCap }).steps,
+        steps: autoplayScript({
+          seed: sim.seed,
+          round,
+          strokeCap: this.strokeCap,
+          plan: this.plan(),
+        }).steps,
       };
     }
     return sim.script.steps;
@@ -518,8 +511,9 @@ export class Simulator {
       .catch(() => undefined);
   }
 
-  private async restore() {
+  private async restore(planReady?: Promise<void>) {
     if (!this.storage) return;
+    if (planReady) await planReady;
     let saved: SavedSimulation | null = null;
     try {
       const json = await this.storage.getItem(STORAGE_KEY);
