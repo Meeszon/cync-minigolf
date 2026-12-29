@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { StyleSheet, View, type HostInstance } from 'react-native';
+import { Platform, StyleSheet, View, type HostInstance } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -34,6 +34,8 @@ import { useResultsSteps } from './steps/use-results-steps';
 import { useStepSwipe } from './steps/use-step-swipe';
 
 const HEADING_HEIGHT = 34;
+// On the web the browser's own back swipe starts in the side margins.
+const SWIPES_FROM_EDGES = Platform.OS !== 'web';
 
 export interface ResultsScreenProps {
   game: GameState;
@@ -105,6 +107,7 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
   };
   const { asking, askToClose, stay, closeResults } = useCloseWarning(goHome);
   const { swipe, justSwiped } = useStepSwipe(stepHold, turn, !scorecard.open && !asking);
+  const swipeMargin = SWIPES_FROM_EDGES ? theme.layout.screenInset : 0;
   const cardProps = (s: Step) => ({
     ref: cardRefs[s],
     shown: shown[s],
@@ -134,45 +137,53 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
       >
         <StepTrack step={step} onSegment={pick} />
         <GestureDetector gesture={swipe} touchAction="pan-y">
-          <View ref={stageRef} style={styles.fill} onLayout={onStageLayout}>
-            <StepCard {...cardProps(0)}>
-              <PodiumCard
-                ref={podiumRef}
-                view={view.podium}
-                headline={view.headline}
-                carried={carried[0]}
-                reduceMotion={reduceMotion}
-                onReplay={() => {
-                  if (!justSwiped()) revealPodium();
-                }}
-              />
-            </StepCard>
-            {stage ? (
-              <>
-                <StepCard {...cardProps(1)}>
-                  <RaceCard
-                    ref={raceRef}
-                    stepSwipe={swipe}
-                    race={view.race}
-                    players={view.players}
-                    width={stage.width}
-                    stageHeight={stage.height}
-                    carried={carried[1]}
-                    reduceMotion={reduceMotion}
-                  />
-                </StepCard>
-                <StepCard {...cardProps(2)}>
-                  <LeaderboardCard
-                    ref={boardRef}
-                    view={view.leaderboard}
-                    width={stage.width}
-                    stageHeight={stage.height}
-                    carried={carried[2]}
-                    reduceMotion={reduceMotion}
-                  />
-                </StepCard>
-              </>
-            ) : null}
+          <View
+            collapsable={false}
+            style={[
+              styles.fill,
+              { marginHorizontal: -swipeMargin, paddingHorizontal: swipeMargin },
+            ]}
+          >
+            <View ref={stageRef} style={styles.fill} onLayout={onStageLayout}>
+              <StepCard {...cardProps(0)}>
+                <PodiumCard
+                  ref={podiumRef}
+                  view={view.podium}
+                  headline={view.headline}
+                  carried={carried[0]}
+                  reduceMotion={reduceMotion}
+                  onReplay={() => {
+                    if (!justSwiped()) revealPodium();
+                  }}
+                />
+              </StepCard>
+              {stage ? (
+                <>
+                  <StepCard {...cardProps(1)}>
+                    <RaceCard
+                      ref={raceRef}
+                      stepSwipe={swipe}
+                      race={view.race}
+                      players={view.players}
+                      width={stage.width}
+                      stageHeight={stage.height}
+                      carried={carried[1]}
+                      reduceMotion={reduceMotion}
+                    />
+                  </StepCard>
+                  <StepCard {...cardProps(2)}>
+                    <LeaderboardCard
+                      ref={boardRef}
+                      view={view.leaderboard}
+                      width={stage.width}
+                      stageHeight={stage.height}
+                      carried={carried[2]}
+                      reduceMotion={reduceMotion}
+                    />
+                  </StepCard>
+                </>
+              ) : null}
+            </View>
           </View>
         </GestureDetector>
         <View ref={buttonRef} style={{ marginTop: RESULTS.buttonTop }}>
