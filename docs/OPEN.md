@@ -61,7 +61,7 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 - **Menu photos** (designer): five photos are in (Coca-Cola, Lemonade, Iced tea, Water, Beer, in `assets/order/`), shown as the board shows its bottles. Until real photos come, the other 12 items borrow one of the five bottles as a stand-in (each item's picture key in the fake menu, `src/order/fake-order-service.ts`; `screens/order/item-picture.tsx` shows a key). Photos per venue?
 - **Menu per venue** (venue, backend): one made-up menu with prices for every venue, from the fake's `OrderService.menu()`. The real menu and prices come from the venue's till.
 - **Sales tax** (venue): 8% for every venue (`salesTaxPercent`), on the subtotal minus the coupon. Each venue's real rate?
-- **Table code contents** (backend): what the QR on a table holds is a guess: a bare number, or a link with `table=12` or `/table/12` (`order/table-code.ts`).
+- **Table code contents** (backend): what the QR on a table holds is a guess: a bare number, or a link with `table=12` or `/table/12` (`order/table-code.ts`). For the phone's own camera to open Order with the table set, it must be a link to `/order?table=12`; a bare number or `/table/12` only works in the app's scanner.
 - **Table icon** (designer): the design has none; ours is a plain drawn table.
 - **Payments** (backend): a fake checkout. Real card holding, declines and receipts by email need a payment provider and an EAS dev build. Only a card's brand, last four and expiry are kept on the phone; what is typed goes only to `OrderService.addCard`, the provider's seam.
 - **Delivery** (backend): an order counts as delivered after 9 s in the fake bar, one more hole played, or 90 min. The real bar should say so.
