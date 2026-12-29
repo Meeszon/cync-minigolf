@@ -875,7 +875,7 @@ Decided after the owner played the whole app through; built ticket by ticket on 
 - **A long tab or receipt** keeps its total in sight under the list, fades the edge that hides more, and Your tab opens at the newest order.
 - **An open tab can be reached and paid without a menu** (empty, or not loaded).
 - **A tab that costs nothing** says "Nothing to pay so far." and "Thank you! Nothing to pay."
-- **A card past its expiry month is refused** in the form.
+- **A card past its expiry month is refused** in the form only: a saved card or open tab outlives its card's date.
 - **The first one added gave the stepper no room:** the words stayed under the − until the second. They give way at once again, as designed.
 
 ### Worst-case pass: join, pick, stats (2026-12-29)

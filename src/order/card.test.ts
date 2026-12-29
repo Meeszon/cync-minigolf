@@ -4,7 +4,7 @@ import {
   formatCardNumber,
   formatExpiry,
   isCompleteCard,
-  isExpiry,
+  isExpiryToCome,
   isOnlyExpiryWrong,
 } from './card';
 
@@ -50,10 +50,10 @@ describe('cards', () => {
 
   it('takes a card up to the end of its month', () => {
     const inMarch = new Date(2027, 2, 31, 23).getTime();
-    expect(isExpiry('03/27', inMarch)).toBe(true);
-    expect(isExpiry('02/27', inMarch)).toBe(false);
-    expect(isExpiry('12/26', inMarch)).toBe(false);
-    expect(isExpiry('01/28', inMarch)).toBe(true);
+    expect(isExpiryToCome('03/27', inMarch)).toBe(true);
+    expect(isExpiryToCome('02/27', inMarch)).toBe(false);
+    expect(isExpiryToCome('12/26', inMarch)).toBe(false);
+    expect(isExpiryToCome('01/28', inMarch)).toBe(true);
   });
 
   it('tells a wrong expiry from an empty field', () => {
