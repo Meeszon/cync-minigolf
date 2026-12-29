@@ -4,7 +4,7 @@ import Animated, { LayoutAnimationConfig, useReducedMotion } from 'react-native-
 import Svg, { Circle } from 'react-native-svg';
 
 import { Icon } from '@/components/icon';
-import { enterFrom } from '@/components/motion';
+import { enterFrom, EnterView, StillAtFirst } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -100,20 +100,15 @@ const Paper = memo(function Paper({
 
 function TicketLine({ line, gap }: { line: string; gap: number }) {
   const { motion } = useTheme();
-  const reduceMotion = useReducedMotion();
   const { line: duration, lineFrom } = motion.orderMenu.ticket;
   return (
-    <LayoutAnimationConfig skipEntering>
-      <Animated.View
-        key={line}
-        entering={enterFrom({ y: lineFrom, duration }, reduceMotion)}
-        style={{ marginTop: gap }}
-      >
+    <StillAtFirst>
+      <EnterView key={line} y={lineFrom} duration={duration} style={{ marginTop: gap }}>
         <ThemedText variant="couponLine" color={ticketColors.muted} numberOfLines={2}>
           {line}
         </ThemedText>
-      </Animated.View>
-    </LayoutAnimationConfig>
+      </EnterView>
+    </StillAtFirst>
   );
 }
 
