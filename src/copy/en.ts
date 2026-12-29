@@ -119,10 +119,7 @@ export const en = {
     },
     stats: {
       label: 'Leaderboard',
-      lines: [
-        'Not on here yet? Your group shows up when your round is over.',
-        '+5 means five strokes more than par, the number a good player needs. Lower is better.',
-      ],
+      lines: ['This shows everyone’s scores from previous rounds played here.'],
     },
     returnBalls: {
       label: 'Return balls',
