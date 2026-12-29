@@ -113,8 +113,8 @@ export const en = {
     order: {
       label: 'Order',
       lines: [
-        'Keep playing, we bring it to you. If you move on to the next hole, we follow.',
-        'Sitting at a table? Tap the pin and scan the code on it. You pay once, when you’re done.',
+        'Order here and keep playing. We bring it to whichever hole you’re on.',
+        'At a table? Scan the code on your table and we bring it there.',
       ],
     },
     stats: {
