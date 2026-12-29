@@ -12,7 +12,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { useCopy } from '@/copy';
 import { FitLine, accentRoom } from '@/components/fit-line';
-import { bezier, evenWhenReduced, layoutMove } from '@/components/motion';
+import { bezier, evenWhenReduced, layoutMove, LeaveView } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 import { motion } from '@/theme/motion';
@@ -87,7 +87,7 @@ export const LiveLabel = memo(function LiveLabel({
       accessibilityElementsHidden={!waiting}
     >
       <LayoutAnimationConfig skipEntering={mountedShowing && momentsPassed === 0}>
-        <Animated.View
+        <LeaveView
           key={waiting ? 'first' : `${live}:${momentsPassed}`}
           entering={entering}
           exiting={exiting}
@@ -109,7 +109,7 @@ export const LiveLabel = memo(function LiveLabel({
           ) : (
             <TeeAsk shown={!onTee} gap={theme.round.labelCueGap} delay={swapAt} />
           )}
-        </Animated.View>
+        </LeaveView>
       </LayoutAnimationConfig>
     </Animated.View>
   );

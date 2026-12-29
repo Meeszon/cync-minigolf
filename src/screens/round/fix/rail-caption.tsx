@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, {
+import {
   LayoutAnimationConfig,
   useAnimatedReaction,
   useReducedMotion,
@@ -9,7 +9,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useCopy } from '@/copy';
-import { layoutMove } from '@/components/motion';
+import { layoutMove, LeaveView } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { motion } from '@/theme/motion';
 import { useTheme } from '@/theme/theme-provider';
@@ -84,9 +84,9 @@ export function RailCaption({
           { marginTop: gap, minHeight: rail.captionHeight, paddingHorizontal: rail.captionInset },
         ]}
       >
-        <Animated.View key={caption} entering={entering} exiting={exiting}>
+        <LeaveView key={caption} entering={entering} exiting={exiting}>
           {line}
-        </Animated.View>
+        </LeaveView>
       </View>
     </LayoutAnimationConfig>
   );
