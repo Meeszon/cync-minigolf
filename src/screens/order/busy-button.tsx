@@ -13,11 +13,13 @@ interface BusyButtonProps {
   busy: boolean;
   busyLabel: string;
   onPress: () => void;
+  dimmed?: boolean;
+  accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
-export function BusyButton({ label, busy, busyLabel, onPress, style, testID }: BusyButtonProps) {
+export function BusyButton({ label, busy, busyLabel, style, ...button }: BusyButtonProps) {
   const theme = useTheme();
   const { colors, radii } = theme;
   return (
@@ -26,7 +28,7 @@ export function BusyButton({ label, busy, busyLabel, onPress, style, testID }: B
         accessibilityElementsHidden={busy}
         importantForAccessibility={busy ? 'no-hide-descendants' : 'auto'}
       >
-        <PrimaryButton label={label} onPress={onPress} testID={testID} />
+        <PrimaryButton label={label} {...button} />
       </View>
       {busy ? (
         <Animated.View

@@ -4,9 +4,7 @@ import { useCopy } from '@/copy';
 import { formatMoney } from '@/format';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { ThemedText } from '@/components/themed-text';
-import { useOrder } from '@/order/app-order';
 import { cardLabel } from '@/order/card';
-import { menuOf } from '@/order/menu';
 import { tabMoney } from '@/order/money';
 import type { ClosedTab, OrderRejection, Tab } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
@@ -29,12 +27,11 @@ interface OpenTabProps {
 
 export function OpenTab({ tab, onCloseTab, onKeep }: OpenTabProps) {
   const copy = useCopy().order;
-  const menu = useOrder(menuOf);
   return (
     <SheetStack title={copy.tab.title} line={copy.tab.on(cardLabel(tab.card))}>
       <SheetBox>
         <View style={styles.groups}>
-          {tabGroups(menu, tab).map((group) => (
+          {tabGroups(tab).map((group) => (
             <OrderGroup key={group.id} group={group} />
           ))}
         </View>
@@ -89,7 +86,6 @@ export function ClosingTab(props: ClosingTabProps) {
   const { tab, tip, paying, refused, onTip, onPay, onCards, onBack } = props;
   const copy = useCopy().order;
   const view = closingView(tab, tip);
-  const total = formatMoney(view.total);
   return (
     <SheetStack title={copy.closing.title} line={copy.closing.line}>
       <TipChips options={tipOptions(tab)} picked={tip} onPick={onTip} />
@@ -97,13 +93,13 @@ export function ClosingTab(props: ClosingTabProps) {
         <SumRows sums={view.sums} />
         <Rule />
         <TotalRow label={copy.sums.total}>
-          <TickingNumber value={view.total} text={total} variant="sheetHeading" />
+          <TickingNumber value={view.total} text={formatMoney(view.total)} variant="sheetHeading" />
         </TotalRow>
       </SheetBox>
       <SheetButtons>
         {refused ? <RefusedNote reason={refused} during="payment" onCards={onCards} /> : null}
         <BusyButton
-          label={copy.closing.pay(total)}
+          label={view.button}
           busy={paying}
           busyLabel={copy.closing.paying}
           onPress={onPay}
@@ -117,8 +113,7 @@ export function ClosingTab(props: ClosingTabProps) {
 
 export function TabClosed({ closed, onDone }: { closed: ClosedTab; onDone: () => void }) {
   const copy = useCopy().order;
-  const menu = useOrder(menuOf);
-  const view = closedView(menu, closed);
+  const view = closedView(closed);
   return (
     <SheetStack title={copy.closed.title} line={view.orders}>
       <SheetBox note={copy.closed.note(cardLabel(closed.tab.card))}>

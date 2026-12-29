@@ -4,16 +4,17 @@ import Animated from 'react-native-reanimated';
 
 import { useCopy } from '@/copy';
 import { focusInPlace } from '@/components/focus-in-place';
-import { PrimaryButton } from '@/components/buttons/primary-button';
 import { haptics, useShake } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
-import { formatCardNumber, formatExpiry, isCompleteCard } from '@/order/card';
+import { formatCardNumber, formatExpiry, isCompleteCard, isOnlyExpiryWrong } from '@/order/card';
 import { useCardFill } from '@/order/card-fill';
-import type { CardEntry } from '@/order/types';
+import type { CardAdded, CardEntry, CardRejection } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
+import { BusyButton } from './busy-button';
 import { CardField } from './card-field';
 import { orderSheetLayout as layout } from './order-sheets-layout';
+import { RefusedNote } from './refused-note';
 import { QuietButton, SheetButtons, SheetStack } from '@/components/sheet/sheet-parts';
 
 type Input = ComponentRef<typeof TextInput>;
@@ -26,11 +27,12 @@ type Field = RefObject<Input | null>;
 
 interface CardFormProps {
   open: boolean;
-  onAdd: (entry: CardEntry) => Promise<boolean>;
+  busy: boolean;
+  onAdd: (entry: CardEntry) => Promise<CardAdded>;
   onBack: () => void;
 }
 
-export function CardForm({ open, onAdd, onBack }: CardFormProps) {
+export function CardForm({ open, busy, onAdd, onBack }: CardFormProps) {
   const copy = useCopy().order;
   const words = copy.cardForm;
   const theme = useTheme();
@@ -41,7 +43,10 @@ export function CardForm({ open, onAdd, onBack }: CardFormProps) {
   const expires = useRef<Input>(null);
   const cvc = useRef<Input>(null);
   const zip = useRef<Input>(null);
+  const [refused, setRefused] = useState<CardRejection | null>(null);
   const complete = isCompleteCard(entry);
+  const missing = isOnlyExpiryWrong(entry) ? words.wrongExpiry : words.incomplete;
+  const hint = complete ? undefined : missing;
   const adding = useRef(false);
 
   // Not autoFocus: the form is rebuilt while the sheet is closed.
@@ -55,6 +60,7 @@ export function CardForm({ open, onAdd, onBack }: CardFormProps) {
     const stop = useCardFill.subscribe(({ entry: filled }) => {
       if (!filled) return;
       setEntry(filled);
+      setRefused(null);
       useCardFill.setState({ entry: null });
     });
     return () => {
@@ -66,16 +72,21 @@ export function CardForm({ open, onAdd, onBack }: CardFormProps) {
   // A number pad has no Next key. Autofill also fills fields you are not in: those move nothing.
   const type = (key: keyof CardEntry, value: string, field: Field, next?: Field) => {
     setEntry((now) => ({ ...now, [key]: value }));
+    setRefused(null);
     const justFull = value.length === FULL[key] && entry[key].length < FULL[key];
     if (justFull && field.current?.isFocused()) focusInPlace(next?.current ?? null);
   };
 
   const add = async () => {
     if (adding.current) return;
-    adding.current = true;
-    const added = complete && (await onAdd(entry));
-    adding.current = false;
-    if (added) return;
+    if (complete) {
+      adding.current = true;
+      setRefused(null);
+      const added = await onAdd(entry);
+      adding.current = false;
+      if (added.ok) return;
+      setRefused(added.reason);
+    }
     setShakes((n) => n + 1);
     haptics.error();
   };
@@ -134,11 +145,14 @@ export function CardForm({ open, onAdd, onBack }: CardFormProps) {
         </ThemedText>
       </Animated.View>
       <SheetButtons>
-        <PrimaryButton
+        {refused ? <RefusedNote reason={refused} during="card" /> : null}
+        <BusyButton
           label={words.add}
+          busy={busy}
+          busyLabel={words.adding}
           dimmed={!complete}
-          accessibilityHint={complete ? undefined : words.incomplete}
-          onPress={add}
+          accessibilityHint={hint}
+          onPress={() => void add()}
           testID="card-add"
         />
         <QuietButton label={copy.back} onPress={onBack} />

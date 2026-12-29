@@ -863,3 +863,9 @@ Decided after the owner played the whole app through; built ticket by ticket on 
 
 - **Four sets behind the fakes:** `demo` (the default), `worst`, `empty` and `one` (`src/backend/fake-data/`). A set holds the menu, the venue's history, the leaderboard's field and, if it needs one, the round's seats and strokes; screens never know which is on. Every worst name is one a guest can type (`cleanName`).
 - **Turning one on:** `EXPO_PUBLIC_FAKE_DATA=worst` when Metro or a build starts, or Fake data in the dev panel, which starts a new visit and a new round. The panel's pick is kept across reloads; the variable wins over it. Both live in the fake backend, so a build with a real one has neither.
+### Order after the worst-case pass (2026-12-29)
+
+- **A placed order keeps its own names, prices and pictures** (`PlacedLine`), so a menu change never drops the open tab or rewrites a receipt. Only the order still being made follows the menu.
+- **At most 99 of one item** (`MOST_OF_ONE`); the + is off there.
+- **The menu says "Free" only while coupons cover every one of that item in the order.** A drink that costs nothing uses no coupon.
+- **The closed tab counts its orders without "this round":** a tab can span several rounds.

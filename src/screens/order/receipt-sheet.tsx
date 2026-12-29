@@ -4,7 +4,6 @@ import { Sheet } from '@/components/sheet/sheet';
 import { ThemedText } from '@/components/themed-text';
 import { useOrder } from '@/order/app-order';
 import { cardLabel } from '@/order/card';
-import { menuOf } from '@/order/menu';
 
 import { LineRows, Rule, SumRows, TotalRow } from './money-rows';
 import { receiptView } from './receipt-view';
@@ -13,12 +12,11 @@ import { useKept } from './use-kept';
 
 export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const copy = useCopy().order;
-  const menu = useOrder(menuOf);
   const current = useOrder((s) => s.tab);
   const tab = useKept(current, current !== null);
   const order = tab?.orders.at(-1);
   if (!tab || !order) return null;
-  const view = receiptView(menu, order);
+  const view = receiptView(order);
   return (
     <Sheet open={open} onClose={onClose} accessibilityLabel={copy.receipt.title}>
       <SheetStack title={copy.receipt.title} line={view.when}>

@@ -1,8 +1,8 @@
 import { t } from '@/copy';
-import { formatClockTime, formatMoney, formatMoneyOff } from '@/format';
-import { itemOf } from '@/order/menu';
-import { lineTotal } from '@/order/money';
-import type { Menu, OrderLine, PlacedOrder } from '@/order/types';
+import { formatClockTime, formatDay, formatMoney, formatMoneyOff } from '@/format';
+import type { PlacedLine, PlacedOrder } from '@/order/types';
+
+import { totalText } from './order-view';
 
 export interface LineView {
   key: string;
@@ -22,15 +22,24 @@ const withTable = (text: string, table: number | null): string =>
 export const orderTime = (order: PlacedOrder): string =>
   withTable(formatClockTime(order.at), order.table);
 
-export const lineViews = (menu: Menu, lines: readonly OrderLine[]): LineView[] =>
+function orderDay(at: number, now: number): string {
+  const { today, onDay } = t().order.receipt;
+  const time = formatClockTime(at);
+  const sameDay = new Date(at).toDateString() === new Date(now).toDateString();
+  return sameDay ? today(time) : onDay(formatDay(at), time);
+}
+
+export const lineKey = ({ item, name, price }: PlacedLine): string => `${item} ${price} ${name}`;
+
+export const lineViews = (lines: readonly PlacedLine[]): LineView[] =>
   lines.map((line) => ({
-    key: line.item,
+    key: lineKey(line),
     count: t().order.times(line.count),
-    name: itemOf(menu, line.item).name,
-    price: formatMoney(lineTotal(menu, line)),
+    name: line.name,
+    price: totalText(line.price * line.count),
   }));
 
-export function orderLineViews(menu: Menu, order: PlacedOrder): LineView[] {
+export function orderLineViews(order: PlacedOrder): LineView[] {
   const { discount } = order.money;
   const coupon = {
     key: 'coupon',
@@ -38,15 +47,15 @@ export function orderLineViews(menu: Menu, order: PlacedOrder): LineView[] {
     name: t().order.coupon.line(order.freeItems.length),
     price: formatMoneyOff(discount),
   };
-  return [...lineViews(menu, order.lines), ...(discount > 0 ? [coupon] : [])];
+  return [...lineViews(order.lines), ...(discount > 0 ? [coupon] : [])];
 }
 
-export function receiptView(menu: Menu, order: PlacedOrder) {
+export function receiptView(order: PlacedOrder, now = Date.now()) {
   const { subtotal, tax, total } = order.money;
   const copy = t().order;
   return {
-    when: copy.receipt.when(orderTime(order)),
-    lines: orderLineViews(menu, order),
+    when: withTable(orderDay(order.at, now), order.table),
+    lines: orderLineViews(order),
     sums: [
       { label: copy.sums.subtotal, amount: formatMoney(subtotal) },
       { label: copy.sums.tax, amount: formatMoney(tax) },

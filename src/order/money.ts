@@ -1,9 +1,6 @@
 import { itemOf } from './menu';
 import type { Cents, Menu, MenuItem, MenuItemId, OrderLine, OrderMoney, Tab } from './types';
 
-export const lineTotal = (menu: Menu, line: OrderLine): Cents =>
-  itemOf(menu, line.item).price * line.count;
-
 export const countOf = (lines: readonly OrderLine[]): number =>
   lines.reduce((sum, line) => sum + line.count, 0);
 
@@ -14,7 +11,7 @@ export function freeItemsOf(
 ): MenuItemId[] {
   return lines
     .flatMap((line) => Array<MenuItem>(line.count).fill(itemOf(menu, line.item)))
-    .filter((item) => item.freeWithCoupon)
+    .filter((item) => item.freeWithCoupon && item.price > 0)
     .sort((a, b) => b.price - a.price)
     .slice(0, coupons)
     .map((item) => item.id);
@@ -26,7 +23,7 @@ export function orderMoney(
   freeItems: readonly MenuItemId[],
   taxPercent: number,
 ): OrderMoney {
-  const subtotal = lines.reduce((sum, line) => sum + lineTotal(menu, line), 0);
+  const subtotal = lines.reduce((sum, line) => sum + itemOf(menu, line.item).price * line.count, 0);
   const discount = freeItems.reduce((sum, item) => sum + itemOf(menu, item).price, 0);
   const tax = Math.round(((subtotal - discount) * taxPercent) / 100);
   return { subtotal, discount, tax, total: subtotal - discount + tax };

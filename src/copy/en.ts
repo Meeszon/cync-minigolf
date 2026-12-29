@@ -13,6 +13,8 @@ const listed = (items: readonly string[]) =>
     ? items.join('')
     : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
+const said = (...parts: readonly (string | null | undefined)[]) => parts.filter(Boolean).join(', ');
+
 const players = (n: number) => plural(n, { one: '# player', other: '# players' });
 
 const freeDrinks = (n: number) => plural(n, { one: 'Free drink', other: '# free drinks' });
@@ -289,10 +291,12 @@ export const en = {
 
     menu: {
       tabs: 'Menu',
-      item: (name: string, detail: string, price: string, free: boolean) =>
-        `${name}, ${detail}, ${free ? `free, was ${price}` : price}`,
+      empty: 'Nothing on the menu right now.',
+      item: (name: string, detail: string, price: string, was: string | null) =>
+        said(name, detail, price, was && `was ${was}`),
       inOrder: (count: number) => plural(count, { other: '# in your order' }),
       add: (name: string) => `Add ${name}`,
+      most: (count: number) => plural(count, { other: '# is the most you can order' }),
       less: (name: string) => `One less ${name}`,
     },
 
@@ -322,6 +326,8 @@ export const en = {
 
     yourOrder: {
       count: (count: number, name: string) => plural(count, { other: `# ${name}` }),
+      line: (count: number, name: string, price: string, was: string | null) =>
+        said(plural(count, { other: `# ${name}` }), price, was && `was ${was}`),
       scanTable: 'Scan your table',
       place: (tab: boolean, total: string) => `${tab ? 'Add to tab' : 'Open tab'} · ${total}`,
       placing: 'Placing your order',
@@ -372,12 +378,15 @@ export const en = {
       zip: 'ZIP code',
       kept: 'Kept for this visit only.',
       add: 'Add card',
+      adding: 'Adding your card',
       incomplete: 'Fill in all four fields first',
+      wrongExpiry: 'Check the expiry date first',
     },
 
     receipt: {
       title: 'Receipt',
-      when: (time: string) => `Today, ${time}`,
+      today: (time: string) => `Today, ${time}`,
+      onDay: (day: string, time: string) => `${day}, ${time}`,
       atTable: (time: string, table: string) => `${time} · ${table}`,
       onTab: (card: string) => `On your tab · ${card}`,
     },
@@ -403,8 +412,7 @@ export const en = {
 
     closed: {
       title: 'Tab closed',
-      orders: (count: number, inRound: boolean) =>
-        `${plural(count, { one: '# order', other: '# orders' })}${inRound ? ' this round' : ''}`,
+      orders: (count: number) => plural(count, { one: '# order', other: '# orders' }),
       // OPEN: Receipt by email
       note: (card: string) => `${card} · receipt sent to your email`,
     },
@@ -439,6 +447,10 @@ export const en = {
       payment: {
         declined: { title: 'Card declined.', line: 'Nothing was paid. Try another card.' },
         unreachable: { title: 'No connection.', line: 'Nothing was paid. Try again.' },
+      },
+      card: {
+        declined: { title: 'Card declined.', line: 'Check the details or try another card.' },
+        unreachable: { title: 'No connection.', line: 'Your card wasn’t added. Try again.' },
       },
       cardsHint: 'Opens your cards',
     },

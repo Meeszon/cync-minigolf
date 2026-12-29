@@ -10,6 +10,7 @@ import { Screen } from '@/components/screen/screen';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { useHelpSheet } from '@/components/sheet/help-sheet';
 import { orderStore, useOrder } from '@/order/app-order';
+import { menuOf } from '@/order/menu';
 
 import { OrderHeader } from './order-header';
 import { OrderHelp } from './order-help';
@@ -31,7 +32,8 @@ interface OrderScreenProps {
 
 export function OrderScreen({ centre, onBack, onStats, onScores }: OrderScreenProps) {
   const copy = useCopy();
-  const menuIn = useOrder((state) => state.menu !== null);
+  const menuIn = useOrder((state) => menuOf(state).length > 0);
+  const menuEmpty = useOrder((state) => state.menu?.length === 0);
   const menuFailed = useOrder((state) => state.menuFailed);
   const headerBottom = useHeaderBottom();
   const navSpace = useBottomNavSpace();
@@ -98,9 +100,9 @@ export function OrderScreen({ centre, onBack, onStats, onScores }: OrderScreenPr
             </SideGlideView>
           </EdgeBack>
         </GlideView>
-      ) : menuFailed ? (
+      ) : menuFailed || menuEmpty ? (
         <LoadFailed
-          message={copy.connection.menuFailed}
+          message={menuFailed ? copy.connection.menuFailed : copy.order.menu.empty}
           retryLabel={copy.error.retry}
           onRetry={() => void orderStore.getState().loadMenu()}
           style={[styles.failed, { top: headerBottom, bottom: navSpace }]}

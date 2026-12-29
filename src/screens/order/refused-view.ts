@@ -6,9 +6,10 @@ export interface RefusedCopy {
   line: string;
 }
 
-export function refusedCopy(reason: OrderRejection, during: 'order' | 'payment'): RefusedCopy {
-  const { order, payment } = t().order.refused;
-  const words: Record<OrderRejection, RefusedCopy> =
-    during === 'order' ? order : { ...order, ...payment };
+export type RefusedDuring = 'order' | 'payment' | 'card';
+
+export function refusedCopy(reason: OrderRejection, during: RefusedDuring): RefusedCopy {
+  const { order, [during]: own } = t().order.refused;
+  const words: Record<OrderRejection, RefusedCopy> = { ...order, ...own };
   return words[reason];
 }

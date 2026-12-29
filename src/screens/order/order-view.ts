@@ -1,8 +1,7 @@
 import { t } from '@/copy';
 import { formatMoney } from '@/format';
-import { itemOf } from '@/order/menu';
 import { countOf, tabMoney } from '@/order/money';
-import type { Cents, Menu, OrderState } from '@/order/types';
+import type { Cents, OrderState } from '@/order/types';
 
 type Where = Pick<OrderState, 'table' | 'round'>;
 
@@ -35,10 +34,7 @@ export interface StatusView {
   tile: StatusTile | null;
 }
 
-export function statusView(
-  menu: Menu,
-  state: Where & Pick<OrderState, 'tab' | 'paid'>,
-): StatusView {
+export function statusView(state: Where & Pick<OrderState, 'tab' | 'paid'>): StatusView {
   const { tab, paid } = state;
   const copy = t().order;
   if (!tab) {
@@ -72,7 +68,7 @@ export function statusView(
     tile: {
       opens: 'receipt',
       label: copy.status.receipt(count, formatMoney(latest.money.total)),
-      picture: { key: itemOf(menu, latest.lines[0].item).picture, count },
+      picture: { key: latest.lines[0].picture, count },
     },
   };
 }

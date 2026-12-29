@@ -1,4 +1,5 @@
 import { FAKE_MENU as menu } from '@/order/fake-order-service';
+import { placedLine } from '@/order/menu';
 import type { PlacedOrder, Tab } from '@/order/types';
 
 import { pillView, statusView, whereLabel, whereLine } from './order-view';
@@ -8,8 +9,8 @@ const order = (over: Partial<PlacedOrder> = {}): PlacedOrder => ({
   id: 'o1',
   at: 0,
   lines: [
-    { item: 'cola', count: 2 },
-    { item: 'fries', count: 1 },
+    placedLine(menu, { item: 'cola', count: 2 }),
+    placedLine(menu, { item: 'fries', count: 1 }),
   ],
   money: { subtotal: 1250, discount: 0, tax: 100, total: 1350 },
   freeItems: [],
@@ -33,13 +34,13 @@ describe('where it is brought', () => {
 
 describe('statusView', () => {
   it('is the title and where-line before any order', () => {
-    const view = statusView(menu, { ...inRound, tab: null, paid: null });
+    const view = statusView({ ...inRound, tab: null, paid: null });
     expect(view).toMatchObject({ key: 'menu', title: 'Drinks & snacks', tile: null });
     expect(view.line).toBe('Brought straight to whichever hole you’re on.');
   });
 
   it('shows an order being prepared with its first picture and count', () => {
-    const view = statusView(menu, { ...inRound, tab: tab(order()), paid: null });
+    const view = statusView({ ...inRound, tab: tab(order()), paid: null });
     expect(view.title).toBe('Order’s in.');
     expect(view.shimmer + view.line).toBe('Being prepared, we’ll bring it out.');
     expect(view.tile).toEqual({
@@ -50,13 +51,13 @@ describe('statusView', () => {
   });
 
   it('names the table it is prepared for', () => {
-    const view = statusView(menu, { ...inRound, tab: tab(order({ table: 12 })), paid: null });
+    const view = statusView({ ...inRound, tab: tab(order({ table: 12 })), paid: null });
     expect(view.line).toBe(' for table 12.');
   });
 
   it('is a new status for each order', () => {
-    const one = statusView(menu, { ...inRound, tab: tab(order()), paid: null });
-    const two = statusView(menu, {
+    const one = statusView({ ...inRound, tab: tab(order()), paid: null });
+    const two = statusView({
       ...inRound,
       tab: tab(order(), order({ id: 'o2' })),
       paid: null,
@@ -66,13 +67,13 @@ describe('statusView', () => {
 
   it('shows the open tab once delivered, its tile opening the tab', () => {
     const open = tab(order({ delivered: true }), order({ id: 'o2', delivered: true }));
-    const view = statusView(menu, { ...inRound, tab: open, paid: null });
+    const view = statusView({ ...inRound, tab: open, paid: null });
     expect(view).toMatchObject({ title: 'Tab’s open.', line: '$27.00 so far. Pay at the end.' });
     expect(view.tile).toEqual({ opens: 'tab', label: 'Your tab, $27.00 so far', picture: null });
   });
 
   it('thanks for a closed tab until the next order', () => {
-    const view = statusView(menu, { ...inRound, tab: null, paid: 3186 });
+    const view = statusView({ ...inRound, tab: null, paid: 3186 });
     expect(view).toMatchObject({
       title: 'Tab closed.',
       line: 'Thank you! Paid $31.86.',

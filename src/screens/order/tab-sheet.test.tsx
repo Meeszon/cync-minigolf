@@ -59,7 +59,7 @@ describe('TabSheet', () => {
     await act(async () => mockBar.paid({ ok: true }));
     expect(mockBar.store.getState()).toMatchObject({ tab: null, cards: [] });
     expect(screen.getByText('Tab closed')).toBeOnTheScreen();
-    expect(screen.getByText('1 order this round')).toBeOnTheScreen();
+    expect(screen.getByText('1 order')).toBeOnTheScreen();
     expect(screen.getByText('Visa •••• 4242 · receipt sent to your email')).toBeOnTheScreen();
   });
 });

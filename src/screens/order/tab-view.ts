@@ -1,9 +1,16 @@
 import { t } from '@/copy';
 import { formatMoney, formatMoneyOff } from '@/format';
 import { tabMoney, tipOf } from '@/order/money';
-import type { ClosedTab, Menu, MenuItemId, OrderLine, Tab } from '@/order/types';
+import type { ClosedTab, PlacedLine, Tab } from '@/order/types';
 
-import { lineViews, orderLineViews, orderTime, type LineView, type SumView } from './receipt-view';
+import {
+  lineKey,
+  lineViews,
+  orderLineViews,
+  orderTime,
+  type LineView,
+  type SumView,
+} from './receipt-view';
 
 export const FIRST_TIP = 18;
 const TIPS = [0, 15, FIRST_TIP, 20] as const;
@@ -21,12 +28,12 @@ export interface TipOption {
   amount: string;
 }
 
-export const tabGroups = (menu: Menu, tab: Tab): TabGroup[] =>
+export const tabGroups = (tab: Tab): TabGroup[] =>
   tab.orders.map((order) => ({
     id: order.id,
     time: orderTime(order),
     delivered: order.delivered,
-    lines: orderLineViews(menu, order),
+    lines: orderLineViews(order),
   }));
 
 export function tipOptions(tab: Tab): TipOption[] {
@@ -41,34 +48,36 @@ export function tipOptions(tab: Tab): TipOption[] {
 export function closingView(tab: Tab, tipPercent: number) {
   const soFar = tabMoney(tab).total;
   const tip = tipOf(tab, tipPercent);
-  const { sums } = t().order;
+  const { sums, closing, tab: open } = t().order;
+  const total = soFar + tip;
   return {
     sums: [
       { label: sums.tabSoFar, amount: formatMoney(soFar) },
       { label: sums.tip(tipPercent), amount: formatMoney(tip) },
     ] satisfies SumView[],
-    total: soFar + tip,
+    total,
+    button: total === 0 ? open.close : closing.pay(formatMoney(total)),
   };
 }
 
-export function allLines(tab: Tab): OrderLine[] {
-  const counts = new Map<MenuItemId, number>();
-  for (const { item, count } of tab.orders.flatMap((order) => order.lines)) {
-    counts.set(item, (counts.get(item) ?? 0) + count);
+export function allLines(tab: Tab): PlacedLine[] {
+  const lines = new Map<string, PlacedLine>();
+  for (const line of tab.orders.flatMap((order) => order.lines)) {
+    const key = lineKey(line);
+    lines.set(key, { ...line, count: line.count + (lines.get(key)?.count ?? 0) });
   }
-  return Array.from(counts, ([item, count]) => ({ item, count }));
+  return [...lines.values()];
 }
 
-export function closedView(menu: Menu, { tab, tip, tipPercent, total }: ClosedTab) {
+export function closedView({ tab, tip, tipPercent, total }: ClosedTab) {
   const copy = t().order;
   const { sums } = copy;
   const money = tabMoney(tab);
-  const inRound = tab.orders.some((order) => order.hole !== null);
   const freeItems = tab.orders.reduce((n, order) => n + order.freeItems.length, 0);
   const coupon = { label: sums.coupon(freeItems), amount: formatMoneyOff(money.discount) };
   return {
-    orders: copy.closed.orders(tab.orders.length, inRound),
-    lines: lineViews(menu, allLines(tab)),
+    orders: copy.closed.orders(tab.orders.length),
+    lines: lineViews(allLines(tab)),
     sums: [
       { label: sums.subtotal, amount: formatMoney(money.subtotal) },
       ...(money.discount > 0 ? [coupon] : []),

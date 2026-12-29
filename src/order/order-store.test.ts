@@ -126,7 +126,7 @@ describe('placing an order', () => {
     expect(state().tab?.orders).toEqual([
       expect.objectContaining({
         id: 'o1',
-        lines: [{ item: 'cola', count: 1 }],
+        lines: [expect.objectContaining({ item: 'cola', count: 1, price: 350 })],
         money: { subtotal: 350, discount: 0, tax: 28, total: 378 },
         hole: 3,
         table: null,
@@ -183,10 +183,10 @@ describe('placing an order', () => {
     await order();
     state().add('cola');
     const placed = state().place();
-    await expect(state().addCard(entry)).resolves.toBe(false);
+    await expect(state().addCard(entry)).resolves.toEqual({ ok: false, reason: null });
     accept();
     await placed;
-    await expect(state().addCard(entry)).resolves.toBe(true);
+    await expect(state().addCard(entry)).resolves.toEqual({ ok: true });
     expect(state().tab?.card.last4).toBe('1111');
     const closing = state().closeTab(0);
     state().pickCard(state().cards[0].id);
@@ -342,8 +342,8 @@ describe('cards', () => {
   it('picks an added one, the same one only once', async () => {
     const { state } = await inRound();
     const first = state().cardId;
-    await expect(state().addCard({ ...entry, zip: '' })).resolves.toBe(false);
-    await expect(state().addCard(entry)).resolves.toBe(true);
+    await expect(state().addCard({ ...entry, zip: '' })).resolves.toMatchObject({ ok: false });
+    await expect(state().addCard(entry)).resolves.toEqual({ ok: true });
     const added = state().cardId;
     state().pickCard(first);
     state().pickCard('unknown');

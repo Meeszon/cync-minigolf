@@ -6,11 +6,12 @@ import { useCopy } from '@/copy';
 import { formatMoney } from '@/format';
 import { haptics, SideGlideView, type Place } from '@/components/motion';
 import { orderStore, useOrder } from '@/order/app-order';
-import { cartMoney, countIn } from '@/order/cart';
+import { cartMoney, countIn, isAllFree } from '@/order/cart';
 import type { Menu, MenuCategory, MenuCategoryId, MenuItem } from '@/order/types';
 
 import { ItemCard } from './item-card';
 import { itemCardLayout } from './order-menu-layout';
+import { totalText } from './order-view';
 import { useAfterOpening } from './use-built';
 import type { Lift } from './use-menu-scroll';
 
@@ -64,9 +65,10 @@ function ItemList({ category, place, lift }: ItemListProps) {
 
 const MenuCard = memo(function MenuCard({ item }: { item: MenuItem }) {
   const count = useOrder((state) => countIn(state.cart, item.id));
-  const free = useOrder((state) => cartMoney(state).freeItems.includes(item.id));
+  const free = useOrder((state) => isAllFree(state.cart, cartMoney(state).freeItems, item.id));
   const copy = useCopy().order;
-  const price = formatMoney(item.price);
+  const price = free ? copy.free : totalText(item.price);
+  const was = free ? formatMoney(item.price) : null;
 
   const step = (change: 'add' | 'remove') => {
     haptics.tick();
@@ -79,9 +81,9 @@ const MenuCard = memo(function MenuCard({ item }: { item: MenuItem }) {
       picture={item.picture}
       name={item.name}
       detail={item.description}
-      price={free ? copy.free : price}
-      was={free ? price : null}
-      label={copy.menu.item(item.name, item.description, price, free)}
+      price={price}
+      was={was}
+      label={copy.menu.item(item.name, item.description, price, was)}
       count={count}
       countLabel={copy.menu.inOrder(count)}
       onAdd={() => step('add')}

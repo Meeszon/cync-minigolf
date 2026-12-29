@@ -24,6 +24,7 @@ export interface YourOrderLineView {
   picture: string;
   price: string;
   was: string | null;
+  label: string;
   count: number;
 }
 
@@ -52,14 +53,10 @@ export function yourOrderView(
       const { name, price, picture } = itemOf(menu, item);
       const free = money.freeItems.filter((other) => other === item).length;
       const full = price * count;
-      return {
-        item,
-        name,
-        picture,
-        count,
-        price: free > 0 ? totalText(full - free * price) : formatMoney(full),
-        was: free > 0 ? formatMoney(full) : null,
-      };
+      const toPay = totalText(full - free * price);
+      const was = free > 0 ? formatMoney(full) : null;
+      const label = copy.yourOrder.line(count, name, toPay, was);
+      return { item, name, picture, count, price: toPay, was, label };
     }),
     sums: [
       { label: copy.sums.subtotal, amount: formatMoney(money.subtotal) },

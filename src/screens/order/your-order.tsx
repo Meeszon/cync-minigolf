@@ -104,6 +104,7 @@ export function YourOrder({ onCards, onTab, onScan, onWhere, onPlaced }: YourOrd
               name={line.name}
               price={line.price}
               was={line.was}
+              label={line.label}
               count={line.count}
               countLabel={copy.yourOrder.count(line.count, line.name)}
               onAdd={() => step(() => order.add(line.item))}

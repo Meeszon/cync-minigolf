@@ -2,6 +2,8 @@ import { NO_MENU } from './menu';
 import { countOf, freeItemsOf, orderMoney } from './money';
 import type { Menu, MenuItemId, OrderLine, OrderMoney, OrderState } from './types';
 
+export const MOST_OF_ONE = 99;
+
 export interface CartMoney extends OrderMoney {
   freeItems: readonly MenuItemId[];
   count: number;
@@ -10,8 +12,19 @@ export interface CartMoney extends OrderMoney {
 export const countIn = (cart: readonly OrderLine[], item: MenuItemId): number =>
   cart.find((line) => line.item === item)?.count ?? 0;
 
+export const isAllFree = (
+  cart: readonly OrderLine[],
+  freeItems: readonly MenuItemId[],
+  item: MenuItemId,
+): boolean => {
+  const count = countIn(cart, item);
+  return count > 0 && freeItems.filter((free) => free === item).length === count;
+};
+
 export function addTo(cart: readonly OrderLine[], item: MenuItemId): readonly OrderLine[] {
-  if (countIn(cart, item) === 0) return [...cart, { item, count: 1 }];
+  const count = countIn(cart, item);
+  if (count === 0) return [...cart, { item, count: 1 }];
+  if (count >= MOST_OF_ONE) return cart;
   return cart.map((line) => (line.item === item ? { item, count: line.count + 1 } : line));
 }
 

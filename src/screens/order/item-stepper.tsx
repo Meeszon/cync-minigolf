@@ -11,6 +11,7 @@ import { useCopy } from '@/copy';
 import { PressableScale } from '@/components/buttons/pressable-scale';
 import { Icon } from '@/components/icon';
 import { bezier, evenWhenReduced } from '@/components/motion';
+import { MOST_OF_ONE } from '@/order/cart';
 import { useTheme } from '@/theme/theme-provider';
 
 import { itemCardLayout, menuColors } from './order-menu-layout';
@@ -32,6 +33,7 @@ export function ItemStepper({ id, name, count, countLabel, onAdd, onRemove }: It
   const copy = useCopy();
   const theme = useTheme();
   const some = count > 0;
+  const full = count >= MOST_OF_ONE;
   const fade = useSharedValue(some ? 1 : 0);
 
   useEffect(() => {
@@ -87,8 +89,10 @@ export function ItemStepper({ id, name, count, countLabel, onAdd, onRemove }: It
         hitSlop={HIT_SLOP}
         accessibilityRole="button"
         accessibilityLabel={copy.order.menu.add(name)}
+        accessibilityHint={full ? copy.order.menu.most(MOST_OF_ONE) : undefined}
+        disabled={full}
         onPress={onAdd}
-        style={styles.button}
+        style={[styles.button, full && { opacity: theme.fade.dimmed }]}
       >
         <Animated.View style={[StyleSheet.absoluteFill, styles.round, fill]} />
         <Animated.View style={shown}>

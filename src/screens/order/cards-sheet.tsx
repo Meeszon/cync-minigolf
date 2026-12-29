@@ -27,13 +27,23 @@ export function CardsSheet({ open, onClose }: { open: boolean; onClose: () => vo
   const title = tabOpen ? copy.payWith : copy.openOn;
   const { visit } = useOutOfSight(open, theme.motion.sheet.out);
   const { lift, cardHeight } = useSheetLift();
+  const [busy, setBusy] = useState(false);
   const close = () => {
+    if (busy) return;
     Keyboard.dismiss();
     onClose();
   };
   return (
     <Sheet open={open} onClose={close} accessibilityLabel={title} lift={lift}>
-      <CardSteps key={visit} title={title} open={open} onClose={close} cardHeight={cardHeight} />
+      <CardSteps
+        key={visit}
+        title={title}
+        open={open}
+        busy={busy}
+        onBusy={setBusy}
+        onClose={close}
+        cardHeight={cardHeight}
+      />
     </Sheet>
   );
 }
@@ -41,11 +51,13 @@ export function CardsSheet({ open, onClose }: { open: boolean; onClose: () => vo
 interface CardStepsProps {
   title: string;
   open: boolean;
+  busy: boolean;
+  onBusy: (busy: boolean) => void;
   onClose: () => void;
   cardHeight: SharedValue<number>;
 }
 
-function CardSteps({ title, open, onClose, cardHeight }: CardStepsProps) {
+function CardSteps({ title, open, busy, onBusy, onClose, cardHeight }: CardStepsProps) {
   const copy = useCopy();
   const theme = useTheme();
   const cards = useOrder((s) => s.cards);
@@ -59,10 +71,14 @@ function CardSteps({ title, open, onClose, cardHeight }: CardStepsProps) {
     onClose();
   };
   const add = async (entry: CardEntry) => {
-    if (!(await addCard(entry))) return false;
-    haptics.tap();
-    onClose();
-    return true;
+    onBusy(true);
+    const added = await addCard(entry);
+    onBusy(false);
+    if (added.ok) {
+      haptics.tap();
+      onClose();
+    }
+    return added;
   };
 
   const back = () => {
@@ -77,13 +93,13 @@ function CardSteps({ title, open, onClose, cardHeight }: CardStepsProps) {
   return (
     <SheetSteps
       open={open}
-      inert={!open}
+      inert={busy || !open}
       step={adding ? 'add' : 'cards'}
       dir={adding ? 1 : -1}
       cardHeight={cardHeight}
     >
       {adding ? (
-        <CardForm open={open} onAdd={add} onBack={back} />
+        <CardForm open={open} busy={busy} onAdd={add} onBack={back} />
       ) : (
         <SheetStack title={title}>
           <SheetBox rows>
