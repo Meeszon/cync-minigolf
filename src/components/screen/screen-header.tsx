@@ -223,6 +223,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   titleButton: {
+    maxWidth: '100%',
     justifyContent: 'center',
   },
   switchPad: {

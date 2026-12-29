@@ -16,6 +16,7 @@ export const statsLayout = {
     pad: 6,
     row: 60,
     rowRadius: 16,
+    rowPadY: 4,
     rowPadLeft: 14,
     rowPadRight: 16,
     rowGap: 12,

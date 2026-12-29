@@ -54,6 +54,20 @@ describe('phoneRoundOf', () => {
     expect(kept(false)).toBeNull();
   });
 
+  it('leaves out a round the desk ended before the last hole', () => {
+    const early = [...events(true).slice(0, 3), { type: 'roundEnded', seq: 4 } as RoundEvent];
+    const game = gameState(round, early, { strokeCap: 9 });
+    expect(game.status).toBe('ended');
+    const phone = phoneRoundOf({
+      round,
+      game,
+      claimedBall: 'blue',
+      venueId: 'cync',
+      endedAt: at,
+    });
+    expect(phone).toBeNull();
+  });
+
   it('keeps names, colours, vs par, holes in one and which ball is yours', () => {
     expect(kept()).toEqual({
       id: 'cync:round-1',

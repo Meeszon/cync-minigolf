@@ -18,7 +18,7 @@ export function phoneRoundOf({
   venueId,
   endedAt,
 }: Finished): PhoneRound | null {
-  if (game.status !== 'ended') return null;
+  if (!game.scores.every((s) => s.holes.at(-1)?.finish != null)) return null;
   return {
     id: `${venueId}:${round.id}`,
     venueId,
