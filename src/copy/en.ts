@@ -416,7 +416,7 @@ export const en = {
       bringTo: 'Bring it to',
       yourTable: 'Your table',
       hole: 'Where you’re playing',
-      yourGroup: 'Your group',
+      theCourse: 'The course',
       followBall: 'We follow your ball',
       atTable: 'At a table',
       scan: 'Scan the code on your table',

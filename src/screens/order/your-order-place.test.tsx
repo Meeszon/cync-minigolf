@@ -59,7 +59,7 @@ describe('where Your order is brought', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Add Coca-Cola' }));
     await fireEvent.press(screen.getByRole('button', { name: 'View order, 1 item, $3.50' }));
 
-    await fireEvent.press(tile('Your group'));
+    await fireEvent.press(tile('The course'));
     await fireEvent.press(screen.getByTestId('place-table'));
     await wait(1000);
     await fireEvent.press(screen.getByText('Scanner finds table 12'));
@@ -67,7 +67,7 @@ describe('where Your order is brought', () => {
     await fireEvent.press(tile('Table 12'));
     await fireEvent.press(screen.getByTestId('place-hole'));
     await wait(1000);
-    expect(tile('Your group')).toBeOnTheScreen();
+    expect(tile('The course')).toBeOnTheScreen();
     expect(screen.getByLabelText('Back to the menu')).toBeOnTheScreen();
   });
 });
