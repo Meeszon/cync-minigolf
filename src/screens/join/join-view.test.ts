@@ -122,6 +122,40 @@ describe('joinReducer', () => {
     expect(joinReducer(typing, { type: 'linked' })).toBe(typing);
   });
 
+  const unreachableLink = run(
+    { type: 'linked' },
+    { type: 'scanTyped', value: '4821' },
+    { type: 'verdict', result: 'unreachable' },
+  );
+
+  it('keeps a scanned or linked code it could not reach the round with, as a typed one', () => {
+    expect(unreachableLink).toMatchObject({ mode: 'code', value: '4821', busy: false });
+    expect(canRetry(unreachableLink)).toBe(true);
+    expect(joinReducer(unreachableLink, { type: 'closeCode' })).toMatchObject({
+      mode: 'scan',
+      locked: false,
+      value: '',
+    });
+  });
+
+  it('takes a new link while a code waits to be tried again', () => {
+    expect(joinReducer(unreachableLink, { type: 'linked' })).toMatchObject({
+      mode: 'scan',
+      busy: true,
+      value: '',
+    });
+  });
+
+  it('has nothing to try again for a QR without a code', () => {
+    const state = run(
+      { type: 'cameraOn' },
+      { type: 'scanned' },
+      { type: 'verdict', result: 'unreachable' },
+    );
+    expect(state.mode).toBe('scan');
+    expect(canRetry(state)).toBe(false);
+  });
+
   it('unlocks after a wrong scan', () => {
     const state = run(
       { type: 'cameraOn' },

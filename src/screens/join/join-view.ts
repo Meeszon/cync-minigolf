@@ -71,16 +71,31 @@ export function joinReducer(state: JoinState, action: JoinAction): JoinState {
       return { ...state, locked: true, busy: true, value: '', error: null };
 
     case 'linked':
-      if (state.mode !== 'scan' || state.busy || state.accepted) return state;
-      return { ...state, cameraOn: false, locked: true, busy: true, value: '', error: null };
+      if ((state.mode !== 'scan' && !canRetry(state)) || state.busy || state.accepted) return state;
+      return {
+        ...state,
+        mode: 'scan',
+        cameraOn: false,
+        locked: true,
+        busy: true,
+        value: '',
+        error: null,
+      };
 
     case 'scanTyped':
       return state.locked ? { ...state, value: action.value } : state;
 
     case 'verdict':
       if (action.result === 'joined') return { ...state, accepted: true, error: null };
-      if (action.result === 'unreachable' && state.mode === 'code') {
-        return { ...state, error: 'unreachable', busy: false };
+      if (action.result === 'unreachable' && state.value.length === JOIN_CODE_LENGTH) {
+        return {
+          ...state,
+          mode: 'code',
+          cameraOn: false,
+          locked: false,
+          error: 'unreachable',
+          busy: false,
+        };
       }
       return {
         ...state,

@@ -38,6 +38,7 @@ export const en = {
     cancel: 'Cancel',
     delete: 'Delete',
     numberPad: 'Number pad',
+    empty: 'empty',
     ordinal: nth,
     strokes,
   },
@@ -172,6 +173,7 @@ export const en = {
     confirm: 'This is my ball',
     continue: 'Continue',
     noPick: 'Tap the ball with the same logo color as yours.',
+    full: 'Every ball in this round is taken. Ask your group or the front desk.',
     noName: 'Type your name to go on.',
     alreadyHasBall: 'This phone already has a ball.',
     taken: (colorName: string, holder: string | null) =>
@@ -223,6 +225,7 @@ export const en = {
     picture: 'Camera picture, looking for a QR code',
     enable: 'Enable camera',
     enableAfterNo: 'Opens Settings, where the camera can be allowed',
+    blocked: 'Allow the camera in your browser to scan.',
   },
 
   scores: {

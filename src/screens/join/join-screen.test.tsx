@@ -116,6 +116,24 @@ describe('JoinScreen', () => {
     expect(onJoined).toHaveBeenCalledTimes(1);
   });
 
+  it('tries a receipt link’s code again after it could not reach the round', async () => {
+    const join = jest
+      .fn<Promise<JoinStatus>, [string]>()
+      .mockResolvedValueOnce('unreachable')
+      .mockResolvedValue('joined');
+    const onJoined = jest.fn();
+    await render(<JoinScreen join={join} onJoined={onJoined} linkCode="4821" />, {
+      wrapper: providersFor(),
+    });
+    await wait(JOIN_TIMING.scanLock + 3 * JOIN_TIMING.scanDigit + JOIN_TIMING.scanVerdict);
+    await wait(JOIN_TIMING.clear);
+
+    await fireEvent.press(screen.getByRole('button', { name: t().error.retry }));
+    await wait(JOIN_TIMING.verdict + JOIN_TIMING.next);
+    expect(join).toHaveBeenNthCalledWith(2, '4821');
+    expect(onJoined).toHaveBeenCalledTimes(1);
+  });
+
   it('deletes a digit and goes back to the camera', async () => {
     const join = jest.fn(async () => 'joined' as const);
     await renderJoin(join);

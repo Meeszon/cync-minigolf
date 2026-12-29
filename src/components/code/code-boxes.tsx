@@ -12,6 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
+import { useCopy } from '@/copy';
 import { useTheme } from '@/theme/theme-provider';
 
 import { PressableScale } from '../buttons/pressable-scale';
@@ -47,6 +48,7 @@ export function CodeBoxes({
   accessibilityLabel,
   testID,
 }: CodeBoxesProps) {
+  const copy = useCopy();
   const theme = useTheme();
   const shake = useShake(shakeCount);
   const { codeBoxWidth: w, codeBoxHeight: h, codeBoxGap: gap } = theme.layout;
@@ -58,7 +60,7 @@ export function CodeBoxes({
       press="none"
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityValue={{ text: value ? value.split('').join(' ') : 'empty' }}
+      accessibilityValue={{ text: value ? value.split('').join(' ') : copy.common.empty }}
       disabled={!onPress}
       onPress={onPress}
       testID={testID}

@@ -14,6 +14,7 @@ interface JoinMotionInput {
   typing: boolean;
   padShown: boolean;
   error: boolean;
+  errorOnLine: boolean;
   accepted: boolean;
   lineShift: number;
   boxesShift: number;
@@ -23,6 +24,7 @@ export function useJoinMotion({
   typing,
   padShown,
   error,
+  errorOnLine,
   accepted,
   lineShift,
   boxesShift,
@@ -88,7 +90,9 @@ export function useJoinMotion({
       opacity: lineOp.get(),
       transform: [{ translateY: lineShift * travel.get() }],
     })),
-    lineA: useAnimatedStyle(() => ({ opacity: 1 - lineSwap.get() })),
+    lineA: useAnimatedStyle(() => ({
+      opacity: (1 - lineSwap.get()) * (errorOnLine ? 1 - errorOp.get() : 1),
+    })),
     lineB: useAnimatedStyle(() => ({ opacity: lineSwap.get() })),
     boxes: useAnimatedStyle(() => ({ transform: [{ translateY: boxesShift * travel.get() }] })),
     nav: useAnimatedStyle(() => ({ opacity: nav.get() })),
