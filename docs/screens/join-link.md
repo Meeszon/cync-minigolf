@@ -95,16 +95,14 @@ not ours), in a 52 square that they may overhang by about 10. All are lit from t
   right of the middle of the square, the other at 0.46 and 60% beside it. No dots (owner, 28 Dec). `public/intro-fern.webp` and `intro-slate.webp`
   are 3× copies of `assets/courses/`, a little brighter and sharper.
 - **Balls** (Pick your ball): three balls with the venue's mark in Blue, Purple and Orange, the picked one
-  41 in front, the others 25.5 behind it, 22 to both sides, at 84% brightness. No name.
-- **Putt** (the round): one flip number (owner, 29 Dec: one flipper, no ball colours; before that, a count
-  on a putter read as if the putter counts). Two white leaves, 48 × 50 together with corners of 10, on an
-  axle whose ends show 3 wide at both sides, with the edges of two more leaves under them. The number is in
-  near-black (#18211e), in the venue's display face at 1.25 of the title's size, centred on its cap height
-  (`text-box`; Safari before 18.2 centres the line, moved by the title's drop). All CSS, no image.
-  **Being picked:** `npm run receipt` shows three takes behind a picker at the right edge (1 this one, 2 a
-  dark card on two rings that swings over the top, 3 a white counter with dark leaves; ↻ replays only the
-  flip). 2 and 3 live in `scripts/receipt/link-variants/`, which goes, with its two lines in `server.mjs`,
-  once the owner picks.
+  41 in front, the others 25.5 behind it, 22 to both sides, at 84% brightness. No name, and no shadow under
+  them (owner, 29 Dec).
+- **Putt** (the round): one score flipper with one number (owner, 29 Dec). A charcoal card, 42 × 43 with
+  corners of 7, on two steel rings, with the edges of two more cards under it. The number is white, in the
+  venue's display face at 0.94 of the title's size, centred on its cap height a little under the card's
+  middle, to clear the rings (`text-box`; Safari before 18.2 centres the line, moved by the title's drop).
+  No shadow under it (owner, 29 Dec): a thin light edge, brightest at the top, keeps the card clear of dark
+  grounds. All CSS, no image.
 - **Drinks** (Order): the Coca-Cola bottle, 24 wide, standing in the app's cup (`intro-cola.webp`,
   `intro-cup.webp`; owner, 28 Dec: better than a drink without a brand).
 
@@ -170,16 +168,17 @@ second. It starts once the type is in, or after 1 s. Times are from the start, w
 | Course | 2420 | 800 ms | one swipe of the picker: Slate comes to the middle, Fern steps aside |
 | Button | 2840 | 700 ms | up 110 with a fade, a spring (response 0.38, damping 0.72) that goes 4 past |
 | Balls | 3520 | 700 ms | from a row of three equal balls the middle one comes forward; the other two stay and dim a little |
-| Putt | 4620 | 1400 ms | the number flips from 2 to 3 (below) |
+| Putt | 4620 | 1200 ms | the card turns over on its rings, from 2 to 3 (below) |
 | Drinks | 6120 | 800 ms | the bottle rises 37 out of the cup and settles, about 1 past |
 
-The top half of the 2 falls forward, picking up speed, and is edge-on at 546 ms; there the lower half of the
-3 takes over and lands on the lower half of the 2 at 875 ms, lifts 7° and then 1.5°, and lies still at
-1400 ms. In perspective (210). The falling half darkens as it turns away from the light and shades the half
-under it. Only `transform` and `opacity` move. Each leaf has its own `perspective()` and never turns past
-edge-on or behind the others, so nothing needs `preserve-3d` or `backface-visibility`. The easings are plain
-curves: Safari takes an element with a stepped or `linear()` easing off the compositor, so a swap is two
-keyframes close together.
+The card with the 2 lifts towards the guest and turns over the top, with the same curve as the course and the
+balls, in weak perspective (500). It is edge-on at 516 ms; from there its blank back shows and fades out by
+696 ms, about 10 above the rings, so it never stands above the picture (owner, 29 Dec: the full swing was
+too much). The 3 under it is in the card's shade and lightens to the end; it does not swing. Only `transform`
+and `opacity` move. The turning card is two layers with one motion, its front and its back, swapped edge-on;
+each has its own `perspective()`, so nothing needs `preserve-3d` or `backface-visibility`. The easings are
+plain curves: Safari takes an element with a stepped or `linear()` easing off the compositor, so a swap is
+two keyframes close together.
 
 The owner keeps the button's bounce. The stutter seen on 29 Dec was Low Power Mode, in which Safari runs
 this easing at 30 frames a second; don't "fix" it again.

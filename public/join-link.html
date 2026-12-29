@@ -219,30 +219,15 @@
         transform: translate(-27px, 3px) scale(0.46);
       }
       .ball {
+        top: 8px;
+        left: 7px;
         width: 38px;
         height: 38px;
         background: url('/intro-pick-par.webp') 50% 0 / 300% 100%;
-      }
-      .picked,
-      .other {
-        width: 100%;
-        height: 100%;
+        transform-origin: 19px 18px;
       }
       .picked {
         transform: scale(1.08);
-      }
-      .shade {
-        background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent);
-      }
-      .pick .ball {
-        top: 8px;
-        left: 7px;
-      }
-      .pick .shade {
-        top: 35px;
-        left: 11px;
-        width: 40px;
-        height: 14px;
       }
       .other {
         filter: brightness(0.84);
@@ -250,14 +235,10 @@
       }
       .blue {
         --side: -22px;
-      }
-      .blue .ball {
         background-position-x: 0;
       }
       .orange {
         --side: 22px;
-      }
-      .orange .ball {
         background-position-x: 100%;
       }
       .cup {
@@ -267,88 +248,78 @@
       .putt {
         font: 600 var(--title);
       }
-      .ground {
-        top: 41px;
-        left: 0;
-        width: 64px;
-        height: 17px;
-      }
-      .leaves {
-        top: 0.7px;
-        left: 2px;
-        width: 48px;
-        height: 49.3px;
-        border-radius: 10px;
-        background: linear-gradient(#a7afab, #7b8581);
+      .card {
+        top: 7px;
+        left: 5px;
+        width: 42px;
+        height: 43px;
+        border-radius: 7px;
+        background:
+          radial-gradient(circle at 10.5px 5.5px, #070b09 1.5px, transparent 1.8px),
+          radial-gradient(circle at 31.5px 5.5px, #070b09 1.5px, transparent 1.8px),
+          linear-gradient(160deg, #48534f, #2e3734 45%, #262e2b);
         box-shadow:
-          0 1px 0 #98a19d,
-          0 1.6px 0 #f0f2f1,
-          0 2.6px 0 #7f8985;
+          inset 0 0.7px 0 rgba(255, 255, 255, 0.4),
+          inset 0 0 0 0.4px rgba(255, 255, 255, 0.16);
+        color: #fff;
+        transform-origin: 50% -3px;
       }
-      .leaf {
-        left: 2px;
-        width: 48px;
-        height: 24.5px;
-        color: #18211e;
+      .pile {
+        box-shadow:
+          inset 0 0.7px 0 rgba(255, 255, 255, 0.4),
+          inset 0 0 0 0.4px rgba(255, 255, 255, 0.16),
+          0 1px 0 #0d1210,
+          0 1.7px 0 #65706b,
+          0 2.7px 0 #0d1210,
+          0 3.3px 0 #59635f;
       }
-      .up {
-        top: 0;
-        border-radius: 10px 10px 1.5px 1.5px;
-        background: linear-gradient(165deg, #fff 40%, #f1f3f2);
-        transform-origin: 50% 25px;
-      }
-      .low {
-        top: 25.5px;
-        border-radius: 1.5px 1.5px 10px 10px;
-        background: linear-gradient(170deg, #eceeed, #f6f7f6 35%, #e4e8e6);
-        transform-origin: 50% -0.5px;
-      }
-      .leaf span {
-        top: 0;
-        left: 0;
+      .card span {
+        inset: 7px 0 3px;
         display: grid;
         place-content: center;
-        width: 100%;
-        height: 50px;
-        -webkit-clip-path: inset(0 0 25.5px);
-        clip-path: inset(0 0 25.5px);
       }
-      .low span {
-        top: -25.5px;
-        -webkit-clip-path: inset(25.5px 0 0);
-        clip-path: inset(25.5px 0 0);
-      }
-      .leaf span::before {
+      .card span::before {
         content: attr(data-number);
         position: relative;
         top: max(0px, var(--title-drop, 0px));
-        font-size: 1.25em;
+        font-size: 0.94em;
       }
       @supports (text-box: trim-both cap alphabetic) {
-        .leaf span::before {
+        .card span::before {
           top: 0;
           text-box: trim-both cap alphabetic;
         }
       }
-      .dim,
       .cast {
-        background: #0c1512;
-        opacity: 0;
-      }
-      .dim {
         inset: 0;
         border-radius: inherit;
-      }
-      .fall {
+        background: #000;
         opacity: 0;
-        transform: perspective(210px) rotateX(-90deg);
       }
-      .pins {
-        top: 20px;
-        left: -0.5px;
-        width: 53px;
-        height: 10px;
-        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 53 10'%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.5' stop-color='%23c4cbc8'/%3E%3Cstop offset='1' stop-color='%23737d79'/%3E%3C/linearGradient%3E%3Crect width='3' height='10' rx='1.5' fill='url(%23a)'/%3E%3Crect x='50' width='3' height='10' rx='1.5' fill='url(%23a)'/%3E%3C/svg%3E");
+      .front,
+      .back {
+        opacity: 0;
+        transform: perspective(500px) rotateX(140deg);
+      }
+      .back {
+        background: linear-gradient(#222a27, #3b4541);
+      }
+      .ring {
+        box-sizing: border-box;
+        top: 0;
+        left: 13.2px;
+        width: 6px;
+        height: 14px;
+        border: 1.4px solid;
+        border-color: #fff #a7b0ac #87918c #e6eae8;
+        border-radius: 50%;
+      }
+      .right {
+        left: 34.2px;
+      }
+      .near {
+        -webkit-clip-path: inset(0 50% 0 0);
+        clip-path: inset(0 50% 0 0);
         /* iOS sorts turning siblings by depth, not by z-order. */
         transform: translateZ(60px);
       }
@@ -464,20 +435,16 @@
       }
       .putt * {
         animation-delay: calc(var(--rows-in) + var(--course) + 1420ms);
-        animation-duration: 1400ms;
-        animation-timing-function: linear;
+        animation-duration: 1200ms;
       }
-      .fall {
-        animation-name: fall;
+      .front {
+        animation-name: turn, away;
       }
-      .dim {
-        animation-name: dim;
+      .back {
+        animation-name: turn, pass;
       }
       .cast {
         animation-name: cast;
-      }
-      .land {
-        animation-name: land;
       }
       .well img {
         animation: serve 800ms cubic-bezier(0.3, 1.18, 0.5, 1)
@@ -520,69 +487,37 @@
         }
       }
       /* An instant swap is two keyframes close together: Safari runs a stepped animation off the compositor. */
-      @keyframes fall {
-        0% {
+      @keyframes away {
+        0%,
+        43% {
           opacity: 1;
-          transform: perspective(210px) rotateX(0deg);
-          animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.55);
         }
-        39% {
-          opacity: 1;
-          transform: perspective(210px) rotateX(-90deg);
-        }
-        39.1%,
+        43.1%,
         100% {
           opacity: 0;
-          transform: perspective(210px) rotateX(-90deg);
         }
       }
-      @keyframes dim {
-        0% {
+      @keyframes pass {
+        0%,
+        43% {
           opacity: 0;
-          animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.55);
         }
-        39%,
+        43.1% {
+          opacity: 1;
+        }
+        58%,
         100% {
-          opacity: 0.4;
+          opacity: 0;
+        }
+      }
+      @keyframes turn {
+        from {
+          transform: perspective(500px) rotateX(0deg);
         }
       }
       @keyframes cast {
-        0% {
-          opacity: 0;
-          animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.55);
-        }
-        39%,
-        62.5% {
-          opacity: 0.24;
-        }
-        100% {
-          opacity: 0;
-        }
-      }
-      @keyframes land {
-        0%,
-        39% {
-          transform: perspective(210px) rotateX(90deg);
-          animation-timing-function: cubic-bezier(0.35, 0.47, 0.7, 0.72);
-        }
-        62.5% {
-          transform: perspective(210px) rotateX(0deg);
-          animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
-        }
-        73% {
-          transform: perspective(210px) rotateX(7deg);
-          animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
-        }
-        86% {
-          transform: perspective(210px) rotateX(0deg);
-          animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
-        }
-        93% {
-          transform: perspective(210px) rotateX(1.5deg);
-          animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
-        }
-        100% {
-          transform: perspective(210px) rotateX(0deg);
+        from {
+          opacity: 0.45;
         }
       }
       @keyframes serve {
@@ -614,22 +549,21 @@
         </li>
         <li data-step="ball">
           <div class="art pick" aria-hidden="true">
-            <div class="other blue"><i class="shade"></i><i class="ball"></i></div>
-            <div class="other orange"><i class="shade"></i><i class="ball"></i></div>
-            <div class="picked"><i class="shade"></i><i class="ball"></i></div>
+            <i class="ball other blue"></i>
+            <i class="ball other orange"></i>
+            <i class="ball picked"></i>
           </div>
           <p>Pick your ball and <br />add your name</p>
         </li>
         <li data-step="putt">
           <div class="art putt" aria-hidden="true">
-            <i class="shade ground"></i>
-            <i class="leaves"></i>
-            <span class="leaf up"><span data-number="3"></span></span>
-            <span class="leaf low"><span data-number="2"></span></span>
-            <i class="leaf low cast"></i>
-            <span class="leaf up fall"><span data-number="2"></span><i class="dim"></i></span>
-            <span class="leaf low land"><span data-number="3"></span></span>
-            <i class="pins"></i>
+            <i class="ring"></i>
+            <i class="ring right"></i>
+            <span class="card pile"><span data-number="3"></span><i class="cast"></i></span>
+            <i class="card back"></i>
+            <span class="card front"><span data-number="2"></span></span>
+            <i class="ring near"></i>
+            <i class="ring near right"></i>
           </div>
           <p>Just play, <br />we keep score</p>
         </li>
