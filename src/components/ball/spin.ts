@@ -137,6 +137,16 @@ function turnBy(s: SpinState, v: Vec3): void {
   s.rolled += length(v);
 }
 
+function behindFinger(s: SpinState): Vec3 {
+  'worklet';
+  return quatToVector(quatMultiply(s.target, quatInverse(s.q)));
+}
+
+export function spinVelocity(s: SpinState): Vec3 {
+  'worklet';
+  return s.dragging ? scaled(behindFinger(s), SPIN.lag) : s.w;
+}
+
 export function awayFromHome(s: SpinState): number {
   'worklet';
   return length(quatToVector(s.q));
@@ -157,7 +167,7 @@ function stepGlide(s: SpinState, dt: number): void {
   if (u >= 1) resetSpin(s);
 }
 
-export function stepSpin(s: SpinState, seconds: number): void {
+export function stepSpin(s: SpinState, seconds: number, friction?: number): void {
   'worklet';
   const dt = Math.min(SPIN.maxStep, seconds);
   if (s.glide) {
@@ -165,14 +175,13 @@ export function stepSpin(s: SpinState, seconds: number): void {
     return;
   }
   if (s.dragging) {
-    const behind = quatToVector(quatMultiply(s.target, quatInverse(s.q)));
-    turnBy(s, scaled(behind, 1 - Math.exp(-SPIN.lag * dt)));
+    turnBy(s, scaled(behindFinger(s), 1 - Math.exp(-SPIN.lag * dt)));
     return;
   }
   if (isSpinAtRest(s)) return;
   const speed = length(s.w);
   if (!s.settling && speed > SPIN.settleSpeed) {
-    s.w = scaled(s.w, Math.exp(-SPIN.friction * dt));
+    s.w = scaled(s.w, Math.exp(-(friction ?? SPIN.friction) * dt));
     turnBy(s, scaled(s.w, dt));
     return;
   }
@@ -210,9 +219,9 @@ export function glideSpinHome(s: SpinState, seconds: number): void {
   };
 }
 
-export function applySpin(s: SpinState, p: BallPose): void {
+export function turnPose(p: BallPose, q: Quat): void {
   'worklet';
-  const v = quatToVector(s.q);
+  const v = quatToVector(q);
   const angle = length(v);
   if (angle < 1e-9) {
     p.turnX = 1;
@@ -225,4 +234,9 @@ export function applySpin(s: SpinState, p: BallPose): void {
   p.turnY = v[1] / angle;
   p.turnZ = v[2] / angle;
   p.turnAngle = angle;
+}
+
+export function applySpin(s: SpinState, p: BallPose): void {
+  'worklet';
+  turnPose(p, s.q);
 }

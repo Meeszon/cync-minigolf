@@ -64,7 +64,7 @@ const longFilesNotYetSplit = {
   'src/round/round-store.test.ts': 376,
   'src/domain/game-state.ts': 362,
   'src/round/simulator/simulator-round-service.test.ts': 340,
-  'src/components/dial/ball-dial.tsx': 332,
+  'src/components/dial/ball-dial.tsx': 322,
   'src/dev/dev-ui.tsx': 325,
   'src/round/round-store.ts': 322,
 };
