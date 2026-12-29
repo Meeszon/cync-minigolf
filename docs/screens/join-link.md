@@ -11,22 +11,19 @@ the spacing are ours, tuned for the iPhone 13 mini (owner, 28 Dec: the exact cop
 there). Reference: https://mobbin.com/screens/b7557394-bd81-414d-b6ee-fcf529fad7af; its motion is in
 that flow's Video tab, 6.6 to 14.9 s.
 
-**Being picked (29 Dec):** `npm run receipt` adds a 1 to 4 picker at the right edge with three refinements
-beside this page: 1 Now (this spec), 2 Even, 3 Two-tone, 4 Left. They live only in
-`scripts/receipt/link-variants/`; to drop them, delete that folder and the two `addVariants` lines in
-`server.mjs`. The pick is kept in `?v=` and on the phone. This spec is of 1 until the owner picks.
-
 ## What it shows
 
-"How it works", "Setup takes 1-2 min", the steps, each with a picture, and one white Start playing
-button. The venue's mark is printed on the balls in the second picture:
+"How it works", "You’ll be playing in a minute or two", the steps, each with a picture, and one white
+Start playing button. The venue's mark is printed on the balls in the second picture. The steps, a slash
+where the line breaks:
 
-1. Choose the course you want to play (only at a venue with a course picker: PAR)
-2. Match names to balls
-3. Just putt, we count your strokes
-4. Order drinks as you play
+1. Choose the course / you’ll play first (only at a venue with a course picker: PAR)
+2. Pick your ball and / add your name
+3. Just play, / we keep score
+4. Order drinks, brought / to you on the course
 
-The words live only in the page (English). The page's title is "Round <code>".
+The words are the owner's (29 Dec; why: DECISIONS) and live only in the page (English). The page's title
+is "Round <code>".
 
 ## Where the button goes
 
@@ -71,48 +68,49 @@ fill in the same four things.
 
 Ours, in points, tuned at 375 × 628 (the 13 mini in Safari with its bars showing).
 
-- **Type:** the venue's own (Type, below). White; the line is the app's secondary white (0.85), so the
+- **Type:** the venue's own (Type, below). White; the line under the title is white at 0.78, so the
   order is title, steps, line. The button label is the venue's ink.
 - **Header:** centred. Title and line are 8 apart and read as one.
-- **Steps:** a 52 square picture, 32, then the words, centred on each other. Every step has two lines at
-  every venue and width: the break is a `<br>` and the words don't wrap. The list is as wide as its
-  widest step and centred on the page, with 12 left of the pictures for what they overhang there.
+- **Steps:** a 52 square picture, 28, then the words, centred on each other, at least 56 high. Every step
+  has two lines at every venue and width: the break is a `<br>` and the words don't wrap. The longest line
+  ("Order drinks, brought", 21 signs) is 192 wide; 239 fit at 375 and 224 at 360. The list is as wide as
+  its widest step and centred on the page, with 8 left of the pictures for what they overhang there.
 - **Button:** the size of the app's main button: 56 high, 24 from the sides, at most 382 wide, with
   iOS's smoothed corners. No shadow. It is 16 above the safe area, as in the app, and never less than 24
   above the page's bottom edge.
-- **Free height:** at least 24 above the title and between the steps, and 16 above and under the list.
-  What is left goes 8 parts above the title, 30 to the gaps between the steps (until the list is 340
-  high) and 70 each above and under the list. So three steps get wider gaps than four.
+- **Free height:** at least 24 above the title, and 16 between the steps and above and under the list.
+  What is left goes 28 parts above the title, 48 above the list, 60 to the gaps between the steps (until
+  the list is 320 high, 256 with three steps) and 64 under the list (the spacing of the refinement Even;
+  owner, 29 Dec).
 
-| At 375 × 628 | Above the title | Between steps | Above and under the list |
-| --- | --- | --- | --- |
-| Four steps (PAR) | 30 | 32 | 74 |
-| Three steps | 33 | 43 | 103 |
+| At 375 × 628 | Above the title | Above the list | Between steps | Under the list |
+| --- | --- | --- | --- | --- |
+| Four steps (PAR) | 46 | 53 | 31 | 65 |
+| Three steps | 58 | 74 | 44 | 94 |
 
 The pictures are small pieces of our own app (owner, 28 Dec: the reference's shapes showed its features,
 not ours), in a 52 square that they may overhang by about 10. All are lit from the top left:
 
-- **Course** (Pick your course): the islands as the picker shows them, the chosen one 49 × 53.5 in
-  the middle of the square, the other at 0.42 and 60% beside it. No dots (owner, 28 Dec). `public/intro-fern.webp` and `intro-slate.webp`
+- **Course** (Pick your course): the islands as the picker shows them, the chosen one 49 × 53.5, 5
+  right of the middle of the square, the other at 0.46 and 60% beside it. No dots (owner, 28 Dec). `public/intro-fern.webp` and `intro-slate.webp`
   are 3× copies of `assets/courses/`, a little brighter and sharper.
 - **Balls** (Pick your ball): three balls with the venue's mark in Blue, Purple and Orange, the picked one
-  38 in front, the others 25.5 behind it on both sides at 84% brightness. No name.
-- **Putt** (the round): a plain putter, its head 47 wide, with a milled face. No number on it: guests might
-  think the putter itself counts (owner, 29 Dec). No ball and no cup: every picture has its own things
-  (owner, 28 Dec).
+  41 in front, the others 25.5 behind it, 22 to both sides, at 84% brightness. No name.
+- **Putt** (the round): a flip scoreboard, as beside a tennis court (owner, 29 Dec: a count on a putter
+  reads as if the putter counts). A dark board, 58 × 45, with two white cards of 23 × 35 on rings, a
+  number each: 3 in the purple of the picked ball and 2 in orange (a little darker than the ball's, to
+  read on white). Two cards in two colours say score; one would say calendar. The numbers are in the
+  venue's display face at 0.7 of the title's size. All CSS, no image.
 - **Drinks** (Order): the Coca-Cola bottle, 24 wide, standing in the app's cup (`intro-cola.webp`,
   `intro-cup.webp`; owner, 28 Dec: better than a drink without a brand).
 
-The print is part of the balls, not laid over them (owner, 28 Dec: it was too clear that the logo and
-number were not on the ball). `npm run intro:balls` renders them with the app's own ball shader, so the
+The print is part of the balls, not laid over them (owner, 28 Dec: it was too clear that the logo
+was not on the ball). `npm run intro:balls` renders them with the app's own ball shader, so the
 print wraps round the ball, follows the dimples and takes the light: `public/intro-pick-<venue>.webp`,
 the three balls, each turned a little its own way. Run it again when the ball or a venue's mark changes; a
 new venue needs a line in the script.
 
-`npm run intro:putter` renders the putter as a 3D shape, drawn for this page: `intro-putter.webp`, the same
-at every venue.
-
-A visit loads about 40 KB of pictures.
+A visit loads about 35 KB of pictures.
 
 ## Type
 
@@ -122,10 +120,10 @@ beside it, between the same x-height and the same line width.
 
 | | Title | Line | Steps | Button |
 | --- | --- | --- | --- | --- |
-| PAR, CYNC | Unbounded SemiBold 30, tracking -0.016 em | Lexend Regular 17 | Lexend Medium 19 | Unbounded Regular 18 |
-| Sand Valley | DM Serif Display 38 | Hanken Grotesk Regular 18 | Hanken Grotesk SemiBold 20 | Rubik Medium 20.5 |
-| Tap Ins | New Kansas SemiBold 34, tracking 0.035 em | Area Bold 16.5 | Area Extrabold 18.5 | Area Extrabold 20, tracking 0.025 em |
-| Tap Ins, no licensed files | Fraunces SemiBold 34, tracking 0.035 em | Hanken Grotesk Bold 18 | Hanken Grotesk ExtraBold 20 | Hanken Grotesk ExtraBold 21.5, tracking 0.025 em |
+| PAR, CYNC | Unbounded SemiBold 32, tracking -0.016 em | Lexend Regular 16 | Lexend Medium 18 | Unbounded Regular 18 |
+| Sand Valley | DM Serif Display 40.5 | Hanken Grotesk Regular 17 | Hanken Grotesk SemiBold 19 | Rubik Medium 20.5 |
+| Tap Ins | New Kansas SemiBold 36.5, tracking 0.035 em | Area Bold 15.5 | Area Extrabold 17.5 | Area Extrabold 20, tracking 0.025 em |
+| Tap Ins, no licensed files | Fraunces SemiBold 36.5, tracking 0.035 em | Hanken Grotesk Bold 17 | Hanken Grotesk ExtraBold 19 | Hanken Grotesk ExtraBold 21.5, tracking 0.025 em |
 
 Line heights are the same at every venue (36, 22, 25, 22), so the rows never move. New Kansas sits high
 in its line and DM Serif Display low, so their titles are 1.5 lower and 3 higher. Area's trial has no comma, ’ or +: Hanken
@@ -168,9 +166,17 @@ second. It starts once the type is in, or after 1 s. Times are from the start, w
 | Course | 2420 | 800 ms | one swipe of the picker: Slate comes to the middle, Fern steps aside |
 | Button | 2840 | 700 ms | up 110 with a fade, a spring (response 0.38, damping 0.72) that goes 4 past |
 | Balls | 3520 | 700 ms | from a row of three equal balls the middle one comes forward; the other two stay and dim a little |
-| Putt | 4620 | 1100 ms | one short stroke, back and through |
+| Putt | 4620 | 1400 ms | the scoreboard goes from 2 to 3 (below) |
 | Drinks | 6120 | 800 ms | the bottle rises 37 out of the cup and settles, about 1 past |
+
+The purple 2 swings up towards the guest round the rings, stands upright over the board at 728 ms, tips
+over and falls behind it by 1036 ms, in perspective (170). It darkens as it turns away from the light and
+shades the 3 under it; its back is blank. The 3, let go, swings out 9° and settles. Only `transform` and
+`opacity` move, and nothing needs `preserve-3d` or `backface-visibility`: the turning card is four layers
+with one motion (number, its shade, back in front of the board, back behind it), swapped at 90° (392 ms),
+when it is edge-on, and at 180°.
 
 With three steps the button comes 700 ms earlier, and what follows the course 1100 ms earlier still. It
 all plays once: the recording shows no repeat in the 1.6 s before the button is tapped. A press dims the
-button's label to 0.47. Reduce Motion: everything is there at once, nothing moves.
+button's label to 0.47. Reduce Motion: everything is there at once, nothing moves, the
+scoreboard on 3.
