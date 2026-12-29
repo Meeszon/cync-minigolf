@@ -11,6 +11,7 @@ interface Drag {
   steps?: number;
   stepMs?: number;
   holdMs?: number;
+  pressMs?: number;
   during?: () => Promise<void>;
 }
 
@@ -18,12 +19,13 @@ export async function swipe(
   page: Page,
   from: Spot,
   to: Spot,
-  { steps = 10, stepMs = 16, holdMs = 0, during }: Drag = {},
+  { steps = 10, stepMs = 16, holdMs = 0, pressMs = 0, during }: Drag = {},
 ) {
   const finger = await page.context().newCDPSession(page);
   const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: Spot) =>
     finger.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
   await touch('touchStart', from);
+  if (pressMs) await sleep(pressMs);
   // Waiting for each answer spaces the moves too far apart for the app to see a flick.
   const moves: Promise<unknown>[] = [];
   for (let i = 1; i <= steps; i++) {

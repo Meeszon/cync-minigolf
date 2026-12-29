@@ -1,8 +1,17 @@
-import { usePanGesture, type PanGesture } from 'react-native-gesture-handler';
+import {
+  useCompetingGestures,
+  usePanGesture,
+  useTapGesture,
+  type PanGesture,
+} from 'react-native-gesture-handler';
 import { useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { RESULTS } from '../results-layout';
 import { holeAt, restFrame, scrubFrame, type RaceFrame, type RaceGeometry } from './race-plan';
+
+const { hold, still } = RESULTS.race.scrub;
+const { slop } = RESULTS.swipe;
 
 interface RaceScrubOptions {
   g: RaceGeometry;
@@ -14,7 +23,6 @@ interface RaceScrubOptions {
 
 export function useRaceScrub({ g, frame, replaying, onFrame, stepSwipe }: RaceScrubOptions) {
   const hole = useSharedValue(-1);
-  const moved = useSharedValue(false);
   const enabled = useDerivedValue(() => !replaying.get());
 
   const show = (f: RaceFrame) => {
@@ -29,31 +37,43 @@ export function useRaceScrub({ g, frame, replaying, onFrame, stepSwipe }: RaceSc
     hole.set(picked);
     show(scrubFrame(g, picked));
   };
+  const letGo = (canceled: boolean) => {
+    'worklet';
+    if (replaying.get()) return;
+    if (canceled || hole.get() >= g.holes) show(restFrame(g));
+  };
 
-  return usePanGesture({
+  const scrub = usePanGesture({
     enabled,
-    minDistance: 1,
+    activateAfterLongPress: hold,
+    failOffsetX: [-still, still],
+    failOffsetY: [-still, still],
     block: stepSwipe,
-    onBegin: (e) => {
-      'worklet';
-      hole.set(-1);
-      moved.set(false);
-      pick(e.x);
-    },
     onActivate: (e) => {
       'worklet';
-      moved.set(true);
+      hole.set(-1);
       pick(e.x);
     },
     onUpdate: (e) => {
       'worklet';
       pick(e.x);
     },
-    onFinalize: (e) => {
+    onDeactivate: (e) => {
       'worklet';
-      if (replaying.get() || hole.get() < 0) return;
-      // A touch that never moved also ends as canceled.
-      if ((moved.get() && e.canceled) || hole.get() >= g.holes) show(restFrame(g));
+      letGo(e.canceled);
     },
   });
+  const tap = useTapGesture({
+    enabled,
+    maxDeltaX: slop,
+    maxDeltaY: slop,
+    onActivate: (e) => {
+      'worklet';
+      hole.set(-1);
+      pick(e.x);
+      letGo(false);
+    },
+  });
+
+  return useCompetingGestures(scrub, tap);
 }

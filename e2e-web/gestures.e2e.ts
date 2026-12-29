@@ -66,7 +66,9 @@ test('a sheet follows a pull down, and closes on a long one or a flick', async (
   await expectOnTop(join);
 });
 
-test('Results: a swipe changes step, and a finger on the chart does not', async ({ app }) => {
+test('Results: a swipe changes step, also on the chart, and a held finger picks a hole', async ({
+  app,
+}) => {
   test.setTimeout(ROUND_MS + 2 * 60_000);
   await typeRoundCode(app);
   await pickBallAndJoin(app);
@@ -81,21 +83,40 @@ test('Results: a swipe changes step, and a finger on the chart does not', async 
   await app.waitForTimeout(RACE_REPLAY_MS);
 
   const rest = await placeOf(chart);
+  const wholeRound = await chart.innerText();
   const y = rest.y + 200;
-  await swipe(
-    app,
-    { x: 330, y },
-    { x: 80, y },
-    {
-      during: async () => expect(await placeOf(chart)).toEqual(rest),
-    },
-  );
-  await expect(next).toHaveText('Next: the leaderboard');
+  const [left, middle, right] = [80, 200, 400].map((x) => ({ x, y }));
 
-  await swipe(app, above.right, above.left);
+  await app.touchscreen.tap(middle.x, y);
+  await expect.poll(() => chart.innerText()).not.toBe(wholeRound);
+  await swipe(app, left, right, { pressMs: 400 });
+  await expect.poll(() => chart.innerText()).toBe(wholeRound);
+
+  await swipe(app, middle, middle, {
+    pressMs: 400,
+    during: () => expect.poll(() => chart.innerText()).not.toBe(wholeRound),
+  });
+  await swipe(app, right, left, {
+    pressMs: 400,
+    during: async () => {
+      expect(await placeOf(chart)).toEqual(rest);
+      expect(await chart.innerText()).not.toBe(wholeRound);
+    },
+  });
+  await expect(next).toHaveText('Next: the leaderboard');
+  await swipe(app, left, right, { pressMs: 400 });
+  await expect.poll(() => chart.innerText()).toBe(wholeRound);
+
+  await swipe(app, { x: 330, y }, left, {
+    during: async () => {
+      expect((await placeOf(chart)).x).toBeLessThan(rest.x - 150);
+      expect(await chart.innerText()).toBe(wholeRound);
+    },
+  });
   await expect(next).toHaveText('Home');
   await swipe(app, above.left, above.right);
   await expect(next).toHaveText('Next: the leaderboard');
+  await app.waitForTimeout(600);
   await tap(next);
   await expect(next).toHaveText('Home');
 });
