@@ -8,10 +8,10 @@ import { expectOnTop, tap } from './tap';
 const APP_CODE = /\/_expo\/static\/js\//;
 
 const STEPS = [
-  'Choose the course you want to play',
-  'Match names to balls',
-  'Just putt, we count your strokes',
-  'Order drinks as you play',
+  'Choose the course you’ll play first',
+  'Pick your ball and add your name',
+  'Just play, we keep score',
+  'Order drinks, brought to you on the course',
 ];
 
 async function expectIntro(app: Page, steps: string[]) {

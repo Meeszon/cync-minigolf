@@ -45,10 +45,10 @@
         src: url('/fonts/unbounded-400-latin.woff2');
       }
       :root {
-        --title: 30px/36px 'Unbounded_600SemiBold', system-ui, sans-serif;
+        --title: 32px/36px 'Unbounded_600SemiBold', system-ui, sans-serif;
         --title-tracking: -0.016em;
-        --line: 17px/22px 'Lexend_400Regular', system-ui, sans-serif;
-        --step: 19px/25px 'Lexend_500Medium', system-ui, sans-serif;
+        --line: 16px/22px 'Lexend_400Regular', system-ui, sans-serif;
+        --step: 18px/25px 'Lexend_500Medium', system-ui, sans-serif;
         --button: 18px/22px 'Unbounded_400Regular', system-ui, sans-serif;
       }
     </style>
@@ -165,27 +165,33 @@
       }
       .sub {
         margin-top: 8px;
-        color: rgba(255, 255, 255, 0.85);
+        color: rgba(255, 255, 255, 0.78);
       }
       ol {
         display: flex;
         flex-direction: column;
-        flex: 30 0 auto;
+        flex: 60 0 auto;
         justify-content: space-between;
-        gap: 24px;
-        max-height: 340px;
+        gap: 16px;
+        max-height: 320px;
         list-style: none;
       }
+      .no-courses ol {
+        max-height: 256px;
+      }
       .space {
-        flex: 70 0 16px;
+        flex: 64 0 16px;
       }
       .space.head {
-        flex: 8 0 0;
+        flex: 28 0 0;
+      }
+      .sub + .space {
+        flex-grow: 48;
       }
       li {
         display: flex;
         align-items: center;
-        min-height: 52px;
+        min-height: 56px;
       }
       li p {
         white-space: nowrap;
@@ -196,21 +202,21 @@
         flex: none;
         width: 52px;
         height: 52px;
-        margin: 0 32px 0 12px;
+        margin: 0 28px 0 8px;
       }
       .art * {
         position: absolute;
       }
       .island {
         top: -1px;
-        left: 1.5px;
+        left: 6.5px;
         width: 49px;
         height: 53.5px;
         filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.3));
       }
       .fern {
         opacity: 0.6;
-        transform: translate(-30px, 2px) scale(0.42);
+        transform: translate(-27px, 3px) scale(0.46);
       }
       .ball {
         width: 38px;
@@ -221,6 +227,9 @@
       .other {
         width: 100%;
         height: 100%;
+      }
+      .picked {
+        transform: scale(1.08);
       }
       .shade {
         background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent);
@@ -240,13 +249,13 @@
         transform: translate(var(--side), -3.5px) scale(0.67);
       }
       .blue {
-        --side: -25.5px;
+        --side: -22px;
       }
       .blue .ball {
         background-position-x: 0;
       }
       .orange {
-        --side: 25.5px;
+        --side: 22px;
       }
       .orange .ball {
         background-position-x: 100%;
@@ -255,19 +264,82 @@
         width: 62px;
         height: 38px;
       }
-      .putter {
-        top: -8px;
-        left: 0;
-        width: 68px;
-        height: 72px;
-        transform-origin: 48px 6px;
+      .putt {
+        font: 600 var(--title);
+      }
+      .ground {
+        top: 38px;
+        left: -5px;
+        width: 66px;
+        height: 14px;
+      }
+      .board {
+        top: 2px;
+        left: -3px;
+        width: 58px;
+        height: 45px;
+        border-radius: 7px;
+        background: linear-gradient(#454d4a, #282e2c 30%, #1a1f1d);
+        box-shadow:
+          inset 0 0.7px 0 rgba(255, 255, 255, 0.45),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+      }
+      .card {
+        top: 7px;
+        left: 1px;
+        width: 23px;
+        height: 35px;
+        border-radius: 3px;
+        transform-origin: 50% -3.5px;
+      }
+      .number {
+        box-sizing: border-box;
+        padding-top: max(0px, var(--title-drop, 0px));
+        background: linear-gradient(#fff, #f3f5f4 60%, #e2e7e4);
+        box-shadow:
+          0 1px 0 #a9b2ae,
+          0 2px 2px rgba(0, 0, 0, 0.45);
+        color: #4b2496;
+        font-size: 0.7em;
+        line-height: 36px;
+        text-align: center;
+      }
+      .theirs {
+        left: 28px;
+        color: #d95f00;
+      }
+      .back {
+        background: linear-gradient(#c3cbc7, #e9edeb);
+      }
+      .behind {
+        transform: perspective(170px) rotateX(290deg);
+      }
+      .dim,
+      .cast {
+        background: #000;
+      }
+      .over,
+      .front,
+      .dim,
+      .cast {
+        opacity: 0;
+      }
+      .ring {
+        top: -2px;
+        width: 2.7px;
+        height: 11px;
+        border-radius: 1.4px;
+        background: linear-gradient(90deg, #8f9995, #fff 40%, #7f8985);
+        box-shadow: 0 0.7px 0.7px rgba(0, 0, 0, 0.5);
+        /* iOS sorts turning siblings by depth, not by z-order. */
+        transform: translateZ(60px);
       }
       .drinks .cup {
-        top: 23px;
+        top: 26px;
         left: -5px;
       }
       .well {
-        top: -10px;
+        top: -7px;
         left: 6.6px;
         width: 38.8px;
         height: 61.5px;
@@ -374,10 +446,33 @@
       }
       .putt * {
         animation-delay: calc(var(--rows-in) + var(--course) + 1420ms);
-        animation-duration: 1100ms;
+        animation-duration: 1400ms;
       }
-      .putter {
-        animation-name: putt;
+      .behind {
+        animation-name: flip;
+      }
+      .over,
+      .front,
+      .dim {
+        animation-name: flip, half;
+        animation-duration: 1400ms, 728ms;
+        animation-timing-function: linear, step-end;
+      }
+      .front {
+        animation-duration: 1400ms, 392ms;
+      }
+      .dim {
+        animation-name: flip, dim;
+        animation-duration: 1400ms, 392ms;
+        animation-timing-function: linear, cubic-bezier(0.44, 0, 0.72, 0.5);
+      }
+      .cast {
+        animation-name: cast;
+        animation-duration: 728ms;
+        animation-timing-function: cubic-bezier(0.45, 0, 0.6, 0.9);
+      }
+      .mine {
+        animation-name: settle;
       }
       .well img {
         animation: serve 800ms cubic-bezier(0.3, 1.18, 0.5, 1)
@@ -406,7 +501,7 @@
       @keyframes second {
         from {
           opacity: 0.6;
-          transform: translate(30px, 2px) scale(0.42);
+          transform: translate(27px, 3px) scale(0.46);
         }
       }
       @keyframes picked {
@@ -419,18 +514,60 @@
           filter: none;
         }
       }
-      @keyframes putt {
+      @keyframes flip {
         0% {
-          transform: none;
-          animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+          transform: perspective(170px) rotateX(0deg);
+          animation-timing-function: cubic-bezier(0.44, 0, 0.72, 0.5);
         }
-        40% {
-          transform: translate(3px, -4px) rotate(-9deg);
-          animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
+        28% {
+          transform: perspective(170px) rotateX(90deg);
+          animation-timing-function: cubic-bezier(0.3, 0.45, 0.59, 0.9);
+        }
+        52% {
+          transform: perspective(170px) rotateX(180deg);
+          animation-timing-function: cubic-bezier(0.5, 0.09, 0.9, 0.7);
+        }
+        74%,
+        100% {
+          transform: perspective(170px) rotateX(290deg);
+        }
+      }
+      @keyframes half {
+        from {
+          opacity: 1;
+        }
+      }
+      @keyframes dim {
+        to {
+          opacity: 0.35;
+        }
+      }
+      @keyframes cast {
+        from {
+          opacity: 0.4;
+        }
+      }
+      @keyframes settle {
+        0%,
+        26% {
+          transform: perspective(170px) rotateX(0deg);
+          animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1);
+        }
+        46% {
+          transform: perspective(170px) rotateX(9deg);
+          animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
         }
         66% {
-          transform: translate(-1.5px, 1.5px) rotate(4deg);
-          animation-timing-function: cubic-bezier(0.35, 0, 0.3, 1);
+          transform: perspective(170px) rotateX(0deg);
+          animation-timing-function: cubic-bezier(0.2, 0.5, 0.5, 1);
+        }
+        76% {
+          transform: perspective(170px) rotateX(2.5deg);
+          animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+        }
+        86%,
+        100% {
+          transform: perspective(170px) rotateX(0deg);
         }
       }
       @keyframes serve {
@@ -450,7 +587,7 @@
     <div class="page">
       <div class="space head"></div>
       <h1 class="top">How it works</h1>
-      <p class="sub top">Setup takes 1-2 min</p>
+      <p class="sub top">You’ll be playing in a minute or two</p>
       <div class="space"></div>
       <ol>
         <li data-step="course">
@@ -458,7 +595,7 @@
             <img class="island fern" src="/intro-fern.webp" alt="" />
             <img class="island slate" src="/intro-slate.webp" alt="" />
           </div>
-          <p>Choose the course <br />you want to play</p>
+          <p>Choose the course <br />you’ll play first</p>
         </li>
         <li data-step="ball">
           <div class="art pick" aria-hidden="true">
@@ -466,20 +603,32 @@
             <div class="other orange"><i class="shade"></i><i class="ball"></i></div>
             <div class="picked"><i class="shade"></i><i class="ball"></i></div>
           </div>
-          <p>Match names <br />to balls</p>
+          <p>Pick your ball and <br />add your name</p>
         </li>
         <li data-step="putt">
           <div class="art putt" aria-hidden="true">
-            <img class="putter" src="/intro-putter.webp" alt="" />
+            <i class="shade ground"></i>
+            <i class="card back behind"></i>
+            <i class="board"></i>
+            <span class="card number theirs">2</span>
+            <span class="card number mine">3</span>
+            <i class="card cast"></i>
+            <i class="card back over"></i>
+            <span class="card number front">2</span>
+            <i class="card dim"></i>
+            <i class="ring" style="left: 6px"></i>
+            <i class="ring" style="left: 16px"></i>
+            <i class="ring" style="left: 33px"></i>
+            <i class="ring" style="left: 43px"></i>
           </div>
-          <p>Just putt, we count <br />your strokes</p>
+          <p>Just play, <br />we keep score</p>
         </li>
         <li data-step="drinks">
           <div class="art drinks" aria-hidden="true">
             <img class="cup" src="/intro-cup.webp" alt="" />
             <div class="well"><img src="/intro-cola.webp" alt="" /></div>
           </div>
-          <p>Order drinks <br />as you play</p>
+          <p>Order drinks, brought <br />to you on the course</p>
         </li>
       </ol>
       <div class="space"></div>

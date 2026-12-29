@@ -11,7 +11,6 @@
     "fonts": "node ./scripts/licensed-fonts.js",
     "ball:dimples": "node ./scripts/ball-dimples.mjs",
     "intro:balls": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ./scripts/intro-balls.mjs",
-    "intro:putter": "node ./scripts/intro-putter.mjs",
     "receipt": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ./scripts/receipt/main.mjs",
     "worktree": "node ./scripts/worktree.mjs",
     "typecheck": "tsc --noEmit",

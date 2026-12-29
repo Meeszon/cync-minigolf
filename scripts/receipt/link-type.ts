@@ -15,9 +15,9 @@ interface PartType {
 type LinkType = Record<Part, PartType>;
 
 const unboundedLexend: LinkType = {
-  title: { face: 'Unbounded_600SemiBold', size: 30, tracking: -0.016 },
-  line: { face: 'Lexend_400Regular', size: 17 },
-  step: { face: 'Lexend_500Medium', size: 19 },
+  title: { face: 'Unbounded_600SemiBold', size: 32, tracking: -0.016 },
+  line: { face: 'Lexend_400Regular', size: 16 },
+  step: { face: 'Lexend_500Medium', size: 18 },
   button: { face: 'Unbounded_400Regular', size: 18 },
 };
 
@@ -25,29 +25,29 @@ export const linkTypes: Readonly<Record<VenueId, LinkType>> = {
   par: unboundedLexend,
   cync: unboundedLexend,
   sandvalley: {
-    title: { face: 'DMSerifDisplay_400Regular', size: 38, drop: -3 },
-    line: { face: 'HankenGrotesk_400Regular', size: 18 },
-    step: { face: 'HankenGrotesk_600SemiBold', size: 20 },
+    title: { face: 'DMSerifDisplay_400Regular', size: 40.5, drop: -3 },
+    line: { face: 'HankenGrotesk_400Regular', size: 17 },
+    step: { face: 'HankenGrotesk_600SemiBold', size: 19 },
     button: { face: 'Rubik_500Medium', size: 20.5 },
   },
   tapins: {
-    title: { face: 'Fraunces_600SemiBold', size: 34, tracking: 0.035 },
-    line: { face: 'HankenGrotesk_700Bold', size: 18 },
-    step: { face: 'HankenGrotesk_800ExtraBold', size: 20 },
+    title: { face: 'Fraunces_600SemiBold', size: 36.5, tracking: 0.035 },
+    line: { face: 'HankenGrotesk_700Bold', size: 17 },
+    step: { face: 'HankenGrotesk_800ExtraBold', size: 19 },
     button: { face: 'HankenGrotesk_800ExtraBold', size: 21.5, tracking: 0.025 },
   },
 };
 
 const areaExtrabold = {
   face: 'AreaNormal-Extrabold',
-  size: 18.5,
+  size: 17.5,
   missingSignsFrom: 'HankenGrotesk_800ExtraBold',
 };
 
 export const licensedLinkTypes: Readonly<Partial<Record<VenueId, LinkType>>> = {
   tapins: {
-    title: { face: 'NewKansas-SemiBold', size: 34, tracking: 0.035, drop: 1.5 },
-    line: { face: 'AreaNormal-Bold', size: 16.5 },
+    title: { face: 'NewKansas-SemiBold', size: 36.5, tracking: 0.035, drop: 1.5 },
+    line: { face: 'AreaNormal-Bold', size: 15.5, missingSignsFrom: 'HankenGrotesk_800ExtraBold' },
     step: areaExtrabold,
     button: { ...areaExtrabold, size: 20, tracking: 0.025 },
   },
