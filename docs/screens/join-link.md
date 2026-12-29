@@ -94,9 +94,9 @@ not ours), in a 52 square that they may overhang by about 10. All are lit from t
 - **Course** (Pick your course): the islands as the picker shows them, the chosen one 49 × 53.5, 5
   right of the middle of the square, the other at 0.46 and 60% beside it. No dots (owner, 28 Dec). `public/intro-fern.webp` and `intro-slate.webp`
   are 3× copies of `assets/courses/`, a little brighter and sharper.
-- **Balls** (Pick your ball): three balls with the venue's mark in Blue, Purple and Orange, the picked one
-  41 in front, the others 25.5 behind it, 22 to both sides, at 84% brightness. No name. Each has a
-  small, close shadow, 2 down and 4 soft, like the island's; it also parts the front ball from the other two.
+- **Balls** (Pick your ball): three balls with the venue's mark, the picked one in Orange, 41 in front
+  (owner, 29 Dec: swapped with Purple), Blue left and Purple right behind it, 25.5, 22 to both sides, at 84%
+  brightness. No name. Each has a small, close shadow, 2 down and 4 soft, like the island's; it also parts the front ball from the other two.
 - **Putt** (the round): one split-flap score flipper with one number (owner, 29 Dec). A charcoal card, 42 × 43
   with corners of 7, cut in two halves of 21 with a dark gap of 1 between them, the hinge. Two steel wires, 2 × 9 and
   5 from the sides, go over the hinge from a hole in the upper half to one in the lower: the flap turns on them. The

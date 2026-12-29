@@ -43,8 +43,8 @@ const QUALITY = 64;
 
 const PICK = [
   { color: 'Blue', turn: { yaw: -0.5, pitch: 0.12, roll: 0.22 } },
-  { color: 'Purple', turn: { yaw: -0.2, pitch: 0.1, roll: 0.12 } },
-  { color: 'Orange', turn: { yaw: 0.42, pitch: 0.1, roll: -0.2 } },
+  { color: 'Orange', turn: { yaw: -0.2, pitch: 0.1, roll: 0.12 } },
+  { color: 'Purple', turn: { yaw: 0.42, pitch: 0.1, roll: -0.2 } },
 ];
 const PICK_SIZE = 40;
 
