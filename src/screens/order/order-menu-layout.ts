@@ -7,7 +7,6 @@ const PILL_ABOVE_NAV = orderRhythm.near;
 
 export const menuLayout = {
   belowHeader: orderRhythm.section,
-  headerGone: 160,
   nav: {
     fadeGone: -42,
     fadeFull: 94,

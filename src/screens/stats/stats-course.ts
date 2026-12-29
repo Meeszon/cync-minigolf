@@ -44,7 +44,6 @@ interface PickerRoom {
   inset: number;
   button: number;
   headerBottom: number;
-  scrolled: number;
   width: number;
   gap: number;
 }
@@ -54,5 +53,5 @@ export function pickerPlace(from: PickerFrom, room: PickerRoom) {
   const x = from === 'title' ? screen / 2 : inset + room.button / 2;
   const left =
     from === 'button' ? inset : Math.max(inset, Math.min(x - width / 2, screen - inset - width));
-  return { top: room.headerBottom - room.scrolled + room.gap, left, originX: x - left };
+  return { top: room.headerBottom + room.gap, left, originX: x - left };
 }

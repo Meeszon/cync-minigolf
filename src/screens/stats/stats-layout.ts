@@ -1,6 +1,5 @@
 export const statsLayout = {
   belowHeader: 52,
-  headerGone: 160,
   nav: { fadeGone: -42, fadeFull: 32, listEnd: 32 },
   numbers: {
     bleed: 16,

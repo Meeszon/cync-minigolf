@@ -17,7 +17,7 @@ Drinks and snacks, brought to the hole you are on or to a table, on one tab you 
 
 One screen, two layers. The header buttons and the nav hold still on the swap.
 
-- Header: the map pin (Bring it to) ⇄ Back in the same left circle; "Order" ⇄ "Your order" glides half as far as the content; Help top right, as on every screen (owner, 8 Dec: the board has Help left and the pin right). On the menu the header holds still; on Your order it scrolls away with the list.
+- Header: the map pin (Bring it to) ⇄ Back in the same left circle; "Order" ⇄ "Your order" glides half as far as the content; Help top right, as on every screen (owner, 8 Dec: the board has Help left and the pin right). The header holds still on both, whatever the scroll (owner, 29 Dec).
 - Glide, sideways: out 12 in 140 ms, in from 24 in 260 ms after 80 ms. The nav fades out on Your order (200 ms).
 
 ### Menu
@@ -50,7 +50,7 @@ Under the title while a coupon is unused, 20 under it; not a button. One ticket 
 ### Your order
 
 - From 32 under the header, 12 apart; the sums box 20 under the last line. Bigger phones keep the sizes; a third of the height beyond the 13 mini's (`roomY`) goes over the first line, the rest stays above the bottom stack (`yourOrderLayout.room`). Lines are the menu's card without the detail line: name, price, − n + with both buttons glass. Emptying the order glides back to the menu.
-- Money: Subtotal, Coupon (Coupons with two or more) if any, Sales tax, a line, Total (24/30). The same fade, gone 166 above the bottom (8 under the top of the tiles).
+- Money: Subtotal, Coupon (Coupons with two or more) if any, Sales tax, a line, Total (24/30). The list scrolls under the header as the menu does: it starts at the header's bottom and is whole 32 below it (`EdgeFade`), so nothing shows or takes a tap behind the buttons and the first line at rest is not dimmed. At the bottom the same fade, gone 166 above the bottom (8 under the top of the tiles).
 - The bottom stack is 12 apart: the button, the place and the card side by side over it, and a refusal over those when there is one; the list's end keeps the same 74 over the stack's top, with a refusal or without.
 - **Where it is brought** (owner, 28 Dec): with the card, over the button: "Bring it to" and "The course" (owner, 29 Dec), "Table 12" once a table is scanned, or "Not set yet" with nowhere to bring it (the button then says "Scan your table"). A tap opens Bring it to, the same sheet as the menu's pin; picking, or scanning a table from there, comes back to Your order. It is no step: the button places the order in as many taps as before. VoiceOver: "Bring it to: Table 12. Change". Its look is below.
 - First order: "Open tab on / Visa •••• 4242" (bottom 108) opens the cards; "Open tab · $X" (bottom 40). Nothing over them says that it opens a tab and is paid once (owner, 28 Dec); Help does. With no card yet it reads "Open tab on / Add a card" and Open tab opens Add a card.

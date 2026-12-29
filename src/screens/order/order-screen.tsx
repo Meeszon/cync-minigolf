@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
 
 import { useCopy } from '@/copy';
 import { LoadFailed } from '@/components/load-failed';
@@ -42,7 +41,6 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
   const [reviewing, setReviewing] = useState(false);
   const [sheet, setSheet] = useState<OrderSheet | null>(null);
   const [scanning, setScanning] = useState(false);
-  const orderY = useSharedValue(0);
 
   if (reviewing && empty) setReviewing(false);
   useEffect(() => {
@@ -80,7 +78,6 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
           >
             {yourOrderBuilt ? (
               <YourOrder
-                scrollY={orderY}
                 onCards={() => setSheet('cards')}
                 onTab={() => setSheet('tab')}
                 onScan={scan}
@@ -100,7 +97,6 @@ export function OrderScreen({ centre, onBack, onStats, onScores, couponPrint }: 
       ) : null}
       <OrderHeader
         reviewing={reviewing}
-        orderY={orderY}
         whereLabel={where}
         onHelp={help.show}
         onBack={backToMenu}
