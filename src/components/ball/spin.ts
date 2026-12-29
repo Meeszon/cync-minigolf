@@ -167,7 +167,7 @@ function stepGlide(s: SpinState, dt: number): void {
   if (u >= 1) resetSpin(s);
 }
 
-export function stepSpin(s: SpinState, seconds: number, friction?: number): void {
+export function stepSpin(s: SpinState, seconds: number): void {
   'worklet';
   const dt = Math.min(SPIN.maxStep, seconds);
   if (s.glide) {
@@ -181,7 +181,7 @@ export function stepSpin(s: SpinState, seconds: number, friction?: number): void
   if (isSpinAtRest(s)) return;
   const speed = length(s.w);
   if (!s.settling && speed > SPIN.settleSpeed) {
-    s.w = scaled(s.w, Math.exp(-(friction ?? SPIN.friction) * dt));
+    s.w = scaled(s.w, Math.exp(-SPIN.friction * dt));
     turnBy(s, scaled(s.w, dt));
     return;
   }

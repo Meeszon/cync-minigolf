@@ -14,7 +14,7 @@ import {
 import { resetFeel, restingFeel, stepFeel, type SpinFeel } from '../ball/spin-feel';
 import { startRoll, startSpin, type DialTrack } from './dial-motion';
 
-export const DIAL_SPIN = { friction: 1.6, handBack: 0.3 } as const;
+export const DIAL_SPIN = { handBack: 0.3 } as const;
 
 export interface DialSpin {
   seat: number;
@@ -76,7 +76,7 @@ export function stepDialSpin(d: DialSpin, now: number, seconds: number): SpinHap
     spin.glide.t = (now - d.glideFrom) / 1000;
     stepSpin(spin, 0);
   } else {
-    stepSpin(spin, seconds, DIAL_SPIN.friction);
+    stepSpin(spin, seconds);
   }
   d.steppedAt = now;
   const haptic = stepFeel(d.feel, spin, seconds);
