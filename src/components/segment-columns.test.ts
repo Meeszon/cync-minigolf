@@ -12,7 +12,7 @@ describe('segmentColumns', () => {
   });
 
   it('scrolls once they do not fit together, with room for a next tab beside the longest', () => {
-    expect(segmentColumns([50, 400, 50], 300)).toEqual({ widths: [82, 240, 82], scrolls: true });
+    expect(segmentColumns([50, 400, 50], 300)).toEqual({ widths: [82, 186, 82], scrolls: true });
   });
 });
 

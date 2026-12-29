@@ -11,7 +11,7 @@ import Animated, {
 
 import { useTheme } from '@/theme/theme-provider';
 
-import { bezier, glideInY, glideOutY, type GlideDirection } from '../motion';
+import { bezier, glideInY, glideOutY, LeaveView, type GlideDirection } from '../motion';
 import { sheetLayout } from './sheet-layout';
 
 interface SheetStepsProps {
@@ -54,7 +54,7 @@ export function SheetSteps({
   return (
     <Animated.View style={[styles.clip, heightStyle]} pointerEvents={inert ? 'none' : 'auto'}>
       <LayoutAnimationConfig skipEntering skipExiting>
-        <Animated.View
+        <LeaveView
           key={step}
           onLayout={onLayout}
           entering={glideInY(dir, k, reduceMotion)}
@@ -62,7 +62,7 @@ export function SheetSteps({
           style={[styles.step, { maxHeight: screenHeight - sheetLayout.screenLeft }]}
         >
           {children}
-        </Animated.View>
+        </LeaveView>
       </LayoutAnimationConfig>
     </Animated.View>
   );

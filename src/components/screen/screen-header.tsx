@@ -16,6 +16,7 @@ import {
   evenWhenReduced,
   glideInY,
   glideOutY,
+  LeaveView,
   GlideView,
   SideGlideView,
   type GlideDirection,
@@ -137,7 +138,7 @@ function Title({
   );
   return (
     <LayoutAnimationConfig skipEntering>
-      <Animated.View
+      <LeaveView
         key={swapKey}
         style={styles.titleSlot}
         entering={glideInY(dir, k, reduceMotion)}
@@ -164,7 +165,7 @@ function Title({
             {text}
           </View>
         )}
-      </Animated.View>
+      </LeaveView>
     </LayoutAnimationConfig>
   );
 }

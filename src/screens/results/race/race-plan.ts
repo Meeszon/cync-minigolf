@@ -3,6 +3,7 @@ export const RACE = {
   bottom: 34,
   headRadius: 14,
   gutterLeft: 30,
+  labelSpill: 12,
   gutterRight: 26,
   totalGap: 5,
   crownLift: 22,

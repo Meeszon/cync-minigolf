@@ -4,6 +4,7 @@ export { EnterView, StillAtFirst } from './enter-view';
 export { haptics, railTick } from './haptics';
 export { glideInY, glideOutY, type GlideDirection } from './glide';
 export { layoutMove } from './layout-move';
+export { LeaveView } from './leave-view';
 export {
   GlideProvider,
   GlideView,
