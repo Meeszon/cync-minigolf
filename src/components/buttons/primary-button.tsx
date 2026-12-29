@@ -12,10 +12,13 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/theme-provider';
+import { maxFontScale, textVariants } from '@/theme/typography';
 
 import { evenWhenReduced } from '../motion/easing';
 import { ThemedText } from '../themed-text';
 import { PressableScale } from './pressable-scale';
+
+const LABEL_HEIGHT = 2 * Math.ceil((textVariants.button.lineHeight * maxFontScale) / 2);
 
 interface PrimaryButtonProps {
   label: string;
@@ -74,7 +77,7 @@ export function PrimaryButton({
           },
         ]}
       >
-        <View style={[styles.labelBox, { height: theme.text.button.lineHeight }]}>
+        <View style={[styles.labelBox, { height: LABEL_HEIGHT }]}>
           {labelContent ?? (
             <LayoutAnimationConfig skipEntering>
               <Animated.View
