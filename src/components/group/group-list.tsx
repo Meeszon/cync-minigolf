@@ -101,6 +101,7 @@ export function GroupList({
             </Animated.View>
           </Animated.View>
           <Animated.ScrollView
+            alwaysBounceVertical={false}
             onLayout={onListLayout}
             onScroll={onScroll}
             scrollEventThrottle={16}
