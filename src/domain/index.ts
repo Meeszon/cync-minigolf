@@ -1,4 +1,4 @@
-export { ballColors, colorsOf } from './ball-colors';
+export { ballColors, colorsOf, isBallColor } from './ball-colors';
 export { courseInPlay, startingOn } from './courses';
 export { gameState } from './game-state';
 export { cleanName, initialOf, nameProblem, typedName, type NameProblem } from './player-name';

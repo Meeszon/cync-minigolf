@@ -16,7 +16,6 @@ import { motion } from '@/theme/motion';
 
 import { preloadItemPhotos } from './item-picture';
 import { LayerShown } from './layer-shown';
-import { couponPrint } from './order-route';
 import { OrderScreen } from './order-screen';
 
 const PRELOAD_AFTER_MS = 600;
@@ -77,7 +76,6 @@ const OrderPage = memo(function OrderPage() {
       onBack={backToScreen}
       onStats={closeOrderToStats}
       onScores={openScores}
-      couponPrint={couponPrint(round, game)}
     />
   );
 });

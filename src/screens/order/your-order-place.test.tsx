@@ -53,7 +53,7 @@ describe('where Your order is brought', () => {
     await bar.store.ready;
     bar.store.getState().seeHelp();
     bar.store.getState().setRound({ hole: 3 });
-    await render(<OrderScreen centre={{ kind: 'join' }} onBack={jest.fn()} couponPrint={null} />, {
+    await render(<OrderScreen centre={{ kind: 'join' }} onBack={jest.fn()} />, {
       wrapper: providersFor(),
     });
     await fireEvent.press(screen.getByRole('button', { name: 'Add Coca-Cola' }));

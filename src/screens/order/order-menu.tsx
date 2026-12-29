@@ -6,6 +6,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useBottomNavSpace } from '@/components/nav/bottom-nav';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { SEGMENTS } from '@/components/segmented-tabs';
+import { colorsOf } from '@/domain';
 import { useOrder } from '@/order/app-order';
 import { cartMoney } from '@/order/cart';
 import { menuOf } from '@/order/menu';
@@ -27,12 +28,11 @@ import { useTicketMotion } from './use-ticket-motion';
 interface OrderMenuProps {
   away: boolean;
   covered: boolean;
-  couponPrint: string | null;
   onOpen: (sheet: StatusTile['opens']) => void;
   onReview: () => void;
 }
 
-export function OrderMenu({ away, covered, couponPrint, onOpen, onReview }: OrderMenuProps) {
+export function OrderMenu({ away, covered, onOpen, onReview }: OrderMenuProps) {
   const theme = useTheme();
   const headerBottom = useHeaderBottom();
   const navSpace = useBottomNavSpace();
@@ -55,6 +55,7 @@ export function OrderMenu({ away, covered, couponPrint, onOpen, onReview }: Orde
   const shownStatus = useKept(status, !covered);
   const money = useOrder(cartMoney);
   const coupons = useOrder((s) => s.coupons.length);
+  const colorName = useOrder((s) => s.coupons[0]?.colorName);
   const ticket = useTicketMotion(coupons > 0, away);
   const {
     ref,
@@ -111,7 +112,7 @@ export function OrderMenu({ away, covered, couponPrint, onOpen, onReview }: Orde
             <CouponTicket
               shown={coupons > 0}
               motion={ticket}
-              print={couponPrint ?? theme.colors.ink}
+              print={colorName ? colorsOf(colorName).print : theme.colors.ink}
               coupons={coupons}
               freeItems={money.freeItems}
             />

@@ -32,12 +32,25 @@ function setup(venue?: VenueId) {
     return { rounds, orders, refresh: followRound(orders, rounds, () => features.coupon) };
   };
   const [mine, other] = round.balls.map((ball) => ball.id);
+  const [mineColor, otherColor] = round.balls.map((ball) => ball.colorName);
   const tee = (ball: string, hole: number) => controls.sense({ type: 'ballAtTee', ball, hole });
   const ace = (ball: string, hole: number) => {
     tee(ball, hole);
     controls.sense({ type: 'ballHoled', ball, hole });
   };
-  return { launch, round, controls, scheduler, features, mine, other, tee, ace };
+  return {
+    launch,
+    round,
+    controls,
+    scheduler,
+    features,
+    mine,
+    other,
+    mineColor,
+    otherColor,
+    tee,
+    ace,
+  };
 }
 
 async function playing(venue?: VenueId) {
@@ -65,7 +78,9 @@ describe('following the round', () => {
   });
 
   it('offers every unused coupon, with the feature on', async () => {
-    const { rounds, orders, features, refresh, mine, other, ace, round } = await playing();
+    const all = await playing();
+    const { rounds, orders, features, refresh, mine, other, ace, round } = all;
+    const { mineColor, otherColor } = all;
     ace(mine, 1);
     ace(other, 1);
     const [first, second] = rounds.getState().game!.coupons.map((c) => c.id);
@@ -75,20 +90,24 @@ describe('following the round', () => {
     features.coupon = true;
     refresh();
     expect(orders.getState().coupons).toEqual([
-      { id: first, roundId: round.id },
-      { id: second, roundId: round.id },
+      { id: first, roundId: round.id, colorName: mineColor },
+      { id: second, roundId: round.id, colorName: otherColor },
     ]);
     await rounds.getState().redeemCoupon([first]);
-    expect(orders.getState().coupons).toEqual([{ id: second, roundId: round.id }]);
+    expect(orders.getState().coupons).toEqual([
+      { id: second, roundId: round.id, colorName: otherColor },
+    ]);
   });
 
   it('keeps the coupons into the next round, and spends them all on one order', async () => {
-    const { rounds, orders, controls, scheduler, mine, ace, round } = await playing();
+    const { rounds, orders, controls, scheduler, mine, mineColor, ace, round } = await playing();
     ace(mine, 1);
     const [earlier] = rounds.getState().game!.coupons;
     controls.endRound('desk');
     await rounds.getState().leave();
-    expect(orders.getState().coupons).toEqual([{ id: earlier.id, roundId: round.id }]);
+    expect(orders.getState().coupons).toEqual([
+      { id: earlier.id, roundId: round.id, colorName: mineColor },
+    ]);
 
     const next = controls.startRound({ ballCount: 2 });
     await rounds.getState().join(next.joinCode);
@@ -109,8 +128,8 @@ describe('following the round', () => {
     expect(orders.getState().coupons).toEqual([]);
   });
 
-  it('keeps the tab and an unused coupon into a day pass’s next round, on the same join code', async () => {
-    const { rounds, orders, scheduler, mine, ace, round } = await playing('par');
+  it('keeps the tab and an unused coupon, in its colour, into a day pass’s next round and a relaunch', async () => {
+    const { launch, rounds, orders, scheduler, mine, mineColor, ace, round } = await playing('par');
     await orders.getState().addCard(visa);
     orders.getState().add('cola');
     const placed = orders.getState().place();
@@ -123,7 +142,25 @@ describe('following the round', () => {
     expect(rounds.getState().round).toMatchObject({ joinCode: round.joinCode });
     expect(rounds.getState().round?.id).not.toBe(round.id);
     expect(orders.getState().tab?.orders).toHaveLength(1);
-    expect(orders.getState().coupons).toEqual([{ id: coupon.id, roundId: round.id }]);
+    const kept = [{ id: coupon.id, roundId: round.id, colorName: mineColor }];
+    expect(orders.getState().coupons).toEqual(kept);
+    await settle();
+
+    const next = launch();
+    await next.orders.ready;
+    expect(next.orders.getState().coupons).toEqual(kept);
+    await next.rounds.getState().resume();
+    expect(next.orders.getState().coupons).toEqual(kept);
+  });
+
+  it('gives a coupon saved without a colour its earner’s, while the round is there', async () => {
+    const { rounds, orders, refresh, mine, mineColor, ace, round } = await playing();
+    ace(mine, 1);
+    const [{ id }] = rounds.getState().game!.coupons;
+    orders.getState().setCoupons([{ id, roundId: round.id }]);
+    expect(orders.getState().coupons[0].colorName).toBeUndefined();
+    refresh();
+    expect(orders.getState().coupons).toEqual([{ id, roundId: round.id, colorName: mineColor }]);
   });
 
   it('lets go of the table on the next tee', async () => {

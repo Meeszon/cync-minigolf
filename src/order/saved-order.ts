@@ -1,3 +1,5 @@
+import { isBallColor } from '@/domain';
+
 import { isExpiry } from './card';
 import { isOnMenu } from './menu';
 import { DAY_OVER, deliverPast, isLeftOpen } from './tab';
@@ -91,8 +93,9 @@ function tabFrom(value: unknown, now: number, menu: Menu | null): Tab | null {
 
 function couponFrom(value: unknown): OrderCoupon | null {
   if (!isRaw(value)) return null;
-  const { id, roundId } = value;
-  return typeof id === 'string' && typeof roundId === 'string' ? { id, roundId } : null;
+  const { id, roundId, colorName } = value;
+  if (typeof id !== 'string' || typeof roundId !== 'string') return null;
+  return isBallColor(colorName) ? { id, roundId, colorName } : { id, roundId };
 }
 
 function markFrom(value: unknown): TableMark | null {

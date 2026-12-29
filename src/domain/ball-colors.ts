@@ -13,6 +13,12 @@ export const ballColors: readonly BallColor[] = [
   { name: 'Green', print: '#00875A', fill: '#6FCFA3' },
 ];
 
+const colorNamed = (colorName: string) =>
+  ballColors.find((c) => c.name.toLowerCase() === colorName.toLowerCase());
+
+export const isBallColor = (value: unknown): value is string =>
+  typeof value === 'string' && colorNamed(value) !== undefined;
+
 export function colorsOf(colorName: string): BallColor {
-  return ballColors.find((c) => c.name.toLowerCase() === colorName.toLowerCase()) ?? ballColors[0];
+  return colorNamed(colorName) ?? ballColors[0];
 }
