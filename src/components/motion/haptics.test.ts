@@ -4,17 +4,26 @@ import { AppState } from 'react-native';
 import {
   HAPTIC_GAP_MS,
   RAIL_TICK_GAP_MS,
+  SPIN_LATE_MS,
+  SPIN_YIELD_MS,
   haptics,
   railTick,
   resetHapticGate,
   roundHaptics,
+  spinImpact,
 } from './haptics';
 
 jest.mock('expo-haptics', () => ({
   selectionAsync: jest.fn(() => Promise.resolve()),
   impactAsync: jest.fn(() => Promise.resolve()),
   notificationAsync: jest.fn(() => Promise.resolve()),
-  ImpactFeedbackStyle: { Soft: 'soft', Light: 'light', Medium: 'medium' },
+  ImpactFeedbackStyle: {
+    Soft: 'soft',
+    Light: 'light',
+    Medium: 'medium',
+    Heavy: 'heavy',
+    Rigid: 'rigid',
+  },
   NotificationFeedbackType: { Success: 'success', Error: 'error' },
 }));
 
@@ -115,4 +124,47 @@ it("lets the rail's ticks come 40 ms apart, dropping the ones in between", () =>
   expect(selection).toHaveBeenCalledTimes(2);
   haptics.tap();
   expect(impact).not.toHaveBeenCalled();
+});
+
+describe('the spinning ball', () => {
+  const spin = (impact: Parameters<typeof spinImpact>[0]) => spinImpact(impact, Date.now());
+
+  it('plays every hit, however close together', () => {
+    spin('heavy');
+    jest.advanceTimersByTime(50);
+    spin('heavy');
+    spin('rigid');
+    expect(impact.mock.calls).toEqual([['heavy'], ['heavy'], ['rigid']]);
+  });
+
+  it('never swallows an ordinary haptic', () => {
+    spin('heavy');
+    haptics.tap();
+    expect(impact).toHaveBeenLastCalledWith('light');
+    haptics.error();
+    expect(notification).toHaveBeenCalledWith('error');
+  });
+
+  it('makes room for an ordinary haptic, then goes on', () => {
+    haptics.error();
+    jest.advanceTimersByTime(SPIN_YIELD_MS - 1);
+    spin('heavy');
+    expect(impact).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    spin('heavy');
+    expect(impact).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops a hit that arrives late', () => {
+    const firedAt = Date.now();
+    jest.advanceTimersByTime(SPIN_LATE_MS + 1);
+    spinImpact('heavy', firedAt);
+    expect(impact).not.toHaveBeenCalled();
+  });
+
+  it('is silent while the app is not in front', () => {
+    setAppState('inactive');
+    spin('heavy');
+    expect(impact).not.toHaveBeenCalled();
+  });
 });

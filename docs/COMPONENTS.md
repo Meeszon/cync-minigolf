@@ -54,7 +54,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - Glyph prints: `ball/glyphs.ts` (the initial is `initialOf` in `src/domain`). A putt count or initial printed on a ball in the venue's display font ("0" is the logo).
 - `FlatBall`: `ball/flat-ball.tsx`. A still ball at rest, so a 3D ball lands on it without a jump.
 - `SeatBall`: `ball/seat-ball.tsx`. A `FlatBall` in its Pick seat: free, taken, picked. Pick.
-- `useBallSpin`: `ball/use-ball-spin.ts`, `ball/spin.ts`. A finger spins a ball (its pose's extra turn), with fling and settle to the logo. Your name.
+- `useBallSpin`: `ball/use-ball-spin.ts`, `ball/spin.ts`, `ball/spin-feel.ts` (its haptics and their tuning, `SPIN_FEEL`). A finger spins a ball (its pose's extra turn), with fling and settle to the logo. Your name.
 - `BallDot`: `ball/ball-dot.tsx`. Flat ball circle with the initial, for lists. Round, Scores, Results.
 - `CentredGlyph`: `centred-glyph.tsx`. A lone letter or digit exactly centred in every venue's font; never set an initial with a lineHeight (`centredNumberStyle` for two-digit numbers).
 - `BallDial`: `dial/ball-dial.tsx`, `dial/dial-motion.ts`. All the round's balls on one canvas; rolls, putt tumbles, and `lend` of a ball to another canvas. Round, HIO.
@@ -81,7 +81,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 
 - Glide transition: `motion/glide-screen.tsx`, stack options in `app/_layout.tsx`. The push between screens (`useGlideScreen`, `GlideProvider`, `GlideView`). Join stays mounted under the round's screens (Back and leaving go down to it with `dismissTo`).
 - Motion helpers: `motion/`. `bezier`, `evenWhenReduced`, `enterFrom`, `useTimeline`, `useShake`, `useGlideSwap` / `GlideSwapView`, `useSideGlide` / `SideGlideView` (layers side by side: Order's menu and Your order, the hole and Scores), `useFadeSwap` / `FadeSwapView`, `useKeyboardHeight`.
-- Haptics: `motion/haptics.ts`. `haptics.tick / soft / tap / thud / success / error`, the app's only haptics (DECISIONS › Haptics): at most one per 150 ms (success and error win over a quieter one), silent with the app not in front; `roundHaptics` names the round's on top. The only importer of `expo-haptics` (ESLint).
+- Haptics: `motion/haptics.ts`. `haptics.tick / soft / tap / thud / success / error`, the app's only haptics (DECISIONS › Haptics): at most one per 150 ms (success and error win over a quieter one), silent with the app not in front; `roundHaptics` names the round's on top. `railTick` and `spinImpact` are the two streams outside the 150 ms rule (the hole rail, the spinning ball). The only importer of `expo-haptics` (ESLint).
 
 ## Copy and formats (`src/copy/`, `src/format/`)
 

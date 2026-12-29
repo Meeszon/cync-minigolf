@@ -8,7 +8,7 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { haptics } from '../motion/haptics';
+import { spinImpact } from '../motion/haptics';
 
 import type { BallPose } from './pose';
 import {
@@ -20,9 +20,9 @@ import {
   releaseSpin,
   resetSpin,
   restingSpin,
-  spinTurns,
   stepSpin,
 } from './spin';
+import { resetFeel, restingFeel, stepFeel } from './spin-feel';
 
 interface BallSpinControls {
   setEnabled: (on: boolean) => void;
@@ -32,6 +32,7 @@ interface BallSpinControls {
 
 export function useBallSpin(pose: SharedValue<BallPose>) {
   const spin = useSharedValue(restingSpin());
+  const feel = useSharedValue(restingFeel());
   const enabled = useSharedValue(false);
   const frameRef = useRef<FrameCallback | null>(null);
 
@@ -43,12 +44,14 @@ export function useBallSpin(pose: SharedValue<BallPose>) {
     'worklet';
     const s = spin.get();
     if (isSpinAtRest(s)) {
+      resetFeel(feel.get());
       if (!enabled.get()) scheduleOnRN(sleep);
       return;
     }
-    const turns = spinTurns(s);
-    stepSpin(s, (info.timeSincePreviousFrame ?? 16) / 1000);
-    if (spinTurns(s) > turns) scheduleOnRN(haptics.tick);
+    const seconds = (info.timeSincePreviousFrame ?? 16) / 1000;
+    stepSpin(s, seconds);
+    const impact = stepFeel(feel.get(), s, seconds);
+    if (impact) scheduleOnRN(spinImpact, impact, Date.now());
     applySpin(s, pose.get());
     pose.modify();
   }, false);
