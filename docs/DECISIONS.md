@@ -117,7 +117,7 @@ The user says which screen changed, and that artboard is read again and the code
 | Animation | Reanimated 4 |
 | Ball + effects | React Native Skia (ball is a 2D shader sphere) |
 | Gestures | React Native Gesture Handler |
-| Sheets | Our own `Sheet` on Reanimated (decided 2026-12-04, step 4.4): the designed sheets are floating cards with fixed timings and no drag, so @gorhom/bottom-sheet would only add weight. Revisit if a sheet needs dragging. |
+| Sheets | Our own `Sheet` on Reanimated (decided 2026-12-04, step 4.4): the designed sheets are floating cards with fixed timings, so @gorhom/bottom-sheet would only add weight. Every sheet can also be pulled down to close (owner, 2026-12-29), on Gesture Handler in the same `Sheet`: the card follows the finger and the scrim fades with it; past 40% of its height or on a flick down it closes, else it springs back (no bounce under Reduce Motion). In a list inside a sheet the pull closes only from the list's top. A sheet that refuses to close (paying) comes back. No haptic and no handle. |
 | QR scan | expo-camera |
 | Styling | A venue theme (shared tokens plus each venue's brand, read from the designs) provided through context, with StyleSheet |
 | White label | Venue config, plus one EAS build profile per venue (`app.config.ts`) |

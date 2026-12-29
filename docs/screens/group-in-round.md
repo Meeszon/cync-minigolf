@@ -217,8 +217,8 @@ differs from the walkthrough, and why:
   thread at once, as on the onboarding Your group and Your name.
 - **The help sheet** uses the shared `Sheet` (500 / 340 ms on the sheet curve, scrim 400 / 340)
   instead of the walkthrough's own 360 ms slide and 280 ms scrim, so both of the app's sheets
-  move the same; and it has no three dots above the title (no sheet can be dragged; the
-  instruction sheet has none). It has the caps label YOUR GROUP on top, as every help sheet in
+  move the same; and it has no three dots above the title (the instruction sheet has
+  none either, though every sheet can be pulled down to close; owner, 29 Dec). It has the caps label YOUR GROUP on top, as every help sheet in
   the app does.
 - **The round ending while open**: the walkthrough's move to Results closes the page; here
   Results waits for the page to close (as for Fix a score), so a name being typed is not lost
