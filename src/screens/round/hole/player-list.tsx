@@ -11,7 +11,6 @@ import Animated, {
 import { useCopy } from '@/copy';
 import { bezier, evenWhenReduced } from '@/components/motion';
 import { ScoreStepper } from '@/components/scores/score-stepper';
-import { rectRef } from '@/monitoring/touch-log';
 import { useTheme } from '@/theme/theme-provider';
 
 import type { FixCell } from '../fix/fix-view';
@@ -106,7 +105,6 @@ export const PlayerList = memo(function PlayerList({
   }, [cells, editing, onStep, phase, view.rows]);
   return (
     <Animated.View
-      ref={rectRef('list')}
       pointerEvents={visible ? 'auto' : 'none'}
       accessibilityElementsHidden={!visible}
       importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}

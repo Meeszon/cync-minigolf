@@ -3,8 +3,6 @@ import { GestureStateManager, usePanGesture } from 'react-native-gesture-handler
 import { useReducedMotion, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
-import { logGesture, touchLogOn, useTouchLogValues } from '@/monitoring/touch-log';
-
 import type { BallPose } from '../ball';
 import { dragSpin, releaseSpin } from '../ball/spin';
 import { useSwipedPage } from '../motion/page-swipe';
@@ -62,7 +60,6 @@ export function useDialSpin({
     const seat = inSpot.get();
     return seat >= 0 && canGrab(tracks.get()[seat]) && poses[seat].get().opacity >= 1;
   }, [inSpot, poses, tracks]);
-  useTouchLogValues('BALL', { enabled: free, spinnable, focused, blocksPage: !!page });
   const gesture = usePanGesture({
     testID: 'dial-spin',
     minDistance: 0,
@@ -70,23 +67,11 @@ export function useDialSpin({
     block: page,
     onTouchesDown: (e) => {
       'worklet';
-      if (touchLogOn) {
-        const seat = inSpot.get();
-        const track = seat < 0 ? undefined : tracks.get()[seat];
-        const { rolling, spinning, pending } = track ?? {};
-        const opacity = seat < 0 ? undefined : poses[seat].get().opacity;
-        const values = { ready: ready(), seat, rolling, spinning, pending, opacity };
-        scheduleOnRN(logGesture, 'BALL', 'down', { ...values, fingers: e.numberOfTouches });
-      }
       // Failing at once hands the finger to the page swipe, which waits for this one.
       if (e.numberOfTouches === 1 && !ready()) GestureStateManager.fail(e.handlerTag);
     },
     onBegin: () => {
       'worklet';
-      if (touchLogOn) {
-        const { seat: spun, spin } = dialSpin.get();
-        scheduleOnRN(logGesture, 'BALL', 'begin', { ready: ready(), spun, gliding: !!spin.glide });
-      }
       if (!ready()) return;
       const seat = inSpot.get();
       const d = dialSpin.get();
@@ -96,12 +81,6 @@ export function useDialSpin({
       if (left) write(before);
       scheduleOnRN(wake);
     },
-    onActivate: () => {
-      'worklet';
-      if (!touchLogOn) return;
-      const { seat, spin } = dialSpin.get();
-      scheduleOnRN(logGesture, 'BALL', 'activate', { seat, held: spin.dragging });
-    },
     onUpdate: (e) => {
       'worklet';
       const d = dialSpin.get();
@@ -109,14 +88,8 @@ export function useDialSpin({
       const radius = poses[d.seat].get().size / 2;
       dragSpin(d.spin, e.changeX, e.changeY, radius, Date.now());
     },
-    onFinalize: (e) => {
+    onFinalize: () => {
       'worklet';
-      if (touchLogOn) {
-        const { canceled, absoluteX: x, absoluteY: y } = e;
-        const { spin } = dialSpin.get();
-        const values = { canceled, x, y, held: spin.dragging, rolled: spin.rolled };
-        scheduleOnRN(logGesture, 'BALL', 'finalize', values);
-      }
       releaseSpin(dialSpin.get().spin, Date.now());
     },
   });

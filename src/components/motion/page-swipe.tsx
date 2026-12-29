@@ -3,7 +3,6 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { GestureDetector, useNativeGesture, type PanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedReaction, type SharedValue } from 'react-native-reanimated';
 
-import { rectRef } from '@/monitoring/touch-log';
 import { motion } from '@/theme/motion';
 
 import { usePageSwipe } from './use-page-swipe';
@@ -28,7 +27,6 @@ interface PageSwipeProps {
   fromEdge?: boolean;
   staysOnPage?: boolean;
   sidewaysScroll?: boolean;
-  log?: string;
   top: number;
   bottom?: number;
   children: ReactNode;
@@ -42,7 +40,6 @@ export function PageSwipe({
   fromEdge = false,
   staysOnPage = false,
   sidewaysScroll = false,
-  log = '?',
   top,
   bottom = 0,
   children,
@@ -55,7 +52,6 @@ export function PageSwipe({
     fromEdge,
     staysOnPage,
     sidewaysScroll,
-    log,
   });
   const swipe = useMemo(() => ({ pan, scrolled, drag }), [drag, pan, scrolled]);
   return (
@@ -67,7 +63,6 @@ export function PageSwipe({
         >
           {/* Takes the finger where the page is empty; iOS drops a view without collapsable={false}. */}
           <View
-            ref={rectRef(`empty:${log}`)}
             collapsable={false}
             style={[styles.empty, { top, bottom }, fromEdge && { width: motion.pageSwipe.edge }]}
           />

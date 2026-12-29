@@ -13,7 +13,6 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { logGesture, touchLogOn, useTouchLogValues } from '@/monitoring/touch-log';
 import { motion } from '@/theme/motion';
 
 import { evenWhenReduced } from './easing';
@@ -28,7 +27,6 @@ export interface PageSwipeOptions {
   fromEdge: boolean;
   staysOnPage: boolean;
   sidewaysScroll: boolean;
-  log: string;
 }
 
 const { pageSwipe } = motion;
@@ -47,7 +45,6 @@ export function usePageSwipe({
   fromEdge,
   staysOnPage,
   sidewaysScroll,
-  log,
 }: PageSwipeOptions) {
   const reduceMotion = useReducedMotion();
   const { width } = useWindowDimensions();
@@ -69,16 +66,6 @@ export function usePageSwipe({
     latest.current = { shown, onLeft, onRight, glide };
   });
   useEffect(() => on.set(shown && enabled), [enabled, on, shown]);
-  const logName = `PAGE ${log}`;
-  useTouchLogValues(logName, { shown, enabled, left, right, fromEdge, sidewaysScroll });
-  const logBegin = useCallback(
-    (values: Record<string, unknown>) => {
-      const { shown: isShown, glide: page } = latest.current;
-      const away = page?.isAway() ?? 'none';
-      logGesture(logName, 'begin', { ...values, shown: isShown, enabled, left, right, away });
-    },
-    [enabled, left, logName, right],
-  );
 
   const settle = useCallback(
     (velocity: number) => {
@@ -131,9 +118,6 @@ export function usePageSwipe({
     (side: SwipeSide) => {
       const now = latest.current;
       const open = side === 'left' ? now.onLeft : now.onRight;
-      const away = now.glide?.isAway() ?? 'none';
-      const refused = !open || !now.shown || away === true;
-      logGesture('TURN', log, { side, refused, handler: !!open, shown: now.shown, away });
       if (!open || !now.shown || now.glide?.isAway()) {
         settle(0);
         return;
@@ -143,13 +127,10 @@ export function usePageSwipe({
       if (check.current) clearTimeout(check.current);
       check.current = setTimeout(() => {
         const { shown: stillShown, glide: page } = latest.current;
-        if (stillShown && !page?.isAway()) {
-          logGesture('TURN', log, { side, stayed: true });
-          settle(0);
-        }
+        if (stillShown && !page?.isAway()) settle(0);
       }, pageSwipe.refusedAfter);
     },
-    [log, settle, staysOnPage],
+    [settle, staysOnPage],
   );
 
   const { slop, scroll } = pageSwipe;
@@ -163,24 +144,8 @@ export function usePageSwipe({
     failOffsetX: [rightOnly ? -slop : -NEVER, NEVER],
     failOffsetY: [-scroll, scroll],
     maxPointers: 1,
-    onBegin: (e) => {
-      'worklet';
-      if (!touchLogOn) return;
-      const at = { x: e.absoluteX, y: e.absoluteY, active: active.get(), scrolled: scrolled.get() };
-      const drags = { spent: spent.get(), dragging: dragging.get(), drag: drag.get() };
-      scheduleOnRN(logBegin, { ...at, ...drags });
-    },
-    onFinalize: (e) => {
-      'worklet';
-      if (!touchLogOn) return;
-      const { canceled, absoluteX: x, absoluteY: y } = e;
-      scheduleOnRN(logGesture, logName, 'finalize', { canceled, x, y });
-    },
     onActivate: (e) => {
       'worklet';
-      if (touchLogOn) {
-        scheduleOnRN(logGesture, logName, 'activate', { dx: e.translationX, spent: spent.get() });
-      }
       if (spent.get()) return;
       cancelAnimation(drag);
       base.set(drag.get() - e.translationX);
@@ -196,11 +161,6 @@ export function usePageSwipe({
     },
     onDeactivate: (e) => {
       'worklet';
-      if (touchLogOn) {
-        const { canceled, translationX: dx, velocityX: vx } = e;
-        const values = { canceled, dx, vx, dragging: dragging.get(), pulled: pulled.get(), width };
-        scheduleOnRN(logGesture, logName, 'deactivate', values);
-      }
       if (!dragging.get()) return;
       dragging.set(false);
       const x = pulled.get();
