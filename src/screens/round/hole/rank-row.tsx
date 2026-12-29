@@ -1,5 +1,5 @@
 import { memo, useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -17,6 +17,8 @@ import { useTheme } from '@/theme/theme-provider';
 
 import type { RankRow } from './rank-list';
 
+const NARROW = 375;
+
 type RowProps = Omit<RankRow, 'key'> & {
   height: SharedValue<number>;
   current: boolean;
@@ -31,6 +33,7 @@ export const Row = memo(function Row({
   value,
   valueLabel,
   note,
+  noteSaid,
   done,
   bold,
   marked = false,
@@ -43,6 +46,7 @@ export const Row = memo(function Row({
   const theme = useTheme();
   const copy = useCopy();
   const reduceMotion = useReducedMotion();
+  const { width } = useWindowDimensions();
   const { round } = theme;
   const dim = theme.roundFade.done;
   const opacity = useSharedValue(done ? dim : 1);
@@ -60,7 +64,8 @@ export const Row = memo(function Row({
   const fade = useAnimatedStyle(() => ({ height: height.get(), opacity: opacity.get() }));
 
   const { fix } = theme;
-  const readingWidth = round.noteWidth - round.rowPad + round.rowInnerGap + round.valueWidth;
+  const { rowPad, rowInnerGap } = width < NARROW ? round.narrow : round;
+  const readingWidth = round.noteWidth - rowPad + rowInnerGap + round.valueWidth;
   const editorWidth = fix.stepperButton * 2 + fix.stepperValue - fix.stepperPull;
   const swaps = editor !== undefined;
 
@@ -68,13 +73,13 @@ export const Row = memo(function Row({
     <Animated.View
       // While editing the stepper is the control VoiceOver reaches; the row only groups it.
       accessible={!editing}
-      accessibilityLabel={copy.round.row.label(name, valueLabel, note)}
+      accessibilityLabel={copy.round.row.label(name, valueLabel, noteSaid)}
       aria-selected={current}
       style={[
         styles.row,
         {
-          paddingHorizontal: round.rowPad,
-          gap: round.rowInnerGap,
+          paddingHorizontal: rowPad,
+          gap: rowInnerGap,
           borderRadius: round.rowRadius,
         },
         fade,
@@ -92,12 +97,12 @@ export const Row = memo(function Row({
         <FadeSwapView
           shown={!(swaps && editing)}
           instant={editInstant}
-          style={[styles.reading, { gap: round.rowInnerGap }]}
+          style={[styles.reading, { gap: rowInnerGap }]}
         >
           <View
             style={[
               styles.note,
-              { width: round.noteWidth, marginRight: -round.rowPad, gap: fix.markGap },
+              { width: round.noteWidth, marginRight: -rowPad, gap: fix.markGap },
             ]}
           >
             <View
@@ -149,6 +154,7 @@ const styles = StyleSheet.create({
   name: {
     flex: 1,
     minWidth: 0,
+    textAlign: 'left',
   },
   note: {
     flexDirection: 'row',

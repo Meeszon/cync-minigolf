@@ -115,7 +115,7 @@ export const ScoreGrid = memo(function ScoreGrid({
 
   if (!metrics.scrollsVertically) return <View style={{ height: metrics.height }}>{card}</View>;
   return (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.vertical}>
+    <ScrollView showsVerticalScrollIndicator={false} style={{ height: metrics.shownHeight }}>
       {card}
     </ScrollView>
   );
@@ -341,7 +341,7 @@ const Totals = memo(function Totals({
         importantForAccessibility="no-hide-descendants"
         style={[styles.totLabel, { width: scoresLayout.holeColumn }]}
       >
-        <ThemedText variant="cue" color={theme.colors.textSecondary}>
+        <ThemedText variant="cue" color={theme.colors.textSecondary} allowFontScaling={false}>
           {copy.scores.total}
         </ThemedText>
       </View>
@@ -379,9 +379,6 @@ const Totals = memo(function Totals({
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-  },
-  vertical: {
-    flexGrow: 0,
   },
   box: {
     position: 'absolute',

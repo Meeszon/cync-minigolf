@@ -92,7 +92,8 @@ filled ring's number.
 **The 13 mini** is 35 points shorter here (header ends at 101, nav top 706: 579 for a card that
 needs 614). The rows close up by 2 (21 tall; tiles stay 18), which takes back 36, so the card ends
 just above the nav as on the artboard. A row never gets nearer its tile than 2; only on a phone
-much shorter than the 13 mini would the card scroll up and down as well. A 9-hole card fits with
+much shorter than the 13 mini (375 × 667 with 18 holes) does the card end above the nav and scroll up and
+down as well. A 9-hole card fits with
 room to spare and keeps its rows.
 
 **Bigger phones** keep the tiles' sizes; the rows take the height beyond the 13 mini's

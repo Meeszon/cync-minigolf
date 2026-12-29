@@ -22,6 +22,7 @@ export interface RankRow {
   value: string;
   valueLabel: string;
   note: string | null;
+  noteSaid: string | null;
   done: boolean;
   bold: boolean;
   marked?: boolean;
