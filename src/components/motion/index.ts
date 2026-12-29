@@ -1,4 +1,4 @@
-export { bezier, evenWhenReduced } from './easing';
+export { bezier, easeGlide, evenWhenReduced } from './easing';
 export { enterFrom } from './enter-from';
 export { haptics, railTick } from './haptics';
 export { glideInY, glideOutY, type GlideDirection } from './glide';
@@ -11,6 +11,7 @@ export {
   type GlideScreen,
 } from './glide-screen';
 export { EdgeBack, PageSwipe, SidewaysScroll, useSwipedPage } from './page-swipe';
+export { SwipedStep, useFollowStyle } from './swiped-step';
 export { GlideSwapView } from './glide-swap-view';
 export { useTimeline } from './timeline';
 export { SideGlideView } from './side-glide-view';

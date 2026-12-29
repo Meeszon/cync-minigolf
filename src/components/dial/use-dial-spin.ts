@@ -68,7 +68,7 @@ export function useDialSpin({
     onTouchesDown: (e) => {
       'worklet';
       // Failing at once hands the finger to the page swipe, which waits for this one.
-      if (e.numberOfTouches === 1 && !ready()) GestureStateManager.fail(e.handlerTag);
+      if (e.numberOfTouches === 1 && inSpot.get() < 0) GestureStateManager.fail(e.handlerTag);
     },
     onBegin: () => {
       'worklet';

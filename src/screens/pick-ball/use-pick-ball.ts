@@ -142,34 +142,37 @@ export function usePickBall({
     toast.show(claimRefusedMessage(result.reason, seat));
   }, [claimBall, releaseBall, rise, send, toast]);
 
-  const back = useCallback(() => {
-    const { phase } = current.current;
-    if (phase === 'pick') {
-      onLeave();
-      return;
-    }
-    const ball = pickedBall(round.current.seats, current.current.selected);
-    if (!ball) return;
-    if (phase === 'seating' || phase === 'group') {
-      if (!send({ type: 'back' })) return;
-      joinWhenSeated.current = false;
+  const back = useCallback(
+    (swiped = false) => {
+      const { phase } = current.current;
+      if (phase === 'pick') {
+        onLeave();
+        return;
+      }
+      const ball = pickedBall(round.current.seats, current.current.selected);
+      if (!ball) return;
+      if (phase === 'seating' || phase === 'group') {
+        if (!send({ type: 'back', swiped })) return;
+        joinWhenSeated.current = false;
+        clear();
+        Keyboard.dismiss();
+        toast.hide();
+        hero.fromSeat(ball);
+        later(PICK_TIMING.unseated, () => send({ type: 'unseated' }));
+        return;
+      }
+      if (!send({ type: 'back', swiped })) return;
       clear();
       Keyboard.dismiss();
       toast.hide();
-      hero.fromSeat(ball);
-      later(PICK_TIMING.unseated, () => send({ type: 'unseated' }));
-      return;
-    }
-    if (!send({ type: 'back' })) return;
-    clear();
-    Keyboard.dismiss();
-    toast.hide();
-    hero.back(ball);
-    later(PICK_TIMING.returned, () => send({ type: 'returned' }));
-    void releaseBall(ball).then((result) => {
-      if (!result.ok) toast.show(t().error.unreachable);
-    });
-  }, [clear, hero, later, onLeave, releaseBall, send, toast]);
+      hero.back(ball);
+      later(PICK_TIMING.returned, () => send({ type: 'returned' }));
+      void releaseBall(ball).then((result) => {
+        if (!result.ok) toast.show(t().error.unreachable);
+      });
+    },
+    [clear, hero, later, onLeave, releaseBall, send, toast],
+  );
 
   const join = useCallback(async () => {
     if (current.current.phase === 'seating') {

@@ -11,6 +11,7 @@ import { useTheme } from '@/theme/theme-provider';
 import { ColorRing } from './color-ring';
 import type { Seat } from './pick-ball-view';
 import type { useHeroBall } from './use-hero-ball';
+import { useHeroCarry } from './use-hero-carry';
 
 type AnimatedStyle = ComponentProps<typeof Animated.View>['style'];
 
@@ -21,13 +22,23 @@ interface HeroLayerProps {
   nameSpot: BallSpot;
   naming: boolean;
   liftStyle: AnimatedStyle;
+  tripSeconds: number | null;
 }
 
-export function HeroLayer({ art, hero, seat, nameSpot, naming, liftStyle }: HeroLayerProps) {
+export function HeroLayer({
+  art,
+  hero,
+  seat,
+  nameSpot,
+  naming,
+  liftStyle,
+  tripSeconds,
+}: HeroLayerProps) {
   const copy = useCopy();
   const theme = useTheme();
+  const carry = useHeroCarry(tripSeconds);
   return (
-    <>
+    <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, carry]}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, liftStyle]}>
         {/* Always there (empty until a ball rises), so the hero draws on its first frame. */}
         {art ? (
@@ -62,7 +73,7 @@ export function HeroLayer({ art, hero, seat, nameSpot, naming, liftStyle }: Hero
           </GestureDetector>
         ) : null}
       </Animated.View>
-    </>
+    </Animated.View>
   );
 }
 

@@ -7,7 +7,7 @@ import { useGlideSwap } from './use-glide-swap';
 
 interface GlideSwapViewProps extends ViewProps {
   visible: boolean;
-  dir: GlideDirection;
+  dir: GlideDirection | 0;
   k?: number;
   inDelay?: number;
   style?: StyleProp<ViewStyle>;

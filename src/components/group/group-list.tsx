@@ -27,7 +27,7 @@ interface GroupListProps {
   names: ReturnType<typeof useGroupNames>;
   visible: boolean;
   editable: boolean;
-  dir: GlideDirection;
+  dir: GlideDirection | 0;
   landed: boolean;
   top: number;
   bottom: number;

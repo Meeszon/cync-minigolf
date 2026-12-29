@@ -33,6 +33,11 @@ export function swipeTo(swiped: Swiped, rules: SwipeRules): SwipeSide | null {
   return far || flicked ? side : null;
 }
 
+export function fadeUnder(x: number, width: number, most: number): number {
+  'worklet';
+  return 1 - Math.min(1, Math.abs(x) / width) * most;
+}
+
 export function rubberBand(x: number, most: number): number {
   'worklet';
   return Math.sign(x) * most * (1 - 1 / ((Math.abs(x) * 0.55) / most + 1));
