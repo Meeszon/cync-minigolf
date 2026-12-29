@@ -31,6 +31,8 @@ const PODIUM_SIZES: Record<
   6: { f1: 76, f2: 58, h1: 128, w1: 112, w2: 104, row: 46 },
 };
 
+const LEAST = { block: 0.55, row: 36, face: 0.55 };
+
 const BLOCK_SHARE: Record<number, number> = { 1: 1, 2: 0.72 };
 
 export function podiumOf(players: readonly ResultsPlayer[], fit = 0): PodiumView {
@@ -38,14 +40,23 @@ export function podiumOf(players: readonly ResultsPlayer[], fit = 0): PodiumView
   const sizes = PODIUM_SIZES[n];
   const top = players.slice(0, n === 2 ? 2 : 3);
   const order = top.length === 2 ? [1, 0] : [1, 0, 2];
-  const h1 = Math.max(sizes.h1 * 0.55, sizes.h1 - fit);
+  const rest = players.slice(top.length);
+  const h1 = Math.max(sizes.h1 * LEAST.block, sizes.h1 - fit);
+  const afterBlocks = Math.max(0, fit - Math.floor(sizes.h1 - h1));
+  const rowHeight = Math.max(
+    LEAST.row,
+    sizes.row - (rest.length > 0 ? Math.ceil(afterBlocks / rest.length) : 0),
+  );
+  const afterRows = Math.max(0, afterBlocks - rest.length * (sizes.row - rowHeight));
+  const f1 = Math.max(Math.round(sizes.f1 * LEAST.face), sizes.f1 - afterRows);
+  const f2 = Math.round((sizes.f2 * f1) / sizes.f1);
   const columns = order
     .filter((i) => top[i] !== undefined)
     .map((i): PodiumColumn => {
       const player = top[i];
       const winner = player.place === 1;
       const height = Math.round(h1 * (BLOCK_SHARE[player.place] ?? 0.54));
-      const face = winner ? sizes.f1 : sizes.f2;
+      const face = winner ? f1 : f2;
       return {
         player,
         face,
@@ -59,23 +70,34 @@ export function podiumOf(players: readonly ResultsPlayer[], fit = 0): PodiumView
     });
   return {
     columns,
-    rest: players.slice(top.length),
-    rowHeight: sizes.row,
+    rest,
+    rowHeight,
     crownWidth: n >= 6 ? 30 : 36,
   };
 }
 
-export function podiumHeight(podium: PodiumView, heading: number): number {
-  const crown = crownHeight(podium.crownWidth) + 8;
-  const column = Math.max(
-    ...podium.columns.map((c) => (c.winner ? crown : 0) + c.face + 12 + 22 + 2 + 20 + 8 + c.height),
-  );
-  const rest = podium.rest.length > 0 ? 12 + 16 + podium.rest.length * podium.rowHeight : 0;
-  return 8 + heading + 8 + column + 14 + rest + 8;
+export function revealTurns(columns: readonly PodiumColumn[]): number[] {
+  const places = [...new Set(columns.map((c) => c.player.place))].sort((a, b) => b - a);
+  return columns.map((c) => places.indexOf(c.player.place));
 }
 
-export function fitFor(players: readonly ResultsPlayer[], heading: number, room: number): number {
-  return Math.max(0, Math.ceil(podiumHeight(podiumOf(players), heading) - room));
+export function podiumHeight(podium: PodiumView, heading: number, textScale = 1): number {
+  const crown = crownHeight(podium.crownWidth) + 8;
+  const words = (22 + 20) * textScale;
+  const column = Math.max(
+    ...podium.columns.map((c) => (c.winner ? crown : 0) + c.face + 12 + words + 2 + 8 + c.height),
+  );
+  const rest = podium.rest.length > 0 ? 12 + 16 + podium.rest.length * podium.rowHeight : 0;
+  return 8 + heading * textScale + 8 + column + 14 + rest + 8;
+}
+
+export function fitFor(
+  players: readonly ResultsPlayer[],
+  heading: number,
+  room: number,
+  textScale = 1,
+): number {
+  return Math.max(0, Math.ceil(podiumHeight(podiumOf(players), heading, textScale) - room));
 }
 
 export function podiumSaid(p: ResultsPlayer): string {

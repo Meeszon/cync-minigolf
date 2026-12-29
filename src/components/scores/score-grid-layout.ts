@@ -59,6 +59,7 @@ export interface ScoreGridMetrics {
   splitBefore: number | null;
   boxHeight: number;
   height: number;
+  shownHeight: number;
   scrollsVertically: boolean;
   scrollerWidth: number;
   columnWidth: number;
@@ -126,6 +127,7 @@ export function scoreGridMetrics(options: {
     splitBefore,
     boxHeight,
     height: total,
+    shownHeight: Math.min(total, Math.max(0, height)),
     scrollsVertically: total > height,
     scrollerWidth,
     columnWidth,

@@ -98,5 +98,6 @@ const styles = StyleSheet.create({
   restName: {
     flex: 1,
     minWidth: 0,
+    textAlign: 'left',
   },
 });

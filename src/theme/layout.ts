@@ -93,6 +93,7 @@ export const roundLayout = {
   rowRadius: 12,
   rowPad: 12,
   rowInnerGap: 16,
+  narrow: { rowPad: 8, rowInnerGap: 10 },
   boxPad: 8,
   boxRadius: 20,
   dot: 28,

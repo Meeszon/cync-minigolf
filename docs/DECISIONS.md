@@ -881,3 +881,11 @@ The 13 mini's design is unchanged; these only show with bad data, a bad connecti
 - **Your name's ball shrinks** when the keyboard leaves too little room, keeping 8 to the header and to the title.
 - **Stats leaves out a round the desk ended early:** one ball short of the last hole and the round is not kept.
 - **Course names stay under about 14 letters** to fit Stats' title at 375 (179 wide); a longer one ends in "…" there and takes two lines in the course menu.
+
+### Worst-case pass: round and results (2026-12-29)
+
+- **One line that must fit is drawn smaller, not cut:** `FitLine` holds the winner's headline, the live label and the scorecards' headline, on both platforms.
+- **Text grows with the phone's text size to at most 1.2** (`maxFontScale`) unless a text sets its own cap. Chart axes, chart labels, "TOT" and the shared scorecards don't grow.
+- **Names in a right-to-left script** stand on the left as every name does, and are isolated inside a sentence (`copy/isolate.ts`) so the words and numbers around them keep their order.
+- **A leaderboard with nobody else on it claims no win:** "First group here", "in the last 30 days". One that failed to load says so and offers Try again.
+- **An initial the ball font can't draw** (Arabic, emoji) gives the ball the venue's logo.

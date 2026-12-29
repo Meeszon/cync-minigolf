@@ -55,6 +55,7 @@ export function roundView(game: GameState, round: Round): RoundView {
     const strokes = score?.strokes ?? 0;
     const isLive = ball === live;
     const done = started && !isLive && (score?.finish ?? null) !== null;
+    const vsPar = done && score && strokes > 0 ? strokes - score.par : null;
     const shows = started && (isLive || strokes > 0);
     const value = shows ? formatNumber(strokes) : '–';
     const valueLabel = !started
@@ -73,7 +74,8 @@ export function roundView(game: GameState, round: Round): RoundView {
       color: colorOf(ball).fill,
       value,
       valueLabel,
-      note: done && score && strokes > 0 ? t().scores.vsPar(strokes - score.par) : null,
+      note: vsPar === null ? null : t().scores.vsPar(vsPar),
+      noteSaid: vsPar === null ? null : t().scores.vsParSaid(vsPar),
       done,
       bold: isLive,
       marked: shows && (score?.fixed ?? false),

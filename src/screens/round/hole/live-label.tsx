@@ -11,6 +11,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useCopy } from '@/copy';
+import { FitLine, accentRoom } from '@/components/fit-line';
 import { bezier, evenWhenReduced, layoutMove } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
@@ -92,9 +93,11 @@ export const LiveLabel = memo(function LiveLabel({
           exiting={exiting}
           style={styles.labelInner}
         >
-          <ThemedText variant="title" numberOfLines={1} style={styles.centre}>
-            {waiting ? copy.round.first : name}
-          </ThemedText>
+          <FitLine align="center">
+            <ThemedText variant="title" style={accentRoom}>
+              {waiting ? copy.round.first : name}
+            </ThemedText>
+          </FitLine>
           {waiting ? (
             <ThemedText
               variant="body"

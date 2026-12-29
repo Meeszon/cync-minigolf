@@ -1,7 +1,7 @@
 import { Platform, Text, type TextProps, type TextStyle } from 'react-native';
 
 import { useTheme } from '@/theme/theme-provider';
-import type { TextVariant } from '@/theme/typography';
+import { maxFontScale, type TextVariant } from '@/theme/typography';
 
 interface ThemedTextProps extends TextProps {
   variant: TextVariant;
@@ -19,6 +19,7 @@ export function ThemedText({
   const theme = useTheme();
   return (
     <Text
+      maxFontSizeMultiplier={maxFontScale}
       lineBreakStrategyIOS={noLoneWord ? 'push-out' : undefined}
       style={[
         theme.text[variant],

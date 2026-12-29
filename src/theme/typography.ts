@@ -1,5 +1,7 @@
 import type { FontWeight, TextRole } from '@/venue/types';
 
+export const maxFontScale = 1.2;
+
 export interface TextVariantSpec {
   role: TextRole;
   weight: FontWeight;

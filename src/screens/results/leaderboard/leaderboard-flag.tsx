@@ -8,8 +8,11 @@ import type { ResultsPlayer } from '@/domain';
 import { RESULTS } from '../results-layout';
 import { BOARD } from './leaderboard-layout';
 
+const LABEL_WIDTH = 200;
+
 export function LeaderboardFlag({
   x,
+  labelShift,
   top,
   stemHeight,
   z,
@@ -22,6 +25,7 @@ export function LeaderboardFlag({
   carried,
 }: {
   x: number;
+  labelShift: number;
   top: number;
   stemHeight: number;
   z: number;
@@ -55,10 +59,17 @@ export function LeaderboardFlag({
       <Animated.View
         style={[styles.stem, { height: stemHeight, backgroundColor: B.stem }, stemStyle]}
       />
-      <Animated.View style={[styles.label, { top: -BOARD.labelTop }, labelStyle]}>
+      <Animated.View
+        style={[
+          styles.label,
+          { left: labelShift - LABEL_WIDTH / 2, top: -BOARD.labelTop },
+          labelStyle,
+        ]}
+      >
         <ThemedText
           variant="chartValue"
           numberOfLines={1}
+          allowFontScaling={false}
           style={[styles.tabular, { textShadowColor: glow, textShadowRadius: 3 }]}
         >
           {label}
@@ -96,8 +107,7 @@ const styles = StyleSheet.create({
   },
   label: {
     position: 'absolute',
-    left: -100,
-    width: 200,
+    width: LABEL_WIDTH,
     alignItems: 'center',
   },
   dot: {

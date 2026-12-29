@@ -9,6 +9,7 @@ import {
 import Animated from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/theme-provider';
+import { maxFontScale } from '@/theme/typography';
 
 import { useShake } from '../motion';
 import { ThemedText } from '../themed-text';
@@ -63,6 +64,7 @@ export function TextField({
           ]}
         />
         <TextInput
+          maxFontSizeMultiplier={maxFontScale}
           {...props}
           testID={testID}
           accessibilityHint={error ?? props.accessibilityHint}

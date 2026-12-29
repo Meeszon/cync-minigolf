@@ -21,7 +21,7 @@ number comes from `gameState` and `fieldPlace` (`src/domain`).
 | Place order, places (ties share: 1, 1, 3) | `game.ranking` |
 | Totals, vs par | `game.scores[ball].total`, `.vsPar` |
 | Names, initials, dot colours | `game.players`, `round.balls[].colorName` → `ballColors` |
-| Headline ("Mike takes it!", or "It’s a tie!" for any tie; always one line) | the players placed 1st |
+| Headline ("Mike takes it!", or "It’s a tie!" for any tie; always one line: a longer one is drawn smaller, `FitLine`) | the players placed 1st |
 | The race: each line after every hole | `game.scores[ball].running[]` (new: `{ total, vsPar }` per course hole over the counted holes; a hole that does not count keeps the one before) |
 | The race's leader (the small crown) | lowest vs par at that point; ties go to the final place order |
 | The leaderboard's bars | `scoreField.totals` (new: the round service's `scoreField()`; the simulator makes one up per course and seed) |
@@ -65,15 +65,16 @@ score 2 under that, then the block 8 under (radius 20, the place number 48 for 1
 The base: 14 tall, 12 wider each side, radius 8. 4th place on: a list 12 under the base (rows 48,
 46 with six; padding 8; place, dot 28, name, total).
 
-On a short screen the blocks give up points (all in the same shares) so the step fits, never below
-55% (`fitFor`).
+On a short screen the step gives up points until it fits (`fitFor`, which counts larger text too): first the blocks (all
+in the same shares, never below 55%), then the list's rows (never below 36), then the faces (never below 55%).
 
 ### Against par
 
 Everyone starts level at the tee; under par goes up. y labels in a 30 gutter on the left ("Par",
 "−2", "+3"); totals beside the balls on the right (26 gutter). Plot 26 under the heading's room and
 34 over the hole numbers; its height is what the stage leaves, held between 180 and 400. Lines 2.5
-wide in each ball's colour, the best on top; grid lines 10% white, par 30%. Each ball is a 28 dot
+wide in each ball's colour, the best on top; grid lines 10% white, par 30%, every
+1, 2, 5, 10, 20 or 50 strokes by how far the scores run (`gridStep`). Each ball is a 28 dot
 with a 2 ring at the line's head; balls closer than their width spread evenly round their middle
 (`spreadC`). A small crown (18 wide) floats 22 over the leader.
 
@@ -86,6 +87,7 @@ The heading is the result, in the step heading's style: "You beat 34%". 8 under 
 on: "of players here in the last 30 days". With no ball claimed it names the group's best player ("Kim beat 34%"; the
 first of them on a tie). For a player who beat nobody it is "1,139 players" with "Here, in the last 30 days". Both are
 one line at 375 wide; a long name may wrap, only before "beat" (a no-break space in the catalogue holds the number).
+While only the own group is in the field there is nobody else to beat: "First group here" with "in the last 30 days".
 
 The chart: the field's totals as bars (26% white, radius 3 at the top), fewest strokes on the right, ±2.7 deviations
 wide with the tails in the end bars; a base line 34% white. Only the bar of the player in the heading is lit
@@ -93,7 +95,9 @@ wide with the tails in the end bars; a base line 34% white. Only the bar of the 
 standing on its bar, its balls stacked on top (30 apart) and its place over them (Lexend 600 13).
 Flags step up so that no labels or balls touch, with at least 8 between a flag's label and the
 balls of the flag stepped over it (owner, 21 Dec: at 430 wide "#225" sat right under "You · #136"). Where that leaves
-the bars under 100, the steps close up to the least that keeps those 8. Chart height 200 to 380 from what the
+the bars under 100, the steps close up to the least that keeps those 8; where even that does not fit (six neighbours on a
+short phone) they close up until label and ball just touch. A label near a side slides in over its flag, at most 16 past
+the chart. A bar is 3 to 24 wide: totals spread wider than the chart can hold share bars. Chart height 200 to 380 from what the
 stage leaves. A screen reader hears the heading and its line, then the chart as one image (the field, the period, that
 fewer is better, each player's strokes and place); the row under the chart is left out of it.
 
@@ -106,7 +110,7 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
 
 ## Motion
 
-- **Podium reveal** (from the screen's first frame as it arrives, and on a tap on the podium or its
+- **Podium reveal** (tied players rise together, and the first column never waits for a place nobody has; from the screen's first frame as it arrives, and on a tap on the podium or its
   bar): 300 ms in, a column every 950 ms (3rd, 2nd, 1st). Its block is wiped in from the bottom over
   700 ms (cubic-bezier .33, 0, .15, 1), its number staying put; 450 ms in its face, name and score
   come up 8 points (500 ms). The crown drops 10 points 380 ms after the winner's face
@@ -146,7 +150,8 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
 
 ## States
 
-- No score field yet (or none to be had): the leaderboard shows only the heading "The leaderboard".
+- No score field yet: the leaderboard shows only the heading "The leaderboard". Failed to load: under it "Couldn't load
+  the leaderboard. Check your connection." and Try again (`LoadFailed`).
 - Out of the round (left from the dev panel): back to Join a round.
 
 ## Differences

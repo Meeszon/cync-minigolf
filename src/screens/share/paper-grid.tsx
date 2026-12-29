@@ -1,8 +1,9 @@
-import { StyleSheet, Text, View, type TextStyle } from 'react-native';
+import { StyleSheet, View, type TextStyle } from 'react-native';
 
 import { useCopy } from '@/copy';
 import { formatNumber } from '@/format';
 
+import { PaperText } from './paper-text';
 import { DashedRule, usePaperText } from './scorecard-paper';
 import { SHARE } from './share-layout';
 import { rowSum, type ShareTable, type ShareView } from './share-view';
@@ -21,45 +22,47 @@ export function PaperGrid({ view, table }: { view: ShareView; table: ShareTable 
   return (
     <View style={styles.grid}>
       <View style={[styles.gridRow, { paddingVertical: pad }]}>
-        <Text style={[text.cell, size, styles.dim, styles.nameCell, { width: nameWidth }]}>
+        <PaperText style={[text.cell, size, styles.dim, styles.nameCell, { width: nameWidth }]}>
           {copy.share.grid.hole}
-        </Text>
+        </PaperText>
         {table.holes.map((h) => (
-          <Text key={h} style={[text.cell, size, styles.dim, styles.cell]}>
+          <PaperText key={h} style={[text.cell, size, styles.dim, styles.cell]}>
             {formatNumber(h)}
-          </Text>
+          </PaperText>
         ))}
-        <Text style={[text.cell, size, styles.dim, styles.total, { width: G.total }]}>
+        <PaperText style={[text.cell, size, styles.dim, styles.total, { width: G.total }]}>
           {table.last ? copy.share.grid.total : copy.share.grid.out}
-        </Text>
+        </PaperText>
       </View>
       <DashedRule />
       {view.rows.map((r) => (
         <View key={r.ball} style={r.you ? { backgroundColor: P.youRow } : null}>
           <View style={[styles.gridRow, { paddingVertical: pad }]}>
-            <Text
+            <PaperText
               style={[text.cellName, size, styles.nameCell, { width: nameWidth }]}
               numberOfLines={1}
             >
               {r.name}
-            </Text>
+            </PaperText>
             {r.cells.slice(table.from, table.from + table.holes.length).map((c, i) => (
               <View key={i} style={styles.cellBox}>
                 {c.holeInOne ? (
                   <View style={[styles.one, { width: one, height: one, borderRadius: one / 2 }]}>
-                    <Text style={[text.cell, size, styles.oneText]}>1</Text>
+                    <PaperText style={[text.cell, size, styles.oneText]}>1</PaperText>
                   </View>
                 ) : (
                   // OPEN: Skipped hole on the share grid.
-                  <Text style={[text.cell, size, styles.tabular]}>
+                  <PaperText style={[text.cell, size, styles.tabular]}>
                     {c.strokes === null ? '–' : formatNumber(c.strokes)}
-                  </Text>
+                  </PaperText>
                 )}
               </View>
             ))}
-            <Text style={[text.cellTotal, size, styles.total, styles.tabular, { width: G.total }]}>
+            <PaperText
+              style={[text.cellTotal, size, styles.total, styles.tabular, { width: G.total }]}
+            >
               {formatNumber(rowSum(r, table))}
-            </Text>
+            </PaperText>
           </View>
           <DashedRule />
         </View>
@@ -82,6 +85,7 @@ const styles = StyleSheet.create({
   },
   nameCell: {
     paddingLeft: P.grid.bleed,
+    textAlign: 'left',
   },
   cell: {
     flex: 1,

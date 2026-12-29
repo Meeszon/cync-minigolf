@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useGlideScreen } from '@/components/motion';
 import { outOfRound, type RouteState } from '@/navigation/route-state';
@@ -19,9 +19,22 @@ export function useResultsRoute(): RouteState<ResultsScreenProps> {
   const field = useRound((s) => s.scoreField);
   const nextRound = useRound((s) => s.nextRound);
 
+  const [fieldFailed, setFieldFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   useEffect(() => {
-    void roundStore.getState().loadScoreField();
-  }, [liveRound]);
+    if (!liveRound) return;
+    void roundStore
+      .getState()
+      .loadScoreField()
+      .then(() => {
+        const { round, scoreField } = roundStore.getState();
+        if (round === liveRound) setFieldFailed(scoreField === null);
+      });
+  }, [liveRound, tries]);
+  const onRetryField = useCallback(() => {
+    setFieldFailed(false);
+    setTries((n) => n + 1);
+  }, []);
 
   const live = useMemo(
     () => ({ round: liveRound, game: liveGame, you, field }),
@@ -48,6 +61,15 @@ export function useResultsRoute(): RouteState<ResultsScreenProps> {
   return {
     kind: 'ready',
     glide,
-    props: { game, round, you: shown.you, field: shown.field, onHome, onShare },
+    props: {
+      game,
+      round,
+      you: shown.you,
+      field: shown.field,
+      fieldFailed,
+      onRetryField,
+      onHome,
+      onShare,
+    },
   };
 }

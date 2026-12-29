@@ -71,4 +71,8 @@ describe('initialOf', () => {
     expect(initialOf(' mike')).toBe('M');
     expect(initialOf('')).toBe('');
   });
+
+  it('skips a sign in front of the name', () => {
+    expect(['’t Hart', "'Ali", '.Max'].map(initialOf)).toEqual(['T', 'A', 'M']);
+  });
 });
