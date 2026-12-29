@@ -66,6 +66,16 @@ describe('PageSwipe', () => {
     expect(place()).toBeCloseTo(0);
   });
 
+  it('comes back at once when the way on stays on the page', async () => {
+    const { onLeft } = await setup({ staysOnPage: true });
+    await swipe(300);
+    await wait(100);
+    expect(onLeft).toHaveBeenCalledTimes(1);
+    expect(place()).toBeLessThan(300);
+    await wait(2000);
+    expect(place()).toBeCloseTo(0);
+  });
+
   it.each([
     ['a cancelled swipe', 300, State.CANCELLED],
     ['no page on that side', -300, State.END],

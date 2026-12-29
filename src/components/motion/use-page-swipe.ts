@@ -25,6 +25,7 @@ export interface PageSwipeOptions {
   onLeft?: () => void;
   onRight?: () => void;
   fromEdge: boolean;
+  staysOnPage: boolean;
   sidewaysScroll: boolean;
 }
 
@@ -42,6 +43,7 @@ export function usePageSwipe({
   onLeft,
   onRight,
   fromEdge,
+  staysOnPage,
   sidewaysScroll,
 }: PageSwipeOptions) {
   const reduceMotion = useReducedMotion();
@@ -121,20 +123,22 @@ export function usePageSwipe({
         return;
       }
       open();
+      if (staysOnPage) return;
       if (check.current) clearTimeout(check.current);
       check.current = setTimeout(() => {
         const { shown: stillShown, glide: page } = latest.current;
         if (stillShown && !page?.isAway()) settle(0);
       }, pageSwipe.refusedAfter);
     },
-    [settle],
+    [settle, staysOnPage],
   );
 
   const { slop, scroll } = pageSwipe;
   const rightOnly = fromEdge || sidewaysScroll;
   const pan = usePanGesture({
     testID: 'page-swipe',
-    enabled: active,
+    // Gesture Handler reads a shared value before the change just made to it has landed.
+    enabled: sidewaysScroll ? active : shown && enabled,
     hitSlop: fromEdge ? AT_EDGE : BETWEEN_EDGES,
     activeOffsetX: [rightOnly ? -NEVER : -slop, slop],
     failOffsetX: [rightOnly ? -slop : -NEVER, NEVER],
@@ -166,9 +170,13 @@ export function usePageSwipe({
         settle(e.canceled || !pageUnder(x, { left, right }) ? 0 : velocity);
         return;
       }
-      spent.set(true);
-      if (!reduceMotion && velocity * x > 0) {
-        drag.set(withDecay({ ...evenWhenReduced, velocity, clamp: [-width, width] }));
+      if (staysOnPage) {
+        settle(0);
+      } else {
+        spent.set(true);
+        if (!reduceMotion && velocity * x > 0) {
+          drag.set(withDecay({ ...evenWhenReduced, velocity, clamp: [-width, width] }));
+        }
       }
       scheduleOnRN(turn, side);
     },

@@ -12,6 +12,7 @@ import {
   pickReducer,
   seatsFor,
   startingState,
+  swipesBack,
   takenMessage,
   type PickAction,
   type PickState,
@@ -218,6 +219,20 @@ describe('pickReducer', () => {
     const saving = run([{ type: 'rise', name: '' }, { type: 'landed' }, { type: 'save' }]);
     expect(run([{ type: 'save' }], saving)).toBe(saving);
     expect(run([{ type: 'back' }], saving)).toBe(saving);
+  });
+});
+
+describe('swipesBack', () => {
+  it('goes back from a step at rest, and never out of the round', () => {
+    expect(swipesBack('pick', false)).toBe(true);
+    expect(swipesBack('pick', true)).toBe(false);
+    expect(swipesBack('name', true)).toBe(true);
+    expect(swipesBack('group', true)).toBe(true);
+    for (const phase of ['claiming', 'rising', 'saving', 'seating', 'joining'] as const) {
+      expect(swipesBack(phase, false)).toBe(false);
+    }
+    expect(swipesBack('returning', false)).toBe(false);
+    expect(swipesBack('unseating', false)).toBe(false);
   });
 });
 

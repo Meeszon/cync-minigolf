@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import { t } from '@/copy';
 
@@ -73,5 +75,33 @@ describe('ReturnBallsScreen', () => {
     const { rerender } = await render(ui(false), { wrapper: providersFor() });
     await rerender(ui(true));
     expect(onReturned).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['right', 'Order', 300],
+    ['left', 'Stats', -300],
+  ])('opens the page beside it on a swipe to the %s (%s)', async (_, page, translationX) => {
+    const open = { Order: jest.fn(), Stats: jest.fn() };
+    await render(
+      <ReturnBallsScreen
+        game={gameOf(false)}
+        round={round}
+        onReturned={jest.fn()}
+        onOrder={open.Order}
+        onStats={open.Stats}
+      />,
+      { wrapper: providersFor() },
+    );
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('page-swipe'), [
+        { state: State.BEGAN, translationX: 0 },
+        { state: State.ACTIVE, translationX: 0 },
+        { translationX },
+        { state: State.END, translationX, velocityX: 0 },
+      ] as never);
+      await new Promise((done) => setTimeout(done, 20));
+    });
+    expect(open.Order).toHaveBeenCalledTimes(page === 'Order' ? 1 : 0);
+    expect(open.Stats).toHaveBeenCalledTimes(page === 'Stats' ? 1 : 0);
   });
 });

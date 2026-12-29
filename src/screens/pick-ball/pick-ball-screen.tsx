@@ -32,6 +32,7 @@ import {
   pageHelp,
   pageTitle,
   startingState,
+  swipesBack,
   type Seat,
 } from './pick-ball-view';
 import { SeatGrid } from './seat-grid';
@@ -161,7 +162,12 @@ export function PickBallScreen({
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <EdgeBack onBack={flow.back} enabled={picking && !backLeavesRound} top={headerBottom}>
+        <EdgeBack
+          onBack={flow.back}
+          enabled={swipesBack(phase, backLeavesRound)}
+          staysOnPage={!picking}
+          top={headerBottom}
+        >
           <Animated.View
             pointerEvents="none"
             onLayout={(event) => setTitleHeight(event.nativeEvent.layout.height)}

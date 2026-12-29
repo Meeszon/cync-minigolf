@@ -7,6 +7,7 @@ import { FlatBall, useBallArt } from '@/components/ball';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { GlideView, haptics } from '@/components/motion';
 import { BottomNav, useBottomNavSpace } from '@/components/nav/bottom-nav';
+import { NavSwipe } from '@/components/nav/nav-swipe';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
@@ -72,42 +73,45 @@ export function ReturnBallsScreen({
         title={copy.returnBalls.header}
         right={<RoundIconButton icon="question" label={copy.common.help} onPress={help.show} />}
       />
-      <GlideView
-        pointerEvents="box-none"
-        style={[
-          styles.content,
-          {
-            top: headerBottom,
-            bottom: navSpace + RETURN_BALLS.aboveNav,
-            left: theme.layout.screenInset,
-            right: theme.layout.screenInset,
-            gap: RETURN_BALLS.ballsToTitle,
-          },
-        ]}
-      >
-        <View
-          accessible
-          accessibilityRole="image"
-          accessibilityLabel={view.ballsLabel}
-          style={styles.balls}
-        >
-          {view.balls.map((b, i) => (
+      <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
+        <NavSwipe onOrder={onOrder} onStats={onStats} enabled={!covered}>
+          <View
+            style={[
+              styles.content,
+              {
+                top: headerBottom,
+                bottom: navSpace + RETURN_BALLS.aboveNav,
+                left: theme.layout.screenInset,
+                right: theme.layout.screenInset,
+                gap: RETURN_BALLS.ballsToTitle,
+              },
+            ]}
+          >
             <View
-              key={b.ball}
-              style={{ marginLeft: i === 0 ? 0 : -view.overlap, zIndex: view.balls.length - i }}
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={view.ballsLabel}
+              style={styles.balls}
             >
-              <FlatBall art={art} color={b.print} size={view.ballSize} />
+              {view.balls.map((b, i) => (
+                <View
+                  key={b.ball}
+                  style={{ marginLeft: i === 0 ? 0 : -view.overlap, zIndex: view.balls.length - i }}
+                >
+                  <FlatBall art={art} color={b.print} size={view.ballSize} />
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
-        <TitleBlock title={view.title} titleVariant="titleSmall" line={view.line} />
-        {view.playAnother ? (
-          <PrimaryButton
-            label={copy.returnBalls.dayPass.playAnother}
-            onPress={() => void playAnother()}
-            style={styles.button}
-          />
-        ) : null}
+            <TitleBlock title={view.title} titleVariant="titleSmall" line={view.line} />
+            {view.playAnother ? (
+              <PrimaryButton
+                label={copy.returnBalls.dayPass.playAnother}
+                onPress={() => void playAnother()}
+                style={styles.button}
+              />
+            ) : null}
+          </View>
+        </NavSwipe>
       </GlideView>
       <BottomNav
         centre={{ kind: 'roundOver', label: view.navLabel }}
