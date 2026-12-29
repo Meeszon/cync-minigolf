@@ -88,6 +88,8 @@ export const RESULTS = {
     axis: 'rgba(255,255,255,0.62)',
     hair: 'rgba(255,255,255,0.4)',
     line: 2.5,
+    // still stays under swipe.slop and the pan's own 10 points, or the scrub takes or delays the step swipe.
+    scrub: { hold: 150, still: 7 },
   },
   cover: { from: 24, fadeIn: 300, riseIn: 380, out: 200 },
   closeSheet: { buttonGap: 10, leaveAfter: 120 },

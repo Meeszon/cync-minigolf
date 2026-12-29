@@ -125,14 +125,16 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
   are measured there. Otherwise, or when the touch is cancelled or flicked back, it springs back (400 ms, damping
   0.8, with the finger's speed); it can be caught again on the way. Past the podium and the leaderboard it gives 30%.
   A swipe while a step is still changing moves nothing and asks for the step after. Next, Back or the track during a
-  drag takes the card from the finger. On the chart a finger picks a hole and never changes step, except while the
-  race replays. Nothing moves under the scorecard or the close warning.
+  drag takes the card from the finger. A swipe can start on the chart too (owner, 29 Dec); a finger held still there
+  first picks holes and never changes step. Nothing moves under the scorecard or the close warning.
 - **The race replay** (120 ms after the balls land, the first time the step is reached, and on a
   tap on its bar): 650
   ms a hole (smoothstep each); more than 9 holes play at the 9-hole spacing (480 ms a hole) with the
   view following the balls, then ease back to the whole round (900 ms). Coming to it again (either
-  way) it shows at rest. A finger on the chart picks a hole (a hairline, the totals then); letting go past the last
-  hole goes back to the whole round.
+  way) it shows at rest. A tap on the chart picks a hole (a hairline, the totals then) and keeps it. A finger held
+  still for 150 ms (within 7 points) picks the hole under it at once, without a haptic, and then drags through the
+  holes; moving sooner is a swipe and picks nothing. Letting go past the last hole goes back to the whole round. While
+  the race replays the chart only swipes.
 - **Leaderboard**: the bars rise (620 ms) while the balls fly in; on landing the stems drop (380
   ms) and the labels come up (280 ms, 100 ms later). Its replay drops the balls in from 24 points,
   left to right, 110 ms apart.
