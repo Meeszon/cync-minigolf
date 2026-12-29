@@ -27,16 +27,12 @@ it.each(DEMO_VENUES)("fills the static page with the links and %s's look", (venu
   expect(page).toContain(`name="course-picker" content="${hasCourses(venues[venue])}"`);
   expect(page).toContain(`name="theme-color" content="${brand.gradients.ground.colors[0]}"`);
   expect(page).toContain(`&quot;ink&quot;:&quot;${brand.colors.ink}&quot;`);
-  const images = [...page.matchAll(/\/(intro-(?:pick|count)-[a-z]+\.webp)/g)].map(
-    ([, file]) => file,
-  );
-  expect(images).toEqual([`intro-pick-${venue}.webp`, `intro-count-${venue}.webp`]);
+  const images = [...page.matchAll(/\/(intro-pick-[a-z]+\.webp)/g)].map(([, file]) => file);
+  expect(images).toEqual([`intro-pick-${venue}.webp`]);
 });
 
-it.each(Object.keys(venues))("has %s's own pictures in public", (venue) => {
-  for (const part of ['pick', 'count']) {
-    expect(existsSync(join(__dirname, `../../public/intro-${part}-${venue}.webp`))).toBe(true);
-  }
+it.each(Object.keys(venues))("has %s's own balls in public", (venue) => {
+  expect(existsSync(join(__dirname, `../../public/intro-pick-${venue}.webp`))).toBe(true);
 });
 
 it('leaves the look to the static page without a venue', () => {
