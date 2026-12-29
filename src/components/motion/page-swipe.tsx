@@ -20,6 +20,7 @@ interface PageSwipeProps {
   onLeft?: () => void;
   onRight?: () => void;
   fromEdge?: boolean;
+  staysOnPage?: boolean;
   sidewaysScroll?: boolean;
   top: number;
   bottom?: number;
@@ -32,6 +33,7 @@ export function PageSwipe({
   onLeft,
   onRight,
   fromEdge = false,
+  staysOnPage = false,
   sidewaysScroll = false,
   top,
   bottom = 0,
@@ -43,6 +45,7 @@ export function PageSwipe({
     onLeft,
     onRight,
     fromEdge,
+    staysOnPage,
     sidewaysScroll,
   });
   const swipe = useMemo(() => ({ pan, scrolled }), [pan, scrolled]);
@@ -53,8 +56,9 @@ export function PageSwipe({
           pointerEvents={shown ? 'box-none' : 'none'}
           style={[StyleSheet.absoluteFill, style]}
         >
-          {/* Takes the finger where the page is empty; the header and the nav can lie under it. */}
+          {/* Takes the finger where the page is empty; iOS drops a view without collapsable={false}. */}
           <View
+            collapsable={false}
             style={[styles.empty, { top, bottom }, fromEdge && { width: motion.pageSwipe.edge }]}
           />
           {children}
@@ -67,6 +71,7 @@ export function PageSwipe({
 interface EdgeBackProps {
   shown?: boolean;
   enabled?: boolean;
+  staysOnPage?: boolean;
   onBack: () => void;
   top: number;
   children: ReactNode;

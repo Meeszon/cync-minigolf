@@ -186,6 +186,11 @@ export function isGrouping(phase: PickPhase): boolean {
   return phase === 'seating' || phase === 'group' || phase === 'joining';
 }
 
+export function swipesBack(phase: PickPhase, backLeavesRound: boolean): boolean {
+  if (phase === 'pick') return !backLeavesRound;
+  return phase === 'name' || phase === 'group';
+}
+
 export function pageTitle(phase: PickPhase): string {
   const { title } = t().pickBall;
   if (isGrouping(phase)) return title.group;

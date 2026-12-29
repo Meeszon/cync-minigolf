@@ -38,7 +38,9 @@ The screen counts nothing. `src/screens/return-balls/return-balls-view.ts` words
   (body 16/22, 85% white) 12 under it: "Don’t forget to bring all four back to the front desk
   before you leave."
 - **Nav**: the Ring nav, as everywhere; the centre is the ring with the flag, the progress ring round it closed (DECISIONS ›
-  The Ring nav), not a button. Order and Stats do nothing yet.
+  The Ring nav), not a button. Order and Stats open over this screen; the round is not left.
+- **Swipe**: anywhere between the header and the nav, right to Order and left to Stats, as the tabs do
+  (DECISIONS › Swiping between pages and back). Off while either is over it.
 
 ## Day pass
 
