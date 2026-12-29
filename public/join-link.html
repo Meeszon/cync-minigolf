@@ -353,8 +353,6 @@
         height: 55.5px;
       }
       .actions {
-        position: relative;
-        z-index: 1;
         width: 100%;
         max-width: 382px;
       }
@@ -400,7 +398,32 @@
         animation-delay: 2100ms;
       }
       .actions {
-        animation: rise 700ms cubic-bezier(0.2, 0.4, 0.3, 1) calc(var(--rows-in) + 740ms) both;
+        animation: rise 700ms cubic-bezier(0.3, 1.35, 0.6, 1) both;
+        animation-timing-function: linear(
+          0,
+          0.07,
+          0.226,
+          0.41,
+          0.586,
+          0.736,
+          0.852,
+          0.935,
+          0.989,
+          1.02,
+          1.035,
+          1.038,
+          1.036,
+          1.03,
+          1.022,
+          1.016,
+          1.01,
+          1.006,
+          1.002,
+          1,
+          0.999 71%,
+          1
+        );
+        animation-delay: calc(var(--rows-in) + 740ms);
       }
       .art * {
         animation: 800ms cubic-bezier(0.45, 0, 0.2, 1) calc(var(--rows-in) + 320ms) backwards;
@@ -466,7 +489,7 @@
       @keyframes rise {
         from {
           opacity: 0;
-          transform: translateY(40px);
+          transform: translateY(110px);
         }
       }
       @keyframes first {

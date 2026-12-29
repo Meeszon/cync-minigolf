@@ -164,7 +164,7 @@ second. It starts once the type is in, or after 1 s. Times are from the start, w
 | Title, line and first step | 0 | 500 ms | fade, ease-in-out, nothing moves |
 | Each next step | 700 ms after the one before | 500 ms | the same fade |
 | Course | 2420 | 800 ms | one swipe of the picker: Slate comes to the middle, Fern steps aside |
-| Button | 2840 | 700 ms | up 40 with a fade, ease-out, no overshoot (below) |
+| Button | 2840 | 700 ms | up 110 with a fade, a spring (response 0.38, damping 0.72) that goes 4 past |
 | Balls | 3520 | 700 ms | from a row of three equal balls the middle one comes forward; the other two stay and dim a little |
 | Putt | 4620 | 1400 ms | the scoreboard goes from 2 to 3 (below) |
 | Drinks | 6120 | 800 ms | the bottle rises 37 out of the cup and settles, about 1 past |
@@ -176,12 +176,8 @@ shades the 3 under it; its back is blank. The 3, let go, swings out 9° and sett
 with one motion (number, its shade, back in front of the board, back behind it), swapped at 90° (392 ms),
 when it is edge-on, and at 180°.
 
-The button does not take the reference's rise, a spring over 110: it stuttered on the owner's iPhone (29
-Dec). Safari runs a `linear()` easing with points on the main thread, which Low Power Mode holds at 30
-frames a second, and there that spring jumped up to 26 a frame. Now it is one `cubic-bezier`, which
-Safari can hand to the compositor, and even at 30 frames a second it moves at most 4.5 a frame. So: no
-`linear()` with points on this page. The button lies over the strip at the bottom edge (Safari's bars),
-which would cut it off as it comes up.
+The owner keeps the button's bounce. The stutter seen on 29 Dec was Low Power Mode, in which Safari runs
+this easing at 30 frames a second; don't "fix" it again.
 
 With three steps the button comes 700 ms earlier, and what follows the course 1100 ms earlier still. It
 all plays once: the recording shows no repeat in the 1.6 s before the button is tapped. A press dims the
