@@ -70,6 +70,15 @@ describe('the leaderboard', () => {
     expect(board.litTotal).toBe(17);
   });
 
+  it('claims no win over players here when only the group has played', () => {
+    const board = leaderboardOf({ days: 30, totals: [] }, [
+      player(1, 'Kim', { total: 19, you: true }),
+      player(2, 'Sam', { total: 23 }),
+    ]);
+    expect(board.heading).toBe('First group here');
+    expect(board.intro).toBe('in the last 30 days');
+  });
+
   it('gives only the player count to a player who beat nobody', () => {
     const board = leaderboardOf(field, [
       player(1, 'Kim', { total: 19 }),

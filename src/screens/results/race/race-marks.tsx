@@ -41,12 +41,17 @@ export function AxisLabel({
   return (
     <>
       <Animated.View style={[styles.xLabel, { top, width: box }, regular]}>
-        <ThemedText variant="chartAxis" color={RESULTS.race.axis} style={styles.centre}>
+        <ThemedText
+          allowFontScaling={false}
+          variant="chartAxis"
+          color={RESULTS.race.axis}
+          style={styles.centre}
+        >
           {formatNumber(q)}
         </ThemedText>
       </Animated.View>
       <Animated.View style={[styles.xLabel, { top, width: box }, bold]}>
-        <ThemedText variant="chartAxisBold" style={styles.centre}>
+        <ThemedText allowFontScaling={false} variant="chartAxisBold" style={styles.centre}>
           {formatNumber(q)}
         </ThemedText>
       </Animated.View>
@@ -77,7 +82,7 @@ export function RaceTotal({
   });
   return (
     <Animated.View style={[styles.total, style]}>
-      <ThemedText variant="chartValue" style={styles.tabular}>
+      <ThemedText allowFontScaling={false} variant="chartValue" style={styles.tabular}>
         {label}
       </ThemedText>
     </Animated.View>

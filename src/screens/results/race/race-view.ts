@@ -20,6 +20,18 @@ export interface RaceView {
   accessibilityLabel: string;
 }
 
+const STEPS = [
+  { upTo: 7, step: 1 },
+  { upTo: 14, step: 2 },
+  { upTo: 30, step: 5 },
+  { upTo: 70, step: 10 },
+  { upTo: 140, step: 20 },
+];
+
+export function gridStep(span: number): number {
+  return STEPS.find(({ upTo }) => span <= upTo)?.step ?? 50;
+}
+
 export function raceOf(game: GameState, players: readonly ResultsPlayer[]): RaceView {
   const holes = game.scores[0]?.holes.length ?? 0;
   const byBall = new Map(players.map((p) => [p.ball, p]));
@@ -52,7 +64,7 @@ export function raceOf(game: GameState, players: readonly ResultsPlayer[]): Race
     hi += Math.floor(add / 2);
   }
   const span = hi - lo;
-  const step = span <= 7 ? 1 : span <= 14 ? 2 : span <= 30 ? 5 : 10;
+  const step = gridStep(span);
   lo = Math.floor(lo / step) * step;
   hi = Math.ceil(hi / step) * step;
   const grid: RaceView['grid'] = [];

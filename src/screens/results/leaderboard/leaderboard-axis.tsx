@@ -15,10 +15,10 @@ export function LeaderboardAxis() {
       importantForAccessibility="no-hide-descendants"
       style={styles.row}
     >
-      <ThemedText variant="chartAxis" color={axis}>
+      <ThemedText variant="chartAxis" color={axis} allowFontScaling={false}>
         {words.worse}
       </ThemedText>
-      <ThemedText variant="chartAxis" color={axis}>
+      <ThemedText variant="chartAxis" color={axis} allowFontScaling={false}>
         {words.better}
       </ThemedText>
     </View>

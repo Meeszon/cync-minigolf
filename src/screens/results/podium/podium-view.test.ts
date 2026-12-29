@@ -1,6 +1,6 @@
 import type { ResultsPlayer } from '@/domain';
 
-import { fitFor, podiumHeight, podiumOf } from './podium-view';
+import { fitFor, podiumHeight, podiumOf, revealTurns } from './podium-view';
 
 const names = ['Mike', 'Brittany', 'Kaitlyn', 'Tyler', 'Jess', 'Dave'];
 
@@ -80,5 +80,24 @@ describe('the podium', () => {
   it('takes points off the blocks on a short screen, never below 55%', () => {
     expect(podiumOf(six.slice(0, 3), 20).columns[1].height).toBe(148);
     expect(podiumOf(six.slice(0, 3), 500).columns[1].height).toBe(Math.round(168 * 0.55));
+  });
+
+  it.each([5, 6])('fits %d players on a 375 × 667 phone, also with larger text', (count) => {
+    const players = six.slice(0, count);
+    const room = 432;
+    for (const textScale of [1, 1.2]) {
+      const podium = podiumOf(players, fitFor(players, 34, room, textScale));
+      expect(podiumHeight(podium, 34, textScale)).toBeLessThanOrEqual(room);
+      expect(podium.rowHeight).toBeGreaterThanOrEqual(36);
+    }
+  });
+
+  it('starts the reveal at once with a tie, the best place last', () => {
+    const turns = (...places: number[]) =>
+      revealTurns(podiumOf(places.map((p, i) => player(p, names[i]))).columns);
+    expect(turns(1, 2, 3)).toEqual([1, 2, 0]);
+    expect(turns(1, 1, 1)).toEqual([0, 0, 0]);
+    expect(turns(1, 1, 3)).toEqual([1, 1, 0]);
+    expect(turns(1, 1)).toEqual([0, 0]);
   });
 });

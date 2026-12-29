@@ -11,6 +11,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useCopy } from '@/copy';
+import { FitLine, accentRoom } from '@/components/fit-line';
 import { bezier, useSharedValues } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
@@ -20,7 +21,7 @@ import { RESULTS } from '../results-layout';
 import { measureDisc, measureView, type DiscSpots } from '../steps/carry';
 import { PodiumColumn } from './podium-column';
 import { PodiumRest } from './podium-rest';
-import type { PodiumColumn as PodiumColumnView, PodiumView } from './podium-view';
+import { revealTurns, type PodiumView } from './podium-view';
 import { useRevealHaptics } from './use-reveal-haptics';
 import { useRise } from './use-rise';
 
@@ -39,11 +40,6 @@ interface PodiumCardProps {
   carried: SharedValue<boolean>;
   reduceMotion: boolean;
   onReplay: () => void;
-}
-
-function seqOf(column: PodiumColumnView, columns: number): number {
-  const place = Math.min(column.player.place, 3);
-  return columns === 2 ? (place === 1 ? 1 : 0) : 3 - place;
 }
 
 export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function PodiumCard(
@@ -81,8 +77,9 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
       const out = bezier(theme.motion.easing.out);
       const grow = bezier(P.grow);
       let end = 0;
+      const turns = revealTurns(view.columns);
       view.columns.forEach((column, i) => {
-        const tb = P.start + seqOf(column, view.columns.length) * P.step;
+        const tb = P.start + turns[i] * P.step;
         const tf = tb + P.faceAfter;
         blocks[i].set(0);
         const soft = !column.winner;
@@ -177,17 +174,12 @@ export const PodiumCard = forwardRef<PodiumCardHandle, PodiumCardProps>(function
 
   return (
     <View style={styles.card}>
-      <Animated.View style={headStyle}>
-        <ThemedText
-          variant="stepHeading"
-          accessibilityRole="header"
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.7}
-          style={[styles.centre, { marginTop: RESULTS.headingTop }]}
-        >
-          {headline}
-        </ThemedText>
+      <Animated.View style={[{ marginTop: RESULTS.headingTop }, headStyle]}>
+        <FitLine align="center">
+          <ThemedText variant="stepHeading" accessibilityRole="header" style={accentRoom}>
+            {headline}
+          </ThemedText>
+        </FitLine>
       </Animated.View>
       <View style={styles.grow} />
       <View>
@@ -248,9 +240,6 @@ const styles = StyleSheet.create({
   grow: {
     flexGrow: 1,
     minHeight: RESULTS.minGrow,
-  },
-  centre: {
-    textAlign: 'center',
   },
   row: {
     flexDirection: 'row',
