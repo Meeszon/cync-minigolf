@@ -30,10 +30,10 @@ export function LineRows({ lines }: { lines: readonly LineView[] }) {
     <View style={styles.rows}>
       {lines.map((line) => (
         <View key={line.key} accessible style={styles.line}>
-          <ThemedText variant="orderRow" style={[styles.count, styles.digits]}>
+          <ThemedText variant="orderRow" numberOfLines={1} style={[styles.count, styles.digits]}>
             {line.count}
           </ThemedText>
-          <ThemedText variant="orderRow" numberOfLines={1} style={styles.name}>
+          <ThemedText variant="orderRow" style={styles.name}>
             {line.name}
           </ThemedText>
           <ThemedText variant="orderRow" style={styles.digits}>
@@ -82,10 +82,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   count: {
-    width: orderSheetLayout.countWidth,
+    minWidth: orderSheetLayout.countWidth,
+    flexShrink: 0,
   },
   name: {
     flex: 1,
+    textAlign: 'left',
   },
   digits: {
     fontVariant: ['tabular-nums'],

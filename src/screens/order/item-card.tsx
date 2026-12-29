@@ -1,18 +1,20 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import type { MenuItemId } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
+import { FitLine } from './fit-line';
 import { ItemPicture } from './item-picture';
 import { ItemStepper } from './item-stepper';
 import { itemCardLayout as card, menuColors } from './order-menu-layout';
+import { useRoomWithoutMinus } from './use-room-without-minus';
 
 interface ItemCardProps {
   item: MenuItemId;
   picture: string;
   name: string;
+  nameLines?: 1 | 2;
   detail?: string;
   price: string;
   was?: string | null;
@@ -27,6 +29,7 @@ export function ItemCard({
   item,
   picture,
   name,
+  nameLines = 1,
   detail,
   price,
   was,
@@ -37,11 +40,12 @@ export function ItemCard({
   onRemove,
 }: ItemCardProps) {
   const theme = useTheme();
+  const narrow = useWindowDimensions().width < card.narrow.below;
   const roomy = useRoomWithoutMinus(count, theme.motion.orderMenu.stepper.fade);
   return (
     <View style={[styles.card, { backgroundColor: theme.colors.listBox }]}>
       <View style={styles.picture} pointerEvents="none">
-        <ItemPicture picture={picture} size={card.picture} />
+        <ItemPicture picture={picture} size={narrow ? card.narrow.picture : card.picture} />
       </View>
       <View
         style={[styles.words, { marginRight: roomy ? PLUS_ONLY : STEPPER }]}
@@ -49,7 +53,7 @@ export function ItemCard({
         accessibilityRole="text"
         accessibilityLabel={label}
       >
-        <ThemedText variant="orderLineName" numberOfLines={1}>
+        <ThemedText variant="orderLineName" numberOfLines={nameLines} style={styles.text}>
           {name}
         </ThemedText>
         {detail ? (
@@ -57,24 +61,29 @@ export function ItemCard({
             variant="couponLine"
             color={menuColors.line}
             numberOfLines={1}
-            style={styles.detail}
+            style={[styles.text, styles.detail]}
           >
             {detail}
           </ThemedText>
         ) : null}
-        <View style={styles.price}>
-          <ThemedText variant="listValue" numberOfLines={1} style={styles.tabular}>
-            {price}
-          </ThemedText>
-          {was ? (
-            <ThemedText
-              variant="couponLine"
-              color={menuColors.struck}
-              style={[styles.tabular, styles.was]}
-            >
-              {was}
-            </ThemedText>
-          ) : null}
+        <View style={styles.priceRoom}>
+          <FitLine>
+            <View style={styles.price}>
+              <ThemedText variant="listValue" numberOfLines={1} style={styles.tabular}>
+                {price}
+              </ThemedText>
+              {was ? (
+                <ThemedText
+                  variant="couponLine"
+                  color={menuColors.struck}
+                  numberOfLines={1}
+                  style={[styles.tabular, styles.was]}
+                >
+                  {was}
+                </ThemedText>
+              ) : null}
+            </View>
+          </FitLine>
         </View>
       </View>
       <View style={styles.stepper}>
@@ -94,21 +103,6 @@ export function ItemCard({
 const { button, count: countWidth } = card.stepper;
 const PLUS_ONLY = button + card.gap;
 const STEPPER = 2 * button + countWidth + card.gap;
-
-function useRoomWithoutMinus(count: number, fadeMs: number): boolean {
-  const [roomy, setRoomy] = useState(count === 0);
-  const [prevCount, setPrevCount] = useState(count);
-  if (count !== prevCount) {
-    setPrevCount(count);
-    if (count > 0 && roomy) setRoomy(false);
-  }
-  useEffect(() => {
-    if (count > 0) return;
-    const timer = setTimeout(() => setRoomy(true), fadeMs);
-    return () => clearTimeout(timer);
-  }, [count, fadeMs]);
-  return roomy;
-}
 
 const styles = StyleSheet.create({
   card: {
@@ -134,11 +128,16 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: 'center',
   },
+  text: {
+    textAlign: 'left',
+  },
   detail: {
     marginTop: card.detailGap,
   },
-  price: {
+  priceRoom: {
     marginTop: card.priceGap,
+  },
+  price: {
     flexDirection: 'row',
     alignItems: 'baseline',
     gap: card.wasGap,

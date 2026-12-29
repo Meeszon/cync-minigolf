@@ -53,7 +53,7 @@ export function RefusedNote({ reason, during, onCards, style }: RefusedNoteProps
           <Circle cx={12} cy={12} r={10} />
           <Path d="M12 7v6M12 17h.01" />
         </Svg>
-        <ThemedText variant="couponLine" numberOfLines={2} style={styles.text}>
+        <ThemedText variant="couponLine" style={styles.text}>
           <ThemedText variant="orderNoteBold">{title}</ThemedText> {line}
         </ThemedText>
       </PressableScale>

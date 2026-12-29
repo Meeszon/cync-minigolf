@@ -9,6 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
 import { CardMark } from './card-mark';
+import { FitLine } from './fit-line';
 import { yourOrderLayout } from './your-order-layout';
 import type { TileView } from './your-order-view';
 
@@ -60,12 +61,16 @@ function Tile({ view, ringed = false, onPress, testID }: TileProps) {
         )}
       </MarkCircle>
       <View style={styles.words}>
-        <ThemedText variant="couponLine" color={colors.textSecondary} numberOfLines={1}>
-          {label}
-        </ThemedText>
-        <ThemedText variant="orderRowBold" numberOfLines={1}>
-          {value}
-        </ThemedText>
+        <FitLine>
+          <ThemedText variant="couponLine" color={colors.textSecondary} numberOfLines={1}>
+            {label}
+          </ThemedText>
+        </FitLine>
+        <FitLine>
+          <ThemedText variant="orderRowBold" numberOfLines={1}>
+            {value}
+          </ThemedText>
+        </FitLine>
       </View>
       <Animated.View
         pointerEvents="none"

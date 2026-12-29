@@ -109,7 +109,7 @@ function TicketLine({ line, gap }: { line: string; gap: number }) {
         entering={enterFrom({ y: lineFrom, duration }, reduceMotion)}
         style={{ marginTop: gap }}
       >
-        <ThemedText variant="couponLine" color={ticketColors.muted} numberOfLines={1}>
+        <ThemedText variant="couponLine" color={ticketColors.muted} numberOfLines={2}>
           {line}
         </ThemedText>
       </Animated.View>
