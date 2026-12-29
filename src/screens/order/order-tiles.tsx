@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { PressableScale } from '@/components/buttons/pressable-scale';
+import { FitLine } from '@/components/fit-line';
 import { Icon } from '@/components/icon';
 import { MarkCircle } from '@/components/mark-circle';
 import { usePickedFade } from '@/components/sheet/choice-row';
@@ -9,7 +10,6 @@ import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
 import { CardMark } from './card-mark';
-import { FitLine } from './fit-line';
 import { yourOrderLayout } from './your-order-layout';
 import type { TileView } from './your-order-view';
 

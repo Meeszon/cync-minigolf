@@ -1,10 +1,10 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { FitLine } from '@/components/fit-line';
 import { ThemedText } from '@/components/themed-text';
 import type { MenuItemId } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
-import { FitLine } from './fit-line';
 import { ItemPicture } from './item-picture';
 import { ItemStepper } from './item-stepper';
 import { itemCardLayout as card, menuColors } from './order-menu-layout';
