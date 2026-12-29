@@ -14,6 +14,7 @@ import { Screen } from '@/components/screen/screen';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { Toast, useToast } from '@/components/toast';
 import type { BallId, GameState, Round } from '@/domain';
+import { useTouchLogState } from '@/monitoring/touch-log';
 import { setScoresShown, useRoundPage } from '@/navigation/round-page';
 import { useTheme, useVenue } from '@/theme/theme-provider';
 import { useVenueFeatures } from '@/venue/use-venue-features';
@@ -194,6 +195,8 @@ export function RoundScreen({
   };
   const free = !(editing || hio.busy || navAway || covered);
   const swipe = { ...tabs, started, enabled: free };
+  const { busy } = hio;
+  useTouchLogState({ phase, free, editing, busy, navAway, covered, showScores, sheetOpen });
 
   return (
     <Screen testID="round-screen">
@@ -211,7 +214,7 @@ export function RoundScreen({
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <NavSwipe {...swipe} shown={!showScores}>
+        <NavSwipe {...swipe} log="hole" shown={!showScores}>
           <SideGlideView
             place={showScores ? -1 : 0}
             hidden={covered}
@@ -237,6 +240,7 @@ export function RoundScreen({
         <NavSwipe
           {...swipe}
           active="scores"
+          log="scores"
           shown={showScores}
           sidewaysScroll={layout.gridMetrics.scrolls}
         >
