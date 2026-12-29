@@ -3,6 +3,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { GestureDetector, useNativeGesture, type PanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedReaction, type SharedValue } from 'react-native-reanimated';
 
+import { rectRef } from '@/monitoring/touch-log';
 import { motion } from '@/theme/motion';
 
 import { usePageSwipe } from './use-page-swipe';
@@ -10,9 +11,14 @@ import { usePageSwipe } from './use-page-swipe';
 interface Swipe {
   pan: PanGesture;
   scrolled: SharedValue<boolean>;
+  drag: SharedValue<number>;
 }
 
 const SwipeContext = createContext<Swipe | null>(null);
+
+export function useSwipedPage(): Swipe | null {
+  return use(SwipeContext);
+}
 
 interface PageSwipeProps {
   shown?: boolean;
@@ -22,6 +28,7 @@ interface PageSwipeProps {
   fromEdge?: boolean;
   staysOnPage?: boolean;
   sidewaysScroll?: boolean;
+  log?: string;
   top: number;
   bottom?: number;
   children: ReactNode;
@@ -35,11 +42,12 @@ export function PageSwipe({
   fromEdge = false,
   staysOnPage = false,
   sidewaysScroll = false,
+  log = '?',
   top,
   bottom = 0,
   children,
 }: PageSwipeProps) {
-  const { pan, scrolled, style } = usePageSwipe({
+  const { pan, scrolled, drag, style } = usePageSwipe({
     shown,
     enabled,
     onLeft,
@@ -47,8 +55,9 @@ export function PageSwipe({
     fromEdge,
     staysOnPage,
     sidewaysScroll,
+    log,
   });
-  const swipe = useMemo(() => ({ pan, scrolled }), [pan, scrolled]);
+  const swipe = useMemo(() => ({ pan, scrolled, drag }), [drag, pan, scrolled]);
   return (
     <SwipeContext value={swipe}>
       <GestureDetector gesture={pan} touchAction="pan-y">
@@ -58,6 +67,7 @@ export function PageSwipe({
         >
           {/* Takes the finger where the page is empty; iOS drops a view without collapsable={false}. */}
           <View
+            ref={rectRef(`empty:${log}`)}
             collapsable={false}
             style={[styles.empty, { top, bottom }, fromEdge && { width: motion.pageSwipe.edge }]}
           />
@@ -83,7 +93,7 @@ export function EdgeBack({ onBack, ...props }: EdgeBackProps) {
 }
 
 export function SidewaysScroll({ x, children }: { x: SharedValue<number>; children: ReactNode }) {
-  const swipe = use(SwipeContext);
+  const swipe = useSwipedPage();
   return swipe ? (
     <ScrollFirst swipe={swipe} x={x}>
       {children}

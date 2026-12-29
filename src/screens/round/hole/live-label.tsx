@@ -13,6 +13,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useCopy } from '@/copy';
 import { bezier, evenWhenReduced, layoutMove } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
+import { rectRef } from '@/monitoring/touch-log';
 import { useTheme } from '@/theme/theme-provider';
 import { motion } from '@/theme/motion';
 
@@ -72,6 +73,7 @@ export const LiveLabel = memo(function LiveLabel({
   if (!waiting && (!live || name === null)) return null;
   return (
     <Animated.View
+      ref={rectRef('label')}
       pointerEvents="none"
       style={[
         styles.absolute,

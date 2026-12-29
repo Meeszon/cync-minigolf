@@ -17,6 +17,7 @@ import { paintPage, removePageSplash } from '@/components/screen/page-splash';
 import { SafeArea } from '@/components/screen/safe-area';
 import { DevTools } from '@/dev/dev-tools';
 import { reportError } from '@/monitoring/report-error';
+import { touchLogRoot, useTouchLogStart } from '@/monitoring/touch-log';
 import { resumeVisit } from '@/navigation/new-visit';
 import { openLaunchLink } from '@/navigation/open-launch-link';
 import { useRound } from '@/round/app-round';
@@ -65,6 +66,7 @@ export default function RootLayout() {
   const waiting = useMemo(() => withCourse(venues[venueId], courseId), [courseId, venueId]);
   const shownBrand = (venue ?? waiting).brand;
   const reduceMotion = useReducedMotion();
+  useTouchLogStart();
 
   useEffect(() => {
     if (venue) void SplashScreen.hideAsync();
@@ -112,7 +114,7 @@ export default function RootLayout() {
 
   return (
     <SafeArea>
-      <GestureHandlerRootView style={styles.root}>
+      <GestureHandlerRootView style={styles.root} {...touchLogRoot}>
         <KeyboardProvider>
           <ThemeProvider venue={venue}>
             <StatusBar style="light" />

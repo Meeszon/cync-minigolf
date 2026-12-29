@@ -2,6 +2,8 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, type PanGesture } from 'react-native-gesture-handler';
 
+import { rectRef } from '@/monitoring/touch-log';
+
 import type { DialGeometry } from './dial-seat';
 
 // iOS hit-tests boxes only, so three of them make the ball's circle.
@@ -21,6 +23,7 @@ export const SpinTarget = memo(function SpinTarget({ gesture, geometry }: SpinTa
   return (
     <GestureDetector gesture={gesture} touchAction="none">
       <View
+        ref={rectRef('ball')}
         collapsable={false}
         pointerEvents="box-none"
         style={[

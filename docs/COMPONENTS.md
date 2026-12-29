@@ -59,7 +59,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `CentredGlyph`: `centred-glyph.tsx`. A lone letter or digit exactly centred in every venue's font; never set an initial with a lineHeight (`centredNumberStyle` for two-digit numbers).
 - `BallDial`: `dial/ball-dial.tsx`, `dial/dial-motion.ts`. All the round's balls on one canvas; rolls, putt tumbles, and `lend` of a ball to another canvas. With `spinnable`, a finger rolls the ball in the live spot (`dial/use-dial-spin.ts`, `dial/spin-target.tsx`) until the game takes over (`dial/dial-spin.ts`, its tuning `DIAL_SPIN`). Round, HIO.
 - Dial layout: `dial/dial-layout.ts`. Slot angles and `planTurn` (balls only ever roll one way round). Round.
-- `DialCircle`: `dial/dial-circle.tsx`. The dashed line the balls roll along. Round, HIO.
+- `DialCircle`: `dial/dial-circle.tsx`. The dashed line the balls roll along; `strength` dims it from a shared value. Round, HIO.
 - Cup: `ball/cup-shader.ts`, `ball/hole-in-one.ts`. The cup shader and drop timing for a hole in one. HIO.
 
 ## Players and scores

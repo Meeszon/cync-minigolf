@@ -17,6 +17,7 @@ interface NavSwipeProps {
   shown?: boolean;
   enabled?: boolean;
   sidewaysScroll?: boolean;
+  log?: string;
   children: ReactNode;
 }
 

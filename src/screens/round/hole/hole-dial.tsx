@@ -1,15 +1,16 @@
 import { memo, useMemo, type RefObject } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { useDerivedValue, useReducedMotion } from 'react-native-reanimated';
 
 import { useCopy } from '@/copy';
 import type { BallArt } from '@/components/ball';
 import { BallDial, type BallDialHandle, type DialBall } from '@/components/dial/ball-dial';
 import { DialCircle } from '@/components/dial/dial-circle';
+import { useSwipedPage } from '@/components/motion';
 import { colorsOf, type Round } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
 
-import type { RoundGeometry } from '../round-layout';
+import { dialCircleGoneAfter, type RoundGeometry } from '../round-layout';
 import type { RoundView } from '../round-view';
 import { TeeCircle } from '../tee/tee-circle';
 import { teeMode } from '../tee/tee-gap';
@@ -45,6 +46,10 @@ export function HoleDial({
   const reduceMotion = useReducedMotion();
   const cue = useTeeCue(phase, view.live, view.onTee, reduceMotion, theme.motion);
   const tee = useTee(teeMode(phase, cue), reduceMotion, theme.motion);
+  const drag = useSwipedPage()?.drag;
+  const circleStrength = useDerivedValue(() =>
+    drag ? Math.max(0, 1 - Math.abs(drag.get()) / dialCircleGoneAfter) : 1,
+  );
   const dialBalls = useMemo<DialBall[]>(
     () => round.balls.map((b, seat) => ({ seat, color: colorsOf(b.colorName).print })),
     [round],
@@ -62,6 +67,7 @@ export function HoleDial({
         gap={theme.round.dialGap}
         open={tee.gap}
         hidden={makingRoom}
+        strength={circleStrength}
       />
       <BallDial
         ref={dial}
