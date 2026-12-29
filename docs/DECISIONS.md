@@ -863,3 +863,11 @@ Decided after the owner played the whole app through; built ticket by ticket on 
 
 - **Four sets behind the fakes:** `demo` (the default), `worst`, `empty` and `one` (`src/backend/fake-data/`). A set holds the menu, the venue's history, the leaderboard's field and, if it needs one, the round's seats and strokes; screens never know which is on. Every worst name is one a guest can type (`cleanName`).
 - **Turning one on:** `EXPO_PUBLIC_FAKE_DATA=worst` when Metro or a build starts, or Fake data in the dev panel, which starts a new visit and a new round. The panel's pick is kept across reloads; the variable wins over it. Both live in the fake backend, so a build with a real one has neither.
+
+### Worst-case pass: round and results (2026-12-29)
+
+- **One line that must fit is drawn smaller, not cut:** `FitLine` holds the winner's headline, the live label and the scorecards' headline, on both platforms.
+- **Text grows with the phone's text size to at most 1.2** (`maxFontScale`) unless a text sets its own cap. Chart axes, chart labels, "TOT" and the shared scorecards don't grow.
+- **Names in a right-to-left script** stand on the left as every name does, and are isolated inside a sentence (`copy/isolate.ts`) so the words and numbers around them keep their order.
+- **A leaderboard with nobody else on it claims no win:** "First group here", "in the last 30 days". One that failed to load says so and offers Try again.
+- **An initial the ball font can't draw** (Arabic, emoji) gives the ball the venue's logo.
