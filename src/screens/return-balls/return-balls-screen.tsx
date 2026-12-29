@@ -50,9 +50,7 @@ export function ReturnBallsScreen({
   const toast = useToast();
   const playAnother = useCallback(async () => {
     const result = await onPlayAnother?.();
-    if (result?.ok === false && result.reason === 'unreachable') {
-      toast.show(copy.error.unreachable);
-    }
+    if (result?.ok === false) toast.show(copy.error.unreachable);
   }, [copy.error.unreachable, onPlayAnother, toast]);
 
   const openAtStart = useRef(!game.ballsReturned);
@@ -102,7 +100,7 @@ export function ReturnBallsScreen({
                 </View>
               ))}
             </View>
-            <TitleBlock title={view.title} titleVariant="titleSmall" line={view.line} />
+            <TitleBlock title={view.title} titleVariant="titleSmall" line={view.line} noLoneWord />
             {view.playAnother ? (
               <PrimaryButton
                 label={copy.returnBalls.dayPass.playAnother}

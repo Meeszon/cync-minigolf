@@ -59,7 +59,7 @@ At a day-pass venue (PAR; issue #23, decided in #6, the prototype's pick B; owne
   gets there through Home. No banners or prompts.
 - **Done for today has no button:** the desk checking the balls in ends the day, and the phone goes
   to Join as on any venue.
-- **Can't reach the round:** the toast "Couldn't reach the round. Check your connection and try
+- **Can't reach the round, or the next round is refused:** the toast "Couldn't reach the round. Check your connection and try
   again." 16 over the nav; nothing moves. A phone following by itself tries again when the
   connection is back.
 - The page keeps showing this round's balls while it glides out (the store has already moved on).

@@ -143,7 +143,8 @@ still fits.
 ## Room
 
 Three steps and four fit 375 × 600, 360 × 640 and 320 × 568 without scrolling. On a much shorter
-screen the page scrolls.
+screen the page scrolls. Under 300 wide (a phone zoomed to 150%) the words wrap and the list takes the
+height it needs.
 
 ## Safari's bars
 
