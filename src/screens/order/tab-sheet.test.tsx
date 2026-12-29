@@ -20,7 +20,7 @@ async function openTab() {
   await act(async () => {
     await state.addCard({
       number: '4242 4242 4242 4242',
-      expires: '08/28',
+      expires: '08/98',
       cvc: '123',
       zip: '10001',
     });

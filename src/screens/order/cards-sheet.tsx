@@ -26,7 +26,7 @@ export function CardsSheet({ open, onClose }: { open: boolean; onClose: () => vo
   const tabOpen = useOrder((s) => s.tab !== null);
   const title = tabOpen ? copy.payWith : copy.openOn;
   const { visit } = useOutOfSight(open, theme.motion.sheet.out);
-  const { lift, cardHeight } = useSheetLift();
+  const { lift, cardHeight, isUnderKeyboard } = useSheetLift();
   const [busy, setBusy] = useState(false);
   const close = () => {
     if (busy) return;
@@ -43,6 +43,9 @@ export function CardsSheet({ open, onClose }: { open: boolean; onClose: () => vo
         onBusy={setBusy}
         onClose={close}
         cardHeight={cardHeight}
+        onFilled={() => {
+          if (isUnderKeyboard()) Keyboard.dismiss();
+        }}
       />
     </Sheet>
   );
@@ -55,9 +58,11 @@ interface CardStepsProps {
   onBusy: (busy: boolean) => void;
   onClose: () => void;
   cardHeight: SharedValue<number>;
+  onFilled: () => void;
 }
 
-function CardSteps({ title, open, busy, onBusy, onClose, cardHeight }: CardStepsProps) {
+function CardSteps(props: CardStepsProps) {
+  const { title, open, busy, onBusy, onClose, cardHeight, onFilled } = props;
   const copy = useCopy();
   const theme = useTheme();
   const cards = useOrder((s) => s.cards);
@@ -99,7 +104,7 @@ function CardSteps({ title, open, busy, onBusy, onClose, cardHeight }: CardSteps
       cardHeight={cardHeight}
     >
       {adding ? (
-        <CardForm open={open} busy={busy} onAdd={add} onBack={back} />
+        <CardForm open={open} busy={busy} onAdd={add} onFilled={onFilled} onBack={back} />
       ) : (
         <SheetStack title={title}>
           <SheetBox rows>

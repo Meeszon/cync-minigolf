@@ -19,5 +19,6 @@ export function useSheetLift() {
   const lift = useDerivedValue(() =>
     Math.max(0, Math.min(keyboard.get() + gap, room - cardHeight.get())),
   );
-  return { lift, cardHeight };
+  const isUnderKeyboard = () => keyboard.get() + gap > room - cardHeight.get();
+  return { lift, cardHeight, isUnderKeyboard };
 }

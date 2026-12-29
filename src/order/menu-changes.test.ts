@@ -6,7 +6,7 @@ import { ORDER_KEY, createOrderStore } from './order-store';
 import type { Menu, OrderService } from './types';
 
 const NOW = 1_000_000;
-const visa = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
+const visa = { number: '4242 4242 4242 4242', expires: '08/98', cvc: '123', zip: '10001' };
 const SNACKS = FAKE_MENU.filter((category) => category.id === 'snacks');
 const bar = createFakeOrderService({ redeemCoupon: async () => ({ ok: true }) }).service;
 
@@ -45,6 +45,16 @@ describe('a menu that changes', () => {
     expect(store.getState().menu).toEqual([]);
     await store.getState().loadMenu();
     expect(store.getState()).toMatchObject({ menu: FAKE_MENU, category: 'drinks' });
+  });
+
+  it('opens on the first category once the picked one is gone', async () => {
+    const menu = jest.fn(async (): Promise<Menu> => SNACKS);
+    menu.mockResolvedValueOnce([]);
+    const store = storeWith(menu);
+    await store.ready;
+    store.getState().setCategory('sweets');
+    await store.getState().loadMenu();
+    expect(store.getState().category).toBe('snacks');
   });
 
   it('keeps the tab as it was bought and drops only the cart lines gone from it', async () => {

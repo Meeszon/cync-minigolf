@@ -22,19 +22,22 @@ export function formatExpiry(text: string): string {
   return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
 }
 
-export const isExpiry = (text: string): boolean => /^(0[1-9]|1[0-2])\/\d{2}$/.test(text);
+export function isExpiry(text: string, now = Date.now()): boolean {
+  const [, month, year] = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(text) ?? [];
+  return month !== undefined && new Date(2000 + Number(year), Number(month)).getTime() > now;
+}
 
-export const isCompleteCard = (entry: CardEntry): boolean =>
+const isCompleteButExpiry = (entry: CardEntry): boolean =>
   digitsOf(entry.number).length === 16 &&
-  isExpiry(formatExpiry(entry.expires)) &&
   /^\d{3}$/.test(entry.cvc.trim()) &&
   /^\d{5}$/.test(entry.zip.trim());
 
+export const isCompleteCard = (entry: CardEntry): boolean =>
+  isCompleteButExpiry(entry) && isExpiry(formatExpiry(entry.expires));
+
 export function isOnlyExpiryWrong(entry: CardEntry): boolean {
   const expires = formatExpiry(entry.expires);
-  return (
-    expires.length === 5 && !isExpiry(expires) && isCompleteCard({ ...entry, expires: '01/30' })
-  );
+  return expires.length === 5 && !isExpiry(expires) && isCompleteButExpiry(entry);
 }
 
 // Only these leave the entry: the full number and CVC go no further.

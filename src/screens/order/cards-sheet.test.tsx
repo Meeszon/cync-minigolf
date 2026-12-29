@@ -59,7 +59,7 @@ describe('CardsSheet', () => {
     const onClose = jest.fn();
     await render(<CardsSheet open onClose={onClose} />, { wrapper: providersFor() });
     await act(async () =>
-      fillCard({ number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' }),
+      fillCard({ number: '4242 4242 4242 4242', expires: '08/98', cvc: '123', zip: '10001' }),
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Add card' }));
     expect(screen.getByLabelText('Adding your card')).toBeOnTheScreen();
