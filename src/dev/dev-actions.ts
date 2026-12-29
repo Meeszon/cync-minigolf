@@ -1,12 +1,11 @@
 import { router } from 'expo-router';
 
 import { gameState, type CourseId } from '@/domain';
-
 import { roundStore } from '@/round/app-round';
 import type { HoleCount, SensorEvent } from '@/round/simulator';
 import { useVenueStore } from '@/venue/venue-store';
 
-import { simulatorControls } from './fake-controls';
+import { dataControls, simulatorControls } from './fake-controls';
 import { namesToFill, seatToTake, type StripScreen } from './strip-plan';
 import { courseTee, liveStrokes } from './turn-controls';
 
@@ -134,7 +133,9 @@ export async function skipToRound(): Promise<boolean> {
   if (!claimedBall && !(await store().claimBall(ball)).ok) return false;
   const player = store().game?.players.find((p) => p.ball === ball);
   if (player && !player.named) {
-    const name = namesToFill(store().game?.players ?? []).find((n) => n.ball === ball)?.name;
+    const name =
+      dataControls.current().yourName ??
+      namesToFill(store().game?.players ?? []).find((n) => n.ball === ball)?.name;
     if (name) await store().nameBall(ball, name);
   }
   await store().setEnteredRound(true);

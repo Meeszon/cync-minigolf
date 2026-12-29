@@ -3,7 +3,7 @@ import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 import { PAR_CODE } from '../join-code';
-import { OUTPUT_DIR } from './sweep-options';
+import { OUTPUT_DIR, SWEEP_DATA } from './sweep-options';
 
 const port = Number(process.env.SWEEP_PORT ?? 8094);
 const url = `http://localhost:${port}`;
@@ -34,7 +34,8 @@ export default defineConfig({
     cwd: path.resolve(__dirname, '../..'),
     url,
     env: {
-      EXPO_PUBLIC_SIM_SPEED: '20',
+      EXPO_PUBLIC_FAKE_DATA: SWEEP_DATA,
+      EXPO_PUBLIC_SIM_SPEED: SWEEP_DATA === 'one' ? '5' : '20',
       EXPO_PUBLIC_SIM_SEED: '7',
       EXPO_PUBLIC_SIM_JOIN_CODE: PAR_CODE,
     },

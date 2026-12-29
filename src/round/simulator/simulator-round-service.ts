@@ -1,5 +1,5 @@
 import type { FakeNetwork } from '@/backend/fake-network';
-import type { BallId, CouponId } from '@/domain';
+import type { BallId, CouponId, Course, ScoreField } from '@/domain';
 
 import { RECONNECT, backoffDelay } from '../backoff';
 import type {
@@ -18,6 +18,7 @@ export interface SimulatedLink {
   network?: FakeNetwork;
   scheduler?: Scheduler;
   random?: () => number;
+  field?: (course: Course, seed: number) => ScoreField;
 }
 
 export class SimulatorRoundService implements RoundService {
@@ -65,7 +66,7 @@ export class SimulatorRoundService implements RoundService {
 
   private session(sim: Simulation, phone: PhoneId): RoundSession {
     const simulator = this.simulator;
-    const { network, scheduler = systemScheduler, random } = this.link;
+    const { network, scheduler = systemScheduler, random, field = simulatedField } = this.link;
     const mine = new Map<RoundListener, RoundListener>();
     let up = true;
     let tries = 0;
@@ -171,9 +172,7 @@ export class SimulatorRoundService implements RoundService {
         }),
       scoreField: (id) => {
         const course = sim.round.courses?.find((c) => c.id === id) ?? sim.round.course;
-        return Promise.resolve(
-          simulator.sim === sim && up ? simulatedField(course, sim.seed) : null,
-        );
+        return Promise.resolve(simulator.sim === sim && up ? field(course, sim.seed) : null);
       },
       nextRound: () => {
         if (!up) return Promise.resolve({ ok: false, reason: 'unreachable' });

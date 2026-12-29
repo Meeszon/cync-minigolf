@@ -15,7 +15,21 @@ const NAMES = (
   'Kai Nina Luca Elif Ben'
 ).split(' ');
 
-const HISTORY = {
+type Range = readonly [number, number];
+
+interface HistoryShape {
+  names: readonly string[];
+  roundsWeekday: Range;
+  roundsWeekend: Range;
+  players: readonly Range[];
+  open: Range;
+  vsPar: { mean: number; spread: number; best: number; worst: number };
+  harderPerCourse: number;
+  holesInOne: readonly Range[];
+}
+
+const DEMO: HistoryShape = {
+  names: NAMES,
   roundsWeekday: [7, 14],
   roundsWeekend: [14, 22],
   players: [
@@ -33,37 +47,53 @@ const HISTORY = {
     [1, 13],
     [2, 2],
   ],
-} as const;
+};
 
 const HOUR_MS = 60 * 60 * 1000;
 
+export type VenueHistory = (
+  venueId: string,
+  courses: readonly CourseId[],
+  now: number,
+) => FinishedRound[];
+
 interface FakeStatsSetup {
   courses: (venueId: string) => readonly CourseId[];
+  history?: (...of: Parameters<VenueHistory>) => FinishedRound[] | Promise<FinishedRound[]>;
   network?: FakeNetwork;
 }
 
-export function createFakeStatsService({ courses, network }: FakeStatsSetup): StatsService {
+export function createFakeStatsService({
+  courses,
+  history = demoHistory,
+  network,
+}: FakeStatsSetup): StatsService {
   return {
-    venueHistory: (venueId, now) =>
-      isOffline(network)
-        ? unanswered()
-        : Promise.resolve(venueHistory(venueId, courses(venueId), now)),
+    venueHistory: async (venueId, now) =>
+      isOffline(network) ? unanswered() : history(venueId, courses(venueId), now),
   };
 }
 
-function venueHistory(venueId: string, courses: readonly CourseId[], now: number): FinishedRound[] {
-  const rounds: FinishedRound[] = [];
-  for (let back = HISTORY_DAYS - 1; back >= 0; back--) {
-    const day = daysBefore(now, back);
-    const ofDay = courses.length
-      ? courses.flatMap((course, i) => dayOfRounds(venueId, day, { id: course, i, of: courses }))
-      : dayOfRounds(venueId, day);
-    rounds.push(...ofDay.filter((r) => r.endedAt <= now).sort((a, b) => a.endedAt - b.endedAt));
-  }
-  return rounds;
-}
+export const generatedHistory =
+  (shape: HistoryShape): VenueHistory =>
+  (venueId, courses, now) => {
+    const rounds: FinishedRound[] = [];
+    for (let back = HISTORY_DAYS - 1; back >= 0; back--) {
+      const day = daysBefore(now, back);
+      const ofDay = courses.length
+        ? courses.flatMap((course, i) =>
+            dayOfRounds(shape, venueId, day, { id: course, i, of: courses }),
+          )
+        : dayOfRounds(shape, venueId, day);
+      rounds.push(...ofDay.filter((r) => r.endedAt <= now).sort((a, b) => a.endedAt - b.endedAt));
+    }
+    return rounds;
+  };
+
+export const demoHistory = generatedHistory(DEMO);
 
 function dayOfRounds(
+  shape: HistoryShape,
   venueId: string,
   day: number,
   course?: { id: CourseId; i: number; of: readonly CourseId[] },
@@ -73,37 +103,37 @@ function dayOfRounds(
   const key = `${venue}:${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
   const random = createRandom(fnv1a(key));
   const weekend = date.getDay() === 0 || date.getDay() === 6;
-  const [few, many] = weekend ? HISTORY.roundsWeekend : HISTORY.roundsWeekday;
+  const [few, many] = weekend ? shape.roundsWeekend : shape.roundsWeekday;
   const n = course?.of.length ?? 1;
   const share = course ? (2 * (n - course.i)) / (n * (n + 1)) : 1;
-  const [opens, closes] = HISTORY.open;
+  const [opens, closes] = shape.open;
   const ends = Array.from({ length: Math.max(1, Math.round(random.int(few, many) * share)) }, () =>
     Math.round(day + random.between(opens, closes) * HOUR_MS),
   ).sort((a, b) => a - b);
-  const harder = (course?.i ?? 0) * HISTORY.harderPerCourse;
+  const harder = (course?.i ?? 0) * shape.harderPerCourse;
   return ends.map((endedAt, i) => ({
     id: `${key}#${i}`,
     endedAt,
     ...(course && { courseId: course.id }),
-    players: group(random, harder),
+    players: group(shape, random, harder),
   }));
 }
 
-function group(random: Random, harder: number): FinishedPlayer[] {
-  const size = random.weighted(HISTORY.players);
+function group(shape: HistoryShape, random: Random, harder: number): FinishedPlayer[] {
+  const size = random.weighted(shape.players);
   const colors = random.shuffle(ballColors).slice(0, size);
-  const names = random.shuffle(NAMES).slice(0, size);
+  const names = random.shuffle(shape.names).slice(0, size);
   return colors.map((color, i) => ({
     name: names[i],
     color: color.name,
-    vsPar: vsParOf(random, harder),
-    holesInOne: random.weighted(HISTORY.holesInOne),
+    vsPar: vsParOf(shape, random, harder),
+    holesInOne: random.weighted(shape.holesInOne),
   }));
 }
 
-function vsParOf(random: Random, harder: number): number {
-  const { spread, best, worst } = HISTORY.vsPar;
-  const mean = HISTORY.vsPar.mean + harder;
+function vsParOf(shape: HistoryShape, random: Random, harder: number): number {
+  const { spread, best, worst } = shape.vsPar;
+  const mean = shape.vsPar.mean + harder;
   const boxMuller =
     Math.sqrt(-2 * Math.log(1 - random.next())) * Math.cos(2 * Math.PI * random.next());
   return Math.min(worst, Math.max(best, Math.round(mean + spread * boxMuller)));

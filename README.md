@@ -60,6 +60,8 @@ npm run web        # the same, opened in the browser
 | `npm run e2e:web`   | Playwright on the web build                                |
 | `npm run sweep`     | A picture and the text of every screen, in `sweep-output/` |
 
+`SWEEP_DATA=worst` (or `empty`, `one`) before the sweep walks the app on that fake data, into `sweep-output/<data>/`. `EXPO_PUBLIC_FAKE_DATA=worst` does the same for `npm start`, `npm run demo` or a build; on the phone, the dev panel's Fake data row switches it.
+
 CI runs the checks, a web export and the Playwright tests on every push.
 
 Tap Ins uses paid fonts that are not in the repo; without them it falls back to free ones. See [assets/fonts/README.md](assets/fonts/README.md).

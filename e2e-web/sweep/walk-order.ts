@@ -3,6 +3,7 @@ import type { Locator } from '@playwright/test';
 import { expect } from '../app-test';
 import { closeOrderHelp } from '../order-help';
 import { tap } from '../tap';
+import { SWEEP_DATA } from './sweep-options';
 import type { Walk } from './walk';
 
 const CARD = [
@@ -18,12 +19,24 @@ export async function orderAndCheckout({ app, shot, button }: Walk) {
   const order = app.getByTestId('order-screen');
   await tap(app.getByTestId('round-screen').getByRole('tab', { name: /^Order food and drinks/ }));
   await expect(order).toBeVisible();
-  await closeOrderHelp(order);
+  if (SWEEP_DATA === 'demo') await closeOrderHelp(order);
   await shot('order');
-  const add = order.getByRole('button', { name: /^Add / }).first();
-  await tap(add);
-  await tap(add);
+  const adds = order.getByRole('button', { name: /^Add / });
+  if ((await adds.count()) === 0) {
+    await tap(order.getByTestId('nav-centre'));
+    return;
+  }
+  await tap(adds.first());
+  if (SWEEP_DATA === 'one') await shot('order-added-one');
+  await tap(adds.first());
   await shot('order-added');
+  if (SWEEP_DATA === 'worst') {
+    for (const i of [1, 2, 3]) {
+      await adds.nth(i).evaluate((button) => button.scrollIntoView({ block: 'center' }));
+      await tap(adds.nth(i));
+    }
+    await shot('order-added-more');
+  }
   await tap(order.getByRole('button', { name: /^View order/ }));
   await shot('your-order');
   await tap(app.getByTestId('order-place'));

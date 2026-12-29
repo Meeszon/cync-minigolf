@@ -133,6 +133,7 @@ Cross-screen page state: which page is up, glides between pages, leaving a round
 
 - `src/dev/dev-tools.tsx`: the one entry (`DevTools`, rendered in `app/_layout.tsx`); a lint rule keeps product files from importing `src/dev/`. Holds the dev panel and dev strip, in their own plain look (`dev-ui.tsx`).
 - Simulator: `src/round/simulator/` (`simulator.ts` core, `simulator-round-service.ts` as the app's `RoundService`, `simulator-controls.ts` for the dev tools, `desk-round.ts` for the round that is always open, `create-simulator.ts`).
+- Fake data sets: `src/backend/fake-data/` (`demo`, `worst`, `empty`, `one`), picked with `EXPO_PUBLIC_FAKE_DATA` or the dev panel's Fake data row (DECISIONS: Fake data sets for breaking the UI).
 
 ## To build
 

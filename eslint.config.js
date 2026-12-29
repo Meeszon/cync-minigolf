@@ -11,6 +11,8 @@ const noDevTools = {
 const onlyTheSeam = {
   group: [
     '@/backend/fake-backend',
+    '@/backend/fake-data',
+    '@/backend/fake-data/*',
     '@/backend/fake-network',
     '@/backend/dev-controls',
     '@/round/simulator',
@@ -55,11 +57,11 @@ const oneCanvasHome = {
 const MAX_LINES = 300;
 const longFilesNotYetSplit = {
   'src/domain/game-state.test.ts': 897,
-  'src/round/simulator/simulator.ts': 560,
+  'src/round/simulator/simulator.ts': 554,
   'src/order/order-store.test.ts': 471,
   'src/components/scores/score-grid.tsx': 426,
   'src/round/simulator/simulator-controls.test.ts': 444,
-  'src/dev/dev-panel.tsx': 435,
+  'src/dev/dev-panel.tsx': 400,
   'src/dev/strip-actions.tsx': 393,
   'src/round/round-store.test.ts': 376,
   'src/domain/game-state.ts': 362,

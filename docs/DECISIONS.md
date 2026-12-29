@@ -858,3 +858,8 @@ Decided after the owner played the whole app through; built ticket by ticket on 
 - **Same rules as the buttons:** letting go calls the handler of the tab or back button. If that does not leave the page within 120 ms (a name still being sent, an order being placed), the content comes back. Off while the hole picker is open, during a hole in one or its coupon, while Join is typing, busy or accepted, under Order's sheets and scanner, and on Return balls while Order or Stats is over it.
 - **Scrolling goes first:** the finger must move 12 sideways before it moves 10 up or down. Scores with 5 or more players turns only with its grid at the start; on the web it does not turn by swipe then, because the browser takes every sideways move there.
 - **Not a pager:** the pages are a route, a layer and a state inside the round, so a pager would mean rebuilding the navigation.
+
+### Fake data sets for breaking the UI (2026-12-29)
+
+- **Four sets behind the fakes:** `demo` (the default), `worst`, `empty` and `one` (`src/backend/fake-data/`). A set holds the menu, the venue's history, the leaderboard's field and, if it needs one, the round's seats and strokes; screens never know which is on. Every worst name is one a guest can type (`cleanName`).
+- **Turning one on:** `EXPO_PUBLIC_FAKE_DATA=worst` when Metro or a build starts, or Fake data in the dev panel, which starts a new visit and a new round. The panel's pick is kept across reloads; the variable wins over it. Both live in the fake backend, so a build with a real one has neither.
