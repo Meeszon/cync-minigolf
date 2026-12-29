@@ -58,7 +58,8 @@ the primary button:
   a field is empty and not being typed in, then the tag (Lexend 500 14/20, 85%; "You" on your own
   field, "Joined" / "Joining" on a friend's row). Fills: a friend's row and a field with a name
   in it white 10%; an empty field black 16%; the field being typed in black 24% with a 1.5 px
-  white 60% inset ring (nothing of the light fill shows through). It scrolls if it has to.
+  white 60% inset ring (nothing of the light fill shows through). It holds still when
+  all rows fit, and scrolls only when they do not (an iPhone SE with six).
 - **Back to the round** (`PrimaryButton`, 56 tall) 24 in from each side, 16 above the safe area
   (artboard y 738).
 - No bottom nav.
