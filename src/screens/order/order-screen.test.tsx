@@ -24,12 +24,15 @@ jest.mock('@react-native-masked-view/masked-view', () => {
   };
 });
 jest.mock('./table-scanner', () => ({ TableScanner: () => null }));
-jest.mock('./order-sheets', () => ({ OrderSheets: () => null }));
+jest.mock('./order-sheets', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { OrderSheets: ({ sheet }: { sheet: string | null }) => <Text>{`Sheet: ${sheet}`}</Text> };
+});
 // Endless motion never settles under Jest.
 jest.mock('./spinner', () => ({ Spinner: () => null }));
 
 const bar: ReturnType<typeof testOrderStore> = jest.requireMock('@/order/app-order').bar;
-const VISA = { number: '4242 4242 4242 4242', expires: '08/28', cvc: '123', zip: '10001' };
+const VISA = { number: '4242 4242 4242 4242', expires: '08/98', cvc: '123', zip: '10001' };
 
 async function open() {
   await bar.store.ready;
@@ -101,6 +104,35 @@ describe('OrderScreen', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
     expect(again).toHaveBeenCalledTimes(1);
     await act(async () => bar.store.setState({ menu, loadMenu }));
+  });
+
+  it.each([
+    ['empty', { menu: [], menuFailed: false }],
+    ['not loaded', { menu: null, menuFailed: true }],
+  ])('keeps the open tab in reach while the menu is %s', async (_, without) => {
+    await open();
+    const { menu, loadMenu } = bar.store.getState();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add Coca-Cola' }));
+    await act(async () => {
+      const placed = bar.store.getState().place();
+      bar.placed({ ok: true, id: 'o1', at: 0 });
+      await placed;
+      bar.store.getState().setRound({ hole: 4 });
+      bar.store.setState({ ...without, loadMenu: jest.fn() });
+    });
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Your tab, $3.78 so far' }));
+    expect(screen.getByText('Sheet: tab')).toBeOnTheScreen();
+    await act(async () => bar.store.setState({ menu, loadMenu, menuFailed: false }));
+  });
+
+  it('has no tabs with one category', async () => {
+    await open();
+    const { menu } = bar.store.getState();
+    await act(async () => bar.store.setState({ menu: menu!.slice(0, 1) }));
+    expect(screen.getByRole('button', { name: 'Add Coca-Cola' })).toBeOnTheScreen();
+    expect(screen.queryByRole('tab', { name: 'Drinks' })).toBeNull();
+    await act(async () => bar.store.setState({ menu }));
   });
 
   it('stops adding at 99 of one item', async () => {

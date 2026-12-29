@@ -1,7 +1,5 @@
-import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { useShallow } from 'zustand/react/shallow';
 
 import { useBottomNavSpace } from '@/components/nav/bottom-nav';
 import { useHeaderBottom } from '@/components/screen/screen-header';
@@ -20,9 +18,9 @@ import { MenuMask } from './menu-mask';
 import { menuLayout } from './order-menu-layout';
 import { OrderPill } from './order-pill';
 import { OrderStatus } from './order-status';
-import { statusView, type StatusTile } from './order-view';
+import type { StatusTile } from './order-view';
 import { useMenuScroll } from './use-menu-scroll';
-import { useKept } from './use-kept';
+import { useStatus } from './use-status';
 import { useTicketMotion } from './use-ticket-motion';
 
 interface OrderMenuProps {
@@ -36,20 +34,13 @@ export function OrderMenu({ away, covered, onOpen, onReview }: OrderMenuProps) {
   const theme = useTheme();
   const headerBottom = useHeaderBottom();
   const navSpace = useBottomNavSpace();
-  const { tab, paid, table, round, category, setCategory } = useOrder(
-    useShallow(({ tab, paid, table, round, category, setCategory }) => ({
-      tab,
-      paid,
-      table,
-      round,
-      category,
-      setCategory,
-    })),
-  );
+  const tabOpen = useOrder((s) => s.tab !== null);
+  const category = useOrder((s) => s.category);
+  const setCategory = useOrder((s) => s.setCategory);
   const menu = useOrder(menuOf);
-  const status = useMemo(() => statusView({ tab, paid, table, round }), [tab, paid, table, round]);
-  // A status that enters under a sheet can stay unpainted on iOS until the next touch.
-  const shownStatus = useKept(status, !covered);
+  const hasTabs = menu.length > 1;
+  const tabsHeight = hasTabs ? SEGMENTS.height : 0;
+  const status = useStatus(covered);
   const money = useOrder(cartMoney);
   const coupons = useOrder((s) => s.coupons.length);
   const colorName = useOrder((s) => s.coupons[0]?.colorName);
@@ -67,7 +58,7 @@ export function OrderMenu({ away, covered, onOpen, onReview }: OrderMenuProps) {
     strength,
     lift,
     leave,
-  } = useMenuScroll(ticket.open);
+  } = useMenuScroll(ticket.open, tabsHeight);
   const { nav, segments } = menuLayout;
   const inset = theme.layout.screenInset;
 
@@ -88,9 +79,11 @@ export function OrderMenu({ away, covered, onOpen, onReview }: OrderMenuProps) {
         style={styles.fill}
       >
         {/* In the content, so they scroll natively until they stick; first, for VoiceOver. */}
-        <Animated.View style={[styles.tabs, { left: inset, right: inset }, tabsStyle]}>
-          <CategoryTabs menu={menu} active={category} onPick={pick} />
-        </Animated.View>
+        {hasTabs ? (
+          <Animated.View style={[styles.tabs, { left: inset, right: inset }, tabsStyle]}>
+            <CategoryTabs menu={menu} active={category} onPick={pick} />
+          </Animated.View>
+        ) : null}
         <MenuMask
           edges={{
             topGone: headerBottom,
@@ -100,11 +93,12 @@ export function OrderMenu({ away, covered, onOpen, onReview }: OrderMenuProps) {
           }}
           scrollY={scrollY}
           tabsTop={tabsTop}
+          tabsHeight={tabsHeight}
           strength={strength}
         >
           <View style={{ paddingTop: contentTop, paddingHorizontal: inset }}>
             <View onLayout={onStatusLayout}>
-              <OrderStatus view={shownStatus} onOpen={onOpen} />
+              <OrderStatus view={status} onOpen={onOpen} />
             </View>
             <CouponTicket
               shown={coupons > 0}
@@ -113,13 +107,16 @@ export function OrderMenu({ away, covered, onOpen, onReview }: OrderMenuProps) {
               coupons={coupons}
               freeItems={money.freeItems}
             />
-            <View style={{ height: segments.above + SEGMENTS.height }} />
+            <View style={{ height: segments.above + tabsHeight }} />
             <View
-              style={{
-                minHeight: listsMinHeight,
-                paddingTop: segments.below,
-                paddingBottom: navSpace + nav.listEnd,
-              }}
+              style={[
+                clippedBelow,
+                {
+                  minHeight: listsMinHeight,
+                  paddingTop: hasTabs ? segments.below : 0,
+                  paddingBottom: navSpace + nav.listEnd,
+                },
+              ]}
             >
               <ItemLists menu={menu} active={category} lift={lift} />
             </View>
@@ -128,10 +125,13 @@ export function OrderMenu({ away, covered, onOpen, onReview }: OrderMenuProps) {
         {/* Takes the taps masked cards would still get; in the content, so a drag here scrolls. */}
         <Animated.View style={[styles.underHeader, { height: headerBottom }, underHeaderStyle]} />
       </Animated.ScrollView>
-      <OrderPill money={money} tabOpen={tab !== null} onPress={onReview} />
+      <OrderPill money={money} tabOpen={tabOpen} onPress={onReview} />
     </>
   );
 }
+
+// In a browser the lists put away would still add their length to the scroll.
+const clippedBelow = Platform.OS === 'web' ? ({ overflowY: 'clip' } as ViewStyle) : null;
 
 const styles = StyleSheet.create({
   fill: {

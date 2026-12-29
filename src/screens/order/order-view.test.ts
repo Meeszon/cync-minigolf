@@ -82,6 +82,21 @@ describe('statusView', () => {
   });
 });
 
+describe('a tab that costs nothing', () => {
+  const money = { subtotal: 400, discount: 400, tax: 0, total: 0 };
+
+  it('has nothing to pay, open or closed', () => {
+    const open = statusView({
+      ...inRound,
+      tab: tab(order({ delivered: true, money })),
+      paid: null,
+    });
+    expect(open.line).toBe('Nothing to pay so far.');
+    expect(open.tile?.label).toBe('Your tab, nothing to pay so far');
+    expect(statusView({ ...inRound, tab: null, paid: 0 }).line).toBe('Thank you! Nothing to pay.');
+  });
+});
+
 describe('pillView', () => {
   it('views the order, or adds to an open tab', () => {
     expect(pillView({ count: 1, subtotal: 350, discount: 0 }, false)).toEqual({

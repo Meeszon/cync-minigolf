@@ -44,19 +44,25 @@ export function statusView(state: Where & Pick<OrderState, 'tab' | 'paid'>): Sta
       : {
           key: 'closed',
           title: copy.status.closed,
-          line: copy.status.paid(formatMoney(paid)),
+          line: paid === 0 ? copy.status.paidNothing : copy.status.paid(formatMoney(paid)),
           ...still,
         };
   }
   const latest = tab.orders[tab.orders.length - 1];
   if (latest.delivered) {
-    const soFar = formatMoney(tabMoney(tab).total);
+    const { total } = tabMoney(tab);
+    const free = total === 0;
+    const soFar = formatMoney(total);
     return {
       key: 'open',
       title: copy.status.open,
       shimmer: null,
-      line: copy.status.soFar(soFar),
-      tile: { opens: 'tab', label: copy.status.tab(soFar), picture: null },
+      line: free ? copy.status.nothingSoFar : copy.status.soFar(soFar),
+      tile: {
+        opens: 'tab',
+        label: free ? copy.status.freeTab : copy.status.tab(soFar),
+        picture: null,
+      },
     };
   }
   const count = countOf(latest.lines);

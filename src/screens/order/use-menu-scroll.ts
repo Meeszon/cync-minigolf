@@ -11,7 +11,6 @@ import Animated, {
 import { scheduleOnUI } from 'react-native-worklets';
 
 import { useHeaderBottom } from '@/components/screen/screen-header';
-import { SEGMENTS } from '@/components/segmented-tabs';
 import type { MenuCategoryId } from '@/order/types';
 
 import { backToTabs, fadeStrength, tabsAt } from './menu-scroll';
@@ -23,7 +22,7 @@ export interface Lift {
   by: number;
 }
 
-export function useMenuScroll(couponOpen: SharedValue<number>) {
+export function useMenuScroll(couponOpen: SharedValue<number>, tabsHeight: number) {
   const headerBottom = useHeaderBottom();
   const window = useWindowDimensions();
   const { belowHeader, status, segments, sticky } = menuLayout;
@@ -69,7 +68,7 @@ export function useMenuScroll(couponOpen: SharedValue<number>) {
     onScroll,
     scrollY: y,
     contentTop,
-    listsMinHeight: window.height - stuck - SEGMENTS.height,
+    listsMinHeight: window.height - stuck - tabsHeight,
     tabsTop,
     tabsStyle,
     underHeaderStyle,

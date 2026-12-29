@@ -5,7 +5,6 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { maskGradient, paintMask } from '@/components/css-mask';
 import type { Edges } from '@/components/edge-fade';
-import { SEGMENTS } from '@/components/segmented-tabs';
 
 import { menuMaskStops } from './fade-stops';
 import { menuLayout } from './order-menu-layout';
@@ -17,11 +16,19 @@ interface MenuMaskProps {
   edges: Edges;
   scrollY: SharedValue<number>;
   tabsTop: SharedValue<number>;
+  tabsHeight: number;
   strength: SharedValue<number>;
   children: ReactNode;
 }
 
-export function MenuMask({ edges, scrollY, tabsTop, strength, children }: MenuMaskProps) {
+export function MenuMask({
+  edges,
+  scrollY,
+  tabsTop,
+  tabsHeight,
+  strength,
+  children,
+}: MenuMaskProps) {
   const { height } = useWindowDimensions();
   const node = useRef<ComponentRef<typeof View>>(null);
   const { topGone, topFull, bottomGone, bottomFull } = edges;
@@ -34,13 +41,13 @@ export function MenuMask({ edges, scrollY, tabsTop, strength, children }: MenuMa
         tabsTop: top,
         strength: shows,
         aboveTabs: menuLayout.sticky.aboveTabs,
-        tabs: SEGMENTS.height,
+        tabs: tabsHeight,
         fade: menuLayout.sticky.fade,
         seam: SEAM,
       });
       paintMask(node.current, [{ image: maskGradient(180, stops) }]);
     },
-    [height, topGone, topFull, bottomGone, bottomFull],
+    [height, topGone, topFull, bottomGone, bottomFull, tabsHeight],
   );
   useAnimatedReaction(
     () => [scrollY.get(), tabsTop.get(), strength.get()] as const,
