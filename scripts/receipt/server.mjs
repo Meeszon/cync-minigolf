@@ -18,6 +18,7 @@ import {
 } from './demo-venues.ts';
 import licensedFonts from '../licensed-fonts.js';
 import { fillLinkPage } from './link-page.ts';
+import { addVariants } from './link-variants/add.mjs';
 import { lanHost, metroFinder } from './network.mjs';
 import { openPhoneLog } from './phone-log-file.mjs';
 import { bundlePages, consolePage, receiptPage } from './pages.mjs';
@@ -88,13 +89,14 @@ function publicFile(pathname) {
 // The receipt link page as a host serves it, sending on to Metro: Expo Go stands in for the App Clip.
 async function linkPage(metroPort, code) {
   const html = await readFile(new URL('join-link.html', PUBLIC), 'utf8');
-  return fillLinkPage(html, {
+  const page = fillLinkPage(html, {
     clip: expoGoUrl(metroPort),
     web: metroOrigin(metroPort),
     query: consoleQuery,
     venue: isCode(code) ? venueOfCode(code) : null,
     licensedFaces: [...licensedFiles.keys()],
   });
+  return addVariants(page);
 }
 
 function send(response, status, html, headers = {}) {
