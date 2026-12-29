@@ -63,6 +63,16 @@ export function usePickBallRoute(): RouteState<PickBallScreenProps> {
   return {
     kind: 'ready',
     glide,
-    props: { seats, players, group, claimBall, releaseBall, nameBall, onLeave, onJoin },
+    props: {
+      seats,
+      players,
+      group,
+      claimBall,
+      releaseBall,
+      nameBall,
+      backLeavesRound: backTo === 'leave',
+      onLeave,
+      onJoin,
+    },
   };
 }

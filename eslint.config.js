@@ -57,7 +57,7 @@ const longFilesNotYetSplit = {
   'src/domain/game-state.test.ts': 897,
   'src/round/simulator/simulator.ts': 560,
   'src/order/order-store.test.ts': 471,
-  'src/components/scores/score-grid.tsx': 451,
+  'src/components/scores/score-grid.tsx': 426,
   'src/round/simulator/simulator-controls.test.ts': 444,
   'src/dev/dev-panel.tsx': 435,
   'src/dev/strip-actions.tsx': 393,

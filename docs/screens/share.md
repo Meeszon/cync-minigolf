@@ -70,7 +70,8 @@ ink. Padding 22 / 18 / 16.
   parts glide in 80 ms later (260 ms, from 24): the title at 0.5 of the distance, the cards at 1,
   the dots and the button at 0.66. The first card is laid down as it comes: from 16 points lower,
   −2° and 97%, 420 ms after 80 ms (the out curve), nothing bouncy.
-- **Going back** (×): the same glide the other way; Results comes back as it was.
+- **Going back** (×, or on native a swipe from the left edge, where the cards don't take the finger):
+  the same glide the other way; Results comes back as it was.
 - **Swipe**: the cards follow the finger 1:1 (they take it after 6 points sideways; more up than
   across gives it up), rubber-band at both ends (35%). Letting go turns a card past a quarter step
   or at 0.35 points/ms, then settles on a spring (stiffness 170, damping 26) that keeps the flick's

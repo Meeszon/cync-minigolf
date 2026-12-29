@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCopy } from '@/copy';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
-import { GlideView, haptics } from '@/components/motion';
+import { EdgeBack, GlideView, haptics } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { Toast, useToast } from '@/components/toast';
@@ -124,44 +124,49 @@ export function ShareScreen({ view, photo, onPhoto, onClose }: ShareScreenProps)
           />
         }
       />
-      <View
-        style={[styles.stage, { top: headerBottom, bottom: ctaBottom + theme.layout.buttonHeight }]}
-      >
-        <CardCarousel
-          cards={[
-            <TotalsCard key="totals" view={view} paperRef={totalsPaper} />,
-            <HolesCard key="holes" view={view} paperRef={holesPaper} />,
-            <PhotoCard
-              key="photo"
-              view={view}
-              paperRef={photoPaper}
-              photo={photo}
-              reduceMotion={reduceMotion}
-            />,
+      <EdgeBack onBack={onClose} top={headerBottom}>
+        <View
+          style={[
+            styles.stage,
+            { top: headerBottom, bottom: ctaBottom + theme.layout.buttonHeight },
           ]}
-          reduceMotion={reduceMotion}
-          onShown={setShown}
-          onIndex={setIndex}
-          onCardTap={onCardTap}
+        >
+          <CardCarousel
+            cards={[
+              <TotalsCard key="totals" view={view} paperRef={totalsPaper} />,
+              <HolesCard key="holes" view={view} paperRef={holesPaper} />,
+              <PhotoCard
+                key="photo"
+                view={view}
+                paperRef={photoPaper}
+                photo={photo}
+                reduceMotion={reduceMotion}
+              />,
+            ]}
+            reduceMotion={reduceMotion}
+            onShown={setShown}
+            onIndex={setIndex}
+            onCardTap={onCardTap}
+          />
+        </View>
+        <Toast
+          message={toast.message}
+          bottom={ctaBottom + theme.layout.buttonHeight + theme.spacing.md}
         />
-      </View>
-      <Toast
-        message={toast.message}
-        bottom={ctaBottom + theme.layout.buttonHeight + theme.spacing.md}
-      />
-      <GlideView
-        k={0.66}
-        style={[
-          styles.cta,
-          { bottom: ctaBottom, left: theme.layout.screenInset, right: theme.layout.screenInset },
-        ]}
-      >
-        <PrimaryButton
-          label={needPhoto ? copy.share.addPhoto : copy.share.send}
-          onPress={() => void (needPhoto ? addPhoto() : send())}
-          testID="share-send"
-        />
-      </GlideView>
+        <GlideView
+          k={0.66}
+          style={[
+            styles.cta,
+            { bottom: ctaBottom, left: theme.layout.screenInset, right: theme.layout.screenInset },
+          ]}
+        >
+          <PrimaryButton
+            label={needPhoto ? copy.share.addPhoto : copy.share.send}
+            onPress={() => void (needPhoto ? addPhoto() : send())}
+            testID="share-send"
+          />
+        </GlideView>
+      </EdgeBack>
     </Screen>
   );
 }

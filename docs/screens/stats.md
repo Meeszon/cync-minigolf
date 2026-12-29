@@ -5,6 +5,7 @@ Every round finished at the venue today, this week or this month; at a venue wit
 ## Getting there
 
 - The Stats tab in Join's nav, after the round in Return balls' nav, and on Round not started (owner, 15 Dec: the right tab is Stats until the round starts). Once the round has started the nav's right tab is Scores.
+- A swipe to the right goes to the centre, as the nav's centre does (DECISIONS › Swiping between pages and back).
 - Only when the venue has Stats (`features.stats`, with the dev panel's override); otherwise the tab is not there and nothing opens it, and `/stats` typed in on web goes back to Join.
 - A route (`/stats`) that glides in from the right, where Stats sits in the nav, like the app's other pages (`glideStackOptions`); the screen under it glides out to the left. The nav keeps the look and place of the screen it came from with Stats lit, and holds still while the content glides: Join's ring (+), the ring with the flag after the round, or the round's with the hole number before it starts (`pageCentre`). The centre leads back (the glide reversed); over the round, to the hole. Stats stays lit if the round starts meanwhile.
 - Order opens over Stats from the nav, as over any screen (`useOrderCover`).

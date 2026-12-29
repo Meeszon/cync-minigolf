@@ -7,6 +7,7 @@ import { useBallArt } from '@/components/ball';
 import type { BallDialHandle } from '@/components/dial/ball-dial';
 import { GlideView, SideGlideView } from '@/components/motion';
 import { BottomNav } from '@/components/nav/bottom-nav';
+import { NavSwipe } from '@/components/nav/nav-swipe';
 import { ScoreGrid } from '@/components/scores/score-grid';
 import { scoresView } from '@/components/scores/scores-view';
 import { Screen } from '@/components/screen/screen';
@@ -185,6 +186,13 @@ export function RoundScreen({
   );
 
   const navStyle = useNavAway(navAway, covered);
+  const tabs = {
+    onCentre: toHole,
+    onOrder: onOrder ? order : undefined,
+    onStats,
+    onScores: started ? toScores : undefined,
+  };
+  const swipe = { ...tabs, started, enabled: !(editing || hio.busy || navAway || covered) };
 
   return (
     <Screen testID="round-screen">
@@ -202,32 +210,45 @@ export function RoundScreen({
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <SideGlideView place={showScores ? -1 : 0} hidden={covered} style={StyleSheet.absoluteFill}>
-          <HoleView
-            dial={dial}
-            art={art}
-            round={round}
-            view={view}
-            geometry={layout.geometry}
-            canvasBottom={layout.canvasBottom}
-            listBottom={layout.listBottom}
-            phase={phase}
-            fix={fix}
-            makingRoom={makingRoom}
-            momentsPassed={momentsPassed}
-            couponTakeover={couponTakeover}
-          />
-        </SideGlideView>
-        <ScoresLayer shown={showScores} hidden={covered} top={layout.scoresTop}>
-          <ScoreGrid
-            columns={scores.columns}
-            rows={scores.rows}
-            metrics={layout.gridMetrics}
-            accessibilityLabel={scores.accessibilityLabel}
-            onRowPress={fixHole}
-            rowHint={copy.round.rowHint}
-          />
-        </ScoresLayer>
+        <NavSwipe {...swipe} shown={!showScores}>
+          <SideGlideView
+            place={showScores ? -1 : 0}
+            hidden={covered}
+            style={StyleSheet.absoluteFill}
+          >
+            <HoleView
+              dial={dial}
+              art={art}
+              round={round}
+              view={view}
+              geometry={layout.geometry}
+              canvasBottom={layout.canvasBottom}
+              listBottom={layout.listBottom}
+              phase={phase}
+              fix={fix}
+              makingRoom={makingRoom}
+              momentsPassed={momentsPassed}
+              couponTakeover={couponTakeover}
+            />
+          </SideGlideView>
+        </NavSwipe>
+        <NavSwipe
+          {...swipe}
+          active="scores"
+          shown={showScores}
+          sidewaysScroll={layout.gridMetrics.scrolls}
+        >
+          <ScoresLayer shown={showScores} hidden={covered} top={layout.scoresTop}>
+            <ScoreGrid
+              columns={scores.columns}
+              rows={scores.rows}
+              metrics={layout.gridMetrics}
+              accessibilityLabel={scores.accessibilityLabel}
+              onRowPress={fixHole}
+              rowHint={copy.round.rowHint}
+            />
+          </ScoresLayer>
+        </NavSwipe>
       </GlideView>
 
       <Toast message={toast.message} bottom={layout.toastBottom} />
@@ -241,10 +262,7 @@ export function RoundScreen({
         inert={couponTakeover}
         orderBadge={hio.badge}
         active={showScores ? 'scores' : undefined}
-        onCentre={toHole}
-        onOrder={onOrder ? order : undefined}
-        onStats={onStats}
-        onScores={started ? toScores : undefined}
+        {...tabs}
         centre={{
           kind: 'round',
           hole: view.hole,

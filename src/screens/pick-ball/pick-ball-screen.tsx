@@ -12,7 +12,7 @@ import { GroupList } from '@/components/group/group-list';
 import type { GroupRow } from '@/components/group/group-rows';
 import { useGroupNames } from '@/components/group/use-group-names';
 import { useGroupRoom } from '@/components/group/use-group-room';
-import { GlideView, useGlideSwap } from '@/components/motion';
+import { EdgeBack, GlideView, useGlideSwap } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
@@ -48,6 +48,7 @@ export interface PickBallScreenProps {
   claimBall: (ball: BallId) => Promise<SendResult>;
   releaseBall: (ball: BallId) => Promise<SendResult>;
   nameBall: (ball: BallId, name: string) => Promise<SendResult>;
+  backLeavesRound: boolean;
   onLeave: () => void;
   onJoin: () => void;
 }
@@ -59,6 +60,7 @@ export function PickBallScreen({
   claimBall,
   releaseBall,
   nameBall,
+  backLeavesRound,
   onLeave,
   onJoin,
 }: PickBallScreenProps) {
@@ -159,101 +161,103 @@ export function PickBallScreen({
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <Animated.View
-          pointerEvents="none"
-          onLayout={(event) => setTitleHeight(event.nativeEvent.layout.height)}
-          style={[
-            styles.absolute,
-            {
-              top: titleTop,
-              left: theme.layout.screenInset,
-              right: theme.layout.screenInset,
-            },
-            pickStyle,
-          ]}
-        >
-          <TitleBlock title={copy.pickBall.heading} line={copy.pickBall.line} noLoneWord />
-        </Animated.View>
+        <EdgeBack onBack={flow.back} enabled={picking && !backLeavesRound} top={headerBottom}>
+          <Animated.View
+            pointerEvents="none"
+            onLayout={(event) => setTitleHeight(event.nativeEvent.layout.height)}
+            style={[
+              styles.absolute,
+              {
+                top: titleTop,
+                left: theme.layout.screenInset,
+                right: theme.layout.screenInset,
+              },
+              pickStyle,
+            ]}
+          >
+            <TitleBlock title={copy.pickBall.heading} line={copy.pickBall.line} noLoneWord />
+          </Animated.View>
 
-        <SeatGrid
-          seats={seats}
-          spots={spots}
-          art={art}
-          picked={flow.picked}
-          heroBall={hero.ball}
-          picking={picking}
-          selecting={selecting}
-          style={seatsStyle}
-          onTap={flow.tapSeat}
-        />
+          <SeatGrid
+            seats={seats}
+            spots={spots}
+            art={art}
+            picked={flow.picked}
+            heroBall={hero.ball}
+            picking={picking}
+            selecting={selecting}
+            style={seatsStyle}
+            onTap={flow.tapSeat}
+          />
 
-        <GroupList
-          art={art}
-          rows={group}
-          names={names}
-          visible={grouping}
-          editable={phase === 'group'}
-          dir={grouping ? 1 : -1}
-          landed={landed}
-          top={headerBottom}
-          bottom={buttonTop - theme.layout.listBottom}
-          geometry={geometry}
-          copy={{ ...copy.group, ...copy.group.join }}
-        />
+          <GroupList
+            art={art}
+            rows={group}
+            names={names}
+            visible={grouping}
+            editable={phase === 'group'}
+            dir={grouping ? 1 : -1}
+            landed={landed}
+            top={headerBottom}
+            bottom={buttonTop - theme.layout.listBottom}
+            geometry={geometry}
+            copy={{ ...copy.group, ...copy.group.join }}
+          />
 
-        <HeroLayer
-          art={art}
-          hero={hero}
-          seat={heroSeat}
-          nameSpot={heroSpots.name}
-          naming={naming}
-          liftStyle={keyboard.ball}
-        />
+          <HeroLayer
+            art={art}
+            hero={hero}
+            seat={heroSeat}
+            nameSpot={heroSpots.name}
+            naming={naming}
+            liftStyle={keyboard.ball}
+          />
 
-        <NameBlock
-          top={nameTop}
-          name={name}
-          onChangeText={flow.typeName}
-          naming={naming}
-          nameError={flow.state.nameError}
-          shakeCount={flow.state.shakeCount}
-          glideStyle={nameStyle}
-          liftStyle={keyboard.block}
-          onLayout={keyboard.onBlockLayout}
-        />
+          <NameBlock
+            top={nameTop}
+            name={name}
+            onChangeText={flow.typeName}
+            naming={naming}
+            nameError={flow.state.nameError}
+            shakeCount={flow.state.shakeCount}
+            glideStyle={nameStyle}
+            liftStyle={keyboard.block}
+            onLayout={keyboard.onBlockLayout}
+          />
 
-        <Toast
-          message={toast.message}
-          bottom={buttonBottom + theme.layout.buttonHeight + theme.spacing.md}
-        />
+          <Toast
+            message={toast.message}
+            bottom={buttonBottom + theme.layout.buttonHeight + theme.spacing.md}
+          />
 
-        <PrimaryButton
-          label={
-            grouping
-              ? copy.group.join.button
-              : away
-                ? copy.pickBall.continue
-                : copy.pickBall.confirm
-          }
-          onPress={
-            grouping
-              ? () => void flow.join()
-              : away
-                ? () => void flow.continueOn()
-                : () => void flow.confirm()
-          }
-          dimmed={grouping ? names.refused : away ? problem !== null : !flow.picked}
-          accessibilityHint={grouping ? refusedHint : away ? problemHint : undefined}
-          testID="pick-ball-button"
-          style={[
-            styles.absolute,
-            {
-              left: theme.layout.screenInset,
-              right: theme.layout.screenInset,
-              bottom: buttonBottom,
-            },
-          ]}
-        />
+          <PrimaryButton
+            label={
+              grouping
+                ? copy.group.join.button
+                : away
+                  ? copy.pickBall.continue
+                  : copy.pickBall.confirm
+            }
+            onPress={
+              grouping
+                ? () => void flow.join()
+                : away
+                  ? () => void flow.continueOn()
+                  : () => void flow.confirm()
+            }
+            dimmed={grouping ? names.refused : away ? problem !== null : !flow.picked}
+            accessibilityHint={grouping ? refusedHint : away ? problemHint : undefined}
+            testID="pick-ball-button"
+            style={[
+              styles.absolute,
+              {
+                left: theme.layout.screenInset,
+                right: theme.layout.screenInset,
+                bottom: buttonBottom,
+              },
+            ]}
+          />
+        </EdgeBack>
       </GlideView>
 
       <HelpSheet copy={pageHelp(phase)} open={help.open} onClose={help.hide} />

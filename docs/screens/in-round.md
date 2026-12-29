@@ -426,7 +426,9 @@ The fades are played even though Reanimated skips timings under Reduce Motion by
 - Order (left in the nav) opens Order over the round (docs/screens/order.md), with the hole
   picker open too: it saves the picker's changes first. Stats opens only before the round starts.
 - The round ending → Results → Return balls → Join a round.
-- There is no swipe back (as on every Glide screen).
+- A sideways swipe goes to the page beside this one in the nav: right to Order, left to Scores (Stats
+  before the round starts); from Scores, right to the hole. Not with the hole picker open or during a
+  hole in one or its coupon (DECISIONS › Swiping between pages and back).
 
 ## Shared components
 

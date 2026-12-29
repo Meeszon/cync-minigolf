@@ -1,7 +1,6 @@
 import { memo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
-  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   type SharedValue,
@@ -17,7 +16,7 @@ import { Pill } from '../pill';
 import { ThemedText } from '../themed-text';
 import { scoresColors } from './heat';
 import { scoresLayout, type ScoreGridMetrics } from './score-grid-layout';
-import { EdgeMask, MaskedView } from './score-grid-mask';
+import { GridScroller } from './score-grid-scroller';
 import { ScoreTile, type ScoreCell } from './score-tile';
 
 export interface ScoreColumn {
@@ -62,11 +61,6 @@ export const ScoreGrid = memo(function ScoreGrid({
   rowHint,
 }: ScoreGridProps) {
   const x = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((event) => {
-    x.set(event.contentOffset.x);
-  });
-
-  const viewport = scoresLayout.holeColumn + metrics.scrollerWidth;
   const players = (
     <View
       style={{
@@ -98,21 +92,6 @@ export const ScoreGrid = memo(function ScoreGrid({
     </View>
   );
 
-  const scroller = (
-    <Animated.ScrollView
-      horizontal
-      scrollEnabled={metrics.scrolls}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      snapToOffsets={metrics.snapOffsets.length > 0 ? metrics.snapOffsets : undefined}
-      showsHorizontalScrollIndicator={false}
-      directionalLockEnabled
-      style={{ width: viewport }}
-    >
-      {players}
-    </Animated.ScrollView>
-  );
-
   const card = (
     <View accessibilityLabel={accessibilityLabel} style={styles.card}>
       <View
@@ -127,13 +106,9 @@ export const ScoreGrid = memo(function ScoreGrid({
           },
         ]}
       />
-      {metrics.scrolls ? (
-        <MaskedView style={{ width: viewport }} maskElement={<EdgeMask x={x} metrics={metrics} />}>
-          {scroller}
-        </MaskedView>
-      ) : (
-        scroller
-      )}
+      <GridScroller metrics={metrics} x={x}>
+        {players}
+      </GridScroller>
       <HoleColumn rows={rows} metrics={metrics} x={x} />
     </View>
   );
