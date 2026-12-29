@@ -1,0 +1,90 @@
+<style>
+  .counter .case {
+    top: -8px;
+    left: -8px;
+    width: 80px;
+    height: 68px;
+  }
+  .counter .case-leaf {
+    left: 3.6px;
+    width: 44.8px;
+    height: 19.4px;
+    color: #fff;
+    font-style: normal;
+  }
+  .counter .case-up {
+    top: 7.7px;
+    border-radius: 9.2px 9.2px 1px 1px;
+    background: linear-gradient(#262d2a, #3b4340);
+    transform-origin: 50% 19.7px;
+  }
+  .counter .case-low {
+    top: 27.7px;
+    border-radius: 1px 1px 9.2px 9.2px;
+    background: linear-gradient(#272e2b, #343c39);
+    transform-origin: 50% -0.3px;
+  }
+  .counter b {
+    top: 0;
+    left: 0;
+    display: grid;
+    place-content: center;
+    width: 100%;
+    height: 39.4px;
+    -webkit-clip-path: inset(0 0 20px);
+    clip-path: inset(0 0 20px);
+  }
+  .counter b::before {
+    content: attr(data-n);
+    position: relative;
+    top: max(0px, var(--title-drop, 0px));
+    font: 600 var(--title);
+    font-size: 1.18em;
+    line-height: 36px;
+  }
+  @supports (text-box: trim-both cap alphabetic) {
+    .counter b::before {
+      top: 0;
+      text-box: trim-both cap alphabetic;
+    }
+  }
+  .counter .case-low b {
+    top: -20px;
+    -webkit-clip-path: inset(20px 0 0);
+    clip-path: inset(20px 0 0);
+  }
+  .counter .case-tone {
+    inset: 0;
+    border-radius: inherit;
+    background: #000;
+    opacity: 0;
+  }
+  .counter .case-cast {
+    background: #000;
+    opacity: 0;
+    animation-name: cast;
+  }
+  .putt.counter * {
+    animation-duration: 1400ms;
+    animation-timing-function: linear;
+  }
+  .counter .case-fall {
+    opacity: 0;
+    transform: perspective(210px) rotateX(-90deg);
+    animation-name: fall;
+  }
+  .counter .case-land {
+    animation-name: land;
+  }
+  .counter .case-fall .case-tone {
+    animation-name: dim;
+  }
+</style>
+<div class="art putt counter" aria-hidden="true">
+  <img class="case" src="case.webp" alt="" />
+  <i class="case-leaf case-up"><b data-n="3"></b></i>
+  <i class="case-leaf case-low"><b data-n="2"></b></i>
+  <i class="case-leaf case-low case-cast"></i>
+  <i class="case-leaf case-up case-fall"><b data-n="2"></b><i class="case-tone"></i></i>
+  <i class="case-leaf case-low case-land"><b data-n="3"></b></i>
+</div>

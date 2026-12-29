@@ -96,11 +96,15 @@ not ours), in a 52 square that they may overhang by about 10. All are lit from t
   are 3× copies of `assets/courses/`, a little brighter and sharper.
 - **Balls** (Pick your ball): three balls with the venue's mark in Blue, Purple and Orange, the picked one
   41 in front, the others 25.5 behind it, 22 to both sides, at 84% brightness. No name.
-- **Putt** (the round): a flip scoreboard, as beside a tennis court (owner, 29 Dec: a count on a putter
-  reads as if the putter counts). A dark board, 58 × 45, with two white cards of 23 × 35 on rings, a
-  number each: 3 in the purple of the picked ball and 2 in orange (a little darker than the ball's, to
-  read on white). Two cards in two colours say score; one would say calendar. The numbers are in the
-  venue's display face at 0.7 of the title's size. All CSS, no image.
+- **Putt** (the round): one flip number (owner, 29 Dec: one flipper, no ball colours; before that, a count
+  on a putter read as if the putter counts). Two white leaves, 48 × 50 together with corners of 10, on an
+  axle whose ends show 3 wide at both sides, with the edges of two more leaves under them. The number is in
+  near-black (#18211e), in the venue's display face at 1.25 of the title's size, centred on its cap height
+  (`text-box`; Safari before 18.2 centres the line, moved by the title's drop). All CSS, no image.
+  **Being picked:** `npm run receipt` shows three takes behind a picker at the right edge (1 this one, 2 a
+  dark card on two rings that swings over the top, 3 a white counter with dark leaves; ↻ replays only the
+  flip). 2 and 3 live in `scripts/receipt/link-variants/`, which goes, with its two lines in `server.mjs`,
+  once the owner picks.
 - **Drinks** (Order): the Coca-Cola bottle, 24 wide, standing in the app's cup (`intro-cola.webp`,
   `intro-cup.webp`; owner, 28 Dec: better than a drink without a brand).
 
@@ -166,17 +170,18 @@ second. It starts once the type is in, or after 1 s. Times are from the start, w
 | Course | 2420 | 800 ms | one swipe of the picker: Slate comes to the middle, Fern steps aside |
 | Button | 2840 | 700 ms | up 110 with a fade, a spring (response 0.38, damping 0.72) that goes 4 past |
 | Balls | 3520 | 700 ms | from a row of three equal balls the middle one comes forward; the other two stay and dim a little |
-| Putt | 4620 | 1400 ms | the scoreboard goes from 2 to 3 (below) |
+| Putt | 4620 | 1400 ms | the number flips from 2 to 3 (below) |
 | Drinks | 6120 | 800 ms | the bottle rises 37 out of the cup and settles, about 1 past |
 
-The purple 2 swings up towards the guest round the rings, stands upright over the board at 728 ms, tips
-over and falls behind it by 1036 ms, in perspective (170). It darkens as it turns away from the light and
-shades the 3 under it; its back is blank. The 3, let go, swings out 9° and settles. Only `transform` and
-`opacity` move, and nothing needs `preserve-3d` or `backface-visibility`: the turning card is four layers
-with one motion (number, its shade, back in front of the board, back behind it), swapped at 90° (392 ms),
-when it is edge-on, and at 180°.
+The top half of the 2 falls forward, picking up speed, and is edge-on at 546 ms; there the lower half of the
+3 takes over and lands on the lower half of the 2 at 875 ms, lifts 7° and then 1.5°, and lies still at
+1400 ms. In perspective (210). The falling half darkens as it turns away from the light and shades the half
+under it. Only `transform` and `opacity` move. Each leaf has its own `perspective()` and never turns past
+edge-on or behind the others, so nothing needs `preserve-3d` or `backface-visibility`. The easings are plain
+curves: Safari takes an element with a stepped or `linear()` easing off the compositor, so a swap is two
+keyframes close together.
 
 With three steps the button comes 700 ms earlier, and what follows the course 1100 ms earlier still. It
 all plays once: the recording shows no repeat in the 1.6 s before the button is tapped. A press dims the
 button's label to 0.47. Reduce Motion: everything is there at once, nothing moves, the
-scoreboard on 3.
+number on 3.
