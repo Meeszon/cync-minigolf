@@ -97,13 +97,14 @@ not ours), in a 52 square that they may overhang by about 10. All are lit from t
 - **Balls** (Pick your ball): three balls with the venue's mark in Blue, Purple and Orange, the picked one
   41 in front, the others 25.5 behind it, 22 to both sides, at 84% brightness. No name. Each has a
   small, close shadow, 2 down and 4 soft, like the island's; it also parts the front ball from the other two.
-- **Putt** (the round): one score flipper with one number (owner, 29 Dec). A charcoal card, 42 × 43 with
-  corners of 7, on two steel rings, with the edges of two more cards under it. The number is white, in the
-  venue's display face at 0.94 of the title's size, centred on its cap height a little under the card's
-  middle, to clear the rings (`text-box`; Safari before 18.2 centres the line, moved by the title's drop).
-  A thin light edge, brightest at the top, keeps the card clear of dark grounds. Under the pile lies a small,
-  close shadow, 2 down and 4 soft, in the ground's own dark end; it is a layer of its own that stays still
-  while the card turns. All CSS, no image.
+- **Putt** (the round): one split-flap score flipper with one number (owner, 29 Dec). A charcoal card, 42 × 43
+  with corners of 7, cut in two halves of 21 with a dark gap of 1 between them, the hinge. Two steel wires, 2 × 9 and
+  5 from the sides, go over the hinge from a hole in the upper half to one in the lower: the flap turns on them. The
+  edges of two more cards lie under it. The number is white, in the venue's display face at 0.94 of the title's size,
+  centred on its cap height on the hinge (`text-box`; Safari before 18.2 centres the line, moved by the title's
+  drop); each half shows its own part of the whole number, so the two always line up. The upper half is a little
+  lighter than the lower, and both have a thin light edge at the top. Under the pile lies a small, close shadow, 2
+  down and 4 soft, in the ground's own dark end. All CSS, no image.
 - **Drinks** (Order): the Coca-Cola bottle, 24 wide, standing in the app's cup (`intro-cola.webp`,
   `intro-cup.webp`; owner, 28 Dec: better than a drink without a brand).
 
@@ -169,22 +170,36 @@ second. It starts once the type is in, or after 1 s. Times are from the start, w
 | Course | 2420 | 800 ms | one swipe of the picker: Slate comes to the middle, Fern steps aside |
 | Button | 2840 | 700 ms | up 110 with a fade, a spring (response 0.38, damping 0.72) that goes 4 past |
 | Balls | 3520 | 700 ms | from a row of three equal balls the middle one comes forward; the other two stay and dim a little |
-| Putt | 4620 | 1200 ms | the card with the 3 comes down over the 2 (below) |
+| Putt | 4620 | 900 ms | the top half of the 2 falls forward over the hinge and lands as the bottom half of the 3 (below) |
 | Drinks | 6120 | 800 ms | the bottle rises 37 out of the cup and settles, about 1 past |
 
-The card with the 3 starts edge-on at the top edge of the pile, where nothing of it shows, and comes down over
-the 2 in one movement that only slows to its rest (`cubic-bezier(0.32, 0, 0.5, 1)`): about 1.5 a frame at its
-fastest, the pace of the course's swipe. Nothing fades, goes back or passes the end, and nothing shows above
-the pile but the rings; weak perspective (1000) makes the near edge at most 1 wider to each side. The 2 goes
-gently into the card's shade (black, to 0.4) as it is covered. Only `transform` moves, and the shade's
-`opacity`. The card has its own `perspective()`, so nothing needs `preserve-3d`; it waits at 91 degrees with
-its back hidden. The easings are plain curves: Safari takes an element with a stepped or `linear()` easing off
-the compositor.
+The flap is the top half of the 2, with the bottom half of the 3 on its back. Times from its start:
 
-**Being picked** (29 Dec): `npm run receipt` shows a pill at the right edge with two takes of the flip, a switch
-for the shadows under the card and the balls, and a replay (`scripts/receipt/link-variants/`; delete it with
-its two lines in `server.mjs` once picked). 1 is the page's own. 2 is the other way round: the card with the 2
-folds up to the top edge in 900 ms, fastest as it goes out of sight, and the 3 lies under it.
+| | |
+| --- | --- |
+| 0 to 200 | it tips off its rest; under 0.3 of movement, no more than a dimming |
+| 200 to 580 | it falls forward, faster and faster, and uncovers the top half of the 3 |
+| 583 | edge-on, on the hinge |
+| 583 to 870 | its back comes down over the bottom half of the 2 and slows as it lands |
+| 900 | flat; everything is at rest at once |
+
+One curve carries the whole half turn, `cubic-bezier(0.4, 0, 0.8, 0.75)`: slow off its rest, most of its speed kept
+to the end, at most 1.7 a frame. It is split where the flap is edge-on (64.73%), so that the two sides are two
+elements that each turn 90 degrees at the same speed there; change the curve and the split changes too. Nothing goes
+back, passes its end or fades, and nothing shows above the card: perspective (340) only makes the flap's free edge
+1.4 wider to each side halfway.
+
+The light comes from above and does half the work, as dark on dark hardly shows a flap. The front goes into shade as
+it tips (black, to 0.28); its back comes out lit (white, 0.2) and is plain again as it lands. The upper half of the 3
+starts in the flap's shade (0.5) and clears; the lower half of the 2 goes into it (to 0.45).
+
+Only `transform` moves, and the `opacity` of those four layers. No side depends on `backface-visibility`: it does not
+hide the shading on a flap. A side that is not in view is edge-on and has no width (`scaleX(0)`), as WebKit draws an
+edge-on flap as a hairline. No opacity on the flap itself: Chrome then draws it blurred. The easings are plain curves:
+Safari takes an element with a stepped or `linear()` easing off the compositor.
+
+It goes 2 to 3, once. The tops of 2 and 3 are nearly the same, so the number stays readable halfway; 1 to 2 is a
+question mark there, and two flips are busier than the other pictures, which each do one thing.
 
 The owner keeps the button's bounce. The stutter seen on 29 Dec was Low Power Mode, in which Safari runs
 this easing at 30 frames a second; don't "fix" it again.
