@@ -47,7 +47,7 @@ const areaExtrabold = {
 export const licensedLinkTypes: Readonly<Partial<Record<VenueId, LinkType>>> = {
   tapins: {
     title: { face: 'NewKansas-SemiBold', size: 36.5, tracking: 0.035, drop: 1.5 },
-    line: { face: 'AreaNormal-Bold', size: 15.5, missingSignsFrom: 'HankenGrotesk_800ExtraBold' },
+    line: { face: 'AreaNormal-Bold', size: 15.5 },
     step: areaExtrabold,
     button: { ...areaExtrabold, size: 20, tracking: 0.025 },
   },
