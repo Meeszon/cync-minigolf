@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCopy } from '@/copy';
 import { useBallArt } from '@/components/ball';
+import { RISE_BACK, SEAT } from '@/components/ball/motions';
 import { PrimaryButton } from '@/components/buttons/primary-button';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
 import { useGroupGeometry, yourSeatSpot } from '@/components/group/group-geometry';
@@ -12,7 +13,7 @@ import { GroupList } from '@/components/group/group-list';
 import type { GroupRow } from '@/components/group/group-rows';
 import { useGroupNames } from '@/components/group/use-group-names';
 import { useGroupRoom } from '@/components/group/use-group-room';
-import { EdgeBack, GlideView, useGlideSwap } from '@/components/motion';
+import { EdgeBack, GlideView, SwipedStep, useGlideSwap } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
@@ -25,14 +26,20 @@ import { useTheme } from '@/theme/theme-provider';
 import { HeroLayer } from './hero-layer';
 import { NameBlock } from './name-block';
 import {
+  GROUP_STEP,
   isAway,
+  isGoingBack,
   isGrouping,
   isNaming,
+  NAME_STEP,
   nameProblemMessage,
+  outDir,
   pageHelp,
   pageTitle,
   startingState,
+  stepOf,
   swipesBack,
+  type PickPhase,
   type Seat,
 } from './pick-ball-view';
 import { SeatGrid } from './seat-grid';
@@ -131,13 +138,14 @@ export function PickBallScreen({
   const naming = isNaming(phase);
   const grouping = isGrouping(phase);
   const picking = phase === 'pick';
-  const backwards = phase === 'unseating' || phase === 'returning';
+  const backwards = isGoingBack(phase);
   const landed = phase === 'group' || phase === 'joining' || (grouping && reduceMotion);
   const selecting = picking || phase === 'claiming';
   const heroSeat = seats.find((s) => s.ball === hero.ball);
 
   const pickStyle = useGlideSwap(!away, away ? 1 : -1);
-  const nameStyle = useGlideSwap(naming, backwards || (!naming && !grouping) ? -1 : 1, {
+  const nameDir = naming ? (backwards ? -1 : 1) : grouping ? 1 : outDir(flow.state);
+  const nameStyle = useGlideSwap(naming, nameDir, {
     inDelay: phase === 'unseating' ? NAME_BACK_IN_MS : undefined,
   });
   const seatsStyle = useSeatsAway(away);
@@ -155,7 +163,7 @@ export function PickBallScreen({
   return (
     <Screen testID="pick-ball-screen">
       <ScreenHeader
-        left={<RoundIconButton icon="back" label={copy.common.back} onPress={flow.back} />}
+        left={<RoundIconButton icon="back" label={copy.common.back} onPress={() => flow.back()} />}
         title={pageTitle(phase)}
         titleDir={backwards ? -1 : 1}
         right={<RoundIconButton icon="question" label={copy.common.help} onPress={help.show} />}
@@ -163,9 +171,9 @@ export function PickBallScreen({
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
         <EdgeBack
-          onBack={flow.back}
+          onBack={() => flow.back(true)}
           enabled={swipesBack(phase, backLeavesRound)}
-          staysOnPage={!picking}
+          step={stepOf(phase)}
           top={headerBottom}
         >
           <Animated.View
@@ -196,19 +204,21 @@ export function PickBallScreen({
             onTap={flow.tapSeat}
           />
 
-          <GroupList
-            art={art}
-            rows={group}
-            names={names}
-            visible={grouping}
-            editable={phase === 'group'}
-            dir={grouping ? 1 : -1}
-            landed={landed}
-            top={headerBottom}
-            bottom={buttonTop - theme.layout.listBottom}
-            geometry={geometry}
-            copy={{ ...copy.group, ...copy.group.join }}
-          />
+          <SwipedStep step={GROUP_STEP}>
+            <GroupList
+              art={art}
+              rows={group}
+              names={names}
+              visible={grouping}
+              editable={phase === 'group'}
+              dir={grouping ? 1 : outDir(flow.state)}
+              landed={landed}
+              top={headerBottom}
+              bottom={buttonTop - theme.layout.listBottom}
+              geometry={geometry}
+              copy={{ ...copy.group, ...copy.group.join }}
+            />
+          </SwipedStep>
 
           <HeroLayer
             art={art}
@@ -217,19 +227,22 @@ export function PickBallScreen({
             nameSpot={heroSpots.name}
             naming={naming}
             liftStyle={keyboard.ball}
+            tripSeconds={TRIP_SECONDS[phase] ?? null}
           />
 
-          <NameBlock
-            top={nameTop}
-            name={name}
-            onChangeText={flow.typeName}
-            naming={naming}
-            nameError={flow.state.nameError}
-            shakeCount={flow.state.shakeCount}
-            glideStyle={nameStyle}
-            liftStyle={keyboard.block}
-            onLayout={keyboard.onBlockLayout}
-          />
+          <SwipedStep step={NAME_STEP}>
+            <NameBlock
+              top={nameTop}
+              name={name}
+              onChangeText={flow.typeName}
+              naming={naming}
+              nameError={flow.state.nameError}
+              shakeCount={flow.state.shakeCount}
+              glideStyle={nameStyle}
+              liftStyle={keyboard.block}
+              onLayout={keyboard.onBlockLayout}
+            />
+          </SwipedStep>
 
           <Toast
             message={toast.message}
@@ -272,6 +285,10 @@ export function PickBallScreen({
 }
 
 const NAME_BACK_IN_MS = 400;
+const TRIP_SECONDS: Partial<Record<PickPhase, number>> = {
+  returning: RISE_BACK.glide,
+  unseating: SEAT.from,
+};
 
 const styles = StyleSheet.create({
   absolute: {

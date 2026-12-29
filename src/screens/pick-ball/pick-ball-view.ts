@@ -94,6 +94,7 @@ export interface PickState {
   name: string;
   nameError: NameProblem | null;
   shakeCount: number;
+  swipedBack: boolean;
 }
 
 export type PickAction =
@@ -102,7 +103,7 @@ export type PickAction =
   | { type: 'rise'; name: string }
   | { type: 'refused' }
   | { type: 'landed' }
-  | { type: 'back' }
+  | { type: 'back'; swiped?: boolean }
   | { type: 'returned' }
   | { type: 'typed'; name: string }
   | { type: 'refuseName'; problem: NameProblem }
@@ -120,6 +121,7 @@ export const initialPickState: PickState = {
   name: '',
   nameError: null,
   shakeCount: 0,
+  swipedBack: false,
 };
 
 export function startingState(mine: Player | undefined): PickState {
@@ -144,10 +146,10 @@ export function pickReducer(state: PickState, action: PickAction): PickState {
       return state.phase === 'rising' ? { ...state, phase: 'name' } : state;
     case 'back':
       if (state.phase === 'rising' || state.phase === 'name') {
-        return { ...state, phase: 'returning', nameError: null };
+        return { ...state, phase: 'returning', nameError: null, swipedBack: !!action.swiped };
       }
       return state.phase === 'seating' || state.phase === 'group'
-        ? { ...state, phase: 'unseating' }
+        ? { ...state, phase: 'unseating', swipedBack: !!action.swiped }
         : state;
     case 'returned':
       return state.phase === 'returning' ? { ...state, phase: 'pick' } : state;
@@ -184,6 +186,22 @@ export function isNaming(phase: PickPhase): boolean {
 
 export function isGrouping(phase: PickPhase): boolean {
   return phase === 'seating' || phase === 'group' || phase === 'joining';
+}
+
+export function isGoingBack(phase: PickPhase): boolean {
+  return phase === 'returning' || phase === 'unseating';
+}
+
+export const NAME_STEP = 1;
+export const GROUP_STEP = 2;
+
+export function stepOf(phase: PickPhase): number {
+  if (isGrouping(phase)) return GROUP_STEP;
+  return isAway(phase) ? NAME_STEP : 0;
+}
+
+export function outDir({ phase, swipedBack }: PickState): -1 | 0 {
+  return isGoingBack(phase) && swipedBack ? 0 : -1;
 }
 
 export function swipesBack(phase: PickPhase, backLeavesRound: boolean): boolean {

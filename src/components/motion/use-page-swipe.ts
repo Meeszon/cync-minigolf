@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 import { usePanGesture } from 'react-native-gesture-handler';
 import {
@@ -11,13 +11,13 @@ import {
   withDecay,
   withSpring,
 } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { motion } from '@/theme/motion';
 
 import { evenWhenReduced } from './easing';
 import { useGlide } from './glide-screen';
-import { pageUnder, rubberBand, swipeTo, type SwipeSide } from './swipe';
+import { fadeUnder, pageUnder, rubberBand, swipeTo, type SwipeSide } from './swipe';
 
 export interface PageSwipeOptions {
   shown: boolean;
@@ -25,17 +25,18 @@ export interface PageSwipeOptions {
   onLeft?: () => void;
   onRight?: () => void;
   fromEdge: boolean;
-  staysOnPage: boolean;
+  step: number;
   sidewaysScroll: boolean;
 }
 
-const { pageSwipe } = motion;
+const { pageSwipe, glide: glideTimes } = motion;
 
 // Safari's own back and forward swipes start at the sides of the window.
 const BETWEEN_EDGES =
   Platform.OS === 'web' ? { left: -pageSwipe.edge, right: -pageSwipe.edge } : undefined;
 const AT_EDGE = { left: 0, width: pageSwipe.edge };
 const NEVER = 100_000;
+const STEP_GONE_AFTER = glideTimes.out + 60;
 
 export function usePageSwipe({
   shown,
@@ -43,7 +44,7 @@ export function usePageSwipe({
   onLeft,
   onRight,
   fromEdge,
-  staysOnPage,
+  step,
   sidewaysScroll,
 }: PageSwipeOptions) {
   const reduceMotion = useReducedMotion();
@@ -57,15 +58,15 @@ export function usePageSwipe({
   const pulled = useSharedValue(0);
   const dragging = useSharedValue(false);
   const spent = useSharedValue(false);
+  const dragged = useSharedValue(0);
   const active = useDerivedValue(() => on.get() && !scrolled.get());
   const left = !!onLeft;
   const right = !!onRight;
 
-  const latest = useRef({ shown, onLeft, onRight, glide });
-  useEffect(() => {
-    latest.current = { shown, onLeft, onRight, glide };
+  const latest = useRef({ shown, onLeft, onRight, glide, step });
+  useLayoutEffect(() => {
+    latest.current = { shown, onLeft, onRight, glide, step };
   });
-  useEffect(() => on.set(shown && enabled), [enabled, on, shown]);
 
   const settle = useCallback(
     (velocity: number) => {
@@ -81,6 +82,16 @@ export function usePageSwipe({
       );
     },
     [drag, reduceMotion, spent],
+  );
+  const goOnOut = useCallback(
+    (velocity: number) => {
+      'worklet';
+      spent.set(true);
+      if (reduceMotion) return;
+      const speed = Math.max(velocity, pageSwipe.stepOut);
+      drag.set(withDecay({ ...evenWhenReduced, velocity: speed, clamp: [0, width] }));
+    },
+    [drag, reduceMotion, spent, width],
   );
   const reset = useCallback(() => {
     'worklet';
@@ -114,23 +125,49 @@ export function usePageSwipe({
     },
     [],
   );
+  const wait = useCallback((ms: number, then: () => void) => {
+    if (check.current) clearTimeout(check.current);
+    check.current = setTimeout(then, ms);
+  }, []);
+
+  const lastStep = useRef(step);
+  useEffect(() => {
+    const from = lastStep.current;
+    lastStep.current = step;
+    if (step >= from) return;
+    // The back button can take a step out from under the finger, which then goes on out too.
+    scheduleOnUI(() => {
+      'worklet';
+      dragging.set(false);
+      if (spent.get() || dragged.get() !== from || drag.get() <= 0) return;
+      cancelAnimation(drag);
+      goOnOut(0);
+    });
+    wait(STEP_GONE_AFTER, () =>
+      scheduleOnUI(() => {
+        'worklet';
+        if (spent.get()) reset();
+      }),
+    );
+  }, [drag, dragged, dragging, goOnOut, reset, spent, step, wait]);
+  useEffect(() => on.set(shown && enabled), [enabled, on, shown]);
+
   const turn = useCallback(
-    (side: SwipeSide) => {
+    (side: SwipeSide, from: number) => {
       const now = latest.current;
+      if (now.step < from) return;
       const open = side === 'left' ? now.onLeft : now.onRight;
       if (!open || !now.shown || now.glide?.isAway()) {
         settle(0);
         return;
       }
       open();
-      if (staysOnPage) return;
-      if (check.current) clearTimeout(check.current);
-      check.current = setTimeout(() => {
-        const { shown: stillShown, glide: page } = latest.current;
-        if (stillShown && !page?.isAway()) settle(0);
-      }, pageSwipe.refusedAfter);
+      wait(pageSwipe.refusedAfter, () => {
+        const { shown: stillShown, glide: page, step: stillAt } = latest.current;
+        if (stillShown && !page?.isAway() && stillAt >= from) settle(0);
+      });
     },
-    [settle, staysOnPage],
+    [settle, wait],
   );
 
   const { slop, scroll } = pageSwipe;
@@ -148,6 +185,7 @@ export function usePageSwipe({
       'worklet';
       if (spent.get()) return;
       cancelAnimation(drag);
+      dragged.set(step);
       base.set(drag.get() - e.translationX);
       pulled.set(drag.get());
       dragging.set(true);
@@ -170,22 +208,22 @@ export function usePageSwipe({
         settle(e.canceled || !pageUnder(x, { left, right }) ? 0 : velocity);
         return;
       }
-      if (staysOnPage) {
-        settle(0);
+      if (dragged.get() > 0) {
+        goOnOut(velocity);
       } else {
         spent.set(true);
         if (!reduceMotion && velocity * x > 0) {
           drag.set(withDecay({ ...evenWhenReduced, velocity, clamp: [-width, width] }));
         }
       }
-      scheduleOnRN(turn, side);
+      scheduleOnRN(turn, side, dragged.get());
     },
   });
 
-  const style = useAnimatedStyle(() => ({
-    opacity: 1 - Math.min(1, Math.abs(drag.get()) / width) * pageSwipe.fade,
-    transform: [{ translateX: drag.get() }],
-  }));
+  const style = useAnimatedStyle(() => {
+    const x = dragged.get() === 0 ? drag.get() : 0;
+    return { opacity: fadeUnder(x, width, pageSwipe.fade), transform: [{ translateX: x }] };
+  });
 
-  return { pan, scrolled, drag, style };
+  return { pan, scrolled, drag, dragged, style };
 }

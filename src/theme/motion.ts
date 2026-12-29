@@ -19,6 +19,7 @@ export const motion = {
     fade: 0.8,
     rubber: 56,
     refusedAfter: 120,
+    stepOut: 300,
     spring: { duration: 400, dampingRatio: 0.8 },
   },
   labelSwap: { out: 100, in: 160, gap: 80 },

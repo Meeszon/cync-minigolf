@@ -20,7 +20,7 @@ interface GlideSwapOptions {
 
 export function useGlideSwap(
   visible: boolean,
-  dir: GlideDirection,
+  dir: GlideDirection | 0,
   options: GlideSwapOptions = {},
 ) {
   const { k = 1, inDelay, inDuration } = options;

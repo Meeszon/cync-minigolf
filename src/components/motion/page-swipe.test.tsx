@@ -7,6 +7,7 @@ import { getAnimatedStyle } from 'react-native-reanimated';
 import { providersFor } from '@/testing/providers';
 
 import { PageSwipe } from './page-swipe';
+import { SwipedStep } from './swiped-step';
 
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
@@ -14,7 +15,8 @@ afterEach(() => jest.useRealTimers());
 const styleOf = getAnimatedStyle as unknown as (view: unknown) => {
   transform: { translateX: number }[];
 };
-const place = () => styleOf(screen.getByText('Page').parent).transform[0].translateX;
+const placeOf = (text: string) => styleOf(screen.getByText(text).parent).transform[0].translateX;
+const place = () => placeOf('Page');
 
 async function swipe(translationX: number, end: number = State.END) {
   await act(async () => {
@@ -66,16 +68,6 @@ describe('PageSwipe', () => {
     expect(place()).toBeCloseTo(0);
   });
 
-  it('comes back at once when the way on stays on the page', async () => {
-    const { onLeft } = await setup({ staysOnPage: true });
-    await swipe(300);
-    await wait(100);
-    expect(onLeft).toHaveBeenCalledTimes(1);
-    expect(place()).toBeLessThan(300);
-    await wait(2000);
-    expect(place()).toBeCloseTo(0);
-  });
-
   it.each([
     ['a cancelled swipe', 300, State.CANCELLED],
     ['no page on that side', -300, State.END],
@@ -87,5 +79,69 @@ describe('PageSwipe', () => {
     await wait(2000);
     expect(onLeft).not.toHaveBeenCalled();
     expect(place()).toBeCloseTo(0);
+  });
+});
+
+describe('PageSwipe on a step of a page', () => {
+  async function steps() {
+    const onLeft = jest.fn();
+    const page = (step: number) => (
+      <PageSwipe top={0} step={step} onLeft={onLeft}>
+        <SwipedStep step={1}>
+          <Text>First</Text>
+        </SwipedStep>
+        <SwipedStep step={2}>
+          <Text>Second</Text>
+        </SwipedStep>
+        <Text>Button</Text>
+      </PageSwipe>
+    );
+    const { rerender } = await render(page(2), { wrapper: providersFor() });
+    return { onLeft, goTo: (step: number) => rerender(page(step)) };
+  }
+
+  async function neverBackWhileItLeaves(from: number) {
+    let last = from;
+    for (let ms = 0; ms < 180; ms += 20) {
+      await wait(20);
+      expect(placeOf('Second')).toBeGreaterThanOrEqual(last);
+      last = placeOf('Second');
+    }
+    expect(last).toBeGreaterThan(from);
+    await wait(100);
+    expect(placeOf('Second')).toBe(0);
+  }
+
+  it('moves only the old step, on out from the finger, and never back', async () => {
+    const { onLeft, goTo } = await steps();
+    onLeft.mockImplementation(() => void goTo(1));
+    await swipe(300);
+    await wait(1);
+    expect(onLeft).toHaveBeenCalledTimes(1);
+    await neverBackWhileItLeaves(300);
+    expect(placeOf('First')).toBe(0);
+    expect(placeOf('Button')).toBe(0);
+  });
+
+  it('brings the step back when the way back is refused', async () => {
+    const { onLeft } = await steps();
+    await swipe(300);
+    await wait(2000);
+    expect(onLeft).toHaveBeenCalledTimes(1);
+    expect(placeOf('Second')).toBeCloseTo(0);
+  });
+
+  it('goes on out when the back button takes the step from the finger', async () => {
+    const { goTo } = await steps();
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('page-swipe'), [
+        { state: State.BEGAN, translationX: 0 },
+        { state: State.ACTIVE, translationX: 0 },
+        { translationX: 60 },
+        { state: State.CANCELLED, translationX: 60, velocityX: 0 },
+      ] as never);
+    });
+    await goTo(1);
+    await neverBackWhileItLeaves(55);
   });
 });

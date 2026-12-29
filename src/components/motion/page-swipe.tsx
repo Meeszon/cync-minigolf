@@ -11,6 +11,7 @@ interface Swipe {
   pan: PanGesture;
   scrolled: SharedValue<boolean>;
   drag: SharedValue<number>;
+  dragged: SharedValue<number>;
 }
 
 const SwipeContext = createContext<Swipe | null>(null);
@@ -25,7 +26,7 @@ interface PageSwipeProps {
   onLeft?: () => void;
   onRight?: () => void;
   fromEdge?: boolean;
-  staysOnPage?: boolean;
+  step?: number;
   sidewaysScroll?: boolean;
   top: number;
   bottom?: number;
@@ -38,22 +39,22 @@ export function PageSwipe({
   onLeft,
   onRight,
   fromEdge = false,
-  staysOnPage = false,
+  step = 0,
   sidewaysScroll = false,
   top,
   bottom = 0,
   children,
 }: PageSwipeProps) {
-  const { pan, scrolled, drag, style } = usePageSwipe({
+  const { pan, scrolled, drag, dragged, style } = usePageSwipe({
     shown,
     enabled,
     onLeft,
     onRight,
     fromEdge,
-    staysOnPage,
+    step,
     sidewaysScroll,
   });
-  const swipe = useMemo(() => ({ pan, scrolled, drag }), [drag, pan, scrolled]);
+  const swipe = useMemo(() => ({ pan, scrolled, drag, dragged }), [drag, dragged, pan, scrolled]);
   return (
     <SwipeContext value={swipe}>
       <GestureDetector gesture={pan} touchAction="pan-y">
@@ -76,7 +77,7 @@ export function PageSwipe({
 interface EdgeBackProps {
   shown?: boolean;
   enabled?: boolean;
-  staysOnPage?: boolean;
+  step?: number;
   onBack: () => void;
   top: number;
   children: ReactNode;
