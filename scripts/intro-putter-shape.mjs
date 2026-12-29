@@ -1,8 +1,6 @@
 export const BLADE = { x: 24.5, y: 8.9, z: 3, edge: 0.9, corner: 4.2, taper: 0.05, rocker: 3 };
 const SOLE = { x: 18, y: 3.4, z: 7, back: -7, edge: 1.4, corner: 4 };
-export const WINDOW = { x: 9.2, y: 6.6, at: [-2.4, 9], corner: 2.4 };
-export const WHEEL = { radius: 13, front: BLADE.z - 0.9 };
-export const DIGIT = { height: 11.2, step: 14.5 };
+const INSERT = { x: 13, y: 5, at: [-2.4, 9], corner: 1.6, groove: 1.7 };
 const SHAFT = { from: [17, 13, -0.4], to: [24, 59, -0.4], radius: 1.1 };
 const HOSEL = { end: 0.17, radius: 1.75 };
 const SIGHT = { half: 0.5, from: -BLADE.z + 0.3, to: BLADE.z - 1 };
@@ -40,8 +38,12 @@ function along([x, y, z]) {
   return { t, distance: Math.hypot(...add([x, y, z], add(from, line, t), -1)) };
 }
 
-const windowAt = (x, y) =>
-  roundedBox(x - WINDOW.at[0], y - WINDOW.at[1], WINDOW.x, WINDOW.y, WINDOW.corner);
+export function milledAt([x, y, z]) {
+  if (z < BLADE.z - 0.2) return 0;
+  const inside = roundedBox(x - INSERT.at[0], y - INSERT.at[1], INSERT.x, INSERT.y, INSERT.corner);
+  const groove = 0.5 + 0.5 * Math.cos((2 * Math.PI * (y - INSERT.at[1])) / INSERT.groove);
+  return smooth(0.15, -0.15, inside) * mix(0.35, 1, groove);
+}
 
 function bladePlan(x, y) {
   const height = 2 * BLADE.y;
@@ -60,17 +62,7 @@ export function parts(p) {
     SOLE.y,
     SOLE.edge,
   );
-  const opening = windowAt(x, y);
-  const lip = 0.45;
-  const head = Math.max(
-    Math.min(blade, sole),
-    -Math.max(opening - Math.max(0, lip - (BLADE.z - z)), BLADE.z - 3 - z),
-  );
-  const wheel = Math.max(
-    Math.hypot(z - (WHEEL.front - WHEEL.radius), y - WINDOW.at[1]) - WHEEL.radius,
-    opening - 0.6,
-    -z,
-  );
+  const head = Math.min(blade, sole);
   const { t, distance } = along(p);
   const shaft = Math.min(
     distance - SHAFT.radius,
@@ -78,13 +70,12 @@ export function parts(p) {
   );
   const grip =
     t > GRIP.start - 0.05 ? Math.max(distance - GRIP.radius, (GRIP.start - t) * 40) : 1e3;
-  return { head, wheel, shaft, grip };
+  return { head, shaft, grip };
 }
 
 export function scene(p) {
-  const { head, wheel, shaft, grip } = parts(p);
-  return Math.min(head, wheel, shaft, grip);
+  return Math.min(...Object.values(parts(p)));
 }
 
 export const onSightLine = ([x, y, z]) =>
-  Math.abs(x - WINDOW.at[0]) < SIGHT.half && y > 14 && z > SIGHT.from && z < SIGHT.to;
+  Math.abs(x - INSERT.at[0]) < SIGHT.half && y > 14 && z > SIGHT.from && z < SIGHT.to;

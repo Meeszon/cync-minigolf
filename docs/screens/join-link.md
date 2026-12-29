@@ -11,6 +11,11 @@ the spacing are ours, tuned for the iPhone 13 mini (owner, 28 Dec: the exact cop
 there). Reference: https://mobbin.com/screens/b7557394-bd81-414d-b6ee-fcf529fad7af; its motion is in
 that flow's Video tab, 6.6 to 14.9 s.
 
+**Being picked (29 Dec):** `npm run receipt` adds a 1 to 4 picker at the right edge with three refinements
+beside this page: 1 Now (this spec), 2 Even, 3 Two-tone, 4 Left. They live only in
+`scripts/receipt/link-variants/`; to drop them, delete that folder and the two `addVariants` lines in
+`server.mjs`. The pick is kept in `?v=` and on the phone. This spec is of 1 until the owner picks.
+
 ## What it shows
 
 "How it works", "Setup takes 1-2 min", the steps, each with a picture, and one white Start playing
@@ -52,7 +57,7 @@ fills it for the code's venue (its first digit) from `src/venue/looks.ts`:
 
 - `venue-look`: the ground, its top colour and the ink, as JSON; and `theme-color`.
 - `course-picker`: `false` takes the course step out.
-- the pictures: `intro-pick-par.webp` and `intro-count-par.webp` become the venue's own.
+- the picture of the balls: `intro-pick-par.webp` becomes the venue's own.
 - the `venue-type` style: the venue's font faces, and the size, line height and tracking of each part
   (`scripts/receipt/link-type.ts`).
 
@@ -92,8 +97,9 @@ not ours), in a 52 square that they may overhang by about 10. All are lit from t
   are 3× copies of `assets/courses/`, a little brighter and sharper.
 - **Balls** (Pick your ball): three balls with the venue's mark in Blue, Purple and Orange, the picked one
   38 in front, the others 25.5 behind it on both sides at 84% brightness. No name.
-- **Putt** (the round): a putter, its head 47 wide, with the stroke count on a number wheel where the insert
-  of its face is. No ball and no cup: every picture has its own things (owner, 28 Dec).
+- **Putt** (the round): a plain putter, its head 47 wide, with a milled face. No number on it: guests might
+  think the putter itself counts (owner, 29 Dec). No ball and no cup: every picture has its own things
+  (owner, 28 Dec).
 - **Drinks** (Order): the Coca-Cola bottle, 24 wide, standing in the app's cup (`intro-cola.webp`,
   `intro-cup.webp`; owner, 28 Dec: better than a drink without a brand).
 
@@ -103,15 +109,10 @@ print wraps round the ball, follows the dimples and takes the light: `public/int
 the three balls, each turned a little its own way. Run it again when the ball or a venue's mark changes; a
 new venue needs a line in the script.
 
-`npm run intro:putter` (about a minute) renders the putter as a 3D shape, drawn for this page:
+`npm run intro:putter` renders the putter as a 3D shape, drawn for this page: `intro-putter.webp`, the same
+at every venue.
 
-- `intro-putter.webp`: the putter with an empty wheel, the same at every venue.
-- `intro-count-<venue>.webp`: 15 frames of the wheel turning from 2 to 3, in the shape of the window, so the
-  number lies in the head and takes its light. The page's `count` keyframes have the same steps, and
-  `.count` the place the script prints. The digits are in the typeface the app prints on balls there; Tap Ins'
-  in Fraunces, New Kansas' open stand-in. A new venue needs a line here too.
-
-A visit loads about 47 KB of pictures.
+A visit loads about 40 KB of pictures.
 
 ## Type
 
@@ -167,7 +168,7 @@ second. It starts once the type is in, or after 1 s. Times are from the start, w
 | Course | 2420 | 800 ms | one swipe of the picker: Slate comes to the middle, Fern steps aside |
 | Button | 2840 | 700 ms | up 110 with a fade, a spring (response 0.38, damping 0.72) that goes 4 past |
 | Balls | 3520 | 700 ms | from a row of three equal balls the middle one comes forward; the other two stay and dim a little |
-| Putt | 4620 | 1100 ms | one short stroke, back and through; as the putter comes through, at 600, the count rolls up from 2 to 3 |
+| Putt | 4620 | 1100 ms | one short stroke, back and through |
 | Drinks | 6120 | 800 ms | the bottle rises 37 out of the cup and settles, about 1 past |
 
 With three steps the button comes 700 ms earlier, and what follows the course 1100 ms earlier still. It

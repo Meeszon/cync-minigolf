@@ -1,13 +1,10 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
   BLADE,
-  WINDOW,
-  WHEEL,
-  DIGIT,
   add,
   dot,
   unit,
@@ -16,6 +13,7 @@ import {
   smooth,
   parts,
   scene,
+  milledAt,
   onSightLine,
 } from './intro-putter-shape.mjs';
 
@@ -25,16 +23,6 @@ const require = createRequire(import.meta.url);
 const CanvasKit = await require('canvaskit-wasm/bin/full/canvaskit.js')({
   locateFile: (file) => resolve(root, 'node_modules/canvaskit-wasm/bin/full', file),
 });
-
-const COUNT_FACES = {
-  par: 'unbounded/700Bold/Unbounded_700Bold',
-  cync: 'unbounded/700Bold/Unbounded_700Bold',
-  tapins: 'fraunces/700Bold/Fraunces_700Bold',
-  sandvalley: 'rubik/600SemiBold/Rubik_600SemiBold',
-};
-
-// Must match the steps of the page's count keyframes, plus one.
-const COUNT_FRAMES = 15;
 
 const DENSITY = 3;
 const SAMPLES = 4;
@@ -111,7 +99,7 @@ const reflect = (normal) =>
     2 * dot(TO_EYE, normal),
   );
 
-function shade(p, wheelInk) {
+function shade(p) {
   const found = parts(p);
   const near = Math.min(...Object.values(found));
   const normal = normalAt(p);
@@ -120,13 +108,6 @@ function shade(p, wheelInk) {
   const mirror = studio(unit(add(reflect(normal), add(p, [0, BLADE.y, 0], -1), 0.045)));
   const half = unit(add(LIGHT, TO_EYE));
   const gloss = (power) => Math.max(0, dot(normal, half)) ** power;
-  if (near === found.wheel) {
-    const arc = Math.asin(clamp((WINDOW.at[1] - p[1]) / WHEEL.radius, -1, 1)) * WHEEL.radius;
-    const ink = wheelInk(p[0] - WINDOW.at[0], arc);
-    const base = [0.035, 0.045, 0.043].map((v) => mix(v, 0.97, ink));
-    const light = (0.72 + 0.5 * diffuse) * mix(0.5, 1, around);
-    return base.map((v) => v * light + 0.05 * gloss(20));
-  }
   if (near === found.grip) {
     const light = 0.35 + 0.9 * diffuse;
     return [0.075, 0.085, 0.083].map((v) => v * light + 0.1 * mirror ** 2 + 0.16 * gloss(12));
@@ -134,50 +115,8 @@ function shade(p, wheelInk) {
   const chrome = near === found.shaft;
   const body = chrome ? 0.2 + 1.05 * mirror : 0.24 + 0.36 * diffuse + 0.5 * mirror;
   const tone = body * mix(0.45, 1, around) + (chrome ? 0.4 : 0.16) * gloss(chrome ? 40 : 24);
-  return [tone * 0.985, tone, tone * 0.995].map((v) => v * (!chrome && onSightLine(p) ? 0.16 : 1));
-}
-
-function drawn(width, height, draw) {
-  const surface = CanvasKit.MakeSurface(width, height);
-  draw(surface.getCanvas());
-  const image = surface.makeImageSnapshot();
-  surface.delete();
-  return image;
-}
-
-const TEXEL = 24;
-
-function digitInk(typeface, text) {
-  const size = DIGIT.step * TEXEL;
-  const image = drawn(size, size, (canvas) => {
-    canvas.clear(CanvasKit.BLACK);
-    const paint = new CanvasKit.Paint();
-    paint.setColor(CanvasKit.WHITE);
-    paint.setAntiAlias(true);
-    const probe = new CanvasKit.Font(typeface, 1000);
-    const [, top, , bottom] = probe.getGlyphBounds(probe.getGlyphIDs('3'));
-    const font = new CanvasKit.Font(typeface, (1000 * DIGIT.height * TEXEL) / (bottom - top));
-    const bounds = font.getGlyphBounds(font.getGlyphIDs(text));
-    canvas.drawText(
-      text,
-      (size - bounds[0] - bounds[2]) / 2,
-      (size - bounds[1] - bounds[3]) / 2,
-      paint,
-      font,
-    );
-  });
-  const pixels = image.readPixels(0, 0, {
-    width: size,
-    height: size,
-    colorType: CanvasKit.ColorType.RGBA_8888,
-    alphaType: CanvasKit.AlphaType.Unpremul,
-    colorSpace: CanvasKit.ColorSpace.SRGB,
-  });
-  return (x, z) => {
-    const u = Math.floor((x / DIGIT.step + 0.5) * size);
-    const v = Math.floor((z / DIGIT.step + 0.5) * size);
-    return u < 0 || v < 0 || u >= size || v >= size ? 0 : pixels[4 * (v * size + u)] / 255;
-  };
+  const cut = chrome ? 1 : onSightLine(p) ? 0.16 : 1 - 0.14 * milledAt(p);
+  return [tone * 0.985, tone, tone * 0.995].map((v) => v * cut);
 }
 
 const pointAt = (px, py) => {
@@ -186,15 +125,11 @@ const pointAt = (px, py) => {
 };
 const AWAY = TO_EYE.map((v) => -v);
 
-function sample(px, py, ink, wheelOnly) {
+function sample(px, py) {
   const from = pointAt(px, py);
   const t = march(from, AWAY, 170);
   const p = t === null ? null : add(from, AWAY, t);
-  if (p && p[1] > 0) {
-    if (wheelOnly && parts(p).wheel > 0.02) return null;
-    return [...shade(p, ink), 1];
-  }
-  if (wheelOnly) return null;
+  if (p && p[1] > 0) return [...shade(p), 1];
   const ground = add(from, AWAY, from[1] / TO_EYE[1]);
   const near = smooth(34, 22, Math.hypot(ground[0], ground[2]));
   const dark =
@@ -202,20 +137,19 @@ function sample(px, py, ink, wheelOnly) {
   return [0, 0, 0, clamp(dark, 0, 0.62)];
 }
 
-function render(box, ink, wheelOnly) {
-  const pixels = new Uint8Array(4 * box.width * box.height);
-  for (let y = 0; y < box.height; y++) {
-    for (let x = 0; x < box.width; x++) {
+function render(width, height) {
+  const pixels = new Uint8Array(4 * width * height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
       const sum = [0, 0, 0, 0];
       for (let s = 0; s < SAMPLES * SAMPLES; s++) {
         const dx = ((s % SAMPLES) + 0.5) / SAMPLES;
         const dy = (Math.floor(s / SAMPLES) + 0.5) / SAMPLES;
-        const hit = sample(box.x + x + dx, box.y + y + dy, ink, wheelOnly);
-        if (!hit) continue;
+        const hit = sample(x + dx, y + dy);
         for (let i = 0; i < 3; i++) sum[i] += clamp(hit[i]) * hit[3];
         sum[3] += hit[3];
       }
-      const at = 4 * (y * box.width + x);
+      const at = 4 * (y * width + x);
       for (let i = 0; i < 3; i++) pixels[at + i] = sum[3] ? (255 * sum[i]) / sum[3] : 0;
       pixels[at + 3] = (255 * sum[3]) / SAMPLES ** 2;
     }
@@ -240,52 +174,7 @@ function save(name, width, height, pixels) {
   console.log(`${name} (${width} × ${height}, ${bytes.length} bytes)`);
 }
 
-const typefaceOf = (face) =>
-  CanvasKit.Typeface.MakeFreeTypeFaceFromData(
-    readFileSync(resolve(root, `node_modules/@expo-google-fonts/${face}.ttf`)).buffer,
-  );
-
-const px = (p) => [(dot(p, RIGHT) - VIEW.left) * DENSITY, (VIEW.top - dot(p, UP)) * DENSITY];
-
-function windowBox() {
-  const [x, y] = WINDOW.at;
-  const corners = [-1, 1].flatMap((i) =>
-    [-1, 1].map((j) => px([x + i * (WINDOW.x + 0.6), y + j * (WINDOW.y + 0.6), WHEEL.front])),
-  );
-  const [xs, ys] = [0, 1].map((axis) => corners.map((corner) => corner[axis] / DENSITY));
-  const [left, top] = [Math.floor(Math.min(...xs)), Math.floor(Math.min(...ys))];
-  const [right, bottom] = [Math.ceil(Math.max(...xs)), Math.ceil(Math.max(...ys))];
-  return { left, top, width: right - left, height: bottom - top };
-}
-
-const rolled = (from, to, turn) => (x, arc) => {
-  const at = arc + turn * DIGIT.step;
-  return at < DIGIT.step / 2 ? from(x, at) : to(x, at - DIGIT.step);
-};
-
 mkdirSync(out, { recursive: true });
-const whole = { x: 0, y: 0, width: VIEW.width * DENSITY, height: VIEW.height * DENSITY };
-save(
-  'intro-putter.webp',
-  whole.width,
-  whole.height,
-  render(whole, () => 0, false),
-);
-
-const { left, top, width, height } = windowBox();
-console.log(`The count lies at ${left}, ${top} in the putter, ${width} × ${height}`);
-const frame = { width: width * DENSITY, height: height * DENSITY };
-for (const [venue, face] of Object.entries(COUNT_FACES)) {
-  const [two, three] = ['2', '3'].map((text) => digitInk(typefaceOf(face), text));
-  const strip = new Uint8Array(4 * frame.width * COUNT_FRAMES * frame.height);
-  for (let i = 0; i < COUNT_FRAMES; i++) {
-    const turn = 1 - (1 - i / (COUNT_FRAMES - 1)) ** 2;
-    const box = { ...frame, x: left * DENSITY, y: top * DENSITY };
-    const pixels = render(box, rolled(two, three, turn), true);
-    for (let y = 0; y < frame.height; y++) {
-      const row = pixels.subarray(4 * y * frame.width, 4 * (y + 1) * frame.width);
-      strip.set(row, 4 * frame.width * (y * COUNT_FRAMES + i));
-    }
-  }
-  save(`intro-count-${venue}.webp`, frame.width * COUNT_FRAMES, frame.height, strip);
-}
+const width = VIEW.width * DENSITY;
+const height = VIEW.height * DENSITY;
+save('intro-putter.webp', width, height, render(width, height));

@@ -1,0 +1,143 @@
+<style>
+  .proto-picker {
+    position: fixed;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    z-index: 2147483647;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(10, 10, 10, 0.82);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+      0 8px 24px rgba(0, 0, 0, 0.24),
+      0 2px 6px rgba(0, 0, 0, 0.12);
+    font:
+      13px/1 -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      sans-serif;
+  }
+  .proto-picker-highlight {
+    position: absolute;
+    top: 0;
+    left: 3px;
+    width: 26px;
+    height: 36px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .proto-picker[data-ready] .proto-picker-highlight {
+    transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .proto-picker[data-ready] .proto-picker-highlight {
+      transition: none;
+    }
+  }
+  .proto-picker-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.55);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color 150ms ease-out;
+  }
+  .proto-picker-item:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.4);
+    outline-offset: 2px;
+  }
+  .proto-picker-item[data-active] {
+    color: #fff;
+  }
+  .proto-picker-divider {
+    width: 16px;
+    height: 1px;
+    margin: 2px 0;
+    background: rgba(255, 255, 255, 0.12);
+  }
+</style>
+<nav class="proto-picker" aria-label="Prototype variants">
+  <span class="proto-picker-highlight" aria-hidden="true"></span>
+  <button class="proto-picker-item" data-pick="now" aria-label="1, Now">1</button>
+  <button class="proto-picker-item" data-pick="even" aria-label="2, Even">2</button>
+  <button class="proto-picker-item" data-pick="two-tone" aria-label="3, Two-tone">3</button>
+  <button class="proto-picker-item" data-pick="left" aria-label="4, Left">4</button>
+  <span class="proto-picker-divider" aria-hidden="true"></span>
+  <button class="proto-picker-item" id="replay" aria-label="Replay animation (R)">↻</button>
+</nav>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var page = document.querySelector('.page');
+    var picker = document.querySelector('.proto-picker');
+    var highlight = picker.querySelector('.proto-picker-highlight');
+    var items = Array.from(picker.querySelectorAll('[data-pick]'));
+
+    function current() {
+      return items.findIndex(function (item) {
+        return item.dataset.pick === root.dataset.variant;
+      });
+    }
+    function mark() {
+      var active = current();
+      items.forEach(function (item, i) {
+        item.toggleAttribute('data-active', i === active);
+        if (i === active) item.setAttribute('aria-current', 'true');
+        else item.removeAttribute('aria-current');
+      });
+      highlight.style.transform = 'translateY(' + items[active].offsetTop + 'px)';
+    }
+    // CSS animations only start over when their elements leave the layout.
+    function replay() {
+      page.style.display = 'none';
+      void page.offsetWidth;
+      page.style.display = '';
+    }
+    function pick(i) {
+      root.dataset.variant = items[i].dataset.pick;
+      localStorage.setItem('intro.v', i + 1);
+      var url = new URL(location);
+      url.searchParams.set('v', i + 1);
+      history.replaceState(null, '', url);
+      mark();
+      replay();
+    }
+
+    items.forEach(function (item, i) {
+      item.addEventListener('click', function () {
+        pick(i);
+      });
+    });
+    document.getElementById('replay').addEventListener('click', replay);
+    document.addEventListener('keydown', function (event) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      var count = items.length;
+      if (items[event.key - 1]) pick(event.key - 1);
+      else if (event.key === 'ArrowRight') pick((current() + 1) % count);
+      else if (event.key === 'ArrowLeft') pick((current() - 1 + count) % count);
+      else if (event.key.toLowerCase() === 'r') replay();
+    });
+    mark();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        picker.setAttribute('data-ready', '');
+      });
+    });
+  })();
+</script>
