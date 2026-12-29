@@ -39,7 +39,6 @@ describe('where the course menu opens', () => {
     inset: 24,
     button: 44,
     headerBottom: 101,
-    scrolled: 0,
     width: 232,
     gap: 8,
   };
@@ -52,10 +51,9 @@ describe('where the course menu opens', () => {
     expect(pickerPlace('button', room)).toEqual({ top: 109, left: 24, originX: 22 });
   });
 
-  it('stays on a narrow screen and follows the header up as it scrolls away', () => {
-    const narrow = pickerPlace('title', { ...room, screen: 260, scrolled: 40 });
+  it('stays on a narrow screen', () => {
+    const narrow = pickerPlace('title', { ...room, screen: 260 });
     expect(narrow.left).toBe(24);
     expect(narrow.originX).toBe(106);
-    expect(narrow.top).toBe(69);
   });
 });

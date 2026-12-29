@@ -17,14 +17,15 @@ export function FadeEdges(edges: Edges) {
 
 interface EdgeFadeProps {
   top: number;
+  topFull: number;
   bottomGone: number;
   bottomFull: number;
   children: ReactNode;
 }
 
-export function EdgeFade({ top, bottomGone, bottomFull, children }: EdgeFadeProps) {
-  const mask = edgesMask({ topFull: top, bottomGone, bottomFull });
-  return <View style={[StyleSheet.absoluteFill, maskStyle(mask)]}>{children}</View>;
+export function EdgeFade({ top, topFull, bottomGone, bottomFull, children }: EdgeFadeProps) {
+  const mask = edgesMask({ topFull, bottomGone, bottomFull });
+  return <View style={[StyleSheet.absoluteFill, { top }, maskStyle(mask)]}>{children}</View>;
 }
 
 const edgesMask = (edges: Edges) => maskGradient(180, edgeFadeStops(edges));

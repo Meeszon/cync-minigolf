@@ -1,13 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, {
-  scrollTo,
-  useAnimatedRef,
-  useAnimatedScrollHandler,
-  useSharedValue,
-  type SharedValue,
-} from 'react-native-reanimated';
-import { scheduleOnUI } from 'react-native-worklets';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCopy } from '@/copy';
@@ -38,14 +30,13 @@ interface YourOrderProps {
   onScan: () => void;
   onWhere: () => void;
   onPlaced: () => void;
-  scrollY?: SharedValue<number>;
 }
 
-export function YourOrder({ onCards, onTab, onScan, onWhere, onPlaced, scrollY }: YourOrderProps) {
+export function YourOrder({ onCards, onTab, onScan, onWhere, onPlaced }: YourOrderProps) {
   const copy = useCopy().order;
   const theme = useTheme();
   const { roomY } = useScreenSize();
-  const top = useHeaderBottom() + layout.top + spread(roomY, layout.room).top;
+  const headerBottom = useHeaderBottom();
   const { bottom, side } = useEdges();
   const menu = useOrder(menuOf);
   const current = useOrder((s) => s);
@@ -53,7 +44,7 @@ export function YourOrder({ onCards, onTab, onScan, onWhere, onPlaced, scrollY }
   const order = useKept(current, filled);
   const money = cartMoney(order);
   const view = yourOrderView(menu, order, money);
-  const [listRef, onScroll] = useListScroll(filled, scrollY);
+  const list = useTopWhenRefilled(filled);
   const [failed, setFailed] = useState(false);
   if (failed && current.refused === null) setFailed(false);
   const refused = failed ? order.refused : null;
@@ -90,17 +81,16 @@ export function YourOrder({ onCards, onTab, onScan, onWhere, onPlaced, scrollY }
       pointerEvents={order.placing || !filled ? 'none' : 'box-none'}
     >
       <EdgeFade
-        top={layout.fadeTop}
+        top={headerBottom}
+        topFull={theme.layout.headerFade}
         bottomGone={bottom('fadeGone')}
         bottomFull={bottom('fadeFull')}
       >
-        <Animated.ScrollView
-          ref={listRef}
-          onScroll={onScroll}
-          scrollEventThrottle={16}
+        <ScrollView
+          ref={list}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
-            paddingTop: top,
+            paddingTop: layout.top + spread(roomY, layout.room).top,
             paddingHorizontal: theme.layout.screenInset,
             paddingBottom: bottom('end') + room,
             gap: layout.gap,
@@ -132,7 +122,7 @@ export function YourOrder({ onCards, onTab, onScan, onWhere, onPlaced, scrollY }
               <TickingNumber value={money.total} text={view.total} variant="sheetHeading" />
             </TotalRow>
           </View>
-        </Animated.ScrollView>
+        </ScrollView>
       </EdgeFade>
 
       {refused ? (
@@ -175,25 +165,14 @@ function useEdges() {
   };
 }
 
-function useListScroll(filled: boolean, scrollY?: SharedValue<number>) {
-  const ref = useAnimatedRef<Animated.ScrollView>();
-  const own = useSharedValue(0);
-  const y = scrollY ?? own;
-  const onScroll = useAnimatedScrollHandler((event) => {
-    y.set(event.contentOffset.y);
-  });
+function useTopWhenRefilled(filled: boolean) {
+  const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const wasFilled = useRef(filled);
   useEffect(() => {
-    const refilled = filled && !wasFilled.current;
+    if (filled && !wasFilled.current) list.current?.scrollTo({ y: 0, animated: false });
     wasFilled.current = filled;
-    if (!refilled) return;
-    scheduleOnUI(() => {
-      'worklet';
-      scrollTo(ref, 0, 0, false);
-      y.set(0);
-    });
-  }, [filled, ref, y]);
-  return [ref, onScroll] as const;
+  }, [filled]);
+  return list;
 }
 
 const styles = StyleSheet.create({

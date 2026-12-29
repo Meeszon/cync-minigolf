@@ -32,16 +32,17 @@ export function FadeEdges({ topGone = 0, topFull, bottomGone, bottomFull }: Edge
 
 interface EdgeFadeProps {
   top: number;
+  topFull: number;
   bottomGone: number;
   bottomFull: number;
   children: ReactNode;
 }
 
-export function EdgeFade({ top, bottomGone, bottomFull, children }: EdgeFadeProps) {
+export function EdgeFade({ top, topFull, bottomGone, bottomFull, children }: EdgeFadeProps) {
   return (
     <MaskedView
-      style={StyleSheet.absoluteFill}
-      maskElement={<FadeEdges topFull={top} bottomGone={bottomGone} bottomFull={bottomFull} />}
+      style={[StyleSheet.absoluteFill, { top }]}
+      maskElement={<FadeEdges topFull={topFull} bottomGone={bottomGone} bottomFull={bottomFull} />}
     >
       {children}
     </MaskedView>

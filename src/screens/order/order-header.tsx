@@ -1,47 +1,28 @@
-import { useEffect } from 'react';
-import { StyleSheet } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-  type SharedValue,
-} from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
 
 import { useCopy } from '@/copy';
 import { RoundIconButton } from '@/components/buttons/round-icon-button';
-import { bezier, evenWhenReduced, GlideView, SideGlideView, type Place } from '@/components/motion';
+import { GlideView, SideGlideView, type Place } from '@/components/motion';
 import { HeaderSwap } from '@/components/screen/header-swap';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
 
-import { menuLayout } from './order-menu-layout';
-
 interface OrderHeaderProps {
   reviewing: boolean;
-  orderY: SharedValue<number>;
   whereLabel: string;
   onHelp: () => void;
   onBack: () => void;
   onWhere: () => void;
 }
 
-export function OrderHeader({
-  reviewing,
-  orderY,
-  whereLabel,
-  onHelp,
-  onBack,
-  onWhere,
-}: OrderHeaderProps) {
+export function OrderHeader({ reviewing, whereLabel, onHelp, onBack, onWhere }: OrderHeaderProps) {
   const copy = useCopy();
   const theme = useTheme();
   const size = theme.layout.iconButtonSize;
   const top = useHeaderBottom() - size;
-  const follow = useFollowScroll(reviewing, orderY, top);
   return (
-    <Animated.View
+    <View
       pointerEvents="box-none"
       style={[
         styles.header,
@@ -51,7 +32,6 @@ export function OrderHeader({
           right: theme.layout.screenInset,
           height: size,
         },
-        follow,
       ]}
     >
       <HeaderSwap
@@ -64,7 +44,7 @@ export function OrderHeader({
         <Title place={reviewing ? 0 : 1}>{copy.order.header.yourOrder}</Title>
       </GlideView>
       <RoundIconButton icon="question" label={copy.common.help} onPress={onHelp} />
-    </Animated.View>
+    </View>
   );
 }
 
@@ -77,29 +57,6 @@ function Title({ place, children }: { place: Place; children: string }) {
       </ThemedText>
     </SideGlideView>
   );
-}
-
-function useFollowScroll(reviewing: boolean, orderY: SharedValue<number>, top: number) {
-  const { layout, motion } = useTheme();
-  const reduceMotion = useReducedMotion();
-  const layer = useSharedValue(reviewing ? 1 : 0);
-
-  useEffect(() => {
-    const to = reviewing ? 1 : 0;
-    const duration = motion.orderMenu.header;
-    const easing = bezier(motion.easing.out);
-    layer.set(reduceMotion ? to : withTiming(to, { ...evenWhenReduced, duration, easing }));
-  }, [layer, motion, reduceMotion, reviewing]);
-
-  const gone = menuLayout.headerGone;
-  const middle = top + layout.iconButtonSize / 2;
-  return useAnimatedStyle(() => {
-    const y = Math.min(gone, orderY.get()) * layer.get();
-    return {
-      opacity: Math.min(1, Math.max(0, (middle - y) / top)),
-      transform: [{ translateY: -y }],
-    };
-  });
 }
 
 const styles = StyleSheet.create({

@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, type HostInstance } from 'react-native';
-import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import { ScrollView, StyleSheet, useWindowDimensions, type HostInstance } from 'react-native';
 
 import { useCopy } from '@/copy';
 import { EdgeFade } from '@/components/edge-fade';
@@ -53,21 +52,17 @@ export function StatsScreen({
   const headerBottom = useHeaderBottom();
   const navSpace = useBottomNavSpace();
   const help = useHelpSheet();
-  const [picker, setPicker] = useState<{ open: boolean; from: PickerFrom; scrolled: number }>({
+  const [picker, setPicker] = useState<{ open: boolean; from: PickerFrom }>({
     open: false,
     from: 'title',
-    scrolled: 0,
   });
   const titleRef = useRef<HostInstance>(null);
   const buttonRef = useRef<HostInstance>(null);
-  const scrollY = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((event) => scrollY.set(event.contentOffset.y));
   const { nav } = statsLayout;
 
   const shown = courses.findIndex((c) => c.id === course);
   const [dir, setDir] = useState<GlideDirection>(1);
-  const openPicker = (from: PickerFrom) =>
-    setPicker({ open: true, from, scrolled: Math.min(statsLayout.headerGone, scrollY.get()) });
+  const openPicker = (from: PickerFrom) => setPicker({ open: true, from });
   const closePicker = useCallback(() => setPicker((s) => ({ ...s, open: false })), []);
   const pickCourse = (next: CourseId) => {
     closePicker();
@@ -91,18 +86,17 @@ export function StatsScreen({
     <Screen testID="stats-screen">
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
         <EdgeFade
-          top={headerBottom - theme.layout.iconButtonSize}
+          top={headerBottom}
+          topFull={theme.layout.headerFade}
           bottomGone={navSpace + nav.fadeGone}
           bottomFull={navSpace + nav.fadeFull}
         >
-          <Animated.ScrollView
+          <ScrollView
             testID="stats-scroll"
-            onScroll={onScroll}
-            scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             style={styles.scroll}
             contentContainerStyle={{
-              paddingTop: headerBottom + statsLayout.belowHeader,
+              paddingTop: statsLayout.belowHeader,
               paddingHorizontal: theme.layout.screenInset,
               paddingBottom: navSpace + nav.listEnd,
             }}
@@ -115,7 +109,7 @@ export function StatsScreen({
                 width={width - 2 * theme.layout.screenInset}
               />
             )}
-          </Animated.ScrollView>
+          </ScrollView>
         </EdgeFade>
         {historyFailed && onRetry ? (
           <LoadFailed
@@ -126,13 +120,7 @@ export function StatsScreen({
           />
         ) : null}
       </GlideView>
-      <StatsHeader
-        scrollY={scrollY}
-        course={header}
-        titleRef={titleRef}
-        buttonRef={buttonRef}
-        onHelp={help.show}
-      />
+      <StatsHeader course={header} titleRef={titleRef} buttonRef={buttonRef} onHelp={help.show} />
       <BottomNav
         centre={centre}
         active="stats"
@@ -145,7 +133,6 @@ export function StatsScreen({
         <CoursePicker
           open={picker.open}
           from={picker.from}
-          scrolled={picker.scrolled}
           trigger={picker.from === 'title' ? titleRef : buttonRef}
           courses={courses}
           current={course}

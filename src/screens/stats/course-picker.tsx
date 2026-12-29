@@ -35,7 +35,6 @@ const L = statsLayout.picker;
 interface CoursePickerProps {
   open: boolean;
   from: PickerFrom;
-  scrolled: number;
   trigger: RefObject<HostInstance | null>;
   courses: readonly CourseChoice[];
   current?: CourseId;
@@ -46,7 +45,6 @@ interface CoursePickerProps {
 export function CoursePicker({
   open,
   from,
-  scrolled,
   trigger,
   courses,
   current,
@@ -106,7 +104,6 @@ export function CoursePicker({
     inset: theme.layout.screenInset,
     button: theme.layout.iconButtonSize,
     headerBottom,
-    scrolled,
     width: L.width,
     gap: L.gap,
   });

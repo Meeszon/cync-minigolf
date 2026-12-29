@@ -23,6 +23,7 @@ export const layout = {
   iconButtonSize: 44,
   fieldHeight: 64,
   headerOffset: 7,
+  headerFade: spacing.xxxl,
   nav: {
     height: 72,
     lift: 8,

@@ -73,7 +73,6 @@ export const motion = {
     badge: 320,
   },
   orderMenu: {
-    header: 320,
     status: { title: 60, line: 150, tile: 240, rise: 300, pop: 380, from: 8, scale: 0.8 },
     where: { duration: 260, from: 8 },
     stepper: { fade: 180 },
