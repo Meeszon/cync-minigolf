@@ -39,6 +39,8 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 - **Rude names** (venue, backend): names show on the venue's leaderboards for every guest. The app checks only their characters and length. Who filters or removes a rude one?
 - **Join's header while typing** (designer): not designed. Built: the top left is a chevron back (owner, 7 Dec), fading in while typing; Help stays top right in both states (owner, 8 Dec). Confirm.
 - **QR contents** (designer of the receipt, backend): not decided. The app takes the last run of exactly 4 digits in the QR, so a bare code and a link with the code both work.
+- **A round that is over or full, on Join** (backend, owner): `join` answers only `joined`, `wrongCode` or `unreachable`, so an old receipt's code reads "That code doesn't match a round. Check your receipt." Once the backend can say the round has ended, Join should say so ("This round is over. Ask at the front desk.").
+- **Waiting on a slow connection** (designer, with the real backend): the fakes answer at once, so nothing shows a wait. Built: Join holds the typed code still while it is checked; Pick your ball and Your name hold still while a ball is claimed or a name saved, and Back does nothing until the answer; Stats shows only its header and nav while its history loads, also after Try again. Proposed: after about 500 ms a busy look on the button or boxes and a quiet loading state on Stats.
 
 ## Round not started
 
@@ -81,6 +83,7 @@ Who decides: **designer** (the design canvas; the owner is also the designer), *
 ## Stats
 
 - **Stats data** (backend): no venue history exists. Built: rounds generated per venue and day, seeded by date (`src/stats/fake-stats-service.ts`, behind `StatsService`), plus this phone's own finished rounds kept on the phone. The backend decides where the venue's finished rounds come from, how far back, and whether a player's round counts once per player or once per round.
+- **Your round counted twice in Stats** (backend): the venue's history and this phone's rounds are joined without taking out duplicates (`stats-view.ts`). The generated history never holds this phone's round; a real one will, and your group would then show twice and the totals be too high. Agree on the round's id in the history, then drop the venue's copy of a round this phone also has.
 
 ## Later features
 
