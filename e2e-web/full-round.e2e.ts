@@ -1,8 +1,6 @@
 import { expect, test } from './app-test';
-import { PAR_CODE } from './join-code';
+import { pickBallAndJoin, playToResults, ROUND_MS, typeRoundCode } from './play-round';
 import { expectOnTop, tap } from './tap';
-
-const ROUND_MS = 5 * 60_000;
 
 test('a whole round: Join → Which course → Pick your ball → Your group → the round → Results → Share → Join', async ({
   app,
@@ -11,43 +9,9 @@ test('a whole round: Join → Which course → Pick your ball → Your group →
   const screen = (id: string) => app.getByTestId(id);
   const button = (name: string | RegExp) => app.getByRole('button', { name, exact: true });
 
-  await test.step('Join: type the desk round code', async () => {
-    await tap(button('Round code. Tap to type it.'));
-    const pad = app.getByLabel('Number pad');
-    for (const digit of PAR_CODE) await tap(pad.getByRole('button', { name: digit, exact: true }));
-    await expect(screen('pick-course-screen')).toBeVisible({ timeout: 15_000 });
-    await expectOnTop(screen('pick-course-screen'));
-    await tap(screen('play-course-button'));
-    await expect(screen('pick-ball-screen')).toBeVisible({ timeout: 15_000 });
-    await expectOnTop(screen('pick-ball-screen'));
-  });
-
-  await test.step('Pick your ball, name it, join the group', async () => {
-    const seats = app.getByLabel('Balls in this round');
-    await tap(seats.getByRole('button', { name: /^[\w ]+ ball$/ }).first());
-    await tap(button('This is my ball'));
-    const name = app.getByRole('textbox', { name: /your name/i });
-    await expect(name).toBeEditable();
-    await tap(name);
-    await name.pressSequentially('Kim');
-    await expect(name).toHaveValue('Kim');
-    await tap(button('Continue'));
-    await tap(button('Join the round'));
-    await expect(screen('round-screen')).toBeVisible({ timeout: 15_000 });
-    await expectOnTop(screen('round-screen'));
-  });
-
-  await test.step('The round plays itself to Results', async () => {
-    const keepPlaying = button('Keep playing');
-    const results = screen('results-screen');
-    for (;;) {
-      await expect(results.or(keepPlaying).first()).toBeVisible({ timeout: ROUND_MS });
-      if (await results.isVisible()) break;
-      await tap(keepPlaying);
-      await expect(keepPlaying).toBeHidden();
-    }
-    await expectOnTop(results);
-  });
+  await test.step('Join: type the desk round code', () => typeRoundCode(app));
+  await test.step('Pick your ball, name it, join the group', () => pickBallAndJoin(app));
+  await test.step('The round plays itself to Results', () => playToResults(app));
 
   await test.step('Results: every step', async () => {
     await tap(button('Next: against par'));
