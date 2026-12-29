@@ -1,4 +1,5 @@
 import { t } from '@/copy';
+import { withoutIsolates } from '@/copy/isolate';
 import { outcomeOf, resultsPlayers, type BallId, type GameState, type Round } from '@/domain';
 import type { Venue } from '@/venue/types';
 
@@ -41,8 +42,9 @@ export interface ShareView {
 }
 
 function sizeOf(headline: string): ShareView['headlineSize'] {
-  if (headline.length > 12) return 'small';
-  return headline.length > 8 ? 'medium' : 'large';
+  const { length } = withoutIsolates(headline);
+  if (length > 12) return 'small';
+  return length > 8 ? 'medium' : 'large';
 }
 
 function tablesFor(holes: number): ShareTable[] {

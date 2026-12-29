@@ -46,8 +46,8 @@ export const SHARE = {
     dotRing: 1.5,
     rowGap: 12,
     grid: {
-      name: 54,
-      nameBig: 64,
+      name: 84,
+      nameBig: 82,
       total: 30,
       pad: 2,
       padBig: 9,

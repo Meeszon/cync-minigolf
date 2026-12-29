@@ -44,20 +44,20 @@ for the phone's own; the app uses the real ones (see "Differences").
 
 Paper `#F7F2E6`, corners 6 at the top and 14 at the bottom, shadow `0 8 20 / 14%` and `0 1 3 /
 10%`; a row of punched holes along the top (radius 3, every 12, 42% black). Text in the venue's
-ink. Padding 22 / 18 / 16.
+ink, always at its own size: the picture does not follow the phone's text size. Padding 22 / 18 / 16.
 
 - **Head**: the logo (16 tall; PAR's 19) and its label (display 700 12, +0.06 em), the date on the
   right (12/16, 80%).
 - **1 Totals**: the headline 16 under (display 700 24/28, −0.5; 20/24 over 8 letters, 18/22 over
-  12), "N holes · N players" 4 under (12/16, 80%), the list 12 under: rows 48 with a dashed line
+  12, and smaller still when it would not fit on one line), "N holes · N players" 4 under (12/16, 80%), the list 12 under: rows 48 with a dashed line
   (14% black) between them; place (12, 70%, 14 wide), a 12 dot with a 1.5 ink ring, the name
   (15), the total (display 700 16). The winner's total gets a hand-drawn red ring (`#D7191C`, 2,
   −6°).
 - **2 Every hole**: "Every hole" 12 under the head (display 700 20/24), then the grid 12 under it,
   6 wider each side: "Hole", the hole numbers, "Out" / "Tot" (12/16, 70%); a row per player (name
-  600 in 54, totals 700 in 30), dashed lines under every row. 18 holes: two tables (1–9 with Out,
+  600 in 84, totals 700 in 30), dashed lines under every row. 18 holes: two tables (1–9 with Out,
   10–18 with Tot), 10 apart. 9 or fewer: one table at 14/20 with 9 above and below each row (name
-  64). A hole in one is a red 16 circle with a white "1" (20 in the big table).
+  82). A hole in one is a red 16 circle with a white "1" (20 in the big table).
 - **3 With photo**: the photo slot on top, 180 tall, edge to edge. Empty: the venue's ground, a
   56 white circle with the camera icon, "Add a photo" (display 400 16/20) 12 under it. With a
   photo: the photo, cover; a 32 change button (28% black, swap icon) 16 from the top and 12 from
