@@ -588,7 +588,7 @@ Guests play on patchy venue wifi and 4G, so a lost connection is ordinary, not a
 - **In a round** the screen stays as last seen. After 1.5 s of reconnecting (a blip shows nothing) a toast-style "Reconnecting…" hangs under the header until it is back; VoiceOver hears "Reconnecting" and "Back online" once each. No haptic: a connection change confirms nothing. Back online, the round jumps to where it is: no haptic or hole in one moment for what was missed (`useCatchingUp`).
 - **Sends while reconnecting are turned down at once, not queued.** The screen shows only what the round confirmed, so a queued fix would look lost; and sent late it could overwrite a fix another phone made meanwhile. A fixed score says "No connection. The fixed score was not saved."; a name, a ball pick and the coupon use their existing unreachable toasts.
 - **A relaunch out of reach** lands on Join, as before, and the saved round is retried in the background with the same backoff; once in, the app goes back to the round as a resume does. A join typed by hand is not retried.
-- **Join** keeps a typed code the round could not be reached with, with Try again under the message (a wrong code still shakes and clears).
+- **Join** keeps a typed code the round could not be reached with, with Try again under the message (a wrong code still shakes and clears). Since 2026-12-29 a scanned or linked one too (Worst-case pass: join, pick, stats).
 - **Order:** a menu already in stays to browse; one that never came shows "Couldn't load the menu." with Try again, and is tried again each time Order opens. Placing or paying offline is the existing No connection note; nothing is charged and nothing looks paid.
 - **Stats:** a history that got no answer shows "Couldn't load the stats." with Try again instead of an endless empty ground.
 - **Web loads every screen up front** (`asyncRoutes: false`): split per route, a screen not yet opened could not load offline and fell to Something went wrong. About 0.5 MB more on the first load; the App Clip is unaffected.
@@ -869,3 +869,15 @@ Decided after the owner played the whole app through; built ticket by ticket on 
 - **At most 99 of one item** (`MOST_OF_ONE`); the + is off there.
 - **The menu says "Free" only while coupons cover every one of that item in the order.** A drink that costs nothing uses no coupon.
 - **The closed tab counts its orders without "this round":** a tab can span several rounds.
+
+### Worst-case pass: join, pick, stats (2026-12-29)
+
+The 13 mini's design is unchanged; these only show with bad data, a bad connection, large text or a short or narrow screen.
+
+- **Join's message takes the scan line's place** where fewer than 56 are left under the boxes (it lay over the nav). While typing, a short screen gives up the gaps, then 4 of Try again's height, so the button stays clear of the number pad.
+- **A scanned or linked code the round could not be reached with is kept**, as a typed one: Join goes to its typing state with the code in the boxes and Try again. A new receipt link replaces it.
+- **A camera refused in the browser** says so in the window, and a tap asks again: a browser has no Settings to open (`CameraAccess` `blocked`; Order's table scanner too).
+- **Pick your ball with every ball taken** sends the guest to the group or the desk instead of asking for a tap.
+- **Your name's ball shrinks** when the keyboard leaves too little room, keeping 8 to the header and to the title.
+- **Stats leaves out a round the desk ended early:** one ball short of the last hole and the round is not kept.
+- **Course names stay under about 14 letters** to fit Stats' title at 375 (179 wide); a longer one ends in "…" there and takes two lines in the course menu.

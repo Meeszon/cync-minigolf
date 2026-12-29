@@ -61,6 +61,11 @@ export function takenMessage(seat: Seat): string {
   return t().pickBall.taken(seat.colorName, seat.holder);
 }
 
+export function noPickMessage(seats: readonly Seat[]): string {
+  const { full, noPick } = t().pickBall;
+  return seats.every((s) => s.taken) ? full : noPick;
+}
+
 export function claimRefusedMessage(reason: SendRejection, seat: Seat | undefined): string {
   switch (reason) {
     case 'ballTaken':

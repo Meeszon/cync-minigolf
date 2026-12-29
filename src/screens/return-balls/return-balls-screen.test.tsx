@@ -50,22 +50,25 @@ describe('ReturnBallsScreen', () => {
     expect(screen.queryByLabelText('Play another round')).toBeNull();
   });
 
-  it('offers another round on a day pass, and says so when it can’t reach the round', async () => {
-    const onPlayAnother = jest.fn(async () => ({ ok: false, reason: 'unreachable' }) as const);
-    await render(
-      <ReturnBallsScreen
-        game={gameOf(false)}
-        round={{ ...round, venue: 'par', dayPass: true }}
-        onReturned={jest.fn()}
-        onPlayAnother={onPlayAnother}
-      />,
-      { wrapper: providersFor(venues.par) },
-    );
-    expect(screen.getByText('Done for today?')).toBeTruthy();
-    await act(async () => fireEvent.press(screen.getByLabelText('Play another round')));
-    expect(onPlayAnother).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(t().error.unreachable)).toBeTruthy();
-  });
+  it.each(['unreachable', 'invalid'] as const)(
+    'offers another round on a day pass, and says so when refused (%s)',
+    async (reason) => {
+      const onPlayAnother = jest.fn(async () => ({ ok: false, reason }) as const);
+      await render(
+        <ReturnBallsScreen
+          game={gameOf(false)}
+          round={{ ...round, venue: 'par', dayPass: true }}
+          onReturned={jest.fn()}
+          onPlayAnother={onPlayAnother}
+        />,
+        { wrapper: providersFor(venues.par) },
+      );
+      expect(screen.getByText('Done for today?')).toBeTruthy();
+      await act(async () => fireEvent.press(screen.getByLabelText('Play another round')));
+      expect(onPlayAnother).toHaveBeenCalledTimes(1);
+      expect(screen.getByText(t().error.unreachable)).toBeTruthy();
+    },
+  );
 
   it('ends once the desk has the balls back', async () => {
     const onReturned = jest.fn();

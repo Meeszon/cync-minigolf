@@ -150,12 +150,12 @@ export function CoursePicker({
               aria-checked={selected}
               aria-selected={selected}
               accessibilityLabel={course.said}
-              style={[styles.row, { height: L.row, borderRadius: L.rowRadius }]}
+              style={[styles.row, { minHeight: L.row, borderRadius: L.rowRadius }]}
             >
               <View style={styles.text}>
                 <ThemedText
                   variant="orderLineName"
-                  numberOfLines={1}
+                  numberOfLines={2}
                   maxFontSizeMultiplier={statsLayout.maxFontScale}
                 >
                   {course.name}
@@ -194,6 +194,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    paddingVertical: L.rowPadY,
     paddingLeft: L.rowPadLeft,
     paddingRight: L.rowPadRight,
     gap: L.rowGap,

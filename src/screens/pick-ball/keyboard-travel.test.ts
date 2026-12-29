@@ -1,4 +1,32 @@
-import { KEYBOARD_DOWN, liftOnTheWay } from './keyboard-travel';
+import { heroOnTheWay, KEYBOARD_DOWN, liftOnTheWay, underLift } from './keyboard-travel';
+import { HERO_ROOM, nameSpot, PICK_LAYOUT } from './seat-layout';
+
+describe('heroOnTheWay', () => {
+  it('keeps its size while the words leave it room, as on the 13 mini', () => {
+    expect(heroOnTheWay(0, HERO_ROOM)).toEqual({ up: 0, scale: 1 });
+    expect(heroOnTheWay(81, HERO_ROOM)).toEqual({ up: 58, scale: 1 });
+  });
+
+  it.each([108, 120, 148])('shrinks to stay between the header and the title (%i up)', (lift) => {
+    const { up, scale } = heroOnTheWay(lift, HERO_ROOM);
+    const centre = PICK_LAYOUT.heroY - up;
+    const radius = (PICK_LAYOUT.heroSize * scale) / 2;
+    expect(centre - radius).toBeCloseTo(8);
+    expect(PICK_LAYOUT.nameTop - lift - (centre + radius)).toBeCloseTo(8);
+  });
+});
+
+describe('underLift', () => {
+  it('puts the ball where its seat shows while the ball’s layer is lifted and shrunk', () => {
+    const centre = nameSpot(375, 71);
+    const seat = { x: 56, y: 240, size: 40 };
+    const lift = heroOnTheWay(148, HERO_ROOM);
+    const from = underLift(seat, centre, lift);
+    expect(centre.x + (from.x - centre.x) * lift.scale).toBeCloseTo(seat.x);
+    expect(centre.y + (from.y - centre.y) * lift.scale - lift.up).toBeCloseTo(seat.y);
+    expect(from.size * lift.scale).toBeCloseTo(seat.size);
+  });
+});
 
 describe('liftOnTheWay', () => {
   const opening = { fromHeight: 0, toHeight: 336, fromLift: 0 };

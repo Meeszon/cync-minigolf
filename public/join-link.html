@@ -197,6 +197,19 @@
         white-space: nowrap;
         font: 500 var(--step);
       }
+      @media (max-width: 299px) {
+        h1,
+        .sub {
+          text-align: center;
+        }
+        ol,
+        .no-courses ol {
+          max-height: none;
+        }
+        li p {
+          white-space: normal;
+        }
+      }
       .art {
         position: relative;
         flex: none;

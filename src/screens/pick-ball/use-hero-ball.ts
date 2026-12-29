@@ -19,6 +19,7 @@ import type { GroupSeat } from '@/components/group/group-geometry';
 import type { BallId } from '@/domain';
 
 import { RING } from './color-ring';
+import { underLift, type HeroLift } from './keyboard-travel';
 
 const random = (a: number, b: number) => a + Math.random() * (b - a);
 const sign = () => (Math.random() < 0.5 ? -1 : 1);
@@ -38,7 +39,7 @@ export function useHeroBall(spots: {
   seat: (ball: BallId) => BallSpot | undefined;
   name: BallSpot;
   groupSeat: () => GroupSeat | null;
-  lift: SharedValue<number>;
+  lift: SharedValue<HeroLift>;
 }) {
   const reduceMotion = useReducedMotion();
   const [pose, motion] = useBallMotion(restingPose(0, 0, 0, { opacity: 0 }));
@@ -125,12 +126,8 @@ export function useHeroBall(spots: {
       cancelHandover();
       setBall(id);
       ring.set(-1);
-      motion.place(
-        restingPose(seat.x, seat.y + spots.lift.get(), seat.size, {
-          flat: 1,
-          seatMark: seat.seatMark,
-        }),
-      );
+      const from = underLift(seat, spots.name, spots.lift.get());
+      motion.place(restingPose(from.x, from.y, from.size, { flat: 1, seatMark: seat.seatMark }));
       motion.play({ type: 'fromSeat', to: spots.name }, sway);
     },
     [motion, ring, spots, sway],

@@ -17,6 +17,7 @@ import type { BallArt } from './ball-art';
 import { FlatBall } from './flat-ball';
 
 const RING_OPEN = 1.08;
+const LABEL_SIDE = 4;
 const RING_EASE = bezier(motion.arrival.easing);
 
 interface SeatBallProps {
@@ -109,6 +110,7 @@ export function SeatBall({
         variant={picked ? 'seatLabelPicked' : 'seatLabel'}
         color={taken ? theme.colors.textTertiary : theme.colors.text}
         numberOfLines={1}
+        style={{ maxWidth: width - 2 * LABEL_SIDE }}
       >
         {label}
       </ThemedText>

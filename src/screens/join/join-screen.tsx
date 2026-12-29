@@ -9,7 +9,7 @@ import { TextButton } from '@/components/buttons/text-button';
 import { ScanWindow } from '@/components/camera/scan-window';
 import { useCamera } from '@/components/camera/use-camera';
 import { CodeBoxes } from '@/components/code/code-boxes';
-import { Keypad } from '@/components/code/keypad';
+import { Keypad, keypadHeight } from '@/components/code/keypad';
 import { GlideView } from '@/components/motion';
 import { BottomNav, useBottomNavSpace } from '@/components/nav/bottom-nav';
 import { NavSwipe } from '@/components/nav/nav-swipe';
@@ -72,14 +72,17 @@ export function JoinScreen({
   const headerBottom = useHeaderBottom();
   const navSpace = useBottomNavSpace();
   const { codeBoxHeight } = theme.layout;
-  const { windowSize, windowTop, lineTop, boxesTop, lineShift, boxesShift, errorTop } = joinFrame({
+  const padBottom = Math.max(insets.bottom, theme.spacing.md);
+  const frame = joinFrame({
     width,
     height,
     headerBottom,
     navSpace,
     codeBoxHeight,
     errorGap: theme.spacing.md,
+    padTop: height - padBottom - keypadHeight(theme.layout),
   });
+  const { windowSize, windowTop, lineTop, boxesTop, errorTop, lineSide } = frame;
 
   const typing = state.mode === 'code';
   const navInert = typing || state.busy || state.accepted;
@@ -88,9 +91,10 @@ export function JoinScreen({
     typing,
     padShown,
     error: !!state.error,
+    errorOnLine: frame.errorOnLine,
     accepted: state.accepted,
-    lineShift,
-    boxesShift,
+    lineShift: frame.lineShift,
+    boxesShift: frame.boxesShift,
   });
 
   return (
@@ -144,18 +148,31 @@ export function JoinScreen({
           <Animated.View
             style={[
               styles.absolute,
-              styles.line,
-              { top: lineTop, height: JOIN_LAYOUT.lineHeight },
+              { top: lineTop, left: lineSide, right: lineSide, height: JOIN_LAYOUT.lineHeight },
               motion.line,
             ]}
             pointerEvents="none"
           >
             <Animated.View style={[StyleSheet.absoluteFill, motion.lineA]}>
-              <ThemedText variant="body" color={theme.colors.textSecondary} style={styles.centre}>
+              <ThemedText
+                variant="body"
+                color={theme.colors.textSecondary}
+                maxFontSizeMultiplier={JOIN_LAYOUT.maxFontScale.line}
+                style={styles.centre}
+              >
                 {copy.join.line}
               </ThemedText>
             </Animated.View>
-            <Animated.View style={[styles.lineWide, motion.lineB]}>
+            <Animated.View
+              style={[
+                styles.lineWide,
+                {
+                  left: theme.layout.screenInset - lineSide,
+                  right: theme.layout.screenInset - lineSide,
+                },
+                motion.lineB,
+              ]}
+            >
               <ThemedText
                 variant="body"
                 color={theme.colors.textSecondary}
@@ -194,6 +211,7 @@ export function JoinScreen({
               variant="status"
               color={theme.colors.textSecondary}
               accessibilityLiveRegion="polite"
+              maxFontSizeMultiplier={JOIN_LAYOUT.maxFontScale.error}
               style={styles.centre}
             >
               {state.error === 'wrongCode'
@@ -202,7 +220,13 @@ export function JoinScreen({
                   ? copy.error.unreachable
                   : ''}
             </ThemedText>
-            {canRetry(state) ? <TextButton label={copy.error.retry} onPress={flow.retry} /> : null}
+            {canRetry(state) ? (
+              <TextButton
+                label={copy.error.retry}
+                height={frame.retryHeight}
+                onPress={flow.retry}
+              />
+            ) : null}
           </Animated.View>
 
           <Animated.View
@@ -211,7 +235,7 @@ export function JoinScreen({
               {
                 left: theme.layout.screenInset,
                 right: theme.layout.screenInset,
-                bottom: Math.max(insets.bottom, theme.spacing.md),
+                bottom: padBottom,
               },
               motion.pad,
             ]}
@@ -237,16 +261,10 @@ const styles = StyleSheet.create({
   absolute: {
     position: 'absolute',
   },
-  line: {
-    left: 40,
-    right: 40,
-  },
   // Out to the screen's inset, so the typing line stays on one line in every venue's font.
   lineWide: {
     position: 'absolute',
     top: 0,
-    left: -16,
-    right: -16,
   },
   boxes: {
     left: 0,

@@ -27,7 +27,7 @@ const CORNERS = [
 const LOCK_TRAVEL = 71;
 const FADE = 300;
 
-export type CameraAccess = 'unknown' | 'ask' | 'granted' | 'denied';
+export type CameraAccess = 'unknown' | 'ask' | 'granted' | 'denied' | 'blocked';
 
 interface ScanWindowProps {
   size: number;
@@ -126,6 +126,15 @@ export function ScanWindow({
             <Icon name="camera" size={32} color={theme.colors.text} />
           </View>
           <ThemedText variant="buttonSmall">{copy.camera.enable}</ThemedText>
+          {access === 'blocked' ? (
+            <ThemedText
+              variant="status"
+              color={theme.colors.textSecondary}
+              style={[styles.blocked, { marginHorizontal: theme.spacing.xl }]}
+            >
+              {copy.camera.blocked}
+            </ThemedText>
+          ) : null}
           <Svg
             width={size}
             height={size}
@@ -220,6 +229,9 @@ const styles = StyleSheet.create({
   off: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  blocked: {
+    textAlign: 'center',
   },
   cornerShadow: {
     shadowOpacity: 0.3,

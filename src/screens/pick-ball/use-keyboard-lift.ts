@@ -13,18 +13,17 @@ import {
 import { useKeyboardHeight } from '@/components/motion';
 import { useTheme } from '@/theme/theme-provider';
 
-import { KEYBOARD_DOWN, liftOnTheWay } from './keyboard-travel';
+import { heroOnTheWay, KEYBOARD_DOWN, liftOnTheWay, type HeroLift } from './keyboard-travel';
+import { HERO_ROOM } from './seat-layout';
 
 export function useKeyboardLift({
   nameTop,
-  ballRoom,
   errorShown,
   heroLift,
 }: {
   nameTop: number;
-  ballRoom: number;
   errorShown: boolean;
-  heroLift: SharedValue<number>;
+  heroLift: SharedValue<HeroLift>;
 }) {
   const { height } = useWindowDimensions();
   const theme = useTheme();
@@ -59,7 +58,7 @@ export function useKeyboardLift({
     [],
   );
 
-  const ballLift = useDerivedValue(() => Math.min(lift.get(), Math.max(0, ballRoom)));
+  const ballLift = useDerivedValue(() => heroOnTheWay(lift.get(), HERO_ROOM));
   useAnimatedReaction(
     () => ballLift.get(),
     (now) => heroLift.set(now),
@@ -67,7 +66,9 @@ export function useKeyboardLift({
 
   return {
     block: useAnimatedStyle(() => ({ transform: [{ translateY: -lift.get() }] })),
-    ball: useAnimatedStyle(() => ({ transform: [{ translateY: -ballLift.get() }] })),
+    ball: useAnimatedStyle(() => ({
+      transform: [{ translateY: -ballLift.get().up }, { scale: ballLift.get().scale }],
+    })),
     onBlockLayout: (event: LayoutChangeEvent) => blockHeight.set(event.nativeEvent.layout.height),
   };
 }

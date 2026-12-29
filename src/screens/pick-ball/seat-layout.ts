@@ -1,6 +1,8 @@
 import type { BallSpot } from '@/components/ball';
 import { GROUP_LAYOUT } from '@/components/group/group-layout';
 
+import type { HeroRoom } from './keyboard-travel';
+
 const GRIDS = {
   2: { rows: [2], size: 112, colW: 160, rowGap: 32 },
   3: { rows: [3], size: 88, colW: 112, rowGap: 32 },
@@ -13,6 +15,7 @@ const LABEL_ROOM = 40;
 const LABEL_HEIGHT = 18;
 const MIN_ROW_GAP = 16;
 const RING_ROOM = 10;
+const SIDE_ROOM = 8;
 
 export interface SeatSpot extends BallSpot {
   colW: number;
@@ -25,6 +28,7 @@ export function seatLayout(
 ): SeatSpot[] {
   const n = Math.min(6, Math.max(2, Math.round(count))) as keyof typeof GRIDS;
   const grid = GRIDS[n];
+  const colW = Math.min(grid.colW, (area.width - 2 * SIDE_ROOM) / Math.max(...grid.rows));
   const labelGap = grid.size >= 96 ? 18 : 14;
   const rowH = grid.size + labelGap + LABEL_ROOM;
   const height = grid.rows.length * rowH + (grid.rows.length - 1) * grid.rowGap;
@@ -38,10 +42,10 @@ export function seatLayout(
   grid.rows.forEach((cols, row) => {
     for (let col = 0; col < cols; col++) {
       spots.push({
-        x: area.width / 2 + (col - (cols - 1) / 2) * grid.colW,
+        x: area.width / 2 + (col - (cols - 1) / 2) * colW,
         y: top + row * pitch + size / 2,
         size,
-        colW: grid.colW,
+        colW,
         labelGap,
       });
     }
@@ -56,8 +60,19 @@ export const PICK_LAYOUT = {
   bandGap: 28,
   heroY: 134,
   heroSize: 136,
+  heroLeast: 64,
+  heroGap: 8,
   nameTop: 252,
 } as const;
+
+const { heroY, heroSize, heroLeast, heroGap, nameTop } = PICK_LAYOUT;
+
+export const HERO_ROOM: HeroRoom = {
+  size: heroSize,
+  least: heroLeast,
+  above: heroY - heroSize / 2 - heroGap,
+  below: nameTop - heroY - heroSize / 2 - heroGap,
+};
 
 export function nameSpot(width: number, headerBottom: number): BallSpot {
   return { x: width / 2, y: headerBottom + PICK_LAYOUT.heroY, size: PICK_LAYOUT.heroSize };

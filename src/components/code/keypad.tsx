@@ -20,6 +20,10 @@ const ROWS = [
   ['7', '8', '9'],
 ];
 
+export function keypadHeight({ keyHeight, keyGap }: { keyHeight: number; keyGap: number }): number {
+  return (ROWS.length + 1) * keyHeight + ROWS.length * keyGap;
+}
+
 export function Keypad({ onDigit, onDelete, leftKey }: KeypadProps) {
   const copy = useCopy();
   const theme = useTheme();
