@@ -3,8 +3,9 @@ import { StyleSheet } from 'react-native';
 
 import { useCopy } from '@/copy';
 import { LoadFailed } from '@/components/load-failed';
-import { FadeSwapView, GlideView, SideGlideView } from '@/components/motion';
+import { EdgeBack, FadeSwapView, GlideView, SideGlideView } from '@/components/motion';
 import { BottomNav, useBottomNavSpace, type NavCentre } from '@/components/nav/bottom-nav';
+import { NavSwipe } from '@/components/nav/nav-swipe';
 import { Screen } from '@/components/screen/screen';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { useHelpSheet } from '@/components/sheet/help-sheet';
@@ -36,6 +37,7 @@ export function OrderScreen({ centre, onBack, onStats, onScores }: OrderScreenPr
   const navSpace = useBottomNavSpace();
   const empty = useOrder((state) => state.cart.length === 0);
   const where = useOrder(whereLabel);
+  const placing = useOrder((state) => state.placing);
   const help = useHelpSheet();
   const [reviewing, setReviewing] = useState(false);
   const [sheet, setSheet] = useState<OrderSheet | null>(null);
@@ -49,6 +51,8 @@ export function OrderScreen({ centre, onBack, onStats, onScores }: OrderScreenPr
   const yourOrderBuilt = useBuilt(reviewing || opened);
   const scannerBuilt = useBuilt(scanning);
 
+  const overlaid = sheet !== null || scanning || help.open;
+
   const backToMenu = () => {
     if (!orderStore.getState().placing) setReviewing(false);
   };
@@ -61,29 +65,38 @@ export function OrderScreen({ centre, onBack, onStats, onScores }: OrderScreenPr
     <Screen testID="order-screen">
       {menuIn ? (
         <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-          <SideGlideView place={reviewing ? -1 : 0} style={StyleSheet.absoluteFill}>
-            <OrderMenu
-              away={reviewing}
-              covered={sheet !== null}
-              onOpen={setSheet}
-              onReview={() => setReviewing(true)}
-            />
-          </SideGlideView>
-          <SideGlideView
-            testID="your-order-layer"
-            place={reviewing ? 0 : 1}
-            style={StyleSheet.absoluteFill}
-          >
-            {yourOrderBuilt ? (
-              <YourOrder
-                onCards={() => setSheet('cards')}
-                onTab={() => setSheet('tab')}
-                onScan={scan}
-                onWhere={() => setSheet('place')}
-                onPlaced={() => setReviewing(false)}
+          <NavSwipe active="order" onCentre={onBack} shown={!reviewing} enabled={!overlaid}>
+            <SideGlideView place={reviewing ? -1 : 0} style={StyleSheet.absoluteFill}>
+              <OrderMenu
+                away={reviewing}
+                covered={sheet !== null}
+                onOpen={setSheet}
+                onReview={() => setReviewing(true)}
               />
-            ) : null}
-          </SideGlideView>
+            </SideGlideView>
+          </NavSwipe>
+          <EdgeBack
+            onBack={backToMenu}
+            shown={reviewing}
+            enabled={!overlaid && !placing}
+            top={headerBottom}
+          >
+            <SideGlideView
+              testID="your-order-layer"
+              place={reviewing ? 0 : 1}
+              style={StyleSheet.absoluteFill}
+            >
+              {yourOrderBuilt ? (
+                <YourOrder
+                  onCards={() => setSheet('cards')}
+                  onTab={() => setSheet('tab')}
+                  onScan={scan}
+                  onWhere={() => setSheet('place')}
+                  onPlaced={() => setReviewing(false)}
+                />
+              ) : null}
+            </SideGlideView>
+          </EdgeBack>
         </GlideView>
       ) : menuFailed ? (
         <LoadFailed

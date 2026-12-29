@@ -12,6 +12,7 @@ import { CodeBoxes } from '@/components/code/code-boxes';
 import { Keypad } from '@/components/code/keypad';
 import { GlideView } from '@/components/motion';
 import { BottomNav, useBottomNavSpace } from '@/components/nav/bottom-nav';
+import { NavSwipe } from '@/components/nav/nav-swipe';
 import { HeaderSwap } from '@/components/screen/header-swap';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
@@ -81,6 +82,7 @@ export function JoinScreen({
   });
 
   const typing = state.mode === 'code';
+  const navInert = typing || state.busy || state.accepted;
   const padShown = typing && !state.accepted;
   const motion = useJoinMotion({
     typing,
@@ -111,117 +113,119 @@ export function JoinScreen({
       <BottomNav
         centre={{ kind: 'join' }}
         style={motion.nav}
-        inert={typing || state.busy || state.accepted}
+        inert={navInert}
         orderBadge={orderBadge}
         onOrder={onOrder}
         onStats={onStats}
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <Animated.View
-          style={[
-            styles.absolute,
-            { top: windowTop, left: (width - windowSize) / 2 },
-            motion.window,
-          ]}
-          pointerEvents={typing ? 'none' : 'auto'}
-        >
-          <ScanWindow
-            size={windowSize}
-            cameraOn={state.cameraOn}
-            access={camera.access}
-            locked={state.locked}
-            scanning={!typing && !state.busy && !state.accepted && !help.open}
-            active={cameraLive && !typing && !state.accepted}
-            onEnable={() => void camera.enable()}
-            onScanned={flow.scanned}
-          />
-        </Animated.View>
-
-        <Animated.View
-          style={[
-            styles.absolute,
-            styles.line,
-            { top: lineTop, height: JOIN_LAYOUT.lineHeight },
-            motion.line,
-          ]}
-          pointerEvents="none"
-        >
-          <Animated.View style={[StyleSheet.absoluteFill, motion.lineA]}>
-            <ThemedText variant="body" color={theme.colors.textSecondary} style={styles.centre}>
-              {copy.join.line}
-            </ThemedText>
+        <NavSwipe onOrder={onOrder} onStats={onStats} enabled={!navInert}>
+          <Animated.View
+            style={[
+              styles.absolute,
+              { top: windowTop, left: (width - windowSize) / 2 },
+              motion.window,
+            ]}
+            pointerEvents={typing ? 'none' : 'auto'}
+          >
+            <ScanWindow
+              size={windowSize}
+              cameraOn={state.cameraOn}
+              access={camera.access}
+              locked={state.locked}
+              scanning={!typing && !state.busy && !state.accepted && !help.open}
+              active={cameraLive && !typing && !state.accepted}
+              onEnable={() => void camera.enable()}
+              onScanned={flow.scanned}
+            />
           </Animated.View>
-          <Animated.View style={[styles.lineWide, motion.lineB]}>
+
+          <Animated.View
+            style={[
+              styles.absolute,
+              styles.line,
+              { top: lineTop, height: JOIN_LAYOUT.lineHeight },
+              motion.line,
+            ]}
+            pointerEvents="none"
+          >
+            <Animated.View style={[StyleSheet.absoluteFill, motion.lineA]}>
+              <ThemedText variant="body" color={theme.colors.textSecondary} style={styles.centre}>
+                {copy.join.line}
+              </ThemedText>
+            </Animated.View>
+            <Animated.View style={[styles.lineWide, motion.lineB]}>
+              <ThemedText
+                variant="body"
+                color={theme.colors.textSecondary}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+                style={styles.centre}
+              >
+                {copy.join.typingLine}
+              </ThemedText>
+            </Animated.View>
+          </Animated.View>
+
+          <Animated.View style={[styles.absolute, styles.boxes, { top: boxesTop }, motion.boxes]}>
+            <CodeBoxes
+              value={state.value}
+              typing={typing && !state.busy}
+              shakeCount={state.shakeCount}
+              accepted={state.accepted}
+              onPress={typing ? undefined : flow.openCode}
+              accessibilityLabel={typing ? copy.join.code : copy.join.codeToType}
+              testID="join-code"
+            />
+          </Animated.View>
+
+          <Animated.View
+            style={[
+              styles.absolute,
+              styles.error,
+              { top: state.mode === 'code' ? errorTop.code : errorTop.scan },
+              motion.error,
+            ]}
+            pointerEvents="box-none"
+          >
             <ThemedText
-              variant="body"
+              variant="status"
               color={theme.colors.textSecondary}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.85}
+              accessibilityLiveRegion="polite"
               style={styles.centre}
             >
-              {copy.join.typingLine}
+              {state.error === 'wrongCode'
+                ? copy.join.wrongCode
+                : state.error === 'unreachable'
+                  ? copy.error.unreachable
+                  : ''}
             </ThemedText>
+            {canRetry(state) ? <TextButton label={copy.error.retry} onPress={flow.retry} /> : null}
           </Animated.View>
-        </Animated.View>
 
-        <Animated.View style={[styles.absolute, styles.boxes, { top: boxesTop }, motion.boxes]}>
-          <CodeBoxes
-            value={state.value}
-            typing={typing && !state.busy}
-            shakeCount={state.shakeCount}
-            accepted={state.accepted}
-            onPress={typing ? undefined : flow.openCode}
-            accessibilityLabel={typing ? copy.join.code : copy.join.codeToType}
-            testID="join-code"
-          />
-        </Animated.View>
-
-        <Animated.View
-          style={[
-            styles.absolute,
-            styles.error,
-            { top: state.mode === 'code' ? errorTop.code : errorTop.scan },
-            motion.error,
-          ]}
-          pointerEvents="box-none"
-        >
-          <ThemedText
-            variant="status"
-            color={theme.colors.textSecondary}
-            accessibilityLiveRegion="polite"
-            style={styles.centre}
+          <Animated.View
+            style={[
+              styles.absolute,
+              {
+                left: theme.layout.screenInset,
+                right: theme.layout.screenInset,
+                bottom: Math.max(insets.bottom, theme.spacing.md),
+              },
+              motion.pad,
+            ]}
+            pointerEvents={padShown ? 'auto' : 'none'}
+            accessibilityElementsHidden={!padShown}
+            importantForAccessibility={padShown ? 'auto' : 'no-hide-descendants'}
           >
-            {state.error === 'wrongCode'
-              ? copy.join.wrongCode
-              : state.error === 'unreachable'
-                ? copy.error.unreachable
-                : ''}
-          </ThemedText>
-          {canRetry(state) ? <TextButton label={copy.error.retry} onPress={flow.retry} /> : null}
-        </Animated.View>
-
-        <Animated.View
-          style={[
-            styles.absolute,
-            {
-              left: theme.layout.screenInset,
-              right: theme.layout.screenInset,
-              bottom: Math.max(insets.bottom, theme.spacing.md),
-            },
-            motion.pad,
-          ]}
-          pointerEvents={padShown ? 'auto' : 'none'}
-          accessibilityElementsHidden={!padShown}
-          importantForAccessibility={padShown ? 'auto' : 'no-hide-descendants'}
-        >
-          <Keypad
-            onDigit={flow.digit}
-            onDelete={flow.deleteDigit}
-            leftKey={{ icon: 'scanQr', label: copy.join.scanInstead, onPress: flow.closeCode }}
-          />
-        </Animated.View>
+            <Keypad
+              onDigit={flow.digit}
+              onDelete={flow.deleteDigit}
+              leftKey={{ icon: 'scanQr', label: copy.join.scanInstead, onPress: flow.closeCode }}
+            />
+          </Animated.View>
+        </NavSwipe>
       </GlideView>
 
       <HelpSheet copy={copy.help.join} open={help.open} onClose={help.hide} />

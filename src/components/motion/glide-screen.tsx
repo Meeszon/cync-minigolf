@@ -41,7 +41,9 @@ export interface GlideScreen {
   gone: SharedValue<number>;
   inDir: SharedValue<number>;
   outDir: SharedValue<number>;
+  arrivals: SharedValue<number>;
   reduceMotion: boolean;
+  isAway: () => boolean;
   go: (dir: GlideDirection, navigate: () => void) => void;
   cover: (dir: GlideDirection) => void;
   uncover: (dir: GlideDirection) => void;
@@ -55,7 +57,9 @@ export function useGlideScreen(): GlideScreen {
   const gone = useSharedValue(0);
   const inDir = useSharedValue<number>(incoming ?? 1);
   const outDir = useSharedValue(1);
+  const arrivals = useSharedValue(0);
   const leaving = useRef(false);
+  const covered = useRef(false);
 
   const arrive = useCallback(() => {
     const dir = incoming;
@@ -65,6 +69,8 @@ export function useGlideScreen(): GlideScreen {
     leaveNow = null;
     const { glide, glideReduced } = motion;
     leaving.current = false;
+    covered.current = false;
+    arrivals.set((n) => n + 1);
     inDir.set(dir);
     gone.set(0);
     shown.set(0);
@@ -77,7 +83,7 @@ export function useGlideScreen(): GlideScreen {
     );
     leave?.();
     return true;
-  }, [gone, inDir, reduceMotion, shown]);
+  }, [arrivals, gone, inDir, reduceMotion, shown]);
 
   // A layout effect, so it starts before the first frame is drawn.
   useLayoutEffect(() => {
@@ -90,10 +96,11 @@ export function useGlideScreen(): GlideScreen {
       if (arrive()) return;
       if (leaving.current) {
         leaving.current = false;
+        arrivals.set((n) => n + 1);
         gone.set(0);
         shown.set(1);
       }
-    }, [arrive, gone, shown]),
+    }, [arrivals, arrive, gone, shown]),
   );
 
   const go = useCallback(
@@ -126,6 +133,7 @@ export function useGlideScreen(): GlideScreen {
   const cover = useCallback(
     (dir: GlideDirection) => {
       const { glide, glideReduced } = motion;
+      covered.current = true;
       outDir.set(dir);
       gone.set(
         withTiming(1, {
@@ -141,6 +149,8 @@ export function useGlideScreen(): GlideScreen {
   const uncover = useCallback(
     (dir: GlideDirection) => {
       const { glide, glideReduced } = motion;
+      covered.current = false;
+      arrivals.set((n) => n + 1);
       inDir.set(dir);
       gone.set(0);
       shown.set(0);
@@ -155,12 +165,14 @@ export function useGlideScreen(): GlideScreen {
         ),
       );
     },
-    [gone, inDir, reduceMotion, shown],
+    [arrivals, gone, inDir, reduceMotion, shown],
   );
 
+  const isAway = useCallback(() => leaving.current || covered.current, []);
+
   return useMemo(
-    () => ({ shown, gone, inDir, outDir, reduceMotion, go, cover, uncover }),
-    [cover, go, gone, inDir, outDir, reduceMotion, shown, uncover],
+    () => ({ shown, gone, inDir, outDir, arrivals, reduceMotion, isAway, go, cover, uncover }),
+    [arrivals, cover, go, gone, inDir, isAway, outDir, reduceMotion, shown, uncover],
   );
 }
 
@@ -168,7 +180,7 @@ export function GlideProvider({ value, children }: { value: GlideScreen; childre
   return <GlideContext value={value}>{children}</GlideContext>;
 }
 
-function useGlide(): GlideScreen | null {
+export function useGlide(): GlideScreen | null {
   return use(GlideContext);
 }
 

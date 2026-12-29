@@ -137,6 +137,10 @@ The columns share the width; nothing scrolls, no edge fades.
 
 ### 3. Four to six players: sideways
 
+The grid's own scroll goes first: with it at its start, a swipe to the right goes to the hole; once
+scrolled on, it scrolls back. On the web the page does not turn by swipe while the grid scrolls
+sideways (DECISIONS › Swiping between pages and back).
+
 The players' part is a native horizontal scroll view: it tracks the finger 1:1, carries momentum,
 rubber-bands at the ends, and comes to rest with a column's left edge where it started (or at the
 very end). The hole numbers stay put. The edges fade (a mask, so it works on every ground): the

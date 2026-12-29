@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ThemeProvider } from '@/theme/theme-provider';
@@ -14,7 +15,9 @@ export function providersFor(venue: Venue = venues.cync) {
   return function Providers({ children }: { children: ReactNode }) {
     return (
       <SafeAreaProvider initialMetrics={iphone13Mini}>
-        <ThemeProvider venue={venue}>{children}</ThemeProvider>
+        <GestureHandlerRootView>
+          <ThemeProvider venue={venue}>{children}</ThemeProvider>
+        </GestureHandlerRootView>
       </SafeAreaProvider>
     );
   };

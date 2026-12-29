@@ -10,7 +10,7 @@ import { useGroupGeometry } from '@/components/group/group-geometry';
 import { GroupList } from '@/components/group/group-list';
 import { ROUND_NAMING, type GroupRow } from '@/components/group/group-rows';
 import { useGroupNames } from '@/components/group/use-group-names';
-import { GlideView } from '@/components/motion';
+import { EdgeBack, GlideView } from '@/components/motion';
 import { Screen } from '@/components/screen/screen';
 import { ScreenHeader, useHeaderBottom } from '@/components/screen/screen-header';
 import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
@@ -75,39 +75,41 @@ export function GroupRoundScreen({ rows, nameBall, onClose }: GroupRoundScreenPr
       />
 
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <GroupList
-          art={art}
-          rows={rows}
-          names={names}
-          visible
-          editable
-          dir={1}
-          landed
-          top={headerBottom}
-          bottom={buttonTop - theme.layout.listBottom}
-          geometry={geometry}
-          copy={{ ...copy.group, ...copy.group.inRound }}
-          round
-        />
+        <EdgeBack onBack={() => void close()} top={headerBottom}>
+          <GroupList
+            art={art}
+            rows={rows}
+            names={names}
+            visible
+            editable
+            dir={1}
+            landed
+            top={headerBottom}
+            bottom={buttonTop - theme.layout.listBottom}
+            geometry={geometry}
+            copy={{ ...copy.group, ...copy.group.inRound }}
+            round
+          />
 
-        <Toast
-          message={toast.message}
-          bottom={buttonBottom + theme.layout.buttonHeight + theme.spacing.md}
-        />
+          <Toast
+            message={toast.message}
+            bottom={buttonBottom + theme.layout.buttonHeight + theme.spacing.md}
+          />
 
-        <PrimaryButton
-          label={copy.group.inRound.button}
-          onPress={() => void close()}
-          testID="group-round-button"
-          style={[
-            styles.absolute,
-            {
-              left: theme.layout.screenInset,
-              right: theme.layout.screenInset,
-              bottom: buttonBottom,
-            },
-          ]}
-        />
+          <PrimaryButton
+            label={copy.group.inRound.button}
+            onPress={() => void close()}
+            testID="group-round-button"
+            style={[
+              styles.absolute,
+              {
+                left: theme.layout.screenInset,
+                right: theme.layout.screenInset,
+                bottom: buttonBottom,
+              },
+            ]}
+          />
+        </EdgeBack>
       </GlideView>
 
       <HelpSheet copy={copy.help.groupInRound} open={help.open} onClose={help.hide} />

@@ -8,7 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { bezier, evenWhenReduced, GlideProvider, type GlideScreen } from '@/components/motion';
-import { closeOrder, closeOrderToStats, useOrderPage } from '@/navigation/order-page';
+import { closeOrder, closeOrderToStats, orderPage, useOrderPage } from '@/navigation/order-page';
 import { pageCentre } from '@/navigation/page-centre';
 import { setScoresShown } from '@/navigation/round-page';
 import { useRound } from '@/round/app-round';
@@ -103,10 +103,12 @@ function useLayerGlide(open: boolean): GlideScreen {
   const gone = useSharedValue(0);
   const inDir = useSharedValue(-1);
   const outDir = useSharedValue(1);
+  const arrivals = useSharedValue(0);
   useEffect(() => {
     const { glide, glideReduced } = motion;
     const easing = bezier(motion.easing.out);
     if (open) {
+      arrivals.set((n) => n + 1);
       gone.set(0);
       shown.set(0);
       shown.set(
@@ -125,19 +127,21 @@ function useLayerGlide(open: boolean): GlideScreen {
         }),
       );
     }
-  }, [gone, open, reduceMotion, shown]);
+  }, [arrivals, gone, open, reduceMotion, shown]);
   return useMemo(
     () => ({
       shown,
       gone,
       inDir,
       outDir,
+      arrivals,
       reduceMotion,
+      isAway: () => !orderPage.getState().open,
       go: (_dir, navigate) => navigate(),
       cover: () => undefined,
       uncover: () => undefined,
     }),
-    [gone, inDir, outDir, reduceMotion, shown],
+    [arrivals, gone, inDir, outDir, reduceMotion, shown],
   );
 }
 

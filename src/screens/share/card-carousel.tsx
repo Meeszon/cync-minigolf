@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import {
   GestureDetector,
   useCompetingGestures,
@@ -17,6 +17,7 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { GlideView, bezier, haptics } from '@/components/motion';
+import { motion } from '@/theme/motion';
 import { useTheme } from '@/theme/theme-provider';
 
 import { CarouselDot } from './carousel-dot';
@@ -26,6 +27,8 @@ import { cardSaid, type CardIndex } from './share-view';
 
 const C = SHARE.card;
 const LAST = 2;
+
+const BESIDE_EDGE_BACK = Platform.OS === 'web' ? undefined : { left: -motion.pageSwipe.edge };
 
 interface CardCarouselProps {
   cards: readonly ReactNode[];
@@ -95,6 +98,7 @@ export function CardCarousel({
 
   const { slop, rubber, distance, flick } = SHARE.swipe;
   const pan = usePanGesture({
+    hitSlop: BESIDE_EDGE_BACK,
     activeOffsetX: [-slop, slop],
     failOffsetY: [-slop, slop],
     onActivate: () => {

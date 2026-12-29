@@ -149,7 +149,7 @@ and the heading fades as it goes. Moving to another field with the keyboard up e
 
 ### 9. Closing
 
-× and Back to the round do the same: what is still being typed is sent first, the keyboard goes,
+×, Back to the round and a swipe from the left edge (native) do the same: what is still being typed is sent first, the keyboard goes,
 and the page glides back to the round (Motion). A tap on ? puts the keyboard away (sending the
 name) and brings up the help sheet; Got it or a tap on the scrim puts it away.
 

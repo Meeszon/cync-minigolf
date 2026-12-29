@@ -6,6 +6,7 @@ import { EdgeFade } from '@/components/edge-fade';
 import { LoadFailed } from '@/components/load-failed';
 import { GlideView, haptics, type GlideDirection } from '@/components/motion';
 import { BottomNav, useBottomNavSpace, type NavCentre } from '@/components/nav/bottom-nav';
+import { NavSwipe } from '@/components/nav/nav-swipe';
 import { Screen } from '@/components/screen/screen';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { HelpSheet, useHelpSheet } from '@/components/sheet/help-sheet';
@@ -85,40 +86,42 @@ export function StatsScreen({
   return (
     <Screen testID="stats-screen">
       <GlideView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <EdgeFade
-          top={headerBottom}
-          topFull={theme.layout.headerFade}
-          bottomGone={navSpace + nav.fadeGone}
-          bottomFull={navSpace + nav.fadeFull}
-        >
-          <ScrollView
-            testID="stats-scroll"
-            showsVerticalScrollIndicator={false}
-            style={styles.scroll}
-            contentContainerStyle={{
-              paddingTop: statsLayout.belowHeader,
-              paddingHorizontal: theme.layout.screenInset,
-              paddingBottom: navSpace + nav.listEnd,
-            }}
+        <NavSwipe active="stats" onCentre={onBack} enabled={!picker.open}>
+          <EdgeFade
+            top={headerBottom}
+            topFull={theme.layout.headerFade}
+            bottomGone={navSpace + nav.fadeGone}
+            bottomFull={navSpace + nav.fadeFull}
           >
-            {history && (
-              <StatsBody
-                history={history}
-                now={now}
-                course={course}
-                width={width - 2 * theme.layout.screenInset}
-              />
-            )}
-          </ScrollView>
-        </EdgeFade>
-        {historyFailed && onRetry ? (
-          <LoadFailed
-            message={copy.connection.statsFailed}
-            retryLabel={copy.error.retry}
-            onRetry={onRetry}
-            style={[styles.failed, { top: headerBottom, bottom: navSpace }]}
-          />
-        ) : null}
+            <ScrollView
+              testID="stats-scroll"
+              showsVerticalScrollIndicator={false}
+              style={styles.scroll}
+              contentContainerStyle={{
+                paddingTop: statsLayout.belowHeader,
+                paddingHorizontal: theme.layout.screenInset,
+                paddingBottom: navSpace + nav.listEnd,
+              }}
+            >
+              {history && (
+                <StatsBody
+                  history={history}
+                  now={now}
+                  course={course}
+                  width={width - 2 * theme.layout.screenInset}
+                />
+              )}
+            </ScrollView>
+          </EdgeFade>
+          {historyFailed && onRetry ? (
+            <LoadFailed
+              message={copy.connection.statsFailed}
+              retryLabel={copy.error.retry}
+              onRetry={onRetry}
+              style={[styles.failed, { top: headerBottom, bottom: navSpace }]}
+            />
+          ) : null}
+        </NavSwipe>
       </GlideView>
       <StatsHeader course={header} titleRef={titleRef} buttonRef={buttonRef} onHelp={help.show} />
       <BottomNav
