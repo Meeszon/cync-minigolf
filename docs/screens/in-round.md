@@ -332,8 +332,9 @@ if the tee goes without a ball landing (the up ball gone, the round over), it fa
 ### 6c. Rolling the ball with a finger
 
 The ball resting in the live spot rolls under a finger as on Your name (DECISIONS › Spin the ball in
-the round). The touch area is the ball's circle. On the ball it goes before the page swipe; with no
-ball there to roll, a swipe on the spot turns the page.
+the round). The touch area is the ball's circle. On the ball it goes before the page swipe,
+also while a stroke or a changing number has the ball (that touch does nothing); with no ball in the
+spot, a swipe there turns the page.
 
 - Drag, lag, fling, settle and clicks are Your name's; the coast is shorter (friction 1.6).
 - A stroke, the pass or a new hole takes over at once, from the ball's turn and speed: the player's
