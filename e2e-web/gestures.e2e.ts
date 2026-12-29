@@ -91,6 +91,8 @@ test('Results: a swipe changes step, also on the chart, and a held finger picks 
   await expect.poll(() => chart.innerText()).not.toBe(wholeRound);
   await swipe(app, left, right, { pressMs: 400 });
   await expect.poll(() => chart.innerText()).toBe(wholeRound);
+  await swipe(app, left, right, { pressMs: 400, steps: 2 });
+  await expect.poll(() => chart.innerText()).toBe(wholeRound);
 
   await swipe(app, middle, middle, {
     pressMs: 400,

@@ -1,4 +1,5 @@
 import {
+  State,
   useCompetingGestures,
   usePanGesture,
   useTapGesture,
@@ -57,6 +58,11 @@ export function useRaceScrub({ g, frame, replaying, onFrame, stepSwipe }: RaceSc
     onUpdate: (e) => {
       'worklet';
       pick(e.x);
+    },
+    // On web the move that crosses the chart's edge never reaches onUpdate, nor the end event's x.
+    onTouchesUp: (e) => {
+      'worklet';
+      if (e.state === State.ACTIVE && e.numberOfTouches === 0) pick(e.changedTouches[0].x);
     },
     onDeactivate: (e) => {
       'worklet';
