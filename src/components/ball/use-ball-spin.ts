@@ -8,7 +8,7 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { spinImpact } from '../motion/haptics';
+import { spinHaptic } from '../motion/haptics';
 
 import type { BallPose } from './pose';
 import {
@@ -50,8 +50,8 @@ export function useBallSpin(pose: SharedValue<BallPose>) {
     }
     const seconds = (info.timeSincePreviousFrame ?? 16) / 1000;
     stepSpin(s, seconds);
-    const impact = stepFeel(feel.get(), s, seconds);
-    if (impact) scheduleOnRN(spinImpact, impact, Date.now());
+    const haptic = stepFeel(feel.get(), s, seconds);
+    if (haptic) scheduleOnRN(spinHaptic, haptic, Date.now());
     applySpin(s, pose.get());
     pose.modify();
   }, false);

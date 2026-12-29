@@ -242,13 +242,12 @@ The walkthrough's touch and spin (its `spinCtl`), rebuilt. The onboarding screen
 - **Settle.** Below 0.65 rad/s it turns back to the logo on a critically damped spring (stiffness 13), the long way round if that keeps it rolling the way it was going (when still faster than 0.25 rad/s), and rests logo forward.
 - **Moving on.** Continue (to Your group) rolls it home over the 1 s glide: on the way it was spinning, slowing, landing on whole turns as the glide ends, so the logo never snaps. Back to Pick your ball does the same over the 0.7 s unwind (the walkthrough's Pick your ball ball has no spin: our choice). The finger is ignored meanwhile.
 - **Reduce Motion.** Dragging, the fling and the settle stay, as in the walkthrough (it is the player's own motion); the ball's moves away jump as before, so the spin is simply cleared.
-- **Feel (owner, 2026-12-29: "really turn up the haptics").** The ball turns on fine detents, all through the drag, the coast and the settle; before, it ticked once per whole turn.
-  - **Clicks** count the angle rolled in any direction. The detent is 15° plus 0.03 s of the ball's speed, so it widens as the ball goes faster: about 21 clicks a turn at 1 rad/s (3 a second), 15 at 5 rad/s (12 a second), 6 at 20 rad/s (20 a second, an even purr), never closer than 40 ms. As a fling runs down they come further apart. What is left over after a click is dropped, not carried, which keeps the gaps even.
-  - **Strength follows speed:** `light`, from 2.5 rad/s `medium`, from 7 `heavy`; back down below 6 and 2, so it never flutters between two.
-  - **Catch:** a finger stopping a ball faster than 4 rad/s feels one `rigid` hit, at least 40 ms after the last click.
-  - **Rest:** one `heavy` hit as the ball comes within 2.5° of logo forward, if it rolled at least 120° since it last rested (a nudge ends silently). The last 8° home are without clicks, so it stands alone.
-  - **Nothing on the release:** the clicks run straight on, and a hit there would only muddle them.
-  - **Web:** at least 110 ms apart, as a browser's buzz lasts 40 to 60 ms and would run together.
+- **Feel (owner, 2026-12-29).** The ball clicks as it turns, like a well-made dial or the iOS picker wheel, all through the drag, the coast and the settle. One tick per whole turn was too little; a first try with heavy impacts, up to 20 a second, was "too much and not satisfying anymore". So: light, and every click apart from the next.
+  - **Clicks** count the angle rolled in any direction. The detent is 30° plus 0.07 s of the ball's speed, so it widens as the ball goes faster: about 10 clicks a turn at 1 rad/s (1.7 a second), 7 at 5 rad/s (5.5 a second), 3 at 20 rad/s (10 a second, the most there is). As a fling runs down they spread out one by one. What is left over after a click is dropped, not carried, which keeps the gaps even.
+  - **Strength:** `tick`; `tap` on a fast spin, from 8 rad/s until it is below 7. Nothing stronger.
+  - **Catch:** a finger stopping a ball faster than 4 rad/s feels one `tap`, at least 50 ms after the last click.
+  - **Rest:** one `soft` landing as the ball comes within 2.5° of logo forward, if it rolled at least 120° since it last rested (a nudge ends silently). The last 8° home are without clicks, so it stands alone.
+  - **Nothing on the release:** the clicks run straight on.
   - **Tuning:** every number above is in `SPIN_FEEL` (`components/ball/spin-feel.ts`).
 - **Code.** The spin is the pose's extra turn (`turnX`…`turnAngle`), stepped on the UI thread (`spin.ts`, `use-ball-spin.ts`); the turns compose as quaternions in `sphere.ts`. Gesture Handler is now set up (`GestureHandlerRootView` in the root layout, its Jest mocks in `src/testing/jest-setup.ts`).
 
@@ -328,7 +327,7 @@ One small vocabulary for the whole app, in `components/motion/haptics.ts` (`hapt
 - **On the landing.** Each fires as its motion lands (the ball settles, the card snaps, the block lands), not on the touch or as the event arrives.
 - **Never two within 150 ms,** but for the two exceptions below. The module drops a haptic that comes less than 150 ms after the last one played. A `success` or `error` still plays over a quieter one in that window, but never over each other; a dropped one does not hold the window open.
 - **An exception: the hole picker's rail** (owner, 2026-12-14). It ticks for each card it passes, like a picker wheel (`railTick`), down to 40 ms apart; faster ones are dropped, not queued. Only the rail uses it.
-- **A second exception: the ball spun on Your name** (owner, 2026-12-29). A stream of `light`, `medium`, `heavy` and `rigid` impacts outside the six names, down to 40 ms apart (`spinImpact`; Spin the ball, Feel). It never holds back an ordinary haptic, and keeps quiet for 350 ms after one, so the field's shake stays clear. A hit that reaches JS more than 80 ms late is dropped, so nothing plays on after the ball stops. Only the ball uses it.
+- **A second exception: the ball spun on Your name** (owner, 2026-12-29). A stream of `tick`, `tap` and `soft`, its clicks down to about 90 ms apart (`spinHaptic`; Spin the ball, Feel). It never holds back an ordinary haptic, and keeps quiet for 350 ms after one, so the field's shake stays clear. One that reaches JS more than 80 ms late is dropped, so nothing plays on after the ball stops. Only the ball uses it.
 - **Silent when the app is not in front.** Nothing plays while the app is inactive (covered by iOS: Control Center, a call, a system prompt) or in the background.
 - **One home.** Only `haptics.ts` imports `expo-haptics`; ESLint (`no-restricted-imports`) refuses it anywhere else.
 
@@ -340,8 +339,8 @@ One small vocabulary for the whole app, in `components/motion/haptics.ts` (`hapt
 | Pick your ball | Your ball rises | `tap` |
 | Pick your ball | The ball was taken by someone else | `error` |
 | Your name | No name: the field shakes | `error` |
-| Your name | The ball spun with a finger clicks as it turns, harder and faster with its speed (including its coast and settle; not while Continue or Back rolls it home) | `light` · `medium` · `heavy` impacts |
-| Your name | A finger catches the ball spinning fast · the spun ball comes to rest, logo forward | `rigid` · `heavy` impact |
+| Your name | The ball spun with a finger clicks as it turns, faster with its speed (including its coast and settle; not while Continue or Back rolls it home) | `tick`, `tap` on a fast spin |
+| Your name | A finger catches the ball spinning fast · the spun ball comes to rest, logo forward | `tap` · `soft` |
 | Your group, Group in round | A friend's ball drops into a seat live, as it lands | `soft` |
 | In round | First ball lands on the tee · your turn · another player's ball rolls in · a new hole (Haptics in round) | `tap` · `thud` · `soft` · `tick` |
 | Fix a score | A stepper steps | `tick` |

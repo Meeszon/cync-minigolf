@@ -81,7 +81,7 @@ Paths below are under `src/components/` unless they start with `screens/`.
 
 - Glide transition: `motion/glide-screen.tsx`, stack options in `app/_layout.tsx`. The push between screens (`useGlideScreen`, `GlideProvider`, `GlideView`). Join stays mounted under the round's screens (Back and leaving go down to it with `dismissTo`).
 - Motion helpers: `motion/`. `bezier`, `evenWhenReduced`, `enterFrom`, `useTimeline`, `useShake`, `useGlideSwap` / `GlideSwapView`, `useSideGlide` / `SideGlideView` (layers side by side: Order's menu and Your order, the hole and Scores), `useFadeSwap` / `FadeSwapView`, `useKeyboardHeight`.
-- Haptics: `motion/haptics.ts`. `haptics.tick / soft / tap / thud / success / error`, the app's only haptics (DECISIONS › Haptics): at most one per 150 ms (success and error win over a quieter one), silent with the app not in front; `roundHaptics` names the round's on top. `railTick` and `spinImpact` are the two streams outside the 150 ms rule (the hole rail, the spinning ball). The only importer of `expo-haptics` (ESLint).
+- Haptics: `motion/haptics.ts`. `haptics.tick / soft / tap / thud / success / error`, the app's only haptics (DECISIONS › Haptics): at most one per 150 ms (success and error win over a quieter one), silent with the app not in front; `roundHaptics` names the round's on top. `railTick` and `spinHaptic` are the two streams outside the 150 ms rule (the hole rail, the spinning ball). The only importer of `expo-haptics` (ESLint).
 
 ## Copy and formats (`src/copy/`, `src/format/`)
 

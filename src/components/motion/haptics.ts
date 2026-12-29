@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { AppState } from 'react-native';
 
-export type Impact = 'light' | 'medium' | 'heavy' | 'rigid';
 export type Haptic = 'tick' | 'soft' | 'tap' | 'thud' | 'success' | 'error';
+export type SpinHaptic = Extract<Haptic, 'tick' | 'soft' | 'tap'>;
 
 export const HAPTIC_GAP_MS = 150;
 export const RAIL_TICK_GAP_MS = 40;
@@ -49,18 +49,11 @@ export const haptics = {
 
 export const railTick = () => buzz('tick', RAIL_TICK_GAP_MS);
 
-const impactStyles: Record<Impact, Haptics.ImpactFeedbackStyle> = {
-  light: Haptics.ImpactFeedbackStyle.Light,
-  medium: Haptics.ImpactFeedbackStyle.Medium,
-  heavy: Haptics.ImpactFeedbackStyle.Heavy,
-  rigid: Haptics.ImpactFeedbackStyle.Rigid,
-};
-
-export function spinImpact(impact: Impact, firedAt: number) {
+export function spinHaptic(haptic: SpinHaptic, firedAt: number) {
   const now = Date.now();
   if (!inFront() || now - firedAt > SPIN_LATE_MS) return;
   if (last && now - last.at < SPIN_YIELD_MS) return;
-  Haptics.impactAsync(impactStyles[impact]).catch(() => undefined);
+  play[haptic]().catch(() => undefined);
 }
 
 export function resetHapticGate() {

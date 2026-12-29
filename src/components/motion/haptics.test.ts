@@ -10,20 +10,14 @@ import {
   railTick,
   resetHapticGate,
   roundHaptics,
-  spinImpact,
+  spinHaptic,
 } from './haptics';
 
 jest.mock('expo-haptics', () => ({
   selectionAsync: jest.fn(() => Promise.resolve()),
   impactAsync: jest.fn(() => Promise.resolve()),
   notificationAsync: jest.fn(() => Promise.resolve()),
-  ImpactFeedbackStyle: {
-    Soft: 'soft',
-    Light: 'light',
-    Medium: 'medium',
-    Heavy: 'heavy',
-    Rigid: 'rigid',
-  },
+  ImpactFeedbackStyle: { Soft: 'soft', Light: 'light', Medium: 'medium' },
   NotificationFeedbackType: { Success: 'success', Error: 'error' },
 }));
 
@@ -127,20 +121,19 @@ it("lets the rail's ticks come 40 ms apart, dropping the ones in between", () =>
 });
 
 describe('the spinning ball', () => {
-  const spin = (impact: Parameters<typeof spinImpact>[0]) => spinImpact(impact, Date.now());
+  const spin = (haptic: Parameters<typeof spinHaptic>[0]) => spinHaptic(haptic, Date.now());
 
-  it('plays every hit, however close together', () => {
-    spin('heavy');
-    jest.advanceTimersByTime(50);
-    spin('heavy');
-    spin('rigid');
-    expect(impact.mock.calls).toEqual([['heavy'], ['heavy'], ['rigid']]);
+  it('plays its clicks closer together than ordinary haptics', () => {
+    spin('tick');
+    jest.advanceTimersByTime(100);
+    spin('tick');
+    expect(selection).toHaveBeenCalledTimes(2);
   });
 
   it('never swallows an ordinary haptic', () => {
-    spin('heavy');
+    spin('tick');
     haptics.tap();
-    expect(impact).toHaveBeenLastCalledWith('light');
+    expect(impact).toHaveBeenCalledWith('light');
     haptics.error();
     expect(notification).toHaveBeenCalledWith('error');
   });
@@ -148,23 +141,23 @@ describe('the spinning ball', () => {
   it('makes room for an ordinary haptic, then goes on', () => {
     haptics.error();
     jest.advanceTimersByTime(SPIN_YIELD_MS - 1);
-    spin('heavy');
+    spin('tap');
     expect(impact).not.toHaveBeenCalled();
     jest.advanceTimersByTime(1);
-    spin('heavy');
+    spin('tap');
     expect(impact).toHaveBeenCalledTimes(1);
   });
 
   it('drops a hit that arrives late', () => {
     const firedAt = Date.now();
     jest.advanceTimersByTime(SPIN_LATE_MS + 1);
-    spinImpact('heavy', firedAt);
+    spinHaptic('tap', firedAt);
     expect(impact).not.toHaveBeenCalled();
   });
 
   it('is silent while the app is not in front', () => {
     setAppState('inactive');
-    spin('heavy');
+    spin('tap');
     expect(impact).not.toHaveBeenCalled();
   });
 });
