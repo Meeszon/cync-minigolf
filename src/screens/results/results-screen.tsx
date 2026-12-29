@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { StyleSheet, View, type HostInstance } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -27,7 +28,7 @@ import { ScorecardCover } from './scorecard/scorecard-cover';
 import { useScorecardCover } from './scorecard/use-scorecard-cover';
 import { FlyLayer, type FlyLayerHandle } from './steps/carry';
 import { StepCard } from './steps/step-card';
-import { StepTrack } from './steps/step-track';
+import { StepTrack, type Step } from './steps/step-track';
 import { useResultsStage } from './steps/use-results-stage';
 import { useResultsSteps } from './steps/use-results-steps';
 import { useStepSwipe } from './steps/use-step-swipe';
@@ -66,7 +67,19 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
   const buttonRef = useRef<HostInstance>(null);
 
   const fireworks = useResultsFireworks(podiumRef, buttonRef);
-  const { step, hush, turn, pick, revealPodium, carried, shown, shift } = useResultsSteps({
+  const {
+    step,
+    hush,
+    turn,
+    pick,
+    revealPodium,
+    carried,
+    shown,
+    shift,
+    stepHold,
+    stageRef,
+    cardRefs,
+  } = useResultsSteps({
     podiumRef,
     raceRef,
     boardRef,
@@ -75,7 +88,6 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
     inTopThree: yourFlag !== undefined && yourFlag.place <= 3,
     reduceMotion,
   });
-  const swipeHandlers = useStepSwipe(turn);
   const scorecard = useScorecardCover(reduceMotion);
 
   // Results stays mounted under the next screen, where its fireworks and haptics would go on.
@@ -92,6 +104,14 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
     onHome();
   };
   const { asking, askToClose, stay, closeResults } = useCloseWarning(goHome);
+  const { swipe, justSwiped } = useStepSwipe(stepHold, turn, !scorecard.open && !asking);
+  const cardProps = (s: Step) => ({
+    ref: cardRefs[s],
+    shown: shown[s],
+    shift: shift[s],
+    drag: stepHold.drag[s],
+    current: step === s,
+  });
 
   return (
     <Screen testID="results-screen">
@@ -113,43 +133,48 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
         ]}
       >
         <StepTrack step={step} onSegment={pick} />
-        <View style={styles.fill} onLayout={onStageLayout} {...swipeHandlers}>
-          <StepCard shown={shown[0]} shift={shift[0]} current={step === 0}>
-            <PodiumCard
-              ref={podiumRef}
-              view={view.podium}
-              headline={view.headline}
-              carried={carried[0]}
-              reduceMotion={reduceMotion}
-              onReplay={revealPodium}
-            />
-          </StepCard>
-          {stage ? (
-            <>
-              <StepCard shown={shown[1]} shift={shift[1]} current={step === 1}>
-                <RaceCard
-                  ref={raceRef}
-                  race={view.race}
-                  players={view.players}
-                  width={stage.width}
-                  stageHeight={stage.height}
-                  carried={carried[1]}
-                  reduceMotion={reduceMotion}
-                />
-              </StepCard>
-              <StepCard shown={shown[2]} shift={shift[2]} current={step === 2}>
-                <LeaderboardCard
-                  ref={boardRef}
-                  view={view.leaderboard}
-                  width={stage.width}
-                  stageHeight={stage.height}
-                  carried={carried[2]}
-                  reduceMotion={reduceMotion}
-                />
-              </StepCard>
-            </>
-          ) : null}
-        </View>
+        <GestureDetector gesture={swipe} touchAction="pan-y">
+          <View ref={stageRef} style={styles.fill} onLayout={onStageLayout}>
+            <StepCard {...cardProps(0)}>
+              <PodiumCard
+                ref={podiumRef}
+                view={view.podium}
+                headline={view.headline}
+                carried={carried[0]}
+                reduceMotion={reduceMotion}
+                onReplay={() => {
+                  if (!justSwiped()) revealPodium();
+                }}
+              />
+            </StepCard>
+            {stage ? (
+              <>
+                <StepCard {...cardProps(1)}>
+                  <RaceCard
+                    ref={raceRef}
+                    stepSwipe={swipe}
+                    race={view.race}
+                    players={view.players}
+                    width={stage.width}
+                    stageHeight={stage.height}
+                    carried={carried[1]}
+                    reduceMotion={reduceMotion}
+                  />
+                </StepCard>
+                <StepCard {...cardProps(2)}>
+                  <LeaderboardCard
+                    ref={boardRef}
+                    view={view.leaderboard}
+                    width={stage.width}
+                    stageHeight={stage.height}
+                    carried={carried[2]}
+                    reduceMotion={reduceMotion}
+                  />
+                </StepCard>
+              </>
+            ) : null}
+          </View>
+        </GestureDetector>
         <View ref={buttonRef} style={{ marginTop: RESULTS.buttonTop }}>
           <PrimaryButton
             label={copy.results.next[step]}

@@ -57,6 +57,12 @@ export function dotSpot(x: number, y: number): DiscSpot {
   return { x, y, size: RESULTS.dot.size, ring: RESULTS.dot.ring, glyph: 12 };
 }
 
+export function movedBy(spots: DiscSpots, dx: number): DiscSpots {
+  return Object.fromEntries(
+    Object.entries(spots).map(([ball, spot]) => [ball, spot && { ...spot, x: spot.x + dx }]),
+  );
+}
+
 export interface FlyLayerHandle {
   fly(from: DiscSpots, to: DiscSpots, ms: number, onLanded: () => void): void;
 }

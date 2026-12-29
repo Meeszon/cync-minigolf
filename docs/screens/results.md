@@ -114,11 +114,19 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
 - **Fireworks**: 300 ms after the crown has landed. Five opening bursts round the crown, then idle
   ones up to 2 minutes; they keep off the blocks, the base, the list and the buttons. They stop on
   leaving the podium. On the leaderboard, three short ones when your place in the field is top 3.
-- **Changing step** (Next, the track, a sideways swipe of 48 points): the old step fades out
-  (140 ms, 12 points the other way), the new one fades in 80 ms later (260 ms, from 24 points). The
+- **Changing step** (Next, the track, a sideways swipe): the old step fades out
+  (140 ms, 12 points the other way; 40 after a swipe, on from where the finger left it), the new one fades in 80 ms later (260 ms, from 24 points). The
   balls fly from where they are on one step to where they are on the next (560 ms forward, 420 ms
   back, on the move curve), growing or shrinking with their rings and initials; the steps' own dots
   hide while they fly and show in the frame they land.
+- **A swipe follows the finger** (owner, 29 Dec): after 12 points sideways (8 up or down first and it is not a
+  swipe) the card moves with the finger, 1:1, and fades towards 40% over 240 points. Letting go past 72 points, or
+  with a flick of 350 points a second the same way, changes step; the card waits where it was let go until the balls
+  are measured there. Otherwise, or when the touch is cancelled or flicked back, it springs back (400 ms, damping
+  0.8, with the finger's speed); it can be caught again on the way. Past the podium and the leaderboard it gives 30%.
+  A swipe while a step is still changing moves nothing and asks for the step after. Next, Back or the track during a
+  drag takes the card from the finger. On the chart a finger picks a hole and never changes step, except while the
+  race replays. Nothing moves under the scorecard or the close warning.
 - **The race replay** (120 ms after the balls land, the first time the step is reached, and on a
   tap on its bar): 650
   ms a hole (smoothstep each); more than 9 holes play at the 9-hole spacing (480 ms a hole) with the
@@ -130,6 +138,7 @@ Over Results: the venue's ground, a header with × and "Scores", and Scores' gri
   left to right, 110 ms apart.
 - **Full scorecard**: in 300 ms fade and 380 ms rise of 24 points, out in 200 ms.
 - **Reduce Motion**: no reveal, replay, flyers or fireworks; a step fades in over 200 ms.
+  A swipe still follows the finger, and springs back without a bounce.
 - **Haptics** (DECISIONS, Haptics): a soft one as each block but the winner's lands, a success as the crown lands (at once under Reduce Motion), a tick as each new step lands.
 
 ## States

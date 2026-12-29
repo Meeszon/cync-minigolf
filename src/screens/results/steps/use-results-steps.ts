@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import {
+  createRef,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
+import type { HostInstance } from 'react-native';
 
 import { haptics, useSharedValues } from '@/components/motion';
 
@@ -7,9 +16,10 @@ import type { LeaderboardCardHandle } from '../leaderboard/leaderboard-card';
 import type { PodiumCardHandle } from '../podium/podium-card';
 import type { RaceCardHandle } from '../race/race-card';
 import { RESULTS } from '../results-layout';
-import type { DiscSpots, FlyLayerHandle } from './carry';
+import { measureView, movedBy, type DiscSpots, type FlyLayerHandle } from './carry';
 import type { Step } from './step-track';
 import { useStepFade } from './use-step-fade';
+import { useStepHold } from './use-step-hold';
 
 interface ResultsStepsOptions {
   podiumRef: RefObject<PodiumCardHandle | null>;
@@ -32,7 +42,11 @@ export function useResultsSteps({
 }: ResultsStepsOptions) {
   const [step, setStep] = useState<Step>(0);
   const carried = useSharedValues([false, false, false]);
-  const { shown, shift, crossFade } = useStepFade(reduceMotion);
+  const stepHold = useStepHold(reduceMotion);
+  const { drag, hold, letGo } = stepHold;
+  const { shown, shift, crossFade } = useStepFade(drag, reduceMotion);
+  const stageRef = useRef<HostInstance>(null);
+  const [cardRefs] = useState(() => [0, 1, 2].map(() => createRef<HostInstance>()));
   const { launch, launchAfterReveal, stop: stopFireworks } = fireworks;
   const raced = useRef(false);
 
@@ -68,6 +82,16 @@ export function useResultsSteps({
   const discsOf = async (s: Step): Promise<DiscSpots> =>
     (await [podiumRef, raceRef, boardRef][s].current?.discs()) ?? {};
 
+  // The measured place can be a frame behind the card, so the discs move to where it is held.
+  const heldDiscsOf = async (s: Step, held: number): Promise<DiscSpots> => {
+    const [spots, card, stage] = await Promise.all([
+      discsOf(s),
+      measureView(cardRefs[s]),
+      measureView(stageRef),
+    ]);
+    return card && stage ? movedBy(spots, held - (card.x - stage.x)) : spots;
+  };
+
   const carryBalls = (from: Step, to: Step, spots: [DiscSpots, DiscSpots], ms: number) => {
     const leaving = carried[from];
     const arriving = carried[to];
@@ -97,14 +121,16 @@ export function useResultsSteps({
       stopFireworks();
       podiumRef.current?.quiet();
     }
-    const spots = reduceMotion ? null : await Promise.all([discsOf(from), discsOf(next)]);
+    const held = await hold();
+    const spots = reduceMotion ? null : await Promise.all([heldDiscsOf(from, held), discsOf(next)]);
     if (left.current) return;
 
     const ms = forward ? RESULTS.carry.forward : RESULTS.carry.back;
     const landAt = reduceMotion ? 0 : ms;
     at.current = next;
+    stepHold.at.set(next);
     setStep(next);
-    crossFade(from, next, forward ? 1 : -1);
+    crossFade(from, next, forward ? 1 : -1, held);
     if (spots) carryBalls(from, next, spots, ms);
     if (next === 0) podiumRef.current?.show();
     if (racing) {
@@ -117,6 +143,7 @@ export function useResultsSteps({
     }
     landing.current = setTimeout(() => {
       busy.current = false;
+      letGo();
       if (!quiet.current) haptics.tick();
       const then = queued.current;
       queued.current = null;
@@ -127,6 +154,7 @@ export function useResultsSteps({
   const turn = (by: 1 | -1) => {
     const next = (queued.current ?? at.current) + by;
     if (next >= 0 && next <= 2) void go(next as Step);
+    else if (!busy.current) letGo();
   };
 
   const replay = () => {
@@ -142,5 +170,17 @@ export function useResultsSteps({
     podiumRef.current?.quiet();
   };
 
-  return { step, hush, turn, pick, revealPodium, carried, shown, shift };
+  return {
+    step,
+    hush,
+    turn,
+    pick,
+    revealPodium,
+    carried,
+    shown,
+    shift,
+    stepHold,
+    stageRef,
+    cardRefs,
+  };
 }
