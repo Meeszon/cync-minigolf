@@ -62,6 +62,8 @@ export function glyphFontSettled(venue: Venue): boolean {
   return glyphFont(venue).settled;
 }
 
+const MISSING_GLYPH = 0;
+
 export function glyphPrint(venue: Venue, text: string): SkImage | null {
   if (text === '' || text === '0') return null;
   const entry = glyphFont(venue);
@@ -71,6 +73,7 @@ export function glyphPrint(venue: Venue, text: string): SkImage | null {
   if (cached) return cached;
   entry.font ??= Skia.Font(typeface, GLYPH_PX);
   let font = entry.font;
+  if (font.getGlyphIDs(text).includes(MISSING_GLYPH)) return null;
   const wide = font.measureText(text).width;
   if (wide > GLYPH_MAX_INK) font = Skia.Font(typeface, (GLYPH_PX * GLYPH_MAX_INK) / wide);
 

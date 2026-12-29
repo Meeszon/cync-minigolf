@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { Platform, StyleSheet, View, type HostInstance } from 'react-native';
+import { Platform, StyleSheet, View, useWindowDimensions, type HostInstance } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { Screen } from '@/components/screen/screen';
 import { useHeaderBottom } from '@/components/screen/screen-header';
 import { resultsPlayers, type BallId, type GameState, type Round, type ScoreField } from '@/domain';
 import { useTheme } from '@/theme/theme-provider';
+import { maxFontScale } from '@/theme/typography';
 
 import { Fireworks } from './fireworks/fireworks';
 import { useResultsFireworks } from './fireworks/use-results-fireworks';
@@ -42,11 +43,22 @@ export interface ResultsScreenProps {
   round: Round;
   you: BallId | null;
   field: ScoreField | null;
+  fieldFailed: boolean;
+  onRetryField: () => void;
   onHome: () => void;
   onShare: () => void;
 }
 
-export function ResultsScreen({ game, round, you, field, onHome, onShare }: ResultsScreenProps) {
+export function ResultsScreen({
+  game,
+  round,
+  you,
+  field,
+  fieldFailed,
+  onRetryField,
+  onHome,
+  onShare,
+}: ResultsScreenProps) {
   const copy = useCopy();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -55,7 +67,8 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
 
   const { stage, height: stageHeight, onStageLayout } = useResultsStage();
   const players = useMemo(() => resultsPlayers(game, round, you), [game, round, you]);
-  const fit = fitFor(players, HEADING_HEIGHT, stageHeight);
+  const textScale = Math.min(maxFontScale, useWindowDimensions().fontScale);
+  const fit = fitFor(players, HEADING_HEIGHT, stageHeight, textScale);
   const view = useMemo(
     () => resultsView(game, round, { you, field, podiumFit: fit }),
     [field, fit, game, round, you],
@@ -175,6 +188,8 @@ export function ResultsScreen({ game, round, you, field, onHome, onShare }: Resu
                     <LeaderboardCard
                       ref={boardRef}
                       view={view.leaderboard}
+                      failed={fieldFailed}
+                      onRetry={onRetryField}
                       width={stage.width}
                       stageHeight={stage.height}
                       carried={carried[2]}

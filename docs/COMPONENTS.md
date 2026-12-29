@@ -27,10 +27,11 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - `announce`: `announce.ts`, `announce.web.ts`. Has the screen reader say a message (an aria-live region on web, where React Native's call does nothing).
 - `focusInPlace`: `focus-in-place.ts`, `focus-in-place.web.ts`. Focuses without the web page scrolling to it (a field in a sheet still sliding in). Order's card form, Stats' course picker.
 - `Toast` + `useToast`: `toast.tsx`. Short note above the primary button, read by VoiceOver; with `top` it hangs under the header instead (the round's Reconnecting…). One look for errors and neutral notes: the sheets' lower colour (`colors.card`), a 1 px `cardRing`, the button's shadow, radius 24 (a pill on one line, 44 high), padding 12 × 20, `status` text, at most 300 wide, 16 over the button or nav.
-- `LoadFailed`: `load-failed.tsx`. A quiet line and Try again in place of something that did not load. Order's menu, Stats' history.
+- `LoadFailed`: `load-failed.tsx`. A quiet line and Try again in place of something that did not load. Order's menu, Stats' history, Results' leaderboard.
 - `Icon`: `icon.tsx`. The canvas's stroke icons (Order adds `mapPin`, `table`, `receipt`, `cup`; Scores `listOrdered`, `diff`).
 - `ScanWindow` + `useCamera`: `camera/scan-window.tsx`, `camera/use-camera.ts`. The camera window with its corner marks, and the camera's permission and on/off. Join, Order's table scanner.
-- `ThemedText`: `themed-text.tsx`. Text in a theme type style (`noLoneWord` keeps a last word off a line of its own, as every `SheetLine` does).
+- `ThemedText`: `themed-text.tsx`. Text in a theme type style (`noLoneWord` keeps a last word off a line of its own, as every `SheetLine` does). Grows with the phone's text size to at most 1.2 (`maxFontScale`); a text may set its own cap, and chart axes don't grow.
+- `FitLine`: `fit-line.tsx`. One line of text that is drawn smaller when it is wider than its room, never cut (`align` left or centre); `accentRoom` on the text keeps accents on tall capitals whole. The winner's headline, the live label, the scorecards.
 - `VenueBadge`: `venue-badge.tsx`. The venue's mark in the round button's circle (`useRoundButtonLook`); a header's top left. Decorative, never a button. Join, Return balls, Stats (single-course venues).
 
 ## Buttons and inputs

@@ -81,6 +81,7 @@ describe('roundView', () => {
     );
     expect(view.live).toBe('red');
     expect(view.rows[0]).toMatchObject({ value: '3', done: true, note: '+1', bold: false });
+    expect(view.rows[0].noteSaid).toBe('1 over par');
     expect(view.rows[1]).toMatchObject({ value: '0', bold: true });
     expect(view.activeRow).toBe(1);
     expect(view.balls[0].glyph).toBe('B');

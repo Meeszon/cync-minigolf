@@ -52,7 +52,7 @@ bottom up:
   `round((6 − n) × 48 / 3)` (Balanced: the room fewer players leave is shared out in three).
   "Players" (Lexend 500 14/20, 85%) and "Strokes" (same, centred over the strokes column) on a
   row 4 in from each side, 12 above the box. The box: black 16%, radius 20, padding 8. Rows: 44
-  tall, 4 apart, radius 12, padding 0 12, gap 16: the ball dot (28, the ball's fill colour, the
+  tall, 4 apart, radius 12, padding 0 12, gap 16 (8 and 10 on phones under 375 wide, for the name): the ball dot (28, the ball's fill colour, the
   initial in the venue ink, display 700 12), the name (Lexend 16/22, 700 for the live ball, 500
   for the others, one line), the vs par (36 wide, Lexend 500 16/20 85%, right-aligned, pulled 12
   into the strokes column's padding), the strokes (44 wide, centred, display 700 16/20). A row

@@ -119,10 +119,12 @@ export const RaceChart = memo(function RaceChart({
           key={row.value}
           variant="chartAxis"
           color={C.axis}
+          numberOfLines={1}
+          allowFontScaling={false}
           style={[
             styles.yLabel,
             styles.tabular,
-            { width: RACE.gutterLeft - 6, top: raceY(g, row.value) - 8 },
+            { width: RACE.gutterLeft, top: raceY(g, row.value) - 8 },
           ]}
         >
           {row.label}
@@ -156,7 +158,7 @@ const styles = StyleSheet.create({
   },
   yLabel: {
     position: 'absolute',
-    left: 0,
+    left: -6,
     textAlign: 'right',
   },
 });

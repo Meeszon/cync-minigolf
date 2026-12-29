@@ -44,6 +44,8 @@ async function setup(returned = false, venue = venues.cync, dayPass = false) {
       round={{ ...round, dayPass }}
       you="blue"
       field={null}
+      fieldFailed={false}
+      onRetryField={jest.fn()}
       onHome={onHome}
       onShare={onShare}
     />,

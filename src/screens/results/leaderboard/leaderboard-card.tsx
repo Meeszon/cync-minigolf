@@ -10,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useCopy } from '@/copy';
+import { LoadFailed } from '@/components/load-failed';
 import { bezier, useSharedValues } from '@/components/motion';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/theme/theme-provider';
@@ -30,6 +31,8 @@ export interface LeaderboardCardHandle {
 
 interface LeaderboardCardProps {
   view: LeaderboardView | null;
+  failed: boolean;
+  onRetry: () => void;
   width: number;
   stageHeight: number;
   carried: SharedValue<boolean>;
@@ -41,7 +44,10 @@ const oneLineTop =
   headingTop + textVariants.stepHeading.lineHeight + introTop + textVariants.intro.lineHeight;
 
 export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCardProps>(
-  function LeaderboardCard({ view, width, stageHeight, carried, reduceMotion }, ref) {
+  function LeaderboardCard(
+    { view, failed, onRetry, width, stageHeight, carried, reduceMotion },
+    ref,
+  ) {
     const copy = useCopy();
     const theme = useTheme();
     const B = RESULTS.board;
@@ -186,6 +192,7 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
                 <LeaderboardFlag
                   key={view.flags[flag.index].total}
                   x={flag.x}
+                  labelShift={flag.labelShift}
                   top={flag.top}
                   stemHeight={flag.stem}
                   z={flag.z}
@@ -201,6 +208,12 @@ export const LeaderboardCard = forwardRef<LeaderboardCardHandle, LeaderboardCard
             </View>
             <LeaderboardAxis />
           </View>
+        ) : failed ? (
+          <LoadFailed
+            message={copy.connection.leaderboardFailed}
+            retryLabel={copy.error.retry}
+            onRetry={onRetry}
+          />
         ) : null}
         <View style={[styles.grow, { flexGrow: 0.4 }]} />
       </View>

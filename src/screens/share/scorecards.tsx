@@ -1,13 +1,15 @@
 import { useEffect, type Ref } from 'react';
-import { Image, StyleSheet, Text, View, type HostInstance } from 'react-native';
+import { Image, StyleSheet, View, type HostInstance } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useCopy } from '@/copy';
 import { cssGradient } from '@/theme/css-gradient';
+import { FitLine, accentRoom } from '@/components/fit-line';
 import { Icon } from '@/components/icon';
 import { useTheme } from '@/theme/theme-provider';
 
 import { PaperGrid } from './paper-grid';
+import { PaperText } from './paper-text';
 import { Paper, PaperBody, PaperHead, TotalsList, usePaperText } from './scorecard-paper';
 import { ShareGlyph } from './share-icons';
 import { SHARE } from './share-layout';
@@ -26,13 +28,14 @@ export function TotalsCard({ view, paperRef }: CardProps) {
     <Paper paperRef={paperRef}>
       <PaperBody>
         <PaperHead view={view} />
-        <Text
-          style={[text.headline[view.headlineSize], { marginTop: P.headlineTop }]}
-          numberOfLines={1}
-        >
-          {view.headline}
-        </Text>
-        <Text style={[text.meta, { marginTop: P.subTop }]}>{view.totalsLine}</Text>
+        <View style={{ marginTop: P.headlineTop }}>
+          <FitLine>
+            <PaperText style={[text.headline[view.headlineSize], accentRoom]}>
+              {view.headline}
+            </PaperText>
+          </FitLine>
+        </View>
+        <PaperText style={[text.meta, { marginTop: P.subTop }]}>{view.totalsLine}</PaperText>
         <TotalsList rows={view.rows} />
       </PaperBody>
     </Paper>
@@ -46,7 +49,9 @@ export function HolesCard({ view, paperRef }: CardProps) {
     <Paper paperRef={paperRef}>
       <PaperBody>
         <PaperHead view={view} />
-        <Text style={[text.headline.medium, { marginTop: P.listTop }]}>{copy.share.everyHole}</Text>
+        <PaperText style={[text.headline.medium, { marginTop: P.listTop }]}>
+          {copy.share.everyHole}
+        </PaperText>
         {view.tables.map((table, i) => (
           <View key={table.from} style={i > 0 ? { marginTop: P.grid.gap - P.listTop } : null}>
             <PaperGrid view={view} table={table} />
@@ -98,19 +103,19 @@ export function PhotoCard({
           <View style={[styles.add, { boxShadow: theme.buttonShadow }]}>
             <Icon name="camera" size={24} color={theme.colors.ink} />
           </View>
-          <Text style={[theme.text.button, styles.addLabel, { color: theme.colors.text }]}>
+          <PaperText style={[theme.text.button, styles.addLabel, { color: theme.colors.text }]}>
             {copy.share.addPhoto}
-          </Text>
+          </PaperText>
         </Animated.View>
         <Animated.View style={[StyleSheet.absoluteFill, fullStyle]}>
           {photo ? <Image source={{ uri: photo }} style={styles.photo} /> : null}
         </Animated.View>
       </View>
       <View style={styles.photoBody}>
-        <Text style={text.headline[headline]} numberOfLines={1}>
-          {view.headline}
-        </Text>
-        <Text style={[text.meta, { marginTop: P.subTop }]}>{view.photoLine}</Text>
+        <FitLine>
+          <PaperText style={[text.headline[headline], accentRoom]}>{view.headline}</PaperText>
+        </FitLine>
+        <PaperText style={[text.meta, { marginTop: P.subTop }]}>{view.photoLine}</PaperText>
         <TotalsList rows={view.rows} rowHeight={P.photoRow} fontSize={14} top={8} />
       </View>
     </Paper>

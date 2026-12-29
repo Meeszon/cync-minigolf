@@ -1,10 +1,11 @@
 import { useState, type ReactNode, type Ref } from 'react';
-import { StyleSheet, Text, View, type HostInstance, type TextStyle } from 'react-native';
+import { StyleSheet, View, type HostInstance, type TextStyle } from 'react-native';
 import Svg, { Circle, Ellipse, Line, Path } from 'react-native-svg';
 
 import { formatNumber } from '@/format';
 import { useTheme } from '@/theme/theme-provider';
 
+import { PaperText } from './paper-text';
 import { SHARE } from './share-layout';
 import type { ShareRow, ShareView } from './share-view';
 
@@ -97,9 +98,9 @@ export function PaperHead({ view }: { view: ShareView }) {
             <Path key={i} d={p.d} fill={text.ink} fillRule={p.evenOdd ? 'evenodd' : 'nonzero'} />
           ))}
         </Svg>
-        <Text style={text.brand}>{view.brand}</Text>
+        <PaperText style={text.brand}>{view.brand}</PaperText>
       </View>
-      <Text style={text.meta}>{view.date}</Text>
+      <PaperText style={text.meta}>{view.date}</PaperText>
     </View>
   );
 }
@@ -139,11 +140,11 @@ export function TotalsList({
       {rows.map((r) => (
         <View key={r.ball}>
           <View style={[styles.row, { height: rowHeight - 1 }]}>
-            <Text style={[text.place, styles.place]}>{formatNumber(r.place)}</Text>
+            <PaperText style={[text.place, styles.place]}>{formatNumber(r.place)}</PaperText>
             <View style={[styles.dot, { backgroundColor: r.fill, borderColor: text.ink }]} />
-            <Text style={[text.name, size, styles.name]} numberOfLines={1}>
+            <PaperText style={[text.name, size, styles.name]} numberOfLines={1}>
               {r.name}
-            </Text>
+            </PaperText>
             <Total value={r.total} circled={r.winner} style={[text.total, size]} />
           </View>
           <DashedRule />
@@ -171,7 +172,7 @@ function Total({
         setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })
       }
     >
-      <Text style={[...style, styles.tabular]}>{formatNumber(value)}</Text>
+      <PaperText style={[...style, styles.tabular]}>{formatNumber(value)}</PaperText>
       {circled && box ? (
         <Svg
           width={ringW}
@@ -250,6 +251,7 @@ const styles = StyleSheet.create({
   name: {
     flex: 1,
     minWidth: 0,
+    textAlign: 'left',
   },
   tabular: {
     fontVariant: ['tabular-nums'],

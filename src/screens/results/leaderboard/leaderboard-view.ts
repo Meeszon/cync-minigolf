@@ -96,12 +96,14 @@ export function leaderboardOf(
     bins,
     flags,
     litTotal: who.total,
-    ...(beaten > 0
-      ? {
-          heading: words.result(who.you ? null : who.name, percentBeaten(beaten, size - 1)),
-          intro: words.ofPlayers(field.days),
-        }
-      : { heading: words.everyone(size), intro: words.period(field.days) }),
+    ...(fieldSize(history) === 0
+      ? { heading: words.firstGroup, intro: words.firstIn(field.days) }
+      : beaten > 0
+        ? {
+            heading: words.result(who.you ? null : who.name, percentBeaten(beaten, size - 1)),
+            intro: words.ofPlayers(field.days),
+          }
+        : { heading: words.everyone(size), intro: words.period(field.days) }),
     accessibilityLabel: words.label(size, field.days, said),
   };
 }

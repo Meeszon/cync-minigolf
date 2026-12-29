@@ -1,5 +1,6 @@
 import { formatNumber, formatPercent, formatSigned, formatSignedDecimal } from '@/format/numbers';
 
+import { isolated } from './isolate';
 import { englishRules, pluralsOf } from './plural';
 
 const { plural, ordinal } = pluralsOf(englishRules);
@@ -57,6 +58,7 @@ export const en = {
     fixNotSent: 'No connection. The fixed score was not saved.',
     menuFailed: "Couldn't load the menu. Check your connection.",
     statsFailed: "Couldn't load the stats. Check your connection.",
+    leaderboardFailed: "Couldn't load the leaderboard. Check your connection.",
   },
 
   nav: {
@@ -177,7 +179,7 @@ export const en = {
     noName: 'Type your name to go on.',
     alreadyHasBall: 'This phone already has a ball.',
     taken: (colorName: string, holder: string | null) =>
-      `${holder ?? 'Someone else'} has the ${colorName.toLowerCase()} ball. Ask them to swap if it is yours.`,
+      `${holder ? isolated(holder) : 'Someone else'} has the ${colorName.toLowerCase()} ball. Ask them to swap if it is yours.`,
     justTaken: (colorName: string | null) =>
       `Someone just took ${colorName ? `the ${colorName.toLowerCase()} ball` : 'that ball'}. Check the logo color on yours.`,
     seat: (
@@ -234,6 +236,7 @@ export const en = {
     oneLess: (name: string) => `One stroke less for ${name}`,
     oneMore: (name: string) => `One stroke more for ${name}`,
     vsPar: (diff: number) => formatSigned(diff, 'E'),
+    vsParSaid,
     column: ({
       name,
       vsPar,
@@ -555,7 +558,7 @@ export const en = {
       sub: 'Order it now, or save it for later in the Order tab.',
       order: 'Order your drink',
       keepPlaying: 'Keep playing',
-      aceLine: (name: string, hole: number) => `${name} aced hole ${hole}`,
+      aceLine: (name: string, hole: number) => `${isolated(name)} aced hole ${hole}`,
       said: (aceLine: string | null, coupon: boolean) =>
         `Hole in one!${aceLine ? ` ${aceLine}` : ''}${coupon ? '. A free drink, on the house.' : ''}`,
     },
@@ -566,7 +569,7 @@ export const en = {
     back: 'Back',
     share: 'Share',
     headline: (outcome: { kind: 'winner'; name: string } | { kind: 'tie' }) =>
-      outcome.kind === 'winner' ? `${outcome.name} takes it!` : 'It’s a tie!',
+      outcome.kind === 'winner' ? `${isolated(outcome.name)} takes it!` : 'It’s a tie!',
     steps: ['The podium', 'Against par', 'The leaderboard'],
     replayStep: (step: string) => `${step}, replay`,
     next: ['Next: against par', 'Next: the leaderboard', 'Home'],
@@ -595,10 +598,12 @@ export const en = {
       place: (place: number) => (place <= 3 ? nth(place) : `#${formatNumber(place)}`),
       flag: (place: string, you: boolean) => `${you ? 'You · ' : ''}${place}`,
       result: (name: string | null, percent: number) =>
-        `${name ?? 'You'} beat\u00A0${formatPercent(percent)}`,
+        `${name ? isolated(name) : 'You'} beat\u00A0${formatPercent(percent)}`,
       ofPlayers: (days: number) => `of players here in the last ${days} days`,
       everyone: players,
       period: (days: number) => `Here, in the last ${days} days`,
+      firstGroup: 'First group here',
+      firstIn: (days: number) => `in the last ${days} days`,
       worse: 'More strokes',
       better: 'Fewer strokes',
       player: (name: string, total: number, place: string, size: number) =>
@@ -646,7 +651,7 @@ export const en = {
     grid: { hole: 'Hole', out: 'Out', total: 'Tot' },
     text: (headline: string, app: string, holes: number, rows: string[]) =>
       `\u{1F3C6} ${headline} (${app}, ${plural(holes, { one: '# hole', other: '# holes' })})\n${rows.join('\n')}`,
-    textRow: (place: number, name: string, total: number) => `${place}. ${name} ${total}`,
+    textRow: (place: number, name: string, total: number) => `${place}. ${isolated(name)} ${total}`,
   },
 
   returnBalls: {

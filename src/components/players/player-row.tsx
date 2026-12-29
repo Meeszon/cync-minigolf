@@ -19,6 +19,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useTheme } from '@/theme/theme-provider';
+import { maxFontScale } from '@/theme/typography';
 
 import { FlatBall, type BallArt } from '../ball';
 import { useFieldFocus } from '../fields/use-field-focus';
@@ -90,7 +91,7 @@ export function PlayerRow({
   const { layout, colors } = theme;
   const joined = kind === 'joined';
   const { focused, layer } = useFieldFocus();
-  const pen = useAnimatedStyle(() => ({ opacity: value === '' ? 1 - focused.get() : 0 }));
+  const pen = useAnimatedStyle(() => ({ opacity: 1 - focused.get() }));
   const arrival = useArrival(joined, reduceMotion);
   const ballStyle = useBallDim(ballDimmed);
   const light = filled ?? joined;
@@ -157,7 +158,7 @@ export function PlayerRow({
           <>
             <Animated.View style={[styles.grow, nameStyle]}>
               <Animated.View style={arrival}>
-                <ThemedText variant="rowName" numberOfLines={1}>
+                <ThemedText variant="rowName" numberOfLines={1} style={styles.name}>
                   {name}
                 </ThemedText>
               </Animated.View>
@@ -194,6 +195,7 @@ export function PlayerRow({
               placeholderTextColor={colors.textTertiary}
               selectionColor={colors.text}
               editable={editable}
+              maxFontSizeMultiplier={maxFontScale}
               autoCapitalize="words"
               autoCorrect={false}
               autoComplete="off"
@@ -203,9 +205,11 @@ export function PlayerRow({
               testID={testID ? `${testID}-field` : undefined}
               style={[theme.text.rowName, styles.input, { color: colors.text }]}
             />
-            <Animated.View pointerEvents="none" style={pen}>
-              <Icon name="pen" size={18} color={colors.textTertiary} />
-            </Animated.View>
+            {value === '' ? (
+              <Animated.View pointerEvents="none" style={pen}>
+                <Icon name="pen" size={18} color={colors.textTertiary} />
+              </Animated.View>
+            ) : null}
             {tag ? (
               <ThemedText
                 variant="rowTag"
@@ -277,7 +281,11 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
+  name: {
+    textAlign: 'left',
+  },
   input: {
+    textAlign: 'left',
     flex: 1,
     minWidth: 0,
     height: '100%',

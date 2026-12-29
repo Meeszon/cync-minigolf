@@ -16,6 +16,7 @@ describe('scoreGridMetrics', () => {
   it('never squeezes a row under its tile; a much shorter phone scrolls up and down', () => {
     const m = scoreGridMetrics({ ...mini, height: 450, holes: 18, players: 4 });
     expect(m.rowHeight).toBe(20);
+    expect(m.shownHeight).toBe(450);
     expect(m.scrollsVertically).toBe(true);
   });
 
