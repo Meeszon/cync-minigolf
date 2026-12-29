@@ -60,6 +60,15 @@ function flung(dx: number, dy: number) {
   return ball;
 }
 
+function coasting() {
+  const ball = flung(400, 0);
+  for (let i = 0; i < 60; i++) {
+    ball.now += FRAME;
+    stepDialSpin(ball.d, ball.now, FRAME / 1000);
+  }
+  return ball;
+}
+
 describe('the pose of a spun ball', () => {
   it('is the dial’s own when the player’s part is nothing', () => {
     const t = { ...newTrack(20, 1.3), axisX: 0.4, axisY: 0.9, axisZ: 0.2, turn: 2.1 };
@@ -86,10 +95,12 @@ describe('the pose of a spun ball', () => {
 
 describe('the game taking over a spun ball', () => {
   it.each([
-    ['coasting', flung],
-    ['under the finger', dragged],
+    ['just let go', () => flung(90, 40)],
+    ['flung at full speed', () => flung(400, 0)],
+    ['a second into a full-speed coast', coasting],
+    ['under the finger', () => dragged(90, 40)],
   ])('goes on from its turn and its speed, %s', (_, spun) => {
-    const { t, d, now } = spun(90, 40);
+    const { t, d, now } = spun();
     const before = turned(t, d);
     const speed = Math.hypot(...spinVelocity(d.spin));
     expect(speed).toBeGreaterThan(3);

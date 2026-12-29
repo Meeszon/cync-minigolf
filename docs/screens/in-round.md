@@ -335,7 +335,7 @@ The ball resting in the live spot rolls under a finger as on Your name (DECISION
 the round). The touch area is the ball's circle. On the ball it goes before the page swipe; with no
 ball there to roll, a swipe on the spot turns the page.
 
-- Drag, lag, fling, settle and clicks are Your name's; the coast is shorter (friction 1.6).
+- Drag, lag, fling, coast, settle and clicks are all Your name's.
 - A stroke, the pass or a new hole takes over at once, from the ball's turn and speed: the player's
   roll fades into the game's and is gone as that one ends. No timing above changes.
 - It goes home in 0.3 s when the hole picker or Scores opens, or a hole in one starts on it.
