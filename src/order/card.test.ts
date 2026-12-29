@@ -1,4 +1,11 @@
-import { brandOf, cardFrom, formatCardNumber, formatExpiry, isCompleteCard } from './card';
+import {
+  brandOf,
+  cardFrom,
+  formatCardNumber,
+  formatExpiry,
+  isCompleteCard,
+  isOnlyExpiryWrong,
+} from './card';
 
 const entry = { number: '5555 4444 3333 1111', expires: '09/29', cvc: '123', zip: '10001' };
 
@@ -38,6 +45,13 @@ describe('cards', () => {
     ]) {
       expect(isCompleteCard({ ...entry, ...wrong })).toBe(false);
     }
+  });
+
+  it('tells a wrong expiry from an empty field', () => {
+    expect(isOnlyExpiryWrong({ ...entry, expires: '13/30' })).toBe(true);
+    expect(isOnlyExpiryWrong({ ...entry, expires: '13/30', zip: '' })).toBe(false);
+    expect(isOnlyExpiryWrong({ ...entry, expires: '09/' })).toBe(false);
+    expect(isOnlyExpiryWrong(entry)).toBe(false);
   });
 
   it('keeps only the brand, last four and expiry', () => {

@@ -1,4 +1,5 @@
 import { FAKE_MENU as menu } from './fake-order-service';
+import { placedLine } from './menu';
 import { countOf, freeItemsOf, orderMoney, tabMoney, tipOf } from './money';
 import type { OrderLine, PaymentCard, PlacedOrder, Tab } from './types';
 
@@ -25,6 +26,12 @@ describe('money', () => {
     expect(freeItemsOf(menu, drinks, 2)).toEqual(['beer', 'lemonade']);
   });
 
+  it('spends no coupon on a drink that costs nothing', () => {
+    const items = menu[0].items.map((item) => (item.id === 'water' ? { ...item, price: 0 } : item));
+    const freeWater = [{ ...menu[0], items }];
+    expect(freeItemsOf(freeWater, [{ item: 'water', count: 1 }], 1)).toEqual([]);
+  });
+
   it('taxes what is left after the coupon, and takes off one drink', () => {
     expect(countOf(lines)).toBe(5);
     expect(orderMoney(menu, lines, ['whiteWine'], 8)).toEqual({
@@ -42,7 +49,7 @@ describe('money', () => {
     const order = (freeItems: PlacedOrder['freeItems']): PlacedOrder => ({
       id: String(freeItems),
       at: 0,
-      lines,
+      lines: lines.map((line) => placedLine(menu, line)),
       money: orderMoney(menu, lines, freeItems, 8),
       freeItems,
       table: null,

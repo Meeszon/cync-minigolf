@@ -30,6 +30,13 @@ export const isCompleteCard = (entry: CardEntry): boolean =>
   /^\d{3}$/.test(entry.cvc.trim()) &&
   /^\d{5}$/.test(entry.zip.trim());
 
+export function isOnlyExpiryWrong(entry: CardEntry): boolean {
+  const expires = formatExpiry(entry.expires);
+  return (
+    expires.length === 5 && !isExpiry(expires) && isCompleteCard({ ...entry, expires: '01/30' })
+  );
+}
+
 // Only these leave the entry: the full number and CVC go no further.
 export function cardFrom(entry: CardEntry, id: string): PaymentCard | null {
   if (!isCompleteCard(entry)) return null;

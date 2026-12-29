@@ -4,7 +4,7 @@ import type { KeyValueStorage } from '@/round';
 
 import { isSameCard } from './card';
 import { addTo, cartMoney, removeFrom } from './cart';
-import { isOnMenu } from './menu';
+import { isOnMenu, linesOnMenu, placedLine, withoutEmpty } from './menu';
 import { tabMoney, tipOf } from './money';
 import { readOrder, writeOrder, type SavedOrder } from './saved-order';
 import { deliver, deliverPast } from './tab';
@@ -87,7 +87,7 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
       taxPercent,
 
       async loadMenu() {
-        if (get().menu) return;
+        if (get().menu?.length) return;
         set({ menuFailed: false });
         await fetchMenu();
       },
@@ -105,16 +105,17 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
         if (card && !isBusy()) putOn(card);
       },
       async addCard(entry) {
-        if (isBusy()) return false;
+        if (isBusy()) return { ok: false, reason: null };
         const before = cleared;
         const result = await service.addCard(entry).catch(unreachable);
-        if (!result.ok || isBusy() || before !== cleared) return false;
+        if (isBusy() || before !== cleared) return { ok: false, reason: null };
+        if (!result.ok) return result;
         const { card } = result;
         const { cards } = get();
         const saved = cards.find((other) => isSameCard(other, card));
         if (saved) putOn(saved);
         else putOn(card, [...cards, card]);
-        return true;
+        return { ok: true };
       },
       setTable(table) {
         change({ table, tableMark: table === null ? null : { at: now(), ...standing() } });
@@ -145,8 +146,8 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
       async place() {
         if (!restored) await ready;
         const state = get();
-        const { cart, table, round, coupons } = state;
-        if (state.placing || state.closing || cart.length === 0) return false;
+        const { menu, cart, table, round, coupons } = state;
+        if (!menu || state.placing || state.closing || cart.length === 0) return false;
         if (table === null && !round) return false;
         const { freeItems, subtotal, discount, tax, total } = cartMoney(state);
         const sent = {
@@ -177,7 +178,8 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
           });
           return false;
         }
-        const order = { ...sent, id: result.id, at: result.at, delivered: false };
+        const lines = cart.map((line) => placedLine(menu, line));
+        const order = { ...sent, lines, id: result.id, at: result.at, delivered: false };
         set({
           placing: false,
           cart: [],
@@ -226,25 +228,27 @@ export function createOrderStore(options: OrderStoreOptions): OrderStore {
     saving = saving.then(() => storage.setItem(ORDER_KEY, json)).catch(() => undefined);
   };
 
-  function fetchMenu(): Promise<Menu | null> {
+  function fetchMenu(): Promise<void> {
     return service
       .menu()
-      .then((menu) => {
-        const { category } = store.getState();
-        store.setState({ menu, menuFailed: false, category: category || firstCategory(menu) });
-        return menu;
+      .then((all) => {
+        const menu = withoutEmpty(all);
+        const { cart, category } = store.getState();
+        store.setState({
+          menu,
+          menuFailed: false,
+          cart: linesOnMenu(menu, cart),
+          category: category || firstCategory(menu),
+        });
       })
-      .catch(() => {
-        store.setState({ menuFailed: true });
-        return null;
-      });
+      .catch(() => store.setState({ menuFailed: true }));
   }
 
   const menuIn = fetchMenu();
 
   const restore = async () => {
-    const [json, menu] = await Promise.all([storage.getItem(ORDER_KEY).catch(() => null), menuIn]);
-    const saved = readOrder(json, now(), menu);
+    const [json] = await Promise.all([storage.getItem(ORDER_KEY).catch(() => null), menuIn]);
+    const saved = readOrder(json, now(), store.getState().menu);
     const savedCards = saved.cards ?? [];
     const kept = Object.entries(saved).filter(([key]) => !touched.has(key));
     const added = store

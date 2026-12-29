@@ -1,4 +1,4 @@
-import { addTo, cartMoney, countIn, removeFrom } from './cart';
+import { MOST_OF_ONE, addTo, cartMoney, countIn, isAllFree, removeFrom } from './cart';
 import { FAKE_MENU as menu } from './fake-order-service';
 import type { OrderLine } from './types';
 
@@ -15,6 +15,18 @@ describe('the cart', () => {
     cart = removeFrom(cart, 'cola');
     expect(cart).toEqual([{ item: 'fries', count: 2 }]);
     expect(removeFrom(cart, 'cola')).toBe(cart);
+  });
+
+  it('stops at the most of one item', () => {
+    const cart = [{ item: 'cola', count: MOST_OF_ONE }];
+    expect(addTo(cart, 'cola')).toBe(cart);
+  });
+
+  it('calls an item free only while every one of it is', () => {
+    const cart = [{ item: 'cola', count: 2 }];
+    expect(isAllFree(cart, ['cola', 'cola'], 'cola')).toBe(true);
+    expect(isAllFree(cart, ['cola'], 'cola')).toBe(false);
+    expect(isAllFree(cart, [], 'water')).toBe(false);
   });
 
   it('gives the same money object until something changes', () => {

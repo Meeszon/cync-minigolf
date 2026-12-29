@@ -91,6 +91,26 @@ describe('OrderScreen', () => {
     expect(screen.queryByRole('button', { ...receipt, includeHiddenElements: true })).toBeNull();
   });
 
+  it('says so when nothing is on the menu, and asks again', async () => {
+    await open();
+    const { menu, loadMenu } = bar.store.getState();
+    const again = jest.fn();
+    await act(async () => bar.store.setState({ menu: [], loadMenu: again }));
+    expect(screen.getByText('Nothing on the menu right now.')).toBeOnTheScreen();
+    expect(screen.queryByRole('tablist', { name: 'Menu' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(again).toHaveBeenCalledTimes(1);
+    await act(async () => bar.store.setState({ menu, loadMenu }));
+  });
+
+  it('stops adding at 99 of one item', async () => {
+    await open();
+    await act(async () => bar.store.setState({ cart: [{ item: 'cola', count: 98 }] }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add Coca-Cola' }));
+    expect(screen.getByRole('button', { name: 'Add Coca-Cola' })).toBeDisabled();
+    expect(screen.getByLabelText('99 in your order')).toBeOnTheScreen();
+  });
+
   it('swaps the list to another category', async () => {
     await open();
     await act(async () => jest.advanceTimersByTime(600));

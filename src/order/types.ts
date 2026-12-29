@@ -29,6 +29,12 @@ export interface OrderLine {
   count: number;
 }
 
+export interface PlacedLine extends OrderLine {
+  name: string;
+  price: Cents;
+  picture: string;
+}
+
 export interface OrderMoney {
   subtotal: Cents;
   discount: Cents;
@@ -55,7 +61,7 @@ export interface CardEntry {
 export interface PlacedOrder {
   id: string;
   at: number;
-  lines: readonly OrderLine[];
+  lines: readonly PlacedLine[];
   money: OrderMoney;
   freeItems: readonly MenuItemId[];
   table: number | null;
@@ -81,6 +87,8 @@ export interface OrderRequest {
 }
 
 export type CardRejection = 'declined' | 'unreachable';
+
+export type CardAdded = { ok: true } | { ok: false; reason: CardRejection | null };
 
 export interface OrderService {
   menu(): Promise<Menu>;
@@ -144,7 +152,7 @@ export interface OrderState {
   add(item: MenuItemId): void;
   remove(item: MenuItemId): void;
   pickCard(id: string): void;
-  addCard(entry: CardEntry): Promise<boolean>;
+  addCard(entry: CardEntry): Promise<CardAdded>;
   setTable(table: number | null): void;
   place(): Promise<boolean>;
   closeTab(tipPercent: number): Promise<ClosedTab | null>;

@@ -1,4 +1,12 @@
-import type { Menu, MenuCategoryId, MenuItem, MenuItemId, OrderState } from './types';
+import type {
+  Menu,
+  MenuCategoryId,
+  MenuItem,
+  MenuItemId,
+  OrderLine,
+  OrderState,
+  PlacedLine,
+} from './types';
 
 export const NO_MENU: Menu = [];
 
@@ -23,6 +31,19 @@ export function itemOf(menu: Menu, id: MenuItemId): MenuItem {
 
 export const isOnMenu = (menu: Menu, id: unknown): id is MenuItemId =>
   typeof id === 'string' && indexOf(menu).has(id);
+
+export const withoutEmpty = (menu: Menu): Menu =>
+  menu.filter((category) => category.items.length > 0);
+
+export const linesOnMenu = (menu: Menu, lines: readonly OrderLine[]): readonly OrderLine[] =>
+  lines.every((line) => isOnMenu(menu, line.item))
+    ? lines
+    : lines.filter((line) => isOnMenu(menu, line.item));
+
+export function placedLine(menu: Menu, { item, count }: OrderLine): PlacedLine {
+  const { name, price, picture } = itemOf(menu, item);
+  return { item, count, name, price, picture };
+}
 
 export const couponCategory = (menu: Menu): MenuCategoryId | undefined =>
   menu.find((category) => category.items.some((item) => item.freeWithCoupon))?.id;

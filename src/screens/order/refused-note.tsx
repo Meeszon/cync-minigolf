@@ -9,12 +9,12 @@ import { ThemedText } from '@/components/themed-text';
 import type { OrderRejection } from '@/order/types';
 import { useTheme } from '@/theme/theme-provider';
 
-import { refusedCopy } from './refused-view';
+import { refusedCopy, type RefusedDuring } from './refused-view';
 
 interface RefusedNoteProps {
   reason: OrderRejection;
-  during: 'order' | 'payment';
-  onCards: () => void;
+  during: RefusedDuring;
+  onCards?: () => void;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -23,7 +23,7 @@ export function RefusedNote({ reason, during, onCards, style }: RefusedNoteProps
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const { title, line } = refusedCopy(reason, during);
-  const declined = reason === 'declined';
+  const opensCards = reason === 'declined' && onCards !== undefined;
   return (
     <Animated.View
       style={style}
@@ -31,13 +31,13 @@ export function RefusedNote({ reason, during, onCards, style }: RefusedNoteProps
       exiting={FadeOut.duration(theme.motion.glide.out).reduceMotion(ReduceMotion.Never)}
     >
       <PressableScale
-        press={declined ? 'pill' : 'none'}
-        disabled={!declined}
+        press={opensCards ? 'pill' : 'none'}
+        disabled={!opensCards}
         onPress={onCards}
-        accessibilityRole={declined ? 'button' : 'alert'}
+        accessibilityRole={opensCards ? 'button' : 'alert'}
         accessibilityLiveRegion="polite"
         accessibilityLabel={`${title} ${line}`}
-        accessibilityHint={declined ? copy.order.refused.cardsHint : undefined}
+        accessibilityHint={opensCards ? copy.order.refused.cardsHint : undefined}
         testID="order-refused"
         style={styles.note}
       >

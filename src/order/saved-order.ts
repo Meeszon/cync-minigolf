@@ -1,7 +1,8 @@
 import { isBallColor } from '@/domain';
 
 import { isExpiry } from './card';
-import { isOnMenu } from './menu';
+import { MOST_OF_ONE } from './cart';
+import { NO_MENU, isOnMenu, linesOnMenu, placedLine } from './menu';
 import { DAY_OVER, deliverPast, isLeftOpen } from './tab';
 import { isTable } from './table-code';
 import type {
@@ -13,6 +14,7 @@ import type {
   OrderMoney,
   OrderState,
   PaymentCard,
+  PlacedLine,
   PlacedOrder,
   Tab,
   TableMark,
@@ -36,18 +38,36 @@ function listOf<T>(value: unknown, read: (entry: unknown) => T | null): T[] | nu
   return entries.every((entry) => entry !== null) ? (entries as T[]) : null;
 }
 
-const isItem = (menu: Menu | null, id: unknown): id is MenuItemId =>
-  menu ? isOnMenu(menu, id) : typeof id === 'string';
+const itemFrom = (value: unknown): MenuItemId | null => (typeof value === 'string' ? value : null);
 
-function lineFrom(value: unknown, menu: Menu | null): OrderLine | null {
-  if (!isRaw(value) || !isItem(menu, value.item)) return null;
-  const { item, count } = value;
-  return Number.isInteger(count) && Number(count) >= 1 ? { item, count: Number(count) } : null;
+function lineFrom(value: unknown): OrderLine | null {
+  if (!isRaw(value)) return null;
+  const { count } = value;
+  const item = itemFrom(value.item);
+  if (item === null || !Number.isInteger(count) || Number(count) < 1) return null;
+  return { item, count: Number(count) };
 }
 
-function linesFrom(value: unknown, menu: Menu | null): OrderLine[] | null {
-  const lines = listOf(value, (entry) => lineFrom(entry, menu));
-  return lines && new Set(lines.map((line) => line.item)).size === lines.length ? lines : null;
+function placedLineFrom(value: unknown, menu: Menu): PlacedLine | null {
+  const line = lineFrom(value);
+  if (!line || !isRaw(value)) return null;
+  const { name, price, picture } = value;
+  if (typeof name === 'string' && isCents(price) && typeof picture === 'string') {
+    return { ...line, name, price, picture };
+  }
+  return isOnMenu(menu, line.item) ? placedLine(menu, line) : null;
+}
+
+const unique = <T extends OrderLine>(lines: T[] | null): T[] | null =>
+  lines && new Set(lines.map((line) => line.item)).size === lines.length ? lines : null;
+
+function cartFrom(value: unknown, menu: Menu | null): readonly OrderLine[] | null {
+  const lines = unique(listOf(value, lineFrom))?.map(({ item, count }) => ({
+    item,
+    count: Math.min(count, MOST_OF_ONE),
+  }));
+  if (!lines) return null;
+  return menu ? linesOnMenu(menu, lines) : lines;
 }
 
 function cardFrom(value: unknown): PaymentCard | null {
@@ -69,13 +89,10 @@ function moneyFrom(value: unknown): OrderMoney | null {
 function placedFrom(value: unknown, menu: Menu | null): PlacedOrder | null {
   if (!isRaw(value)) return null;
   const { id, at, freeItem, table, hole, delivered } = value;
-  const lines = linesFrom(value.lines, menu);
+  const lines = unique(listOf(value.lines, (line) => placedLineFrom(line, menu ?? NO_MENU)));
   const money = moneyFrom(value.money);
-  const before = isItem(menu, freeItem) ? [freeItem] : [];
-  const freeItems =
-    value.freeItems === undefined
-      ? before
-      : listOf(value.freeItems, (item) => (isItem(menu, item) ? item : null));
+  const before = typeof freeItem === 'string' ? [freeItem] : [];
+  const freeItems = value.freeItems === undefined ? before : listOf(value.freeItems, itemFrom);
   if (typeof id !== 'string' || !isTime(at) || !lines?.length || !money || !freeItems) return null;
   if (table !== null && !isTable(table)) return null;
   if (hole !== null && !isHole(hole)) return null;
@@ -136,7 +153,7 @@ export function readOrder(
   }
   if (!isRaw(raw)) return {};
   const saved: Partial<SavedOrder> = { tab: tabFrom(raw.tab, now, menu) };
-  const cart = linesFrom(raw.cart, menu);
+  const cart = cartFrom(raw.cart, menu);
   if (cart) saved.cart = cart;
   const cards = listOf(raw.cards, cardFrom);
   const sameVisit = isTime(raw.savedAt) && now - raw.savedAt <= DAY_OVER;

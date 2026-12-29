@@ -1,5 +1,6 @@
 import { cartMoney } from '@/order/cart';
 import { FAKE_MENU as menu } from '@/order/fake-order-service';
+import { placedLine } from '@/order/menu';
 import type { ClosedTab, OrderLine, PlacedOrder, Tab } from '@/order/types';
 
 import { pillView } from './order-view';
@@ -16,8 +17,8 @@ const first: PlacedOrder = {
   id: 'o1',
   at: at(19, 54),
   lines: [
-    { item: 'cola', count: 2 },
-    { item: 'lemonade', count: 1 },
+    placedLine(menu, { item: 'cola', count: 2 }),
+    placedLine(menu, { item: 'lemonade', count: 1 }),
   ],
   money: { subtotal: 1100, discount: 400, tax: 56, total: 756 },
   freeItems: ['lemonade'],
@@ -29,8 +30,8 @@ const second: PlacedOrder = {
   id: 'o2',
   at: at(8, 5),
   lines: [
-    { item: 'beer', count: 2 },
-    { item: 'cola', count: 1 },
+    placedLine(menu, { item: 'beer', count: 2 }),
+    placedLine(menu, { item: 'cola', count: 1 }),
   ],
   money: { subtotal: 1650, discount: 0, tax: 132, total: 1782 },
   freeItems: [],
@@ -42,7 +43,7 @@ const tab: Tab = { card, orders: [first, second] };
 
 describe('receiptView', () => {
   it('lists the order, the coupon and the money', () => {
-    const view = receiptView(menu, first);
+    const view = receiptView(first, at(22, 0));
     expect(view.when).toBe('Today, 7:54 PM · Table 12');
     expect(view.lines.map((l) => [l.count, l.name, l.price])).toEqual([
       ['2×', 'Coca-Cola', '$7.00'],
@@ -62,14 +63,14 @@ describe('receiptView', () => {
       money: { ...first.money, discount: 750 },
       freeItems: ['lemonade', 'cola'],
     };
-    expect(receiptView(menu, two).lines.at(-1)).toMatchObject({
+    expect(receiptView(two).lines.at(-1)).toMatchObject({
       name: 'Coupons · 2 free drinks',
       price: '−$7.50',
     });
   });
 
   it('has no table or coupon line without them', () => {
-    const view = receiptView(menu, second);
+    const view = receiptView(second, at(22, 0));
     expect(view.when).toBe('Today, 8:05 AM');
     expect(view.lines).toHaveLength(2);
   });
@@ -77,18 +78,18 @@ describe('receiptView', () => {
 
 describe('the tab', () => {
   it('shows each order with its time and whether it came', () => {
-    expect(tabGroups(menu, tab).map((g) => [g.time, g.delivered, g.lines.length])).toEqual([
+    expect(tabGroups(tab).map((g) => [g.time, g.delivered, g.lines.length])).toEqual([
       ['7:54 PM · Table 12', true, 3],
       ['8:05 AM', false, 2],
     ]);
   });
 
   it('takes the free drink off on the order it paid for', () => {
-    expect(tabGroups(menu, tab)[0].lines.at(-1)).toMatchObject({
+    expect(tabGroups(tab)[0].lines.at(-1)).toMatchObject({
       name: 'Coupon · Free drink',
       price: '−$4.00',
     });
-    expect(tabGroups(menu, tab)[1].lines.some((line) => line.key === 'coupon')).toBe(false);
+    expect(tabGroups(tab)[1].lines.some((line) => line.key === 'coupon')).toBe(false);
   });
 
   it('tips on what was bought, less the coupon', () => {
@@ -104,36 +105,38 @@ describe('the tab', () => {
         { label: 'Tip (18%)', amount: '$4.23' },
       ],
       total: 2961,
+      button: 'Pay $29.61',
     });
     expect(closingView(tab, 0).sums[1]).toEqual({ label: 'Tip', amount: '$0.00' });
   });
 
-  it('adds up the same item across orders', () => {
-    expect(allLines(tab)).toEqual([
-      { item: 'cola', count: 3 },
-      { item: 'lemonade', count: 1 },
-      { item: 'beer', count: 2 },
+  it('closes rather than pays a tab that costs nothing', () => {
+    const money = { subtotal: 400, discount: 400, tax: 0, total: 0 };
+    expect(closingView({ card, orders: [{ ...first, money }] }, 18).button).toBe('Close tab');
+  });
+
+  it('adds up the same item across orders, apart once its price changed', () => {
+    expect(allLines(tab).map((line) => [line.name, line.count])).toEqual([
+      ['Coca-Cola', 3],
+      ['Lemonade', 1],
+      ['Beer', 2],
+    ]);
+    const [cola] = first.lines;
+    const dearer = { ...second, lines: [{ ...cola, price: 400 }] };
+    expect(allLines({ card, orders: [first, dearer] }).map((l) => [l.price, l.count])).toEqual([
+      [350, 2],
+      [400, 1],
+      [400, 2],
     ]);
   });
 
   it('says what was paid once closed', () => {
     const closed: ClosedTab = { tab, tipPercent: 18, tip: 423, total: 2961 };
-    const view = closedView(menu, closed);
-    expect(view.orders).toBe('2 orders this round');
+    const view = closedView(closed);
+    expect(view.orders).toBe('2 orders');
     expect(view.sums.map((s) => s.label)).toEqual(['Subtotal', 'Coupon', 'Sales tax', 'Tip (18%)']);
     expect(view.sums[1].amount).toBe('−$4.00');
     expect(view.paid).toBe('$29.61');
-  });
-
-  it('counts one order outside a round', () => {
-    const one = { ...first, hole: null };
-    const view = closedView(menu, {
-      tab: { card, orders: [one] },
-      tipPercent: 0,
-      tip: 0,
-      total: 756,
-    });
-    expect(view.orders).toBe('1 order');
   });
 });
 
@@ -184,9 +187,10 @@ describe('placeTile', () => {
 });
 
 describe('refusedCopy', () => {
-  it('is about the payment when closing the tab, the order otherwise', () => {
+  it('is about the order, the payment or the card', () => {
     expect(refusedCopy('declined', 'order').line).toBe('Nothing was held. Try another card.');
     expect(refusedCopy('declined', 'payment').line).toBe('Nothing was paid. Try another card.');
+    expect(refusedCopy('declined', 'card').line).toBe('Check the details or try another card.');
     expect(refusedCopy('couponUsed', 'payment')).toEqual(refusedCopy('couponUsed', 'order'));
   });
 });
@@ -259,6 +263,7 @@ describe('a free drink in Your order', () => {
       money(2),
     ).lines;
     expect([line.price, line.was]).toEqual(['$4.00', '$8.00']);
+    expect(line.label).toBe('2 Lemonade, $4.00, was $8.00');
   });
 });
 

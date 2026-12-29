@@ -858,3 +858,10 @@ Decided after the owner played the whole app through; built ticket by ticket on 
 - **Same rules as the buttons:** letting go calls the handler of the tab or back button. If that does not leave the page within 120 ms (a name still being sent, an order being placed), the content comes back. Off while the hole picker is open, during a hole in one or its coupon, while Join is typing, busy or accepted, under Order's sheets and scanner, and on Return balls while Order or Stats is over it.
 - **Scrolling goes first:** the finger must move 12 sideways before it moves 10 up or down. Scores with 5 or more players turns only with its grid at the start; on the web it does not turn by swipe then, because the browser takes every sideways move there.
 - **Not a pager:** the pages are a route, a layer and a state inside the round, so a pager would mean rebuilding the navigation.
+
+### Order after the worst-case pass (2026-12-29)
+
+- **A placed order keeps its own names, prices and pictures** (`PlacedLine`), so a menu change never drops the open tab or rewrites a receipt. Only the order still being made follows the menu.
+- **At most 99 of one item** (`MOST_OF_ONE`); the + is off there.
+- **The menu says "Free" only while coupons cover every one of that item in the order.** A drink that costs nothing uses no coupon.
+- **The closed tab counts its orders without "this round":** a tab can span several rounds.

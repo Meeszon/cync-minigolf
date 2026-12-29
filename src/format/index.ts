@@ -6,4 +6,4 @@ export {
   formatSigned,
   formatSignedDecimal,
 } from './numbers';
-export { formatClockTime } from './time';
+export { formatClockTime, formatDay } from './time';
