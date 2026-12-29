@@ -137,9 +137,9 @@ function turnBy(s: SpinState, v: Vec3): void {
   s.rolled += length(v);
 }
 
-export function spinTurns(s: SpinState): number {
+export function awayFromHome(s: SpinState): number {
   'worklet';
-  return Math.floor(s.rolled / TAU);
+  return length(quatToVector(s.q));
 }
 
 function stepGlide(s: SpinState, dt: number): void {
