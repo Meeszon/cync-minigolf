@@ -321,7 +321,7 @@ export const en = {
       freeTab: 'Your tab, nothing to pay so far',
       placed: 'Order’s in.',
       bringOut: ', we’ll bring it out.',
-      forTable: (table: number) => ` for table ${table}.`,
+      forTable: (table: number) => `\u00a0for table ${table}.`,
       receipt: (count: number, amount: string) =>
         `Receipt, ${plural(count, { one: '# item', other: '# items' })}, ${amount}`,
     },

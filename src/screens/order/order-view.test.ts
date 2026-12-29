@@ -52,7 +52,7 @@ describe('statusView', () => {
 
   it('names the table it is prepared for', () => {
     const view = statusView({ ...inRound, tab: tab(order({ table: 12 })), paid: null });
-    expect(view.line).toBe(' for table 12.');
+    expect(view.line).toBe('\u00a0for table 12.');
   });
 
   it('is a new status for each order', () => {
