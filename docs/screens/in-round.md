@@ -329,6 +329,18 @@ flash or a fade out cut short); a ball put down mid fade in lets the fade finish
 if the tee goes without a ball landing (the up ball gone, the round over), it fades out over
 200 ms (`motion.tee.out`) and the gap shuts with it.
 
+### 6c. Rolling the ball with a finger
+
+The ball resting in the live spot rolls under a finger as on Your name (DECISIONS › Spin the ball in
+the round). The touch area is the ball's circle.
+
+- Drag, lag, fling, settle and clicks are Your name's; the coast is shorter (friction 1.6).
+- A stroke, the pass or a new hole takes over at once, from the ball's turn and speed: the player's
+  roll fades into the game's and is gone as that one ends. No timing above changes.
+- It goes home in 0.3 s when the hole picker or Scores opens, or a hole in one starts on it.
+- Reduce Motion: the player's own roll stays; the game's jumps clear it.
+- VoiceOver: no focus stop of its own.
+
 ### 7. The cap reached
 
 At the venue's cap (`strokeCap`, 15) counting stops: later strokes leave the count at the cap.

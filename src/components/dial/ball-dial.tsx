@@ -5,42 +5,49 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
-  useMemo,
   useRef,
   type ForwardedRef,
 } from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import {
-  useFrameCallback,
   useReducedMotion,
   useSharedValue,
+  type FrameInfo,
   type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { useTheme } from '@/theme/theme-provider';
 
-import { glyphPrint, restingPose, type BallArt, type BallPose } from '../ball';
-import { ballRotation } from '../ball/sphere';
+import { glyphPrint, type BallArt, type BallPose } from '../ball';
+import { spinHaptic } from '../motion/haptics';
 import { Canvas } from '../skia-canvas';
-import { dialPoint, rollPerDegree, yawAt, type DialSpot } from './dial-layout';
-import {
-  newTrack,
-  placeTrack,
-  printGate,
-  startRoll,
-  startSpin,
-  stepTrack,
-  type DialTrack,
-} from './dial-motion';
+import { rollPerDegree, yawAt, type DialSpot } from './dial-layout';
+import { newTrack, placeTrack, printGate, stepTrack, type DialTrack } from './dial-motion';
+import { movesBalls, poseSeat, printFacing } from './dial-pose';
 import { DialSeat, type DialGeometry } from './dial-seat';
+import {
+  clearDialSpin,
+  isSpun,
+  restingDialSpin,
+  rollAway,
+  seatInSpot,
+  spunTurn,
+  stepDialSpin,
+  strike,
+  takeOver,
+} from './dial-spin';
+import { SpinTarget } from './spin-target';
+import { useDialSpin } from './use-dial-spin';
 import { useSeatGlyphs } from './use-seat-glyphs';
+import { useSeatPoses } from './use-seat-poses';
+import { useWakingFrame } from './use-waking-frame';
 
+export { DIAL_PITCH } from './dial-pose';
 export { DIAL_PRINT_SCALE } from './dial-seat';
 
 const DIAL_SEATS = 6;
 
-export const DIAL_PITCH = 0.35;
 const ROLL_RADIUS = 72;
 const TUMBLE = { turns: 1, duration: 760, tilt: 0.25 };
 
@@ -61,23 +68,13 @@ interface BallDialProps {
   art: BallArt | null;
   balls: readonly DialBall[];
   geometry: DialGeometry;
+  spinnable?: boolean;
   style?: StyleProp<ViewStyle>;
-}
-
-function useSeatPoses(): SharedValue<BallPose>[] {
-  const rest = () => restingPose(-1000, -1000, 144, { restPitch: DIAL_PITCH, shadow: 0 });
-  const a = useSharedValue(rest());
-  const b = useSharedValue(rest());
-  const c = useSharedValue(rest());
-  const d = useSharedValue(rest());
-  const e = useSharedValue(rest());
-  const f = useSharedValue(rest());
-  return useMemo(() => [a, b, c, d, e, f], [a, b, c, d, e, f]);
 }
 
 export const BallDial = memo(
   forwardRef(function BallDial(
-    { art, balls, geometry, style }: BallDialProps,
+    { art, balls, geometry, spinnable = false, style }: BallDialProps,
     ref: ForwardedRef<BallDialHandle>,
   ) {
     const theme = useTheme();
@@ -88,6 +85,8 @@ export const BallDial = memo(
       Array.from({ length: DIAL_SEATS }, () => newTrack(-180, 0)),
     );
     const geo = useSharedValue(geometry);
+    const dialSpin = useSharedValue(restingDialSpin());
+    const inSpot = useSharedValue(-1);
     const perDegree = rollPerDegree(geometry.radius, ROLL_RADIUS);
     const nudge = theme.motion.putt.nudge;
 
@@ -96,31 +95,12 @@ export const BallDial = memo(
     const write = useCallback(
       (seat: number) => {
         'worklet';
-        const t = tracks.get()[seat];
-        const g = geo.get();
-        const p = poses[seat].get();
-        const at = dialPoint(g.cx, g.cy, g.radius, t.angle);
-        const push = t.nudge * g.size;
-        p.x = at.x + push * Math.cos(t.heading);
-        p.y = at.y - push * Math.sin(t.heading);
-        p.size = g.size;
-        p.yaw = t.yaw;
-        p.turnX = t.axisX;
-        p.turnY = t.axisY;
-        p.turnZ = t.axisZ;
-        p.turnAngle = t.turn;
+        poseSeat(poses[seat].get(), tracks.get()[seat], geo.get(), spunTurn(dialSpin.get(), seat));
         poses[seat].modify();
       },
-      [geo, poses, tracks],
+      [dialSpin, geo, poses, tracks],
     );
 
-    // Bumped per command, so an idle report from an older command doesn't switch off.
-    const generation = useRef(0);
-    const frameRef = useRef<ReturnType<typeof useFrameCallback> | null>(null);
-    const idle = useCallback((gen: number) => {
-      if (gen === generation.current) frameRef.current?.setActive(false);
-    }, []);
-    const seenGeneration = useSharedValue(0);
     const rotation = useSharedValue<number[]>(Array(9).fill(0));
     const lending = useSharedValue(-1);
     const lendCallbacks = useRef(new Map<number, (pose: SharedValue<BallPose>) => void>());
@@ -133,32 +113,24 @@ export const BallDial = memo(
       [poses],
     );
 
-    const frame = useFrameCallback((info) => {
+    const step = (info: FrameInfo) => {
       'worklet';
       let busy = false;
+      const d = dialSpin.get();
+      const spun = isSpun(d, d.seat) ? d.seat : -1;
+      const haptic = stepDialSpin(d, info.timestamp, (info.timeSincePreviousFrame ?? 16) / 1000);
+      if (haptic) scheduleOnRN(spinHaptic, haptic, Date.now());
       const all = tracks.get();
       const g = geo.get();
       for (let seat = 0; seat < DIAL_SEATS; seat++) {
         const t = all[seat];
-        if (!t.rolling && !t.spinning && t.pending <= 0) continue;
-        if (t.rolling || t.spinning) {
-          stepTrack(t, info.timestamp);
-          write(seat);
-        }
-        const m = ballRotation(
-          rotation.get(),
-          t.yaw,
-          DIAL_PITCH,
-          0,
-          DIAL_PITCH,
-          t.axisX,
-          t.axisY,
-          t.axisZ,
-          t.turn,
-        );
+        const moving = t.rolling || t.spinning;
+        if (!moving && seat !== spun && t.pending <= 0) continue;
+        if (moving) stepTrack(t, info.timestamp);
+        if (moving || seat === spun) write(seat);
         const a = (t.angle * Math.PI) / 180;
         const inSight = Math.cos(a) > 0 && Math.abs(g.radius * Math.sin(a)) < g.cx + g.size / 2;
-        const gate = printGate(t, m[8], inSight);
+        const gate = printGate(t, printFacing(poses[seat].get(), rotation.get()), inSight);
         if (gate === 'next') {
           t.pending -= 1;
           scheduleOnRN(reveal, seat, t.batch, false);
@@ -168,48 +140,45 @@ export const BallDial = memo(
         } else if (gate === 'tumble') {
           const heading = (Math.random() < 0.5 ? 0 : Math.PI) + (Math.random() - 0.5);
           const tilt = (Math.random() - 0.5) * 2 * TUMBLE.tilt;
-          startSpin(t, TUMBLE.turns, heading, tilt, TUMBLE.duration, nudge);
+          strike(t, d, seat, TUMBLE.turns, heading, tilt, TUMBLE.duration, nudge);
         }
-        if (t.rolling || t.spinning || t.pending > 0) busy = true;
+        if (t.rolling || t.spinning || t.pending > 0 || isSpun(d, seat)) busy = true;
       }
       const lend = lending.get();
       if (lend >= 0) {
         const t = all[lend];
-        if (!t.rolling && !t.spinning && t.pending <= 0) {
+        if (!t.rolling && !t.spinning && t.pending <= 0 && !isSpun(d, lend)) {
           lending.set(-1);
           scheduleOnRN(lent, lend);
         } else busy = true;
       }
-      if (!busy) scheduleOnRN(idle, seenGeneration.get());
-    }, false);
-    useEffect(() => {
-      frameRef.current = frame;
-    }, [frame]);
+      inSpot.set(seatInSpot(all));
+      return busy;
+    };
+    const wake = useWakingFrame(step, focused);
 
-    const wake = useCallback(() => {
-      generation.current += 1;
-      const gen = generation.current;
-      scheduleOnUI(() => {
-        'worklet';
-        seenGeneration.set(gen);
-      });
-      if (focused) frame.setActive(true);
-    }, [focused, frame, seenGeneration]);
-
-    useEffect(() => {
-      frame.setActive(focused);
-    }, [focused, frame]);
+    const { gesture, letGo } = useDialSpin({
+      dialSpin,
+      inSpot,
+      tracks,
+      poses,
+      spinnable,
+      focused,
+      write,
+      wake,
+    });
 
     useEffect(() => {
       scheduleOnUI(
         (gm: DialGeometry) => {
           'worklet';
+          if (movesBalls(geo.get(), gm)) clearDialSpin(dialSpin.get());
           geo.set(gm);
           for (let seat = 0; seat < DIAL_SEATS; seat++) write(seat);
         },
         { ...geometry },
       );
-    }, [geo, geometry, write]);
+    }, [dialSpin, geo, geometry, write]);
 
     const place = useCallback(
       (seat: number, spot: DialSpot, glyph?: string) => {
@@ -221,6 +190,8 @@ export const BallDial = memo(
             const t = tracks.get()[s];
             placeTrack(t, angle, y);
             if (drop) t.pending = 0;
+            takeOver(dialSpin.get(), s, 0);
+            inSpot.set(seatInSpot(tracks.get()));
             write(s);
           },
           seat,
@@ -229,7 +200,7 @@ export const BallDial = memo(
           clear,
         );
       },
-      [perDegree, showNow, tracks, write],
+      [dialSpin, inSpot, perDegree, showNow, tracks, write],
     );
 
     useImperativeHandle(
@@ -246,7 +217,7 @@ export const BallDial = memo(
           scheduleOnUI(
             (s: number, angle: number, y: number, sh: number, ms: number) => {
               'worklet';
-              startRoll(tracks.get()[s], angle, y, sh, ms);
+              rollAway(tracks.get()[s], dialSpin.get(), s, angle, y, sh, ms);
             },
             seat,
             to.angle,
@@ -257,11 +228,14 @@ export const BallDial = memo(
           wake();
         },
         spin(seat, turns, heading, tilt, duration) {
-          if (reduceMotion) return;
+          if (reduceMotion) {
+            letGo(seat);
+            return;
+          }
           scheduleOnUI(
             (s: number, n: number, h: number, ti: number, ms: number, k: number) => {
               'worklet';
-              startSpin(tracks.get()[s], n, h, ti, ms, k);
+              strike(tracks.get()[s], dialSpin.get(), s, n, h, ti, ms, k);
             },
             seat,
             turns,
@@ -293,6 +267,7 @@ export const BallDial = memo(
         },
         lend(seat, onStill) {
           lendCallbacks.current.set(seat, onStill);
+          letGo(seat);
           scheduleOnUI((s: number) => {
             'worklet';
             lending.set(s);
@@ -300,33 +275,48 @@ export const BallDial = memo(
           wake();
         },
       }),
-      [enqueue, lending, nudge, perDegree, place, reduceMotion, showNow, tracks, wake],
+      [
+        dialSpin,
+        enqueue,
+        lending,
+        letGo,
+        nudge,
+        perDegree,
+        place,
+        reduceMotion,
+        showNow,
+        tracks,
+        wake,
+      ],
     );
 
     return (
-      // Flat: Skia's web canvas spreads its style into a DOM style, so an array would break it.
-      <Canvas
-        style={StyleSheet.flatten([StyleSheet.absoluteFill, style])}
-        colorSpace="srgb"
-        pointerEvents="none"
-      >
-        {art
-          ? balls.map((ball) => (
-              <DialSeat
-                key={ball.seat}
-                art={art}
-                seat={ball.seat}
-                color={ball.color}
-                print={glyphPrint(theme.venue, shown[ball.seat] ?? '0')}
-                pose={poses[ball.seat]}
-                geo={geo}
-                tracks={tracks}
-                shadowColor={theme.colors.ballShadow}
-                shadow={theme.round}
-              />
-            ))
-          : null}
-      </Canvas>
+      <>
+        {/* Flat: Skia's web canvas spreads its style into a DOM style, so an array would break it. */}
+        <Canvas
+          style={StyleSheet.flatten([StyleSheet.absoluteFill, style])}
+          colorSpace="srgb"
+          pointerEvents="none"
+        >
+          {art
+            ? balls.map((ball) => (
+                <DialSeat
+                  key={ball.seat}
+                  art={art}
+                  seat={ball.seat}
+                  color={ball.color}
+                  print={glyphPrint(theme.venue, shown[ball.seat] ?? '0')}
+                  pose={poses[ball.seat]}
+                  geo={geo}
+                  tracks={tracks}
+                  shadowColor={theme.colors.ballShadow}
+                  shadow={theme.round}
+                />
+              ))
+            : null}
+        </Canvas>
+        <SpinTarget gesture={gesture} geometry={geometry} />
+      </>
     );
   }),
 );

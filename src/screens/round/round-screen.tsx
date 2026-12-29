@@ -192,7 +192,8 @@ export function RoundScreen({
     onStats,
     onScores: started ? toScores : undefined,
   };
-  const swipe = { ...tabs, started, enabled: !(editing || hio.busy || navAway || covered) };
+  const free = !(editing || hio.busy || navAway || covered);
+  const swipe = { ...tabs, started, enabled: free };
 
   return (
     <Screen testID="round-screen">
@@ -229,6 +230,7 @@ export function RoundScreen({
               makingRoom={makingRoom}
               momentsPassed={momentsPassed}
               couponTakeover={couponTakeover}
+              spinnable={free && !showScores}
             />
           </SideGlideView>
         </NavSwipe>

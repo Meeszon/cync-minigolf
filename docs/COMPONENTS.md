@@ -54,10 +54,10 @@ Paths below are under `src/components/` unless they start with `screens/`.
 - Glyph prints: `ball/glyphs.ts` (the initial is `initialOf` in `src/domain`). A putt count or initial printed on a ball in the venue's display font ("0" is the logo).
 - `FlatBall`: `ball/flat-ball.tsx`. A still ball at rest, so a 3D ball lands on it without a jump.
 - `SeatBall`: `ball/seat-ball.tsx`. A `FlatBall` in its Pick seat: free, taken, picked. Pick.
-- `useBallSpin`: `ball/use-ball-spin.ts`, `ball/spin.ts`, `ball/spin-feel.ts` (its haptics and their tuning, `SPIN_FEEL`). A finger spins a ball (its pose's extra turn), with fling and settle to the logo. Your name.
+- `useBallSpin`: `ball/use-ball-spin.ts`, `ball/spin.ts`, `ball/spin-feel.ts` (its haptics and their tuning, `SPIN_FEEL`). A finger spins a ball (its pose's extra turn), with fling and settle to the logo. Your name; the dial runs the same `spin.ts` and `spin-feel.ts` itself.
 - `BallDot`: `ball/ball-dot.tsx`. Flat ball circle with the initial, for lists. Round, Scores, Results.
 - `CentredGlyph`: `centred-glyph.tsx`. A lone letter or digit exactly centred in every venue's font; never set an initial with a lineHeight (`centredNumberStyle` for two-digit numbers).
-- `BallDial`: `dial/ball-dial.tsx`, `dial/dial-motion.ts`. All the round's balls on one canvas; rolls, putt tumbles, and `lend` of a ball to another canvas. Round, HIO.
+- `BallDial`: `dial/ball-dial.tsx`, `dial/dial-motion.ts`. All the round's balls on one canvas; rolls, putt tumbles, and `lend` of a ball to another canvas. With `spinnable`, a finger rolls the ball in the live spot (`dial/use-dial-spin.ts`, `dial/spin-target.tsx`) until the game takes over (`dial/dial-spin.ts`, its tuning `DIAL_SPIN`). Round, HIO.
 - Dial layout: `dial/dial-layout.ts`. Slot angles and `planTurn` (balls only ever roll one way round). Round.
 - `DialCircle`: `dial/dial-circle.tsx`. The dashed line the balls roll along. Round, HIO.
 - Cup: `ball/cup-shader.ts`, `ball/hole-in-one.ts`. The cup shader and drop timing for a hole in one. HIO.

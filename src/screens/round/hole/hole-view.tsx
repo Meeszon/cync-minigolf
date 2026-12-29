@@ -28,6 +28,7 @@ export function HoleView({
   makingRoom,
   momentsPassed,
   couponTakeover,
+  spinnable,
 }: {
   dial: RefObject<BallDialHandle | null>;
   art: BallArt | null;
@@ -41,6 +42,7 @@ export function HoleView({
   makingRoom: boolean;
   momentsPassed: number;
   couponTakeover: boolean;
+  spinnable: boolean;
 }) {
   const editing = fix.open;
   return (
@@ -63,6 +65,7 @@ export function HoleView({
           phase={phase}
           makingRoom={makingRoom}
           momentsPassed={momentsPassed}
+          spinnable={spinnable}
         />
       </FadeSwapView>
       <HoleRail

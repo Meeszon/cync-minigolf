@@ -251,6 +251,17 @@ The walkthrough's touch and spin (its `spinCtl`), rebuilt. The onboarding screen
   - **Tuning:** every number above is in `SPIN_FEEL` (`components/ball/spin-feel.ts`).
 - **Code.** The spin is the pose's extra turn (`turnX`…`turnAngle`), stepped on the UI thread (`spin.ts`, `use-ball-spin.ts`); the turns compose as quaternions in `sphere.ts`. Gesture Handler is now set up (`GestureHandlerRootView` in the root layout, its Jest mocks in `src/testing/jest-setup.ts`).
 
+### Spin the ball in the round (2026-12-29)
+
+Owner: "I want to be able to do that on the hole screen as well, the swiping should feel consistent with the other roll animations on this screen and the stroke, hole and next player should take over the manual roll smoothly." Just for fun: nothing in the round depends on it.
+
+- **When.** A finger on the ball resting in the live spot rolls it as on Your name (the same `spin.ts` and `spin-feel.ts`): any direction, the lag, the fling, the settle with the number forward and upright, and the clicks. Not the empty tee, a ball rolling in or out, or a parked one; off with the hole picker open, on Scores, during a hole in one or its coupon, and under another page.
+- **Heavier than on Your name.** It coasts with a friction of 1.6 (Your name 0.95), so the hardest fling rolls about two turns and coasts for about two seconds before it settles, like the dial's biggest stroke, instead of over three turns. Everything else is Your name's. `DIAL_SPIN` in `components/dial/dial-spin.ts`.
+- **The game always takes over,** also with the finger down. From the ball's turn and speed at that moment, the player's roll runs out on whole turns (Your name's glide home) over the time of the game's own roll, which plays on top with its usual timing. The rest of the touch does nothing, and the clicks stop. A stroke goes the way the ball was already spinning, not against it.
+- **Not a game roll:** what switches the spin off (the hole picker, Scores) and a hole in one that starts on a coasting ball bring it home in 0.3 s. A placed ball, a changed layout, losing focus and Reduce Motion's jumps clear it at once.
+- **The number** still changes only round the back, judged on the ball as it really lies. If the two rolls cancel out and it never faces away, the ball tumbles once more.
+- **A touch on the ball never turns the page,** also while a stroke tumbles it (that touch then does nothing). Everywhere else the page swipe is unchanged.
+
 ### Results: back and the close warning (step 4.13.4, 2026-12-07)
 
 - **Back on the later steps.** On against par and the leaderboard the header's × becomes a chevron back ("Back") to the step before, the owner's ask (the walkthrough keeps × on every step). It is the same step change as a swipe back or a tap on the bar, so the flyers and the cross-fade are the same. The icons cross-fade with the header's own swap (`HeaderSwap`, now shared in `components/screen/header-swap.tsx`).
@@ -327,7 +338,7 @@ One small vocabulary for the whole app, in `components/motion/haptics.ts` (`hapt
 - **On the landing.** Each fires as its motion lands (the ball settles, the card snaps, the block lands), not on the touch or as the event arrives.
 - **Never two within 150 ms,** but for the two exceptions below. The module drops a haptic that comes less than 150 ms after the last one played. A `success` or `error` still plays over a quieter one in that window, but never over each other; a dropped one does not hold the window open.
 - **An exception: the hole picker's rail** (owner, 2026-12-14). It ticks for each card it passes, like a picker wheel (`railTick`), down to 40 ms apart; faster ones are dropped, not queued. Only the rail uses it.
-- **A second exception: the ball spun on Your name** (owner, 2026-12-29). A stream of `tick`, `tap` and `soft`, its clicks down to about 90 ms apart (`spinHaptic`; Spin the ball, Feel). It never holds back an ordinary haptic, and keeps quiet for 350 ms after one, so the field's shake stays clear. One that reaches JS more than 80 ms late is dropped, so nothing plays on after the ball stops. Only the ball uses it.
+- **A second exception: the ball spun with a finger,** on Your name and in the live spot of the round (owner, 2026-12-29). A stream of `tick`, `tap` and `soft`, its clicks down to about 90 ms apart (`spinHaptic`; Spin the ball, Feel). It never holds back an ordinary haptic, and keeps quiet for 350 ms after one, so the field's shake and the round's own haptics stay clear. One that reaches JS more than 80 ms late is dropped, so nothing plays on after the ball stops. Only the spun ball uses it.
 - **Silent when the app is not in front.** Nothing plays while the app is inactive (covered by iOS: Control Center, a call, a system prompt) or in the background.
 - **One home.** Only `haptics.ts` imports `expo-haptics`; ESLint (`no-restricted-imports`) refuses it anywhere else.
 
@@ -343,6 +354,7 @@ One small vocabulary for the whole app, in `components/motion/haptics.ts` (`hapt
 | Your name | A finger catches the ball spinning fast · the spun ball comes to rest, logo forward | `tap` · `soft` |
 | Your group, Group in round | A friend's ball drops into a seat live, as it lands | `soft` |
 | In round | First ball lands on the tee · your turn · another player's ball rolls in · a new hole (Haptics in round) | `tap` · `thud` · `soft` · `tick` |
+| In round | The ball in the live spot spun with a finger: as on Your name, until the game takes it over | `tick`, `tap`, `soft` |
 | Fix a score | A stepper steps | `tick` |
 | Fix a score | A step lands back on what the sensors counted (the fix undone, the edited line goes) | `tap` |
 | Fix a score | Each card the hole rail passes, by finger, coast or a tapped card's glide (40 ms floor) | `tick` |

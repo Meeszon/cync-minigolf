@@ -28,6 +28,7 @@ export function HoleDial({
   phase,
   makingRoom,
   momentsPassed,
+  spinnable,
 }: {
   dial: RefObject<BallDialHandle | null>;
   art: BallArt | null;
@@ -38,6 +39,7 @@ export function HoleDial({
   phase: RoundPhaseName;
   makingRoom: boolean;
   momentsPassed: number;
+  spinnable: boolean;
 }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -66,6 +68,7 @@ export function HoleDial({
         art={art}
         balls={dialBalls}
         geometry={dialGeometry}
+        spinnable={spinnable}
         style={{ bottom: canvasBottom }}
       />
       <TeeCircle
@@ -106,6 +109,7 @@ const LiveBall = memo(function LiveBall({
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}
+      pointerEvents="none"
       style={[
         styles.absolute,
         { left: geometry.cx - size / 2, top: geometry.spotY - size / 2, width: size, height: size },
