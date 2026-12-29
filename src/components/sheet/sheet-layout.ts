@@ -15,6 +15,15 @@ export const sheetLayout = {
   videoHeight: 220,
   videoRadius: 24,
   stepResize: 300,
+  drag: {
+    slop: 10,
+    give: 24,
+    distance: 0.4,
+    flick: 600,
+    still: 100,
+    back: { duration: 400, dampingRatio: 0.8 },
+    away: { duration: 300, dampingRatio: 1, overshootClamping: true },
+  },
 } as const;
 
 export const sheetPartsLayout = {
