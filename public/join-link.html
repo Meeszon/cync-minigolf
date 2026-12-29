@@ -223,8 +223,23 @@
         left: 7px;
         width: 38px;
         height: 38px;
-        background: url('/intro-pick-par.webp') 50% 0 / 300% 100%;
         transform-origin: 19px 18px;
+      }
+      .ball::before,
+      .ball::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+      .ball::before {
+        inset: 1px;
+        border-radius: 50%;
+        box-shadow:
+          0 1px 1.5px rgba(0, 0, 0, 0.16),
+          0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+      .ball::after {
+        background: url('/intro-pick-par.webp') var(--print, 50%) 0 / 300% 100%;
       }
       .picked {
         transform: scale(1.08);
@@ -235,11 +250,11 @@
       }
       .blue {
         --side: -22px;
-        background-position-x: 0;
+        --print: 0;
       }
       .orange {
         --side: 22px;
-        background-position-x: 100%;
+        --print: 100%;
       }
       .cup {
         width: 62px;
@@ -247,6 +262,16 @@
       }
       .putt {
         font: 600 var(--title);
+      }
+      .shadow {
+        top: 9px;
+        left: 6px;
+        width: 40px;
+        height: 44px;
+        border-radius: 8px;
+        box-shadow:
+          0 1px 1.5px rgba(0, 0, 0, 0.16),
+          0 2px 4px var(--ground-bottom, #0b3f29);
       }
       .card {
         top: 7px;
@@ -262,7 +287,7 @@
           inset 0 0.7px 0 rgba(255, 255, 255, 0.4),
           inset 0 0 0 0.4px rgba(255, 255, 255, 0.16);
         color: #fff;
-        transform-origin: 50% -3px;
+        transform-origin: 50% 0;
       }
       .pile {
         box-shadow:
@@ -294,15 +319,12 @@
         inset: 0;
         border-radius: inherit;
         background: #000;
-        opacity: 0;
+        opacity: 0.4;
       }
-      .front,
-      .back {
-        opacity: 0;
-        transform: perspective(500px) rotateX(140deg);
-      }
-      .back {
-        background: linear-gradient(#222a27, #3b4541);
+      .next {
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+        transform: perspective(1000px) rotateX(0deg);
       }
       .ring {
         box-sizing: border-box;
@@ -436,12 +458,10 @@
       .putt * {
         animation-delay: calc(var(--rows-in) + var(--course) + 1420ms);
         animation-duration: 1200ms;
+        animation-timing-function: cubic-bezier(0.32, 0, 0.5, 1);
       }
-      .front {
-        animation-name: turn, away;
-      }
-      .back {
-        animation-name: turn, pass;
+      .next {
+        animation-name: down;
       }
       .cast {
         animation-name: cast;
@@ -486,38 +506,15 @@
           filter: none;
         }
       }
-      /* An instant swap is two keyframes close together: Safari runs a stepped animation off the compositor. */
-      @keyframes away {
-        0%,
-        43% {
-          opacity: 1;
-        }
-        43.1%,
-        100% {
-          opacity: 0;
-        }
-      }
-      @keyframes pass {
-        0%,
-        43% {
-          opacity: 0;
-        }
-        43.1% {
-          opacity: 1;
-        }
-        58%,
-        100% {
-          opacity: 0;
-        }
-      }
-      @keyframes turn {
+      /* Past 90 degrees its hidden back is to the viewer, so nothing shows until it turns. */
+      @keyframes down {
         from {
-          transform: perspective(500px) rotateX(0deg);
+          transform: perspective(1000px) rotateX(91deg);
         }
       }
       @keyframes cast {
         from {
-          opacity: 0.45;
+          opacity: 0;
         }
       }
       @keyframes serve {
@@ -557,11 +554,11 @@
         </li>
         <li data-step="putt">
           <div class="art putt" aria-hidden="true">
+            <i class="shadow"></i>
             <i class="ring"></i>
             <i class="ring right"></i>
-            <span class="card pile"><span data-number="3"></span><i class="cast"></i></span>
-            <i class="card back"></i>
-            <span class="card front"><span data-number="2"></span></span>
+            <span class="card pile"><span data-number="2"></span><i class="cast"></i></span>
+            <span class="card next"><span data-number="3"></span></span>
             <i class="ring near"></i>
             <i class="ring near right"></i>
           </div>

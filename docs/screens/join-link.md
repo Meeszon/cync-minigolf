@@ -95,14 +95,15 @@ not ours), in a 52 square that they may overhang by about 10. All are lit from t
   right of the middle of the square, the other at 0.46 and 60% beside it. No dots (owner, 28 Dec). `public/intro-fern.webp` and `intro-slate.webp`
   are 3× copies of `assets/courses/`, a little brighter and sharper.
 - **Balls** (Pick your ball): three balls with the venue's mark in Blue, Purple and Orange, the picked one
-  41 in front, the others 25.5 behind it, 22 to both sides, at 84% brightness. No name, and no shadow under
-  them (owner, 29 Dec).
+  41 in front, the others 25.5 behind it, 22 to both sides, at 84% brightness. No name. Each has a
+  small, close shadow, 2 down and 4 soft, like the island's; it also parts the front ball from the other two.
 - **Putt** (the round): one score flipper with one number (owner, 29 Dec). A charcoal card, 42 × 43 with
   corners of 7, on two steel rings, with the edges of two more cards under it. The number is white, in the
   venue's display face at 0.94 of the title's size, centred on its cap height a little under the card's
   middle, to clear the rings (`text-box`; Safari before 18.2 centres the line, moved by the title's drop).
-  No shadow under it (owner, 29 Dec): a thin light edge, brightest at the top, keeps the card clear of dark
-  grounds. All CSS, no image.
+  A thin light edge, brightest at the top, keeps the card clear of dark grounds. Under the pile lies a small,
+  close shadow, 2 down and 4 soft, in the ground's own dark end; it is a layer of its own that stays still
+  while the card turns. All CSS, no image.
 - **Drinks** (Order): the Coca-Cola bottle, 24 wide, standing in the app's cup (`intro-cola.webp`,
   `intro-cup.webp`; owner, 28 Dec: better than a drink without a brand).
 
@@ -168,17 +169,22 @@ second. It starts once the type is in, or after 1 s. Times are from the start, w
 | Course | 2420 | 800 ms | one swipe of the picker: Slate comes to the middle, Fern steps aside |
 | Button | 2840 | 700 ms | up 110 with a fade, a spring (response 0.38, damping 0.72) that goes 4 past |
 | Balls | 3520 | 700 ms | from a row of three equal balls the middle one comes forward; the other two stay and dim a little |
-| Putt | 4620 | 1200 ms | the card turns over on its rings, from 2 to 3 (below) |
+| Putt | 4620 | 1200 ms | the card with the 3 comes down over the 2 (below) |
 | Drinks | 6120 | 800 ms | the bottle rises 37 out of the cup and settles, about 1 past |
 
-The card with the 2 lifts towards the guest and turns over the top, with the same curve as the course and the
-balls, in weak perspective (500). It is edge-on at 516 ms; from there its blank back shows and fades out by
-696 ms, about 10 above the rings, so it never stands above the picture (owner, 29 Dec: the full swing was
-too much). The 3 under it is in the card's shade and lightens to the end; it does not swing. Only `transform`
-and `opacity` move. The turning card is two layers with one motion, its front and its back, swapped edge-on;
-each has its own `perspective()`, so nothing needs `preserve-3d` or `backface-visibility`. The easings are
-plain curves: Safari takes an element with a stepped or `linear()` easing off the compositor, so a swap is
-two keyframes close together.
+The card with the 3 starts edge-on at the top edge of the pile, where nothing of it shows, and comes down over
+the 2 in one movement that only slows to its rest (`cubic-bezier(0.32, 0, 0.5, 1)`): about 1.5 a frame at its
+fastest, the pace of the course's swipe. Nothing fades, goes back or passes the end, and nothing shows above
+the pile but the rings; weak perspective (1000) makes the near edge at most 1 wider to each side. The 2 goes
+gently into the card's shade (black, to 0.4) as it is covered. Only `transform` moves, and the shade's
+`opacity`. The card has its own `perspective()`, so nothing needs `preserve-3d`; it waits at 91 degrees with
+its back hidden. The easings are plain curves: Safari takes an element with a stepped or `linear()` easing off
+the compositor.
+
+**Being picked** (29 Dec): `npm run receipt` shows a pill at the right edge with two takes of the flip, a switch
+for the shadows under the card and the balls, and a replay (`scripts/receipt/link-variants/`; delete it with
+its two lines in `server.mjs` once picked). 1 is the page's own. 2 is the other way round: the card with the 2
+folds up to the top edge in 900 ms, fastest as it goes out of sight, and the 3 lies under it.
 
 The owner keeps the button's bounce. The stutter seen on 29 Dec was Low Power Mode, in which Safari runs
 this easing at 30 frames a second; don't "fix" it again.
