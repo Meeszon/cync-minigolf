@@ -7,7 +7,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { PanResponder, StyleSheet, View, type HostInstance } from 'react-native';
+import { StyleSheet, View, type HostInstance } from 'react-native';
+import { GestureDetector, type PanGesture } from 'react-native-gesture-handler';
 import { useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { useCopy } from '@/copy';
@@ -20,16 +21,15 @@ import { RaceChart } from './race-chart';
 import {
   RACE,
   headsAt,
-  holeAt,
   raceGeometry,
   replayFrame,
   replayLength,
   restFrame,
-  scrubFrame,
   startFrame,
   type RaceFrame,
 } from './race-plan';
 import type { RaceView } from './race-view';
+import { useRaceScrub } from './use-race-scrub';
 
 export interface RaceCardHandle {
   prepare(fresh: boolean): void;
@@ -46,10 +46,11 @@ interface RaceCardProps {
   stageHeight: number;
   carried: SharedValue<boolean>;
   reduceMotion: boolean;
+  stepSwipe: PanGesture;
 }
 
 export const RaceCard = forwardRef<RaceCardHandle, RaceCardProps>(function RaceCard(
-  { race, players, width, stageHeight, carried, reduceMotion },
+  { race, players, width, stageHeight, carried, reduceMotion, stepSwipe },
   ref,
 ) {
   const copy = useCopy();
@@ -76,13 +77,16 @@ export const RaceCard = forwardRef<RaceCardHandle, RaceCardProps>(function RaceC
   // A frame set from JS reaches the UI thread later, so the flyers aim at it, not at a read-back.
   const shownFrame = useRef(restFrame(g));
   const racing = useRef(false);
+  const noteFrame = useCallback((f: RaceFrame) => {
+    racing.current = false;
+    shownFrame.current = f;
+  }, []);
   const showFrame = useCallback(
     (f: RaceFrame) => {
-      racing.current = false;
-      shownFrame.current = f;
+      noteFrame(f);
       frame.set(f);
     },
-    [frame],
+    [frame, noteFrame],
   );
 
   useEffect(() => {
@@ -143,28 +147,7 @@ export const RaceCard = forwardRef<RaceCardHandle, RaceCardProps>(function RaceC
     stop,
   }));
 
-  const pan = useMemo(() => {
-    let originX = 0;
-    const show = (pageX: number) => showFrame(scrubFrame(g, holeAt(g, pageX - originX)));
-    const rest = () => showFrame(restFrame(g));
-    return PanResponder.create({
-      onStartShouldSetPanResponder: () => !replaying.get(),
-      onMoveShouldSetPanResponder: () => !replaying.get(),
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: (e) => {
-        const pageX = e.nativeEvent.pageX;
-        chartRef.current?.measureInWindow((x) => {
-          originX = x;
-          show(pageX);
-        });
-      },
-      onPanResponderMove: (e) => show(e.nativeEvent.pageX),
-      onPanResponderRelease: (e) => {
-        if (holeAt(g, e.nativeEvent.pageX - originX) >= g.holes) rest();
-      },
-      onPanResponderTerminate: rest,
-    });
-  }, [g, replaying, showFrame]);
+  const scrub = useRaceScrub({ g, frame, replaying, onFrame: noteFrame, stepSwipe });
 
   return (
     <View style={styles.card}>
@@ -178,16 +161,24 @@ export const RaceCard = forwardRef<RaceCardHandle, RaceCardProps>(function RaceC
         </ThemedText>
       </View>
       <View style={styles.grow} />
-      <View
-        ref={chartRef}
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={race.accessibilityLabel}
-        style={{ width: g.width, height: g.height }}
-        {...pan.panHandlers}
-      >
-        <RaceChart g={g} race={race} lines={lines} order={order} frame={frame} carried={carried} />
-      </View>
+      <GestureDetector gesture={scrub}>
+        <View
+          ref={chartRef}
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={race.accessibilityLabel}
+          style={{ width: g.width, height: g.height }}
+        >
+          <RaceChart
+            g={g}
+            race={race}
+            lines={lines}
+            order={order}
+            frame={frame}
+            carried={carried}
+          />
+        </View>
+      </GestureDetector>
       <View style={styles.grow} />
     </View>
   );

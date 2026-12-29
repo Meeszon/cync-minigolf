@@ -199,7 +199,7 @@ Checked on an iPhone 13 mini in Expo Go at 60 fps:
 
 ### Results (step 4.10, 2026-12-07)
 
-- **Three steps, one screen.** Podium, against par and the leaderboard are cards on one stage, all mounted; only the current one shows and takes touches. Next, the step track and a sideways swipe change step; the balls fly between steps (the walkthrough's flyers) and the steps' own dots show in the frame they land, so no frame is empty.
+- **Three steps, one screen.** Podium, against par and the leaderboard are cards on one stage, all mounted; only the current one shows and takes touches. Next, the step track and a sideways swipe change step (the card follows the finger; owner, 2026-12-29); the balls fly between steps (the walkthrough's flyers) and the steps' own dots show in the frame they land, so no frame is empty.
 - **The race comes from the game state.** `game.scores[ball].running` (new) holds the total and vs par after each course hole over the counted holes; a hole that does not count keeps the one before. The screen counts nothing.
 - **The leaderboard's field comes from the round service.** `RoundSession.scoreField()` gives players per total on the course over the last 30 days; the simulator makes one up per course and seed (about 1,100 to 1,450 players). A place in the field is 1 + the players with fewer strokes (`fieldPlace`); the group is not in the field, and tied totals share a place.
 - **Ties share the podium.** Tied players share the place number, the block height and the crown; the headline is "It’s a tie!" for any tie, so it stays on one line. Not designed; confirmed as built (owner, 18 Dec).

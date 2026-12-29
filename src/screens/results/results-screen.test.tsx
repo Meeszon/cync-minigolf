@@ -58,6 +58,13 @@ async function settle() {
   });
 }
 
+const tapMidway = async (label: string) => {
+  await act(async () => {
+    fireEvent.press(screen.getByLabelText(label));
+    await jest.advanceTimersByTimeAsync(100);
+  });
+};
+
 const press = async (label: string) => {
   await act(async () => fireEvent.press(screen.getByLabelText(label)));
   await settle();
@@ -106,8 +113,8 @@ describe('Results', () => {
 
   it('takes a Next tapped while the step before is still landing', async () => {
     await setup();
-    await act(async () => fireEvent.press(screen.getByLabelText('Next: against par')));
-    await act(async () => fireEvent.press(screen.getByLabelText('Next: the leaderboard')));
+    await tapMidway('Next: against par');
+    await tapMidway('Next: the leaderboard');
     await settle();
     await settle();
     expect(screen.getByLabelText('Home')).toBeTruthy();
@@ -119,7 +126,7 @@ describe('Results', () => {
     await press('Next: against par');
     expect(tick).toHaveBeenCalledTimes(1);
 
-    await act(async () => fireEvent.press(screen.getByLabelText('Next: the leaderboard')));
+    await tapMidway('Next: the leaderboard');
     await screen.unmount();
     await settle();
     expect(tick).toHaveBeenCalledTimes(1);
@@ -131,7 +138,7 @@ describe('Results', () => {
     const { onHome } = await setup();
     await press('Next: against par');
     tick.mockClear();
-    await act(async () => fireEvent.press(screen.getByLabelText('Next: the leaderboard')));
+    await tapMidway('Next: the leaderboard');
     await act(async () => fireEvent.press(screen.getByLabelText('Home')));
     await settle();
     expect(onHome).toHaveBeenCalledTimes(1);
