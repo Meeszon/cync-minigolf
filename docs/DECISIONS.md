@@ -871,7 +871,7 @@ Decided after the owner played the whole app through; built ticket by ticket on 
 - **The closed tab counts its orders without "this round":** a tab can span several rounds.
 - **Category tabs** keep equal columns while every label fits; more or longer ones get columns as wide as their labels, and the row scrolls sideways. No tabs with one category.
 - **Amounts, table numbers and card digits are never cut.** Prices on the cards and the words in Your order's two tiles shrink to fit; other long words wrap. A 320 screen gets no design of its own, only a smaller picture on the cards.
-- **Names take two lines on Your order** and wrap on receipts; on the menu they stay on one.
+- **Names take one line on Your order** (owner, 30 Dec 2026: two lines don't look good), with a smaller picture (48, the menu's is 72) so more of the name fits; a longer one ends in "…", as on the menu. Receipts, the tab and the placed order show full names.
 - **A long tab or receipt** keeps its total in sight under the list, fades the edge that hides more, and Your tab opens at the newest order.
 - **An open tab can be reached and paid without a menu** (empty, or not loaded).
 - **A tab that costs nothing** says "Nothing to pay so far." and "Thank you! Nothing to pay."

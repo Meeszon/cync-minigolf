@@ -14,7 +14,7 @@ interface ItemCardProps {
   item: MenuItemId;
   picture: string;
   name: string;
-  nameLines?: 1 | 2;
+  smallPicture?: boolean;
   detail?: string;
   price: string;
   was?: string | null;
@@ -29,7 +29,7 @@ export function ItemCard({
   item,
   picture,
   name,
-  nameLines = 1,
+  smallPicture = false,
   detail,
   price,
   was,
@@ -42,10 +42,11 @@ export function ItemCard({
   const theme = useTheme();
   const narrow = useWindowDimensions().width < card.narrow.below;
   const roomy = useRoomWithoutMinus(count, theme.motion.orderMenu.stepper.fade);
+  const menuPicture = narrow ? card.narrow.picture : card.picture;
   return (
     <View style={[styles.card, { backgroundColor: theme.colors.listBox }]}>
-      <View style={styles.picture} pointerEvents="none">
-        <ItemPicture picture={picture} size={narrow ? card.narrow.picture : card.picture} />
+      <View style={smallPicture ? null : styles.sunk} pointerEvents="none">
+        <ItemPicture picture={picture} size={smallPicture ? card.smallPicture : menuPicture} />
       </View>
       <View
         style={[styles.words, { marginRight: roomy ? PLUS_ONLY : STEPPER }]}
@@ -53,7 +54,7 @@ export function ItemCard({
         accessibilityRole="text"
         accessibilityLabel={label}
       >
-        <ThemedText variant="orderLineName" numberOfLines={nameLines} style={styles.text}>
+        <ThemedText variant="orderLineName" numberOfLines={1} style={styles.text}>
           {name}
         </ThemedText>
         {detail ? (
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     gap: card.gap,
     padding: card.pad,
   },
-  picture: {
+  sunk: {
     alignSelf: 'flex-end',
     marginBottom: -card.pictureSink,
   },
