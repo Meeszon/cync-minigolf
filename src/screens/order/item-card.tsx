@@ -42,11 +42,11 @@ export function ItemCard({
   const theme = useTheme();
   const narrow = useWindowDimensions().width < card.narrow.below;
   const roomy = useRoomWithoutMinus(count, theme.motion.orderMenu.stepper.fade);
-  const pictureSize = smallPicture ? card.smallPicture : card.picture;
+  const menuPicture = narrow ? card.narrow.picture : card.picture;
   return (
     <View style={[styles.card, { backgroundColor: theme.colors.listBox }]}>
       <View style={smallPicture ? null : styles.sunk} pointerEvents="none">
-        <ItemPicture picture={picture} size={narrow ? card.narrow.picture : pictureSize} />
+        <ItemPicture picture={picture} size={smallPicture ? card.smallPicture : menuPicture} />
       </View>
       <View
         style={[styles.words, { marginRight: roomy ? PLUS_ONLY : STEPPER }]}
