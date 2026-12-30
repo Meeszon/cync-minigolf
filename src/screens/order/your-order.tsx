@@ -102,7 +102,7 @@ export function YourOrder({ onCards, onTab, onScan, onWhere, onPlaced }: YourOrd
               item={line.item}
               picture={line.picture}
               name={line.name}
-              nameLines={2}
+              smallPicture
               price={line.price}
               was={line.was}
               label={line.label}

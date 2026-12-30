@@ -27,6 +27,7 @@ export const itemCardLayout = {
   gap: orderRhythm.item,
   pad: 12,
   picture: 72,
+  smallPicture: 56,
   narrow: { below: 350, picture: 48 },
   pictureSink: 4,
   detailGap: 2,
